@@ -75,6 +75,9 @@ export default class SalaryReceipts extends Component<ReceiptsProps> {
           <Col order={4} style={{ minWidth: '150px' }}>
             <Item label="L/CB" value={salary.closingLoan || 0} />
             <Item label="Arrears" value={salary.arrears || 0} />
+            {(salary.bonuses ?? []).map(bonus =>
+              bonus ? <Item key={bonus.bonusId} label={bonus.name ?? 'Bonus'} value={bonus.amount} /> : null
+            )}
             <Item label="Net Payment" value={salary.netPayment || 0} />
             <Item label="Signature" value="" />
           </Col>

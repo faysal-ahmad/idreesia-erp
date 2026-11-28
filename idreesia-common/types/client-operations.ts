@@ -162,6 +162,11 @@ export type PurchasingRequisitionLineInput = {
   unit?: string | null | undefined;
 };
 
+export type SalaryLoanDeductionInput = {
+  amount: number;
+  loanId: string;
+};
+
 export type ScheduledJobsFilterType = {
   name?: string | null | undefined;
   pageIndex?: string | null | undefined;
@@ -3088,6 +3093,169 @@ export type PagedHrEmployeesAuditLogsQueryVariables = Exact<{
 
 export type PagedHrEmployeesAuditLogsQuery = { pagedHrEmployeesAuditLogs: { totalResults: number | null, data: Array<{ _id: string | null, entityId: string | null, entityType: string | null, operationType: string | null, auditValues: Array<string | null> | null, operationTime: string | null, operationBy: string | null, operationByName: string | null, operationByImageUrl: string | null, operationByImageThumbnailUrl: string | null } | null> | null } | null };
 
+export type AllBonusTypesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllBonusTypesQuery = { allBonusTypes: Array<{ _id: string | null, name: string | null, defaultBasis: string | null, defaultValue: number | null, isActive: boolean | null, usedCount: number | null } | null> | null };
+
+export type CreateBonusTypeMutationVariables = Exact<{
+  name: string;
+  defaultBasis: string;
+  defaultValue: number;
+  isActive: boolean;
+}>;
+
+
+export type CreateBonusTypeMutation = { createBonusType: { _id: string | null } | null };
+
+export type UpdateBonusTypeMutationVariables = Exact<{
+  _id: string;
+  name: string;
+  defaultBasis: string;
+  defaultValue: number;
+  isActive: boolean;
+}>;
+
+
+export type UpdateBonusTypeMutation = { updateBonusType: { _id: string | null } | null };
+
+export type RemoveBonusTypeMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveBonusTypeMutation = { removeBonusType: number | null };
+
+export type BonusRunFieldsFragment = { _id: string | null, name: string | null, bonusTypeId: string | null, month: string | null, basis: string | null, value: number | null, paymentMode: string | null, salaryMonth: string | null, remarks: string | null, status: string | null, approvedAt: string | null, approvedBy: string | null, paidOn: string | null, cancelledAt: string | null, cancelledBy: string | null, version: number | null, employees: number | null, total: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, bonusType: { _id: string | null, name: string | null } | null };
+
+export type PagedBonusRunsQueryVariables = Exact<{
+  bonusTypeId?: string | null | undefined;
+  year?: string | null | undefined;
+  statuses?: Array<string | null | undefined> | string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedBonusRunsQuery = { pagedBonusRuns: { totalResults: number | null, data: Array<{ _id: string | null, name: string | null, bonusTypeId: string | null, month: string | null, basis: string | null, value: number | null, paymentMode: string | null, salaryMonth: string | null, remarks: string | null, status: string | null, approvedAt: string | null, approvedBy: string | null, paidOn: string | null, cancelledAt: string | null, cancelledBy: string | null, version: number | null, employees: number | null, total: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, bonusType: { _id: string | null, name: string | null } | null } | null> | null } | null };
+
+export type BonusRunByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type BonusRunByIdQuery = { bonusRunById: { _id: string | null, name: string | null, bonusTypeId: string | null, month: string | null, basis: string | null, value: number | null, paymentMode: string | null, salaryMonth: string | null, remarks: string | null, status: string | null, approvedAt: string | null, approvedBy: string | null, paidOn: string | null, cancelledAt: string | null, cancelledBy: string | null, version: number | null, employees: number | null, total: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, lines: Array<{ _id: string | null, personId: string | null, amount: number | null, basisSalary: number | null, remarks: string | null, salaryId: string | null, paidOn: string | null, person: { _id: string | null, sharedData: { name: string | null, parentName: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, cnicNumber: string | null } | null } | null, job: { _id: string | null, name: string | null } | null } | null> | null, bonusType: { _id: string | null, name: string | null } | null } | null };
+
+export type BonusLinesByPersonIdQueryVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type BonusLinesByPersonIdQuery = { bonusLinesByPersonId: Array<{ _id: string | null, amount: number | null, remarks: string | null, salaryId: string | null, paidOn: string | null, run: { _id: string | null, name: string | null, month: string | null, paymentMode: string | null, salaryMonth: string | null, status: string | null } | null } | null> | null };
+
+export type CreateBonusRunMutationVariables = Exact<{
+  name: string;
+  bonusTypeId: string;
+  month: string;
+  basis: string;
+  value: number;
+  paymentMode: string;
+  salaryMonth?: string | null | undefined;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type CreateBonusRunMutation = { createBonusRun: { _id: string | null } | null };
+
+export type UpdateBonusRunMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  name: string;
+  basis: string;
+  value: number;
+  paymentMode: string;
+  salaryMonth?: string | null | undefined;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type UpdateBonusRunMutation = { updateBonusRun: { _id: string | null } | null };
+
+export type RegenerateBonusRunMutationVariables = Exact<{
+  _id: string;
+  version: number;
+}>;
+
+
+export type RegenerateBonusRunMutation = { regenerateBonusRun: { _id: string | null } | null };
+
+export type AddBonusLineMutationVariables = Exact<{
+  runId: string;
+  personId: string;
+  amount?: number | null | undefined;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type AddBonusLineMutation = { addBonusLine: { _id: string | null } | null };
+
+export type UpdateBonusLineMutationVariables = Exact<{
+  _id: string;
+  amount: number;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type UpdateBonusLineMutation = { updateBonusLine: { _id: string | null } | null };
+
+export type RemoveBonusLineMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveBonusLineMutation = { removeBonusLine: boolean | null };
+
+export type ApproveBonusRunMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type ApproveBonusRunMutation = { approveBonusRun: { _id: string | null } | null };
+
+export type MarkBonusRunPaidMutationVariables = Exact<{
+  _id: string;
+  paidOn?: string | null | undefined;
+}>;
+
+
+export type MarkBonusRunPaidMutation = { markBonusRunPaid: { _id: string | null } | null };
+
+export type PayBonusLineSeparatelyMutationVariables = Exact<{
+  _id: string;
+  paidOn?: string | null | undefined;
+}>;
+
+
+export type PayBonusLineSeparatelyMutation = { payBonusLineSeparately: { _id: string | null } | null };
+
+export type CancelBonusRunMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type CancelBonusRunMutation = { cancelBonusRun: { _id: string | null } | null };
+
+export type PagedHrBonusEmployeesQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrBonusEmployeesQuery = { pagedHrBonusEmployees: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
+
 export type AllJobsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -3511,6 +3679,191 @@ export type PagedHrLeaveConfirmationKarkunsQueryVariables = Exact<{
 
 export type PagedHrLeaveConfirmationKarkunsQuery = { pagedHrLeaveConfirmationKarkuns: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
 
+export type HrLoanPersonFieldsFragment = { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, employeeData: { job: { _id: string | null, name: string | null } | null } | null };
+
+export type HrLoanFieldsFragment = { _id: string | null, personId: string | null, loanType: string | null, amount: number | null, installmentAmount: number | null, startMonth: string | null, reason: string | null, status: string | null, approvedAt: string | null, approvedBy: string | null, rejectedAt: string | null, rejectedBy: string | null, rejectionReason: string | null, cancelledAt: string | null, cancelledBy: string | null, disbursedOn: string | null, disbursedBy: string | null, settledOn: string | null, writtenOffAt: string | null, writtenOffBy: string | null, isLegacy: boolean | null, version: number | null, outstanding: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, employeeData: { job: { _id: string | null, name: string | null } | null } | null } | null };
+
+export type HrLoanWriteOffFieldsFragment = { _id: string | null, loanId: string | null, personId: string | null, amount: number | null, reason: string | null, status: string | null, approvedAt: string | null, approvedBy: string | null, rejectedAt: string | null, rejectedBy: string | null, rejectionReason: string | null, cancelledAt: string | null, cancelledBy: string | null, version: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null };
+
+export type PagedHrLoansQueryVariables = Exact<{
+  personId?: string | null | undefined;
+  loanType?: string | null | undefined;
+  statuses?: Array<string | null | undefined> | string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrLoansQuery = { pagedHrLoans: { totalResults: number | null, data: Array<{ _id: string | null, personId: string | null, loanType: string | null, amount: number | null, installmentAmount: number | null, startMonth: string | null, reason: string | null, status: string | null, approvedAt: string | null, approvedBy: string | null, rejectedAt: string | null, rejectedBy: string | null, rejectionReason: string | null, cancelledAt: string | null, cancelledBy: string | null, disbursedOn: string | null, disbursedBy: string | null, settledOn: string | null, writtenOffAt: string | null, writtenOffBy: string | null, isLegacy: boolean | null, version: number | null, outstanding: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, employeeData: { job: { _id: string | null, name: string | null } | null } | null } | null } | null> | null } | null };
+
+export type HrLoanByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type HrLoanByIdQuery = { hrLoanById: { _id: string | null, personId: string | null, loanType: string | null, amount: number | null, installmentAmount: number | null, startMonth: string | null, reason: string | null, status: string | null, approvedAt: string | null, approvedBy: string | null, rejectedAt: string | null, rejectedBy: string | null, rejectionReason: string | null, cancelledAt: string | null, cancelledBy: string | null, disbursedOn: string | null, disbursedBy: string | null, settledOn: string | null, writtenOffAt: string | null, writtenOffBy: string | null, isLegacy: boolean | null, version: number | null, outstanding: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, transactions: Array<{ _id: string | null, month: string | null, date: string | null, type: string | null, amount: number | null, source: string | null, salaryId: string | null, remarks: string | null } | null> | null, writeOffs: Array<{ _id: string | null, loanId: string | null, personId: string | null, amount: number | null, reason: string | null, status: string | null, approvedAt: string | null, approvedBy: string | null, rejectedAt: string | null, rejectedBy: string | null, rejectionReason: string | null, cancelledAt: string | null, cancelledBy: string | null, version: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, employeeData: { job: { _id: string | null, name: string | null } | null } | null } | null } | null };
+
+export type HrLoansByPersonIdQueryVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type HrLoansByPersonIdQuery = { hrLoansByPersonId: Array<{ _id: string | null, personId: string | null, loanType: string | null, amount: number | null, installmentAmount: number | null, startMonth: string | null, reason: string | null, status: string | null, approvedAt: string | null, approvedBy: string | null, rejectedAt: string | null, rejectedBy: string | null, rejectionReason: string | null, cancelledAt: string | null, cancelledBy: string | null, disbursedOn: string | null, disbursedBy: string | null, settledOn: string | null, writtenOffAt: string | null, writtenOffBy: string | null, isLegacy: boolean | null, version: number | null, outstanding: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, employeeData: { job: { _id: string | null, name: string | null } | null } | null } | null } | null> | null };
+
+export type HrPersonLoanSummaryQueryVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type HrPersonLoanSummaryQuery = { hrPersonLoanSummary: { personId: string | null, outstanding: number | null, activeLoans: number | null } | null };
+
+export type RequestHrLoanMutationVariables = Exact<{
+  personId: string;
+  loanType: string;
+  amount: number;
+  installmentAmount?: number | null | undefined;
+  startMonth?: string | null | undefined;
+  reason?: string | null | undefined;
+}>;
+
+
+export type RequestHrLoanMutation = { requestHrLoan: { _id: string | null } | null };
+
+export type UpdateHrLoanRequestMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  loanType: string;
+  amount: number;
+  installmentAmount?: number | null | undefined;
+  startMonth?: string | null | undefined;
+  reason?: string | null | undefined;
+}>;
+
+
+export type UpdateHrLoanRequestMutation = { updateHrLoanRequest: { _id: string | null } | null };
+
+export type ApproveHrLoanMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type ApproveHrLoanMutation = { approveHrLoan: { _id: string | null } | null };
+
+export type RejectHrLoanMutationVariables = Exact<{
+  _id: string;
+  rejectionReason?: string | null | undefined;
+}>;
+
+
+export type RejectHrLoanMutation = { rejectHrLoan: { _id: string | null } | null };
+
+export type CancelHrLoanMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type CancelHrLoanMutation = { cancelHrLoan: { _id: string | null } | null };
+
+export type DisburseHrLoanMutationVariables = Exact<{
+  _id: string;
+  disbursedOn: string;
+  startMonth?: string | null | undefined;
+}>;
+
+
+export type DisburseHrLoanMutation = { disburseHrLoan: { _id: string | null } | null };
+
+export type RecordHrLoanRepaymentMutationVariables = Exact<{
+  _id: string;
+  amount: number;
+  date: string;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type RecordHrLoanRepaymentMutation = { recordHrLoanRepayment: { _id: string | null } | null };
+
+export type RescheduleHrLoanMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  installmentAmount: number;
+  startMonth: string;
+}>;
+
+
+export type RescheduleHrLoanMutation = { rescheduleHrLoan: { _id: string | null } | null };
+
+export type PagedHrLoanWriteOffsQueryVariables = Exact<{
+  personId?: string | null | undefined;
+  statuses?: Array<string | null | undefined> | string | null | undefined;
+  fromDate?: string | null | undefined;
+  toDate?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrLoanWriteOffsQuery = { pagedHrLoanWriteOffs: { totalResults: number | null, data: Array<{ _id: string | null, loanId: string | null, personId: string | null, amount: number | null, reason: string | null, status: string | null, approvedAt: string | null, approvedBy: string | null, rejectedAt: string | null, rejectedBy: string | null, rejectionReason: string | null, cancelledAt: string | null, cancelledBy: string | null, version: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, employeeData: { job: { _id: string | null, name: string | null } | null } | null } | null, loan: { _id: string | null, loanType: string | null, amount: number | null, outstanding: number | null } | null } | null> | null } | null };
+
+export type HrLoanWriteOffByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type HrLoanWriteOffByIdQuery = { hrLoanWriteOffById: { _id: string | null, loanId: string | null, personId: string | null, amount: number | null, reason: string | null, status: string | null, approvedAt: string | null, approvedBy: string | null, rejectedAt: string | null, rejectedBy: string | null, rejectionReason: string | null, cancelledAt: string | null, cancelledBy: string | null, version: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, employeeData: { job: { _id: string | null, name: string | null } | null } | null } | null, loan: { _id: string | null, personId: string | null, loanType: string | null, amount: number | null, installmentAmount: number | null, startMonth: string | null, reason: string | null, status: string | null, approvedAt: string | null, approvedBy: string | null, rejectedAt: string | null, rejectedBy: string | null, rejectionReason: string | null, cancelledAt: string | null, cancelledBy: string | null, disbursedOn: string | null, disbursedBy: string | null, settledOn: string | null, writtenOffAt: string | null, writtenOffBy: string | null, isLegacy: boolean | null, version: number | null, outstanding: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, transactions: Array<{ _id: string | null, month: string | null, date: string | null, type: string | null, amount: number | null, source: string | null, salaryId: string | null, remarks: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, employeeData: { job: { _id: string | null, name: string | null } | null } | null } | null } | null } | null };
+
+export type RequestHrLoanWriteOffMutationVariables = Exact<{
+  loanId: string;
+  amount: number;
+  reason: string;
+}>;
+
+
+export type RequestHrLoanWriteOffMutation = { requestHrLoanWriteOff: { _id: string | null } | null };
+
+export type UpdateHrLoanWriteOffMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  amount: number;
+  reason: string;
+}>;
+
+
+export type UpdateHrLoanWriteOffMutation = { updateHrLoanWriteOff: { _id: string | null } | null };
+
+export type ApproveHrLoanWriteOffMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type ApproveHrLoanWriteOffMutation = { approveHrLoanWriteOff: { _id: string | null } | null };
+
+export type RejectHrLoanWriteOffMutationVariables = Exact<{
+  _id: string;
+  rejectionReason?: string | null | undefined;
+}>;
+
+
+export type RejectHrLoanWriteOffMutation = { rejectHrLoanWriteOff: { _id: string | null } | null };
+
+export type CancelHrLoanWriteOffMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type CancelHrLoanWriteOffMutation = { cancelHrLoanWriteOff: { _id: string | null } | null };
+
+export type PagedHrLoanEmployeesQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrLoanEmployeesQuery = { pagedHrLoanEmployees: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
+
 export type AddHrEmployeesGroupMemberMutationVariables = Exact<{
   groupId: string;
   karkunId: string;
@@ -3633,7 +3986,7 @@ export type CurrentMonthSalariesQueryVariables = Exact<{
 }>;
 
 
-export type CurrentMonthSalariesQuery = { salariesByMonth: Array<{ _id: string | null, karkunId: string | null, month: string | null, jobId: string | null, salary: number | null, openingLoan: number | null, loanDeduction: number | null, newLoan: number | null, closingLoan: number | null, otherDeduction: number | null, arrears: number | null, netPayment: number | null, rashanMadad: number | null, approvedOn: string | null, approvedBy: string | null, approver: { _id: string | null, sharedData: { name: string | null } | null } | null, karkun: { _id: string | null, sharedData: { name: string | null, parentName: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, cnicNumber: string | null, contactNumber1: string | null } | null, employeeData: { bankAccountDetails: string | null } | null } | null, job: { _id: string | null, name: string | null } | null } | null> | null };
+export type CurrentMonthSalariesQuery = { salariesByMonth: Array<{ _id: string | null, karkunId: string | null, month: string | null, jobId: string | null, salary: number | null, openingLoan: number | null, loanDeduction: number | null, newLoan: number | null, closingLoan: number | null, otherDeduction: number | null, arrears: number | null, netPayment: number | null, rashanMadad: number | null, approvedOn: string | null, approvedBy: string | null, loanDeductions: Array<{ loanId: string | null, amount: number | null } | null> | null, bonuses: Array<{ bonusId: string | null, runId: string | null, name: string | null, amount: number | null } | null> | null, deductibleLoans: Array<{ _id: string | null, loanType: string | null, amount: number | null, installmentAmount: number | null, outstanding: number | null, status: string | null, reason: string | null } | null> | null, approver: { _id: string | null, sharedData: { name: string | null } | null } | null, karkun: { _id: string | null, sharedData: { name: string | null, parentName: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, cnicNumber: string | null, contactNumber1: string | null } | null, employeeData: { bankAccountDetails: string | null } | null } | null, job: { _id: string | null, name: string | null } | null } | null> | null };
 
 export type DeleteAllSalariesMutationVariables = Exact<{
   month: string;
@@ -3661,23 +4014,14 @@ export type PreviousMonthSalariesQuery = { salariesByMonth: Array<{ _id: string 
 export type UpdateSalaryMutationVariables = Exact<{
   _id: string;
   salary?: number | null | undefined;
-  openingLoan?: number | null | undefined;
-  loanDeduction?: number | null | undefined;
-  newLoan?: number | null | undefined;
   otherDeduction?: number | null | undefined;
   arrears?: number | null | undefined;
   rashanMadad?: number | null | undefined;
+  loanDeductions?: Array<Types.SalaryLoanDeductionInput | null | undefined> | Types.SalaryLoanDeductionInput | null | undefined;
 }>;
 
 
-export type UpdateSalaryMutation = { updateSalary: { _id: string | null, karkunId: string | null, jobId: string | null, month: string | null, salary: number | null, openingLoan: number | null, loanDeduction: number | null, newLoan: number | null, closingLoan: number | null, otherDeduction: number | null, arrears: number | null, netPayment: number | null, rashanMadad: number | null } | null };
-
-export type EidReceiptSalariesByIdsQueryVariables = Exact<{
-  ids: string;
-}>;
-
-
-export type EidReceiptSalariesByIdsQuery = { salariesByIds: Array<{ _id: string | null, karkunId: string | null, month: string | null, jobId: string | null, salary: number | null, karkun: { _id: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null } | null } | null, job: { _id: string | null, name: string | null } | null } | null> | null };
+export type UpdateSalaryMutation = { updateSalary: { _id: string | null, karkunId: string | null, jobId: string | null, month: string | null, salary: number | null, openingLoan: number | null, loanDeduction: number | null, newLoan: number | null, closingLoan: number | null, otherDeduction: number | null, arrears: number | null, netPayment: number | null, rashanMadad: number | null, loanDeductions: Array<{ loanId: string | null, amount: number | null } | null> | null, bonuses: Array<{ bonusId: string | null, runId: string | null, name: string | null, amount: number | null } | null> | null } | null };
 
 export type RashanReceiptSalariesByIdsQueryVariables = Exact<{
   ids: string;
@@ -3691,7 +4035,7 @@ export type SalaryReceiptSalariesByIdsQueryVariables = Exact<{
 }>;
 
 
-export type SalaryReceiptSalariesByIdsQuery = { salariesByIds: Array<{ _id: string | null, karkunId: string | null, month: string | null, jobId: string | null, salary: number | null, openingLoan: number | null, loanDeduction: number | null, newLoan: number | null, closingLoan: number | null, otherDeduction: number | null, arrears: number | null, netPayment: number | null, karkun: { _id: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null } | null } | null, job: { _id: string | null, name: string | null } | null } | null> | null };
+export type SalaryReceiptSalariesByIdsQuery = { salariesByIds: Array<{ _id: string | null, karkunId: string | null, month: string | null, jobId: string | null, salary: number | null, openingLoan: number | null, loanDeduction: number | null, newLoan: number | null, closingLoan: number | null, otherDeduction: number | null, arrears: number | null, netPayment: number | null, bonuses: Array<{ bonusId: string | null, name: string | null, amount: number | null } | null> | null, karkun: { _id: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null } | null } | null, job: { _id: string | null, name: string | null } | null } | null> | null };
 
 export type DutyAttendanceCardsQueryVariables = Exact<{
   month: string;

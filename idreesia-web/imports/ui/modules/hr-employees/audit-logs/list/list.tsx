@@ -30,6 +30,10 @@ const EntityTypeDisplayNames: Record<string, string> = {
   [EntityType.HR_LEAVE_TYPE]: 'Leave Type',
   [EntityType.HR_LEAVE_REQUEST]: 'Leave Request',
   [EntityType.HR_LEAVE_ADJUSTMENT]: 'Leave Adjustment',
+  [EntityType.HR_LOAN]: 'Loan',
+  [EntityType.HR_LOAN_WRITE_OFF]: 'Loan Write-off',
+  [EntityType.HR_BONUS_TYPE]: 'Bonus Type',
+  [EntityType.HR_BONUS_RUN]: 'Bonus Run',
 };
 
 // Where an entry's entity can be opened, when it has a page of its own.
@@ -44,6 +48,14 @@ const entityPath = (entityType: string, entityId: string) => {
       return paths.leaveTypesPath;
     case EntityType.HR_JOB_SHIFT:
       return paths.jobsPath;
+    case EntityType.HR_LOAN:
+      return paths.loanPath(entityId);
+    case EntityType.HR_LOAN_WRITE_OFF:
+      return paths.loanWriteOffPath(entityId);
+    case EntityType.HR_BONUS_TYPE:
+      return paths.bonusTypesPath;
+    case EntityType.HR_BONUS_RUN:
+      return paths.bonusRunPath(entityId);
     default:
       return null;
   }

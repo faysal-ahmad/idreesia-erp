@@ -21,12 +21,28 @@ export default class SubModulePaths {
     `${SubModulePaths.leavesPath}/${requestId}`;
 
   // ******************************************************************************
+  // Loans and write-offs
+  // ******************************************************************************
+  static loansPath = `${base}/loans`;
+  static loanPath = (loanId = ':loanId') => `${SubModulePaths.loansPath}/${loanId}`;
+  static loanWriteOffsPath = `${base}/loan-write-offs`;
+  static loanWriteOffPath = (writeOffId = ':writeOffId') =>
+    `${SubModulePaths.loanWriteOffsPath}/${writeOffId}`;
+
+  // ******************************************************************************
+  // Bonuses
+  // ******************************************************************************
+  static bonusesPath = `${base}/bonuses`;
+  static bonusRunPath = (runId = ':runId') => `${SubModulePaths.bonusesPath}/${runId}`;
+  static bonusRunReceiptsPath = (runId = ':runId') =>
+    `${SubModulePaths.bonusesPath}/${runId}/receipts`;
+
+  // ******************************************************************************
   // Salary Sheets
   // ******************************************************************************
   static salarySheetsPath = `${base}/salary-sheets`;
   static salarySheetsSalaryReceiptsPath = `${SubModulePaths.salarySheetsPath}/salary-receipts`;
   static salarySheetsRashanReceiptsPath = `${SubModulePaths.salarySheetsPath}/rashan-receipts`;
-  static salarySheetsEidReceiptsPath = `${SubModulePaths.salarySheetsPath}/eid-receipts`;
 
   // ******************************************************************************
   // Setup
@@ -36,6 +52,7 @@ export default class SubModulePaths {
     return `${SubModulePaths.jobsPath}/${jobId}`;
   }
   static leaveTypesPath = `${base}/leave-types`;
+  static bonusTypesPath = `${base}/bonus-types`;
 
   // ******************************************************************************
   // Administration

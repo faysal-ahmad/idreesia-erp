@@ -24,6 +24,25 @@ const CURRENT_MONTH_SALARIES: TypedDocumentNode<
       arrears
       netPayment
       rashanMadad
+      loanDeductions {
+        loanId
+        amount
+      }
+      bonuses {
+        bonusId
+        runId
+        name
+        amount
+      }
+      deductibleLoans {
+        _id
+        loanType
+        amount
+        installmentAmount
+        outstanding
+        status
+        reason
+      }
       approvedOn
       approvedBy
       approver {

@@ -72,7 +72,6 @@ interface ListProps {
   handleEditSalary(salary: SalaryListRow): void;
   handleViewSalaryReceipts(rows: SalaryListRow[]): void;
   handleViewRashanReceipts(rows: SalaryListRow[]): void;
-  handleViewEidReceipts(rows: SalaryListRow[]): void;
   handleDeleteSelectedSalaries(rows: SalaryListRow[]): void;
   handleDeleteAllSalaries(): void;
 }
@@ -117,7 +116,6 @@ const List = ({
   handleEditSalary,
   handleViewSalaryReceipts,
   handleViewRashanReceipts,
-  handleViewEidReceipts,
   handleDeleteSelectedSalaries,
   handleDeleteAllSalaries,
 }: ListProps) => {
@@ -508,16 +506,6 @@ const List = ({
         </>
       ),
       onClick: () => handleViewRashanReceipts(selectedRows),
-    },
-    {
-      key: '6',
-      label: (
-        <>
-          <PrinterOutlined />
-          &nbsp; Print Eid Receipts
-        </>
-      ),
-      onClick: () => handleViewEidReceipts(selectedRows),
     },
     ...deleteMenuItems,
   ];

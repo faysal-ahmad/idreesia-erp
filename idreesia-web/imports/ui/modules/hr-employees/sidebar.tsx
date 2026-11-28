@@ -7,6 +7,9 @@ import React, {
 import { type History } from 'history';
 import {
   AuditOutlined,
+  BankOutlined,
+  GiftOutlined,
+  StopOutlined,
   DollarOutlined,
   LaptopOutlined,
   SafetyCertificateOutlined,
@@ -38,6 +41,21 @@ const menuItems = [
     label: 'Leaves',
   },
   {
+    key: 'loans',
+    icon: <BankOutlined style={IconStyle} />,
+    label: 'Loans',
+  },
+  {
+    key: 'loan-write-offs',
+    icon: <StopOutlined style={IconStyle} />,
+    label: 'Write-offs',
+  },
+  {
+    key: 'bonuses',
+    icon: <GiftOutlined style={IconStyle} />,
+    label: 'Bonuses',
+  },
+  {
     key: 'salary-sheets',
     icon: <DollarOutlined style={IconStyle} />,
     label: 'Salary Sheets',
@@ -56,6 +74,11 @@ const menuItems = [
         key: 'leave-types',
         icon: <TagsOutlined style={IconStyle} />,
         label: 'Leave Types',
+      },
+      {
+        key: 'bonus-types',
+        icon: <TagsOutlined style={IconStyle} />,
+        label: 'Bonus Types',
       },
     ],
   },
@@ -108,6 +131,30 @@ const menuRouteMatches: MenuRouteMatch[] = [
     openKeys: [],
     subModuleName: SubModuleNames.leaves,
     matches: pathname => isPath(pathname, paths.leavesPath),
+  },
+  {
+    key: 'loans',
+    openKeys: [],
+    subModuleName: SubModuleNames.loans,
+    matches: pathname => isPath(pathname, paths.loansPath),
+  },
+  {
+    key: 'loan-write-offs',
+    openKeys: [],
+    subModuleName: SubModuleNames.loanWriteOffs,
+    matches: pathname => isPath(pathname, paths.loanWriteOffsPath),
+  },
+  {
+    key: 'bonuses',
+    openKeys: [],
+    subModuleName: SubModuleNames.bonuses,
+    matches: pathname => isPath(pathname, paths.bonusesPath),
+  },
+  {
+    key: 'bonus-types',
+    openKeys: ['employee-setup'],
+    subModuleName: SubModuleNames.bonusTypes,
+    matches: pathname => isPath(pathname, paths.bonusTypesPath),
   },
   {
     key: 'leave-types',
@@ -204,6 +251,22 @@ const Sidebar = ({ history }: SidebarProps) => {
 
       case 'leave-types':
         history.push(paths.leaveTypesPath);
+        break;
+
+      case 'bonus-types':
+        history.push(paths.bonusTypesPath);
+        break;
+
+      case 'loans':
+        history.push(paths.loansPath);
+        break;
+
+      case 'loan-write-offs':
+        history.push(paths.loanWriteOffsPath);
+        break;
+
+      case 'bonuses':
+        history.push(paths.bonusesPath);
         break;
 
       case 'audit-logs':

@@ -17,6 +17,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.addBonusLine": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_BONUSES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.addCommitteeMember": [
     {
       "args": {
@@ -333,6 +343,36 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkCommitteeAccess",
     },
   ],
+  "Mutation.approveBonusRun": [
+    {
+      "args": {
+        "permissions": [
+          "HR_APPROVE_BONUSES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.approveHrLoan": [
+    {
+      "args": {
+        "permissions": [
+          "HR_APPROVE_LOANS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.approveHrLoanWriteOff": [
+    {
+      "args": {
+        "permissions": [
+          "HR_APPROVE_LOAN_WRITE_OFFS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.approveIssuanceForms": [
     {
       "args": {
@@ -414,6 +454,36 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "physicalStoreIdArgName": "physicalStoreId",
       },
       "directive": "checkStoreAccess",
+    },
+  ],
+  "Mutation.cancelBonusRun": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_BONUSES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.cancelHrLoan": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_LOANS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.cancelHrLoanWriteOff": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_LOANS",
+        ],
+      },
+      "directive": "checkPermissions",
     },
   ],
   "Mutation.cancelLeaveRequest": [
@@ -537,6 +607,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createBonusRun": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_BONUSES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createBonusType": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -1347,6 +1437,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.disburseHrLoan": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_LOANS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.enableCommitteeFeature": [
     {
       "args": {
@@ -1417,6 +1517,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.markBonusRunPaid": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_BONUSES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.markPurchasingOrderSent": [
     {
       "args": {
@@ -1443,6 +1553,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "ADMIN_MANAGE_COMMITTEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.payBonusLineSeparately": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_BONUSES",
         ],
       },
       "directive": "checkPermissions",
@@ -1500,11 +1620,51 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkStoreAccess",
     },
   ],
+  "Mutation.recordHrLoanRepayment": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_LOANS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.recordLeaveConfirmation": [
     {
       "args": {
         "permissions": [
           "HR_MANAGE_LEAVES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.regenerateBonusRun": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_BONUSES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.rejectHrLoan": [
+    {
+      "args": {
+        "permissions": [
+          "HR_APPROVE_LOANS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.rejectHrLoanWriteOff": [
+    {
+      "args": {
+        "permissions": [
+          "HR_APPROVE_LOAN_WRITE_OFFS",
         ],
       },
       "directive": "checkPermissions",
@@ -1575,6 +1735,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeBonusLine": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_BONUSES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeBonusType": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -2194,11 +2374,41 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkStoreAccess",
     },
   ],
+  "Mutation.requestHrLoan": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_LOANS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.requestHrLoanWriteOff": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_LOANS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.requestPurchasingPettyCashReplenishment": [
     {
       "args": {
         "permissions": [
           "PURCHASING_MANAGE_PETTY_CASH_VOUCHERS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.rescheduleHrLoan": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_LOANS",
         ],
       },
       "directive": "checkPermissions",
@@ -2612,6 +2822,36 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "superAdminOnly",
     },
   ],
+  "Mutation.updateBonusLine": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_BONUSES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateBonusRun": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_BONUSES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateBonusType": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.updateCity": [
     {
       "args": {
@@ -2727,6 +2967,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateHrLoanRequest": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_LOANS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateHrLoanWriteOff": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_LOANS",
         ],
       },
       "directive": "checkPermissions",
@@ -4144,6 +4404,19 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.allBonusTypes": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_BONUSES",
+          "HR_MANAGE_BONUSES",
+          "HR_APPROVE_BONUSES",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.allCommitteeFeatures": [
     {
       "args": {
@@ -4306,6 +4579,30 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_KARKUNS",
           "HR_MANAGE_KARKUNS",
           "HR_MANAGE_KARKUNS_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.bonusLinesByPersonId": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_BONUSES",
+          "HR_MANAGE_BONUSES",
+          "HR_APPROVE_BONUSES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.bonusRunById": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_BONUSES",
+          "HR_MANAGE_BONUSES",
+          "HR_APPROVE_BONUSES",
         ],
       },
       "directive": "checkPermissions",
@@ -4586,6 +4883,60 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.hrLoanById": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_LOANS",
+          "HR_MANAGE_LOANS",
+          "HR_APPROVE_LOANS",
+          "HR_APPROVE_LOAN_WRITE_OFFS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrLoanWriteOffById": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_LOANS",
+          "HR_MANAGE_LOANS",
+          "HR_APPROVE_LOANS",
+          "HR_APPROVE_LOAN_WRITE_OFFS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrLoansByPersonId": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_LOANS",
+          "HR_MANAGE_LOANS",
+          "HR_APPROVE_LOANS",
+          "HR_APPROVE_LOAN_WRITE_OFFS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrPersonLoanSummary": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_LOANS",
+          "HR_MANAGE_LOANS",
+          "HR_APPROVE_LOANS",
+          "HR_APPROVE_LOAN_WRITE_OFFS",
+          "HR_VIEW_EMPLOYEES",
+          "HR_MANAGE_EMPLOYEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.inboxConversation": [
     {
       "args": {
@@ -4837,6 +5188,18 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.pagedBonusRuns": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_BONUSES",
+          "HR_MANAGE_BONUSES",
+          "HR_APPROVE_BONUSES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.pagedDeletedPeople": [
     {
       "args": {
@@ -4862,6 +5225,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "ADMIN_MANAGE_FREE_FORM_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedHrBonusEmployees": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_BONUSES",
         ],
       },
       "directive": "checkPermissions",
@@ -4964,6 +5337,42 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_LEAVES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedHrLoanEmployees": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_LOANS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedHrLoanWriteOffs": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_LOANS",
+          "HR_MANAGE_LOANS",
+          "HR_APPROVE_LOANS",
+          "HR_APPROVE_LOAN_WRITE_OFFS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedHrLoans": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_LOANS",
+          "HR_MANAGE_LOANS",
+          "HR_APPROVE_LOANS",
+          "HR_APPROVE_LOAN_WRITE_OFFS",
         ],
       },
       "directive": "checkPermissions",

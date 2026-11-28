@@ -13,6 +13,7 @@ import AttachmentsList from './attachments-list';
 import EmploymentInfo from './employment-info';
 import EmploymentHistory from './employment-history';
 import { EmployeeLeaves } from '/imports/ui/modules/hr-employees/leaves';
+import { EmployeePayments } from '/imports/ui/modules/hr-employees/loans';
 import SalarySheets from './salary-sheets';
 import { HR_EMPLOYEE_BY_ID } from '../gql';
 
@@ -24,6 +25,7 @@ const TAB_EMPLOYMENT = 'employment';
 const TAB_SALARIES = 'salaries';
 const TAB_HISTORY = 'history';
 const TAB_LEAVES = 'leaves';
+const TAB_LOANS = 'loans';
 
 const VALID_TAB_KEYS = new Set([
   TAB_GENERAL,
@@ -32,6 +34,7 @@ const VALID_TAB_KEYS = new Set([
   TAB_SALARIES,
   TAB_HISTORY,
   TAB_LEAVES,
+  TAB_LOANS,
 ]);
 
 const normalizeTabKey = (key: string) => {
@@ -125,6 +128,11 @@ const EditForm = ({ match, location, history }: Props) => {
           key: TAB_LEAVES,
           label: 'Leaves',
           children: <EmployeeLeaves employeeId={employeeId} />,
+        },
+        {
+          key: TAB_LOANS,
+          label: 'Loans & Bonuses',
+          children: <EmployeePayments employeeId={employeeId} />,
         },
         {
           key: TAB_SALARIES,

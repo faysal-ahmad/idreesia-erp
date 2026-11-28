@@ -60,6 +60,25 @@ export const HrEmployeesPermissionCatalog: HrPermissionGroup[] = [
     ],
   },
   {
+    featureKey: 'loans',
+    featureName: 'Loans',
+    permissions: [
+      { key: Permissions.HR_VIEW_LOANS, name: 'View Loans', description: 'See loans, salary advances, their repayments and write-offs' },
+      { key: Permissions.HR_MANAGE_LOANS, name: 'Manage Loans', description: 'Request, disburse, reschedule and record repayments of loans and salary advances, and request write-offs' },
+      { key: Permissions.HR_APPROVE_LOANS, name: 'Approve Loans', description: 'Approve or reject loans and salary advances' },
+      { key: Permissions.HR_APPROVE_LOAN_WRITE_OFFS, name: 'Approve Loan Write-offs', description: 'Approve or reject loan write-offs' },
+    ],
+  },
+  {
+    featureKey: 'bonuses',
+    featureName: 'Bonuses',
+    permissions: [
+      { key: Permissions.HR_VIEW_BONUSES, name: 'View Bonuses', description: 'See bonus runs and the bonuses in them' },
+      { key: Permissions.HR_MANAGE_BONUSES, name: 'Manage Bonuses', description: 'Create bonus runs, adjust them before approval, mark them paid and cancel them' },
+      { key: Permissions.HR_APPROVE_BONUSES, name: 'Approve Bonuses', description: 'Approve bonus runs' },
+    ],
+  },
+  {
     featureKey: 'administration',
     featureName: 'Administration',
     permissions: [

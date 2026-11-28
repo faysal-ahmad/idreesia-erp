@@ -1,137 +1,169 @@
-import React, { Component } from 'react';
-import { Button, Col, Form, Row } from 'antd';
+import React from 'react';
+import { Button, Col, Descriptions, Divider, Form, InputNumber, Row, Typography } from 'antd';
 import { CloseCircleOutlined, SaveOutlined } from '@ant-design/icons';
 
+import {
+  LoanTypeNames,
+  type LoanTypeValue,
+} from 'meteor/idreesia-common/constants/hr/payments';
 import type { UpdateSalaryMutationVariables } from 'meteor/idreesia-common/types/client-operations';
-import { InputNumberField } from '/imports/ui/modules/helpers/fields';
+
+import { formatAmount } from '../../common/payments/payments-display';
 
 const formItemLayout = {
   labelCol: { span: 12 },
-  wrapperCol: { span: 6 },
+  wrapperCol: { span: 12 },
 };
 
-interface SalaryRecord {
+export interface EditableSalary {
   _id: string;
   salary?: number | null;
   rashanMadad?: number | null;
-  openingLoan?: number | null;
-  loanDeduction?: number | null;
-  newLoan?: number | null;
   otherDeduction?: number | null;
   arrears?: number | null;
+  openingLoan?: number | null;
+  newLoan?: number | null;
+  closingLoan?: number | null;
+  loanDeduction?: number | null;
+  loanDeductions?: Array<{ loanId?: string | null; amount?: number | null } | null> | null;
+  bonuses?: Array<{ bonusId?: string | null; name?: string | null; amount?: number | null } | null> | null;
+  deductibleLoans?: Array<{
+    _id?: string | null;
+    loanType?: string | null;
+    amount?: number | null;
+    outstanding?: number | null;
+    reason?: string | null;
+  } | null> | null;
 }
 
-interface SalaryValues extends Omit<SalaryRecord, '_id'> {}
-
 interface EditFormProps {
-  salary: SalaryRecord;
+  salary: EditableSalary;
   handleSave(values: UpdateSalaryMutationVariables): void;
   handleCancel(): void;
 }
 
-class EditForm extends Component<EditFormProps> {
-  handleFinish = ({
-    salary,
-    rashanMadad,
-    openingLoan,
-    loanDeduction,
-    newLoan,
-    otherDeduction,
-    arrears,
-  }: SalaryValues) => {
-    const { salary: salaryObj, handleSave } = this.props;
+const loanField = (loanId: string) => `loan_${loanId}`;
+
+/**
+ * Edits a salary row. Loans are deducted per loan; the opening, new and
+ * closing loan amounts come from the loan register and are shown only.
+ * Bonuses come from bonus runs and are changed there.
+ */
+const EditForm = ({ salary, handleSave, handleCancel }: EditFormProps) => {
+  const deducted = new Map(
+    (salary.loanDeductions ?? []).map(line => [line?.loanId ?? '', line?.amount ?? 0])
+  );
+  const loans = (salary.deductibleLoans ?? []).filter(loan => !!loan?._id);
+  // A row from before the loan register keeps its old loan figures.
+  const legacyRow = !salary.loanDeductions;
+  const bonuses = (salary.bonuses ?? []).filter(Boolean);
+
+  const initialValues: Record<string, number> = {
+    salary: salary.salary ?? 0,
+    rashanMadad: salary.rashanMadad ?? 0,
+    otherDeduction: salary.otherDeduction ?? 0,
+    arrears: salary.arrears ?? 0,
+  };
+  for (const loan of loans) initialValues[loanField(loan!._id!)] = deducted.get(loan!._id!) ?? 0;
+
+  const handleFinish = (values: Record<string, number | null>) => {
     handleSave({
-      _id: salaryObj._id,
-      salary: salary || 0,
-      rashanMadad: rashanMadad || 0,
-      openingLoan: openingLoan || 0,
-      loanDeduction: loanDeduction || 0,
-      newLoan: newLoan || 0,
-      otherDeduction: otherDeduction || 0,
-      arrears: arrears || 0,
+      _id: salary._id,
+      salary: values.salary || 0,
+      rashanMadad: values.rashanMadad || 0,
+      otherDeduction: values.otherDeduction || 0,
+      arrears: values.arrears || 0,
+      loanDeductions:
+        legacyRow && !loans.length
+          ? null
+          : loans.map(loan => ({
+              loanId: loan!._id!,
+              amount: values[loanField(loan!._id!)] || 0,
+            })),
     });
   };
 
-  render() {
-    const { salary } = this.props;
+  return (
+    <Form layout="horizontal" onFinish={handleFinish} initialValues={initialValues} style={{ width: '100%' }}>
+      <Row gutter={24}>
+        <Col span={12}>
+          <Form.Item name="salary" label="Salary" {...formItemLayout}>
+            <InputNumber min={0} style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="rashanMadad" label="Rashan" {...formItemLayout}>
+            <InputNumber min={0} style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="otherDeduction" label="Other Deduction" {...formItemLayout}>
+            <InputNumber min={0} style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="arrears" label="Arrears" {...formItemLayout}>
+            <InputNumber min={0} style={{ width: '100%' }} />
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Descriptions
+            column={1}
+            size="small"
+            items={[
+              { key: 'opening', label: 'Opening Loan', children: formatAmount(salary.openingLoan ?? 0) },
+              { key: 'new', label: 'New Loan', children: formatAmount(salary.newLoan ?? 0) },
+              { key: 'closing', label: 'Closing Loan', children: formatAmount(salary.closingLoan ?? 0) },
+            ]}
+          />
+          {bonuses.length ? (
+            <Descriptions
+              style={{ marginTop: 8 }}
+              column={1}
+              size="small"
+              items={bonuses.map(bonus => ({
+                key: bonus!.bonusId ?? '',
+                label: bonus!.name,
+                children: formatAmount(bonus!.amount),
+              }))}
+            />
+          ) : null}
+        </Col>
+      </Row>
 
-    return (
-      <Form layout="horizontal" onFinish={this.handleFinish}>
-        <Row>
-          <Col span={10}>
-            <InputNumberField
-              fieldName="salary"
-              fieldLabel="Salary"
-              minValue={0}
-              initialValue={salary.salary}
-              fieldLayout={formItemLayout}
-            />
-            <InputNumberField
-              fieldName="rashanMadad"
-              fieldLabel="Rashan"
-              minValue={0}
-              initialValue={salary.rashanMadad}
-              fieldLayout={formItemLayout}
-            />
-            <InputNumberField
-              fieldName="otherDeduction"
-              fieldLabel="Other Deduction"
-              minValue={0}
-              initialValue={salary.otherDeduction}
-              fieldLayout={formItemLayout}
-            />
-            <InputNumberField
-              fieldName="arrears"
-              fieldLabel="Arrears"
-              minValue={0}
-              initialValue={salary.arrears}
-              fieldLayout={formItemLayout}
-            />
-          </Col>
-          <Col span={10}>
-            <InputNumberField
-              fieldName="openingLoan"
-              fieldLabel="Opening Loan"
-              minValue={0}
-              initialValue={salary.openingLoan}
-              fieldLayout={formItemLayout}
-            />
-            <InputNumberField
-              fieldName="loanDeduction"
-              fieldLabel="Loan Deduction"
-              minValue={0}
-              initialValue={salary.loanDeduction}
-              fieldLayout={formItemLayout}
-            />
-            <InputNumberField
-              fieldName="newLoan"
-              fieldLabel="New Loan"
-              minValue={0}
-              initialValue={salary.newLoan}
-              fieldLayout={formItemLayout}
-            />
-          </Col>
-        </Row>
-
-        <Row justify="start">
-          <Col offset={10}>
-            <Button
-              size="large"
-              type="default"
-              icon={<CloseCircleOutlined />}
-              onClick={this.props.handleCancel}
+      <Divider plain style={{ margin: '8px 0 16px' }}>
+        Loan Deductions
+      </Divider>
+      {loans.length ? (
+        loans.map(loan => {
+          const already = deducted.get(loan!._id!) ?? 0;
+          const max = (loan!.outstanding ?? 0) + already;
+          return (
+            <Form.Item
+              key={loan!._id}
+              name={loanField(loan!._id!)}
+              label={`${LoanTypeNames[loan!.loanType as LoanTypeValue] ?? 'Loan'} of ${formatAmount(loan!.amount)}`}
+              extra={`Can deduct up to ${formatAmount(max)}${loan!.reason ? ` · ${loan!.reason}` : ''}`}
+              labelCol={{ span: 8 }}
+              wrapperCol={{ span: 8 }}
             >
-              Cancel
-            </Button>
-            &nbsp;
-            <Button size="large" type="primary" icon={<SaveOutlined />} htmlType="submit">
-              Save
-            </Button>
-          </Col>
-        </Row>
-      </Form>
-    );
-  }
-}
+              <InputNumber min={0} max={max} style={{ width: '100%' }} />
+            </Form.Item>
+          );
+        })
+      ) : (
+        <Typography.Text type="secondary">
+          {legacyRow && salary.loanDeduction
+            ? `Loan deduction of ${formatAmount(salary.loanDeduction)} from the old salary sheets.`
+            : 'No loans to deduct.'}
+        </Typography.Text>
+      )}
+
+      <Row justify="end" style={{ marginTop: 16 }}>
+        <Button size="large" type="default" icon={<CloseCircleOutlined />} onClick={handleCancel}>
+          Cancel
+        </Button>
+        &nbsp;
+        <Button size="large" type="primary" icon={<SaveOutlined />} htmlType="submit">
+          Save
+        </Button>
+      </Row>
+    </Form>
+  );
+};
 
 export default EditForm;

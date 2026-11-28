@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import dayjs, { type Dayjs } from 'dayjs';
-import { useMutation } from '@apollo/client/react';
-import { DatePicker, Form, Input, Modal, Select } from 'antd';
+import { useMutation, useQuery } from '@apollo/client/react';
+import { Alert, DatePicker, Form, Input, Modal, Select } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
 import {
@@ -10,6 +10,8 @@ import {
 } from 'meteor/idreesia-common/constants/hr/employment';
 
 import { EXIT_EMPLOYEE, LIFECYCLE_REFETCH_QUERIES } from '../gql';
+import { HR_PERSON_LOAN_SUMMARY } from '../../loans/gql';
+import { formatAmount } from '../../common/payments/payments-display';
 import { modalFormLayout, toDateVariable } from './shared';
 
 interface FormValues {
@@ -30,6 +32,13 @@ const ExitEmployeeModal = ({ personId, personName, onClose }: Props) => {
   const [exitEmployee, { loading }] = useMutation(EXIT_EMPLOYEE, {
     refetchQueries: LIFECYCLE_REFETCH_QUERIES,
   });
+  // Ending employment never blocks on a loan; HR is only told what is owed.
+  const { data: loanData } = useQuery(HR_PERSON_LOAN_SUMMARY, {
+    variables: { personId: personId ?? '' },
+    skip: !personId,
+    fetchPolicy: 'network-only',
+  });
+  const owed = loanData?.hrPersonLoanSummary?.outstanding ?? 0;
 
   useEffect(() => {
     if (personId) {
@@ -75,6 +84,14 @@ const ExitEmployeeModal = ({ personId, personName, onClose }: Props) => {
       onCancel={onClose}
       forceRender
     >
+      {owed > 0 ? (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message={`This employee still owes ${formatAmount(owed)} on loans. Recover it from the final salary, record a repayment, or request a write-off.`}
+        />
+      ) : null}
       <Form form={form} layout="horizontal" style={{ width: '100%' }}>
         <Form.Item
           name="endDate"

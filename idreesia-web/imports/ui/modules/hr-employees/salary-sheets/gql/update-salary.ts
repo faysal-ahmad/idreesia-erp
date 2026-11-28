@@ -12,22 +12,18 @@ const UPDATE_SALARY: TypedDocumentNode<
   mutation updateSalary(
     $_id: String!
     $salary: Int
-    $openingLoan: Int
-    $loanDeduction: Int
-    $newLoan: Int
     $otherDeduction: Int
     $arrears: Int
     $rashanMadad: Int
+    $loanDeductions: [SalaryLoanDeductionInput]
   ) {
     updateSalary(
       _id: $_id
       salary: $salary
-      openingLoan: $openingLoan
-      loanDeduction: $loanDeduction
-      newLoan: $newLoan
       otherDeduction: $otherDeduction
       arrears: $arrears
       rashanMadad: $rashanMadad
+      loanDeductions: $loanDeductions
     ) {
       _id
       karkunId
@@ -42,6 +38,16 @@ const UPDATE_SALARY: TypedDocumentNode<
       arrears
       netPayment
       rashanMadad
+      loanDeductions {
+        loanId
+        amount
+      }
+      bonuses {
+        bonusId
+        runId
+        name
+        amount
+      }
     }
   }
 `;

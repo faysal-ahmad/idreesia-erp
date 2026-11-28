@@ -182,6 +182,46 @@ export const HrEmployeesPermissionsData: PermissionNode = {
         },
       ],
     },
+    {
+      title: 'Loans',
+      key: 'module-hr-employees-loans',
+      children: [
+        {
+          title: 'View Loans',
+          key: PermissionConstants.HR_VIEW_LOANS,
+        },
+        {
+          title: 'Manage Loans',
+          key: PermissionConstants.HR_MANAGE_LOANS,
+        },
+        {
+          title: 'Approve Loans',
+          key: PermissionConstants.HR_APPROVE_LOANS,
+        },
+        {
+          title: 'Approve Loan Write-offs',
+          key: PermissionConstants.HR_APPROVE_LOAN_WRITE_OFFS,
+        },
+      ],
+    },
+    {
+      title: 'Bonuses',
+      key: 'module-hr-employees-bonuses',
+      children: [
+        {
+          title: 'View Bonuses',
+          key: PermissionConstants.HR_VIEW_BONUSES,
+        },
+        {
+          title: 'Manage Bonuses',
+          key: PermissionConstants.HR_MANAGE_BONUSES,
+        },
+        {
+          title: 'Approve Bonuses',
+          key: PermissionConstants.HR_APPROVE_BONUSES,
+        },
+      ],
+    },
   ],
 };
 

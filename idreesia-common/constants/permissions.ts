@@ -40,6 +40,15 @@ const Permissions = {
   HR_MANAGE_LEAVES: 'hr-employees-manage-leaves',
   HR_APPROVE_LEAVES: 'hr-employees-approve-leaves',
 
+  HR_VIEW_LOANS: 'hr-employees-view-loans',
+  HR_MANAGE_LOANS: 'hr-employees-manage-loans',
+  HR_APPROVE_LOANS: 'hr-employees-approve-loans',
+  HR_APPROVE_LOAN_WRITE_OFFS: 'hr-employees-approve-loan-write-offs',
+
+  HR_VIEW_BONUSES: 'hr-employees-view-bonuses',
+  HR_MANAGE_BONUSES: 'hr-employees-manage-bonuses',
+  HR_APPROVE_BONUSES: 'hr-employees-approve-bonuses',
+
   HR_EMPLOYEES_VIEW_AUDIT_LOGS: 'hr-employees-view-audit-logs',
   HR_EMPLOYEES_MANAGE_PERMISSIONS: 'hr-employees-manage-permissions',
 

@@ -35,6 +35,11 @@ const SALARY_RECEIPT_SALARIES_BY_IDS: TypedDocumentNode<
       otherDeduction
       arrears
       netPayment
+      bonuses {
+        bonusId
+        name
+        amount
+      }
       karkun {
         _id
         sharedData {

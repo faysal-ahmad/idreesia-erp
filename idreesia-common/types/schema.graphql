@@ -100,6 +100,13 @@ enum Permission {
   HR_VIEW_LEAVES
   HR_MANAGE_LEAVES
   HR_APPROVE_LEAVES
+  HR_VIEW_LOANS
+  HR_MANAGE_LOANS
+  HR_APPROVE_LOANS
+  HR_APPROVE_LOAN_WRITE_OFFS
+  HR_VIEW_BONUSES
+  HR_MANAGE_BONUSES
+  HR_APPROVE_BONUSES
   HR_EMPLOYEES_VIEW_AUDIT_LOGS
   HR_EMPLOYEES_MANAGE_PERMISSIONS
 
@@ -1407,6 +1414,171 @@ extend type Query {
     @checkPermissions(permissions: [HR_EMPLOYEES_VIEW_AUDIT_LOGS])
 }
 
+type BonusTypeType {
+  _id: String
+  name: String
+  # salary-multiple or fixed: pre-fills new runs of this type.
+  defaultBasis: String
+  defaultValue: Float
+  isActive: Boolean
+
+  # Runs using it; a used type can't be deleted.
+  usedCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type BonusRunType {
+  _id: String
+  name: String
+  bonusTypeId: String
+  # MM-yyyy: everyone employed in this month gets a line.
+  month: String
+  basis: String
+  value: Float
+  # separate or with-salary
+  paymentMode: String
+  # MM-yyyy: the salary month a with-salary run is paid in.
+  salaryMonth: String
+  remarks: String
+  status: String
+  approvedAt: String
+  approvedBy: String
+  paidOn: String
+  cancelledAt: String
+  cancelledBy: String
+  version: Int
+
+  bonusType: BonusTypeType
+  employees: Int
+  total: Float
+  lines: [BonusLineType]
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedBonusRunType {
+  totalResults: Int
+  data: [BonusRunType]
+}
+
+# One employee's bonus in a run.
+type BonusLineType {
+  _id: String
+  runId: String
+  personId: String
+  amount: Float
+  # The monthly salary a salary-multiple amount came from.
+  basisSalary: Float
+  jobId: String
+  remarks: String
+  # The salary row a with-salary bonus was added to.
+  salaryId: String
+  paidOn: String
+
+  person: HrEmployeeType
+  job: JobType
+  run: BonusRunType
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+extend type Query {
+  allBonusTypes: [BonusTypeType]
+    @checkPermissions(permissions: [HR_VIEW_BONUSES, HR_MANAGE_BONUSES, HR_APPROVE_BONUSES, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+
+  pagedBonusRuns(
+    bonusTypeId: String
+    year: String
+    statuses: [String]
+    pageIndex: String
+    pageSize: String
+  ): PagedBonusRunType
+    @checkPermissions(permissions: [HR_VIEW_BONUSES, HR_MANAGE_BONUSES, HR_APPROVE_BONUSES])
+  bonusRunById(_id: String!): BonusRunType
+    @checkPermissions(permissions: [HR_VIEW_BONUSES, HR_MANAGE_BONUSES, HR_APPROVE_BONUSES])
+  bonusLinesByPersonId(personId: String!): [BonusLineType]
+    @checkPermissions(permissions: [HR_VIEW_BONUSES, HR_MANAGE_BONUSES, HR_APPROVE_BONUSES])
+
+  # Employees, to add to a bonus run.
+  pagedHrBonusEmployees(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+}
+
+extend type Mutation {
+  createBonusType(
+    name: String!
+    defaultBasis: String!
+    defaultValue: Float!
+    isActive: Boolean!
+  ): BonusTypeType
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
+  updateBonusType(
+    _id: String!
+    name: String!
+    defaultBasis: String!
+    defaultValue: Float!
+    isActive: Boolean!
+  ): BonusTypeType
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
+  removeBonusType(_id: String!): Int
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
+
+  createBonusRun(
+    name: String!
+    bonusTypeId: String!
+    month: String!
+    basis: String!
+    value: Float!
+    paymentMode: String!
+    salaryMonth: String
+    remarks: String
+  ): BonusRunType
+    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+  updateBonusRun(
+    _id: String!
+    version: Int!
+    name: String!
+    basis: String!
+    value: Float!
+    paymentMode: String!
+    salaryMonth: String
+    remarks: String
+  ): BonusRunType
+    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+  regenerateBonusRun(_id: String!, version: Int!): BonusRunType
+    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+  addBonusLine(runId: String!, personId: String!, amount: Float, remarks: String): BonusLineType
+    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+  updateBonusLine(_id: String!, amount: Float!, remarks: String): BonusLineType
+    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+  removeBonusLine(_id: String!): Boolean
+    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+  approveBonusRun(_id: String!): BonusRunType
+    @checkPermissions(permissions: [HR_APPROVE_BONUSES])
+  markBonusRunPaid(_id: String!, paidOn: String): BonusRunType
+    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+  payBonusLineSeparately(_id: String!, paidOn: String): BonusLineType
+    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+  cancelBonusRun(_id: String!): BonusRunType
+    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+}
+
 # An employee: the person, with their employment details. This is the only
 # type that exposes employeeData, and only employee management (and the leave
 # screens, which are about employees) return it. Karkun management returns
@@ -1866,6 +2038,195 @@ extend type Mutation {
     @checkPermissions(permissions: [HR_MANAGE_LEAVES])
 }
 
+type HrLoanType {
+  _id: String
+  personId: String
+  # loan or salary-advance
+  loanType: String
+  amount: Float
+  installmentAmount: Float
+  # MM-yyyy: the first salary month it is deducted from.
+  startMonth: String
+  reason: String
+  status: String
+  approvedAt: String
+  approvedBy: String
+  rejectedAt: String
+  rejectedBy: String
+  rejectionReason: String
+  cancelledAt: String
+  cancelledBy: String
+  disbursedOn: String
+  disbursedBy: String
+  settledOn: String
+  writtenOffAt: String
+  writtenOffBy: String
+  # Carried over from the running balances on old salary sheets.
+  isLegacy: Boolean
+  version: Int
+
+  person: HrEmployeeType
+  # What is still owed.
+  outstanding: Float
+  transactions: [HrLoanTransactionType]
+  writeOffs: [HrLoanWriteOffType]
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedHrLoanType {
+  totalResults: Int
+  data: [HrLoanType]
+}
+
+type HrLoanTransactionType {
+  _id: String
+  loanId: String
+  month: String
+  date: String
+  # disbursement, repayment, adjustment or write-off
+  type: String
+  # Positive, except an adjustment, which is signed.
+  amount: Float
+  # salary, manual or migration
+  source: String
+  salaryId: String
+  writeOffId: String
+  remarks: String
+  createdAt: String
+  createdBy: String
+}
+
+type HrLoanWriteOffType {
+  _id: String
+  loanId: String
+  personId: String
+  amount: Float
+  reason: String
+  status: String
+  approvedAt: String
+  approvedBy: String
+  rejectedAt: String
+  rejectedBy: String
+  rejectionReason: String
+  cancelledAt: String
+  cancelledBy: String
+  version: Int
+
+  loan: HrLoanType
+  person: HrEmployeeType
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedHrLoanWriteOffType {
+  totalResults: Int
+  data: [HrLoanWriteOffType]
+}
+
+type HrPersonLoanSummaryType {
+  personId: String
+  outstanding: Float
+  activeLoans: Int
+}
+
+extend type Query {
+  pagedHrLoans(
+    personId: String
+    loanType: String
+    statuses: [String]
+    pageIndex: String
+    pageSize: String
+  ): PagedHrLoanType
+    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+  hrLoanById(_id: String!): HrLoanType
+    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+  hrLoansByPersonId(personId: String!): [HrLoanType]
+    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+
+  # What an employee owes; also shown when they are exited.
+  hrPersonLoanSummary(personId: String!): HrPersonLoanSummaryType
+    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS, HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+
+  pagedHrLoanWriteOffs(
+    personId: String
+    statuses: [String]
+    fromDate: String
+    toDate: String
+    pageIndex: String
+    pageSize: String
+  ): PagedHrLoanWriteOffType
+    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+  hrLoanWriteOffById(_id: String!): HrLoanWriteOffType
+    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+
+  # Current employees, to request a loan for.
+  pagedHrLoanEmployees(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+}
+
+extend type Mutation {
+  requestHrLoan(
+    personId: String!
+    loanType: String!
+    amount: Float!
+    installmentAmount: Float
+    startMonth: String
+    reason: String
+  ): HrLoanType
+    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+  updateHrLoanRequest(
+    _id: String!
+    version: Int!
+    loanType: String!
+    amount: Float!
+    installmentAmount: Float
+    startMonth: String
+    reason: String
+  ): HrLoanType
+    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+  cancelHrLoan(_id: String!): HrLoanType
+    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+  approveHrLoan(_id: String!): HrLoanType
+    @checkPermissions(permissions: [HR_APPROVE_LOANS])
+  rejectHrLoan(_id: String!, rejectionReason: String): HrLoanType
+    @checkPermissions(permissions: [HR_APPROVE_LOANS])
+  disburseHrLoan(_id: String!, disbursedOn: String!, startMonth: String): HrLoanType
+    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+  recordHrLoanRepayment(_id: String!, amount: Float!, date: String!, remarks: String): HrLoanType
+    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+  rescheduleHrLoan(
+    _id: String!
+    version: Int!
+    installmentAmount: Float!
+    startMonth: String!
+  ): HrLoanType
+    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+
+  requestHrLoanWriteOff(loanId: String!, amount: Float!, reason: String!): HrLoanWriteOffType
+    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+  updateHrLoanWriteOff(_id: String!, version: Int!, amount: Float!, reason: String!): HrLoanWriteOffType
+    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+  cancelHrLoanWriteOff(_id: String!): HrLoanWriteOffType
+    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+  approveHrLoanWriteOff(_id: String!): HrLoanWriteOffType
+    @checkPermissions(permissions: [HR_APPROVE_LOAN_WRITE_OFFS])
+  rejectHrLoanWriteOff(_id: String!, rejectionReason: String): HrLoanWriteOffType
+    @checkPermissions(permissions: [HR_APPROVE_LOAN_WRITE_OFFS])
+}
+
 extend type Query {
   hrEmployeesPermissionAssignments: [HrPermissionGroup]
     @checkPermissions(permissions: [HR_EMPLOYEES_MANAGE_PERMISSIONS])
@@ -1916,6 +2277,14 @@ type SalaryType {
   netPayment: Int
   rashanMadad: Int
 
+  # What was deducted for each loan; loanDeduction is their total.
+  loanDeductions: [SalaryLoanDeductionType]
+  # Bonuses from with-salary bonus runs, included in netPayment.
+  bonuses: [SalaryBonusType]
+  # The person's loans this row can deduct for: their active loans and any
+  # already deducted on it.
+  deductibleLoans: [HrLoanType]
+
   # The employee the salary is for.
   karkun: HrEmployeeType
   job: JobType
@@ -1928,6 +2297,23 @@ type SalaryType {
   updatedAt: String
   updatedBy: String
 }
+type SalaryLoanDeductionType {
+  loanId: String
+  amount: Float
+}
+
+type SalaryBonusType {
+  bonusId: String
+  runId: String
+  name: String
+  amount: Float
+}
+
+input SalaryLoanDeductionInput {
+  loanId: String!
+  amount: Float!
+}
+
 type PagedSalaryType {
   totalResults: Int
   salaries: [SalaryType]
@@ -1953,15 +2339,14 @@ extend type Mutation {
   ): Int
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 
+  # Loans are deducted per loan; leaving loanDeductions out keeps them.
   updateSalary(
     _id: String!
     salary: Int
-    openingLoan: Int
-    loanDeduction: Int
     otherDeduction: Int
-    newLoan: Int
     arrears: Int
     rashanMadad: Int
+    loanDeductions: [SalaryLoanDeductionInput]
   ): SalaryType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 

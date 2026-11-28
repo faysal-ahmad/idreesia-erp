@@ -4,6 +4,13 @@ import { Switch, Route } from 'react-router-dom';
 import { default as paths } from './submodule-paths';
 import { JobsEditForm, JobsList } from './jobs';
 import { LeaveRequestView, LeavesList, LeaveTypesList } from './leaves';
+import { LoansList, LoanView, LoanWriteOffsList, LoanWriteOffView } from './loans';
+import {
+  BonusReceiptsContainer,
+  BonusRunsList,
+  BonusRunView,
+  BonusTypesList,
+} from './bonuses';
 import {
   EmployeeEditForm,
   EmployeesList,
@@ -14,7 +21,6 @@ import {
   SalarySheetsList,
   SalarySheetsSalaryReceipts,
   SalarySheetsRashanReceipts,
-  SalarySheetsEidReceipts,
 } from './salary-sheets';
 import { AuditLogsList } from './audit-logs';
 import { PermissionsPage } from './permissions';
@@ -28,6 +34,16 @@ const Router = () => (
     <Route path={paths.leaveRequestPath()} component={LeaveRequestView} />
     <Route path={paths.leavesPath} component={LeavesList} />
 
+    <Route path={paths.loanPath()} component={LoanView} />
+    <Route path={paths.loansPath} component={LoansList} />
+    <Route path={paths.loanWriteOffPath()} component={LoanWriteOffView} />
+    <Route path={paths.loanWriteOffsPath} component={LoanWriteOffsList} />
+
+    <Route path={paths.bonusTypesPath} component={BonusTypesList} />
+    <Route path={paths.bonusRunReceiptsPath()} component={BonusReceiptsContainer} />
+    <Route path={paths.bonusRunPath()} component={BonusRunView} />
+    <Route path={paths.bonusesPath} component={BonusRunsList} />
+
     <Route path={paths.employeesPrintListPath} component={EmployeesPrintView} />
     <Route path={paths.employeePrintPath()} component={EmployeePrintView} />
     <Route path={paths.employeeEditFormPath()} component={EmployeeEditForm} />
@@ -40,10 +56,6 @@ const Router = () => (
     <Route
       path={paths.salarySheetsRashanReceiptsPath}
       component={SalarySheetsRashanReceipts}
-    />
-    <Route
-      path={paths.salarySheetsEidReceiptsPath}
-      component={SalarySheetsEidReceipts}
     />
     <Route path={paths.salarySheetsPath} component={SalarySheetsList} />
 

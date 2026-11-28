@@ -27,6 +27,10 @@ const EntityType = {
   HR_LEAVE_TYPE: 'hr-leave-type',
   HR_LEAVE_REQUEST: 'hr-leave-request',
   HR_LEAVE_ADJUSTMENT: 'hr-leave-adjustment',
+  HR_LOAN: 'hr-loan',
+  HR_LOAN_WRITE_OFF: 'hr-loan-write-off',
+  HR_BONUS_TYPE: 'hr-bonus-type',
+  HR_BONUS_RUN: 'hr-bonus-run',
 };
 
 export default EntityType;

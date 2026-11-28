@@ -127,15 +127,6 @@ const ListContainer = ({ history, location }: ListContainerProps) => {
     history.push(path);
   };
 
-  const handleViewEidReceipts = (selectedRows: SalaryRow[]) => {
-    if (!selectedRows || selectedRows.length === 0) return;
-
-    const ids = selectedRows.map(row => row._id);
-    const idsString = ids.join(',');
-    const path = `${paths.salarySheetsEidReceiptsPath}?ids=${idsString}`;
-    history.push(path);
-  };
-
   const handleCreateMissingSalaries = () => {
     const { selectedMonth } = pageParams;
 
@@ -237,7 +228,6 @@ const ListContainer = ({ history, location }: ListContainerProps) => {
         handleEditSalary={handleEditSalary}
         handleViewSalaryReceipts={handleViewSalaryReceipts}
         handleViewRashanReceipts={handleViewRashanReceipts}
-        handleViewEidReceipts={handleViewEidReceipts}
         handleCreateMissingSalaries={handleCreateMissingSalaries}
         handleDeleteSelectedSalaries={handleDeleteSelectedSalaries}
         handleDeleteAllSalaries={handleDeleteAllSalaries}
@@ -249,20 +239,11 @@ const ListContainer = ({ history, location }: ListContainerProps) => {
           title="Update Salary"
           open={showEditForm}
           onCancel={handleEditSalaryCancel}
-          width={520}
+          width={720}
           footer={null}
         >
           <EditForm
-            salary={{
-              _id: selectedSalary._id!,
-              salary: selectedSalary.salary,
-              rashanMadad: selectedSalary.rashanMadad,
-              openingLoan: selectedSalary.openingLoan,
-              loanDeduction: selectedSalary.loanDeduction,
-              newLoan: selectedSalary.newLoan,
-              otherDeduction: selectedSalary.otherDeduction,
-              arrears: selectedSalary.arrears,
-            }}
+            salary={{ ...selectedSalary, _id: selectedSalary._id! }}
             handleSave={handleEditSalarySave}
             handleCancel={handleEditSalaryCancel}
           />

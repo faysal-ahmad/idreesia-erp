@@ -16,6 +16,14 @@ type SalaryType {
   netPayment: Int
   rashanMadad: Int
 
+  # What was deducted for each loan; loanDeduction is their total.
+  loanDeductions: [SalaryLoanDeductionType]
+  # Bonuses from with-salary bonus runs, included in netPayment.
+  bonuses: [SalaryBonusType]
+  # The person's loans this row can deduct for: their active loans and any
+  # already deducted on it.
+  deductibleLoans: [HrLoanType]
+
   # The employee the salary is for.
   karkun: HrEmployeeType
   job: JobType
@@ -28,6 +36,23 @@ type SalaryType {
   updatedAt: String
   updatedBy: String
 }
+type SalaryLoanDeductionType {
+  loanId: String
+  amount: Float
+}
+
+type SalaryBonusType {
+  bonusId: String
+  runId: String
+  name: String
+  amount: Float
+}
+
+input SalaryLoanDeductionInput {
+  loanId: String!
+  amount: Float!
+}
+
 type PagedSalaryType {
   totalResults: Int
   salaries: [SalaryType]
@@ -53,15 +78,14 @@ extend type Mutation {
   ): Int
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 
+  # Loans are deducted per loan; leaving loanDeductions out keeps them.
   updateSalary(
     _id: String!
     salary: Int
-    openingLoan: Int
-    loanDeduction: Int
     otherDeduction: Int
-    newLoan: Int
     arrears: Int
     rashanMadad: Int
+    loanDeductions: [SalaryLoanDeductionInput]
   ): SalaryType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 

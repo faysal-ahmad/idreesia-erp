@@ -12,3 +12,18 @@ export { default as EmploymentEvents } from './employment-events';
 export { default as LeaveTypes } from './leave-types';
 export { default as LeaveAdjustments } from './leave-adjustments';
 export { default as LeaveRequests } from './leave-requests';
+export { default as Loans } from './loans';
+export { default as LoanTransactions } from './loan-transactions';
+export { default as LoanWriteOffs } from './loan-write-offs';
+export { default as BonusTypes } from './bonus-types';
+export { default as BonusRuns } from './bonus-runs';
+export { default as Bonuses } from './bonuses';
+export type {
+  BonusDocument,
+  BonusRunDocument,
+  BonusTypeDocument,
+  LoanDocument,
+  LoanTransactionDocument,
+  LoanWriteOffDocument,
+  SalaryDocument,
+} from './payment-types';

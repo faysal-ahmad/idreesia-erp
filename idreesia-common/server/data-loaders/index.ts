@@ -9,9 +9,14 @@ import {
   usersDataLoader,
 } from './common';
 import {
+  bonusRunsDataLoader,
+  bonusRunTotalsDataLoader,
+  bonusTypesDataLoader,
   jobShiftsDataLoader,
   jobsDataLoader,
   karkunTeamsDataLoader,
+  loanOutstandingsDataLoader,
+  loansDataLoader,
 } from './hr';
 import {
   itemCategoriesDataLoader,
@@ -44,6 +49,11 @@ export function getDataLoaders() {
       jobs: jobsDataLoader(),
       jobShifts: jobShiftsDataLoader(),
       karkunTeams: karkunTeamsDataLoader(),
+      loans: loansDataLoader(),
+      loanOutstandings: loanOutstandingsDataLoader(),
+      bonusTypes: bonusTypesDataLoader(),
+      bonusRuns: bonusRunsDataLoader(),
+      bonusRunTotals: bonusRunTotalsDataLoader(),
     },
     inventory: {
       itemCategories: itemCategoriesDataLoader(),

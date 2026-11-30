@@ -3,6 +3,8 @@ import { Switch, Route } from 'react-router-dom';
 
 import { default as paths } from './submodule-paths';
 import { JobsList } from './jobs';
+import { RosterList } from './roster';
+import { AttendanceReportList, AttendanceReportPrintSheet } from './attendance-report';
 import { LeaveRequestView, LeavesList, LeaveTypesList } from './leaves';
 import { LoansList, LoanView, LoanWriteOffsList, LoanWriteOffView } from './loans';
 import {
@@ -29,6 +31,12 @@ import { PermissionsPage } from './permissions';
 const Router = () => (
   <Switch>
     <Route path={paths.jobsPath} component={JobsList} />
+    <Route path={paths.rosterPath} component={RosterList} />
+    <Route
+      path={paths.attendanceReportPrintSheetPath}
+      component={AttendanceReportPrintSheet}
+    />
+    <Route path={paths.attendanceReportPath} component={AttendanceReportList} />
 
     <Route path={paths.leaveTypesPath} component={LeaveTypesList} />
     <Route path={paths.leaveRequestPath()} component={LeaveRequestView} />

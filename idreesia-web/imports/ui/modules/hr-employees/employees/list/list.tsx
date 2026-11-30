@@ -265,14 +265,6 @@ const List = ({
     },
   };
 
-  const shiftColumn = {
-    title: 'Shift',
-    key: 'jobShift',
-    width: 130,
-    render: (_text: unknown, record: HrKarkunRow) =>
-      record.employeeData?.jobShift?.name ?? '',
-  };
-
   const reportsToColumn = {
     title: 'Reports To',
     key: 'reportsTo',
@@ -320,7 +312,7 @@ const List = ({
     }
 
     if (showDutiesColumn) {
-      columns.push(dutiesColumn, shiftColumn, statusColumn, reportsToColumn);
+      columns.push(dutiesColumn, statusColumn, reportsToColumn);
     }
 
     if (showActionsColumn) {

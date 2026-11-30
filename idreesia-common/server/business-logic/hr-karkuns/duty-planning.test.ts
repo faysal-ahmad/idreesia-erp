@@ -12,14 +12,13 @@ import {
 } from 'meteor/idreesia-common/server/collections/hr';
 
 import {
-  attendanceBarcodeId,
   createTodayDutyDayAttendances,
   ensureDutyDayAttendancesForTeam,
-  getDutyAttendanceCards,
   getDutyAttendanceSheet,
   getDutyPlanDays,
   getDutyPlanWeek,
   getKarkunDutyAttendanceSheet,
+  getKarkunsMonthlyAttendance,
   locationIsPlanned,
   setDutyAttendance,
   setDutyDayOverride,
@@ -588,12 +587,6 @@ describe('getDutyPlanDays', () => {
   });
 });
 
-describe('attendanceBarcodeId', () => {
-  it('joins the karkun and the month without a dash', () => {
-    expect(attendanceBarcodeId('k1', '01-2024')).toBe('k1-012024');
-  });
-});
-
 describe('attendance sheet', () => {
   const day = (
     date: string,
@@ -662,7 +655,6 @@ describe('attendance sheet', () => {
       absentCount: 1,
       unmarkedCount: 1,
       percentage: 50,
-      barcodeId: 'k1-012024',
     });
     expect(rows[0]).toMatchObject({ daysOnDuty: 3, presentCount: 1, absentCount: 1, unmarkedCount: 1, percentage: 33 });
   });
@@ -699,31 +691,46 @@ describe('attendance sheet', () => {
     expect(ali).toMatchObject({ daysOnDuty: 1 });
   });
 
-  it('builds one card per requested karkun with totals across shifts', async () => {
+  it("gives each requested karkun's monthly % across duties and shifts", async () => {
     await seed();
-    await day('2024-01-01', [entry('k1', 'Zaid', 'present'), entry('k2', 'Ali', 'present')]);
+    await day('2024-01-01', [entry('k1', 'Zaid', 'present'), entry('k2', 'Ali', 'absent')]);
     await day('2024-01-02', [entry('k1', 'Zaid', 'absent')], { shiftId: 'sh2', shiftName: 'Evening' });
-    await day('2024-01-03', [entry('k1', 'Zaid', 'late')], { shiftId: 'sh2', shiftName: 'Evening' });
+    await day('2024-01-03', [entry('k1', 'Zaid', 'late')], { dutyId: 'd2', shiftId: 'sh9' });
+    await day('2023-12-31', [entry('k1', 'Zaid', 'absent')]); // other month
 
-    const cards = await getDutyAttendanceCards({
+    const all = await getKarkunsMonthlyAttendance({
       month: '01-2024',
-      dutyId: 'd1',
-      karkunIds: ['k1', 'unknown'],
+      karkunIds: ['k1', 'k3'],
     });
+    expect([...all.entries()]).toEqual([['k1', 67]]);
 
-    expect(cards).toHaveLength(1);
-    expect(cards[0]).toMatchObject({
-      _id: 'k1',
-      name: 'Zaid',
-      daysOnDuty: 3,
-      presentCount: 1,
-      lateCount: 1,
-      absentCount: 1,
-      unmarkedCount: 0,
-      percentage: 67,
-      barcodeId: 'k1-012024',
+    const oneDuty = await getKarkunsMonthlyAttendance({
+      month: '01-2024',
+      karkunIds: ['k1'],
+      dutyId: 'd1',
     });
-    expect(cards[0].shiftNames.sort()).toEqual(['Evening', 'Morning']);
+    expect(oneDuty.get('k1')).toBe(50);
+
+    const oneShift = await getKarkunsMonthlyAttendance({
+      month: '01-2024',
+      karkunIds: ['k1'],
+      dutyId: 'd1',
+      dutyShiftId: 'sh2',
+    });
+    expect(oneShift.get('k1')).toBe(0);
+  });
+
+  it("locks the karkuns' planned past days before computing the %", async () => {
+    await seed();
+    await assign('2024-01-08');
+    const result = await getKarkunsMonthlyAttendance({
+      month: '01-2024',
+      karkunIds: ['k1'],
+    });
+    // Mon 8th, Tue 9th, Wed 10th locked, all unmarked.
+    expect(result.get('k1')).toBe(0);
+    const locked = await allRecords();
+    expect(locked.map(r => r.date).sort()).toEqual(['2024-01-08', '2024-01-09', '2024-01-10']);
   });
 
   it("lists one karkun's months newest first, across duties", async () => {

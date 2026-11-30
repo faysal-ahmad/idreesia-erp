@@ -25,6 +25,8 @@ export interface PettyCashFundValues {
   name: string;
   custodianPersonId: string;
   floatAmount: number;
+  /** What the fund holds when opened; only used on create. Missing means the whole float. */
+  openingBalance?: number | null;
   perTransactionLimit?: number | null;
   notes?: string | null;
 }
@@ -63,14 +65,22 @@ async function clean(values: PettyCashFundValues) {
   };
 }
 
-/** Opens a fund. The custodian is handed the whole float, so the balance starts there. */
+/**
+ * Opens a fund. Unless an opening balance is given, the custodian is handed
+ * the whole float, so the balance starts there. The opening balance has no
+ * limits: it is a one-off figure for a fund that already holds some cash.
+ */
 export async function createPettyCashFund(values: PettyCashFundValues, user: ActingUser) {
   const fields = await clean(values);
+  const opening = values.openingBalance;
+  if (opening != null && !Number.isFinite(opening)) {
+    throw purchasingError('BAD_USER_INPUT', 'The opening balance must be a number.');
+  }
   return runInTransaction(async () => {
     const now = new Date();
     const _id = await PurchasingPettyCashFunds.insertAsync({
       ...Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)),
-      balance: fields.floatAmount,
+      balance: opening != null ? roundMoney(opening) : fields.floatAmount,
       isActive: true,
       version: 1,
       createdAt: now,

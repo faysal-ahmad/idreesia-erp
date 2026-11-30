@@ -19,7 +19,6 @@ import {
   Table,
   type TableColumnsType,
 } from 'antd';
-import { CardTypes } from 'meteor/idreesia-common/constants/hr';
 import type {
   AllDutyShiftsQuery,
   ComposerAllDutyLocationsQuery,
@@ -66,8 +65,6 @@ export interface ListProps {
     shiftId?: string;
   }): void;
   handleItemSelected(karkun: { _id: string }): void;
-  handleViewMeetingCards(rows: AttendanceListRow[], cardType: string): void;
-  handleViewKarkunCards(rows: AttendanceListRow[]): void;
   handlePrintKarkunsList(rows: AttendanceListRow[]): void;
   handlePrintAttendanceSheet(): void;
 }
@@ -90,8 +87,6 @@ const List = ({
   onMonthChange,
   onSelectionChange,
   handleItemSelected,
-  handleViewMeetingCards,
-  handleViewKarkunCards,
   handlePrintKarkunsList,
   handlePrintAttendanceSheet,
 }: ListProps) => {
@@ -265,22 +260,6 @@ const List = ({
       label: 'Print',
       icon: <PrinterOutlined />,
       children: [
-        {
-          key: 'print-meeting-cards',
-          label: 'Naam-i-Mubarik Meeting Cards',
-          onClick: () =>
-            handleViewMeetingCards(
-              selectedRows,
-              CardTypes.NAAM_I_MUBARIK_MEETING
-            ),
-        },
-        { type: 'divider' as const },
-        {
-          key: 'print-karkun-cards',
-          label: 'Karkun Cards',
-          onClick: () => handleViewKarkunCards(selectedRows),
-        },
-        { type: 'divider' as const },
         {
           key: 'print-karkuns-list',
           label: 'Karkuns List',

@@ -4,7 +4,7 @@ import { Row, Table } from 'antd';
 import type { HrEmployeesByIdQuery } from 'meteor/idreesia-common/types/client-operations';
 import { PersonName } from '/imports/ui/modules/helpers/controls';
 
-import { jobText, shiftText, statusText } from '../employment-details';
+import { jobText, statusText } from '../employment-details';
 
 type HrKarkunRow = NonNullable<
   NonNullable<HrEmployeesByIdQuery['hrEmployeesById']>[number]
@@ -67,12 +67,6 @@ export default class KarkunsList extends Component<Props> {
     render: (_text: unknown, record: HrKarkunRow) => jobText(record.employeeData),
   };
 
-  shiftColumn = {
-    title: 'Shift',
-    key: 'jobShift',
-    render: (_text: unknown, record: HrKarkunRow) => shiftText(record.employeeData),
-  };
-
   statusColumn = {
     title: 'Status',
     key: 'employmentStatus',
@@ -84,7 +78,6 @@ export default class KarkunsList extends Component<Props> {
     this.cnicColumn,
     this.phoneNumberColumn,
     this.jobColumn,
-    this.shiftColumn,
     this.statusColumn,
   ];
 

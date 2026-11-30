@@ -55,4 +55,14 @@ export default new SimpleSchema({
   'attachmentIds.$': {
     type: String,
   },
+  // The barcode on the person's current card. Generating a new card replaces
+  // it, so earlier cards stop working.
+  cardBarcodeId: {
+    type: String,
+    optional: true,
+  },
+  cardBarcodeGeneratedAt: {
+    type: Date,
+    optional: true,
+  },
 });

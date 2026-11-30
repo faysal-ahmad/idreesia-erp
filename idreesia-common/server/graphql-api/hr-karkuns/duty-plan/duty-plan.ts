@@ -60,30 +60,10 @@ type DutyAttendanceSheetRowType {
   absentCount: Int
   unmarkedCount: Int
   percentage: Int
-  barcodeId: String
 
   karkun: PersonType
   duty: DutyType
   location: DutyLocationType
-}
-
-type DutyAttendanceCardType {
-  _id: String
-  month: String
-  karkunId: String
-  name: String
-  dutyId: String
-  shiftNames: [String]
-  daysOnDuty: Int
-  presentCount: Int
-  lateCount: Int
-  absentCount: Int
-  unmarkedCount: Int
-  percentage: Int
-  barcodeId: String
-
-  karkun: PersonType
-  duty: DutyType
 }
 
 extend type Query {
@@ -103,14 +83,6 @@ extend type Query {
   ): [DutyAttendanceSheetRowType]
     @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS])
   karkunDutyAttendanceSheet(karkunId: String!): [DutyAttendanceSheetRowType]
-    @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS])
-  dutyAttendanceCards(
-    month: String!
-    dutyId: String!
-    locationId: String
-    shiftId: String
-    karkunIds: [String!]!
-  ): [DutyAttendanceCardType]
     @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS])
 }
 

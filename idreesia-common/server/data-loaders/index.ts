@@ -12,7 +12,6 @@ import {
   bonusRunsDataLoader,
   bonusRunTotalsDataLoader,
   bonusTypesDataLoader,
-  jobShiftsDataLoader,
   jobsDataLoader,
   karkunTeamsDataLoader,
   loanOutstandingsDataLoader,
@@ -47,7 +46,6 @@ export function getDataLoaders() {
     },
     hr: {
       jobs: jobsDataLoader(),
-      jobShifts: jobShiftsDataLoader(),
       karkunTeams: karkunTeamsDataLoader(),
       loans: loansDataLoader(),
       loanOutstandings: loanOutstandingsDataLoader(),

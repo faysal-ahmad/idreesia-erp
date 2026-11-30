@@ -7,7 +7,6 @@ import {
   Collapse,
   Descriptions,
   Form,
-  Select,
   Space,
   Spin,
   Tag,
@@ -32,9 +31,6 @@ import {
   type PickedPerson,
 } from '/imports/ui/modules/helpers/controls';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
-import {
-  formatShiftTime,
-} from '/imports/ui/modules/helpers/shifts';
 
 import {
   HR_EMPLOYEE_BY_ID,
@@ -49,7 +45,6 @@ import ChangePayModal from '../lifecycle/change-pay-modal';
 import ConfirmEmployeeModal from '../lifecycle/confirm-employee-modal';
 import ExitEmployeeModal from '../lifecycle/exit-employee-modal';
 import StartEmploymentModal from '../lifecycle/start-employment-modal';
-import { useJobsWithShifts } from '../lifecycle/shared';
 
 interface Props {
   history: History;
@@ -57,7 +52,6 @@ interface Props {
 }
 
 interface FormValues {
-  jobShiftId?: string | null;
   workingDays?: string[];
   reportsTo?: PickedPerson | null;
   employmentStartDate?: Dayjs | null;
@@ -67,10 +61,6 @@ interface FormValues {
   bankAccountDetails?: string | null;
 }
 
-const formItemLayout = {
-  labelCol: { span: 6 },
-  wrapperCol: { span: 14 },
-};
 
 const toDay = (value?: string | null) => (value ? dayjs(Number(value)) : null);
 const formatDay = (value?: string | null) =>
@@ -90,7 +80,6 @@ const EmploymentInfo = ({ history, employeeId }: Props) => {
   const [form] = Form.useForm<FormValues>();
   const [isFieldsTouched, setIsFieldsTouched] = useState(false);
   const [openModal, setOpenModal] = useState<OpenModal>(null);
-  const { shiftsOfJob, loading: jobsLoading } = useJobsWithShifts();
   const { nameOf } = useBenefitTypes();
   const { data, loading } = useQuery(HR_EMPLOYEE_BY_ID, {
     variables: { _id: employeeId },
@@ -102,7 +91,7 @@ const EmploymentInfo = ({ history, employeeId }: Props) => {
   const person = data?.hrEmployeeById;
   const employeeData = person?.employeeData;
 
-  if (loading || jobsLoading) {
+  if (loading) {
     return (
       <div style={{ textAlign: 'center', padding: '80px 0' }}>
         <Spin size="large" />
@@ -122,14 +111,12 @@ const EmploymentInfo = ({ history, employeeId }: Props) => {
   const isCurrent =
     status === EmploymentStatus.PROBATION ||
     status === EmploymentStatus.CONFIRMED;
-  const shifts = shiftsOfJob(employeeData?.jobId);
   const reportsTo = employeeData?.reportsTo;
 
   const handleFinish = (values: FormValues) => {
     setEmploymentInfo({
       variables: {
         _id: employeeId,
-        jobShiftId: values.jobShiftId || null,
         workingDays: values.workingDays ?? null,
         reportsToPersonId: values.reportsTo?._id ?? null,
         employmentStartDate: toDateVariable(values.employmentStartDate),
@@ -178,18 +165,6 @@ const EmploymentInfo = ({ history, employeeId }: Props) => {
     </Space>
   );
 
-  const jobShift = employeeData?.jobShift;
-  const shiftText = jobShift?.name
-    ? [
-        jobShift.name,
-        [formatShiftTime(jobShift.startTime), formatShiftTime(jobShift.endTime)]
-          .filter(Boolean)
-          .join(' – '),
-      ]
-        .filter(Boolean)
-        .join(', ')
-    : '-';
-
   const sections: CollapseProps['items'] = [
     {
       key: 'employment',
@@ -218,7 +193,6 @@ const EmploymentInfo = ({ history, employeeId }: Props) => {
                 label: 'Job',
                 children: employeeData?.job?.name ?? '-',
               },
-              { key: 'shift', label: 'Shift', children: shiftText },
               {
                 key: 'start',
                 label: 'Start Date',
@@ -307,27 +281,6 @@ const EmploymentInfo = ({ history, employeeId }: Props) => {
       forceRender: true,
       children: (
         <>
-          <Form.Item
-            name="jobShiftId"
-            label="Shift"
-            initialValue={employeeData?.jobShiftId ?? undefined}
-            extra={
-              shifts.length === 0
-                ? "The employee's job has no shifts."
-                : undefined
-            }
-            {...formItemLayout}
-          >
-            <Select
-              allowClear
-              placeholder="No shift"
-              disabled={shifts.length === 0}
-              options={shifts.map(shift => ({
-                value: shift?._id,
-                label: shift?.name,
-              }))}
-            />
-          </Form.Item>
           <WeekDaysField
             fieldName="workingDays"
             fieldLabel="Working Days"

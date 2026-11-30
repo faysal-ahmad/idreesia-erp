@@ -53,6 +53,7 @@ export const CREATE_PURCHASING_PETTY_CASH_FUND: TypedDocumentNode<
     $name: String!
     $custodianPersonId: String!
     $floatAmount: Float!
+    $openingBalance: Float
     $perTransactionLimit: Float
     $notes: String
   ) {
@@ -60,6 +61,7 @@ export const CREATE_PURCHASING_PETTY_CASH_FUND: TypedDocumentNode<
       name: $name
       custodianPersonId: $custodianPersonId
       floatAmount: $floatAmount
+      openingBalance: $openingBalance
       perTransactionLimit: $perTransactionLimit
       notes: $notes
     ) {

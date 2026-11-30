@@ -7,7 +7,6 @@ import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import { People } from 'meteor/idreesia-common/server/collections/common';
 import {
   EmploymentEvents,
-  JobShifts,
   LeaveAdjustments,
   LeaveRequests,
   LeaveTypes,
@@ -17,16 +16,14 @@ interface UserRef {
   _id: string;
 }
 
-/** Indexes for job shifts, employment history and leave. */
+/** Indexes for employment history and leave. */
 export async function ensureEmploymentIndexes() {
   await EmploymentEvents.rawCollection().createIndex({
     personId: 1,
     effectiveDate: 1,
   });
-  await JobShifts.rawCollection().createIndex({ jobId: 1 });
   const people = People.rawCollection();
   await people.createIndex({ 'employeeData.employmentStatus': 1 });
-  await people.createIndex({ 'employeeData.jobShiftId': 1 });
   await people.createIndex({ 'employeeData.reportsToPersonId': 1 });
 }
 

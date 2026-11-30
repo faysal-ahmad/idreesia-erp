@@ -29,6 +29,8 @@ import './stay-cards.css';
  * makes Meteor resolve extensionless imports to the CSS object. */
 import '../imports/ui/modules/hr-karkuns/ms-duties/duty-expanded.styles.css';
 import '../imports/ui/modules/hr-karkuns/duty-planning/duty-planning.styles.css';
+import '../imports/ui/modules/hr-employees/roster/employee-roster.styles.css';
+import '../imports/ui/modules/security/security-cards/print/security-cards.styles.css';
 import '../imports/ui/modules/workspaces/duties-attendance/duties-attendance.styles.css';
 import '../imports/ui/modules/workspaces/mehfil-details/mehfil-details.styles.css';
 import 'leaflet/dist/leaflet.css';

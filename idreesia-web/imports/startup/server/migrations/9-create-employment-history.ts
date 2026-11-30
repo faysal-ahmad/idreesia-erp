@@ -8,7 +8,7 @@ import {
 
 Migrations.add({
   version: 9,
-  name: 'Create job shifts and employment history',
+  name: 'Create employment history',
   async up() {
     await ensureEmploymentIndexes();
     const count = await backfillEmploymentHistory(await getSystemUser());

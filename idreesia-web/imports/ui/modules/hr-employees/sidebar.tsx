@@ -8,16 +8,20 @@ import { type History } from 'history';
 import {
   AuditOutlined,
   BankOutlined,
+  CalendarOutlined,
   GiftOutlined,
   StopOutlined,
   DollarOutlined,
+  FieldTimeOutlined,
   LaptopOutlined,
   SafetyCertificateOutlined,
   ScheduleOutlined,
+  SolutionOutlined,
   TagOutlined,
   TagsOutlined,
   TeamOutlined,
-  ToolOutlined
+  ToolOutlined,
+  WalletOutlined,
 } from '@ant-design/icons';
 
 import { useActiveModule } from 'meteor/idreesia-common/hooks/common';
@@ -36,29 +40,53 @@ const menuItems = [
     label: 'Employees',
   },
   {
-    key: 'leaves',
-    icon: <ScheduleOutlined style={IconStyle} />,
-    label: 'Leaves',
+    key: 'time-attendance',
+    icon: <FieldTimeOutlined style={IconStyle} />,
+    label: 'Time & Attendance',
+    children: [
+      {
+        key: 'roster',
+        icon: <CalendarOutlined style={IconStyle} />,
+        label: "Job's Roster",
+      },
+      {
+        key: 'attendance-report',
+        icon: <SolutionOutlined style={IconStyle} />,
+        label: 'Attendance Report',
+      },
+      {
+        key: 'leaves',
+        icon: <ScheduleOutlined style={IconStyle} />,
+        label: 'Leaves',
+      },
+    ],
   },
   {
-    key: 'loans',
-    icon: <BankOutlined style={IconStyle} />,
-    label: 'Loans',
-  },
-  {
-    key: 'loan-write-offs',
-    icon: <StopOutlined style={IconStyle} />,
-    label: 'Write-offs',
-  },
-  {
-    key: 'bonuses',
-    icon: <GiftOutlined style={IconStyle} />,
-    label: 'Bonuses',
-  },
-  {
-    key: 'salary-sheets',
-    icon: <DollarOutlined style={IconStyle} />,
-    label: 'Salary Sheets',
+    key: 'payroll',
+    icon: <WalletOutlined style={IconStyle} />,
+    label: 'Payroll',
+    children: [
+      {
+        key: 'loans',
+        icon: <BankOutlined style={IconStyle} />,
+        label: 'Loans',
+      },
+      {
+        key: 'loan-write-offs',
+        icon: <StopOutlined style={IconStyle} />,
+        label: 'Write-offs',
+      },
+      {
+        key: 'bonuses',
+        icon: <GiftOutlined style={IconStyle} />,
+        label: 'Bonuses',
+      },
+      {
+        key: 'salary-sheets',
+        icon: <DollarOutlined style={IconStyle} />,
+        label: 'Salary Sheets',
+      },
+    ],
   },
   {
     key: 'employee-setup',
@@ -132,26 +160,38 @@ const menuRouteMatches: MenuRouteMatch[] = [
     matches: pathname => isPath(pathname, paths.employeesPath),
   },
   {
+    key: 'roster',
+    openKeys: ['time-attendance'],
+    subModuleName: SubModuleNames.roster,
+    matches: pathname => isPath(pathname, paths.rosterPath),
+  },
+  {
+    key: 'attendance-report',
+    openKeys: ['time-attendance'],
+    subModuleName: SubModuleNames.attendanceReport,
+    matches: pathname => isPath(pathname, paths.attendanceReportPath),
+  },
+  {
     key: 'leaves',
-    openKeys: [],
+    openKeys: ['time-attendance'],
     subModuleName: SubModuleNames.leaves,
     matches: pathname => isPath(pathname, paths.leavesPath),
   },
   {
     key: 'loans',
-    openKeys: [],
+    openKeys: ['payroll'],
     subModuleName: SubModuleNames.loans,
     matches: pathname => isPath(pathname, paths.loansPath),
   },
   {
     key: 'loan-write-offs',
-    openKeys: [],
+    openKeys: ['payroll'],
     subModuleName: SubModuleNames.loanWriteOffs,
     matches: pathname => isPath(pathname, paths.loanWriteOffsPath),
   },
   {
     key: 'bonuses',
-    openKeys: [],
+    openKeys: ['payroll'],
     subModuleName: SubModuleNames.bonuses,
     matches: pathname => isPath(pathname, paths.bonusesPath),
   },
@@ -175,7 +215,7 @@ const menuRouteMatches: MenuRouteMatch[] = [
   },
   {
     key: 'salary-sheets',
-    openKeys: [],
+    openKeys: ['payroll'],
     subModuleName: SubModuleNames.salarySheets,
     matches: pathname => isPath(pathname, paths.salarySheetsPath),
   },
@@ -254,6 +294,14 @@ const Sidebar = ({ history }: SidebarProps) => {
 
       case 'employees':
         history.push(paths.employeesPath);
+        break;
+
+      case 'roster':
+        history.push(paths.rosterPath);
+        break;
+
+      case 'attendance-report':
+        history.push(paths.attendanceReportPath);
         break;
 
       case 'leaves':

@@ -90,7 +90,6 @@ export async function karkunToPerson(karkun: LooseRecord) {
     },
     employeeData: {
       jobId: karkun.jobId,
-      jobShiftId: karkun.jobShiftId,
       workingDays: karkun.workingDays,
       reportsToPersonId: karkun.reportsToPersonId,
       employmentStatus: karkun.employmentStatus,

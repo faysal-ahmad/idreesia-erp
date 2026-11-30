@@ -16,17 +16,16 @@ import {
 import { toBenefitLines } from '/imports/ui/modules/hr-employees/benefits';
 
 import {
-  JobAndShiftFields,
+  JobField,
   modalFormLayout,
   PayFields,
   toDateVariable,
-  useJobsWithShifts,
+  useJobs,
 } from './shared';
 
 interface FormValues {
   startDate: Dayjs;
   jobId: string;
-  jobShiftId?: string | null;
   onProbation: boolean;
   probationEndDate?: Dayjs | null;
   salary: number;
@@ -53,7 +52,7 @@ interface Props {
 const StartEmploymentModal = ({ personId, personName, onClose }: Props) => {
   const [form] = Form.useForm<FormValues>();
   const [probationEdited, setProbationEdited] = useState(false);
-  const { jobs, shiftsOfJob, loading: jobsLoading } = useJobsWithShifts();
+  const { jobs, loading: jobsLoading } = useJobs();
   const { data: settingsData } = useQuery(HR_EMPLOYMENT_SETTINGS);
   const { data, loading } = useQuery(HR_EMPLOYEE_BY_ID, {
     variables: { _id: personId ?? '' },
@@ -77,7 +76,6 @@ const StartEmploymentModal = ({ personId, personName, onClose }: Props) => {
   const probationMonths =
     settingsData?.hrEmploymentSettings?.defaultProbationMonths ?? 3;
 
-  const jobId = Form.useWatch('jobId', form);
   const onProbation = Form.useWatch('onProbation', form);
 
   useEffect(() => {
@@ -87,7 +85,6 @@ const StartEmploymentModal = ({ personId, personName, onClose }: Props) => {
     form.setFieldsValue({
       startDate: start,
       jobId: isRejoin ? (employeeData?.jobId ?? undefined) : undefined,
-      jobShiftId: undefined,
       onProbation: true,
       probationEndDate: start.add(probationMonths, 'month'),
       salary: undefined,
@@ -115,7 +112,6 @@ const StartEmploymentModal = ({ personId, personName, onClose }: Props) => {
     const variables = {
       personId: personId as string,
       jobId: values.jobId,
-      jobShiftId: values.jobShiftId || null,
       startDate: toDateVariable(values.startDate) as string,
       onProbation: values.onProbation,
       probationEndDate: values.onProbation
@@ -182,12 +178,7 @@ const StartEmploymentModal = ({ personId, personName, onClose }: Props) => {
         >
           <DatePicker format="DD MMM YYYY" style={{ width: '100%' }} />
         </Form.Item>
-        <JobAndShiftFields
-          jobs={jobs}
-          shiftsOfJob={shiftsOfJob}
-          jobId={jobId}
-          onJobChange={() => form.setFieldsValue({ jobShiftId: undefined })}
-        />
+        <JobField jobs={jobs} />
         <Form.Item
           name="onProbation"
           label="On Probation"

@@ -4,7 +4,6 @@ import { People } from 'meteor/idreesia-common/server/collections/common';
 import {
   BenefitTypes,
   EmploymentEvents,
-  JobShifts,
   Jobs,
 } from 'meteor/idreesia-common/server/collections/hr';
 import { SystemSettings } from 'meteor/idreesia-common/server/collections/admin';
@@ -27,8 +26,6 @@ const user = { _id: 'u1' };
 beforeEach(async () => {
   await Jobs.insertAsync({ _id: 'j1', name: 'Cook' } as any);
   await Jobs.insertAsync({ _id: 'j2', name: 'Driver' } as any);
-  await JobShifts.insertAsync({ _id: 's1', jobId: 'j1', name: 'Morning' } as any);
-  await JobShifts.insertAsync({ _id: 's2', jobId: 'j2', name: 'Evening' } as any);
   await People.insertAsync({
     _id: 'k1',
     isKarkun: true,
@@ -52,7 +49,6 @@ const hire = (overrides = {}) =>
     {
       personId: 'k1',
       jobId: 'j1',
-      jobShiftId: 's1',
       startDate: '2026-01-15T00:00:00.000Z',
       onProbation: true,
       ...overrides,
@@ -68,7 +64,6 @@ describe('hireEmployee', () => {
     expect(p.isKarkun).toBe(true);
     expect(p.employeeData).toMatchObject({
       jobId: 'j1',
-      jobShiftId: 's1',
       employmentStatus: 'probation',
     });
     expect(p.employeeData.probationEndDate.toISOString()).toBe(
@@ -106,14 +101,6 @@ describe('hireEmployee', () => {
     expect((await person()).employeeData.employmentStartDate.toISOString()).toBe(
       '2026-01-15T00:00:00.000Z'
     );
-  });
-
-  it("rejects another job's shift and changes nothing", async () => {
-    await expect(hire({ jobShiftId: 's2' })).rejects.toThrow(
-      "not one of the employee's job shifts"
-    );
-    expect((await person()).isEmployee).toBeUndefined();
-    expect(await events()).toEqual([]);
   });
 
   it('refuses a current employee, and sends a former one to rejoin', async () => {
@@ -187,7 +174,7 @@ describe('confirmEmployee', () => {
 });
 
 describe('changeEmployeeJob', () => {
-  it('changes the job, clears the old shift and records from and to', async () => {
+  it('changes the job and records from and to', async () => {
     await hire();
     await changeEmployeeJob(
       { personId: 'k1', jobId: 'j2', effectiveDate: '2026-03-01' },
@@ -195,31 +182,13 @@ describe('changeEmployeeJob', () => {
     );
     const p = await person();
     expect(p.employeeData.jobId).toBe('j2');
-    expect(p.employeeData.jobShiftId).toBeNull();
     expect((await events())[1]).toMatchObject({
       eventType: 'job-changed',
       details: {
         fromJobId: 'j1',
         toJobId: 'j2',
-        fromJobShiftId: 's1',
-        toJobShiftId: null,
       },
     });
-  });
-
-  it('takes a shift of the new job only', async () => {
-    await hire();
-    await expect(
-      changeEmployeeJob(
-        { personId: 'k1', jobId: 'j2', jobShiftId: 's1', effectiveDate: '2026-03-01' },
-        user
-      )
-    ).rejects.toThrow("not one of the employee's job shifts");
-    await changeEmployeeJob(
-      { personId: 'k1', jobId: 'j2', jobShiftId: 's2', effectiveDate: '2026-03-01' },
-      user
-    );
-    expect((await person()).employeeData.jobShiftId).toBe('s2');
   });
 
   it('refuses the same job', async () => {
@@ -273,6 +242,25 @@ describe('exitEmployee and rejoinEmployee', () => {
       'rejoined',
     ]);
     expect((await events())[1]).toMatchObject({ exitReason: 'resigned' });
+  });
+
+  it("voids the employee card on exit, keeping the karkun card", async () => {
+    await hire();
+    await People.updateAsync('k1', {
+      $set: {
+        'karkunData.cardBarcodeId': 'karkun-card',
+        'employeeData.cardBarcodeId': 'employee-card',
+        'employeeData.cardBarcodeGeneratedAt': new Date(),
+      },
+    });
+    await exitEmployee(
+      { personId: 'k1', endDate: '2026-06-30', exitReason: 'resigned' },
+      user
+    );
+    const p = await person();
+    expect(p.employeeData.cardBarcodeId).toBeUndefined();
+    expect(p.employeeData.cardBarcodeGeneratedAt).toBeUndefined();
+    expect(p.karkunData.cardBarcodeId).toBe('karkun-card');
   });
 
   it('refuses an unknown exit reason or exiting twice', async () => {

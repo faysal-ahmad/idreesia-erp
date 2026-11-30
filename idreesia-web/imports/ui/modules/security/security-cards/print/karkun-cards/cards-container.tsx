@@ -1,27 +1,13 @@
 import React, { useRef, useState, type CSSProperties } from 'react';
 import ReactToPrint from 'react-to-print';
-import {
-  AutoComplete,
-  Button,
-  Checkbox,
-  Divider,
-  Input,
-  Space,
-} from 'antd';
+import { AutoComplete, Button, Checkbox, Divider, Input, Space, Spin } from 'antd';
 import { PrinterOutlined } from '@ant-design/icons';
-import { type History, type Location } from 'history';
+import { type RouteComponentProps } from 'react-router';
 
-import {
-  useBreadcrumbs,
-  useQueryParams,
-} from 'meteor/idreesia-common/hooks/common';
+import { useBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 
+import useSecurityCards from '../use-security-cards';
 import Cards from './cards';
-import {
-  SHEET_PARAM_NAMES,
-  useCardKarkuns,
-  type SheetParams,
-} from '../use-sheet-rows';
 
 const CardHeadings = ['لنگر شریف تقسیم', 'گوشت تقسیم', 'پارکنگ'];
 
@@ -40,49 +26,40 @@ const InputControlsContainer: CSSProperties = {
   gap: 8,
 };
 
-interface ContainerProps {
-  history: History;
-  location: Location;
-}
-
-const CardsContainer = ({ history, location }: ContainerProps) => {
-  const karkunCardsRef = useRef<HTMLDivElement | null>(null);
+const KarkunCardsContainer = ({ history, location }: RouteComponentProps) => {
+  const cardsRef = useRef<HTMLDivElement | null>(null);
   const [cardHeading, setCardHeading] = useState(CardHeadings[0]);
   const [cardSubHeading, setCardSubHeading] = useState<string | undefined>();
-  const [showDutyInfo, setShowDutyInfo] = useState(false);
-  const { queryParams } = useQueryParams({
+  const [showRoleInfo, setShowRoleInfo] = useState(false);
+  useBreadcrumbs(['Security', 'Security Cards', 'Karkuns', 'Karkun Cards']);
+  const { cards, loading } = useSecurityCards({
+    kind: 'karkun',
+    cardType: 'identity',
     history,
     location,
-    paramNames: [...SHEET_PARAM_NAMES, 'karkunIds'],
   });
-  useBreadcrumbs(['HR - Karkuns', 'Attendance Report', 'Karkun Cards']);
 
-  const { karkuns, loading } = useCardKarkuns(
-    queryParams as SheetParams & { karkunIds?: string }
-  );
-
-  if (loading) return null;
-
+  if (loading) {
+    return (
+      <div style={{ textAlign: 'center', padding: '80px 0' }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
 
   return (
     <>
       <div style={ControlsContainer}>
         <Space size={8}>
           <ReactToPrint
-            content={() => karkunCardsRef.current!}
+            content={() => cardsRef.current!}
             trigger={() => (
               <Button size="large" type="primary" icon={<PrinterOutlined />}>
                 Print Cards
               </Button>
             )}
           />
-          <Button
-            size="large"
-            type="primary"
-            onClick={() => {
-              history.goBack();
-            }}
-          >
+          <Button size="large" type="primary" onClick={() => history.goBack()}>
             Back
           </Button>
         </Space>
@@ -92,36 +69,29 @@ const CardsContainer = ({ history, location }: ContainerProps) => {
             value={cardHeading}
             options={CardHeadings.map(value => ({ value }))}
             allowClear={false}
-            onChange={value => {
-              setCardHeading(value);
-            }}
+            onChange={value => setCardHeading(value)}
           />
           <Input
             placeholder="Sub Heading"
             value={cardSubHeading}
-            onChange={event => {
-              setCardSubHeading(event.target.value || undefined);
-            }}
+            onChange={event => setCardSubHeading(event.target.value || undefined)}
           />
-          <Checkbox
-            checked={showDutyInfo}
-            onChange={e => setShowDutyInfo(e.target.checked)}
-          >
+          <Checkbox checked={showRoleInfo} onChange={e => setShowRoleInfo(e.target.checked)}>
             Show Duty Info
           </Checkbox>
         </div>
       </div>
       <Divider />
-      <div ref={karkunCardsRef}>
+      <div ref={cardsRef}>
         <Cards
           cardHeading={cardHeading}
           cardSubHeading={cardSubHeading}
-          showDutyInfo={showDutyInfo}
-          karkuns={karkuns}
+          showRoleInfo={showRoleInfo}
+          cards={cards}
         />
       </div>
     </>
   );
 };
 
-export default CardsContainer;
+export default KarkunCardsContainer;

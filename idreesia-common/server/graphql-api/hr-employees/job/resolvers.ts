@@ -1,4 +1,4 @@
-import { JobShifts, Jobs } from 'meteor/idreesia-common/server/collections/hr';
+import { Jobs } from 'meteor/idreesia-common/server/collections/hr';
 import {
   countJobEmployees,
   createJob,
@@ -14,11 +14,6 @@ interface ResolverMap {
 const resolvers: ResolverMap = {
   JobType: {
     usedCount: async jobType => countJobEmployees(jobType._id),
-    shifts: async jobType =>
-      JobShifts.find(
-        { jobId: jobType._id },
-        { sort: { startTime: 1, name: 1 } }
-      ).fetchAsync(),
   },
 
   Query: {

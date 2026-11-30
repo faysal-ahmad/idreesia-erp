@@ -9,7 +9,6 @@ import { DisplayItem, EhadDurationDisplay } from '/imports/ui/modules/helpers/co
 import {
   employmentStartText,
   jobText,
-  shiftText,
   statusText,
 } from '../employment-details';
 
@@ -114,7 +113,6 @@ export class DetailedForm extends Component<Props> {
               value={sharedData.permanentAddress}
             />
             <DisplayItem label="381-A Job" value={jobText(employeeData)} />
-            <DisplayItem label="Shift" value={shiftText(employeeData)} />
             <DisplayItem label="Status" value={statusText(employeeData)} />
             <DisplayItem
               label="Employment Start"

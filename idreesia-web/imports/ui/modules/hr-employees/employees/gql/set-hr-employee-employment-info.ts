@@ -18,7 +18,6 @@ const SET_HR_EMPLOYEE_EMPLOYMENT_INFO: TypedDocumentNode<
     $probationEndDate: String
     $confirmationDate: String
     $bankAccountDetails: String
-    $jobShiftId: String
     $workingDays: [String]
     $reportsToPersonId: String
   ) {
@@ -29,7 +28,6 @@ const SET_HR_EMPLOYEE_EMPLOYMENT_INFO: TypedDocumentNode<
       probationEndDate: $probationEndDate
       confirmationDate: $confirmationDate
       bankAccountDetails: $bankAccountDetails
-      jobShiftId: $jobShiftId
       workingDays: $workingDays
       reportsToPersonId: $reportsToPersonId
     ) {

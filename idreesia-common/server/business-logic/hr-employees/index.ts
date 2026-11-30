@@ -1,12 +1,13 @@
 export { createMonthlySalaries } from './create-monthly-salaries';
 export { countJobEmployees, createJob, removeJob, updateJob } from './jobs';
 export {
-  assertShiftBelongsToJob,
-  countJobShiftEmployees,
-  createJobShift,
-  removeJobShift,
-  updateJobShift,
-} from './job-shifts';
+  createTodayEmployeeDayAttendances,
+  ensureEmployeeRosterIndexes,
+  getJobRosterDays,
+  setEmployeeDayOverride,
+} from './employee-roster';
+export { markEmployeeAbsences } from './employee-absences';
+export { getEmployeeAttendanceSheet } from './employee-attendance-sheet';
 export {
   assertValidReportsTo,
   normalizeWorkingDays,

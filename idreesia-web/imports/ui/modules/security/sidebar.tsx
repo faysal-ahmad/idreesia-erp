@@ -6,6 +6,7 @@ import {
   BarcodeOutlined,
   BarsOutlined,
   BookOutlined,
+  CreditCardOutlined,
   DashboardOutlined,
   FlagOutlined,
   IdcardOutlined,
@@ -93,6 +94,23 @@ const menuItems = [
         key: 'visitor-stay-report',
         icon: <BookOutlined style={IconStyle} />,
         label: 'Visitor Stay Report',
+      },
+    ],
+  },
+  {
+    key: 'security-cards',
+    icon: <CreditCardOutlined style={IconStyle} />,
+    label: 'Security Cards',
+    children: [
+      {
+        key: 'security-cards-karkuns',
+        icon: <TeamOutlined style={IconStyle} />,
+        label: 'Karkuns',
+      },
+      {
+        key: 'security-cards-employees',
+        icon: <UserOutlined style={IconStyle} />,
+        label: 'Employees',
       },
     ],
   },
@@ -221,6 +239,18 @@ const menuRouteMatches: MenuRouteMatch[] = [
     matches: (pathname) => isPath(pathname, paths.eventLangarLocationsPath),
   },
   {
+    key: 'security-cards-karkuns',
+    openKeys: ['security-cards'],
+    subModuleName: SubModuleNames.securityCardsKarkuns,
+    matches: (pathname) => isPath(pathname, paths.securityCardsKarkunsPath),
+  },
+  {
+    key: 'security-cards-employees',
+    openKeys: ['security-cards'],
+    subModuleName: SubModuleNames.securityCardsEmployees,
+    matches: (pathname) => isPath(pathname, paths.securityCardsEmployeesPath),
+  },
+  {
     key: 'security-server-alerts',
     openKeys: ['security-server'],
     subModuleName: SubModuleNames.securityServerAlerts,
@@ -333,6 +363,14 @@ const Sidebar = ({ history }: SidebarProps) => {
 
       case 'visitor-card-verification':
         history.push(paths.visitorCardVerificationPath);
+        break;
+
+      case 'security-cards-karkuns':
+        history.push(paths.securityCardsKarkunsPath);
+        break;
+
+      case 'security-cards-employees':
+        history.push(paths.securityCardsEmployeesPath);
         break;
 
       case 'security-server-alerts':

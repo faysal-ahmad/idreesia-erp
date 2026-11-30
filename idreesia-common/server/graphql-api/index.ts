@@ -91,6 +91,8 @@ import SecurityEventDutyResolvers from './security/event-duty/resolvers';
 
 import SecurityEventKarkunSchema from './security/event-karkun/event-karkun';
 import SecurityEventKarkunResolvers from './security/event-karkun/resolvers';
+import SecurityCardSchema from './security/security-card/security-card';
+import SecurityCardResolvers from './security/security-card/resolvers';
 
 import SecurityEventLangarDishSchema from './security/event-langar-dish/event-langar-dish';
 import SecurityEventLangarDishResolvers from './security/event-langar-dish/resolvers';
@@ -192,8 +194,8 @@ import CommitteeResolvers from './organization/committee/resolvers';
 
 import JobSchema from './hr-employees/job/job';
 import JobResolvers from './hr-employees/job/resolvers';
-import JobShiftSchema from './hr-employees/job-shift/job-shift';
-import JobShiftResolvers from './hr-employees/job-shift/resolvers';
+import EmployeeRosterSchema from './hr-employees/employee-roster/employee-roster';
+import EmployeeRosterResolvers from './hr-employees/employee-roster/resolvers';
 import EmploymentSchema from './hr-employees/employment/employment';
 import EmploymentResolvers from './hr-employees/employment/resolvers';
 import LeaveSchema from './hr-employees/leave/leave';
@@ -294,6 +296,9 @@ import StoreUserGroupResolvers from './inventory/store-user-group/resolvers';
 import ReferenceDutySchema from './reference-data/duty/duty';
 import ReferenceDutyResolvers from './reference-data/duty/resolvers';
 
+import ReferenceJobSchema from './reference-data/job/job';
+import ReferenceJobResolvers from './reference-data/job/resolvers';
+
 import ReferenceOrgLocationSchema from './reference-data/org-location/org-location';
 import ReferenceOrgLocationResolvers from './reference-data/org-location/resolvers';
 
@@ -351,6 +356,7 @@ const typeDefs = [
   SecurityEventSchema,
   SecurityEventDutySchema,
   SecurityEventKarkunSchema,
+  SecurityCardSchema,
   SecurityEventLangarDishSchema,
   SecurityEventLangarLocationSchema,
   SecurityPermissionSchema,
@@ -373,7 +379,7 @@ const typeDefs = [
   DutyPlanSchema,
   CommitteeSchema,
   JobSchema,
-  JobShiftSchema,
+  EmployeeRosterSchema,
   EmploymentSchema,
   LeaveSchema,
   LoanSchema,
@@ -435,6 +441,7 @@ const typeDefs = [
   PhysicalStoreSchema,
   StoreUserGroupSchema,
   ReferenceDutySchema,
+  ReferenceJobSchema,
   ReferenceOrgLocationSchema,
   ReferencePhysicalStoreSchema,
   ReferenceStockItemSchema,
@@ -470,6 +477,7 @@ const resolvers = merge(
   SecurityEventResolvers,
   SecurityEventDutyResolvers,
   SecurityEventKarkunResolvers,
+  SecurityCardResolvers,
   SecurityEventLangarDishResolvers,
   SecurityEventLangarLocationResolvers,
   SecurityPermissionResolvers,
@@ -492,7 +500,7 @@ const resolvers = merge(
   DutyPlanResolvers,
   CommitteeResolvers,
   JobResolvers,
-  JobShiftResolvers,
+  EmployeeRosterResolvers,
   EmploymentResolvers,
   LeaveResolvers,
   LoanResolvers,
@@ -553,6 +561,7 @@ const resolvers = merge(
   PhysicalStoreResolvers,
   StoreUserGroupResolvers,
   ReferenceDutyResolvers,
+  ReferenceJobResolvers,
   ReferenceOrgLocationResolvers,
   ReferencePhysicalStoreResolvers,
   ReferenceStockItemResolvers,

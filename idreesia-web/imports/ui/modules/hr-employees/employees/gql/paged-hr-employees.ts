@@ -35,10 +35,6 @@ const PAGED_HR_EMPLOYEES: TypedDocumentNode<
             _id
             name
           }
-          jobShift {
-            _id
-            name
-          }
           reportsTo {
             _id
             sharedData {

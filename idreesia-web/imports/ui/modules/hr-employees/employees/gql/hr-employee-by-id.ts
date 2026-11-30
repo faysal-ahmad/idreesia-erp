@@ -52,7 +52,6 @@ const HR_EMPLOYEE_BY_ID: TypedDocumentNode<
       }
       employeeData {
         jobId
-        jobShiftId
         workingDays
         reportsToPersonId
         employmentStatus
@@ -69,12 +68,6 @@ const HR_EMPLOYEE_BY_ID: TypedDocumentNode<
         job {
           _id
           name
-        }
-        jobShift {
-          _id
-          name
-          startTime
-          endTime
         }
         reportsTo {
           _id

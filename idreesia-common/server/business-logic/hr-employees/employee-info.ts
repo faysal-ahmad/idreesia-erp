@@ -5,7 +5,7 @@ import { findMultanCityLocation } from '../common/people/picker-people';
 import { updatePerson } from '../common/people/people-mutations';
 import { hrError } from '../hr-common/errors';
 import { parseHrDate } from '../hr-common/internal';
-import { assertShiftBelongsToJob } from './job-shifts';
+import { lockTodayForJobs } from './employee-roster';
 
 interface UserRef {
   _id: string;
@@ -23,7 +23,6 @@ export interface EmployeeInfoValues {
   probationEndDate?: string | Date | null;
   confirmationDate?: string | Date | null;
   bankAccountDetails?: string | null;
-  jobShiftId?: string | null;
   workingDays?: Array<string | null> | null;
   reportsToPersonId?: string | null;
 }
@@ -91,12 +90,18 @@ export async function setEmployeeInfo(values: EmployeeInfoValues, user: UserRef)
     throw hrError('BAD_USER_INPUT', 'This person is not an employee.');
   }
 
-  const jobId = person.employeeData?.jobId;
-  if (values.jobShiftId !== undefined) {
-    await assertShiftBelongsToJob(values.jobShiftId, jobId);
-  }
   if (values.reportsToPersonId !== undefined) {
     await assertValidReportsTo(values._id, values.reportsToPersonId);
+  }
+
+  // Working days and employment dates shape the roster: today's roster keeps
+  // the old values, the change shows from tomorrow.
+  if (
+    values.workingDays !== undefined ||
+    values.employmentStartDate !== undefined ||
+    values.employmentEndDate !== undefined
+  ) {
+    await lockTodayForJobs([person.employeeData?.jobId]);
   }
 
   const employeeData: Record<string, unknown> = {
@@ -105,7 +110,6 @@ export async function setEmployeeInfo(values: EmployeeInfoValues, user: UserRef)
     probationEndDate: toDate(values.probationEndDate),
     confirmationDate: toDate(values.confirmationDate),
     bankAccountDetails: values.bankAccountDetails,
-    jobShiftId: values.jobShiftId,
     reportsToPersonId: values.reportsToPersonId,
   };
   if (values.workingDays !== undefined) {

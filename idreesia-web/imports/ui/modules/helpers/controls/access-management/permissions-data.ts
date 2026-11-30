@@ -258,6 +258,20 @@ export const SecurityPermissionsData: PermissionNode = {
       ],
     },
     {
+      title: 'Security Cards',
+      key: 'module-security-security-cards',
+      children: [
+        {
+          title: 'View Security Cards',
+          key: PermissionConstants.SECURITY_VIEW_CARDS,
+        },
+        {
+          title: 'Manage Security Cards',
+          key: PermissionConstants.SECURITY_MANAGE_CARDS,
+        },
+      ],
+    },
+    {
       title: 'Security Server',
       key: 'module-security-security-server',
       children: [

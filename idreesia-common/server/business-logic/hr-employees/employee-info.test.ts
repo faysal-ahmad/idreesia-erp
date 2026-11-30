@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OrgLocationTypes } from 'meteor/idreesia-common/constants/organization';
 import { OrgLocations } from 'meteor/idreesia-common/server/collections/admin';
 import { People } from 'meteor/idreesia-common/server/collections/common';
-import { JobShifts } from 'meteor/idreesia-common/server/collections/hr';
 
 import { normalizeWorkingDays, setEmployeeInfo } from './employee-info';
 
@@ -26,8 +25,6 @@ beforeEach(async () => {
     type: OrgLocationTypes.CITY,
     allParentIds: ['pk'],
   } as any);
-  await JobShifts.insertAsync({ _id: 's1', jobId: 'j1', name: 'Morning' } as any);
-  await JobShifts.insertAsync({ _id: 's2', jobId: 'j2', name: 'Evening' } as any);
   await People.insertAsync({
     _id: 'e1',
     isKarkun: true,
@@ -69,11 +66,10 @@ describe('normalizeWorkingDays', () => {
 });
 
 describe('setEmployeeInfo', () => {
-  it('saves the shift, working days and reports-to', async () => {
+  it('saves the working days and reports-to', async () => {
     await setEmployeeInfo(
       {
         _id: 'e1',
-        jobShiftId: 's1',
         workingDays: ['Wed', 'Mon'],
         reportsToPersonId: 'boss',
       },
@@ -81,16 +77,9 @@ describe('setEmployeeInfo', () => {
     );
     expect((await People.findOneAsync('e1'))?.employeeData).toMatchObject({
       jobId: 'j1',
-      jobShiftId: 's1',
       workingDays: ['Mon', 'Wed'],
       reportsToPersonId: 'boss',
     });
-  });
-
-  it("rejects another job's shift", async () => {
-    await expect(setEmployeeInfo({ _id: 'e1', jobShiftId: 's2' }, user)).rejects.toThrow(
-      "not one of the employee's job shifts"
-    );
   });
 
   it('only reports to a Multan karkun other than the employee', async () => {
@@ -102,11 +91,10 @@ describe('setEmployeeInfo', () => {
     ).rejects.toThrow('karkun of Multan');
   });
 
-  it('clears the shift and reports-to', async () => {
-    await setEmployeeInfo({ _id: 'e1', jobShiftId: 's1', reportsToPersonId: 'boss' }, user);
-    await setEmployeeInfo({ _id: 'e1', jobShiftId: null, reportsToPersonId: null }, user);
+  it('clears the reports-to', async () => {
+    await setEmployeeInfo({ _id: 'e1', reportsToPersonId: 'boss' }, user);
+    await setEmployeeInfo({ _id: 'e1', reportsToPersonId: null }, user);
     const employeeData = (await People.findOneAsync('e1'))?.employeeData;
-    expect(employeeData?.jobShiftId ?? null).toBeNull();
     expect(employeeData?.reportsToPersonId ?? null).toBeNull();
   });
 

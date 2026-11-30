@@ -6,15 +6,14 @@ import { message } from '/imports/ui/antd-feedback';
 
 import { CHANGE_EMPLOYEE_JOB, LIFECYCLE_REFETCH_QUERIES } from '../gql';
 import {
-  JobAndShiftFields,
+  JobField,
   modalFormLayout,
   toDateVariable,
-  useJobsWithShifts,
+  useJobs,
 } from './shared';
 
 interface FormValues {
   jobId: string;
-  jobShiftId?: string | null;
   effectiveDate: Dayjs;
   remarks?: string;
 }
@@ -26,11 +25,10 @@ interface Props {
   onClose(): void;
 }
 
-/** Moves an employee to another job, and one of its shifts if it has any. */
+/** Moves an employee to another job. */
 const ChangeJobModal = ({ personId, open, currentJobId, onClose }: Props) => {
   const [form] = Form.useForm<FormValues>();
-  const { jobs, shiftsOfJob } = useJobsWithShifts();
-  const jobId = Form.useWatch('jobId', form);
+  const { jobs } = useJobs();
   const [changeEmployeeJob, { loading }] = useMutation(CHANGE_EMPLOYEE_JOB, {
     refetchQueries: LIFECYCLE_REFETCH_QUERIES,
   });
@@ -39,7 +37,6 @@ const ChangeJobModal = ({ personId, open, currentJobId, onClose }: Props) => {
     if (open) {
       form.setFieldsValue({
         jobId: undefined,
-        jobShiftId: undefined,
         effectiveDate: dayjs().startOf('day'),
         remarks: undefined,
       });
@@ -58,7 +55,6 @@ const ChangeJobModal = ({ personId, open, currentJobId, onClose }: Props) => {
         variables: {
           personId,
           jobId: values.jobId,
-          jobShiftId: values.jobShiftId || null,
           effectiveDate: toDateVariable(values.effectiveDate) as string,
           remarks: values.remarks || null,
         },
@@ -81,12 +77,9 @@ const ChangeJobModal = ({ personId, open, currentJobId, onClose }: Props) => {
       forceRender
     >
       <Form form={form} layout="horizontal" style={{ width: '100%' }}>
-        <JobAndShiftFields
+        <JobField
           jobs={jobs.filter(job => job._id !== currentJobId)}
-          shiftsOfJob={shiftsOfJob}
-          jobId={jobId}
           jobLabel="New Job"
-          onJobChange={() => form.setFieldsValue({ jobShiftId: undefined })}
         />
         <Form.Item
           name="effectiveDate"

@@ -35,7 +35,6 @@ const DUTY_ATTENDANCE_SHEET: TypedDocumentNode<
       absentCount
       unmarkedCount
       percentage
-      barcodeId
       karkun {
         _id
         sharedData {

@@ -23,7 +23,7 @@ import { updatePerson } from '../common/people/people-mutations';
 import { hrError } from '../hr-common/errors';
 import { parseHrDate, requireHrDate } from '../hr-common/internal';
 import { type BenefitLine, cleanPay } from './employee-pay';
-import { assertShiftBelongsToJob } from './job-shifts';
+import { ensureEmployeeRosterIndexes, lockTodayForJobs } from './employee-roster';
 
 /*
  * Employment lifecycle: hiring, confirming, changing job, exiting and
@@ -120,7 +120,6 @@ async function addEvent(
 export interface HireEmployeeValues {
   personId: string;
   jobId: string;
-  jobShiftId?: string | null;
   startDate: DateInput;
   onProbation: boolean;
   /** Defaults to the start date plus the HR default probation length. */
@@ -138,7 +137,6 @@ async function startEmployment(
 ) {
   const startDate = requireDate(values.startDate, 'start date');
   await requireJob(values.jobId);
-  await assertShiftBelongsToJob(values.jobShiftId, values.jobId);
   const pay = await cleanPay(values);
 
   let probationEndDate: Date | null = null;
@@ -163,7 +161,6 @@ async function startEmployment(
       isKarkun: true,
       employeeData: {
         jobId: values.jobId,
-        jobShiftId: values.jobShiftId || null,
         employmentStatus: values.onProbation
           ? EmploymentStatus.PROBATION
           : EmploymentStatus.CONFIRMED,
@@ -181,7 +178,6 @@ async function startEmployment(
   await addEvent(values.personId, eventType, startDate, user, {
     details: {
       jobId: values.jobId,
-      jobShiftId: values.jobShiftId || null,
       onProbation: values.onProbation,
       probationEndDate,
       salary: pay.salary,
@@ -275,17 +271,17 @@ export async function confirmEmployee(
 export interface ChangeEmployeeJobValues {
   personId: string;
   jobId: string;
-  /** A shift of the new job; none clears the employee's shift. */
-  jobShiftId?: string | null;
   effectiveDate: DateInput;
   remarks?: string | null;
 }
 
-/** Moves an employee to another job (and one of its shifts, if any). */
+/** Moves an employee to another job. */
 export async function changeEmployeeJob(
   values: ChangeEmployeeJobValues,
   user: UserRef
 ) {
+  // Indexes are created outside the transaction, which can't create them.
+  await ensureEmployeeRosterIndexes();
   return runInTransaction(async () => {
     const person = await requirePerson(values.personId);
     assertStatus(
@@ -299,14 +295,15 @@ export async function changeEmployeeJob(
     if (fromJobId === values.jobId) {
       throw hrError('BAD_USER_INPUT', 'The employee already has this job.');
     }
-    await assertShiftBelongsToJob(values.jobShiftId, values.jobId);
+    // Today's rosters keep the employee where they were; the move shows from
+    // tomorrow.
+    await lockTodayForJobs([fromJobId, values.jobId]);
 
     await updatePerson(
       {
         _id: values.personId,
         employeeData: {
           jobId: values.jobId,
-          jobShiftId: values.jobShiftId || null,
         },
       },
       user
@@ -320,8 +317,6 @@ export async function changeEmployeeJob(
         details: {
           fromJobId,
           toJobId: values.jobId,
-          fromJobShiftId: person.employeeData?.jobShiftId ?? null,
-          toJobShiftId: values.jobShiftId || null,
         },
         remarks: values.remarks,
       }
@@ -339,6 +334,8 @@ export interface ExitEmployeeValues {
 
 /** Ends an employee's employment. They remain a karkun. */
 export async function exitEmployee(values: ExitEmployeeValues, user: UserRef) {
+  // Indexes are created outside the transaction, which can't create them.
+  await ensureEmployeeRosterIndexes();
   return runInTransaction(async () => {
     const person = await requirePerson(values.personId);
     assertStatus(
@@ -357,6 +354,7 @@ export async function exitEmployee(values: ExitEmployeeValues, user: UserRef) {
         'The end date cannot be before the start date.'
       );
     }
+    await lockTodayForJobs([person.employeeData?.jobId]);
 
     await updatePerson(
       {
@@ -369,6 +367,13 @@ export async function exitEmployee(values: ExitEmployeeValues, user: UserRef) {
       },
       user
     );
+    // A former employee's card stops working. Their karkun card is kept.
+    await People.updateAsync(values.personId, {
+      $unset: {
+        'employeeData.cardBarcodeId': '',
+        'employeeData.cardBarcodeGeneratedAt': '',
+      },
+    });
     await addEvent(values.personId, EmploymentEventType.EXITED, endDate, user, {
       exitReason: values.exitReason,
       details: { jobId: person.employeeData?.jobId ?? null },

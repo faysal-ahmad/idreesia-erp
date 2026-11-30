@@ -50,7 +50,6 @@ extend type Mutation {
   hireEmployee(
     personId: String!
     jobId: String!
-    jobShiftId: String
     startDate: String!
     onProbation: Boolean!
     probationEndDate: String
@@ -63,7 +62,6 @@ extend type Mutation {
   rejoinEmployee(
     personId: String!
     jobId: String!
-    jobShiftId: String
     startDate: String!
     onProbation: Boolean!
     probationEndDate: String
@@ -83,7 +81,6 @@ extend type Mutation {
   changeEmployeeJob(
     personId: String!
     jobId: String!
-    jobShiftId: String
     effectiveDate: String!
     remarks: String
   ): HrEmployeeType

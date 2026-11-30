@@ -1,6 +1,5 @@
 import { Duties, DutyLocations } from 'meteor/idreesia-common/server/collections/hr';
 import {
-  getDutyAttendanceCards,
   getDutyAttendanceSheet,
   getDutyPlanDays,
   getDutyPlanWeek,
@@ -22,11 +21,6 @@ const resolvers: ResolverMap = {
     location: async row => DutyLocations.findOneAsync(row.locationId),
   },
 
-  DutyAttendanceCardType: {
-    karkun: async (card, args, { loaders }) => loaders.common.people.load(card.karkunId),
-    duty: async card => Duties.findOneAsync(card.dutyId),
-  },
-
   Query: {
     dutyPlanWeek: async (obj, { dutyId, locationId }) =>
       getDutyPlanWeek(dutyId, locationId),
@@ -36,10 +30,6 @@ const resolvers: ResolverMap = {
       getDutyAttendanceSheet({ month, dutyId, locationId, shiftId }),
     karkunDutyAttendanceSheet: async (obj, { karkunId }) =>
       getKarkunDutyAttendanceSheet(karkunId),
-    dutyAttendanceCards: async (
-      obj,
-      { month, dutyId, locationId, shiftId, karkunIds }
-    ) => getDutyAttendanceCards({ month, dutyId, locationId, shiftId, karkunIds }),
   },
 
   Mutation: {

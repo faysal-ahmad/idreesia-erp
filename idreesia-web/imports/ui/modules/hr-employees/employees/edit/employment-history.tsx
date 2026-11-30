@@ -85,10 +85,6 @@ const EmploymentHistory = ({ employeeId }: Props) => {
 
   const jobName = (jobId?: unknown) =>
     (allJobs ?? []).find(job => job?._id === jobId)?.name ?? 'Unknown job';
-  const shiftName = (jobId?: unknown, shiftId?: unknown) =>
-    (allJobs ?? [])
-      .find(job => job?._id === jobId)
-      ?.shifts?.find(shift => shift?._id === shiftId)?.name;
 
   const events = (data?.employmentEventsByPersonId ?? []).filter(
     event => !!event?._id
@@ -104,10 +100,8 @@ const EmploymentHistory = ({ employeeId }: Props) => {
     switch (event?.eventType) {
       case EmploymentEventType.JOINED:
       case EmploymentEventType.REJOINED: {
-        const shift = shiftName(details.jobId, details.jobShiftId);
         const parts = [
           details.jobId ? `as ${jobName(details.jobId)}` : null,
-          shift ? `(${shift} shift)` : null,
           details.onProbation && details.probationEndDate
             ? `on probation until ${dayjs(String(details.probationEndDate)).format('DD MMM YYYY')}`
             : null,
@@ -118,8 +112,7 @@ const EmploymentHistory = ({ employeeId }: Props) => {
         return parts.filter(Boolean).join(' ');
       }
       case EmploymentEventType.JOB_CHANGED: {
-        const shift = shiftName(details.toJobId, details.toJobShiftId);
-        return `${details.fromJobId ? jobName(details.fromJobId) : 'No job'} → ${jobName(details.toJobId)}${shift ? ` (${shift} shift)` : ''}`;
+        return `${details.fromJobId ? jobName(details.fromJobId) : 'No job'} → ${jobName(details.toJobId)}`;
       }
       case EmploymentEventType.PAY_CHANGED:
         return describePayChange(details, nameOf);

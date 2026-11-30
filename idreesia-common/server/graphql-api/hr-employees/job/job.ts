@@ -7,7 +7,6 @@ type JobType {
   description: String
 
   usedCount: Int
-  shifts: [JobShiftType]
 
   createdAt: String
   createdBy: String

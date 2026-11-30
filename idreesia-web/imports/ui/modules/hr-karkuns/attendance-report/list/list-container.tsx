@@ -80,27 +80,8 @@ const ListContainer = ({ history, location }: ListContainerProps) => {
     );
   };
 
-  // One card per karkun: the barcode identifies a karkun for the month.
   const selectedKarkunIds = (rows: AttendanceListRow[]) =>
     [...new Set(rows.map(row => row.karkunId))].join(',');
-
-  const handleViewMeetingCards = (rows: AttendanceListRow[], cardType: string) => {
-    if (rows.length === 0) return;
-    history.push(
-      `${paths.attendanceReportMeetingCardsPath}?${sheetQueryString(
-        currentParams
-      )}&cardType=${cardType}&karkunIds=${selectedKarkunIds(rows)}`
-    );
-  };
-
-  const handleViewKarkunCards = (rows: AttendanceListRow[]) => {
-    if (rows.length === 0) return;
-    history.push(
-      `${paths.attendanceReportKarkunCardsPath}?${sheetQueryString(
-        currentParams
-      )}&karkunIds=${selectedKarkunIds(rows)}`
-    );
-  };
 
   const handlePrintKarkunsList = (rows: AttendanceListRow[]) => {
     if (rows.length === 0) return;
@@ -147,8 +128,6 @@ const ListContainer = ({ history, location }: ListContainerProps) => {
       shiftId={pageParams.shiftId || undefined}
       onMonthChange={handleMonthChange}
       onSelectionChange={handleSelectionChange}
-      handleViewMeetingCards={handleViewMeetingCards}
-      handleViewKarkunCards={handleViewKarkunCards}
       handlePrintKarkunsList={handlePrintKarkunsList}
       handlePrintAttendanceSheet={handlePrintAttendanceSheet}
       handleItemSelected={handleItemSelected}

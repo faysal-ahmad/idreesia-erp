@@ -16,13 +16,6 @@ const ALL_JOBS_QUERY: TypedDocumentNode<
       name
       description
       usedCount
-      shifts {
-        _id
-        name
-        startTime
-        endTime
-        usedCount
-      }
     }
   }
 `;

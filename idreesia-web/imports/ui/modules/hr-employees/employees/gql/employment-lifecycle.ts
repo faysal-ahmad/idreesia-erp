@@ -24,7 +24,6 @@ export const HIRE_EMPLOYEE: TypedDocumentNode<
   mutation hireEmployee(
     $personId: String!
     $jobId: String!
-    $jobShiftId: String
     $startDate: String!
     $onProbation: Boolean!
     $probationEndDate: String
@@ -35,7 +34,6 @@ export const HIRE_EMPLOYEE: TypedDocumentNode<
     hireEmployee(
       personId: $personId
       jobId: $jobId
-      jobShiftId: $jobShiftId
       startDate: $startDate
       onProbation: $onProbation
       probationEndDate: $probationEndDate
@@ -55,7 +53,6 @@ export const REJOIN_EMPLOYEE: TypedDocumentNode<
   mutation rejoinEmployee(
     $personId: String!
     $jobId: String!
-    $jobShiftId: String
     $startDate: String!
     $onProbation: Boolean!
     $probationEndDate: String
@@ -66,7 +63,6 @@ export const REJOIN_EMPLOYEE: TypedDocumentNode<
     rejoinEmployee(
       personId: $personId
       jobId: $jobId
-      jobShiftId: $jobShiftId
       startDate: $startDate
       onProbation: $onProbation
       probationEndDate: $probationEndDate
@@ -105,14 +101,12 @@ export const CHANGE_EMPLOYEE_JOB: TypedDocumentNode<
   mutation changeEmployeeJob(
     $personId: String!
     $jobId: String!
-    $jobShiftId: String
     $effectiveDate: String!
     $remarks: String
   ) {
     changeEmployeeJob(
       personId: $personId
       jobId: $jobId
-      jobShiftId: $jobShiftId
       effectiveDate: $effectiveDate
       remarks: $remarks
     ) {

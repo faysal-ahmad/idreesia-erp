@@ -1,5 +1,7 @@
 const SubModuleNames = {
   employees: 'Employees',
+  roster: "Job's Roster",
+  attendanceReport: 'Attendance Report',
   leaves: 'Leaves',
   loans: 'Loans',
   loanWriteOffs: 'Write-offs',

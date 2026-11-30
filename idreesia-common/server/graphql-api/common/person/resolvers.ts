@@ -13,7 +13,6 @@ interface Loaders {
   };
   hr: {
     jobs: Loader;
-    jobShifts: Loader;
     karkunTeams: DataLoader<string, unknown[]>;
   };
   admin: {
@@ -41,7 +40,6 @@ interface PersonKarkunDataType {
 
 interface PersonEmployeeDataType {
   jobId?: string;
-  jobShiftId?: string;
   reportsToPersonId?: string;
 }
 
@@ -136,14 +134,6 @@ export default {
     ) => {
       if (!personEmployeeDataType.jobId) return null;
       return loaders.hr.jobs.load(personEmployeeDataType.jobId);
-    },
-    jobShift: async (
-      personEmployeeDataType: PersonEmployeeDataType,
-      _args: unknown,
-      { loaders }: ResolverContext
-    ) => {
-      if (!personEmployeeDataType.jobShiftId) return null;
-      return loaders.hr.jobShifts.load(personEmployeeDataType.jobShiftId);
     },
     reportsTo: async (
       personEmployeeDataType: PersonEmployeeDataType,

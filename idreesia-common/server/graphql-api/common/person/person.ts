@@ -76,7 +76,6 @@ type PersonKarkunDataType {
 # included, ever reaches them.
 type PersonEmployeeDataType {
   jobId: String
-  jobShiftId: String
   workingDays: [String]
   reportsToPersonId: String
   employmentStatus: String
@@ -92,7 +91,6 @@ type PersonEmployeeDataType {
     @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
 
   job: JobType
-  jobShift: JobShiftType
   reportsTo: PersonType
 }
 

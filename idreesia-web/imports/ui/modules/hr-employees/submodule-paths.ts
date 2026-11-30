@@ -14,6 +14,17 @@ export default class SubModulePaths {
     `${SubModulePaths.employeesPath}/${employeeId}`;
 
   // ******************************************************************************
+  // Job's roster
+  // ******************************************************************************
+  static rosterPath = `${base}/roster`;
+
+  // ******************************************************************************
+  // Attendance report
+  // ******************************************************************************
+  static attendanceReportPath = `${base}/attendance-report`;
+  static attendanceReportPrintSheetPath = `${SubModulePaths.attendanceReportPath}/print-attendance-sheet`;
+
+  // ******************************************************************************
   // Leaves
   // ******************************************************************************
   static leavesPath = `${base}/leaves`;

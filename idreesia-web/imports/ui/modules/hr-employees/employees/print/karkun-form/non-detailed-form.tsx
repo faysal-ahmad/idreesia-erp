@@ -9,7 +9,6 @@ import { DisplayItem } from '/imports/ui/modules/helpers/controls';
 import {
   employmentStartText,
   jobText,
-  shiftText,
   statusText,
 } from '../employment-details';
 
@@ -95,7 +94,6 @@ export class NonDetailedForm extends Component<Props> {
           </Col>
         </Row>
         <DisplayItem label="Job" value={jobText(employeeData)} />
-        <DisplayItem label="Shift" value={shiftText(employeeData)} />
         <DisplayItem label="Status" value={statusText(employeeData)} />
         <DisplayItem
           label="Employment Start"

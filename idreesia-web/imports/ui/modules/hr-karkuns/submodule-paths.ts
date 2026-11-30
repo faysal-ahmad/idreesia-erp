@@ -24,8 +24,6 @@ export default class SubModulePaths {
   // Attendance Report
   // ******************************************************************************
   static attendanceReportPath = `${base}/attendance-report`;
-  static attendanceReportMeetingCardsPath = `${SubModulePaths.attendanceReportPath}/meeting-cards`;
-  static attendanceReportKarkunCardsPath = `${SubModulePaths.attendanceReportPath}/karkun-cards`;
   static attendanceReportPrintSheetPath = `${SubModulePaths.attendanceReportPath}/print-attendance-sheet`;
 
   // ******************************************************************************

@@ -16,20 +16,27 @@ type ReferenceDutyShiftType {
 }
 
 extend type Query {
-  # Consumers: Security visitor stays, Admin user karkun picker.
+  # Consumers: Security visitor stays, Security cards, Admin user karkun picker.
   referenceMsDuties: [ReferenceDutyType]
     @checkPermissions(
       permissions: [
         SECURITY_VIEW_VISITORS
         SECURITY_MANAGE_VISITORS
+        SECURITY_VIEW_CARDS
+        SECURITY_MANAGE_CARDS
         ADMIN_VIEW_USERS_AND_GROUPS
         ADMIN_MANAGE_USERS_AND_GROUPS
       ]
     )
-  # Consumers: Security visitor stays.
+  # Consumers: Security visitor stays, Security cards.
   referenceDutyShifts: [ReferenceDutyShiftType]
     @checkPermissions(
-      permissions: [SECURITY_VIEW_VISITORS, SECURITY_MANAGE_VISITORS]
+      permissions: [
+        SECURITY_VIEW_VISITORS
+        SECURITY_MANAGE_VISITORS
+        SECURITY_VIEW_CARDS
+        SECURITY_MANAGE_CARDS
+      ]
     )
 }
 `;

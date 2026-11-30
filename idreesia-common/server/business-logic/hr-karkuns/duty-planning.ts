@@ -856,7 +856,6 @@ export interface AttendanceSheetRow {
   absentCount: number;
   unmarkedCount: number;
   percentage: number;
-  barcodeId: string;
 }
 
 interface SheetRecord extends DayAttendanceDocument {
@@ -873,11 +872,6 @@ function monthRange(month: string) {
   }
   const [mm, yyyy] = month.split('-');
   return { startDate: `${yyyy}-${mm}-01`, endDate: `${yyyy}-${mm}-31` };
-}
-
-// Card barcodes identify a karkun for a month.
-export function attendanceBarcodeId(karkunId: string, month: string) {
-  return `${karkunId}-${month.replace('-', '')}`;
 }
 
 function summarizeAttendance(
@@ -910,7 +904,6 @@ function summarizeAttendance(
           absentCount: 0,
           unmarkedCount: 0,
           percentage: 0,
-          barcodeId: attendanceBarcodeId(karkun.karkunId, month),
         };
         rows.set(key, row);
       }
@@ -982,70 +975,82 @@ export async function getDutyAttendanceSheet(args: {
   );
 }
 
-export interface AttendanceCardRow {
-  _id: string;
+// Each karkun's duty attendance % for a month, across all their duties or
+// only one duty (and shift). Planned past days are locked first, as the
+// attendance sheet does. Karkuns with no duty days that month are left out.
+export async function getKarkunsMonthlyAttendance(args: {
   month: string;
-  karkunId: string;
-  name: string;
-  dutyId: string;
-  shiftNames: string[];
-  daysOnDuty: number;
-  presentCount: number;
-  lateCount: number;
-  absentCount: number;
-  unmarkedCount: number;
-  percentage: number;
-  barcodeId: string;
-}
-
-// Printed cards: one per karkun, totals across all their sheet rows.
-export async function getDutyAttendanceCards(args: {
-  month: string;
-  dutyId: string;
-  locationId?: string | null;
-  shiftId?: string | null;
   karkunIds: string[];
-}) {
-  const wanted = new Set(args.karkunIds);
-  const rows = (await getDutyAttendanceSheet(args)).filter(row =>
-    wanted.has(row.karkunId)
-  );
+  dutyId?: string | null;
+  dutyShiftId?: string | null;
+}): Promise<Map<string, number>> {
+  const karkunIds = uniqueIds(args.karkunIds);
+  const percentages = new Map<string, number>();
+  if (karkunIds.length === 0) return percentages;
 
-  const cards = new Map<string, AttendanceCardRow>();
-  for (const row of rows) {
-    let card = cards.get(row.karkunId);
-    if (!card) {
-      card = {
-        _id: row.karkunId,
-        month: row.month,
-        karkunId: row.karkunId,
-        name: row.name,
-        dutyId: row.dutyId,
-        shiftNames: [],
-        daysOnDuty: 0,
-        presentCount: 0,
-        lateCount: 0,
-        absentCount: 0,
-        unmarkedCount: 0,
-        percentage: 0,
-        barcodeId: row.barcodeId,
-      };
-      cards.set(row.karkunId, card);
-    }
-    if (!card.shiftNames.includes(row.shiftName)) card.shiftNames.push(row.shiftName);
-    card.daysOnDuty += row.daysOnDuty;
-    card.presentCount += row.presentCount;
-    card.lateCount += row.lateCount;
-    card.absentCount += row.absentCount;
-    card.unmarkedCount += row.unmarkedCount;
+  await ensureDutyPlanIndexes();
+  const { startDate, endDate } = monthRange(args.month);
+  const scope: Record<string, unknown> = {};
+  if (args.dutyId) scope.dutyId = args.dutyId;
+  if (args.dutyShiftId) scope.shiftId = args.dutyShiftId;
+
+  // The plans these karkuns are on: through a team, or added for a day.
+  const teams = (await Teams.find(
+    { 'members.karkunId': { $in: karkunIds } },
+    { fields: { _id: 1 } }
+  ).fetchAsync()) as Array<{ _id: string }>;
+  const assignments = (await DutyTeamAssignments.find({
+    ...scope,
+    teamId: { $in: teams.map(team => team._id) },
+  }).fetchAsync()) as unknown as TeamAssignmentDocument[];
+  const overrides = (await DutyDayOverrides.find({
+    ...scope,
+    addedKarkunIds: { $in: karkunIds },
+    date: { $gte: startDate, $lte: endDate },
+  }).fetchAsync()) as unknown as Array<OverrideDocument & PlanKey>;
+
+  const plans = new Map<string, PlanKey & { shiftId: string }>();
+  for (const plan of [...assignments, ...overrides]) {
+    const key = [plan.dutyId, plan.locationId, plan.shiftId].join('|');
+    plans.set(key, { dutyId: plan.dutyId, locationId: plan.locationId, shiftId: plan.shiftId });
+  }
+  const shiftIds = uniqueIds([...plans.values()].map(plan => plan.shiftId));
+  const shifts = new Map(
+    ((await DutyShifts.find({ _id: { $in: shiftIds } }).fetchAsync()) as unknown as ShiftDocument[]).map(
+      shift => [shift._id, shift]
+    )
+  );
+  for (const plan of plans.values()) {
+    const shift = shifts.get(plan.shiftId);
+    if (!shift) continue;
+    await lockDays(
+      { dutyId: plan.dutyId, locationId: plan.locationId },
+      shift,
+      startDate,
+      endDate
+    );
   }
 
-  return [...cards.values()].map(card => ({
-    ...card,
-    percentage: card.daysOnDuty
-      ? Math.round(((card.presentCount + card.lateCount) / card.daysOnDuty) * 100)
-      : 0,
-  }));
+  const records = (await DutyDayAttendances.find({
+    ...scope,
+    'karkuns.karkunId': { $in: karkunIds },
+    date: { $gte: startDate, $lte: endDate },
+  }).fetchAsync()) as unknown as SheetRecord[];
+  const wanted = new Set(karkunIds);
+  const totals = new Map<string, { days: number; attended: number }>();
+  for (const row of summarizeAttendance(records, id => wanted.has(id))) {
+    const total = totals.get(row.karkunId) ?? { days: 0, attended: 0 };
+    total.days += row.daysOnDuty;
+    total.attended += row.presentCount + row.lateCount;
+    totals.set(row.karkunId, total);
+  }
+  for (const [karkunId, total] of totals) {
+    percentages.set(
+      karkunId,
+      total.days ? Math.round((total.attended / total.days) * 100) : 0
+    );
+  }
+  return percentages;
 }
 
 // A karkun's monthly duty attendance across all duties, newest month first.

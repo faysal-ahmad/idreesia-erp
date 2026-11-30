@@ -65,6 +65,9 @@ const Permissions = {
   SECURITY_VIEW_EVENTS: 'security-view-events',
   SECURITY_MANAGE_EVENTS: 'security-manage-events',
 
+  SECURITY_VIEW_CARDS: 'security-view-cards',
+  SECURITY_MANAGE_CARDS: 'security-manage-cards',
+
   SECURITY_VIEW_SECURITY_SERVER_DATA: 'security-view-security-server-data',
   SECURITY_MANAGE_SECURITY_SERVER_DATA: 'security-manage-security-server-data',
   SECURITY_SYNC_SECURITY_SERVER_DATA: 'security-sync-security-server-data',

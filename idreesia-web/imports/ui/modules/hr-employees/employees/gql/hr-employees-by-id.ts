@@ -29,12 +29,6 @@ const HR_EMPLOYEES_BY_ID: TypedDocumentNode<
           _id
           name
         }
-        jobShift {
-          _id
-          name
-          startTime
-          endTime
-        }
       }
     }
   }

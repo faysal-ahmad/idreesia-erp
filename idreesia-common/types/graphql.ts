@@ -461,30 +461,10 @@ export enum DutiesAttendancePermission {
   View = 'VIEW'
 }
 
-export type DutyAttendanceCardType = {
-  __typename?: 'DutyAttendanceCardType';
-  _id?: Maybe<Scalars['String']['output']>;
-  absentCount?: Maybe<Scalars['Int']['output']>;
-  barcodeId?: Maybe<Scalars['String']['output']>;
-  daysOnDuty?: Maybe<Scalars['Int']['output']>;
-  duty?: Maybe<DutyType>;
-  dutyId?: Maybe<Scalars['String']['output']>;
-  karkun?: Maybe<PersonType>;
-  karkunId?: Maybe<Scalars['String']['output']>;
-  lateCount?: Maybe<Scalars['Int']['output']>;
-  month?: Maybe<Scalars['String']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
-  percentage?: Maybe<Scalars['Int']['output']>;
-  presentCount?: Maybe<Scalars['Int']['output']>;
-  shiftNames?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
-  unmarkedCount?: Maybe<Scalars['Int']['output']>;
-};
-
 export type DutyAttendanceSheetRowType = {
   __typename?: 'DutyAttendanceSheetRowType';
   _id?: Maybe<Scalars['String']['output']>;
   absentCount?: Maybe<Scalars['Int']['output']>;
-  barcodeId?: Maybe<Scalars['String']['output']>;
   daysOnDuty?: Maybe<Scalars['Int']['output']>;
   duty?: Maybe<DutyType>;
   dutyId?: Maybe<Scalars['String']['output']>;
@@ -596,6 +576,57 @@ export type DutyType = {
   updatedAt?: Maybe<Scalars['String']['output']>;
   updatedBy?: Maybe<Scalars['String']['output']>;
   usedCount?: Maybe<Scalars['Int']['output']>;
+};
+
+export type EmployeeAttendanceSheetRowType = {
+  __typename?: 'EmployeeAttendanceSheetRowType';
+  _id?: Maybe<Scalars['String']['output']>;
+  absentCount?: Maybe<Scalars['Int']['output']>;
+  cnicNumber?: Maybe<Scalars['String']['output']>;
+  contactNumber?: Maybe<Scalars['String']['output']>;
+  daysOnRoster?: Maybe<Scalars['Int']['output']>;
+  employeeId?: Maybe<Scalars['String']['output']>;
+  imageThumbnailUrl?: Maybe<Scalars['String']['output']>;
+  imageUrl?: Maybe<Scalars['String']['output']>;
+  jobId?: Maybe<Scalars['String']['output']>;
+  jobName?: Maybe<Scalars['String']['output']>;
+  lateCount?: Maybe<Scalars['Int']['output']>;
+  leaveDays?: Maybe<Scalars['Float']['output']>;
+  month?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  percentage?: Maybe<Scalars['Int']['output']>;
+  presentCount?: Maybe<Scalars['Int']['output']>;
+  unmarkedCount?: Maybe<Scalars['Int']['output']>;
+};
+
+export type EmployeeRosterDayEmployeeType = {
+  __typename?: 'EmployeeRosterDayEmployeeType';
+  addedForDay?: Maybe<Scalars['Boolean']['output']>;
+  attendance?: Maybe<Scalars['String']['output']>;
+  employeeId?: Maybe<Scalars['String']['output']>;
+  imageThumbnailUrl?: Maybe<Scalars['String']['output']>;
+  imageUrl?: Maybe<Scalars['String']['output']>;
+  leave?: Maybe<Scalars['String']['output']>;
+  movedToJobName?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  off?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type EmployeeRosterDayType = {
+  __typename?: 'EmployeeRosterDayType';
+  absentEmployeeIds?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+  addedEmployeeIds?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+  date?: Maybe<Scalars['String']['output']>;
+  dayOfWeek?: Maybe<Scalars['String']['output']>;
+  employees?: Maybe<Array<Maybe<EmployeeRosterDayEmployeeType>>>;
+  locked?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type EmployeeRosterDaysType = {
+  __typename?: 'EmployeeRosterDaysType';
+  days?: Maybe<Array<Maybe<EmployeeRosterDayType>>>;
+  jobId?: Maybe<Scalars['String']['output']>;
+  startDate?: Maybe<Scalars['String']['output']>;
 };
 
 export type EmploymentEventType = {
@@ -987,20 +1018,6 @@ export type JobLogsFilterType = {
   pageSize?: InputMaybe<Scalars['String']['input']>;
 };
 
-export type JobShiftType = {
-  __typename?: 'JobShiftType';
-  _id?: Maybe<Scalars['String']['output']>;
-  createdAt?: Maybe<Scalars['String']['output']>;
-  createdBy?: Maybe<Scalars['String']['output']>;
-  endTime?: Maybe<Scalars['String']['output']>;
-  jobId?: Maybe<Scalars['String']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
-  startTime?: Maybe<Scalars['String']['output']>;
-  updatedAt?: Maybe<Scalars['String']['output']>;
-  updatedBy?: Maybe<Scalars['String']['output']>;
-  usedCount?: Maybe<Scalars['Int']['output']>;
-};
-
 export type JobType = {
   __typename?: 'JobType';
   _id?: Maybe<Scalars['String']['output']>;
@@ -1008,7 +1025,6 @@ export type JobType = {
   createdBy?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
-  shifts?: Maybe<Array<Maybe<JobShiftType>>>;
   updatedAt?: Maybe<Scalars['String']['output']>;
   updatedBy?: Maybe<Scalars['String']['output']>;
   usedCount?: Maybe<Scalars['Int']['output']>;
@@ -1276,7 +1292,6 @@ export type Mutation = {
   createIssuanceForm?: Maybe<IssuanceForm>;
   createItemCategory?: Maybe<ItemCategory>;
   createJob?: Maybe<JobType>;
-  createJobShift?: Maybe<JobShiftType>;
   createLeaveAdjustment?: Maybe<LeaveAdjustmentType>;
   createLeaveRequest?: Maybe<LeaveRequestType>;
   createLeaveType?: Maybe<LeaveTypeType>;
@@ -1350,6 +1365,7 @@ export type Mutation = {
   enrollTrustedDevice?: Maybe<EnrolledTrustedDeviceType>;
   exitEmployee?: Maybe<HrEmployeeType>;
   fixNameSpelling?: Maybe<Scalars['Int']['output']>;
+  generateSecurityCards?: Maybe<Array<Maybe<SecurityCardPersonType>>>;
   hardDeletePeople?: Maybe<Scalars['Int']['output']>;
   hireEmployee?: Maybe<HrEmployeeType>;
   importSecurityVisitorsCsvData?: Maybe<Scalars['String']['output']>;
@@ -1402,7 +1418,6 @@ export type Mutation = {
   removeIssuanceForms?: Maybe<Scalars['Int']['output']>;
   removeItemCategory?: Maybe<Scalars['Int']['output']>;
   removeJob?: Maybe<Scalars['Int']['output']>;
-  removeJobShift?: Maybe<Scalars['Int']['output']>;
   removeLeaveAdjustment?: Maybe<Scalars['Int']['output']>;
   removeLeaveType?: Maybe<Scalars['Int']['output']>;
   removeLocation?: Maybe<Scalars['Int']['output']>;
@@ -1462,6 +1477,7 @@ export type Mutation = {
   setDutyDayOverride?: Maybe<Scalars['Boolean']['output']>;
   setDutyDetail?: Maybe<Array<Maybe<SecurityEventKarkunType>>>;
   setDutyShiftTeam?: Maybe<Scalars['Boolean']['output']>;
+  setEmployeeDayOverride?: Maybe<Scalars['Boolean']['output']>;
   setHrEmployeeEmploymentInfo?: Maybe<HrEmployeeType>;
   setHrEmployeeProfileImage?: Maybe<HrEmployeeType>;
   setHrKarkunProfileImage?: Maybe<PersonType>;
@@ -1513,7 +1529,6 @@ export type Mutation = {
   updateItemCategory?: Maybe<ItemCategory>;
   updateJob?: Maybe<JobType>;
   updateJobDefinitionSchedule?: Maybe<JobDefinitionType>;
-  updateJobShift?: Maybe<JobShiftType>;
   updateLastActiveTime?: Maybe<Scalars['Int']['output']>;
   updateLeaveType?: Maybe<LeaveTypeType>;
   updateLocation?: Maybe<Location>;
@@ -1962,7 +1977,6 @@ export type MutationCancelVisitorStayArgs = {
 export type MutationChangeEmployeeJobArgs = {
   effectiveDate: Scalars['String']['input'];
   jobId: Scalars['String']['input'];
-  jobShiftId?: InputMaybe<Scalars['String']['input']>;
   personId: Scalars['String']['input'];
   remarks?: InputMaybe<Scalars['String']['input']>;
 };
@@ -2145,14 +2159,6 @@ export type MutationCreateJobArgs = {
 };
 
 
-export type MutationCreateJobShiftArgs = {
-  endTime?: InputMaybe<Scalars['String']['input']>;
-  jobId: Scalars['String']['input'];
-  name: Scalars['String']['input'];
-  startTime?: InputMaybe<Scalars['String']['input']>;
-};
-
-
 export type MutationCreateLeaveAdjustmentArgs = {
   days: Scalars['Float']['input'];
   leaveTypeId: Scalars['String']['input'];
@@ -2289,6 +2295,7 @@ export type MutationCreatePurchasingPettyCashFundArgs = {
   floatAmount: Scalars['Float']['input'];
   name: Scalars['String']['input'];
   notes?: InputMaybe<Scalars['String']['input']>;
+  openingBalance?: InputMaybe<Scalars['Float']['input']>;
   perTransactionLimit?: InputMaybe<Scalars['Float']['input']>;
 };
 
@@ -2670,6 +2677,12 @@ export type MutationFixNameSpellingArgs = {
 };
 
 
+export type MutationGenerateSecurityCardsArgs = {
+  kind: Scalars['String']['input'];
+  personIds: Array<Scalars['String']['input']>;
+};
+
+
 export type MutationHardDeletePeopleArgs = {
   _ids: Array<Scalars['String']['input']>;
 };
@@ -2678,7 +2691,6 @@ export type MutationHardDeletePeopleArgs = {
 export type MutationHireEmployeeArgs = {
   benefits?: InputMaybe<Array<InputMaybe<BenefitLineInput>>>;
   jobId: Scalars['String']['input'];
-  jobShiftId?: InputMaybe<Scalars['String']['input']>;
   onProbation: Scalars['Boolean']['input'];
   personId: Scalars['String']['input'];
   probationEndDate?: InputMaybe<Scalars['String']['input']>;
@@ -2858,7 +2870,6 @@ export type MutationRejectPurchasingRequisitionArgs = {
 export type MutationRejoinEmployeeArgs = {
   benefits?: InputMaybe<Array<InputMaybe<BenefitLineInput>>>;
   jobId: Scalars['String']['input'];
-  jobShiftId?: InputMaybe<Scalars['String']['input']>;
   onProbation: Scalars['Boolean']['input'];
   personId: Scalars['String']['input'];
   probationEndDate?: InputMaybe<Scalars['String']['input']>;
@@ -2999,11 +3010,6 @@ export type MutationRemoveItemCategoryArgs = {
 
 
 export type MutationRemoveJobArgs = {
-  _id: Scalars['String']['input'];
-};
-
-
-export type MutationRemoveJobShiftArgs = {
   _id: Scalars['String']['input'];
 };
 
@@ -3370,13 +3376,20 @@ export type MutationSetDutyShiftTeamArgs = {
 };
 
 
+export type MutationSetEmployeeDayOverrideArgs = {
+  absentEmployeeIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  addedEmployeeIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  date: Scalars['String']['input'];
+  jobId: Scalars['String']['input'];
+};
+
+
 export type MutationSetHrEmployeeEmploymentInfoArgs = {
   _id: Scalars['String']['input'];
   bankAccountDetails?: InputMaybe<Scalars['String']['input']>;
   confirmationDate?: InputMaybe<Scalars['String']['input']>;
   employmentEndDate?: InputMaybe<Scalars['String']['input']>;
   employmentStartDate?: InputMaybe<Scalars['String']['input']>;
-  jobShiftId?: InputMaybe<Scalars['String']['input']>;
   probationEndDate?: InputMaybe<Scalars['String']['input']>;
   reportsToPersonId?: InputMaybe<Scalars['String']['input']>;
   workingDays?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
@@ -3754,14 +3767,6 @@ export type MutationUpdateJobArgs = {
 export type MutationUpdateJobDefinitionScheduleArgs = {
   _id: Scalars['String']['input'];
   schedule: Scalars['String']['input'];
-};
-
-
-export type MutationUpdateJobShiftArgs = {
-  _id: Scalars['String']['input'];
-  endTime?: InputMaybe<Scalars['String']['input']>;
-  name: Scalars['String']['input'];
-  startTime?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -5100,6 +5105,12 @@ export type PagedScheduledJobsType = {
   totalResults?: Maybe<Scalars['Int']['output']>;
 };
 
+export type PagedSecurityCardPersonType = {
+  __typename?: 'PagedSecurityCardPersonType';
+  data?: Maybe<Array<Maybe<SecurityCardPersonType>>>;
+  totalResults?: Maybe<Scalars['Int']['output']>;
+};
+
 export type PagedSecurityLogType = {
   __typename?: 'PagedSecurityLogType';
   data?: Maybe<Array<Maybe<SecurityLogType>>>;
@@ -5359,6 +5370,7 @@ export enum Permission {
   PurchasingViewReports = 'PURCHASING_VIEW_REPORTS',
   PurchasingViewRequisitions = 'PURCHASING_VIEW_REQUISITIONS',
   PurchasingViewVendors = 'PURCHASING_VIEW_VENDORS',
+  SecurityManageCards = 'SECURITY_MANAGE_CARDS',
   SecurityManageEvents = 'SECURITY_MANAGE_EVENTS',
   SecurityManagePermissions = 'SECURITY_MANAGE_PERMISSIONS',
   SecurityManageSecurityServerData = 'SECURITY_MANAGE_SECURITY_SERVER_DATA',
@@ -5366,6 +5378,7 @@ export enum Permission {
   SecurityManageVisitors = 'SECURITY_MANAGE_VISITORS',
   SecuritySyncSecurityServerData = 'SECURITY_SYNC_SECURITY_SERVER_DATA',
   SecurityViewAuditLogs = 'SECURITY_VIEW_AUDIT_LOGS',
+  SecurityViewCards = 'SECURITY_VIEW_CARDS',
   SecurityViewEvents = 'SECURITY_VIEW_EVENTS',
   SecurityViewSecurityServerData = 'SECURITY_VIEW_SECURITY_SERVER_DATA',
   SecurityViewVisitors = 'SECURITY_VIEW_VISITORS'
@@ -5397,8 +5410,6 @@ export type PersonEmployeeDataType = {
   employmentStatus?: Maybe<Scalars['String']['output']>;
   job?: Maybe<JobType>;
   jobId?: Maybe<Scalars['String']['output']>;
-  jobShift?: Maybe<JobShiftType>;
-  jobShiftId?: Maybe<Scalars['String']['output']>;
   probationEndDate?: Maybe<Scalars['String']['output']>;
   reportsTo?: Maybe<PersonType>;
   reportsToPersonId?: Maybe<Scalars['String']['output']>;
@@ -6207,10 +6218,10 @@ export type Query = {
   duplicatePersonById?: Maybe<PersonType>;
   duplicatePersonRelationCounts?: Maybe<Array<PersonRelationCounts>>;
   duplicatePhoneNumbers?: Maybe<Array<Maybe<DuplicatePersonGroupType>>>;
-  dutyAttendanceCards?: Maybe<Array<Maybe<DutyAttendanceCardType>>>;
   dutyAttendanceSheet?: Maybe<Array<Maybe<DutyAttendanceSheetRowType>>>;
   dutyPlanDays?: Maybe<DutyPlanDaysType>;
   dutyPlanWeek?: Maybe<DutyPlanWeekType>;
+  employeeAttendanceSheet?: Maybe<Array<Maybe<EmployeeAttendanceSheetRowType>>>;
   employmentEventsByPersonId?: Maybe<Array<Maybe<EmploymentEventType>>>;
   hrCommitteeOptions?: Maybe<Array<Maybe<CommitteeType>>>;
   hrEmployeeById?: Maybe<HrEmployeeType>;
@@ -6234,6 +6245,7 @@ export type Query = {
   itemCategoriesByPhysicalStoreId?: Maybe<Array<Maybe<ItemCategory>>>;
   itemCategoryById?: Maybe<ItemCategory>;
   jobById?: Maybe<JobType>;
+  jobRosterDays?: Maybe<EmployeeRosterDaysType>;
   karkunDutyAttendanceSheet?: Maybe<Array<Maybe<DutyAttendanceSheetRowType>>>;
   leaveAdjustmentsByPersonId?: Maybe<Array<Maybe<LeaveAdjustmentType>>>;
   leaveBalances?: Maybe<Array<Maybe<LeaveBalanceType>>>;
@@ -6278,6 +6290,7 @@ export type Query = {
   pagedHrLoans?: Maybe<PagedHrLoanType>;
   pagedHrPickerKarkuns?: Maybe<PagedPickerPersonType>;
   pagedHrReportsToKarkuns?: Maybe<PagedPickerPersonType>;
+  pagedHrRosterEmployees?: Maybe<PagedPickerPersonType>;
   pagedInboxConversations?: Maybe<PagedInboxConversationType>;
   pagedIssuanceForms?: Maybe<PagedIssuanceForm>;
   pagedJobLogs?: Maybe<PagedJobLogsType>;
@@ -6307,6 +6320,7 @@ export type Query = {
   pagedSalariesByKarkun?: Maybe<PagedSalaryType>;
   pagedScheduledJobs?: Maybe<PagedScheduledJobsType>;
   pagedSecurityAuditLogs?: Maybe<PagedAuditLogType>;
+  pagedSecurityCardPeople?: Maybe<PagedSecurityCardPersonType>;
   pagedSecurityEventPeople?: Maybe<PagedPickerPersonType>;
   pagedSecurityLogs?: Maybe<PagedSecurityLogType>;
   pagedSecurityPermissionKarkuns?: Maybe<PagedPickerPersonType>;
@@ -6359,12 +6373,14 @@ export type Query = {
   referenceCityMehfilLocations?: Maybe<Array<Maybe<ReferenceOrgLocationType>>>;
   referenceCommitteesByLocation?: Maybe<Array<Maybe<ReferenceCommitteeType>>>;
   referenceDutyShifts?: Maybe<Array<Maybe<ReferenceDutyShiftType>>>;
+  referenceJobs?: Maybe<Array<Maybe<ReferenceJobType>>>;
   referenceMsDuties?: Maybe<Array<Maybe<ReferenceDutyType>>>;
   referenceOrgLocations?: Maybe<Array<Maybe<ReferenceOrgLocationType>>>;
   referencePhysicalStores?: Maybe<Array<Maybe<ReferencePhysicalStoreType>>>;
   referenceStockItems?: Maybe<Array<Maybe<ReferenceStockItemType>>>;
   salariesByIds?: Maybe<Array<Maybe<SalaryType>>>;
   salariesByMonth?: Maybe<Array<Maybe<SalaryType>>>;
+  securityCards?: Maybe<SecurityCardsType>;
   securityEventById?: Maybe<SecurityEventType>;
   securityEventDutyById?: Maybe<SecurityEventDutyType>;
   securityEventKarkunByBarcodeId?: Maybe<SecurityEventKarkunType>;
@@ -6523,15 +6539,6 @@ export type QueryDuplicatePersonRelationCountsArgs = {
 };
 
 
-export type QueryDutyAttendanceCardsArgs = {
-  dutyId: Scalars['String']['input'];
-  karkunIds: Array<Scalars['String']['input']>;
-  locationId?: InputMaybe<Scalars['String']['input']>;
-  month: Scalars['String']['input'];
-  shiftId?: InputMaybe<Scalars['String']['input']>;
-};
-
-
 export type QueryDutyAttendanceSheetArgs = {
   dutyId: Scalars['String']['input'];
   locationId?: InputMaybe<Scalars['String']['input']>;
@@ -6550,6 +6557,12 @@ export type QueryDutyPlanDaysArgs = {
 export type QueryDutyPlanWeekArgs = {
   dutyId: Scalars['String']['input'];
   locationId: Scalars['String']['input'];
+};
+
+
+export type QueryEmployeeAttendanceSheetArgs = {
+  jobId?: InputMaybe<Scalars['String']['input']>;
+  month: Scalars['String']['input'];
 };
 
 
@@ -6634,6 +6647,13 @@ export type QueryItemCategoryByIdArgs = {
 
 export type QueryJobByIdArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type QueryJobRosterDaysArgs = {
+  dayCount?: InputMaybe<Scalars['Int']['input']>;
+  jobId: Scalars['String']['input'];
+  startDate: Scalars['String']['input'];
 };
 
 
@@ -6872,6 +6892,15 @@ export type QueryPagedHrPickerKarkunsArgs = {
 
 
 export type QueryPagedHrReportsToKarkunsArgs = {
+  cnicNumber?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  phoneNumber?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryPagedHrRosterEmployeesArgs = {
   cnicNumber?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   pageIndex?: InputMaybe<Scalars['String']['input']>;
@@ -7123,6 +7152,12 @@ export type QueryPagedScheduledJobsArgs = {
 
 export type QueryPagedSecurityAuditLogsArgs = {
   filter?: InputMaybe<AuditLogFilter>;
+};
+
+
+export type QueryPagedSecurityCardPeopleArgs = {
+  filter?: InputMaybe<SecurityCardPeopleFilter>;
+  kind: Scalars['String']['input'];
 };
 
 
@@ -7430,6 +7465,15 @@ export type QuerySalariesByIdsArgs = {
 export type QuerySalariesByMonthArgs = {
   jobId?: InputMaybe<Scalars['String']['input']>;
   month: Scalars['String']['input'];
+};
+
+
+export type QuerySecurityCardsArgs = {
+  cardType: Scalars['String']['input'];
+  dutyId?: InputMaybe<Scalars['String']['input']>;
+  dutyShiftId?: InputMaybe<Scalars['String']['input']>;
+  kind: Scalars['String']['input'];
+  personIds: Array<Scalars['String']['input']>;
 };
 
 
@@ -7966,6 +8010,12 @@ export type ReferenceDutyType = {
   name?: Maybe<Scalars['String']['output']>;
 };
 
+export type ReferenceJobType = {
+  __typename?: 'ReferenceJobType';
+  _id?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+};
+
 export type ReferenceOrgLocationType = {
   __typename?: 'ReferenceOrgLocationType';
   _id?: Maybe<Scalars['String']['output']>;
@@ -8058,6 +8108,47 @@ export type ScheduledJobsFilterType = {
   pageIndex?: InputMaybe<Scalars['String']['input']>;
   pageSize?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type SecurityCardPeopleFilter = {
+  card?: InputMaybe<Scalars['String']['input']>;
+  dutyId?: InputMaybe<Scalars['String']['input']>;
+  dutyShiftId?: InputMaybe<Scalars['String']['input']>;
+  jobId?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type SecurityCardPersonType = {
+  __typename?: 'SecurityCardPersonType';
+  _id?: Maybe<Scalars['String']['output']>;
+  bloodGroup?: Maybe<Scalars['String']['output']>;
+  cardBarcodeGeneratedAt?: Maybe<Scalars['String']['output']>;
+  cardBarcodeId?: Maybe<Scalars['String']['output']>;
+  dutyNames?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+  imageThumbnailUrl?: Maybe<Scalars['String']['output']>;
+  imageUrl?: Maybe<Scalars['String']['output']>;
+  jobName?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+};
+
+export type SecurityCardType = {
+  __typename?: 'SecurityCardType';
+  _id?: Maybe<Scalars['String']['output']>;
+  barcodeId?: Maybe<Scalars['String']['output']>;
+  bloodGroup?: Maybe<Scalars['String']['output']>;
+  imageUrl?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  percentage?: Maybe<Scalars['Int']['output']>;
+  roleName?: Maybe<Scalars['String']['output']>;
+  shiftNames?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+};
+
+export type SecurityCardsType = {
+  __typename?: 'SecurityCardsType';
+  cards?: Maybe<Array<Maybe<SecurityCardType>>>;
+  meetingDate?: Maybe<Scalars['String']['output']>;
 };
 
 export type SecurityEventDutyType = {

@@ -135,6 +135,8 @@ enum Permission {
   SECURITY_MANAGE_VISITORS
   SECURITY_VIEW_EVENTS
   SECURITY_MANAGE_EVENTS
+  SECURITY_VIEW_CARDS
+  SECURITY_MANAGE_CARDS
   SECURITY_VIEW_SECURITY_SERVER_DATA
   SECURITY_MANAGE_SECURITY_SERVER_DATA
   SECURITY_SYNC_SECURITY_SERVER_DATA
@@ -1185,7 +1187,6 @@ type PersonKarkunDataType {
 # included, ever reaches them.
 type PersonEmployeeDataType {
   jobId: String
-  jobShiftId: String
   workingDays: [String]
   reportsToPersonId: String
   employmentStatus: String
@@ -1201,7 +1202,6 @@ type PersonEmployeeDataType {
     @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
 
   job: JobType
-  jobShift: JobShiftType
   reportsTo: PersonType
 }
 
@@ -1626,6 +1626,88 @@ extend type Mutation {
     @checkPermissions(permissions: [HR_MANAGE_BONUSES])
 }
 
+type EmployeeRosterDayEmployeeType {
+  employeeId: String
+  name: String
+  imageUrl: String
+  imageThumbnailUrl: String
+  addedForDay: Boolean
+  # Normally on the roster, but off for the day (or moved to another job).
+  off: Boolean
+  movedToJobName: String
+  # "full" or "half" when on approved leave that day.
+  leave: String
+  # Recorded by the attendance kiosk on locked days: present, late or absent.
+  attendance: String
+}
+
+type EmployeeRosterDayType {
+  date: String
+  dayOfWeek: String
+  # Today and earlier: the roster is fixed.
+  locked: Boolean
+  employees: [EmployeeRosterDayEmployeeType]
+  addedEmployeeIds: [String]
+  absentEmployeeIds: [String]
+}
+
+type EmployeeRosterDaysType {
+  jobId: String
+  startDate: String
+  days: [EmployeeRosterDayType]
+}
+
+# One employee's month on one job, from the locked roster days. Days on full
+# leave don't count towards attendance.
+type EmployeeAttendanceSheetRowType {
+  _id: String
+  month: String
+  employeeId: String
+  name: String
+  cnicNumber: String
+  contactNumber: String
+  imageUrl: String
+  imageThumbnailUrl: String
+  jobId: String
+  jobName: String
+  daysOnRoster: Int
+  presentCount: Int
+  lateCount: Int
+  absentCount: Int
+  unmarkedCount: Int
+  leaveDays: Float
+  percentage: Int
+}
+
+extend type Query {
+  jobRosterDays(jobId: String!, startDate: String!, dayCount: Int): EmployeeRosterDaysType
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+
+  # month is MM-yyyy; no job means every job.
+  employeeAttendanceSheet(month: String!, jobId: String): [EmployeeAttendanceSheetRowType]
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+
+  # Current employees, to add to a job's roster for a day.
+  pagedHrRosterEmployees(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
+}
+
+extend type Mutation {
+  setEmployeeDayOverride(
+    jobId: String!
+    date: String!
+    addedEmployeeIds: [String!]
+    absentEmployeeIds: [String!]
+  ): Boolean
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
+}
+
 # An employee: the person, with their employment details. This is the only
 # type that exposes employeeData, and only employee management (and the leave
 # screens, which are about employees) return it. Karkun management returns
@@ -1718,7 +1800,6 @@ extend type Mutation {
     probationEndDate: String
     confirmationDate: String
     bankAccountDetails: String
-    jobShiftId: String
     workingDays: [String]
     reportsToPersonId: String
   ): HrEmployeeType
@@ -1783,7 +1864,6 @@ extend type Mutation {
   hireEmployee(
     personId: String!
     jobId: String!
-    jobShiftId: String
     startDate: String!
     onProbation: Boolean!
     probationEndDate: String
@@ -1796,7 +1876,6 @@ extend type Mutation {
   rejoinEmployee(
     personId: String!
     jobId: String!
-    jobShiftId: String
     startDate: String!
     onProbation: Boolean!
     probationEndDate: String
@@ -1816,7 +1895,6 @@ extend type Mutation {
   changeEmployeeJob(
     personId: String!
     jobId: String!
-    jobShiftId: String
     effectiveDate: String!
     remarks: String
   ): HrEmployeeType
@@ -1844,48 +1922,12 @@ extend type Mutation {
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
 }
 
-type JobShiftType {
-  _id: String
-  jobId: String
-  name: String
-  startTime: String
-  endTime: String
-
-  # Employees currently on this shift; a shift in use can't be deleted.
-  usedCount: Int
-
-  createdAt: String
-  createdBy: String
-  updatedAt: String
-  updatedBy: String
-}
-
-extend type Mutation {
-  createJobShift(
-    jobId: String!
-    name: String!
-    startTime: String
-    endTime: String
-  ): JobShiftType
-    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
-  updateJobShift(
-    _id: String!
-    name: String!
-    startTime: String
-    endTime: String
-  ): JobShiftType
-    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
-  removeJobShift(_id: String!): Int
-    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
-}
-
 type JobType {
   _id: String
   name: String
   description: String
 
   usedCount: Int
-  shifts: [JobShiftType]
 
   createdAt: String
   createdBy: String
@@ -2541,30 +2583,10 @@ type DutyAttendanceSheetRowType {
   absentCount: Int
   unmarkedCount: Int
   percentage: Int
-  barcodeId: String
 
   karkun: PersonType
   duty: DutyType
   location: DutyLocationType
-}
-
-type DutyAttendanceCardType {
-  _id: String
-  month: String
-  karkunId: String
-  name: String
-  dutyId: String
-  shiftNames: [String]
-  daysOnDuty: Int
-  presentCount: Int
-  lateCount: Int
-  absentCount: Int
-  unmarkedCount: Int
-  percentage: Int
-  barcodeId: String
-
-  karkun: PersonType
-  duty: DutyType
 }
 
 extend type Query {
@@ -2584,14 +2606,6 @@ extend type Query {
   ): [DutyAttendanceSheetRowType]
     @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS])
   karkunDutyAttendanceSheet(karkunId: String!): [DutyAttendanceSheetRowType]
-    @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS])
-  dutyAttendanceCards(
-    month: String!
-    dutyId: String!
-    locationId: String
-    shiftId: String
-    karkunIds: [String!]!
-  ): [DutyAttendanceCardType]
     @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS])
 }
 
@@ -4428,6 +4442,7 @@ extend type Mutation {
     name: String!
     custodianPersonId: String!
     floatAmount: Float!
+    openingBalance: Float
     perTransactionLimit: Float
     notes: String
   ): PurchasingPettyCashFund
@@ -5143,21 +5158,39 @@ type ReferenceDutyShiftType {
 }
 
 extend type Query {
-  # Consumers: Security visitor stays, Admin user karkun picker.
+  # Consumers: Security visitor stays, Security cards, Admin user karkun picker.
   referenceMsDuties: [ReferenceDutyType]
     @checkPermissions(
       permissions: [
         SECURITY_VIEW_VISITORS
         SECURITY_MANAGE_VISITORS
+        SECURITY_VIEW_CARDS
+        SECURITY_MANAGE_CARDS
         ADMIN_VIEW_USERS_AND_GROUPS
         ADMIN_MANAGE_USERS_AND_GROUPS
       ]
     )
-  # Consumers: Security visitor stays.
+  # Consumers: Security visitor stays, Security cards.
   referenceDutyShifts: [ReferenceDutyShiftType]
     @checkPermissions(
-      permissions: [SECURITY_VIEW_VISITORS, SECURITY_MANAGE_VISITORS]
+      permissions: [
+        SECURITY_VIEW_VISITORS
+        SECURITY_MANAGE_VISITORS
+        SECURITY_VIEW_CARDS
+        SECURITY_MANAGE_CARDS
+      ]
     )
+}
+
+type ReferenceJobType {
+  _id: String
+  name: String
+}
+
+extend type Query {
+  # Consumers: Security cards.
+  referenceJobs: [ReferenceJobType]
+    @checkPermissions(permissions: [SECURITY_VIEW_CARDS, SECURITY_MANAGE_CARDS])
 }
 
 type ReferenceOrgLocationType {
@@ -5492,6 +5525,81 @@ extend type Mutation {
 
   removeSecurityPermissionUser(permissionKey: String!, userId: String!): Boolean
     @checkPermissions(permissions: [SECURITY_MANAGE_PERMISSIONS])
+}
+
+type SecurityCardPersonType {
+  _id: String
+  name: String
+  imageUrl: String
+  imageThumbnailUrl: String
+  bloodGroup: String
+  dutyNames: [String]
+  jobName: String
+  cardBarcodeId: String
+  cardBarcodeGeneratedAt: String
+}
+
+type PagedSecurityCardPersonType {
+  data: [SecurityCardPersonType]
+  totalResults: Int
+}
+
+input SecurityCardPeopleFilter {
+  name: String
+  dutyId: String
+  dutyShiftId: String
+  jobId: String
+  # 'with' or 'without' a current card.
+  card: String
+  pageIndex: String
+  pageSize: String
+}
+
+type SecurityCardType {
+  _id: String
+  name: String
+  imageUrl: String
+  bloodGroup: String
+  # The duty (karkuns) or job (employees) shown on the card.
+  roleName: String
+  shiftNames: [String]
+  # Meeting cards only: attendance % in the month before the meeting.
+  percentage: Int
+  barcodeId: String
+}
+
+type SecurityCardsType {
+  # Meeting cards only: the coming meeting, as yyyy-MM-dd.
+  meetingDate: String
+  cards: [SecurityCardType]
+}
+
+extend type Query {
+  # kind: 'karkun' or 'employee'.
+  pagedSecurityCardPeople(
+    kind: String!
+    filter: SecurityCardPeopleFilter
+  ): PagedSecurityCardPersonType
+    @checkPermissions(permissions: [SECURITY_VIEW_CARDS, SECURITY_MANAGE_CARDS])
+
+  # cardType: 'meeting' or 'identity' (the karkun or employee card).
+  securityCards(
+    kind: String!
+    cardType: String!
+    personIds: [String!]!
+    dutyId: String
+    dutyShiftId: String
+  ): SecurityCardsType
+    @checkPermissions(permissions: [SECURITY_VIEW_CARDS, SECURITY_MANAGE_CARDS])
+}
+
+extend type Mutation {
+  # Replaces the people's card barcodes, so their previous cards stop working.
+  generateSecurityCards(
+    kind: String!
+    personIds: [String!]!
+  ): [SecurityCardPersonType]
+    @checkPermissions(permissions: [SECURITY_MANAGE_CARDS])
 }
 
 type SecurityServerAlertType {

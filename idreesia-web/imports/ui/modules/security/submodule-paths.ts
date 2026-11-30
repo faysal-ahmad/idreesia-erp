@@ -55,6 +55,17 @@ export default class SubModulePaths {
   }
 
   // *************************************************************************************
+  // Security Cards Routes
+  // *************************************************************************************
+  static securityCardsPath = `${ModulePaths.security}/security-cards`;
+  static securityCardsKarkunsPath = `${SubModulePaths.securityCardsPath}/karkuns`;
+  static securityCardsKarkunsMeetingCardsPath = `${SubModulePaths.securityCardsKarkunsPath}/meeting-cards`;
+  static securityCardsKarkunsKarkunCardsPath = `${SubModulePaths.securityCardsKarkunsPath}/karkun-cards`;
+  static securityCardsEmployeesPath = `${SubModulePaths.securityCardsPath}/employees`;
+  static securityCardsEmployeesMeetingCardsPath = `${SubModulePaths.securityCardsEmployeesPath}/meeting-cards`;
+  static securityCardsEmployeesEmployeeCardsPath = `${SubModulePaths.securityCardsEmployeesPath}/employee-cards`;
+
+  // *************************************************************************************
   // Permissions Routes
   // *************************************************************************************
   static permissionsPath = `${ModulePaths.security}/permissions`;

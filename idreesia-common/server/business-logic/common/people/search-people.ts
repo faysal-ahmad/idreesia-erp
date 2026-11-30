@@ -80,6 +80,9 @@ export async function buildPeopleSearchPipeline(
     jobIds,
     employmentStatus,
     probationEndingWithinDays,
+    // card related fields: 'with' or 'without' a current card
+    karkunCard,
+    employeeCard,
     // user account related fileds
     userAccount,
     personIds,
@@ -411,6 +414,19 @@ export async function buildPeopleSearchPipeline(
       },
     });
   }
+
+  // ************************************
+  // Add criteria for card fields
+  // ************************************
+  const cardMatch = (field: string, value: unknown) => {
+    if (value === 'with') {
+      pipeline.push({ $match: { [field]: { $nin: [null, ''] } } });
+    } else if (value === 'without') {
+      pipeline.push({ $match: { [field]: { $in: [null, ''] } } });
+    }
+  };
+  cardMatch('karkunData.cardBarcodeId', karkunCard);
+  cardMatch('employeeData.cardBarcodeId', employeeCard);
 
   // ********************************************
   // Add criteria for user account related fields

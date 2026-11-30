@@ -13,8 +13,6 @@ import {
 } from './karkuns';
 import {
   AttendanceReportList,
-  AttendanceReportPrintMeetingCards,
-  AttendanceReportPrintKarkunCards,
   AttendanceReportPrintSheet,
 } from './attendance-report';
 import { AuditLogsList } from './audit-logs';
@@ -32,14 +30,6 @@ const Router = () => (
     <Route path={paths.karkunsEditFormPath()} component={KarkunsEditForm} />
     <Route path={paths.karkunsPath} component={KarkunsList} />
 
-    <Route
-      path={paths.attendanceReportMeetingCardsPath}
-      component={AttendanceReportPrintMeetingCards}
-    />
-    <Route
-      path={paths.attendanceReportKarkunCardsPath}
-      component={AttendanceReportPrintKarkunCards}
-    />
     <Route path={paths.attendanceReportPrintSheetPath} component={AttendanceReportPrintSheet} />
     <Route path={paths.dutyPlanningPath} component={DutyPlanningList} />
     <Route path={paths.dutyAttendancePath} component={DutyAttendanceList} />

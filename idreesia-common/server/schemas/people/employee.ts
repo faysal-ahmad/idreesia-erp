@@ -12,11 +12,6 @@ export default new SimpleSchema({
     type: String,
     optional: true,
   },
-  // One of the job's shifts (hr-job-shifts); none when the job has no shifts.
-  jobShiftId: {
-    type: String,
-    optional: true,
-  },
   // The days this employee works. Missing means every day.
   workingDays: {
     type: Array,
@@ -71,6 +66,16 @@ export default new SimpleSchema({
   },
   bankAccountDetails: {
     type: String,
+    optional: true,
+  },
+  // The barcode on the person's current card. Generating a new card replaces
+  // it, so earlier cards stop working.
+  cardBarcodeId: {
+    type: String,
+    optional: true,
+  },
+  cardBarcodeGeneratedAt: {
+    type: Date,
     optional: true,
   },
 });

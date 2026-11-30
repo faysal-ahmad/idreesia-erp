@@ -93,7 +93,6 @@ extend type Mutation {
     probationEndDate: String
     confirmationDate: String
     bankAccountDetails: String
-    jobShiftId: String
     workingDays: [String]
     reportsToPersonId: String
   ): HrEmployeeType

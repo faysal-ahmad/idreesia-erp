@@ -54,7 +54,7 @@ const resolvers: ResolverMap = {
     pagedHrLoans: async (obj, filter) => searchLoans(filter),
     hrLoanById: async (obj, { _id }) => Loans.findOneAsync(_id),
     hrLoansByPersonId: async (obj, { personId }) =>
-      Loans.find({ personId }, { sort: { createdAt: -1 } }).fetchAsync(),
+      Loans.find({ personId }, { sort: { disbursedOn: -1, createdAt: -1 } }).fetchAsync(),
     hrPersonLoanSummary: async (obj, { personId }) => getPersonLoanSummary(personId),
 
     pagedHrLoanWriteOffs: async (obj, filter) => searchLoanWriteOffs(filter),

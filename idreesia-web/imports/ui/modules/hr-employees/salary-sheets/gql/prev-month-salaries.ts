@@ -18,7 +18,10 @@ const PREV_MONTH_SALARIES: TypedDocumentNode<
       salary
       otherDeduction
       arrears
-      rashanMadad
+      benefits {
+        benefitTypeId
+        amount
+      }
     }
   }
 `;

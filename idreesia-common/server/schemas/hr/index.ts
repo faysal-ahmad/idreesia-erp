@@ -18,3 +18,5 @@ export { default as LoanWriteOff } from './loan-write-off';
 export { default as BonusType } from './bonus-type';
 export { default as BonusRun } from './bonus-run';
 export { default as Bonus } from './bonus';
+export { default as BenefitType } from './benefit-type';
+export { default as BenefitLine } from './benefit-line';

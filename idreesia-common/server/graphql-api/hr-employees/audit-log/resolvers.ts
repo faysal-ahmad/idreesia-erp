@@ -20,6 +20,7 @@ const ENTITY_TYPES = [
   EntityType.HR_LOAN_WRITE_OFF,
   EntityType.HR_BONUS_TYPE,
   EntityType.HR_BONUS_RUN,
+  EntityType.HR_BENEFIT_TYPE,
 ];
 
 const resolvers: ResolverMap = {

@@ -8,13 +8,22 @@ import {
 
 import { detachBonusesFromSalaries } from './bonuses';
 import { postSalaryLoanDeductions } from './create-monthly-salaries';
+import {
+  type BenefitLine,
+  changeEmployeePay,
+  cleanPay,
+  getPayForMonth,
+  isSamePay,
+} from './employee-pay';
 import { getLoanOutstandings, roundAmount, syncLoanSettlement } from './loan-ledger';
 import { hrError } from '../hr-common/errors';
 import { refreshPersonSalaryRows, refreshSalaryRow } from './salary-rows';
 
 /*
  * Edits and deletes of salary rows. A row's loan deductions are repayments in
- * the loan ledger, so they change together with it.
+ * the loan ledger, so they change together with it. Its salary and benefits
+ * are the employee's pay: changing them on a row changes the employee's pay
+ * from that month on (a pay-changed event in their history).
  */
 
 interface UserRef {
@@ -22,10 +31,11 @@ interface UserRef {
 }
 
 export interface SalaryValues {
-  salary: number;
+  // Leaving salary or benefits out keeps the row's.
+  salary?: number | null;
+  benefits?: BenefitLine[] | null;
   arrears: number;
   otherDeduction: number;
-  rashanMadad: number;
   // What to deduct for each of the person's loans this month. Leaving it out
   // keeps the row's deductions as they are.
   loanDeductions?: { loanId: string; amount: number }[] | null;
@@ -47,11 +57,38 @@ export async function updateSalary(_id: string, values: SalaryValues, user: User
     const personId = String(row.karkunId);
     const month = String(row.month);
     const fields: Record<string, unknown> = {
-      salary: amountOf(values.salary, 'The salary'),
       arrears: amountOf(values.arrears, 'Arrears'),
       otherDeduction: amountOf(values.otherDeduction, 'Other deductions'),
-      rashanMadad: amountOf(values.rashanMadad, 'Rashan madad'),
     };
+
+    const rowPay = { salary: row.salary ?? 0, benefits: row.benefits ?? [] };
+    const newPay = await cleanPay(
+      {
+        salary: values.salary ?? rowPay.salary,
+        benefits: values.benefits ?? rowPay.benefits,
+      },
+      rowPay
+    );
+    if (!isSamePay(newPay, rowPay)) {
+      if (isSamePay(newPay, await getPayForMonth(personId, month))) {
+        // The row was behind the employee's pay: just bring it in line.
+        Object.assign(fields, newPay);
+      } else {
+        // Approval is cleared below anyway; clear it first so the pay change
+        // updates this row too.
+        await Salaries.updateAsync(_id, { $unset: { approvedOn: '', approvedBy: '' } });
+        await changeEmployeePay(
+          {
+            personId,
+            salary: newPay.salary,
+            benefits: newPay.benefits,
+            effectiveMonth: month,
+            remarks: 'Changed on the salary sheet.',
+          },
+          user
+        );
+      }
+    }
 
     if (values.loanDeductions) {
       const previous = new Map(

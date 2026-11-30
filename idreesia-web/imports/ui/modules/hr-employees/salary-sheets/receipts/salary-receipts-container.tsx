@@ -15,6 +15,8 @@ import type {
   SalaryReceiptSalariesByIdsQuery,
   SalaryReceiptSalariesByIdsQueryVariables,
 } from 'meteor/idreesia-common/types/client-operations';
+import { BenefitPayment } from 'meteor/idreesia-common/constants/hr/payments';
+import { useBenefitTypes } from '../../benefits';
 import SalaryReceipts from './salary-receipts';
 
 const SALARY_RECEIPT_SALARIES_BY_IDS: TypedDocumentNode<
@@ -35,6 +37,10 @@ const SALARY_RECEIPT_SALARIES_BY_IDS: TypedDocumentNode<
       otherDeduction
       arrears
       netPayment
+      benefits {
+        benefitTypeId
+        amount
+      }
       bonuses {
         bonusId
         name
@@ -74,8 +80,9 @@ const SalaryReceiptsContainer = ({ history }: ContainerProps) => {
   const { data, loading: salariesLoading } = useQuery(SALARY_RECEIPT_SALARIES_BY_IDS, {
     variables: { ids },
   });
+  const { benefitTypes, loading: benefitTypesLoading } = useBenefitTypes();
   const salaryReceiptsRef = useRef<any>(null);
-  if (salariesLoading) return null;
+  if (salariesLoading || benefitTypesLoading) return null;
 
   const salariesByIds = (data?.salariesByIds ?? []).filter(row => row != null);
 
@@ -103,6 +110,9 @@ const SalaryReceiptsContainer = ({ history }: ContainerProps) => {
       <SalaryReceipts
         ref={salaryReceiptsRef}
         salariesByIds={salariesByIds}
+        withSalaryBenefitTypes={benefitTypes.filter(
+          type => type.payment === BenefitPayment.WITH_SALARY
+        )}
       />
     </>
   );

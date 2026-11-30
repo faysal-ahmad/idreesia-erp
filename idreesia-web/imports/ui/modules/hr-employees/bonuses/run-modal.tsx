@@ -1,17 +1,16 @@
 import React, { useEffect } from 'react';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { DatePicker, Form, Input, InputNumber, Modal, Radio, Select } from 'antd';
+import { DatePicker, Form, Input, Modal, Radio, Select } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
 import {
-  BonusBasis,
-  BonusBasisNames,
   BonusPaymentMode,
   BonusPaymentModeNames,
 } from 'meteor/idreesia-common/constants/hr/payments';
 
 import { fromPayrollMonth, toPayrollMonth } from '../common/payments/payments-display';
+import { describeBonusBasis } from './bonus-types-list';
 import {
   ALL_BONUS_TYPES,
   BONUS_REFETCH_QUERIES,
@@ -23,8 +22,6 @@ interface FormValues {
   bonusTypeId: string;
   name: string;
   month: Dayjs;
-  basis: string;
-  value: number;
   paymentMode: string;
   salaryMonth?: Dayjs | null;
   remarks?: string;
@@ -36,8 +33,9 @@ export interface EditableRun {
   name: string;
   bonusTypeId: string;
   month: string;
-  basis: string;
-  value: number;
+  // Copied from the type when the run was created.
+  basis?: string | null;
+  value?: number | null;
   paymentMode: string;
   salaryMonth?: string | null;
   remarks?: string | null;
@@ -61,7 +59,7 @@ const BonusRunModal = ({ open, run, onClose }: Props) => {
   const options = { refetchQueries: BONUS_REFETCH_QUERIES };
   const [createRun, { loading: creating }] = useMutation(CREATE_BONUS_RUN, options);
   const [updateRun, { loading: updating }] = useMutation(UPDATE_BONUS_RUN, options);
-  const basis = Form.useWatch('basis', form);
+  const bonusTypeId = Form.useWatch('bonusTypeId', form);
   const paymentMode = Form.useWatch('paymentMode', form);
 
   const bonusTypes = (typesData?.allBonusTypes ?? []).filter(
@@ -76,8 +74,6 @@ const BonusRunModal = ({ open, run, onClose }: Props) => {
         bonusTypeId: run.bonusTypeId,
         name: run.name,
         month: fromPayrollMonth(run.month) ?? dayjs(),
-        basis: run.basis,
-        value: run.value,
         paymentMode: run.paymentMode,
         salaryMonth: fromPayrollMonth(run.salaryMonth),
         remarks: run.remarks ?? undefined,
@@ -85,21 +81,26 @@ const BonusRunModal = ({ open, run, onClose }: Props) => {
     } else {
       form.setFieldsValue({
         month: dayjs().startOf('month'),
-        basis: BonusBasis.SALARY_MULTIPLE,
-        value: 1,
         paymentMode: BonusPaymentMode.SEPARATE,
       });
     }
   }, [open]);
 
-  // A type pre-fills its name, basis and value.
-  const handleTypeChange = (bonusTypeId: string) => {
-    const bonusType = bonusTypes.find(type => type?._id === bonusTypeId);
+  // How the run is worked out comes from its type (Setup → Bonus Types).
+  const selectedType = bonusTypes.find(type => type?._id === bonusTypeId);
+
+  let basisHint: string | undefined;
+  if (run) basisHint = describeBonusBasis(run.basis, run.value);
+  else if (selectedType) {
+    basisHint = `${describeBonusBasis(selectedType.defaultBasis, selectedType.defaultValue)}, as set on the bonus type.`;
+  }
+
+  // A type pre-fills the run's name.
+  const handleTypeChange = (typeId: string) => {
+    const bonusType = bonusTypes.find(type => type?._id === typeId);
     const month = form.getFieldValue('month') as Dayjs | undefined;
     form.setFieldsValue({
       name: `${bonusType?.name ?? ''} ${month?.format('YYYY') ?? ''}`.trim(),
-      basis: bonusType?.defaultBasis ?? BonusBasis.SALARY_MULTIPLE,
-      value: bonusType?.defaultValue ?? 0,
     });
   };
 
@@ -119,8 +120,6 @@ const BonusRunModal = ({ open, run, onClose }: Props) => {
     }
     const terms = {
       name: values.name,
-      basis: values.basis,
-      value: values.value,
       paymentMode: values.paymentMode,
       salaryMonth:
         values.paymentMode === BonusPaymentMode.WITH_SALARY
@@ -165,6 +164,7 @@ const BonusRunModal = ({ open, run, onClose }: Props) => {
           name="bonusTypeId"
           label="Bonus Type"
           rules={[{ required: true, message: 'Please select the bonus type.' }]}
+          extra={basisHint}
           {...formItemLayout}
         >
           <Select
@@ -189,23 +189,6 @@ const BonusRunModal = ({ open, run, onClose }: Props) => {
           {...formItemLayout}
         >
           <Input placeholder="e.g. Eid ul Fitr 2027" />
-        </Form.Item>
-        <Form.Item name="basis" label="Worked Out As" {...formItemLayout}>
-          <Radio.Group
-            options={[
-              { value: BonusBasis.SALARY_MULTIPLE, label: BonusBasisNames['salary-multiple'] },
-              { value: BonusBasis.FIXED, label: BonusBasisNames.fixed },
-            ]}
-          />
-        </Form.Item>
-        <Form.Item
-          name="value"
-          label={basis === BonusBasis.FIXED ? 'Amount Each' : 'Times Salary'}
-          extra={run ? 'A change applies to the lines when the run is recalculated.' : undefined}
-          rules={[{ required: true, message: 'Please enter the value.' }]}
-          {...formItemLayout}
-        >
-          <InputNumber min={0} step={basis === BonusBasis.FIXED ? 100 : 0.5} style={{ width: 180 }} />
         </Form.Item>
         <Form.Item name="paymentMode" label="Paid" {...formItemLayout}>
           <Radio.Group

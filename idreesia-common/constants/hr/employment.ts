@@ -32,6 +32,7 @@ export const EmploymentEventType = {
   JOB_CHANGED: 'job-changed',
   EXITED: 'exited',
   REJOINED: 'rejoined',
+  PAY_CHANGED: 'pay-changed',
 } as const;
 export type EmploymentEventTypeValue =
   (typeof EmploymentEventType)[keyof typeof EmploymentEventType];
@@ -44,6 +45,7 @@ export const EmploymentEventTypeNames: Record<EmploymentEventTypeValue, string> 
     'job-changed': 'Job changed',
     exited: 'Exited',
     rejoined: 'Rejoined',
+    'pay-changed': 'Pay changed',
   };
 
 export const ExitReason = {

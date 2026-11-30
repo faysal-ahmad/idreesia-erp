@@ -12,22 +12,26 @@ import {
   useQueryParams,
 } from 'meteor/idreesia-common/hooks/common';
 import type {
-  RashanReceiptSalariesByIdsQuery,
-  RashanReceiptSalariesByIdsQueryVariables,
+  BenefitReceiptSalariesByIdsQuery,
+  BenefitReceiptSalariesByIdsQueryVariables,
 } from 'meteor/idreesia-common/types/client-operations';
-import RashanReceipts from './rashan-receipts';
+import { useBenefitTypes } from '../../benefits';
+import BenefitReceipts from './benefit-receipts';
 
-const RASHAN_RECEIPT_SALARIES_BY_IDS: TypedDocumentNode<
-  RashanReceiptSalariesByIdsQuery,
-  RashanReceiptSalariesByIdsQueryVariables
+const BENEFIT_RECEIPT_SALARIES_BY_IDS: TypedDocumentNode<
+  BenefitReceiptSalariesByIdsQuery,
+  BenefitReceiptSalariesByIdsQueryVariables
 > = gql`
-  query rashanReceiptSalariesByIds($ids: String!) {
+  query benefitReceiptSalariesByIds($ids: String!) {
     salariesByIds(ids: $ids) {
       _id
       karkunId
       month
       jobId
-      rashanMadad
+      benefits {
+        benefitTypeId
+        amount
+      }
       karkun {
         _id
         sharedData {
@@ -50,27 +54,31 @@ interface ContainerProps {
   history: History;
 }
 
-const RashanReceiptsContainer = ({ history }: ContainerProps) => {
+/** Receipts for a benefit paid separately (Rashan Madad, ...). */
+const BenefitReceiptsContainer = ({ history }: ContainerProps) => {
   const { queryParams } = useQueryParams({
     history,
     location: history.location,
-    paramNames: ['ids'],
+    paramNames: ['ids', 'benefitTypeId'],
   });
-  useBreadcrumbs(['HR - Employees', 'Salary Sheets', 'Rashan Receipts']);
-
   const ids = queryParams.ids as string;
-  const { data, loading: salariesLoading } = useQuery(RASHAN_RECEIPT_SALARIES_BY_IDS, {
+  const benefitTypeId = queryParams.benefitTypeId as string;
+  const { nameOf, loading: benefitTypesLoading } = useBenefitTypes();
+  const benefitName = nameOf(benefitTypeId);
+  useBreadcrumbs(['HR - Employees', 'Salary Sheets', `${benefitName} Receipts`]);
+
+  const { data, loading: salariesLoading } = useQuery(BENEFIT_RECEIPT_SALARIES_BY_IDS, {
     variables: { ids },
   });
-  const rashanReceiptsRef = useRef<any>(null);
-  if (salariesLoading) return null;
+  const benefitReceiptsRef = useRef<any>(null);
+  if (salariesLoading || benefitTypesLoading) return null;
 
   const salariesByIds = (data?.salariesByIds ?? []).filter(row => row != null);
 
   return (
     <>
       <ReactToPrint
-        content={() => rashanReceiptsRef.current}
+        content={() => benefitReceiptsRef.current}
         trigger={() => (
           <Button size="large" type="primary" icon={<PrinterOutlined />}>
             Print Receipts
@@ -88,12 +96,14 @@ const RashanReceiptsContainer = ({ history }: ContainerProps) => {
         Back
       </Button>
       <Divider />
-      <RashanReceipts
-        ref={rashanReceiptsRef}
+      <BenefitReceipts
+        ref={benefitReceiptsRef}
         salariesByIds={salariesByIds}
+        benefitTypeId={benefitTypeId}
+        benefitName={benefitName}
       />
     </>
   );
 };
 
-export default RashanReceiptsContainer;
+export default BenefitReceiptsContainer;

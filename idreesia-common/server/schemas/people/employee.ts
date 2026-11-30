@@ -5,6 +5,8 @@ import {
   WORKING_DAYS,
 } from 'meteor/idreesia-common/constants/hr/employment';
 
+import BenefitLine from '../hr/benefit-line';
+
 export default new SimpleSchema({
   jobId: {
     type: String,
@@ -52,6 +54,20 @@ export default new SimpleSchema({
   confirmationDate: {
     type: Date,
     optional: true,
+  },
+  // The employee's current pay. Changes are pay-changed events in
+  // hr-employment-events, each effective from a salary month.
+  salary: {
+    type: Number,
+    min: 0,
+    optional: true,
+  },
+  benefits: {
+    type: Array,
+    optional: true,
+  },
+  'benefits.$': {
+    type: BenefitLine,
   },
   bankAccountDetails: {
     type: String,

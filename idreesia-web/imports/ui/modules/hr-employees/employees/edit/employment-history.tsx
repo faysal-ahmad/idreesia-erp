@@ -11,6 +11,16 @@ import {
   type ExitReasonValue,
 } from 'meteor/idreesia-common/constants/hr/employment';
 import { useAllJobs } from '/imports/ui/modules/hr-employees/common/hooks';
+import {
+  benefitAmount,
+  type BenefitLineValue,
+  describeBenefits,
+  useBenefitTypes,
+} from '/imports/ui/modules/hr-employees/benefits';
+import {
+  formatAmount,
+  formatPayrollMonth,
+} from '/imports/ui/modules/hr-employees/common/payments/payments-display';
 
 import { EMPLOYMENT_EVENTS_BY_PERSON_ID } from '../gql';
 
@@ -24,6 +34,34 @@ const EVENT_COLORS: Record<EmploymentEventTypeValue, string> = {
   confirmed: 'blue',
   'job-changed': 'gray',
   exited: 'red',
+  'pay-changed': 'blue',
+};
+
+type Lines = BenefitLineValue[] | undefined;
+
+/** "Salary 22,770 → 25,000 · Rashan Madad 0 → 3,000": only what changed. */
+const describePayChange = (
+  details: Record<string, unknown>,
+  nameOf: (benefitTypeId?: string | null) => string
+) => {
+  const fromBenefits = details.fromBenefits as Lines;
+  const toBenefits = details.toBenefits as Lines;
+  const parts: string[] = [];
+  if (details.fromSalary !== details.toSalary) {
+    parts.push(
+      `Salary ${formatAmount(Number(details.fromSalary ?? 0))} → ${formatAmount(Number(details.toSalary ?? 0))}`
+    );
+  }
+  const typeIds = new Set(
+    [...(fromBenefits ?? []), ...(toBenefits ?? [])].map(line => line.benefitTypeId as string)
+  );
+  typeIds.forEach(typeId => {
+    const from = benefitAmount(fromBenefits, typeId);
+    const to = benefitAmount(toBenefits, typeId);
+    if (from !== to) parts.push(`${nameOf(typeId)} ${formatAmount(from)} → ${formatAmount(to)}`);
+  });
+  const month = formatPayrollMonth(details.effectiveMonth as string);
+  return `${parts.join(' · ')}${month ? ` (from ${month})` : ''}`;
 };
 
 const formatDay = (value?: string | null) =>
@@ -35,6 +73,7 @@ const EmploymentHistory = ({ employeeId }: Props) => {
     variables: { personId: employeeId },
   });
   const { allJobs } = useAllJobs();
+  const { nameOf } = useBenefitTypes();
 
   if (loading) {
     return (
@@ -72,6 +111,9 @@ const EmploymentHistory = ({ employeeId }: Props) => {
           details.onProbation && details.probationEndDate
             ? `on probation until ${dayjs(String(details.probationEndDate)).format('DD MMM YYYY')}`
             : null,
+          details.salary !== undefined && details.salary !== null
+            ? `· Salary ${formatAmount(Number(details.salary))} · Benefits: ${describeBenefits(details.benefits as Lines, nameOf)}`
+            : null,
         ];
         return parts.filter(Boolean).join(' ');
       }
@@ -79,6 +121,8 @@ const EmploymentHistory = ({ employeeId }: Props) => {
         const shift = shiftName(details.toJobId, details.toJobShiftId);
         return `${details.fromJobId ? jobName(details.fromJobId) : 'No job'} → ${jobName(details.toJobId)}${shift ? ` (${shift} shift)` : ''}`;
       }
+      case EmploymentEventType.PAY_CHANGED:
+        return describePayChange(details, nameOf);
       case EmploymentEventType.EXITED:
         return event?.exitReason
           ? `Reason: ${ExitReasonNames[event.exitReason as ExitReasonValue] ?? event.exitReason}`

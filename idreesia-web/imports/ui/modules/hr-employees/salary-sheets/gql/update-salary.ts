@@ -14,7 +14,7 @@ const UPDATE_SALARY: TypedDocumentNode<
     $salary: Int
     $otherDeduction: Int
     $arrears: Int
-    $rashanMadad: Int
+    $benefits: [BenefitLineInput]
     $loanDeductions: [SalaryLoanDeductionInput]
   ) {
     updateSalary(
@@ -22,7 +22,7 @@ const UPDATE_SALARY: TypedDocumentNode<
       salary: $salary
       otherDeduction: $otherDeduction
       arrears: $arrears
-      rashanMadad: $rashanMadad
+      benefits: $benefits
       loanDeductions: $loanDeductions
     ) {
       _id
@@ -37,7 +37,10 @@ const UPDATE_SALARY: TypedDocumentNode<
       otherDeduction
       arrears
       netPayment
-      rashanMadad
+      benefits {
+        benefitTypeId
+        amount
+      }
       loanDeductions {
         loanId
         amount

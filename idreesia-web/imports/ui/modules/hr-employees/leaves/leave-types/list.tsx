@@ -11,6 +11,7 @@ import {
   Input,
   InputNumber,
   Modal,
+  Pagination,
   Popconfirm,
   Space,
   Spin,
@@ -45,6 +46,8 @@ interface FormValues {
   isActive: boolean;
 }
 
+const DEFAULT_PAGE_SIZE = 20;
+
 const formItemLayout = {
   labelCol: { span: 9 },
   wrapperCol: { span: 15 },
@@ -54,6 +57,8 @@ const formItemLayout = {
 const LeaveTypesList = () => {
   useBreadcrumbs(['HR - Employees', 'Setup', 'Leave Types']);
   const { containerRef, scrollY } = useListScrollY();
+  const [pageIndex, setPageIndex] = useState(0);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [form] = Form.useForm<FormValues>();
   const [editing, setEditing] = useState<LeaveTypeRow | null>(null);
   const [open, setOpen] = useState(false);
@@ -137,6 +142,11 @@ const LeaveTypesList = () => {
     refetch().then(() => message.success('Data Reloaded', 2));
   };
 
+  const onPaginationChange = (page: number, nextPageSize?: number) => {
+    setPageIndex(page - 1);
+    if (nextPageSize != null) setPageSize(nextPageSize);
+  };
+
   if (loading) {
     return (
       <div style={{ textAlign: 'center', padding: '80px 0' }}>
@@ -144,6 +154,11 @@ const LeaveTypesList = () => {
       </div>
     );
   }
+
+  const totalResults = leaveTypes.length;
+  const maxPageIndex = Math.max(0, Math.ceil(totalResults / pageSize) - 1);
+  const safePageIndex = Math.min(pageIndex, maxPageIndex);
+  const pageData = leaveTypes.slice(safePageIndex * pageSize, safePageIndex * pageSize + pageSize);
 
   const columns = [
     {
@@ -245,7 +260,7 @@ const LeaveTypesList = () => {
         <Table
           className="list-table"
           rowKey="_id"
-          dataSource={leaveTypes}
+          dataSource={pageData}
           columns={columns}
           title={getTableHeader}
           bordered
@@ -253,7 +268,17 @@ const LeaveTypesList = () => {
           tableLayout="fixed"
           pagination={false}
           scroll={{ y: scrollY }}
-          footer={() => `${leaveTypes.length} leave types`}
+          footer={() => (
+            <Pagination
+              current={safePageIndex + 1}
+              pageSize={pageSize}
+              showSizeChanger
+              showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              onChange={onPaginationChange}
+              onShowSizeChange={onPaginationChange}
+              total={totalResults}
+            />
+          )}
         />
       </div>
       <Modal

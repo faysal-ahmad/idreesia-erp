@@ -2,7 +2,7 @@ import React from 'react';
 import { Switch, Route } from 'react-router-dom';
 
 import { default as paths } from './submodule-paths';
-import { JobsEditForm, JobsList } from './jobs';
+import { JobsList } from './jobs';
 import { LeaveRequestView, LeavesList, LeaveTypesList } from './leaves';
 import { LoansList, LoanView, LoanWriteOffsList, LoanWriteOffView } from './loans';
 import {
@@ -11,6 +11,7 @@ import {
   BonusRunView,
   BonusTypesList,
 } from './bonuses';
+import { BenefitTypesList } from './benefits';
 import {
   EmployeeEditForm,
   EmployeesList,
@@ -20,14 +21,13 @@ import {
 import {
   SalarySheetsList,
   SalarySheetsSalaryReceipts,
-  SalarySheetsRashanReceipts,
+  SalarySheetsBenefitReceipts,
 } from './salary-sheets';
 import { AuditLogsList } from './audit-logs';
 import { PermissionsPage } from './permissions';
 
 const Router = () => (
   <Switch>
-    <Route path={paths.jobsEditFormPath()} component={JobsEditForm} />
     <Route path={paths.jobsPath} component={JobsList} />
 
     <Route path={paths.leaveTypesPath} component={LeaveTypesList} />
@@ -40,6 +40,7 @@ const Router = () => (
     <Route path={paths.loanWriteOffsPath} component={LoanWriteOffsList} />
 
     <Route path={paths.bonusTypesPath} component={BonusTypesList} />
+    <Route path={paths.benefitTypesPath} component={BenefitTypesList} />
     <Route path={paths.bonusRunReceiptsPath()} component={BonusReceiptsContainer} />
     <Route path={paths.bonusRunPath()} component={BonusRunView} />
     <Route path={paths.bonusesPath} component={BonusRunsList} />
@@ -54,8 +55,8 @@ const Router = () => (
       component={SalarySheetsSalaryReceipts}
     />
     <Route
-      path={paths.salarySheetsRashanReceiptsPath}
-      component={SalarySheetsRashanReceipts}
+      path={paths.salarySheetsBenefitReceiptsPath}
+      component={SalarySheetsBenefitReceipts}
     />
     <Route path={paths.salarySheetsPath} component={SalarySheetsList} />
 

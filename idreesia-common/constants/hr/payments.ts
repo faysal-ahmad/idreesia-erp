@@ -113,3 +113,17 @@ export const BonusRunStatusNames: Record<BonusRunStatusValue, string> = {
   paid: 'Paid',
   cancelled: 'Cancelled',
 };
+
+export const BenefitPayment = {
+  SEPARATE: 'separate',
+  WITH_SALARY: 'with-salary',
+} as const;
+export type BenefitPaymentValue = (typeof BenefitPayment)[keyof typeof BenefitPayment];
+export const BENEFIT_PAYMENTS = Object.values(BenefitPayment);
+export const BenefitPaymentNames: Record<BenefitPaymentValue, string> = {
+  separate: 'Paid separately',
+  'with-salary': 'With salary',
+};
+
+/** The benefit type seeded by migration 12, which rashan madad moved into. */
+export const RASHAN_MADAD_BENEFIT_NAME = 'Rashan Madad';

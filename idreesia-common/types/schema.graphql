@@ -1194,6 +1194,11 @@ type PersonEmployeeDataType {
   probationEndDate: String
   confirmationDate: String
   bankAccountDetails: String
+  # The current pay; its history is in the employment events.
+  salary: Float
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+  benefits: [BenefitLineType]
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
 
   job: JobType
   jobShift: JobShiftType
@@ -1414,10 +1419,56 @@ extend type Query {
     @checkPermissions(permissions: [HR_EMPLOYEES_VIEW_AUDIT_LOGS])
 }
 
+type BenefitTypeType {
+  _id: String
+  name: String
+  # with-salary (added to the net payment) or separate (own receipt).
+  payment: String
+  isActive: Boolean
+
+  # Employees and salary rows that have it; a used type can't be deleted.
+  usedCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+# A benefit and its monthly amount, on an employee's pay or a salary row.
+type BenefitLineType {
+  benefitTypeId: String
+  amount: Float
+}
+
+input BenefitLineInput {
+  benefitTypeId: String!
+  amount: Float!
+}
+
+extend type Query {
+  allBenefitTypes: [BenefitTypeType]
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+}
+
+extend type Mutation {
+  createBenefitType(name: String!, payment: String!, isActive: Boolean!): BenefitTypeType
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
+  updateBenefitType(
+    _id: String!
+    name: String!
+    payment: String!
+    isActive: Boolean!
+  ): BenefitTypeType
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
+  removeBenefitType(_id: String!): Int
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
+}
+
 type BonusTypeType {
   _id: String
   name: String
-  # salary-multiple or fixed: pre-fills new runs of this type.
+  # salary-multiple or fixed: copied onto each new run of this type.
   defaultBasis: String
   defaultValue: Float
   isActive: Boolean
@@ -1543,8 +1594,6 @@ extend type Mutation {
     name: String!
     bonusTypeId: String!
     month: String!
-    basis: String!
-    value: Float!
     paymentMode: String!
     salaryMonth: String
     remarks: String
@@ -1554,8 +1603,6 @@ extend type Mutation {
     _id: String!
     version: Int!
     name: String!
-    basis: String!
-    value: Float!
     paymentMode: String!
     salaryMonth: String
     remarks: String
@@ -1702,6 +1749,12 @@ type EmploymentEventType {
   updatedBy: String
 }
 
+type HrPayChangeResultType {
+  employee: HrEmployeeType
+  # Months whose approved salary rows were left with the old pay.
+  skippedApprovedMonths: [String]
+}
+
 type HrEmploymentSettingsType {
   defaultProbationMonths: Int
   updatedAt: String
@@ -1734,6 +1787,8 @@ extend type Mutation {
     startDate: String!
     onProbation: Boolean!
     probationEndDate: String
+    salary: Float!
+    benefits: [BenefitLineInput]
     remarks: String
   ): HrEmployeeType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
@@ -1745,6 +1800,8 @@ extend type Mutation {
     startDate: String!
     onProbation: Boolean!
     probationEndDate: String
+    salary: Float!
+    benefits: [BenefitLineInput]
     remarks: String
   ): HrEmployeeType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
@@ -1763,6 +1820,16 @@ extend type Mutation {
     effectiveDate: String!
     remarks: String
   ): HrEmployeeType
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
+
+  # effectiveMonth is MM-yyyy.
+  changeEmployeePay(
+    personId: String!
+    salary: Float!
+    benefits: [BenefitLineInput]
+    effectiveMonth: String!
+    remarks: String
+  ): HrPayChangeResultType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 
   exitEmployee(
@@ -2275,7 +2342,9 @@ type SalaryType {
   otherDeduction: Int
   arrears: Int
   netPayment: Int
-  rashanMadad: Int
+  # The employee's benefits for the month; those paid with salary are in
+  # netPayment.
+  benefits: [BenefitLineType]
 
   # What was deducted for each loan; loanDeduction is their total.
   loanDeductions: [SalaryLoanDeductionType]
@@ -2340,12 +2409,14 @@ extend type Mutation {
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 
   # Loans are deducted per loan; leaving loanDeductions out keeps them.
+  # Changing salary or benefits changes the employee's pay from the row's
+  # month on; leaving them out keeps them.
   updateSalary(
     _id: String!
     salary: Int
+    benefits: [BenefitLineInput]
     otherDeduction: Int
     arrears: Int
-    rashanMadad: Int
     loanDeductions: [SalaryLoanDeductionInput]
   ): SalaryType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])

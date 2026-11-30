@@ -41,7 +41,11 @@ import {
   SET_HR_EMPLOYEE_EMPLOYMENT_INFO,
   hrReportsToSource,
 } from '../gql';
+import { useBenefitTypes } from '/imports/ui/modules/hr-employees/benefits';
+import { formatAmount } from '/imports/ui/modules/hr-employees/common/payments/payments-display';
+
 import ChangeJobModal from '../lifecycle/change-job-modal';
+import ChangePayModal from '../lifecycle/change-pay-modal';
 import ConfirmEmployeeModal from '../lifecycle/confirm-employee-modal';
 import ExitEmployeeModal from '../lifecycle/exit-employee-modal';
 import StartEmploymentModal from '../lifecycle/start-employment-modal';
@@ -80,13 +84,14 @@ const STATUS_COLORS: Record<EmploymentStatusValue, string> = {
   exited: 'default',
 };
 
-type OpenModal = 'confirm' | 'change-job' | 'exit' | 'start' | null;
+type OpenModal = 'confirm' | 'change-job' | 'change-pay' | 'exit' | 'start' | null;
 
 const EmploymentInfo = ({ history, employeeId }: Props) => {
   const [form] = Form.useForm<FormValues>();
   const [isFieldsTouched, setIsFieldsTouched] = useState(false);
   const [openModal, setOpenModal] = useState<OpenModal>(null);
   const { shiftsOfJob, loading: jobsLoading } = useJobsWithShifts();
+  const { nameOf } = useBenefitTypes();
   const { data, loading } = useQuery(HR_EMPLOYEE_BY_ID, {
     variables: { _id: employeeId },
   });
@@ -252,6 +257,50 @@ const EmploymentInfo = ({ history, employeeId }: Props) => {
         </>
       ),
     },
+    ...(status
+      ? [
+          {
+            key: 'pay',
+            label: 'Salary & Benefits',
+            forceRender: true,
+            extra: (
+              <Button
+                size="small"
+                onClick={event => {
+                  event.stopPropagation();
+                  setOpenModal('change-pay');
+                }}
+              >
+                Change Salary &amp; Benefits
+              </Button>
+            ),
+            children: (
+              <>
+                <Descriptions
+                  column={1}
+                  size="small"
+                  labelStyle={{ width: 180 }}
+                  items={[
+                    {
+                      key: 'salary',
+                      label: 'Salary',
+                      children:
+                        employeeData?.salary == null ? '-' : formatAmount(employeeData.salary),
+                    },
+                    ...(employeeData?.benefits ?? [])
+                      .filter(line => (line?.amount ?? 0) > 0)
+                      .map(line => ({
+                        key: line!.benefitTypeId ?? '',
+                        label: nameOf(line!.benefitTypeId),
+                        children: formatAmount(line!.amount),
+                      })),
+                  ]}
+                />
+              </>
+            ),
+          },
+        ]
+      : []),
     {
       key: 'schedule',
       label: 'Schedule & Reporting',
@@ -384,7 +433,7 @@ const EmploymentInfo = ({ history, employeeId }: Props) => {
       >
         <Collapse
           className="visitor-form-sections"
-          defaultActiveKey={['employment', 'schedule', 'details']}
+          defaultActiveKey={['employment', 'pay', 'schedule', 'details']}
           items={sections}
         />
         {status ? (
@@ -406,6 +455,13 @@ const EmploymentInfo = ({ history, employeeId }: Props) => {
         personId={employeeId}
         open={openModal === 'change-job'}
         currentJobId={employeeData?.jobId}
+        onClose={() => setOpenModal(null)}
+      />
+      <ChangePayModal
+        personId={employeeId}
+        open={openModal === 'change-pay'}
+        currentSalary={employeeData?.salary}
+        currentBenefits={employeeData?.benefits}
         onClose={() => setOpenModal(null)}
       />
       <ExitEmployeeModal

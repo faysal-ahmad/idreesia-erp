@@ -297,7 +297,7 @@ const LoanView = ({ match, history }: Props) => {
   };
 
   return (
-    <div className="visitor-form">
+    <div>
       {pendingWriteOff ? (
         <Alert
           type="info"

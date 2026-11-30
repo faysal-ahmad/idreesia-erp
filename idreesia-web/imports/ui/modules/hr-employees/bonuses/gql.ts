@@ -244,8 +244,6 @@ export const CREATE_BONUS_RUN: TypedDocumentNode<
     $name: String!
     $bonusTypeId: String!
     $month: String!
-    $basis: String!
-    $value: Float!
     $paymentMode: String!
     $salaryMonth: String
     $remarks: String
@@ -254,8 +252,6 @@ export const CREATE_BONUS_RUN: TypedDocumentNode<
       name: $name
       bonusTypeId: $bonusTypeId
       month: $month
-      basis: $basis
-      value: $value
       paymentMode: $paymentMode
       salaryMonth: $salaryMonth
       remarks: $remarks
@@ -273,8 +269,6 @@ export const UPDATE_BONUS_RUN: TypedDocumentNode<
     $_id: String!
     $version: Int!
     $name: String!
-    $basis: String!
-    $value: Float!
     $paymentMode: String!
     $salaryMonth: String
     $remarks: String
@@ -283,8 +277,6 @@ export const UPDATE_BONUS_RUN: TypedDocumentNode<
       _id: $_id
       version: $version
       name: $name
-      basis: $basis
-      value: $value
       paymentMode: $paymentMode
       salaryMonth: $salaryMonth
       remarks: $remarks

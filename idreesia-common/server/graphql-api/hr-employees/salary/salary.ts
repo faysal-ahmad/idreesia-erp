@@ -14,7 +14,9 @@ type SalaryType {
   otherDeduction: Int
   arrears: Int
   netPayment: Int
-  rashanMadad: Int
+  # The employee's benefits for the month; those paid with salary are in
+  # netPayment.
+  benefits: [BenefitLineType]
 
   # What was deducted for each loan; loanDeduction is their total.
   loanDeductions: [SalaryLoanDeductionType]
@@ -79,12 +81,14 @@ extend type Mutation {
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 
   # Loans are deducted per loan; leaving loanDeductions out keeps them.
+  # Changing salary or benefits changes the employee's pay from the row's
+  # month on; leaving them out keeps them.
   updateSalary(
     _id: String!
     salary: Int
+    benefits: [BenefitLineInput]
     otherDeduction: Int
     arrears: Int
-    rashanMadad: Int
     loanDeductions: [SalaryLoanDeductionInput]
   ): SalaryType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])

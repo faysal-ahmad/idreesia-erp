@@ -8,6 +8,7 @@ const SubModuleNames = {
   jobs: 'Jobs',
   leaveTypes: 'Leave Types',
   bonusTypes: 'Bonus Types',
+  benefitTypes: 'Benefit Types',
   auditLogs: 'Audit Logs',
   permissions: 'Permissions',
 };

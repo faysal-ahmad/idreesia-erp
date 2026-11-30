@@ -1,9 +1,10 @@
 import React from 'react';
-import { Form, Select } from 'antd';
+import { Form, InputNumber, Select } from 'antd';
 import type { Dayjs } from 'dayjs';
 
 import type { AllJobsQuery } from 'meteor/idreesia-common/types/client-operations';
 import { useAllJobs } from '/imports/ui/modules/hr-employees/common/hooks';
+import { useBenefitTypes } from '/imports/ui/modules/hr-employees/benefits';
 
 export type JobOption = NonNullable<NonNullable<AllJobsQuery['allJobs']>[number]>;
 
@@ -75,6 +76,43 @@ export const JobAndShiftFields = ({
           />
         </Form.Item>
       ) : null}
+    </>
+  );
+};
+
+interface PayFieldsProps {
+  /** Benefits the employee already has; shown even if no longer active. */
+  currentBenefitTypeIds?: string[];
+}
+
+/**
+ * The monthly salary, and an amount for each benefit (0 for none), as form
+ * fields `salary` and `benefits.<benefitTypeId>`.
+ */
+export const PayFields = ({ currentBenefitTypeIds = [] }: PayFieldsProps) => {
+  const { benefitTypes } = useBenefitTypes();
+  return (
+    <>
+      <Form.Item
+        name="salary"
+        label="Salary"
+        rules={[{ required: true, message: 'Please enter the salary.' }]}
+        {...modalFormLayout}
+      >
+        <InputNumber min={0} step={500} style={{ width: '100%' }} />
+      </Form.Item>
+      {benefitTypes
+        .filter(type => type.isActive || currentBenefitTypeIds.includes(type._id))
+        .map(type => (
+          <Form.Item
+            key={type._id}
+            name={['benefits', type._id]}
+            label={type.name}
+            {...modalFormLayout}
+          >
+            <InputNumber min={0} step={500} style={{ width: '100%' }} />
+          </Form.Item>
+        ))}
     </>
   );
 };

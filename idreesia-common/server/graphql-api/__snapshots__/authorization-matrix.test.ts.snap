@@ -547,6 +547,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.changeEmployeePay": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_EMPLOYEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.clearJobDefinitionSchedule": [
     {
       "args": {
@@ -607,6 +617,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createBenefitType": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -1740,6 +1760,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.removeBenefitType": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.removeBonusLine": [
     {
       "args": {
@@ -2820,6 +2850,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {},
       "directive": "superAdminOnly",
+    },
+  ],
+  "Mutation.updateBenefitType": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
     },
   ],
   "Mutation.updateBonusLine": [
@@ -4399,6 +4439,18 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "ADMIN_VIEW_USERS_AND_GROUPS",
           "ADMIN_MANAGE_USERS_AND_GROUPS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.allBenefitTypes": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_EMPLOYEES",
+          "HR_MANAGE_EMPLOYEES",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",

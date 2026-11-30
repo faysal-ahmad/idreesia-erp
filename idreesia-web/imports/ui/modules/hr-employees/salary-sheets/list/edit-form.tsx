@@ -9,6 +9,7 @@ import {
 import type { UpdateSalaryMutationVariables } from 'meteor/idreesia-common/types/client-operations';
 
 import { formatAmount } from '../../common/payments/payments-display';
+import { benefitAmount, toBenefitLines, useBenefitTypes } from '../../benefits';
 
 const formItemLayout = {
   labelCol: { span: 12 },
@@ -18,7 +19,7 @@ const formItemLayout = {
 export interface EditableSalary {
   _id: string;
   salary?: number | null;
-  rashanMadad?: number | null;
+  benefits?: Array<{ benefitTypeId?: string | null; amount?: number | null } | null> | null;
   otherDeduction?: number | null;
   arrears?: number | null;
   openingLoan?: number | null;
@@ -43,13 +44,21 @@ interface EditFormProps {
 }
 
 const loanField = (loanId: string) => `loan_${loanId}`;
+const benefitField = (benefitTypeId: string) => `benefit_${benefitTypeId}`;
 
 /**
  * Edits a salary row. Loans are deducted per loan; the opening, new and
- * closing loan amounts come from the loan register and are shown only.
- * Bonuses come from bonus runs and are changed there.
+ * closing loan amounts come from the loan register (shown on the sheet).
+ * Bonuses come from bonus runs and are changed there. The salary and
+ * benefits are the employee's pay: changing them here changes it from this
+ * month on, and it shows in their history.
  */
 const EditForm = ({ salary, handleSave, handleCancel }: EditFormProps) => {
+  const { benefitTypes } = useBenefitTypes();
+  // Active benefits, and any inactive one this row already has.
+  const benefitFields = benefitTypes.filter(
+    type => type.isActive || benefitAmount(salary.benefits, type._id) > 0
+  );
   const deducted = new Map(
     (salary.loanDeductions ?? []).map(line => [line?.loanId ?? '', line?.amount ?? 0])
   );
@@ -60,17 +69,21 @@ const EditForm = ({ salary, handleSave, handleCancel }: EditFormProps) => {
 
   const initialValues: Record<string, number> = {
     salary: salary.salary ?? 0,
-    rashanMadad: salary.rashanMadad ?? 0,
     otherDeduction: salary.otherDeduction ?? 0,
     arrears: salary.arrears ?? 0,
   };
   for (const loan of loans) initialValues[loanField(loan!._id!)] = deducted.get(loan!._id!) ?? 0;
+  for (const type of benefitFields) {
+    initialValues[benefitField(type._id)] = benefitAmount(salary.benefits, type._id);
+  }
 
   const handleFinish = (values: Record<string, number | null>) => {
     handleSave({
       _id: salary._id,
       salary: values.salary || 0,
-      rashanMadad: values.rashanMadad || 0,
+      benefits: toBenefitLines(
+        Object.fromEntries(benefitFields.map(type => [type._id, values[benefitField(type._id)]]))
+      ),
       otherDeduction: values.otherDeduction || 0,
       arrears: values.arrears || 0,
       loanDeductions:
@@ -84,15 +97,32 @@ const EditForm = ({ salary, handleSave, handleCancel }: EditFormProps) => {
   };
 
   return (
-    <Form layout="horizontal" onFinish={handleFinish} initialValues={initialValues} style={{ width: '100%' }}>
+    <Form
+      key={benefitFields.map(type => type._id).join(',')}
+      layout="horizontal"
+      onFinish={handleFinish}
+      initialValues={initialValues}
+      style={{ width: '100%' }}
+    >
+      <Typography.Paragraph type="secondary">
+        Changing the salary or a benefit changes the employee&apos;s pay from this month on, and
+        is recorded in their history.
+      </Typography.Paragraph>
       <Row gutter={24}>
         <Col span={12}>
           <Form.Item name="salary" label="Salary" {...formItemLayout}>
             <InputNumber min={0} style={{ width: '100%' }} />
           </Form.Item>
-          <Form.Item name="rashanMadad" label="Rashan" {...formItemLayout}>
-            <InputNumber min={0} style={{ width: '100%' }} />
-          </Form.Item>
+          {benefitFields.map(type => (
+            <Form.Item
+              key={type._id}
+              name={benefitField(type._id)}
+              label={type.name}
+              {...formItemLayout}
+            >
+              <InputNumber min={0} style={{ width: '100%' }} />
+            </Form.Item>
+          ))}
           <Form.Item name="otherDeduction" label="Other Deduction" {...formItemLayout}>
             <InputNumber min={0} style={{ width: '100%' }} />
           </Form.Item>
@@ -101,18 +131,8 @@ const EditForm = ({ salary, handleSave, handleCancel }: EditFormProps) => {
           </Form.Item>
         </Col>
         <Col span={12}>
-          <Descriptions
-            column={1}
-            size="small"
-            items={[
-              { key: 'opening', label: 'Opening Loan', children: formatAmount(salary.openingLoan ?? 0) },
-              { key: 'new', label: 'New Loan', children: formatAmount(salary.newLoan ?? 0) },
-              { key: 'closing', label: 'Closing Loan', children: formatAmount(salary.closingLoan ?? 0) },
-            ]}
-          />
           {bonuses.length ? (
             <Descriptions
-              style={{ marginTop: 8 }}
               column={1}
               size="small"
               items={bonuses.map(bonus => ({

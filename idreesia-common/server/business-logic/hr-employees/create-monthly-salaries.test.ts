@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { People } from 'meteor/idreesia-common/server/collections/common';
 import {
+  BenefitTypes,
+  EmploymentEvents,
   Loans,
   LoanTransactions,
   Salaries,
@@ -40,8 +42,7 @@ const employee = (id: string, employeeData: Record<string, unknown>, extra = {})
     ...extra,
   } as any);
 
-const run = (month = '03-2024', previous = '02-2024') =>
-  createMonthlySalaries(month, previous, user);
+const run = (month = '03-2024') => createMonthlySalaries(month, user);
 
 /** A loan given in February, deducted from March on. */
 async function giveLoan(personId: string, amount: number, installmentAmount: number) {
@@ -55,15 +56,19 @@ async function giveLoan(personId: string, amount: number, installmentAmount: num
 }
 
 describe('createMonthlySalaries', () => {
-  it('carries the salary and rashan madad over from the previous month', async () => {
-    await employee('p1', { jobId: 'j1' });
-    await Salaries.insertAsync({
-      karkunId: 'p1',
+  it("takes the salary and benefits from the employee's pay", async () => {
+    const rashan = await BenefitTypes.insertAsync({ name: 'Rashan Madad', payment: 'separate', isActive: true });
+    const conveyance = await BenefitTypes.insertAsync({ name: 'Conveyance', payment: 'with-salary', isActive: true });
+    await employee('p1', {
       jobId: 'j1',
-      month: '02-2024',
       salary: 20000,
-      rashanMadad: 100,
-    } as any);
+      benefits: [
+        { benefitTypeId: rashan, amount: 100 },
+        { benefitTypeId: conveyance, amount: 2000 },
+      ],
+    });
+    // Last month's row no longer decides this month's pay.
+    await Salaries.insertAsync({ karkunId: 'p1', jobId: 'j1', month: '02-2024', salary: 5 } as any);
 
     expect(await run()).toBe(1);
 
@@ -72,15 +77,37 @@ describe('createMonthlySalaries', () => {
       jobId: 'j1',
       createdBy: 'u1',
       salary: 20000,
-      rashanMadad: 100,
       loanDeduction: 0,
       loanDeductions: [],
-      netPayment: 20000,
+      // The benefit paid with salary is in the net payment; rashan isn't.
+      netPayment: 22000,
     });
+    expect(created?.benefits).toHaveLength(2);
     expect(created?.createdAt).toEqual(new Date('2024-03-15T10:00:00Z'));
   });
 
-  it('creates a zeroed salary when there is no previous month', async () => {
+  it('takes the pay in effect for the month from the pay history', async () => {
+    await employee('p1', { jobId: 'j1', salary: 30000 });
+    await EmploymentEvents.insertAsync({
+      personId: 'p1',
+      eventType: 'pay-changed',
+      effectiveDate: new Date('2024-01-01T00:00:00Z'),
+      details: { effectiveMonth: '01-2024', toSalary: 20000, toBenefits: [] },
+    } as any);
+    await EmploymentEvents.insertAsync({
+      personId: 'p1',
+      eventType: 'pay-changed',
+      effectiveDate: new Date('2024-04-01T00:00:00Z'),
+      details: { effectiveMonth: '04-2024', toSalary: 30000, toBenefits: [] },
+    } as any);
+
+    await run();
+    expect((await Salaries.findOneAsync({ month: '03-2024' }))?.salary).toBe(20000);
+    await run('04-2024');
+    expect((await Salaries.findOneAsync({ month: '04-2024' }))?.salary).toBe(30000);
+  });
+
+  it('creates a zeroed salary when the employee has no pay', async () => {
     await employee('p1', { jobId: 'j1' });
     expect(await run()).toBe(1);
     const created = await Salaries.findOneAsync({ karkunId: 'p1' });
@@ -149,8 +176,8 @@ describe('createMonthlySalaries', () => {
       sharedData: { name: 'left' },
       employeeData: { jobId: 'j1', employmentEndDate: new Date('2024-03-10T00:00:00Z') },
     } as any);
-    expect(await run('04-2024', '03-2024')).toBe(0);
-    expect(await run('03-2024', '02-2024')).toBe(1);
+    expect(await run('04-2024')).toBe(0);
+    expect(await run('03-2024')).toBe(1);
   });
 
   it('leaves out someone who joins after the month', async () => {
@@ -159,22 +186,21 @@ describe('createMonthlySalaries', () => {
       employmentStartDate: new Date('2024-04-02T00:00:00Z'),
     });
     expect(await run()).toBe(0);
-    expect(await run('04-2024', '03-2024')).toBe(1);
+    expect(await run('04-2024')).toBe(1);
   });
 
   it('reports progress per person', async () => {
     await employee('p1', { jobId: 'j1' });
     await employee('p2', { jobId: 'j1' });
     const progress = vi.fn(async (_fraction: number) => undefined);
-    await createMonthlySalaries('03-2024', '02-2024', user, progress);
+    await createMonthlySalaries('03-2024', user, progress);
     expect(progress.mock.calls.map(c => c[0])).toEqual([0.5, 1]);
   });
 });
 
 describe('loan deductions', () => {
   it('deducts each running loan, capped at what is owed', async () => {
-    await employee('p1', { jobId: 'j1' });
-    await Salaries.insertAsync({ karkunId: 'p1', jobId: 'j1', month: '02-2024', salary: 20000 } as any);
+    await employee('p1', { jobId: 'j1', salary: 20000 });
     const big = await giveLoan('p1', 10000, 3000);
     const small = await giveLoan('p1', 1000, 1000);
     // 500 of the small loan was paid back in cash, so only 500 is left.
@@ -213,8 +239,7 @@ describe('loan deductions', () => {
   });
 
   it('keeps deducting after a job change', async () => {
-    await employee('p1', { jobId: 'j1' });
-    await Salaries.insertAsync({ karkunId: 'p1', jobId: 'j1', month: '02-2024', salary: 20000 } as any);
+    await employee('p1', { jobId: 'j1', salary: 20000 });
     const loan = await giveLoan('p1', 10000, 2000);
     await run();
 
@@ -222,7 +247,7 @@ describe('loan deductions', () => {
     await People.updateAsync('p1', { $set: { 'employeeData.jobId': 'j2' } });
 
     vi.setSystemTime(new Date('2024-04-02T10:00:00Z'));
-    await run('04-2024', '03-2024');
+    await run('04-2024');
     const april = (await Salaries.findOneAsync({ karkunId: 'p1', month: '04-2024' }))!;
     expect(april).toMatchObject({
       jobId: 'j2',

@@ -21,6 +21,7 @@ const ALL_JOBS_QUERY: TypedDocumentNode<
         name
         startTime
         endTime
+        usedCount
       }
     }
   }

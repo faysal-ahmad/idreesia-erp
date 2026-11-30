@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { People } from 'meteor/idreesia-common/server/collections/common';
 import {
+  BenefitTypes,
+  EmploymentEvents,
   Loans,
   LoanTransactions,
   Salaries,
@@ -26,7 +28,7 @@ beforeEach(async () => {
     _id: 'e1',
     isEmployee: true,
     sharedData: { name: 'e1' },
-    employeeData: { jobId: 'j1' },
+    employeeData: { jobId: 'j1', salary: 20000 },
   } as any);
   await Salaries.insertAsync({ karkunId: 'e1', jobId: 'j1', month: '02-2024', salary: 20000 } as any);
 });
@@ -42,13 +44,13 @@ async function loanAndMarchSalary(amount = 3000, installmentAmount = 2000) {
   );
   await approveLoan(loan!._id, user);
   await disburseLoan(loan!._id, { disbursedOn: new Date('2024-02-10T10:00:00Z') }, user);
-  await createMonthlySalaries('03-2024', '02-2024', user);
+  await createMonthlySalaries('03-2024', user);
   const row = (await Salaries.findOneAsync({ month: '03-2024' }))!;
   return { loanId: loan!._id, row };
 }
 
 const values = (extra: Record<string, unknown> = {}) =>
-  ({ salary: 20000, arrears: 0, otherDeduction: 0, rashanMadad: 0, ...extra }) as any;
+  ({ salary: 20000, arrears: 0, otherDeduction: 0, ...extra }) as any;
 
 describe('computeNetPayment', () => {
   it('adds arrears and bonuses and takes off deductions', () => {
@@ -111,6 +113,55 @@ describe('updateSalary', () => {
     await expect(
       updateSalary(row._id, values({ loanDeductions: [{ loanId: other!._id, amount: 1 }] }), user)
     ).rejects.toMatchObject({ extensions: { code: 'BAD_USER_INPUT' } });
+  });
+});
+
+describe('updateSalary: the quick edit of pay', () => {
+  const payEvents = () =>
+    EmploymentEvents.find({ personId: 'e1', eventType: 'pay-changed' }).fetchAsync() as Promise<any[]>;
+
+  it("changes the employee's pay from the row's month and records it", async () => {
+    const rashan = await BenefitTypes.insertAsync({ name: 'Rashan Madad', payment: 'separate', isActive: true });
+    await createMonthlySalaries('03-2024', user);
+    const row = (await Salaries.findOneAsync({ month: '03-2024' }))!;
+
+    const updated = await updateSalary(
+      row._id,
+      values({ salary: 25000, benefits: [{ benefitTypeId: rashan, amount: 3000 }] }),
+      user
+    );
+    expect(updated).toMatchObject({ salary: 25000, netPayment: 25000 });
+    expect(updated?.benefits).toEqual([{ benefitTypeId: rashan, amount: 3000 }]);
+
+    const [event] = await payEvents();
+    expect(event.details).toMatchObject({
+      effectiveMonth: '03-2024',
+      fromSalary: 20000,
+      toSalary: 25000,
+      fromBenefits: [],
+      toBenefits: [{ benefitTypeId: rashan, amount: 3000 }],
+    });
+    expect(event.remarks).toBe('Changed on the salary sheet.');
+    expect((await People.findOneAsync('e1'))?.employeeData).toMatchObject({ salary: 25000 });
+
+    // April's sheet takes the new pay.
+    await createMonthlySalaries('04-2024', user);
+    expect((await Salaries.findOneAsync({ month: '04-2024' }))?.salary).toBe(25000);
+  });
+
+  it('records nothing when only arrears or deductions change', async () => {
+    await createMonthlySalaries('03-2024', user);
+    const row = (await Salaries.findOneAsync({ month: '03-2024' }))!;
+    await updateSalary(row._id, values({ arrears: 500 }), user);
+    expect(await payEvents()).toHaveLength(0);
+  });
+
+  it('keeps the pay when salary and benefits are left out', async () => {
+    await createMonthlySalaries('03-2024', user);
+    const row = (await Salaries.findOneAsync({ month: '03-2024' }))!;
+    const updated = await updateSalary(row._id, { arrears: 100, otherDeduction: 0 } as any, user);
+    expect(updated).toMatchObject({ salary: 20000, netPayment: 20100 });
+    expect(await payEvents()).toHaveLength(0);
   });
 });
 

@@ -16,6 +16,12 @@ type EmploymentEventType {
   updatedBy: String
 }
 
+type HrPayChangeResultType {
+  employee: HrEmployeeType
+  # Months whose approved salary rows were left with the old pay.
+  skippedApprovedMonths: [String]
+}
+
 type HrEmploymentSettingsType {
   defaultProbationMonths: Int
   updatedAt: String
@@ -48,6 +54,8 @@ extend type Mutation {
     startDate: String!
     onProbation: Boolean!
     probationEndDate: String
+    salary: Float!
+    benefits: [BenefitLineInput]
     remarks: String
   ): HrEmployeeType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
@@ -59,6 +67,8 @@ extend type Mutation {
     startDate: String!
     onProbation: Boolean!
     probationEndDate: String
+    salary: Float!
+    benefits: [BenefitLineInput]
     remarks: String
   ): HrEmployeeType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
@@ -77,6 +87,16 @@ extend type Mutation {
     effectiveDate: String!
     remarks: String
   ): HrEmployeeType
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
+
+  # effectiveMonth is MM-yyyy.
+  changeEmployeePay(
+    personId: String!
+    salary: Float!
+    benefits: [BenefitLineInput]
+    effectiveMonth: String!
+    remarks: String
+  ): HrPayChangeResultType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 
   exitEmployee(

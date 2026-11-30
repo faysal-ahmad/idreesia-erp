@@ -42,17 +42,15 @@ export default class SubModulePaths {
   // ******************************************************************************
   static salarySheetsPath = `${base}/salary-sheets`;
   static salarySheetsSalaryReceiptsPath = `${SubModulePaths.salarySheetsPath}/salary-receipts`;
-  static salarySheetsRashanReceiptsPath = `${SubModulePaths.salarySheetsPath}/rashan-receipts`;
+  static salarySheetsBenefitReceiptsPath = `${SubModulePaths.salarySheetsPath}/benefit-receipts`;
 
   // ******************************************************************************
   // Setup
   // ******************************************************************************
   static jobsPath = `${base}/jobs`;
-  static jobsEditFormPath(jobId = ':jobId') {
-    return `${SubModulePaths.jobsPath}/${jobId}`;
-  }
   static leaveTypesPath = `${base}/leave-types`;
   static bonusTypesPath = `${base}/bonus-types`;
+  static benefitTypesPath = `${base}/benefit-types`;
 
   // ******************************************************************************
   // Administration

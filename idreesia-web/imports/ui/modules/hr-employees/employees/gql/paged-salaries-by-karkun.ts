@@ -16,7 +16,10 @@ const PAGED_SALARIES_BY_KARKUN: TypedDocumentNode<
         _id
         month
         salary
-        rashanMadad
+        benefits {
+          benefitTypeId
+          amount
+        }
         openingLoan
         loanDeduction
         newLoan

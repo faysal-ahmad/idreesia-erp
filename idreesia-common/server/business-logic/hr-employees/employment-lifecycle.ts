@@ -22,6 +22,7 @@ import { getHrEmploymentSettings } from '../admin/system-settings';
 import { updatePerson } from '../common/people/people-mutations';
 import { hrError } from '../hr-common/errors';
 import { parseHrDate, requireHrDate } from '../hr-common/internal';
+import { type BenefitLine, cleanPay } from './employee-pay';
 import { assertShiftBelongsToJob } from './job-shifts';
 
 /*
@@ -124,6 +125,9 @@ export interface HireEmployeeValues {
   onProbation: boolean;
   /** Defaults to the start date plus the HR default probation length. */
   probationEndDate?: DateInput | null;
+  /** The starting monthly salary and benefits. */
+  salary?: number | null;
+  benefits?: BenefitLine[] | null;
   remarks?: string | null;
 }
 
@@ -135,6 +139,7 @@ async function startEmployment(
   const startDate = requireDate(values.startDate, 'start date');
   await requireJob(values.jobId);
   await assertShiftBelongsToJob(values.jobShiftId, values.jobId);
+  const pay = await cleanPay(values);
 
   let probationEndDate: Date | null = null;
   if (values.onProbation) {
@@ -166,6 +171,8 @@ async function startEmployment(
         employmentEndDate: null,
         probationEndDate,
         confirmationDate: values.onProbation ? null : startDate,
+        salary: pay.salary,
+        benefits: pay.benefits,
       },
     },
     user
@@ -177,6 +184,8 @@ async function startEmployment(
       jobShiftId: values.jobShiftId || null,
       onProbation: values.onProbation,
       probationEndDate,
+      salary: pay.salary,
+      benefits: pay.benefits,
     },
     remarks: values.remarks,
   });

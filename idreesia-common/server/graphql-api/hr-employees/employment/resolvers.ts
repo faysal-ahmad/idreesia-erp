@@ -10,6 +10,7 @@ import {
   hireEmployee,
   rejoinEmployee,
 } from 'meteor/idreesia-common/server/business-logic/hr-employees/employment-lifecycle';
+import { changeEmployeePay } from 'meteor/idreesia-common/server/business-logic/hr-employees/employee-pay';
 import { searchHrPickerKarkuns } from 'meteor/idreesia-common/server/business-logic/hr-common/picker-karkuns';
 
 type ResolverField = ((...args: any[]) => any) | ResolverMap;
@@ -39,6 +40,7 @@ const resolvers: ResolverMap = {
     changeEmployeeJob: async (obj, values, { user }) =>
       changeEmployeeJob(values, user),
     exitEmployee: async (obj, values, { user }) => exitEmployee(values, user),
+    changeEmployeePay: async (obj, values, { user }) => changeEmployeePay(values, user),
     updateHrEmploymentSettings: async (obj, values, { user }) =>
       updateHrEmploymentSettings(values, user),
   },

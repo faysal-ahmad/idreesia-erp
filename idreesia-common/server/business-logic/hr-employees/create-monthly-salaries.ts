@@ -12,6 +12,7 @@ import {
 import type { ProgressReporter } from 'meteor/idreesia-common/server/business-logic/jobs/report-progress';
 
 import { attachBonusesToSalary } from './bonuses';
+import { getPayForMonth } from './employee-pay';
 import { getLoanOutstandings, syncLoanSettlement } from './loan-ledger';
 import { findPeopleEmployedInMonth } from './payroll-people';
 import { comparePayrollMonths } from './payroll-months';
@@ -20,7 +21,7 @@ import { refreshSalaryRow } from './salary-rows';
 /*
  * Creates the month's salary rows: one per person (never per job; the job is
  * a snapshot), for everyone employed in the month who has a job. The salary
- * and rashan madad carry over from the person's previous row; loan
+ * and benefits are the employee's pay for the month (employee-pay.ts); loan
  * deductions come from their active loans; with-salary bonuses due in the
  * month are added. Existing rows are never touched.
  */
@@ -75,23 +76,19 @@ async function createPersonSalary(
   personId: string,
   jobId: string,
   month: string,
-  previousMonth: string,
   user: UserRef
 ) {
   return runInTransaction(async () => {
     if (await Salaries.findOneAsync({ karkunId: personId, month })) return false;
-    const previous = await Salaries.findOneAsync(
-      { karkunId: personId, month: previousMonth },
-      { sort: { updatedAt: -1, createdAt: -1 } }
-    );
+    const pay = await getPayForMonth(personId, month);
     const loanDeductions = await getDueLoanDeductions(personId, month);
     const date = new Date();
     const salaryId = await Salaries.insertAsync({
       karkunId: personId,
       jobId,
       month,
-      salary: previous?.salary ?? 0,
-      rashanMadad: previous?.rashanMadad ?? 0,
+      salary: pay.salary,
+      benefits: pay.benefits,
       arrears: 0,
       otherDeduction: 0,
       loanDeductions,
@@ -107,7 +104,6 @@ async function createPersonSalary(
 
 export async function createMonthlySalaries(
   formattedCurrentMonth: string,
-  formattedPreviousMonth: string,
   user: UserRef,
   reportProgress?: ProgressReporter
 ) {
@@ -124,7 +120,6 @@ export async function createMonthlySalaries(
       person._id,
       person.employeeData!.jobId!,
       formattedCurrentMonth,
-      formattedPreviousMonth,
       user
     );
     if (created) counter++;

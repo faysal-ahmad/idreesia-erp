@@ -85,6 +85,11 @@ type PersonEmployeeDataType {
   probationEndDate: String
   confirmationDate: String
   bankAccountDetails: String
+  # The current pay; its history is in the employment events.
+  salary: Float
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+  benefits: [BenefitLineType]
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
 
   job: JobType
   jobShift: JobShiftType

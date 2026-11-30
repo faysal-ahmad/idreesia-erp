@@ -11,6 +11,11 @@ export type AuditLogFilter = {
   pageSize?: string | null | undefined;
 };
 
+export type BenefitLineInput = {
+  amount: number;
+  benefitTypeId: string;
+};
+
 export type CityFilter = {
   pageIndex?: string | null | undefined;
   pageSize?: string | null | undefined;
@@ -3093,6 +3098,37 @@ export type PagedHrEmployeesAuditLogsQueryVariables = Exact<{
 
 export type PagedHrEmployeesAuditLogsQuery = { pagedHrEmployeesAuditLogs: { totalResults: number | null, data: Array<{ _id: string | null, entityId: string | null, entityType: string | null, operationType: string | null, auditValues: Array<string | null> | null, operationTime: string | null, operationBy: string | null, operationByName: string | null, operationByImageUrl: string | null, operationByImageThumbnailUrl: string | null } | null> | null } | null };
 
+export type AllBenefitTypesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllBenefitTypesQuery = { allBenefitTypes: Array<{ _id: string | null, name: string | null, payment: string | null, isActive: boolean | null, usedCount: number | null } | null> | null };
+
+export type CreateBenefitTypeMutationVariables = Exact<{
+  name: string;
+  payment: string;
+  isActive: boolean;
+}>;
+
+
+export type CreateBenefitTypeMutation = { createBenefitType: { _id: string | null } | null };
+
+export type UpdateBenefitTypeMutationVariables = Exact<{
+  _id: string;
+  name: string;
+  payment: string;
+  isActive: boolean;
+}>;
+
+
+export type UpdateBenefitTypeMutation = { updateBenefitType: { _id: string | null } | null };
+
+export type RemoveBenefitTypeMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveBenefitTypeMutation = { removeBenefitType: number | null };
+
 export type AllBonusTypesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -3157,8 +3193,6 @@ export type CreateBonusRunMutationVariables = Exact<{
   name: string;
   bonusTypeId: string;
   month: string;
-  basis: string;
-  value: number;
   paymentMode: string;
   salaryMonth?: string | null | undefined;
   remarks?: string | null | undefined;
@@ -3171,8 +3205,6 @@ export type UpdateBonusRunMutationVariables = Exact<{
   _id: string;
   version: number;
   name: string;
-  basis: string;
-  value: number;
   paymentMode: string;
   salaryMonth?: string | null | undefined;
   remarks?: string | null | undefined;
@@ -3259,7 +3291,7 @@ export type PagedHrBonusEmployeesQuery = { pagedHrBonusEmployees: { totalResults
 export type AllJobsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AllJobsQuery = { allJobs: Array<{ _id: string | null, name: string | null, description: string | null, usedCount: number | null, shifts: Array<{ _id: string | null, name: string | null, startTime: string | null, endTime: string | null } | null> | null } | null> | null };
+export type AllJobsQuery = { allJobs: Array<{ _id: string | null, name: string | null, description: string | null, usedCount: number | null, shifts: Array<{ _id: string | null, name: string | null, startTime: string | null, endTime: string | null, usedCount: number | null } | null> | null } | null> | null };
 
 export type AddHrEmployeeAttachmentMutationVariables = Exact<{
   _id: string;
@@ -3276,6 +3308,8 @@ export type HireEmployeeMutationVariables = Exact<{
   startDate: string;
   onProbation: boolean;
   probationEndDate?: string | null | undefined;
+  salary: number;
+  benefits?: Array<Types.BenefitLineInput | null | undefined> | Types.BenefitLineInput | null | undefined;
   remarks?: string | null | undefined;
 }>;
 
@@ -3289,6 +3323,8 @@ export type RejoinEmployeeMutationVariables = Exact<{
   startDate: string;
   onProbation: boolean;
   probationEndDate?: string | null | undefined;
+  salary: number;
+  benefits?: Array<Types.BenefitLineInput | null | undefined> | Types.BenefitLineInput | null | undefined;
   remarks?: string | null | undefined;
 }>;
 
@@ -3325,6 +3361,17 @@ export type ExitEmployeeMutationVariables = Exact<{
 
 export type ExitEmployeeMutation = { exitEmployee: { _id: string | null } | null };
 
+export type ChangeEmployeePayMutationVariables = Exact<{
+  personId: string;
+  salary: number;
+  benefits?: Array<Types.BenefitLineInput | null | undefined> | Types.BenefitLineInput | null | undefined;
+  effectiveMonth: string;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type ChangeEmployeePayMutation = { changeEmployeePay: { skippedApprovedMonths: Array<string | null> | null, employee: { _id: string | null } | null } | null };
+
 export type EmploymentEventsByPersonIdQueryVariables = Exact<{
   personId: string;
 }>;
@@ -3337,7 +3384,7 @@ export type HrEmployeeByIdQueryVariables = Exact<{
 }>;
 
 
-export type HrEmployeeByIdQuery = { hrEmployeeById: { _id: string | null, isEmployee: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, imageUrl: string | null, contactNumber1: string | null, contactNumber2: string | null, emailAddress: string | null, currentAddress: string | null, permanentAddress: string | null, bloodGroup: string | null, educationalQualification: string | null, meansOfEarning: string | null, ehadDate: string | null, birthDate: string | null, deathDate: string | null, referenceName: string | null } | null, karkunData: { cityLocationId: string | null, mehfilLocationId: string | null, ehadKarkun: boolean | null, ehadPermissionDate: string | null, lastTarteebDate: string | null, mehfilRaabta: string | null, msRaabta: string | null, attachments: Array<{ _id: string | null, name: string | null, description: string | null, mimeType: string | null } | null> | null } | null, employeeData: { jobId: string | null, jobShiftId: string | null, workingDays: Array<string | null> | null, reportsToPersonId: string | null, employmentStatus: string | null, employmentStartDate: string | null, employmentEndDate: string | null, probationEndDate: string | null, confirmationDate: string | null, bankAccountDetails: string | null, job: { _id: string | null, name: string | null } | null, jobShift: { _id: string | null, name: string | null, startTime: string | null, endTime: string | null } | null, reportsTo: { _id: string | null, sharedData: { name: string | null, contactNumber1: string | null, contactNumber2: string | null } | null } | null } | null } | null };
+export type HrEmployeeByIdQuery = { hrEmployeeById: { _id: string | null, isEmployee: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, imageUrl: string | null, contactNumber1: string | null, contactNumber2: string | null, emailAddress: string | null, currentAddress: string | null, permanentAddress: string | null, bloodGroup: string | null, educationalQualification: string | null, meansOfEarning: string | null, ehadDate: string | null, birthDate: string | null, deathDate: string | null, referenceName: string | null } | null, karkunData: { cityLocationId: string | null, mehfilLocationId: string | null, ehadKarkun: boolean | null, ehadPermissionDate: string | null, lastTarteebDate: string | null, mehfilRaabta: string | null, msRaabta: string | null, attachments: Array<{ _id: string | null, name: string | null, description: string | null, mimeType: string | null } | null> | null } | null, employeeData: { jobId: string | null, jobShiftId: string | null, workingDays: Array<string | null> | null, reportsToPersonId: string | null, employmentStatus: string | null, employmentStartDate: string | null, employmentEndDate: string | null, probationEndDate: string | null, confirmationDate: string | null, bankAccountDetails: string | null, salary: number | null, benefits: Array<{ benefitTypeId: string | null, amount: number | null } | null> | null, job: { _id: string | null, name: string | null } | null, jobShift: { _id: string | null, name: string | null, startTime: string | null, endTime: string | null } | null, reportsTo: { _id: string | null, sharedData: { name: string | null, contactNumber1: string | null, contactNumber2: string | null } | null } | null } | null } | null };
 
 export type HrEmployeesByIdQueryVariables = Exact<{
   _ids: string;
@@ -3380,7 +3427,7 @@ export type PagedSalariesByKarkunQueryVariables = Exact<{
 }>;
 
 
-export type PagedSalariesByKarkunQuery = { pagedSalariesByKarkun: { totalResults: number | null, salaries: Array<{ _id: string | null, month: string | null, salary: number | null, rashanMadad: number | null, openingLoan: number | null, loanDeduction: number | null, newLoan: number | null, closingLoan: number | null, otherDeduction: number | null, arrears: number | null, netPayment: number | null } | null> | null } | null };
+export type PagedSalariesByKarkunQuery = { pagedSalariesByKarkun: { totalResults: number | null, salaries: Array<{ _id: string | null, month: string | null, salary: number | null, openingLoan: number | null, loanDeduction: number | null, newLoan: number | null, closingLoan: number | null, otherDeduction: number | null, arrears: number | null, netPayment: number | null, benefits: Array<{ benefitTypeId: string | null, amount: number | null } | null> | null } | null> | null } | null };
 
 export type RemoveHrEmployeeAttachmentMutationVariables = Exact<{
   _id: string;
@@ -3437,22 +3484,6 @@ export type UpdateHrEmployeeMutationVariables = Exact<{
 
 export type UpdateHrEmployeeMutation = { updateHrEmployee: { _id: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, emailAddress: string | null, currentAddress: string | null, permanentAddress: string | null, bloodGroup: string | null, educationalQualification: string | null, meansOfEarning: string | null, ehadDate: string | null, birthDate: string | null, deathDate: string | null, referenceName: string | null } | null, karkunData: { cityLocationId: string | null, mehfilLocationId: string | null, lastTarteebDate: string | null, mehfilRaabta: string | null, msRaabta: string | null } | null } | null };
 
-export type JobByIdQueryVariables = Exact<{
-  id: string;
-}>;
-
-
-export type JobByIdQuery = { jobById: { _id: string | null, name: string | null, description: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, shifts: Array<{ _id: string | null, name: string | null, startTime: string | null, endTime: string | null, usedCount: number | null } | null> | null } | null };
-
-export type UpdateJobMutationVariables = Exact<{
-  id: string;
-  name: string;
-  description?: string | null | undefined;
-}>;
-
-
-export type UpdateJobMutation = { updateJob: { _id: string | null, name: string | null, description: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
-
 export type HrEmploymentSettingsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -3473,12 +3504,14 @@ export type CreateJobMutationVariables = Exact<{
 
 export type CreateJobMutation = { createJob: { _id: string | null, name: string | null, description: string | null } | null };
 
-export type RemoveJobMutationVariables = Exact<{
-  _id: string;
+export type UpdateJobMutationVariables = Exact<{
+  id: string;
+  name: string;
+  description?: string | null | undefined;
 }>;
 
 
-export type RemoveJobMutation = { removeJob: number | null };
+export type UpdateJobMutation = { updateJob: { _id: string | null } | null };
 
 export type CreateJobShiftMutationVariables = Exact<{
   jobId: string;
@@ -3506,6 +3539,13 @@ export type RemoveJobShiftMutationVariables = Exact<{
 
 
 export type RemoveJobShiftMutation = { removeJobShift: number | null };
+
+export type RemoveJobMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveJobMutation = { removeJob: number | null };
 
 export type LeaveTypeFieldsFragment = { _id: string | null, name: string | null, annualEntitlementDays: number | null, isPaid: boolean | null, allowCarryForward: boolean | null, maxCarryForwardDays: number | null, isActive: boolean | null };
 
@@ -3986,7 +4026,7 @@ export type CurrentMonthSalariesQueryVariables = Exact<{
 }>;
 
 
-export type CurrentMonthSalariesQuery = { salariesByMonth: Array<{ _id: string | null, karkunId: string | null, month: string | null, jobId: string | null, salary: number | null, openingLoan: number | null, loanDeduction: number | null, newLoan: number | null, closingLoan: number | null, otherDeduction: number | null, arrears: number | null, netPayment: number | null, rashanMadad: number | null, approvedOn: string | null, approvedBy: string | null, loanDeductions: Array<{ loanId: string | null, amount: number | null } | null> | null, bonuses: Array<{ bonusId: string | null, runId: string | null, name: string | null, amount: number | null } | null> | null, deductibleLoans: Array<{ _id: string | null, loanType: string | null, amount: number | null, installmentAmount: number | null, outstanding: number | null, status: string | null, reason: string | null } | null> | null, approver: { _id: string | null, sharedData: { name: string | null } | null } | null, karkun: { _id: string | null, sharedData: { name: string | null, parentName: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, cnicNumber: string | null, contactNumber1: string | null } | null, employeeData: { bankAccountDetails: string | null } | null } | null, job: { _id: string | null, name: string | null } | null } | null> | null };
+export type CurrentMonthSalariesQuery = { salariesByMonth: Array<{ _id: string | null, karkunId: string | null, month: string | null, jobId: string | null, salary: number | null, openingLoan: number | null, loanDeduction: number | null, newLoan: number | null, closingLoan: number | null, otherDeduction: number | null, arrears: number | null, netPayment: number | null, approvedOn: string | null, approvedBy: string | null, benefits: Array<{ benefitTypeId: string | null, amount: number | null } | null> | null, loanDeductions: Array<{ loanId: string | null, amount: number | null } | null> | null, bonuses: Array<{ bonusId: string | null, runId: string | null, name: string | null, amount: number | null } | null> | null, deductibleLoans: Array<{ _id: string | null, loanType: string | null, amount: number | null, installmentAmount: number | null, outstanding: number | null, status: string | null, reason: string | null } | null> | null, approver: { _id: string | null, sharedData: { name: string | null } | null } | null, karkun: { _id: string | null, sharedData: { name: string | null, parentName: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, cnicNumber: string | null, contactNumber1: string | null } | null, employeeData: { bankAccountDetails: string | null } | null } | null, job: { _id: string | null, name: string | null } | null } | null> | null };
 
 export type DeleteAllSalariesMutationVariables = Exact<{
   month: string;
@@ -4009,33 +4049,33 @@ export type PreviousMonthSalariesQueryVariables = Exact<{
 }>;
 
 
-export type PreviousMonthSalariesQuery = { salariesByMonth: Array<{ _id: string | null, karkunId: string | null, month: string | null, jobId: string | null, salary: number | null, otherDeduction: number | null, arrears: number | null, rashanMadad: number | null } | null> | null };
+export type PreviousMonthSalariesQuery = { salariesByMonth: Array<{ _id: string | null, karkunId: string | null, month: string | null, jobId: string | null, salary: number | null, otherDeduction: number | null, arrears: number | null, benefits: Array<{ benefitTypeId: string | null, amount: number | null } | null> | null } | null> | null };
 
 export type UpdateSalaryMutationVariables = Exact<{
   _id: string;
   salary?: number | null | undefined;
   otherDeduction?: number | null | undefined;
   arrears?: number | null | undefined;
-  rashanMadad?: number | null | undefined;
+  benefits?: Array<Types.BenefitLineInput | null | undefined> | Types.BenefitLineInput | null | undefined;
   loanDeductions?: Array<Types.SalaryLoanDeductionInput | null | undefined> | Types.SalaryLoanDeductionInput | null | undefined;
 }>;
 
 
-export type UpdateSalaryMutation = { updateSalary: { _id: string | null, karkunId: string | null, jobId: string | null, month: string | null, salary: number | null, openingLoan: number | null, loanDeduction: number | null, newLoan: number | null, closingLoan: number | null, otherDeduction: number | null, arrears: number | null, netPayment: number | null, rashanMadad: number | null, loanDeductions: Array<{ loanId: string | null, amount: number | null } | null> | null, bonuses: Array<{ bonusId: string | null, runId: string | null, name: string | null, amount: number | null } | null> | null } | null };
+export type UpdateSalaryMutation = { updateSalary: { _id: string | null, karkunId: string | null, jobId: string | null, month: string | null, salary: number | null, openingLoan: number | null, loanDeduction: number | null, newLoan: number | null, closingLoan: number | null, otherDeduction: number | null, arrears: number | null, netPayment: number | null, benefits: Array<{ benefitTypeId: string | null, amount: number | null } | null> | null, loanDeductions: Array<{ loanId: string | null, amount: number | null } | null> | null, bonuses: Array<{ bonusId: string | null, runId: string | null, name: string | null, amount: number | null } | null> | null } | null };
 
-export type RashanReceiptSalariesByIdsQueryVariables = Exact<{
+export type BenefitReceiptSalariesByIdsQueryVariables = Exact<{
   ids: string;
 }>;
 
 
-export type RashanReceiptSalariesByIdsQuery = { salariesByIds: Array<{ _id: string | null, karkunId: string | null, month: string | null, jobId: string | null, rashanMadad: number | null, karkun: { _id: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null } | null } | null, job: { _id: string | null, name: string | null } | null } | null> | null };
+export type BenefitReceiptSalariesByIdsQuery = { salariesByIds: Array<{ _id: string | null, karkunId: string | null, month: string | null, jobId: string | null, benefits: Array<{ benefitTypeId: string | null, amount: number | null } | null> | null, karkun: { _id: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null } | null } | null, job: { _id: string | null, name: string | null } | null } | null> | null };
 
 export type SalaryReceiptSalariesByIdsQueryVariables = Exact<{
   ids: string;
 }>;
 
 
-export type SalaryReceiptSalariesByIdsQuery = { salariesByIds: Array<{ _id: string | null, karkunId: string | null, month: string | null, jobId: string | null, salary: number | null, openingLoan: number | null, loanDeduction: number | null, newLoan: number | null, closingLoan: number | null, otherDeduction: number | null, arrears: number | null, netPayment: number | null, bonuses: Array<{ bonusId: string | null, name: string | null, amount: number | null } | null> | null, karkun: { _id: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null } | null } | null, job: { _id: string | null, name: string | null } | null } | null> | null };
+export type SalaryReceiptSalariesByIdsQuery = { salariesByIds: Array<{ _id: string | null, karkunId: string | null, month: string | null, jobId: string | null, salary: number | null, openingLoan: number | null, loanDeduction: number | null, newLoan: number | null, closingLoan: number | null, otherDeduction: number | null, arrears: number | null, netPayment: number | null, benefits: Array<{ benefitTypeId: string | null, amount: number | null } | null> | null, bonuses: Array<{ bonusId: string | null, name: string | null, amount: number | null } | null> | null, karkun: { _id: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null } | null } | null, job: { _id: string | null, name: string | null } | null } | null> | null };
 
 export type DutyAttendanceCardsQueryVariables = Exact<{
   month: string;

@@ -3,5 +3,5 @@ export {
   default as SalarySheetsSalaryReceipts,
 } from './receipts/salary-receipts-container';
 export {
-  default as SalarySheetsRashanReceipts,
-} from './receipts/rashan-receipts-container';
+  default as SalarySheetsBenefitReceipts,
+} from './receipts/benefit-receipts-container';

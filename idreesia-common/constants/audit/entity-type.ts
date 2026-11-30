@@ -31,6 +31,7 @@ const EntityType = {
   HR_LOAN_WRITE_OFF: 'hr-loan-write-off',
   HR_BONUS_TYPE: 'hr-bonus-type',
   HR_BONUS_RUN: 'hr-bonus-run',
+  HR_BENEFIT_TYPE: 'hr-benefit-type',
 };
 
 export default EntityType;

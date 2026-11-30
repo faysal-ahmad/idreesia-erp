@@ -4,7 +4,7 @@ import { BONUS_BASES } from 'meteor/idreesia-common/constants/hr/payments';
 
 import { identifiable, timestamps } from '../common';
 
-// A kind of bonus (Eid ul Fitr, ...). Its basis and value pre-fill new runs.
+// A kind of bonus (Eid ul Fitr, ...). Its basis and value are copied onto each new run.
 export default new SimpleSchema({
   name: {
     type: String,

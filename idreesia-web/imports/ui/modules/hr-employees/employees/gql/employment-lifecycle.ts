@@ -7,6 +7,8 @@ import type {
   ConfirmEmployeeMutationVariables,
   EmploymentEventsByPersonIdQuery,
   EmploymentEventsByPersonIdQueryVariables,
+  ChangeEmployeePayMutation,
+  ChangeEmployeePayMutationVariables,
   ExitEmployeeMutation,
   ExitEmployeeMutationVariables,
   HireEmployeeMutation,
@@ -26,6 +28,8 @@ export const HIRE_EMPLOYEE: TypedDocumentNode<
     $startDate: String!
     $onProbation: Boolean!
     $probationEndDate: String
+    $salary: Float!
+    $benefits: [BenefitLineInput]
     $remarks: String
   ) {
     hireEmployee(
@@ -35,6 +39,8 @@ export const HIRE_EMPLOYEE: TypedDocumentNode<
       startDate: $startDate
       onProbation: $onProbation
       probationEndDate: $probationEndDate
+      salary: $salary
+      benefits: $benefits
       remarks: $remarks
     ) {
       _id
@@ -53,6 +59,8 @@ export const REJOIN_EMPLOYEE: TypedDocumentNode<
     $startDate: String!
     $onProbation: Boolean!
     $probationEndDate: String
+    $salary: Float!
+    $benefits: [BenefitLineInput]
     $remarks: String
   ) {
     rejoinEmployee(
@@ -62,6 +70,8 @@ export const REJOIN_EMPLOYEE: TypedDocumentNode<
       startDate: $startDate
       onProbation: $onProbation
       probationEndDate: $probationEndDate
+      salary: $salary
+      benefits: $benefits
       remarks: $remarks
     ) {
       _id
@@ -132,6 +142,32 @@ export const EXIT_EMPLOYEE: TypedDocumentNode<
   }
 `;
 
+export const CHANGE_EMPLOYEE_PAY: TypedDocumentNode<
+  ChangeEmployeePayMutation,
+  ChangeEmployeePayMutationVariables
+> = gql`
+  mutation changeEmployeePay(
+    $personId: String!
+    $salary: Float!
+    $benefits: [BenefitLineInput]
+    $effectiveMonth: String!
+    $remarks: String
+  ) {
+    changeEmployeePay(
+      personId: $personId
+      salary: $salary
+      benefits: $benefits
+      effectiveMonth: $effectiveMonth
+      remarks: $remarks
+    ) {
+      employee {
+        _id
+      }
+      skippedApprovedMonths
+    }
+  }
+`;
+
 export const EMPLOYMENT_EVENTS_BY_PERSON_ID: TypedDocumentNode<
   EmploymentEventsByPersonIdQuery,
   EmploymentEventsByPersonIdQueryVariables
@@ -156,4 +192,5 @@ export const LIFECYCLE_REFETCH_QUERIES = [
   'hrEmployeeById',
   'employmentEventsByPersonId',
   'allJobs',
+  'pagedSalariesByKarkun',
 ];

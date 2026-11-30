@@ -58,8 +58,8 @@ const EmployeePayments = ({ employeeId }: Props) => {
     sections.push({
       key: 'loans',
       label: summary?.outstanding
-        ? `Loans (owes ${formatAmount(summary.outstanding)})`
-        : 'Loans',
+        ? `Loans and Salary Advances - [Owes ${formatAmount(summary.outstanding)}]`
+        : 'Loans and Salary Advances',
       extra: canManageLoans ? (
         <Button
           size="small"
@@ -84,6 +84,12 @@ const EmployeePayments = ({ employeeId }: Props) => {
           pagination={false}
           columns={[
             {
+              title: 'Date',
+              key: 'disbursedOn',
+              width: 120,
+              render: (_t: unknown, loan) => formatPaymentDate(loan?.disbursedOn),
+            },
+            {
               title: 'Type',
               key: 'loanType',
               render: (_t: unknown, loan) => (
@@ -91,12 +97,6 @@ const EmployeePayments = ({ employeeId }: Props) => {
                   {LoanTypeNames[loan?.loanType as LoanTypeValue] ?? loan?.loanType}
                 </Link>
               ),
-            },
-            {
-              title: 'Given',
-              key: 'disbursedOn',
-              width: 120,
-              render: (_t: unknown, loan) => formatPaymentDate(loan?.disbursedOn),
             },
             {
               title: 'Amount',

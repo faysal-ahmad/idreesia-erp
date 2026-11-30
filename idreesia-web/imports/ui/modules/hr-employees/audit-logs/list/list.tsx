@@ -34,6 +34,7 @@ const EntityTypeDisplayNames: Record<string, string> = {
   [EntityType.HR_LOAN_WRITE_OFF]: 'Loan Write-off',
   [EntityType.HR_BONUS_TYPE]: 'Bonus Type',
   [EntityType.HR_BONUS_RUN]: 'Bonus Run',
+  [EntityType.HR_BENEFIT_TYPE]: 'Benefit Type',
 };
 
 // Where an entry's entity can be opened, when it has a page of its own.
@@ -56,6 +57,8 @@ const entityPath = (entityType: string, entityId: string) => {
       return paths.bonusTypesPath;
     case EntityType.HR_BONUS_RUN:
       return paths.bonusRunPath(entityId);
+    case EntityType.HR_BENEFIT_TYPE:
+      return paths.benefitTypesPath;
     default:
       return null;
   }

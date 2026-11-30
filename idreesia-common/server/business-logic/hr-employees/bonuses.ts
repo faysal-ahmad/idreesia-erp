@@ -189,17 +189,12 @@ export interface BonusRunValues {
   name: string;
   bonusTypeId: string;
   month: string;
-  basis: string;
-  value: number;
   paymentMode: string;
   salaryMonth?: string | null;
   remarks?: string | null;
 }
 
 function cleanRunTerms(values: Omit<BonusRunValues, 'bonusTypeId' | 'month'>, month: string) {
-  if (!(BONUS_BASES as string[]).includes(values.basis)) {
-    throw hrError('BAD_USER_INPUT', 'Please choose how the bonus is worked out.');
-  }
   if (!(BONUS_PAYMENT_MODES as string[]).includes(values.paymentMode)) {
     throw hrError('BAD_USER_INPUT', 'Please choose how the bonus is paid.');
   }
@@ -211,8 +206,6 @@ function cleanRunTerms(values: Omit<BonusRunValues, 'bonusTypeId' | 'month'>, mo
   }
   return {
     name: requireText(values.name, 'Name'),
-    basis: values.basis,
-    value: requireNonNegative(values.value, 'The value'),
     paymentMode: values.paymentMode,
     salaryMonth,
     remarks: cleanText(values.remarks),
@@ -259,6 +252,10 @@ export async function createBonusRun(values: BonusRunValues, user: UserRef) {
     const month = requirePayrollMonth(values.month, 'month');
     const doc = {
       ...cleanRunTerms(values, month),
+      // How it's worked out comes from its type; kept on the run so later
+      // changes to the type don't change it.
+      basis: bonusType.defaultBasis,
+      value: bonusType.defaultValue,
       bonusTypeId: values.bonusTypeId,
       month,
       status: BonusRunStatus.DRAFT,

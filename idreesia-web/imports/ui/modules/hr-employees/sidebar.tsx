@@ -80,6 +80,11 @@ const menuItems = [
         icon: <TagsOutlined style={IconStyle} />,
         label: 'Bonus Types',
       },
+      {
+        key: 'benefit-types',
+        icon: <TagsOutlined style={IconStyle} />,
+        label: 'Benefit Types',
+      },
     ],
   },
   {
@@ -149,6 +154,12 @@ const menuRouteMatches: MenuRouteMatch[] = [
     openKeys: [],
     subModuleName: SubModuleNames.bonuses,
     matches: pathname => isPath(pathname, paths.bonusesPath),
+  },
+  {
+    key: 'benefit-types',
+    openKeys: ['employee-setup'],
+    subModuleName: SubModuleNames.benefitTypes,
+    matches: pathname => isPath(pathname, paths.benefitTypesPath),
   },
   {
     key: 'bonus-types',
@@ -255,6 +266,10 @@ const Sidebar = ({ history }: SidebarProps) => {
 
       case 'bonus-types':
         history.push(paths.bonusTypesPath);
+        break;
+
+      case 'benefit-types':
+        history.push(paths.benefitTypesPath);
         break;
 
       case 'loans':

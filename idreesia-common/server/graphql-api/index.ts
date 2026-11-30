@@ -202,6 +202,8 @@ import LoanSchema from './hr-employees/loan/loan';
 import LoanResolvers from './hr-employees/loan/resolvers';
 import BonusSchema from './hr-employees/bonus/bonus';
 import BonusResolvers from './hr-employees/bonus/resolvers';
+import BenefitTypeSchema from './hr-employees/benefit-type/benefit-type';
+import BenefitTypeResolvers from './hr-employees/benefit-type/resolvers';
 
 import HrPermissionTypesSchema from './hr-common/permission-types';
 import HrKarkunsPermissionSchema from './hr-karkuns/permission/permission';
@@ -376,6 +378,7 @@ const typeDefs = [
   LeaveSchema,
   LoanSchema,
   BonusSchema,
+  BenefitTypeSchema,
   HRKarkunSchema,
   HrEmployeeSchema,
   HrPermissionTypesSchema,
@@ -494,6 +497,7 @@ const resolvers = merge(
   LeaveResolvers,
   LoanResolvers,
   BonusResolvers,
+  BenefitTypeResolvers,
   HRKarkunResolvers,
   HrEmployeeResolvers,
   HrKarkunsPermissionResolvers,

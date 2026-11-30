@@ -10,6 +10,7 @@ import {
 } from 'meteor/idreesia-common/constants/list-options';
 import type { PagedSalariesByKarkunQuery } from 'meteor/idreesia-common/types/client-operations';
 
+import { benefitAmount, useBenefitTypes } from '../../benefits';
 import { PAGED_SALARIES_BY_KARKUN } from '../gql';
 
 type SalaryRow = NonNullable<
@@ -17,7 +18,7 @@ type SalaryRow = NonNullable<
 >;
 interface Props { employeeId: string; }
 
-const columns: any[] = [
+const baseColumns: any[] = [
   {
     title: 'Month',
     dataIndex: 'month',
@@ -31,11 +32,6 @@ const columns: any[] = [
     title: 'Salary',
     dataIndex: 'salary',
     key: 'salary',
-  },
-  {
-    title: 'Rashan',
-    dataIndex: 'rashanMadad',
-    key: 'rashanMadad',
   },
   {
     title: 'Loan',
@@ -83,6 +79,7 @@ const getQueryString = (karkunId: string, pageIndex: number, pageSize: number) =
 const SalarySheets = ({ employeeId }: Props) => {
   const [pageIndex, setPageIndex] = useState(DEFAULT_PAGE_INDEX_INT);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE_INT);
+  const { benefitTypes } = useBenefitTypes();
   const { data, loading } = useQuery(PAGED_SALARIES_BY_KARKUN, {
     variables: {
       queryString: getQueryString(employeeId, pageIndex, pageSize),
@@ -101,6 +98,15 @@ const SalarySheets = ({ employeeId }: Props) => {
 
   const paged = data?.pagedSalariesByKarkun;
   const salaries = (paged?.salaries ?? []).filter((row): row is SalaryRow => row != null);
+  // A column for each benefit any of these rows has, after Salary.
+  const benefitColumns = benefitTypes
+    .filter(type => salaries.some(row => benefitAmount(row.benefits, type._id) > 0))
+    .map(type => ({
+      title: type.name,
+      key: `benefit_${type._id}`,
+      render: (_text: unknown, record: SalaryRow) => benefitAmount(record.benefits, type._id),
+    }));
+  const columns = [...baseColumns.slice(0, 2), ...benefitColumns, ...baseColumns.slice(2)];
 
   return (
     <Table

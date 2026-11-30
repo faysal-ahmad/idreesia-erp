@@ -61,6 +61,11 @@ const HR_EMPLOYEE_BY_ID: TypedDocumentNode<
         probationEndDate
         confirmationDate
         bankAccountDetails
+        salary
+        benefits {
+          benefitTypeId
+          amount
+        }
         job {
           _id
           name

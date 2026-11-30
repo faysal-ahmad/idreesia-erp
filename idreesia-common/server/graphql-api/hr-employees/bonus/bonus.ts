@@ -4,7 +4,7 @@ export default gql`
 type BonusTypeType {
   _id: String
   name: String
-  # salary-multiple or fixed: pre-fills new runs of this type.
+  # salary-multiple or fixed: copied onto each new run of this type.
   defaultBasis: String
   defaultValue: Float
   isActive: Boolean
@@ -130,8 +130,6 @@ extend type Mutation {
     name: String!
     bonusTypeId: String!
     month: String!
-    basis: String!
-    value: Float!
     paymentMode: String!
     salaryMonth: String
     remarks: String
@@ -141,8 +139,6 @@ extend type Mutation {
     _id: String!
     version: Int!
     name: String!
-    basis: String!
-    value: Float!
     paymentMode: String!
     salaryMonth: String
     remarks: String

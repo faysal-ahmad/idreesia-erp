@@ -34,6 +34,9 @@ import type {
 } from 'meteor/idreesia-common/types/client-operations';
 import { PersonName } from '/imports/ui/modules/helpers/controls';
 
+import { BenefitPayment } from 'meteor/idreesia-common/constants/hr/payments';
+
+import { benefitAmount, useBenefitTypes } from '../../benefits';
 import { PREV_MONTH_SALARIES, CURRENT_MONTH_SALARIES } from '../gql';
 import type { SalarySheetsPageParams } from './list-container';
 
@@ -55,7 +58,7 @@ export type SalaryListRow = CurrentSalaryRow & {
   prevSalary: number;
   prevOtherDeduction: number;
   prevArrears: number;
-  prevRashanMadad: number;
+  prevBenefits: PrevSalaryRow['benefits'];
 };
 
 interface ListProps {
@@ -71,7 +74,7 @@ interface ListProps {
   handleCreateMissingSalaries(): void;
   handleEditSalary(salary: SalaryListRow): void;
   handleViewSalaryReceipts(rows: SalaryListRow[]): void;
-  handleViewRashanReceipts(rows: SalaryListRow[]): void;
+  handleViewBenefitReceipts(rows: SalaryListRow[], benefitTypeId: string): void;
   handleDeleteSelectedSalaries(rows: SalaryListRow[]): void;
   handleDeleteAllSalaries(): void;
 }
@@ -101,7 +104,7 @@ const getSortedSalaries = (
       prevSalary: prevSalary ? prevSalary.salary : 0,
       prevOtherDeduction: prevSalary ? prevSalary.otherDeduction : 0,
       prevArrears: prevSalary ? prevSalary.arrears : 0,
-      prevRashanMadad: prevSalary ? prevSalary.rashanMadad : 0,
+      prevBenefits: prevSalary ? prevSalary.benefits : [],
     } as SalaryListRow;
   });
 };
@@ -115,7 +118,7 @@ const List = ({
   handleCreateMissingSalaries,
   handleEditSalary,
   handleViewSalaryReceipts,
-  handleViewRashanReceipts,
+  handleViewBenefitReceipts,
   handleDeleteSelectedSalaries,
   handleDeleteAllSalaries,
 }: ListProps) => {
@@ -124,6 +127,7 @@ const List = ({
   const [selectedRows, setSelectedRows] = useState<SalaryListRow[]>([]);
 
   const previousMonth = selectedMonth.clone().subtract(1, 'month');
+  const { benefitTypes } = useBenefitTypes();
 
   const { data: prevSalariesData, loading: prevSalariesLoading } = useQuery(
     PREV_MONTH_SALARIES,
@@ -149,6 +153,17 @@ const List = ({
   const currentSalaries = (
     currentSalariesData?.salariesByMonth ?? undefined
   )?.filter((row): row is CurrentSalaryRow => row != null);
+
+  const benefitsTotal = (lines: SalaryListRow['benefits'] | undefined) =>
+    (lines ?? []).reduce((total, line) => total + (line?.amount ?? 0), 0);
+
+  // Each active benefit, and any other one given this month (CSV columns and
+  // the Other Benefits breakup).
+  const benefitColumnTypes = benefitTypes.filter(
+    type =>
+      type.isActive ||
+      (currentSalaries ?? []).some(row => benefitAmount(row.benefits, type._id) > 0)
+  );
 
   const updateScrollY = () => {
     requestAnimationFrame(() => {
@@ -236,8 +251,8 @@ const List = ({
       salary => salary.karkun?.sharedData?.name
     );
 
-    const header =
-      'Name, S/O, CNIC, Phone No., Dept, Bank Account, Salary, Opening Loan, Loan Deduction, New Loan, Closing Loan, Other Deduction, Arrears, Net Payment \r\n';
+    const benefitHeaders = benefitColumnTypes.map(type => `, ${type.name}`).join('');
+    const header = `Name, S/O, CNIC, Phone No., Dept, Bank Account, Salary${benefitHeaders}, Opening Loan, Loan Deduction, New Loan, Closing Loan, Other Deduction, Arrears, Net Payment \r\n`;
     const rows = sortedSalariesByMonth
       .map(salary => {
         if (!salary.karkun || !salary.job) return '';
@@ -245,7 +260,7 @@ const List = ({
         const bankAccountDetails = (
           salary.karkun.employeeData?.bankAccountDetails || ''
         ).replace('\n', ' - ');
-        return `${sharedData.name}, ${sharedData.parentName}, ${sharedData.cnicNumber}, ${sharedData.contactNumber1}, ${salary.job.name}, ${bankAccountDetails}, ${salary.salary}, ${salary.openingLoan}, ${salary.loanDeduction}, ${salary.newLoan}, ${salary.closingLoan}, ${salary.otherDeduction}, ${salary.arrears}, ${salary.netPayment}`;
+        return `${sharedData.name}, ${sharedData.parentName}, ${sharedData.cnicNumber}, ${sharedData.contactNumber1}, ${salary.job.name}, ${bankAccountDetails}, ${salary.salary}${benefitColumnTypes.map(type => `, ${benefitAmount(salary.benefits, type._id)}`).join('')}, ${salary.openingLoan}, ${salary.loanDeduction}, ${salary.newLoan}, ${salary.closingLoan}, ${salary.otherDeduction}, ${salary.arrears}, ${salary.netPayment}`;
       })
       .filter(Boolean);
     const csvContent = `${header}${rows.join('\r\n')}`;
@@ -322,21 +337,44 @@ const List = ({
       },
     },
     {
-      title: 'Rashan',
-      dataIndex: 'rashanMadad',
-      key: 'rashanMadad',
-      render: (text: any, record: SalaryListRow) => {
-        if (record.rashanMadad !== record.prevRashanMadad) {
-          const tooltip = `Last month Rashan value was ${record.prevRashanMadad}`;
+      title: 'Other Benefits',
+      key: 'benefits',
+      render: (_text: unknown, record: SalaryListRow) => {
+        const total = benefitsTotal(record.benefits);
+        const prevTotal = benefitsTotal(record.prevBenefits);
+        const given = benefitColumnTypes.filter(
+          type => benefitAmount(record.benefits, type._id) > 0
+        );
+        const breakup = given.length ? (
+          <>
+            {given.map(type => (
+              <div key={type._id}>
+                {type.name}: {benefitAmount(record.benefits, type._id)}
+              </div>
+            ))}
+          </>
+        ) : null;
+        if (total !== prevTotal) {
           return (
-            <Tooltip title={tooltip}>
-              <span style={{ fontWeight: 'bold', color: 'orange' }}>
-                {text}
-              </span>
+            <Tooltip
+              title={
+                <>
+                  {breakup}
+                  <div>Last month Other Benefits value was {prevTotal}</div>
+                </>
+              }
+            >
+              <span style={{ fontWeight: 'bold', color: 'orange' }}>{total}</span>
             </Tooltip>
           );
         }
-        return text;
+        return breakup ? (
+          <Tooltip title={breakup}>
+            <span>{total}</span>
+          </Tooltip>
+        ) : (
+          total
+        );
       },
     },
     {
@@ -465,6 +503,10 @@ const List = ({
     ];
   }
 
+  const separateBenefitTypes = benefitTypes.filter(
+    type => type.payment === BenefitPayment.SEPARATE
+  );
+
   const menuItems = [
     {
       key: '1',
@@ -497,16 +539,25 @@ const List = ({
       ),
       onClick: () => handleViewSalaryReceipts(selectedRows),
     },
-    {
-      key: '5',
-      label: (
-        <>
-          <PrinterOutlined />
-          &nbsp; Print Rashan Receipts
-        </>
-      ),
-      onClick: () => handleViewRashanReceipts(selectedRows),
-    },
+    ...(separateBenefitTypes.length
+      ? [
+          {
+            key: 'benefit-receipts',
+            label: (
+              <>
+                <PrinterOutlined />
+                &nbsp; Print Benefit Receipts
+              </>
+            ),
+            // One receipt print per benefit paid separately from the salary.
+            children: separateBenefitTypes.map(type => ({
+              key: `benefit_${type._id}`,
+              label: type.name,
+              onClick: () => handleViewBenefitReceipts(selectedRows, type._id),
+            })),
+          },
+        ]
+      : []),
     ...deleteMenuItems,
   ];
 

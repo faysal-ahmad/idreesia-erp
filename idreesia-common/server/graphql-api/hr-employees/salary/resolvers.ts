@@ -1,4 +1,4 @@
-import { addMonths, format, startOfMonth } from 'date-fns';
+import { format, startOfMonth } from 'date-fns';
 
 import { People } from 'meteor/idreesia-common/server/collections/common';
 import { Loans, Salaries } from 'meteor/idreesia-common/server/collections/hr';
@@ -83,14 +83,7 @@ const resolvers: ResolverMap = {
     createSalaries: async (obj, { month }, { user }) => {
       const currentMonth = startOfMonth(parseDate(month, Formats.DATE_FORMAT));
       const formattedCurrentMonth = format(currentMonth, 'MM-yyyy');
-
-      const formattedPreviousMonth = format(addMonths(currentMonth, -1), 'MM-yyyy');
-
-      return await createMonthlySalaries(
-        formattedCurrentMonth,
-        formattedPreviousMonth,
-        user
-      );
+      return await createMonthlySalaries(formattedCurrentMonth, user);
     },
 
     updateSalary: async (obj, { _id, ...values }, { user }) =>

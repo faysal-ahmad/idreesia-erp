@@ -1,5 +1,5 @@
 import type { Job } from 'agenda';
-import { addMonths, format, startOfMonth } from 'date-fns';
+import { format, startOfMonth } from 'date-fns';
 
 import { createMonthlySalaries } from 'meteor/idreesia-common/server/business-logic/hr-employees/create-monthly-salaries';
 import { backfillImageVectorData } from 'meteor/idreesia-common/server/business-logic/common/backfill-image-vector-data';
@@ -34,13 +34,8 @@ const JOB_DEFINITIONS_REGISTRY: JobDefinitionSeed[] = [
       const systemUser = await getSystemUser();
       const currentMonth = startOfMonth(new Date());
       const formattedCurrentMonth = format(currentMonth, 'MM-yyyy');
-      const formattedPreviousMonth = format(
-        addMonths(currentMonth, -1),
-        'MM-yyyy'
-      );
       await createMonthlySalaries(
         formattedCurrentMonth,
-        formattedPreviousMonth,
         systemUser,
         createProgressReporter(agendaJob)
       );

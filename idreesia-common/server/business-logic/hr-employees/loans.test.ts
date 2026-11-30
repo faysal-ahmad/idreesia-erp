@@ -207,13 +207,13 @@ describe('repayment', () => {
     );
     expect(rescheduled).toMatchObject({ installmentAmount: 500, startMonth: '06-2024' });
 
-    await createMonthlySalaries('03-2024', '02-2024', user);
+    await createMonthlySalaries('03-2024', user);
     expect((await Salaries.findOneAsync({ month: '03-2024' }))?.loanDeduction).toBe(0);
   });
 
   it('recovers a salary advance in one deduction, then settles it', async () => {
     const advance = await activeLoan({ loanType: 'salary-advance', amount: 3000 });
-    await createMonthlySalaries('03-2024', '02-2024', user);
+    await createMonthlySalaries('03-2024', user);
     const row = (await Salaries.findOneAsync({ month: '03-2024' }))!;
     expect(row.loanDeductions).toEqual([{ loanId: advance, amount: 3000 }]);
     expect((await Loans.findOneAsync(advance))?.status).toBe('settled');

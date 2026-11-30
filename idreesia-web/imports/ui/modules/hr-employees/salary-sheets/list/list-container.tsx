@@ -118,12 +118,12 @@ const ListContainer = ({ history, location }: ListContainerProps) => {
     history.push(path);
   };
 
-  const handleViewRashanReceipts = (selectedRows: SalaryRow[]) => {
+  const handleViewBenefitReceipts = (selectedRows: SalaryRow[], benefitTypeId: string) => {
     if (!selectedRows || selectedRows.length === 0) return;
 
     const ids = selectedRows.map(row => row._id);
     const idsString = ids.join(',');
-    const path = `${paths.salarySheetsRashanReceiptsPath}?ids=${idsString}`;
+    const path = `${paths.salarySheetsBenefitReceiptsPath}?ids=${idsString}&benefitTypeId=${benefitTypeId}`;
     history.push(path);
   };
 
@@ -227,7 +227,7 @@ const ListContainer = ({ history, location }: ListContainerProps) => {
         setPageParams={setPageParams}
         handleEditSalary={handleEditSalary}
         handleViewSalaryReceipts={handleViewSalaryReceipts}
-        handleViewRashanReceipts={handleViewRashanReceipts}
+        handleViewBenefitReceipts={handleViewBenefitReceipts}
         handleCreateMissingSalaries={handleCreateMissingSalaries}
         handleDeleteSelectedSalaries={handleDeleteSelectedSalaries}
         handleDeleteAllSalaries={handleDeleteAllSalaries}

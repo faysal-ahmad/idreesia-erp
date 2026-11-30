@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { People } from 'meteor/idreesia-common/server/collections/common';
 import {
+  BenefitTypes,
   EmploymentEvents,
   JobShifts,
   Jobs,
@@ -133,6 +134,31 @@ describe('hireEmployee', () => {
     const p = await person();
     expect(p.isEmployee).toBeUndefined();
     expect(p.employeeData).toBeUndefined();
+  });
+});
+
+describe('starting pay', () => {
+  it('stores the starting salary and benefits on the employee and the event', async () => {
+    await BenefitTypes.insertAsync({ _id: 'b1', name: 'Rashan Madad', payment: 'separate', isActive: true } as any);
+    await hire({ salary: 25000, benefits: [{ benefitTypeId: 'b1', amount: 3000 }] });
+    expect((await person()).employeeData).toMatchObject({
+      salary: 25000,
+      benefits: [{ benefitTypeId: 'b1', amount: 3000 }],
+    });
+    expect((await events())[0].details).toMatchObject({
+      salary: 25000,
+      benefits: [{ benefitTypeId: 'b1', amount: 3000 }],
+    });
+  });
+
+  it('refuses an inactive benefit or a negative salary', async () => {
+    await BenefitTypes.insertAsync({ _id: 'b2', name: 'Old', payment: 'separate', isActive: false } as any);
+    await expect(
+      hire({ salary: 100, benefits: [{ benefitTypeId: 'b2', amount: 10 }] })
+    ).rejects.toMatchObject({ extensions: { code: 'BAD_USER_INPUT' } });
+    await expect(hire({ salary: -1 })).rejects.toMatchObject({
+      extensions: { code: 'BAD_USER_INPUT' },
+    });
   });
 });
 

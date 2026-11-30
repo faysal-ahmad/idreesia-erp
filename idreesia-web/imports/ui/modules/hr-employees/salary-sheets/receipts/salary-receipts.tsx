@@ -14,6 +14,8 @@ type SalaryReceiptRecord = NonNullable<
 
 interface ReceiptsProps {
   salariesByIds?: SalaryReceiptRecord[];
+  // Benefits paid with salary are part of the net payment, so shown here.
+  withSalaryBenefitTypes?: { _id: string; name: string }[];
 }
 
 const ContainerStyle: CSSProperties = {
@@ -75,6 +77,12 @@ export default class SalaryReceipts extends Component<ReceiptsProps> {
           <Col order={4} style={{ minWidth: '150px' }}>
             <Item label="L/CB" value={salary.closingLoan || 0} />
             <Item label="Arrears" value={salary.arrears || 0} />
+            {(this.props.withSalaryBenefitTypes ?? []).map(type => {
+              const line = (salary.benefits ?? []).find(item => item?.benefitTypeId === type._id);
+              return line?.amount ? (
+                <Item key={type._id} label={type.name} value={line.amount} />
+              ) : null;
+            })}
             {(salary.bonuses ?? []).map(bonus =>
               bonus ? <Item key={bonus.bonusId} label={bonus.name ?? 'Bonus'} value={bonus.amount} /> : null
             )}

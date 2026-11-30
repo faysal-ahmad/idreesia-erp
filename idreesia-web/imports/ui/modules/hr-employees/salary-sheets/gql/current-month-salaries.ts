@@ -23,7 +23,10 @@ const CURRENT_MONTH_SALARIES: TypedDocumentNode<
       otherDeduction
       arrears
       netPayment
-      rashanMadad
+      benefits {
+        benefitTypeId
+        amount
+      }
       loanDeductions {
         loanId
         amount

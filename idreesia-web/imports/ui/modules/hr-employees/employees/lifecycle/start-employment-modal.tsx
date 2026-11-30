@@ -13,9 +13,12 @@ import {
   LIFECYCLE_REFETCH_QUERIES,
   REJOIN_EMPLOYEE,
 } from '../gql';
+import { toBenefitLines } from '/imports/ui/modules/hr-employees/benefits';
+
 import {
   JobAndShiftFields,
   modalFormLayout,
+  PayFields,
   toDateVariable,
   useJobsWithShifts,
 } from './shared';
@@ -26,6 +29,8 @@ interface FormValues {
   jobShiftId?: string | null;
   onProbation: boolean;
   probationEndDate?: Dayjs | null;
+  salary: number;
+  benefits?: Record<string, number | null>;
   remarks?: string;
 }
 
@@ -85,6 +90,8 @@ const StartEmploymentModal = ({ personId, personName, onClose }: Props) => {
       jobShiftId: undefined,
       onProbation: true,
       probationEndDate: start.add(probationMonths, 'month'),
+      salary: undefined,
+      benefits: {},
       remarks: undefined,
     });
   }, [personId, isRejoin, probationMonths]);
@@ -114,6 +121,8 @@ const StartEmploymentModal = ({ personId, personName, onClose }: Props) => {
       probationEndDate: values.onProbation
         ? toDateVariable(values.probationEndDate)
         : null,
+      salary: values.salary ?? 0,
+      benefits: toBenefitLines(values.benefits),
       remarks: values.remarks || null,
     };
     try {
@@ -198,6 +207,7 @@ const StartEmploymentModal = ({ personId, personName, onClose }: Props) => {
             <DatePicker format="DD MMM YYYY" style={{ width: '100%' }} />
           </Form.Item>
         ) : null}
+        <PayFields />
         <Form.Item name="remarks" label="Remarks" {...modalFormLayout}>
           <Input.TextArea rows={2} />
         </Form.Item>

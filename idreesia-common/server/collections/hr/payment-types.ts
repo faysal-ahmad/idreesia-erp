@@ -9,6 +9,11 @@ interface Audited {
   updatedBy?: string;
 }
 
+export interface BenefitLine {
+  benefitTypeId: string;
+  amount: number;
+}
+
 export interface SalaryDocument extends LooseRecord, Audited {
   _id: string;
   karkunId: string;
@@ -22,7 +27,7 @@ export interface SalaryDocument extends LooseRecord, Audited {
   otherDeduction?: number;
   arrears?: number;
   netPayment?: number;
-  rashanMadad?: number;
+  benefits?: BenefitLine[];
   loanDeductions?: { loanId: string; amount: number }[];
   bonuses?: { bonusId: string; runId: string; name: string; amount: number }[];
   approvedOn?: Date;
@@ -90,6 +95,13 @@ export interface BonusTypeDocument extends Audited {
   name: string;
   defaultBasis: string;
   defaultValue: number;
+  isActive: boolean;
+}
+
+export interface BenefitTypeDocument extends Audited {
+  _id: string;
+  name: string;
+  payment: string;
   isActive: boolean;
 }
 

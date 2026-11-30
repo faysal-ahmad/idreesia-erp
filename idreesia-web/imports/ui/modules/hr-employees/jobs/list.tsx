@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import dayjs from 'dayjs';
 import gql from 'graphql-tag';
 import type { TypedDocumentNode } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
@@ -26,14 +26,23 @@ import type {
   AllJobsQuery,
   CreateJobMutation,
   CreateJobMutationVariables,
+  CreateJobShiftMutation,
+  CreateJobShiftMutationVariables,
   RemoveJobMutation,
   RemoveJobMutationVariables,
+  RemoveJobShiftMutation,
+  RemoveJobShiftMutationVariables,
+  UpdateJobMutation,
+  UpdateJobMutationVariables,
+  UpdateJobShiftMutation,
+  UpdateJobShiftMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
-import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
 import { useAllJobs } from '/imports/ui/modules/hr-employees/common/hooks';
+import { ShiftForm, type ShiftFormValues } from '/imports/ui/modules/helpers/shifts';
 
 import NewForm, { type NewJobFormValues } from './new-form';
 import EmploymentSettingsButton from './employment-settings';
+import JobShiftsPanel, { type JobShiftRow } from './shifts-panel';
 
 const DEFAULT_PAGE_SIZE = 20;
 const TABLE_HEADER_ROW_HEIGHT = 55;
@@ -51,6 +60,55 @@ const CREATE_JOB: TypedDocumentNode<
     }
   }
 `;
+
+const UPDATE_JOB: TypedDocumentNode<
+  UpdateJobMutation,
+  UpdateJobMutationVariables
+> = gql`
+  mutation updateJob($id: String!, $name: String!, $description: String) {
+    updateJob(id: $id, name: $name, description: $description) {
+      _id
+    }
+  }
+`;
+
+const CREATE_JOB_SHIFT: TypedDocumentNode<
+  CreateJobShiftMutation,
+  CreateJobShiftMutationVariables
+> = gql`
+  mutation createJobShift($jobId: String!, $name: String!, $startTime: String, $endTime: String) {
+    createJobShift(jobId: $jobId, name: $name, startTime: $startTime, endTime: $endTime) {
+      _id
+    }
+  }
+`;
+
+const UPDATE_JOB_SHIFT: TypedDocumentNode<
+  UpdateJobShiftMutation,
+  UpdateJobShiftMutationVariables
+> = gql`
+  mutation updateJobShift($_id: String!, $name: String!, $startTime: String, $endTime: String) {
+    updateJobShift(_id: $_id, name: $name, startTime: $startTime, endTime: $endTime) {
+      _id
+    }
+  }
+`;
+
+const REMOVE_JOB_SHIFT: TypedDocumentNode<
+  RemoveJobShiftMutation,
+  RemoveJobShiftMutationVariables
+> = gql`
+  mutation removeJobShift($_id: String!) {
+    removeJobShift(_id: $_id)
+  }
+`;
+
+const toTimeVariable = (value: unknown): string | null => {
+  if (value == null || value === '') return null;
+  if (dayjs.isDayjs(value)) return value.toISOString();
+  if (value instanceof Date) return value.toISOString();
+  return String(value);
+};
 
 const REMOVE_JOB: TypedDocumentNode<
   RemoveJobMutation,
@@ -75,6 +133,12 @@ const List = () => {
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [showNewFormModal, setShowNewFormModal] = useState(false);
   const [newForm] = Form.useForm<NewJobFormValues>();
+  const [editingJobId, setEditingJobId] = useState<string | null>(null);
+  const [editForm] = Form.useForm<NewJobFormValues>();
+  const [shiftJobId, setShiftJobId] = useState<string | null>(null);
+  const [editingShift, setEditingShift] = useState<JobShiftRow | null>(null);
+  const [shiftForm] = Form.useForm<ShiftFormValues>();
+  const [expandedRowKeys, setExpandedRowKeys] = useState<string[]>([]);
 
   const { allJobs, allJobsLoading, refetch } = useAllJobs();
   const jobs = (allJobs ?? []).filter(
@@ -86,6 +150,18 @@ const List = () => {
     refetchQueries: ['allJobs'],
   });
   const [removeJob] = useMutation(REMOVE_JOB, {
+    refetchQueries: ['allJobs'],
+  });
+  const [updateJob, { loading: updating }] = useMutation(UPDATE_JOB, {
+    refetchQueries: ['allJobs'],
+  });
+  const [createJobShift, { loading: creatingShift }] = useMutation(CREATE_JOB_SHIFT, {
+    refetchQueries: ['allJobs'],
+  });
+  const [updateJobShift, { loading: updatingShift }] = useMutation(UPDATE_JOB_SHIFT, {
+    refetchQueries: ['allJobs'],
+  });
+  const [removeJobShift] = useMutation(REMOVE_JOB_SHIFT, {
     refetchQueries: ['allJobs'],
   });
 
@@ -175,6 +251,116 @@ const List = () => {
         }
       });
 
+  const handleEditClicked = (record: JobRow) => {
+    editForm.setFieldsValue({
+      name: record.name,
+      description: record.description ?? undefined,
+    });
+    setEditingJobId(record._id);
+  };
+
+  const handleCloseEditForm = () => {
+    setEditingJobId(null);
+    editForm.resetFields();
+  };
+
+  const handleUpdateJob = () =>
+    editForm
+      .validateFields()
+      .then(values =>
+        updateJob({
+          variables: {
+            id: editingJobId as string,
+            name: values.name,
+            description: values.description,
+          },
+        })
+      )
+      .then(() => {
+        message.success('Job updated', 2);
+        handleCloseEditForm();
+      })
+      .catch((error: Error) => {
+        if (error?.message) {
+          message.error(error.message, 5);
+        }
+      });
+
+  const handleCloseShiftForm = () => {
+    setShiftJobId(null);
+    setEditingShift(null);
+    shiftForm.resetFields();
+  };
+
+  const handleAddShiftClicked = (record: JobRow) => {
+    setEditingShift(null);
+    shiftForm.resetFields();
+    shiftForm.setFieldsValue({ startTime: dayjs(), endTime: dayjs() });
+    setShiftJobId(record._id);
+  };
+
+  const handleEditShiftClicked = (jobId: string, shift: JobShiftRow) => {
+    setEditingShift(shift);
+    shiftForm.setFieldsValue({
+      name: shift.name,
+      startTime: shift.startTime ? dayjs(shift.startTime) : null,
+      endTime: shift.endTime ? dayjs(shift.endTime) : null,
+    });
+    setShiftJobId(jobId);
+  };
+
+  const handleSaveShift = () => {
+    const jobId = shiftJobId;
+    if (!jobId) return undefined;
+
+    return shiftForm
+      .validateFields()
+      .then(values => {
+        const variables = {
+          name: values.name,
+          startTime: toTimeVariable(values.startTime),
+          endTime: toTimeVariable(values.endTime),
+        };
+        if (editingShift) {
+          return updateJobShift({
+            variables: { _id: editingShift._id, ...variables },
+          }).then(() => {
+            message.success('Shift updated', 2);
+            handleCloseShiftForm();
+          });
+        }
+        return createJobShift({ variables: { jobId, ...variables } }).then(() => {
+          message.success('Shift created', 2);
+          handleCloseShiftForm();
+        });
+      })
+      .catch((error: Error) => {
+        if (error?.message) {
+          message.error(error.message, 5);
+        }
+      });
+  };
+
+  const handleRemoveShift = (shift: JobShiftRow) => {
+    removeJobShift({ variables: { _id: shift._id } }).catch((error: Error) => {
+      message.error(error.message, 5);
+    });
+  };
+
+  const getJobShifts = (record: JobRow): JobShiftRow[] =>
+    (record.shifts ?? [])
+      .filter(
+        (shift): shift is NonNullable<typeof shift> =>
+          shift != null && shift._id != null && shift.name != null
+      )
+      .map(shift => ({
+        _id: shift._id as string,
+        name: shift.name as string,
+        startTime: shift.startTime,
+        endTime: shift.endTime,
+        usedCount: shift.usedCount,
+      }));
+
   const handleDeleteClicked = (record: JobRow) => {
     removeJob({
       variables: {
@@ -196,7 +382,9 @@ const List = () => {
     if (nextPageSize != null) setPageSize(nextPageSize);
   };
 
-  if (allJobsLoading) {
+  // Shift changes refetch the jobs and set loading while the previous result
+  // is still here; a full-page spinner would collapse the open job.
+  if (allJobsLoading && !allJobs) {
     return (
       <div style={{ textAlign: 'center', padding: '80px 0' }}>
         <Spin size="large" />
@@ -218,7 +406,13 @@ const List = () => {
       dataIndex: 'name',
       key: 'name',
       render: (text: string, record: JobRow) => (
-        <Link to={paths.jobsEditFormPath(record._id)}>{text}</Link>
+        <Button
+          type="link"
+          style={{ padding: 0, height: 'auto' }}
+          onClick={() => handleEditClicked(record)}
+        >
+          {text}
+        </Button>
       ),
     },
     {
@@ -229,12 +423,8 @@ const List = () => {
     {
       title: 'Shifts',
       key: 'shifts',
-      width: 220,
-      render: (_text: unknown, record: JobRow) =>
-        (record.shifts ?? [])
-          .map(shift => shift?.name)
-          .filter(Boolean)
-          .join(', '),
+      width: 100,
+      render: (_text: unknown, record: JobRow) => record.shifts?.length ?? 0,
     },
     {
       title: 'Employees',
@@ -306,6 +496,20 @@ const List = () => {
           tableLayout="fixed"
           pagination={false}
           scroll={{ y: scrollY }}
+          expandable={{
+            expandedRowKeys,
+            onExpandedRowsChange: keys => setExpandedRowKeys(keys.map(String)),
+            expandedRowRender: (record: JobRow) => (
+              <div className="duty-expanded">
+                <JobShiftsPanel
+                  shifts={getJobShifts(record)}
+                  onAdd={() => handleAddShiftClicked(record)}
+                  onEdit={shift => handleEditShiftClicked(record._id, shift)}
+                  onRemove={handleRemoveShift}
+                />
+              </div>
+            ),
+          }}
           footer={() => (
             <Pagination
               current={safePageIndex + 1}
@@ -333,6 +537,32 @@ const List = () => {
         destroyOnHidden
       >
         <NewForm form={newForm} />
+      </Modal>
+
+      <Modal
+        title="Edit Job"
+        open={editingJobId != null}
+        width={560}
+        okText="Save"
+        confirmLoading={updating}
+        onOk={handleUpdateJob}
+        onCancel={handleCloseEditForm}
+        destroyOnHidden
+      >
+        <NewForm form={editForm} />
+      </Modal>
+
+      <Modal
+        title={editingShift ? 'Edit Shift' : 'New Shift'}
+        open={shiftJobId != null}
+        width={600}
+        okText="Save"
+        confirmLoading={creatingShift || updatingShift}
+        onOk={handleSaveShift}
+        onCancel={handleCloseShiftForm}
+        destroyOnHidden
+      >
+        <ShiftForm form={shiftForm} />
       </Modal>
     </>
   );

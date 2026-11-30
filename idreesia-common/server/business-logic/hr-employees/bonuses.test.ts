@@ -44,14 +44,15 @@ const person = (id: string, employeeData: Record<string, unknown>, isEmployee = 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2024-03-20T10:00:00Z'));
-  await person('a', { jobId: 'j1' });
-  await person('b', { jobId: 'j2' });
+  // The bonus basis is each employee's monthly salary (their pay).
+  await person('a', { jobId: 'j1', salary: 30000 });
+  await person('b', { jobId: 'j2', salary: 10000 });
   // Left in February: not in a March run.
   await person('gone', { jobId: 'j1', employmentEndDate: new Date('2024-02-20T00:00:00Z') }, false);
   // Joins in April.
   await person('later', { jobId: 'j1', employmentStartDate: new Date('2024-04-05T00:00:00Z') });
   await Salaries.insertAsync({ karkunId: 'a', jobId: 'j1', month: '03-2024', salary: 30000 } as any);
-  // b has no March row yet; February's is the latest.
+  // b has no March row yet.
   await Salaries.insertAsync({ karkunId: 'b', jobId: 'j2', month: '02-2024', salary: 10000 } as any);
   const eid = await createBonusType(
     { name: 'Eid ul Fitr', defaultBasis: 'salary-multiple', defaultValue: 1, isActive: true },
@@ -70,8 +71,6 @@ const newRun = (values: Record<string, unknown> = {}) =>
       name: 'Eid ul Fitr 2024',
       bonusTypeId: eidTypeId,
       month: '03-2024',
-      basis: 'salary-multiple',
-      value: 1,
       paymentMode: 'separate',
       ...values,
     } as any,
@@ -109,8 +108,14 @@ describe('creating a run', () => {
     ]);
   });
 
-  it('uses a fixed amount', async () => {
-    const run = await newRun({ basis: 'fixed', value: 5000 });
+  it("takes how it's worked out from its type", async () => {
+    const fixed = await createBonusType(
+      { name: 'Wedding', defaultBasis: 'fixed', defaultValue: 5000, isActive: true },
+      user
+    );
+    // Values sent for the run itself are ignored.
+    const run = await newRun({ bonusTypeId: fixed!._id, basis: 'salary-multiple', value: 9 });
+    expect(run).toMatchObject({ basis: 'fixed', value: 5000 });
     expect(await linesOf(run!._id)).toEqual([
       { personId: 'a', amount: 5000 },
       { personId: 'b', amount: 5000 },
@@ -196,7 +201,7 @@ describe('paid with salary', () => {
     expect((await BonusRuns.findOneAsync(run!._id))?.status).toBe('approved');
 
     // b's March row is created later and picks the bonus up; the run is then paid.
-    await createMonthlySalaries('03-2024', '02-2024', user);
+    await createMonthlySalaries('03-2024', user);
     const rowB = (await Salaries.findOneAsync({ karkunId: 'b', month: '03-2024' }))!;
     expect(rowB.bonuses).toMatchObject([{ amount: 10000 }]);
     expect(rowB.netPayment).toBe(20000);

@@ -11,6 +11,7 @@ import {
   Input,
   InputNumber,
   Modal,
+  Pagination,
   Popconfirm,
   Radio,
   Space,
@@ -49,6 +50,8 @@ interface FormValues {
   isActive: boolean;
 }
 
+const DEFAULT_PAGE_SIZE = 20;
+
 const formItemLayout = {
   labelCol: { span: 8 },
   wrapperCol: { span: 16 },
@@ -59,10 +62,12 @@ export const describeBonusBasis = (basis?: string | null, value?: number | null)
     ? `${formatAmount(value)} each`
     : `${value ?? 0} × monthly salary`;
 
-/** Setup → Bonus Types: the kinds of bonus and how each is worked out by default. */
+/** Setup → Bonus Types: the kinds of bonus and how each is worked out. */
 const BonusTypesList = () => {
   useBreadcrumbs(['HR - Employees', 'Setup', 'Bonus Types']);
   const { containerRef, scrollY } = useListScrollY();
+  const [pageIndex, setPageIndex] = useState(0);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [form] = Form.useForm<FormValues>();
   const [editing, setEditing] = useState<BonusTypeRow | null>(null);
   const [open, setOpen] = useState(false);
@@ -120,6 +125,11 @@ const BonusTypesList = () => {
     }
   };
 
+  const onPaginationChange = (page: number, nextPageSize?: number) => {
+    setPageIndex(page - 1);
+    if (nextPageSize != null) setPageSize(nextPageSize);
+  };
+
   if (loading) {
     return (
       <div style={{ textAlign: 'center', padding: '80px 0' }}>
@@ -127,6 +137,11 @@ const BonusTypesList = () => {
       </div>
     );
   }
+
+  const totalResults = bonusTypes.length;
+  const maxPageIndex = Math.max(0, Math.ceil(totalResults / pageSize) - 1);
+  const safePageIndex = Math.min(pageIndex, maxPageIndex);
+  const pageData = bonusTypes.slice(safePageIndex * pageSize, safePageIndex * pageSize + pageSize);
 
   const columns = [
     {
@@ -140,7 +155,7 @@ const BonusTypesList = () => {
       ),
     },
     {
-      title: 'Default Amount',
+      title: 'Amount',
       key: 'default',
       width: 220,
       render: (_t: unknown, record: BonusTypeRow) =>
@@ -203,7 +218,7 @@ const BonusTypesList = () => {
         <Table
           className="list-table"
           rowKey="_id"
-          dataSource={bonusTypes}
+          dataSource={pageData}
           columns={columns}
           title={getTableHeader}
           bordered
@@ -211,7 +226,17 @@ const BonusTypesList = () => {
           tableLayout="fixed"
           pagination={false}
           scroll={{ y: scrollY }}
-          footer={() => `${bonusTypes.length} bonus types`}
+          footer={() => (
+            <Pagination
+              current={safePageIndex + 1}
+              pageSize={pageSize}
+              showSizeChanger
+              showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              onChange={onPaginationChange}
+              onShowSizeChange={onPaginationChange}
+              total={totalResults}
+            />
+          )}
         />
       </div>
       <Modal
@@ -244,7 +269,7 @@ const BonusTypesList = () => {
           <Form.Item
             name="defaultValue"
             label={basis === BonusBasis.FIXED ? 'Amount' : 'Times Salary'}
-            extra="Pre-fills new bonus runs of this type; each run can change it."
+            extra="New bonus runs of this type are worked out this way; runs already created keep what they had."
             rules={[{ required: true, message: 'Please enter the value.' }]}
             {...formItemLayout}
           >

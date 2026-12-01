@@ -82,6 +82,12 @@ describe('petty cash funds', () => {
     expect(fund.isActive).toBe(true);
   });
 
+  it('starts at the opening balance when one is given, whatever its size', async () => {
+    expect((await newFund({ openingBalance: 250 })).balance).toBe(250);
+    expect((await newFund({ openingBalance: 0 })).balance).toBe(0);
+    expect((await newFund({ openingBalance: 5000 })).balance).toBe(5000);
+  });
+
   it('needs a real custodian and a positive float', async () => {
     await expect(newFund({ custodianPersonId: 'nobody' })).rejects.toThrow(/person/);
     await expect(newFund({ floatAmount: 0 })).rejects.toThrow(/float/);

@@ -78,6 +78,11 @@ export async function buildPeopleSearchPipeline(
     // employee related fields
     jobId,
     jobIds,
+    employmentStatus,
+    probationEndingWithinDays,
+    // card related fields: 'with' or 'without' a current card
+    karkunCard,
+    employeeCard,
     // user account related fileds
     userAccount,
     personIds,
@@ -390,6 +395,38 @@ export async function buildPeopleSearchPipeline(
       },
     });
   }
+
+  if (employmentStatus) {
+    pipeline.push({
+      $match: { 'employeeData.employmentStatus': { $eq: employmentStatus } },
+    });
+  }
+
+  // On probation, with the probation ending (or already past) within N days.
+  const probationDays = Number(probationEndingWithinDays);
+  if (probationEndingWithinDays && Number.isFinite(probationDays)) {
+    pipeline.push({
+      $match: {
+        'employeeData.employmentStatus': { $eq: 'probation' },
+        'employeeData.probationEndDate': {
+          $lte: new Date(Date.now() + probationDays * 86400000),
+        },
+      },
+    });
+  }
+
+  // ************************************
+  // Add criteria for card fields
+  // ************************************
+  const cardMatch = (field: string, value: unknown) => {
+    if (value === 'with') {
+      pipeline.push({ $match: { [field]: { $nin: [null, ''] } } });
+    } else if (value === 'without') {
+      pipeline.push({ $match: { [field]: { $in: [null, ''] } } });
+    }
+  };
+  cardMatch('karkunData.cardBarcodeId', karkunCard);
+  cardMatch('employeeData.cardBarcodeId', employeeCard);
 
   // ********************************************
   // Add criteria for user account related fields

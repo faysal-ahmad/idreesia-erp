@@ -28,6 +28,14 @@ import {
   VisitorRegistrationList,
 } from './visitor-registeration';
 import { VisitorCardVerificationForm } from './visitor-stays';
+import {
+  SecurityCardsEmployeeCards,
+  SecurityCardsEmployeesList,
+  SecurityCardsEmployeesMeetingCards,
+  SecurityCardsKarkunCards,
+  SecurityCardsKarkunsList,
+  SecurityCardsKarkunsMeetingCards,
+} from './security-cards';
 import { PermissionsPage } from './permissions';
 import { AuditLogsList } from './audit-logs';
 import { VisitorStayReport } from './visitor-stay-report';
@@ -84,6 +92,25 @@ const Router = () => (
       component={VisitorCardVerificationForm}
     />
     <Route path={paths.visitorStayReportPath} component={VisitorStayReport} />
+
+    <Route
+      path={paths.securityCardsKarkunsMeetingCardsPath}
+      component={SecurityCardsKarkunsMeetingCards}
+    />
+    <Route
+      path={paths.securityCardsKarkunsKarkunCardsPath}
+      component={SecurityCardsKarkunCards}
+    />
+    <Route path={paths.securityCardsKarkunsPath} component={SecurityCardsKarkunsList} />
+    <Route
+      path={paths.securityCardsEmployeesMeetingCardsPath}
+      component={SecurityCardsEmployeesMeetingCards}
+    />
+    <Route
+      path={paths.securityCardsEmployeesEmployeeCardsPath}
+      component={SecurityCardsEmployeeCards}
+    />
+    <Route path={paths.securityCardsEmployeesPath} component={SecurityCardsEmployeesList} />
 
     <Route path={paths.securityServerChannelsPath} component={SecurityServerChannelsList} />
     <Route path={paths.securityServerProfilesPath} component={SecurityServerProfilesList} />

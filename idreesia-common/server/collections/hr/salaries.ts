@@ -1,7 +1,9 @@
 import { AggregatableCollection } from 'meteor/idreesia-common/server/collections';
 import { Salary as SalarySchema } from 'meteor/idreesia-common/server/schemas/hr';
 
-class Salaries extends AggregatableCollection {
+import type { SalaryDocument } from './payment-types';
+
+class Salaries extends AggregatableCollection<SalaryDocument> {
   constructor(name = 'hr-salaries', options = {}) {
     super(name, options);
     this.attachSchema(SalarySchema);

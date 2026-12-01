@@ -30,6 +30,7 @@ interface FundFormValues {
   name: string;
   custodian?: { _id?: string } | null;
   floatAmount?: number | null;
+  openingBalance?: number | null;
   perTransactionLimit?: number | null;
   notes?: string;
 }
@@ -90,7 +91,7 @@ const FundsList = ({ history, location }: RouteComponentProps) => {
     const ok = await runAction(
       editing?._id
         ? updateFund({ variables: { _id: editing._id, ...variables } })
-        : createFund({ variables }),
+        : createFund({ variables: { ...variables, openingBalance: values.openingBalance ?? undefined } }),
       editing?._id ? 'Fund updated' : 'Fund created'
     );
     setSaving(false);
@@ -250,6 +251,14 @@ const FundsList = ({ history, location }: RouteComponentProps) => {
             required
             requiredMessage="Please enter the float."
           />
+          {editing === null && (
+            <InputNumberField
+              fieldName="openingBalance"
+              fieldLabel="Opening Balance"
+              precision={2}
+              placeholder="Same as float"
+            />
+          )}
           <InputNumberField
             fieldName="perTransactionLimit"
             fieldLabel="Limit per Voucher"

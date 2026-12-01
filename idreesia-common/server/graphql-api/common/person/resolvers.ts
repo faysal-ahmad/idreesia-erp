@@ -9,6 +9,7 @@ type Loader = DataLoader<string, unknown>;
 interface Loaders {
   common: {
     attachments: Loader;
+    people: Loader;
   };
   hr: {
     jobs: Loader;
@@ -39,6 +40,7 @@ interface PersonKarkunDataType {
 
 interface PersonEmployeeDataType {
   jobId?: string;
+  reportsToPersonId?: string;
 }
 
 interface ResolverContext {
@@ -132,6 +134,14 @@ export default {
     ) => {
       if (!personEmployeeDataType.jobId) return null;
       return loaders.hr.jobs.load(personEmployeeDataType.jobId);
+    },
+    reportsTo: async (
+      personEmployeeDataType: PersonEmployeeDataType,
+      _args: unknown,
+      { loaders }: ResolverContext
+    ) => {
+      if (!personEmployeeDataType.reportsToPersonId) return null;
+      return loaders.common.people.load(personEmployeeDataType.reportsToPersonId);
     },
   },
 

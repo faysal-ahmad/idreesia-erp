@@ -1,0 +1,14 @@
+/* HR - Employees roster and attendance. The board itself uses the duty roster
+   classes (hr-karkuns/duty-planning/duty-planning.styles.css). */
+
+.employee-roster-note {
+  flex: none;
+  font-size: 12px;
+  line-height: 1.2;
+  color: #667085;
+  white-space: nowrap;
+}
+
+.duty-roster-calendar-person.is-off .employee-roster-note {
+  color: inherit;
+}

@@ -21,18 +21,36 @@ const Permissions = {
   ADMIN_MANAGE_ORG_LOCATIONS: 'admin-manage-org-locations',
 
   // ****************************************************************************************
-  // HR Module
+  // HR - Karkuns Module
   // ****************************************************************************************
-  HR_MANAGE_KARKUNS_SETUP_DATA: 'hr-manage-karkuns-setup-data',
-  HR_VIEW_AUDIT_LOGS: 'hr-view-audit-logs',
-  HR_MANAGE_PERMISSIONS: 'hr-manage-permissions',
+  HR_VIEW_KARKUNS: 'hr-karkuns-view',
+  HR_MANAGE_KARKUNS: 'hr-karkuns-manage',
+  HR_MANAGE_KARKUNS_SETUP_DATA: 'hr-karkuns-manage-setup-data',
+  HR_KARKUNS_VIEW_AUDIT_LOGS: 'hr-karkuns-view-audit-logs',
+  HR_KARKUNS_MANAGE_PERMISSIONS: 'hr-karkuns-manage-permissions',
 
-  HR_VIEW_KARKUNS: 'hr-view-karkuns',
-  HR_MANAGE_KARKUNS: 'hr-manage-karkuns',
+  // ****************************************************************************************
+  // HR - Employees Module
+  // ****************************************************************************************
+  HR_VIEW_EMPLOYEES: 'hr-employees-view',
+  HR_MANAGE_EMPLOYEES: 'hr-employees-manage',
+  HR_MANAGE_EMPLOYEES_SETUP_DATA: 'hr-employees-manage-setup-data',
 
-  HR_VIEW_EMPLOYEES: 'hr-view-employees',
-  HR_MANAGE_EMPLOYEES: 'hr-manage-employees',
-  HR_MANAGE_EMPLOYEES_SETUP_DATA: 'hr-manage-employees-setup-data',
+  HR_VIEW_LEAVES: 'hr-employees-view-leaves',
+  HR_MANAGE_LEAVES: 'hr-employees-manage-leaves',
+  HR_APPROVE_LEAVES: 'hr-employees-approve-leaves',
+
+  HR_VIEW_LOANS: 'hr-employees-view-loans',
+  HR_MANAGE_LOANS: 'hr-employees-manage-loans',
+  HR_APPROVE_LOANS: 'hr-employees-approve-loans',
+  HR_APPROVE_LOAN_WRITE_OFFS: 'hr-employees-approve-loan-write-offs',
+
+  HR_VIEW_BONUSES: 'hr-employees-view-bonuses',
+  HR_MANAGE_BONUSES: 'hr-employees-manage-bonuses',
+  HR_APPROVE_BONUSES: 'hr-employees-approve-bonuses',
+
+  HR_EMPLOYEES_VIEW_AUDIT_LOGS: 'hr-employees-view-audit-logs',
+  HR_EMPLOYEES_MANAGE_PERMISSIONS: 'hr-employees-manage-permissions',
 
   // ****************************************************************************************
   // Security Module
@@ -46,6 +64,9 @@ const Permissions = {
 
   SECURITY_VIEW_EVENTS: 'security-view-events',
   SECURITY_MANAGE_EVENTS: 'security-manage-events',
+
+  SECURITY_VIEW_CARDS: 'security-view-cards',
+  SECURITY_MANAGE_CARDS: 'security-manage-cards',
 
   SECURITY_VIEW_SECURITY_SERVER_DATA: 'security-view-security-server-data',
   SECURITY_MANAGE_SECURITY_SERVER_DATA: 'security-manage-security-server-data',

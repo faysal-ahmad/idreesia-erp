@@ -95,6 +95,11 @@
   display: none;
 }
 
+/* The ledger gets one column per expense head, so it must scroll sideways (the shared .list-table clamps body overflow-x). */
+.list-table.petty-cash-ledger .ant-table-body {
+  overflow-x: auto !important;
+}
+
 /* Petty cash ledger: expense-head columns sit on a soft surface, apart from Dr/Cr/Balance. */
 .petty-cash-ledger .ant-table-thead > tr > th.petty-cash-ledger-head {
   white-space: normal;

@@ -72,6 +72,7 @@ extend type Mutation {
     name: String!
     custodianPersonId: String!
     floatAmount: Float!
+    openingBalance: Float
     perTransactionLimit: Float
     notes: String
   ): PurchasingPettyCashFund

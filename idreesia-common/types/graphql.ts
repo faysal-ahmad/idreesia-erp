@@ -63,6 +63,92 @@ export type AuditLogType = {
   operationType?: Maybe<Scalars['String']['output']>;
 };
 
+export type BenefitLineInput = {
+  amount: Scalars['Float']['input'];
+  benefitTypeId: Scalars['String']['input'];
+};
+
+export type BenefitLineType = {
+  __typename?: 'BenefitLineType';
+  amount?: Maybe<Scalars['Float']['output']>;
+  benefitTypeId?: Maybe<Scalars['String']['output']>;
+};
+
+export type BenefitTypeType = {
+  __typename?: 'BenefitTypeType';
+  _id?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  isActive?: Maybe<Scalars['Boolean']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  payment?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+  usedCount?: Maybe<Scalars['Int']['output']>;
+};
+
+export type BonusLineType = {
+  __typename?: 'BonusLineType';
+  _id?: Maybe<Scalars['String']['output']>;
+  amount?: Maybe<Scalars['Float']['output']>;
+  basisSalary?: Maybe<Scalars['Float']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  job?: Maybe<JobType>;
+  jobId?: Maybe<Scalars['String']['output']>;
+  paidOn?: Maybe<Scalars['String']['output']>;
+  person?: Maybe<HrEmployeeType>;
+  personId?: Maybe<Scalars['String']['output']>;
+  remarks?: Maybe<Scalars['String']['output']>;
+  run?: Maybe<BonusRunType>;
+  runId?: Maybe<Scalars['String']['output']>;
+  salaryId?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+};
+
+export type BonusRunType = {
+  __typename?: 'BonusRunType';
+  _id?: Maybe<Scalars['String']['output']>;
+  approvedAt?: Maybe<Scalars['String']['output']>;
+  approvedBy?: Maybe<Scalars['String']['output']>;
+  basis?: Maybe<Scalars['String']['output']>;
+  bonusType?: Maybe<BonusTypeType>;
+  bonusTypeId?: Maybe<Scalars['String']['output']>;
+  cancelledAt?: Maybe<Scalars['String']['output']>;
+  cancelledBy?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  employees?: Maybe<Scalars['Int']['output']>;
+  lines?: Maybe<Array<Maybe<BonusLineType>>>;
+  month?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  paidOn?: Maybe<Scalars['String']['output']>;
+  paymentMode?: Maybe<Scalars['String']['output']>;
+  remarks?: Maybe<Scalars['String']['output']>;
+  salaryMonth?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  total?: Maybe<Scalars['Float']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+  value?: Maybe<Scalars['Float']['output']>;
+  version?: Maybe<Scalars['Int']['output']>;
+};
+
+export type BonusTypeType = {
+  __typename?: 'BonusTypeType';
+  _id?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  defaultBasis?: Maybe<Scalars['String']['output']>;
+  defaultValue?: Maybe<Scalars['Float']['output']>;
+  isActive?: Maybe<Scalars['Boolean']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+  usedCount?: Maybe<Scalars['Int']['output']>;
+};
+
 export type CityFilter = {
   pageIndex?: InputMaybe<Scalars['String']['input']>;
   pageSize?: InputMaybe<Scalars['String']['input']>;
@@ -375,30 +461,10 @@ export enum DutiesAttendancePermission {
   View = 'VIEW'
 }
 
-export type DutyAttendanceCardType = {
-  __typename?: 'DutyAttendanceCardType';
-  _id?: Maybe<Scalars['String']['output']>;
-  absentCount?: Maybe<Scalars['Int']['output']>;
-  barcodeId?: Maybe<Scalars['String']['output']>;
-  daysOnDuty?: Maybe<Scalars['Int']['output']>;
-  duty?: Maybe<DutyType>;
-  dutyId?: Maybe<Scalars['String']['output']>;
-  karkun?: Maybe<PersonType>;
-  karkunId?: Maybe<Scalars['String']['output']>;
-  lateCount?: Maybe<Scalars['Int']['output']>;
-  month?: Maybe<Scalars['String']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
-  percentage?: Maybe<Scalars['Int']['output']>;
-  presentCount?: Maybe<Scalars['Int']['output']>;
-  shiftNames?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
-  unmarkedCount?: Maybe<Scalars['Int']['output']>;
-};
-
 export type DutyAttendanceSheetRowType = {
   __typename?: 'DutyAttendanceSheetRowType';
   _id?: Maybe<Scalars['String']['output']>;
   absentCount?: Maybe<Scalars['Int']['output']>;
-  barcodeId?: Maybe<Scalars['String']['output']>;
   daysOnDuty?: Maybe<Scalars['Int']['output']>;
   duty?: Maybe<DutyType>;
   dutyId?: Maybe<Scalars['String']['output']>;
@@ -512,6 +578,72 @@ export type DutyType = {
   usedCount?: Maybe<Scalars['Int']['output']>;
 };
 
+export type EmployeeAttendanceSheetRowType = {
+  __typename?: 'EmployeeAttendanceSheetRowType';
+  _id?: Maybe<Scalars['String']['output']>;
+  absentCount?: Maybe<Scalars['Int']['output']>;
+  cnicNumber?: Maybe<Scalars['String']['output']>;
+  contactNumber?: Maybe<Scalars['String']['output']>;
+  daysOnRoster?: Maybe<Scalars['Int']['output']>;
+  employeeId?: Maybe<Scalars['String']['output']>;
+  imageThumbnailUrl?: Maybe<Scalars['String']['output']>;
+  imageUrl?: Maybe<Scalars['String']['output']>;
+  jobId?: Maybe<Scalars['String']['output']>;
+  jobName?: Maybe<Scalars['String']['output']>;
+  lateCount?: Maybe<Scalars['Int']['output']>;
+  leaveDays?: Maybe<Scalars['Float']['output']>;
+  month?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  percentage?: Maybe<Scalars['Int']['output']>;
+  presentCount?: Maybe<Scalars['Int']['output']>;
+  unmarkedCount?: Maybe<Scalars['Int']['output']>;
+};
+
+export type EmployeeRosterDayEmployeeType = {
+  __typename?: 'EmployeeRosterDayEmployeeType';
+  addedForDay?: Maybe<Scalars['Boolean']['output']>;
+  attendance?: Maybe<Scalars['String']['output']>;
+  employeeId?: Maybe<Scalars['String']['output']>;
+  imageThumbnailUrl?: Maybe<Scalars['String']['output']>;
+  imageUrl?: Maybe<Scalars['String']['output']>;
+  leave?: Maybe<Scalars['String']['output']>;
+  movedToJobName?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  off?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type EmployeeRosterDayType = {
+  __typename?: 'EmployeeRosterDayType';
+  absentEmployeeIds?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+  addedEmployeeIds?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+  date?: Maybe<Scalars['String']['output']>;
+  dayOfWeek?: Maybe<Scalars['String']['output']>;
+  employees?: Maybe<Array<Maybe<EmployeeRosterDayEmployeeType>>>;
+  locked?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type EmployeeRosterDaysType = {
+  __typename?: 'EmployeeRosterDaysType';
+  days?: Maybe<Array<Maybe<EmployeeRosterDayType>>>;
+  jobId?: Maybe<Scalars['String']['output']>;
+  startDate?: Maybe<Scalars['String']['output']>;
+};
+
+export type EmploymentEventType = {
+  __typename?: 'EmploymentEventType';
+  _id?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  details?: Maybe<Scalars['JSON']['output']>;
+  effectiveDate?: Maybe<Scalars['String']['output']>;
+  eventType?: Maybe<Scalars['String']['output']>;
+  exitReason?: Maybe<Scalars['String']['output']>;
+  personId?: Maybe<Scalars['String']['output']>;
+  remarks?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+};
+
 export type EnrolledTrustedDeviceType = {
   __typename?: 'EnrolledTrustedDeviceType';
   deviceId: Scalars['String']['output'];
@@ -561,12 +693,127 @@ export type FreeFormValueType = {
   name?: Maybe<Scalars['String']['output']>;
 };
 
+export type HrEmployeeFilter = {
+  bloodGroup?: InputMaybe<Scalars['String']['input']>;
+  cnicNumber?: InputMaybe<Scalars['String']['input']>;
+  employmentStatus?: InputMaybe<Scalars['String']['input']>;
+  jobId?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  phoneNumber?: InputMaybe<Scalars['String']['input']>;
+  probationEndingWithinDays?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type HrEmployeeType = {
+  __typename?: 'HrEmployeeType';
+  _id?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  dataSource?: Maybe<Scalars['String']['output']>;
+  employeeData?: Maybe<PersonEmployeeDataType>;
+  isEmployee?: Maybe<Scalars['Boolean']['output']>;
+  isKarkun?: Maybe<Scalars['Boolean']['output']>;
+  isVisitor?: Maybe<Scalars['Boolean']['output']>;
+  karkunData?: Maybe<PersonKarkunDataType>;
+  sharedData?: Maybe<PersonSharedDataType>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+};
+
+export type HrEmploymentSettingsType = {
+  __typename?: 'HrEmploymentSettingsType';
+  defaultProbationMonths?: Maybe<Scalars['Int']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+};
+
 export type HrGroupMember = {
   __typename?: 'HrGroupMember';
   displayName?: Maybe<Scalars['String']['output']>;
   personId?: Maybe<Scalars['String']['output']>;
   userId: Scalars['String']['output'];
   username?: Maybe<Scalars['String']['output']>;
+};
+
+export type HrLoanTransactionType = {
+  __typename?: 'HrLoanTransactionType';
+  _id?: Maybe<Scalars['String']['output']>;
+  amount?: Maybe<Scalars['Float']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  date?: Maybe<Scalars['String']['output']>;
+  loanId?: Maybe<Scalars['String']['output']>;
+  month?: Maybe<Scalars['String']['output']>;
+  remarks?: Maybe<Scalars['String']['output']>;
+  salaryId?: Maybe<Scalars['String']['output']>;
+  source?: Maybe<Scalars['String']['output']>;
+  type?: Maybe<Scalars['String']['output']>;
+  writeOffId?: Maybe<Scalars['String']['output']>;
+};
+
+export type HrLoanType = {
+  __typename?: 'HrLoanType';
+  _id?: Maybe<Scalars['String']['output']>;
+  amount?: Maybe<Scalars['Float']['output']>;
+  approvedAt?: Maybe<Scalars['String']['output']>;
+  approvedBy?: Maybe<Scalars['String']['output']>;
+  cancelledAt?: Maybe<Scalars['String']['output']>;
+  cancelledBy?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  disbursedBy?: Maybe<Scalars['String']['output']>;
+  disbursedOn?: Maybe<Scalars['String']['output']>;
+  installmentAmount?: Maybe<Scalars['Float']['output']>;
+  isLegacy?: Maybe<Scalars['Boolean']['output']>;
+  loanType?: Maybe<Scalars['String']['output']>;
+  outstanding?: Maybe<Scalars['Float']['output']>;
+  person?: Maybe<HrEmployeeType>;
+  personId?: Maybe<Scalars['String']['output']>;
+  reason?: Maybe<Scalars['String']['output']>;
+  rejectedAt?: Maybe<Scalars['String']['output']>;
+  rejectedBy?: Maybe<Scalars['String']['output']>;
+  rejectionReason?: Maybe<Scalars['String']['output']>;
+  settledOn?: Maybe<Scalars['String']['output']>;
+  startMonth?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  transactions?: Maybe<Array<Maybe<HrLoanTransactionType>>>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+  version?: Maybe<Scalars['Int']['output']>;
+  writeOffs?: Maybe<Array<Maybe<HrLoanWriteOffType>>>;
+  writtenOffAt?: Maybe<Scalars['String']['output']>;
+  writtenOffBy?: Maybe<Scalars['String']['output']>;
+};
+
+export type HrLoanWriteOffType = {
+  __typename?: 'HrLoanWriteOffType';
+  _id?: Maybe<Scalars['String']['output']>;
+  amount?: Maybe<Scalars['Float']['output']>;
+  approvedAt?: Maybe<Scalars['String']['output']>;
+  approvedBy?: Maybe<Scalars['String']['output']>;
+  cancelledAt?: Maybe<Scalars['String']['output']>;
+  cancelledBy?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  loan?: Maybe<HrLoanType>;
+  loanId?: Maybe<Scalars['String']['output']>;
+  person?: Maybe<HrEmployeeType>;
+  personId?: Maybe<Scalars['String']['output']>;
+  reason?: Maybe<Scalars['String']['output']>;
+  rejectedAt?: Maybe<Scalars['String']['output']>;
+  rejectedBy?: Maybe<Scalars['String']['output']>;
+  rejectionReason?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+  version?: Maybe<Scalars['Int']['output']>;
+};
+
+export type HrPayChangeResultType = {
+  __typename?: 'HrPayChangeResultType';
+  employee?: Maybe<HrEmployeeType>;
+  skippedApprovedMonths?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
 };
 
 export type HrPermissionAssignment = {
@@ -605,6 +852,13 @@ export type HrPermissionHolder = {
   personId?: Maybe<Scalars['String']['output']>;
   userId: Scalars['String']['output'];
   username?: Maybe<Scalars['String']['output']>;
+};
+
+export type HrPersonLoanSummaryType = {
+  __typename?: 'HrPersonLoanSummaryType';
+  activeLoans?: Maybe<Scalars['Int']['output']>;
+  outstanding?: Maybe<Scalars['Float']['output']>;
+  personId?: Maybe<Scalars['String']['output']>;
 };
 
 export type HrUserGroup = {
@@ -784,21 +1038,92 @@ export type KarkunFilter = {
   dutyId?: InputMaybe<Scalars['String']['input']>;
   dutyShiftId?: InputMaybe<Scalars['String']['input']>;
   ehadKarkun?: InputMaybe<Scalars['String']['input']>;
-  isEmployee?: InputMaybe<Scalars['Boolean']['input']>;
-  isKarkun?: InputMaybe<Scalars['Boolean']['input']>;
-  isVisitor?: InputMaybe<Scalars['Boolean']['input']>;
-  jobId?: InputMaybe<Scalars['String']['input']>;
   lastTarteeb?: InputMaybe<Scalars['String']['input']>;
   mehfilLocationId?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   pageIndex?: InputMaybe<Scalars['String']['input']>;
   pageSize?: InputMaybe<Scalars['String']['input']>;
   phoneNumber?: InputMaybe<Scalars['String']['input']>;
-  predefinedFilterName?: InputMaybe<Scalars['String']['input']>;
-  predefinedFilterStoreId?: InputMaybe<Scalars['String']['input']>;
   region?: InputMaybe<Scalars['String']['input']>;
   updatedBetween?: InputMaybe<Scalars['String']['input']>;
   userAccount?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type LeaveAdjustmentType = {
+  __typename?: 'LeaveAdjustmentType';
+  _id?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  days?: Maybe<Scalars['Float']['output']>;
+  leaveType?: Maybe<LeaveTypeType>;
+  leaveTypeId?: Maybe<Scalars['String']['output']>;
+  personId?: Maybe<Scalars['String']['output']>;
+  reason?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+  year?: Maybe<Scalars['Int']['output']>;
+};
+
+export type LeaveBalanceType = {
+  __typename?: 'LeaveBalanceType';
+  adjustments?: Maybe<Scalars['Float']['output']>;
+  carriedForward?: Maybe<Scalars['Float']['output']>;
+  entitlement?: Maybe<Scalars['Float']['output']>;
+  isPaid?: Maybe<Scalars['Boolean']['output']>;
+  leaveTypeId?: Maybe<Scalars['String']['output']>;
+  leaveTypeName?: Maybe<Scalars['String']['output']>;
+  pending?: Maybe<Scalars['Float']['output']>;
+  remaining?: Maybe<Scalars['Float']['output']>;
+  used?: Maybe<Scalars['Float']['output']>;
+  year?: Maybe<Scalars['Int']['output']>;
+};
+
+export type LeaveRequestType = {
+  __typename?: 'LeaveRequestType';
+  _id?: Maybe<Scalars['String']['output']>;
+  approvedAt?: Maybe<Scalars['String']['output']>;
+  approvedBy?: Maybe<Scalars['String']['output']>;
+  balanceWarning?: Maybe<Scalars['String']['output']>;
+  cancelledAt?: Maybe<Scalars['String']['output']>;
+  cancelledBy?: Maybe<Scalars['String']['output']>;
+  confirmationRemarks?: Maybe<Scalars['String']['output']>;
+  confirmedOn?: Maybe<Scalars['String']['output']>;
+  confirmedWith?: Maybe<PersonType>;
+  confirmedWithPersonId?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  days?: Maybe<Scalars['Float']['output']>;
+  fromDate?: Maybe<Scalars['String']['output']>;
+  halfDay?: Maybe<Scalars['Boolean']['output']>;
+  leaveType?: Maybe<LeaveTypeType>;
+  leaveTypeId?: Maybe<Scalars['String']['output']>;
+  person?: Maybe<HrEmployeeType>;
+  personId?: Maybe<Scalars['String']['output']>;
+  reason?: Maybe<Scalars['String']['output']>;
+  rejectedAt?: Maybe<Scalars['String']['output']>;
+  rejectedBy?: Maybe<Scalars['String']['output']>;
+  rejectionReason?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  toDate?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+  version?: Maybe<Scalars['Int']['output']>;
+};
+
+export type LeaveTypeType = {
+  __typename?: 'LeaveTypeType';
+  _id?: Maybe<Scalars['String']['output']>;
+  allowCarryForward?: Maybe<Scalars['Boolean']['output']>;
+  annualEntitlementDays?: Maybe<Scalars['Float']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  isActive?: Maybe<Scalars['Boolean']['output']>;
+  isPaid?: Maybe<Scalars['Boolean']['output']>;
+  maxCarryForwardDays?: Maybe<Scalars['Float']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+  usedCount?: Maybe<Scalars['Int']['output']>;
 };
 
 export type Location = {
@@ -892,12 +1217,18 @@ export type MpUserType = {
 export type Mutation = {
   __typename?: 'Mutation';
   abortPurchasingAttachmentUpload?: Maybe<Scalars['Boolean']['output']>;
+  addBonusLine?: Maybe<BonusLineType>;
   addCommitteeMember?: Maybe<CommitteeType>;
-  addHrGroupMember?: Maybe<Scalars['Boolean']['output']>;
+  addHrEmployeeAttachment?: Maybe<HrEmployeeType>;
+  addHrEmployeesGroupMember?: Maybe<Scalars['Boolean']['output']>;
+  addHrEmployeesPermissionCommittee?: Maybe<Scalars['Boolean']['output']>;
+  addHrEmployeesPermissionGroup?: Maybe<Scalars['Boolean']['output']>;
+  addHrEmployeesPermissionUser?: Maybe<Scalars['Boolean']['output']>;
   addHrKarkunAttachment?: Maybe<PersonType>;
-  addHrPermissionCommittee?: Maybe<Scalars['Boolean']['output']>;
-  addHrPermissionGroup?: Maybe<Scalars['Boolean']['output']>;
-  addHrPermissionUser?: Maybe<Scalars['Boolean']['output']>;
+  addHrKarkunsGroupMember?: Maybe<Scalars['Boolean']['output']>;
+  addHrKarkunsPermissionCommittee?: Maybe<Scalars['Boolean']['output']>;
+  addHrKarkunsPermissionGroup?: Maybe<Scalars['Boolean']['output']>;
+  addHrKarkunsPermissionUser?: Maybe<Scalars['Boolean']['output']>;
   addIssuanceFormAttachment?: Maybe<IssuanceForm>;
   addOrgLocationFeatureUser?: Maybe<Scalars['Boolean']['output']>;
   addOrgLocationObserver?: Maybe<OrgLocationType>;
@@ -918,22 +1249,36 @@ export type Mutation = {
   addTeamCoordinator?: Maybe<TeamType>;
   addTeamMember?: Maybe<TeamType>;
   addWorkspaceMonitoringProfilePhoto?: Maybe<WorkspaceMonitoringProfileType>;
+  approveBonusRun?: Maybe<BonusRunType>;
+  approveHrLoan?: Maybe<HrLoanType>;
+  approveHrLoanWriteOff?: Maybe<HrLoanWriteOffType>;
   approveIssuanceForms?: Maybe<Array<Maybe<IssuanceForm>>>;
+  approveLeaveRequest?: Maybe<LeaveRequestType>;
   approvePurchaseForms?: Maybe<Array<Maybe<PurchaseForm>>>;
   approvePurchasingOrder?: Maybe<PurchasingOrder>;
   approvePurchasingPettyCashReplenishment?: Maybe<PurchasingPettyCashReplenishment>;
   approvePurchasingPettyCashVoucher?: Maybe<PurchasingPettyCashVoucher>;
   approvePurchasingRequisition?: Maybe<PurchasingRequisition>;
   approveStockAdjustments?: Maybe<Array<Maybe<StockAdjustment>>>;
+  cancelBonusRun?: Maybe<BonusRunType>;
+  cancelHrLoan?: Maybe<HrLoanType>;
+  cancelHrLoanWriteOff?: Maybe<HrLoanWriteOffType>;
+  cancelLeaveRequest?: Maybe<LeaveRequestType>;
   cancelPurchasingOrder?: Maybe<PurchasingOrder>;
   cancelPurchasingRequisition?: Maybe<PurchasingRequisition>;
   cancelStoreRequisition?: Maybe<PurchasingRequisition>;
   cancelVisitorStay?: Maybe<VisitorStayType>;
+  changeEmployeeJob?: Maybe<HrEmployeeType>;
+  changeEmployeePay?: Maybe<HrPayChangeResultType>;
   clearJobDefinitionSchedule?: Maybe<JobDefinitionType>;
   clearLoginBlocks?: Maybe<UserType>;
   closePurchasingOrder?: Maybe<PurchasingOrder>;
   closePurchasingRequisition?: Maybe<PurchasingRequisition>;
   completePurchasingAttachmentUpload?: Maybe<PurchasingAttachment>;
+  confirmEmployee?: Maybe<HrEmployeeType>;
+  createBenefitType?: Maybe<BenefitTypeType>;
+  createBonusRun?: Maybe<BonusRunType>;
+  createBonusType?: Maybe<BonusTypeType>;
   createChatAccount?: Maybe<UserType>;
   createCity?: Maybe<CityType>;
   createCityMehfil?: Maybe<CityMehfilType>;
@@ -941,11 +1286,15 @@ export type Mutation = {
   createDuty?: Maybe<DutyType>;
   createDutyLocation?: Maybe<DutyLocationType>;
   createDutyShift?: Maybe<DutyShiftType>;
+  createHrEmployeesUserGroup?: Maybe<HrUserGroup>;
   createHrKarkun?: Maybe<PersonType>;
-  createHrUserGroup?: Maybe<HrUserGroup>;
+  createHrKarkunsUserGroup?: Maybe<HrUserGroup>;
   createIssuanceForm?: Maybe<IssuanceForm>;
   createItemCategory?: Maybe<ItemCategory>;
   createJob?: Maybe<JobType>;
+  createLeaveAdjustment?: Maybe<LeaveAdjustmentType>;
+  createLeaveRequest?: Maybe<LeaveRequestType>;
+  createLeaveType?: Maybe<LeaveTypeType>;
   createLocation?: Maybe<Location>;
   createMehfilDuty?: Maybe<MehfilDutyType>;
   createMissingSecurityServerAlertThumbnails?: Maybe<Scalars['Int']['output']>;
@@ -988,8 +1337,9 @@ export type Mutation = {
   createVisitorStay?: Maybe<VisitorStayType>;
   deleteAllSalaries?: Maybe<Scalars['Int']['output']>;
   deleteDuplicatePeople?: Maybe<Scalars['Int']['output']>;
+  deleteHrEmployeesUserGroup?: Maybe<Scalars['Boolean']['output']>;
   deleteHrKarkun?: Maybe<Scalars['Int']['output']>;
-  deleteHrUserGroup?: Maybe<Scalars['Boolean']['output']>;
+  deleteHrKarkunsUserGroup?: Maybe<Scalars['Boolean']['output']>;
   deleteMehfilDuty?: Maybe<Scalars['Boolean']['output']>;
   deletePeopleTag?: Maybe<Scalars['Int']['output']>;
   deletePurchasingAttachment?: Maybe<Scalars['Boolean']['output']>;
@@ -1009,28 +1359,44 @@ export type Mutation = {
   deleteUserGroup?: Maybe<Scalars['Int']['output']>;
   disableCommitteeFeature: Scalars['Boolean']['output'];
   disableTwoFactor?: Maybe<UserType>;
+  disburseHrLoan?: Maybe<HrLoanType>;
   enableCommitteeFeature: Scalars['Boolean']['output'];
   enableTwoFactor?: Maybe<UserType>;
   enrollTrustedDevice?: Maybe<EnrolledTrustedDeviceType>;
+  exitEmployee?: Maybe<HrEmployeeType>;
   fixNameSpelling?: Maybe<Scalars['Int']['output']>;
+  generateSecurityCards?: Maybe<Array<Maybe<SecurityCardPersonType>>>;
   hardDeletePeople?: Maybe<Scalars['Int']['output']>;
+  hireEmployee?: Maybe<HrEmployeeType>;
   importSecurityVisitorsCsvData?: Maybe<Scalars['String']['output']>;
   linkOrgLocationUser?: Maybe<UserType>;
+  markBonusRunPaid?: Maybe<BonusRunType>;
   markNotificationsRead: Scalars['Boolean']['output'];
   markPurchasingOrderSent?: Maybe<PurchasingOrder>;
   mergeStockItems?: Maybe<StockItem>;
   moveCommittee?: Maybe<CommitteeType>;
+  payBonusLineSeparately?: Maybe<BonusLineType>;
   postPurchasingPayment?: Maybe<PurchasingPayment>;
   postPurchasingReceipt?: Maybe<PurchasingReceipt>;
   postStoreReceipt?: Maybe<StoreReceipt>;
   promoteHrKarkun?: Maybe<PersonType>;
   recalculateStockLevels?: Maybe<Array<Maybe<StockItem>>>;
+  recordHrLoanRepayment?: Maybe<HrLoanType>;
+  recordLeaveConfirmation?: Maybe<LeaveRequestType>;
+  regenerateBonusRun?: Maybe<BonusRunType>;
   registerUser?: Maybe<Scalars['Int']['output']>;
+  rejectHrLoan?: Maybe<HrLoanType>;
+  rejectHrLoanWriteOff?: Maybe<HrLoanWriteOffType>;
+  rejectLeaveRequest?: Maybe<LeaveRequestType>;
   rejectPurchasingOrder?: Maybe<PurchasingOrder>;
   rejectPurchasingPettyCashReplenishment?: Maybe<PurchasingPettyCashReplenishment>;
   rejectPurchasingPettyCashVoucher?: Maybe<PurchasingPettyCashVoucher>;
   rejectPurchasingQuote?: Maybe<PurchasingQuote>;
   rejectPurchasingRequisition?: Maybe<PurchasingRequisition>;
+  rejoinEmployee?: Maybe<HrEmployeeType>;
+  removeBenefitType?: Maybe<Scalars['Int']['output']>;
+  removeBonusLine?: Maybe<Scalars['Boolean']['output']>;
+  removeBonusType?: Maybe<Scalars['Int']['output']>;
   removeCity?: Maybe<Scalars['Int']['output']>;
   removeCityMehfil?: Maybe<Scalars['Int']['output']>;
   removeCommittee?: Maybe<Scalars['Int']['output']>;
@@ -1038,15 +1404,22 @@ export type Mutation = {
   removeDuty?: Maybe<Scalars['Int']['output']>;
   removeDutyLocation?: Maybe<Scalars['Int']['output']>;
   removeDutyShift?: Maybe<Scalars['Int']['output']>;
-  removeHrGroupMember?: Maybe<Scalars['Boolean']['output']>;
+  removeHrEmployeeAttachment?: Maybe<HrEmployeeType>;
+  removeHrEmployeesGroupMember?: Maybe<Scalars['Boolean']['output']>;
+  removeHrEmployeesPermissionCommittee?: Maybe<Scalars['Boolean']['output']>;
+  removeHrEmployeesPermissionGroup?: Maybe<Scalars['Boolean']['output']>;
+  removeHrEmployeesPermissionUser?: Maybe<Scalars['Boolean']['output']>;
   removeHrKarkunAttachment?: Maybe<PersonType>;
-  removeHrPermissionCommittee?: Maybe<Scalars['Boolean']['output']>;
-  removeHrPermissionGroup?: Maybe<Scalars['Boolean']['output']>;
-  removeHrPermissionUser?: Maybe<Scalars['Boolean']['output']>;
+  removeHrKarkunsGroupMember?: Maybe<Scalars['Boolean']['output']>;
+  removeHrKarkunsPermissionCommittee?: Maybe<Scalars['Boolean']['output']>;
+  removeHrKarkunsPermissionGroup?: Maybe<Scalars['Boolean']['output']>;
+  removeHrKarkunsPermissionUser?: Maybe<Scalars['Boolean']['output']>;
   removeIssuanceFormAttachment?: Maybe<IssuanceForm>;
   removeIssuanceForms?: Maybe<Scalars['Int']['output']>;
   removeItemCategory?: Maybe<Scalars['Int']['output']>;
   removeJob?: Maybe<Scalars['Int']['output']>;
+  removeLeaveAdjustment?: Maybe<Scalars['Int']['output']>;
+  removeLeaveType?: Maybe<Scalars['Int']['output']>;
   removeLocation?: Maybe<Scalars['Int']['output']>;
   removeOrgLocationFeatureUser?: Maybe<Scalars['Boolean']['output']>;
   removeOrgLocationObserver?: Maybe<OrgLocationType>;
@@ -1084,7 +1457,10 @@ export type Mutation = {
   renameFreeFormCountry?: Maybe<Scalars['Int']['output']>;
   reopenPurchasingRequisition?: Maybe<PurchasingRequisition>;
   reopenStoreRequisition?: Maybe<PurchasingRequisition>;
+  requestHrLoan?: Maybe<HrLoanType>;
+  requestHrLoanWriteOff?: Maybe<HrLoanWriteOffType>;
   requestPurchasingPettyCashReplenishment?: Maybe<PurchasingPettyCashReplenishment>;
+  rescheduleHrLoan?: Maybe<HrLoanType>;
   resetJobDefinitionSchedule?: Maybe<JobDefinitionType>;
   resetOrgLocationUserPassword?: Maybe<UserType>;
   resetTwoFactor?: Maybe<UserType>;
@@ -1101,7 +1477,9 @@ export type Mutation = {
   setDutyDayOverride?: Maybe<Scalars['Boolean']['output']>;
   setDutyDetail?: Maybe<Array<Maybe<SecurityEventKarkunType>>>;
   setDutyShiftTeam?: Maybe<Scalars['Boolean']['output']>;
-  setHrKarkunEmploymentInfo?: Maybe<PersonType>;
+  setEmployeeDayOverride?: Maybe<Scalars['Boolean']['output']>;
+  setHrEmployeeEmploymentInfo?: Maybe<HrEmployeeType>;
+  setHrEmployeeProfileImage?: Maybe<HrEmployeeType>;
   setHrKarkunProfileImage?: Maybe<PersonType>;
   setJobDefinitionEnabled?: Maybe<JobDefinitionType>;
   setOrgLocationUserLocked?: Maybe<UserType>;
@@ -1129,6 +1507,10 @@ export type Mutation = {
   updateAdminPeopleRegistrationImageSettings?: Maybe<PeopleRegistrationImageSettingsType>;
   updateAdminPeopleSearchFaceSettings?: Maybe<PeopleSearchFaceSettingsType>;
   updateAttachment?: Maybe<Attachment>;
+  updateBenefitType?: Maybe<BenefitTypeType>;
+  updateBonusLine?: Maybe<BonusLineType>;
+  updateBonusRun?: Maybe<BonusRunType>;
+  updateBonusType?: Maybe<BonusTypeType>;
   updateCity?: Maybe<CityType>;
   updateCityLocationMappings?: Maybe<Scalars['Int']['output']>;
   updateCityMehfil?: Maybe<CityMehfilType>;
@@ -1136,13 +1518,19 @@ export type Mutation = {
   updateDuty?: Maybe<DutyType>;
   updateDutyLocation?: Maybe<DutyLocationType>;
   updateDutyShift?: Maybe<DutyShiftType>;
+  updateHrEmployee?: Maybe<HrEmployeeType>;
+  updateHrEmployeesUserGroup?: Maybe<HrUserGroup>;
+  updateHrEmploymentSettings?: Maybe<HrEmploymentSettingsType>;
   updateHrKarkun?: Maybe<PersonType>;
-  updateHrUserGroup?: Maybe<HrUserGroup>;
+  updateHrKarkunsUserGroup?: Maybe<HrUserGroup>;
+  updateHrLoanRequest?: Maybe<HrLoanType>;
+  updateHrLoanWriteOff?: Maybe<HrLoanWriteOffType>;
   updateIssuanceForm?: Maybe<IssuanceForm>;
   updateItemCategory?: Maybe<ItemCategory>;
   updateJob?: Maybe<JobType>;
   updateJobDefinitionSchedule?: Maybe<JobDefinitionType>;
   updateLastActiveTime?: Maybe<Scalars['Int']['output']>;
+  updateLeaveType?: Maybe<LeaveTypeType>;
   updateLocation?: Maybe<Location>;
   updateLoginTime?: Maybe<Scalars['Int']['output']>;
   updateMehfilDuty?: Maybe<MehfilDutyType>;
@@ -1283,6 +1671,14 @@ export type MutationAbortPurchasingAttachmentUploadArgs = {
 };
 
 
+export type MutationAddBonusLineArgs = {
+  amount?: InputMaybe<Scalars['Float']['input']>;
+  personId: Scalars['String']['input'];
+  remarks?: InputMaybe<Scalars['String']['input']>;
+  runId: Scalars['String']['input'];
+};
+
+
 export type MutationAddCommitteeMemberArgs = {
   committeeId: Scalars['String']['input'];
   karkunId: Scalars['String']['input'];
@@ -1290,9 +1686,33 @@ export type MutationAddCommitteeMemberArgs = {
 };
 
 
-export type MutationAddHrGroupMemberArgs = {
+export type MutationAddHrEmployeeAttachmentArgs = {
+  _id: Scalars['String']['input'];
+  attachmentId: Scalars['String']['input'];
+};
+
+
+export type MutationAddHrEmployeesGroupMemberArgs = {
   groupId: Scalars['String']['input'];
   karkunId: Scalars['String']['input'];
+};
+
+
+export type MutationAddHrEmployeesPermissionCommitteeArgs = {
+  committeeId: Scalars['String']['input'];
+  permissionKey: Scalars['String']['input'];
+};
+
+
+export type MutationAddHrEmployeesPermissionGroupArgs = {
+  groupId: Scalars['String']['input'];
+  permissionKey: Scalars['String']['input'];
+};
+
+
+export type MutationAddHrEmployeesPermissionUserArgs = {
+  karkunId: Scalars['String']['input'];
+  permissionKey: Scalars['String']['input'];
 };
 
 
@@ -1302,19 +1722,25 @@ export type MutationAddHrKarkunAttachmentArgs = {
 };
 
 
-export type MutationAddHrPermissionCommitteeArgs = {
+export type MutationAddHrKarkunsGroupMemberArgs = {
+  groupId: Scalars['String']['input'];
+  karkunId: Scalars['String']['input'];
+};
+
+
+export type MutationAddHrKarkunsPermissionCommitteeArgs = {
   committeeId: Scalars['String']['input'];
   permissionKey: Scalars['String']['input'];
 };
 
 
-export type MutationAddHrPermissionGroupArgs = {
+export type MutationAddHrKarkunsPermissionGroupArgs = {
   groupId: Scalars['String']['input'];
   permissionKey: Scalars['String']['input'];
 };
 
 
-export type MutationAddHrPermissionUserArgs = {
+export type MutationAddHrKarkunsPermissionUserArgs = {
   karkunId: Scalars['String']['input'];
   permissionKey: Scalars['String']['input'];
 };
@@ -1449,9 +1875,29 @@ export type MutationAddWorkspaceMonitoringProfilePhotoArgs = {
 };
 
 
+export type MutationApproveBonusRunArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type MutationApproveHrLoanArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type MutationApproveHrLoanWriteOffArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
 export type MutationApproveIssuanceFormsArgs = {
   _ids: Array<InputMaybe<Scalars['String']['input']>>;
   physicalStoreId: Scalars['String']['input'];
+};
+
+
+export type MutationApproveLeaveRequestArgs = {
+  _id: Scalars['String']['input'];
 };
 
 
@@ -1487,6 +1933,26 @@ export type MutationApproveStockAdjustmentsArgs = {
 };
 
 
+export type MutationCancelBonusRunArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type MutationCancelHrLoanArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type MutationCancelHrLoanWriteOffArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type MutationCancelLeaveRequestArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
 export type MutationCancelPurchasingOrderArgs = {
   _id: Scalars['String']['input'];
 };
@@ -1505,6 +1971,23 @@ export type MutationCancelStoreRequisitionArgs = {
 
 export type MutationCancelVisitorStayArgs = {
   _id: Scalars['String']['input'];
+};
+
+
+export type MutationChangeEmployeeJobArgs = {
+  effectiveDate: Scalars['String']['input'];
+  jobId: Scalars['String']['input'];
+  personId: Scalars['String']['input'];
+  remarks?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationChangeEmployeePayArgs = {
+  benefits?: InputMaybe<Array<InputMaybe<BenefitLineInput>>>;
+  effectiveMonth: Scalars['String']['input'];
+  personId: Scalars['String']['input'];
+  remarks?: InputMaybe<Scalars['String']['input']>;
+  salary: Scalars['Float']['input'];
 };
 
 
@@ -1530,6 +2013,38 @@ export type MutationClosePurchasingRequisitionArgs = {
 
 export type MutationCompletePurchasingAttachmentUploadArgs = {
   uploadId: Scalars['String']['input'];
+};
+
+
+export type MutationConfirmEmployeeArgs = {
+  confirmationDate: Scalars['String']['input'];
+  personId: Scalars['String']['input'];
+  remarks?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationCreateBenefitTypeArgs = {
+  isActive: Scalars['Boolean']['input'];
+  name: Scalars['String']['input'];
+  payment: Scalars['String']['input'];
+};
+
+
+export type MutationCreateBonusRunArgs = {
+  bonusTypeId: Scalars['String']['input'];
+  month: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+  paymentMode: Scalars['String']['input'];
+  remarks?: InputMaybe<Scalars['String']['input']>;
+  salaryMonth?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationCreateBonusTypeArgs = {
+  defaultBasis: Scalars['String']['input'];
+  defaultValue: Scalars['Float']['input'];
+  isActive: Scalars['Boolean']['input'];
+  name: Scalars['String']['input'];
 };
 
 
@@ -1588,6 +2103,12 @@ export type MutationCreateDutyShiftArgs = {
 };
 
 
+export type MutationCreateHrEmployeesUserGroupArgs = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+};
+
+
 export type MutationCreateHrKarkunArgs = {
   birthDate?: InputMaybe<Scalars['String']['input']>;
   bloodGroup?: InputMaybe<Scalars['String']['input']>;
@@ -1608,7 +2129,7 @@ export type MutationCreateHrKarkunArgs = {
 };
 
 
-export type MutationCreateHrUserGroupArgs = {
+export type MutationCreateHrKarkunsUserGroupArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
 };
@@ -1634,6 +2155,35 @@ export type MutationCreateItemCategoryArgs = {
 
 export type MutationCreateJobArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+};
+
+
+export type MutationCreateLeaveAdjustmentArgs = {
+  days: Scalars['Float']['input'];
+  leaveTypeId: Scalars['String']['input'];
+  personId: Scalars['String']['input'];
+  reason: Scalars['String']['input'];
+  year: Scalars['Int']['input'];
+};
+
+
+export type MutationCreateLeaveRequestArgs = {
+  fromDate: Scalars['String']['input'];
+  halfDay?: InputMaybe<Scalars['Boolean']['input']>;
+  leaveTypeId: Scalars['String']['input'];
+  personId: Scalars['String']['input'];
+  reason?: InputMaybe<Scalars['String']['input']>;
+  toDate: Scalars['String']['input'];
+};
+
+
+export type MutationCreateLeaveTypeArgs = {
+  allowCarryForward: Scalars['Boolean']['input'];
+  annualEntitlementDays: Scalars['Float']['input'];
+  isActive: Scalars['Boolean']['input'];
+  isPaid: Scalars['Boolean']['input'];
+  maxCarryForwardDays?: InputMaybe<Scalars['Float']['input']>;
   name: Scalars['String']['input'];
 };
 
@@ -1745,6 +2295,7 @@ export type MutationCreatePurchasingPettyCashFundArgs = {
   floatAmount: Scalars['Float']['input'];
   name: Scalars['String']['input'];
   notes?: InputMaybe<Scalars['String']['input']>;
+  openingBalance?: InputMaybe<Scalars['Float']['input']>;
   perTransactionLimit?: InputMaybe<Scalars['Float']['input']>;
 };
 
@@ -1973,12 +2524,17 @@ export type MutationDeleteDuplicatePeopleArgs = {
 };
 
 
+export type MutationDeleteHrEmployeesUserGroupArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
 export type MutationDeleteHrKarkunArgs = {
   _id: Scalars['String']['input'];
 };
 
 
-export type MutationDeleteHrUserGroupArgs = {
+export type MutationDeleteHrKarkunsUserGroupArgs = {
   _id: Scalars['String']['input'];
 };
 
@@ -2081,6 +2637,13 @@ export type MutationDisableTwoFactorArgs = {
 };
 
 
+export type MutationDisburseHrLoanArgs = {
+  _id: Scalars['String']['input'];
+  disbursedOn: Scalars['String']['input'];
+  startMonth?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type MutationEnableCommitteeFeatureArgs = {
   committeeId: Scalars['String']['input'];
   featureKey: Scalars['String']['input'];
@@ -2100,14 +2663,40 @@ export type MutationEnrollTrustedDeviceArgs = {
 };
 
 
+export type MutationExitEmployeeArgs = {
+  endDate: Scalars['String']['input'];
+  exitReason: Scalars['String']['input'];
+  personId: Scalars['String']['input'];
+  remarks?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type MutationFixNameSpellingArgs = {
   existingSpelling: Scalars['String']['input'];
   newSpelling: Scalars['String']['input'];
 };
 
 
+export type MutationGenerateSecurityCardsArgs = {
+  kind: Scalars['String']['input'];
+  personIds: Array<Scalars['String']['input']>;
+};
+
+
 export type MutationHardDeletePeopleArgs = {
   _ids: Array<Scalars['String']['input']>;
+};
+
+
+export type MutationHireEmployeeArgs = {
+  benefits?: InputMaybe<Array<InputMaybe<BenefitLineInput>>>;
+  jobId: Scalars['String']['input'];
+  onProbation: Scalars['Boolean']['input'];
+  personId: Scalars['String']['input'];
+  probationEndDate?: InputMaybe<Scalars['String']['input']>;
+  remarks?: InputMaybe<Scalars['String']['input']>;
+  salary: Scalars['Float']['input'];
+  startDate: Scalars['String']['input'];
 };
 
 
@@ -2120,6 +2709,12 @@ export type MutationLinkOrgLocationUserArgs = {
   karkunId: Scalars['String']['input'];
   locationId: Scalars['String']['input'];
   userId: Scalars['String']['input'];
+};
+
+
+export type MutationMarkBonusRunPaidArgs = {
+  _id: Scalars['String']['input'];
+  paidOn?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -2143,6 +2738,12 @@ export type MutationMergeStockItemsArgs = {
 export type MutationMoveCommitteeArgs = {
   committeeId: Scalars['String']['input'];
   locationId: Scalars['String']['input'];
+};
+
+
+export type MutationPayBonusLineSeparatelyArgs = {
+  _id: Scalars['String']['input'];
+  paidOn?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -2190,9 +2791,50 @@ export type MutationRecalculateStockLevelsArgs = {
 };
 
 
+export type MutationRecordHrLoanRepaymentArgs = {
+  _id: Scalars['String']['input'];
+  amount: Scalars['Float']['input'];
+  date: Scalars['String']['input'];
+  remarks?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationRecordLeaveConfirmationArgs = {
+  _id: Scalars['String']['input'];
+  confirmationRemarks?: InputMaybe<Scalars['String']['input']>;
+  confirmedOn?: InputMaybe<Scalars['String']['input']>;
+  confirmedWithPersonId: Scalars['String']['input'];
+  version: Scalars['Int']['input'];
+};
+
+
+export type MutationRegenerateBonusRunArgs = {
+  _id: Scalars['String']['input'];
+  version: Scalars['Int']['input'];
+};
+
+
 export type MutationRegisterUserArgs = {
   displayName: Scalars['String']['input'];
   email: Scalars['String']['input'];
+};
+
+
+export type MutationRejectHrLoanArgs = {
+  _id: Scalars['String']['input'];
+  rejectionReason?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationRejectHrLoanWriteOffArgs = {
+  _id: Scalars['String']['input'];
+  rejectionReason?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationRejectLeaveRequestArgs = {
+  _id: Scalars['String']['input'];
+  rejectionReason?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -2222,6 +2864,33 @@ export type MutationRejectPurchasingQuoteArgs = {
 export type MutationRejectPurchasingRequisitionArgs = {
   _id: Scalars['String']['input'];
   reason: Scalars['String']['input'];
+};
+
+
+export type MutationRejoinEmployeeArgs = {
+  benefits?: InputMaybe<Array<InputMaybe<BenefitLineInput>>>;
+  jobId: Scalars['String']['input'];
+  onProbation: Scalars['Boolean']['input'];
+  personId: Scalars['String']['input'];
+  probationEndDate?: InputMaybe<Scalars['String']['input']>;
+  remarks?: InputMaybe<Scalars['String']['input']>;
+  salary: Scalars['Float']['input'];
+  startDate: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveBenefitTypeArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveBonusLineArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveBonusTypeArgs = {
+  _id: Scalars['String']['input'];
 };
 
 
@@ -2261,8 +2930,32 @@ export type MutationRemoveDutyShiftArgs = {
 };
 
 
-export type MutationRemoveHrGroupMemberArgs = {
+export type MutationRemoveHrEmployeeAttachmentArgs = {
+  _id: Scalars['String']['input'];
+  attachmentId: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveHrEmployeesGroupMemberArgs = {
   groupId: Scalars['String']['input'];
+  userId: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveHrEmployeesPermissionCommitteeArgs = {
+  committeeId: Scalars['String']['input'];
+  permissionKey: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveHrEmployeesPermissionGroupArgs = {
+  groupId: Scalars['String']['input'];
+  permissionKey: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveHrEmployeesPermissionUserArgs = {
+  permissionKey: Scalars['String']['input'];
   userId: Scalars['String']['input'];
 };
 
@@ -2273,19 +2966,25 @@ export type MutationRemoveHrKarkunAttachmentArgs = {
 };
 
 
-export type MutationRemoveHrPermissionCommitteeArgs = {
+export type MutationRemoveHrKarkunsGroupMemberArgs = {
+  groupId: Scalars['String']['input'];
+  userId: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveHrKarkunsPermissionCommitteeArgs = {
   committeeId: Scalars['String']['input'];
   permissionKey: Scalars['String']['input'];
 };
 
 
-export type MutationRemoveHrPermissionGroupArgs = {
+export type MutationRemoveHrKarkunsPermissionGroupArgs = {
   groupId: Scalars['String']['input'];
   permissionKey: Scalars['String']['input'];
 };
 
 
-export type MutationRemoveHrPermissionUserArgs = {
+export type MutationRemoveHrKarkunsPermissionUserArgs = {
   permissionKey: Scalars['String']['input'];
   userId: Scalars['String']['input'];
 };
@@ -2311,6 +3010,16 @@ export type MutationRemoveItemCategoryArgs = {
 
 
 export type MutationRemoveJobArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveLeaveAdjustmentArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveLeaveTypeArgs = {
   _id: Scalars['String']['input'];
 };
 
@@ -2532,11 +3241,36 @@ export type MutationReopenStoreRequisitionArgs = {
 };
 
 
+export type MutationRequestHrLoanArgs = {
+  amount: Scalars['Float']['input'];
+  installmentAmount?: InputMaybe<Scalars['Float']['input']>;
+  loanType: Scalars['String']['input'];
+  personId: Scalars['String']['input'];
+  reason?: InputMaybe<Scalars['String']['input']>;
+  startMonth?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationRequestHrLoanWriteOffArgs = {
+  amount: Scalars['Float']['input'];
+  loanId: Scalars['String']['input'];
+  reason: Scalars['String']['input'];
+};
+
+
 export type MutationRequestPurchasingPettyCashReplenishmentArgs = {
   countedCash?: InputMaybe<Scalars['Float']['input']>;
   fundId: Scalars['String']['input'];
   notes?: InputMaybe<Scalars['String']['input']>;
   voucherIds?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+
+export type MutationRescheduleHrLoanArgs = {
+  _id: Scalars['String']['input'];
+  installmentAmount: Scalars['Float']['input'];
+  startMonth: Scalars['String']['input'];
+  version: Scalars['Int']['input'];
 };
 
 
@@ -2642,13 +3376,29 @@ export type MutationSetDutyShiftTeamArgs = {
 };
 
 
-export type MutationSetHrKarkunEmploymentInfoArgs = {
+export type MutationSetEmployeeDayOverrideArgs = {
+  absentEmployeeIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  addedEmployeeIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  date: Scalars['String']['input'];
+  jobId: Scalars['String']['input'];
+};
+
+
+export type MutationSetHrEmployeeEmploymentInfoArgs = {
   _id: Scalars['String']['input'];
   bankAccountDetails?: InputMaybe<Scalars['String']['input']>;
+  confirmationDate?: InputMaybe<Scalars['String']['input']>;
   employmentEndDate?: InputMaybe<Scalars['String']['input']>;
   employmentStartDate?: InputMaybe<Scalars['String']['input']>;
-  isEmployee: Scalars['Boolean']['input'];
-  jobId?: InputMaybe<Scalars['String']['input']>;
+  probationEndDate?: InputMaybe<Scalars['String']['input']>;
+  reportsToPersonId?: InputMaybe<Scalars['String']['input']>;
+  workingDays?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+
+export type MutationSetHrEmployeeProfileImageArgs = {
+  _id: Scalars['String']['input'];
+  imageData: Scalars['String']['input'];
 };
 
 
@@ -2817,6 +3567,40 @@ export type MutationUpdateAttachmentArgs = {
 };
 
 
+export type MutationUpdateBenefitTypeArgs = {
+  _id: Scalars['String']['input'];
+  isActive: Scalars['Boolean']['input'];
+  name: Scalars['String']['input'];
+  payment: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateBonusLineArgs = {
+  _id: Scalars['String']['input'];
+  amount: Scalars['Float']['input'];
+  remarks?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationUpdateBonusRunArgs = {
+  _id: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+  paymentMode: Scalars['String']['input'];
+  remarks?: InputMaybe<Scalars['String']['input']>;
+  salaryMonth?: InputMaybe<Scalars['String']['input']>;
+  version: Scalars['Int']['input'];
+};
+
+
+export type MutationUpdateBonusTypeArgs = {
+  _id: Scalars['String']['input'];
+  defaultBasis: Scalars['String']['input'];
+  defaultValue: Scalars['Float']['input'];
+  isActive: Scalars['Boolean']['input'];
+  name: Scalars['String']['input'];
+};
+
+
 export type MutationUpdateCityArgs = {
   _id: Scalars['String']['input'];
   country: Scalars['String']['input'];
@@ -2871,6 +3655,40 @@ export type MutationUpdateDutyShiftArgs = {
 };
 
 
+export type MutationUpdateHrEmployeeArgs = {
+  _id: Scalars['String']['input'];
+  birthDate?: InputMaybe<Scalars['String']['input']>;
+  bloodGroup?: InputMaybe<Scalars['String']['input']>;
+  cityLocationId?: InputMaybe<Scalars['String']['input']>;
+  cnicNumber?: InputMaybe<Scalars['String']['input']>;
+  contactNumber1?: InputMaybe<Scalars['String']['input']>;
+  contactNumber2?: InputMaybe<Scalars['String']['input']>;
+  currentAddress?: InputMaybe<Scalars['String']['input']>;
+  deathDate?: InputMaybe<Scalars['String']['input']>;
+  educationalQualification?: InputMaybe<Scalars['String']['input']>;
+  ehadDate?: InputMaybe<Scalars['String']['input']>;
+  emailAddress?: InputMaybe<Scalars['String']['input']>;
+  meansOfEarning?: InputMaybe<Scalars['String']['input']>;
+  mehfilLocationId?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  parentName?: InputMaybe<Scalars['String']['input']>;
+  permanentAddress?: InputMaybe<Scalars['String']['input']>;
+  referenceName?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationUpdateHrEmployeesUserGroupArgs = {
+  _id: Scalars['String']['input'];
+  description?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateHrEmploymentSettingsArgs = {
+  defaultProbationMonths: Scalars['Int']['input'];
+};
+
+
 export type MutationUpdateHrKarkunArgs = {
   _id: Scalars['String']['input'];
   birthDate?: InputMaybe<Scalars['String']['input']>;
@@ -2893,10 +3711,29 @@ export type MutationUpdateHrKarkunArgs = {
 };
 
 
-export type MutationUpdateHrUserGroupArgs = {
+export type MutationUpdateHrKarkunsUserGroupArgs = {
   _id: Scalars['String']['input'];
   description?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateHrLoanRequestArgs = {
+  _id: Scalars['String']['input'];
+  amount: Scalars['Float']['input'];
+  installmentAmount?: InputMaybe<Scalars['Float']['input']>;
+  loanType: Scalars['String']['input'];
+  reason?: InputMaybe<Scalars['String']['input']>;
+  startMonth?: InputMaybe<Scalars['String']['input']>;
+  version: Scalars['Int']['input'];
+};
+
+
+export type MutationUpdateHrLoanWriteOffArgs = {
+  _id: Scalars['String']['input'];
+  amount: Scalars['Float']['input'];
+  reason: Scalars['String']['input'];
+  version: Scalars['Int']['input'];
 };
 
 
@@ -2930,6 +3767,17 @@ export type MutationUpdateJobArgs = {
 export type MutationUpdateJobDefinitionScheduleArgs = {
   _id: Scalars['String']['input'];
   schedule: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateLeaveTypeArgs = {
+  _id: Scalars['String']['input'];
+  allowCarryForward: Scalars['Boolean']['input'];
+  annualEntitlementDays: Scalars['Float']['input'];
+  isActive: Scalars['Boolean']['input'];
+  isPaid: Scalars['Boolean']['input'];
+  maxCarryForwardDays?: InputMaybe<Scalars['Float']['input']>;
+  name: Scalars['String']['input'];
 };
 
 
@@ -3099,11 +3947,9 @@ export type MutationUpdatePurchasingVendorArgs = {
 export type MutationUpdateSalaryArgs = {
   _id: Scalars['String']['input'];
   arrears?: InputMaybe<Scalars['Int']['input']>;
-  loanDeduction?: InputMaybe<Scalars['Int']['input']>;
-  newLoan?: InputMaybe<Scalars['Int']['input']>;
-  openingLoan?: InputMaybe<Scalars['Int']['input']>;
+  benefits?: InputMaybe<Array<InputMaybe<BenefitLineInput>>>;
+  loanDeductions?: InputMaybe<Array<InputMaybe<SalaryLoanDeductionInput>>>;
   otherDeduction?: InputMaybe<Scalars['Int']['input']>;
-  rashanMadad?: InputMaybe<Scalars['Int']['input']>;
   salary?: InputMaybe<Scalars['Int']['input']>;
 };
 
@@ -4079,6 +4925,12 @@ export type PagedAuditLogType = {
   totalResults?: Maybe<Scalars['Int']['output']>;
 };
 
+export type PagedBonusRunType = {
+  __typename?: 'PagedBonusRunType';
+  data?: Maybe<Array<Maybe<BonusRunType>>>;
+  totalResults?: Maybe<Scalars['Int']['output']>;
+};
+
 export type PagedCityType = {
   __typename?: 'PagedCityType';
   data?: Maybe<Array<Maybe<CityType>>>;
@@ -4094,6 +4946,24 @@ export type PagedFreeFormCity = {
 export type PagedFreeFormValue = {
   __typename?: 'PagedFreeFormValue';
   data?: Maybe<Array<Maybe<FreeFormValueType>>>;
+  totalResults?: Maybe<Scalars['Int']['output']>;
+};
+
+export type PagedHrEmployeeType = {
+  __typename?: 'PagedHrEmployeeType';
+  data?: Maybe<Array<Maybe<HrEmployeeType>>>;
+  totalResults?: Maybe<Scalars['Int']['output']>;
+};
+
+export type PagedHrLoanType = {
+  __typename?: 'PagedHrLoanType';
+  data?: Maybe<Array<Maybe<HrLoanType>>>;
+  totalResults?: Maybe<Scalars['Int']['output']>;
+};
+
+export type PagedHrLoanWriteOffType = {
+  __typename?: 'PagedHrLoanWriteOffType';
+  data?: Maybe<Array<Maybe<HrLoanWriteOffType>>>;
   totalResults?: Maybe<Scalars['Int']['output']>;
 };
 
@@ -4118,6 +4988,12 @@ export type PagedJobLogsType = {
 export type PagedKarkunType = {
   __typename?: 'PagedKarkunType';
   data?: Maybe<Array<Maybe<PersonType>>>;
+  totalResults?: Maybe<Scalars['Int']['output']>;
+};
+
+export type PagedLeaveRequestType = {
+  __typename?: 'PagedLeaveRequestType';
+  data?: Maybe<Array<Maybe<LeaveRequestType>>>;
   totalResults?: Maybe<Scalars['Int']['output']>;
 };
 
@@ -4226,6 +5102,12 @@ export type PagedSalaryType = {
 export type PagedScheduledJobsType = {
   __typename?: 'PagedScheduledJobsType';
   data?: Maybe<Array<Maybe<ScheduledJobType>>>;
+  totalResults?: Maybe<Scalars['Int']['output']>;
+};
+
+export type PagedSecurityCardPersonType = {
+  __typename?: 'PagedSecurityCardPersonType';
+  data?: Maybe<Array<Maybe<SecurityCardPersonType>>>;
   totalResults?: Maybe<Scalars['Int']['output']>;
 };
 
@@ -4428,14 +5310,26 @@ export enum Permission {
   AdminViewUsersAndGroups = 'ADMIN_VIEW_USERS_AND_GROUPS',
   CorrespondenceInboxReplyToMessages = 'CORRESPONDENCE_INBOX_REPLY_TO_MESSAGES',
   CorrespondenceInboxViewMessages = 'CORRESPONDENCE_INBOX_VIEW_MESSAGES',
+  HrApproveBonuses = 'HR_APPROVE_BONUSES',
+  HrApproveLeaves = 'HR_APPROVE_LEAVES',
+  HrApproveLoans = 'HR_APPROVE_LOANS',
+  HrApproveLoanWriteOffs = 'HR_APPROVE_LOAN_WRITE_OFFS',
+  HrEmployeesManagePermissions = 'HR_EMPLOYEES_MANAGE_PERMISSIONS',
+  HrEmployeesViewAuditLogs = 'HR_EMPLOYEES_VIEW_AUDIT_LOGS',
+  HrKarkunsManagePermissions = 'HR_KARKUNS_MANAGE_PERMISSIONS',
+  HrKarkunsViewAuditLogs = 'HR_KARKUNS_VIEW_AUDIT_LOGS',
+  HrManageBonuses = 'HR_MANAGE_BONUSES',
   HrManageEmployees = 'HR_MANAGE_EMPLOYEES',
   HrManageEmployeesSetupData = 'HR_MANAGE_EMPLOYEES_SETUP_DATA',
   HrManageKarkuns = 'HR_MANAGE_KARKUNS',
   HrManageKarkunsSetupData = 'HR_MANAGE_KARKUNS_SETUP_DATA',
-  HrManagePermissions = 'HR_MANAGE_PERMISSIONS',
-  HrViewAuditLogs = 'HR_VIEW_AUDIT_LOGS',
+  HrManageLeaves = 'HR_MANAGE_LEAVES',
+  HrManageLoans = 'HR_MANAGE_LOANS',
+  HrViewBonuses = 'HR_VIEW_BONUSES',
   HrViewEmployees = 'HR_VIEW_EMPLOYEES',
   HrViewKarkuns = 'HR_VIEW_KARKUNS',
+  HrViewLeaves = 'HR_VIEW_LEAVES',
+  HrViewLoans = 'HR_VIEW_LOANS',
   InApproveIssuanceForms = 'IN_APPROVE_ISSUANCE_FORMS',
   InApprovePurchaseForms = 'IN_APPROVE_PURCHASE_FORMS',
   InApproveStockAdjustments = 'IN_APPROVE_STOCK_ADJUSTMENTS',
@@ -4476,6 +5370,7 @@ export enum Permission {
   PurchasingViewReports = 'PURCHASING_VIEW_REPORTS',
   PurchasingViewRequisitions = 'PURCHASING_VIEW_REQUISITIONS',
   PurchasingViewVendors = 'PURCHASING_VIEW_VENDORS',
+  SecurityManageCards = 'SECURITY_MANAGE_CARDS',
   SecurityManageEvents = 'SECURITY_MANAGE_EVENTS',
   SecurityManagePermissions = 'SECURITY_MANAGE_PERMISSIONS',
   SecurityManageSecurityServerData = 'SECURITY_MANAGE_SECURITY_SERVER_DATA',
@@ -4483,6 +5378,7 @@ export enum Permission {
   SecurityManageVisitors = 'SECURITY_MANAGE_VISITORS',
   SecuritySyncSecurityServerData = 'SECURITY_SYNC_SECURITY_SERVER_DATA',
   SecurityViewAuditLogs = 'SECURITY_VIEW_AUDIT_LOGS',
+  SecurityViewCards = 'SECURITY_VIEW_CARDS',
   SecurityViewEvents = 'SECURITY_VIEW_EVENTS',
   SecurityViewSecurityServerData = 'SECURITY_VIEW_SECURITY_SERVER_DATA',
   SecurityViewVisitors = 'SECURITY_VIEW_VISITORS'
@@ -4507,10 +5403,18 @@ export type PersonBasicType = {
 export type PersonEmployeeDataType = {
   __typename?: 'PersonEmployeeDataType';
   bankAccountDetails?: Maybe<Scalars['String']['output']>;
+  benefits?: Maybe<Array<Maybe<BenefitLineType>>>;
+  confirmationDate?: Maybe<Scalars['String']['output']>;
   employmentEndDate?: Maybe<Scalars['String']['output']>;
   employmentStartDate?: Maybe<Scalars['String']['output']>;
+  employmentStatus?: Maybe<Scalars['String']['output']>;
   job?: Maybe<JobType>;
   jobId?: Maybe<Scalars['String']['output']>;
+  probationEndDate?: Maybe<Scalars['String']['output']>;
+  reportsTo?: Maybe<PersonType>;
+  reportsToPersonId?: Maybe<Scalars['String']['output']>;
+  salary?: Maybe<Scalars['Float']['output']>;
+  workingDays?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
 };
 
 export type PersonFilter = {
@@ -4595,7 +5499,6 @@ export type PersonType = {
   dataSource?: Maybe<Scalars['String']['output']>;
   deletedAt?: Maybe<Scalars['String']['output']>;
   deletedBy?: Maybe<Scalars['String']['output']>;
-  employeeData?: Maybe<PersonEmployeeDataType>;
   isEmployee?: Maybe<Scalars['Boolean']['output']>;
   isKarkun?: Maybe<Scalars['Boolean']['output']>;
   isVisitor?: Maybe<Scalars['Boolean']['output']>;
@@ -5276,6 +6179,8 @@ export type Query = {
   adminPeopleRegistrationImageSettings?: Maybe<PeopleRegistrationImageSettingsType>;
   adminPeopleSearchFaceSettings?: Maybe<PeopleSearchFaceSettingsType>;
   allAccessiblePhysicalStores?: Maybe<Array<Maybe<PhysicalStore>>>;
+  allBenefitTypes?: Maybe<Array<Maybe<BenefitTypeType>>>;
+  allBonusTypes?: Maybe<Array<Maybe<BonusTypeType>>>;
   allCities?: Maybe<Array<Maybe<CityType>>>;
   allCityMehfils?: Maybe<Array<Maybe<CityMehfilType>>>;
   allCommitteeFeatures?: Maybe<Array<Maybe<CommitteeFeatureType>>>;
@@ -5283,6 +6188,7 @@ export type Query = {
   allDutyShifts?: Maybe<Array<Maybe<DutyShiftType>>>;
   allJobDefinitions?: Maybe<Array<Maybe<JobDefinitionType>>>;
   allJobs?: Maybe<Array<Maybe<JobType>>>;
+  allLeaveTypes?: Maybe<Array<Maybe<LeaveTypeType>>>;
   allMSDuties?: Maybe<Array<Maybe<DutyType>>>;
   allMehfilDuties?: Maybe<Array<Maybe<MehfilDutyType>>>;
   allOrgLocations?: Maybe<Array<Maybe<OrgLocationType>>>;
@@ -5293,6 +6199,8 @@ export type Query = {
   allSecurityEvents?: Maybe<Array<Maybe<SecurityEventType>>>;
   allSecurityServerChannels?: Maybe<Array<Maybe<SecurityServerChannelType>>>;
   allTeams?: Maybe<Array<Maybe<TeamType>>>;
+  bonusLinesByPersonId?: Maybe<Array<Maybe<BonusLineType>>>;
+  bonusRunById?: Maybe<BonusRunType>;
   cityById?: Maybe<CityType>;
   cityMehfilsByCityId?: Maybe<Array<Maybe<CityMehfilType>>>;
   committeeById?: Maybe<CommitteeType>;
@@ -5310,15 +6218,25 @@ export type Query = {
   duplicatePersonById?: Maybe<PersonType>;
   duplicatePersonRelationCounts?: Maybe<Array<PersonRelationCounts>>;
   duplicatePhoneNumbers?: Maybe<Array<Maybe<DuplicatePersonGroupType>>>;
-  dutyAttendanceCards?: Maybe<Array<Maybe<DutyAttendanceCardType>>>;
   dutyAttendanceSheet?: Maybe<Array<Maybe<DutyAttendanceSheetRowType>>>;
   dutyPlanDays?: Maybe<DutyPlanDaysType>;
   dutyPlanWeek?: Maybe<DutyPlanWeekType>;
+  employeeAttendanceSheet?: Maybe<Array<Maybe<EmployeeAttendanceSheetRowType>>>;
+  employmentEventsByPersonId?: Maybe<Array<Maybe<EmploymentEventType>>>;
   hrCommitteeOptions?: Maybe<Array<Maybe<CommitteeType>>>;
+  hrEmployeeById?: Maybe<HrEmployeeType>;
+  hrEmployeesById?: Maybe<Array<Maybe<HrEmployeeType>>>;
+  hrEmployeesPermissionAssignments?: Maybe<Array<Maybe<HrPermissionGroup>>>;
+  hrEmployeesUserGroups?: Maybe<Array<Maybe<HrUserGroup>>>;
+  hrEmploymentSettings?: Maybe<HrEmploymentSettingsType>;
   hrKarkunById?: Maybe<PersonType>;
   hrKarkunsById?: Maybe<Array<Maybe<PersonType>>>;
-  hrPermissionAssignments?: Maybe<Array<Maybe<HrPermissionGroup>>>;
-  hrUserGroups?: Maybe<Array<Maybe<HrUserGroup>>>;
+  hrKarkunsPermissionAssignments?: Maybe<Array<Maybe<HrPermissionGroup>>>;
+  hrKarkunsUserGroups?: Maybe<Array<Maybe<HrUserGroup>>>;
+  hrLoanById?: Maybe<HrLoanType>;
+  hrLoanWriteOffById?: Maybe<HrLoanWriteOffType>;
+  hrLoansByPersonId?: Maybe<Array<Maybe<HrLoanType>>>;
+  hrPersonLoanSummary?: Maybe<HrPersonLoanSummaryType>;
   inboxConversation?: Maybe<InboxConversationDetailType>;
   isJobProcessorActive?: Maybe<Scalars['Boolean']['output']>;
   issuanceFormById?: Maybe<IssuanceForm>;
@@ -5327,7 +6245,13 @@ export type Query = {
   itemCategoriesByPhysicalStoreId?: Maybe<Array<Maybe<ItemCategory>>>;
   itemCategoryById?: Maybe<ItemCategory>;
   jobById?: Maybe<JobType>;
+  jobRosterDays?: Maybe<EmployeeRosterDaysType>;
   karkunDutyAttendanceSheet?: Maybe<Array<Maybe<DutyAttendanceSheetRowType>>>;
+  leaveAdjustmentsByPersonId?: Maybe<Array<Maybe<LeaveAdjustmentType>>>;
+  leaveBalances?: Maybe<Array<Maybe<LeaveBalanceType>>>;
+  leaveDaysCount?: Maybe<Scalars['Float']['output']>;
+  leaveRequestById?: Maybe<LeaveRequestType>;
+  leaveTypeById?: Maybe<LeaveTypeType>;
   locationById?: Maybe<Location>;
   locationsByPhysicalStoreId?: Maybe<Array<Maybe<Location>>>;
   managedPhysicalStoreById?: Maybe<PhysicalStore>;
@@ -5345,19 +6269,32 @@ export type Query = {
   orgLocationById?: Maybe<OrgLocationType>;
   orgLocationFeaturePermissions?: Maybe<Array<Maybe<OrgLocationFeaturePermissionsType>>>;
   pagedAdminUserKarkuns?: Maybe<PagedPickerPersonType>;
+  pagedBonusRuns?: Maybe<PagedBonusRunType>;
   pagedCities?: Maybe<PagedCityType>;
   pagedDeletedPeople?: Maybe<PagedPeopleType>;
   pagedFreeFormCities?: Maybe<PagedFreeFormCity>;
   pagedFreeFormCountries?: Maybe<PagedFreeFormValue>;
-  pagedHrAuditLogs?: Maybe<PagedAuditLogType>;
+  pagedHrBonusEmployees?: Maybe<PagedPickerPersonType>;
   pagedHrEmployeeCandidateKarkuns?: Maybe<PagedPickerPersonType>;
+  pagedHrEmployees?: Maybe<PagedHrEmployeeType>;
+  pagedHrEmployeesAuditLogs?: Maybe<PagedAuditLogType>;
+  pagedHrEmployeesPermissionKarkuns?: Maybe<PagedPickerPersonType>;
   pagedHrKarkunCandidatePeople?: Maybe<PagedPickerPersonType>;
   pagedHrKarkuns?: Maybe<PagedKarkunType>;
-  pagedHrPermissionKarkuns?: Maybe<PagedPickerPersonType>;
+  pagedHrKarkunsAuditLogs?: Maybe<PagedAuditLogType>;
+  pagedHrKarkunsPermissionKarkuns?: Maybe<PagedPickerPersonType>;
+  pagedHrLeaveConfirmationKarkuns?: Maybe<PagedPickerPersonType>;
+  pagedHrLeaveEmployees?: Maybe<PagedPickerPersonType>;
+  pagedHrLoanEmployees?: Maybe<PagedPickerPersonType>;
+  pagedHrLoanWriteOffs?: Maybe<PagedHrLoanWriteOffType>;
+  pagedHrLoans?: Maybe<PagedHrLoanType>;
   pagedHrPickerKarkuns?: Maybe<PagedPickerPersonType>;
+  pagedHrReportsToKarkuns?: Maybe<PagedPickerPersonType>;
+  pagedHrRosterEmployees?: Maybe<PagedPickerPersonType>;
   pagedInboxConversations?: Maybe<PagedInboxConversationType>;
   pagedIssuanceForms?: Maybe<PagedIssuanceForm>;
   pagedJobLogs?: Maybe<PagedJobLogsType>;
+  pagedLeaveRequests?: Maybe<PagedLeaveRequestType>;
   pagedLinkableUsers?: Maybe<PagedUserType>;
   pagedMehfilKarkuns: PagedMehfilLocationKarkunType;
   pagedOrgLocationKarkuns?: Maybe<PagedPickerPersonType>;
@@ -5383,6 +6320,7 @@ export type Query = {
   pagedSalariesByKarkun?: Maybe<PagedSalaryType>;
   pagedScheduledJobs?: Maybe<PagedScheduledJobsType>;
   pagedSecurityAuditLogs?: Maybe<PagedAuditLogType>;
+  pagedSecurityCardPeople?: Maybe<PagedSecurityCardPersonType>;
   pagedSecurityEventPeople?: Maybe<PagedPickerPersonType>;
   pagedSecurityLogs?: Maybe<PagedSecurityLogType>;
   pagedSecurityPermissionKarkuns?: Maybe<PagedPickerPersonType>;
@@ -5435,12 +6373,14 @@ export type Query = {
   referenceCityMehfilLocations?: Maybe<Array<Maybe<ReferenceOrgLocationType>>>;
   referenceCommitteesByLocation?: Maybe<Array<Maybe<ReferenceCommitteeType>>>;
   referenceDutyShifts?: Maybe<Array<Maybe<ReferenceDutyShiftType>>>;
+  referenceJobs?: Maybe<Array<Maybe<ReferenceJobType>>>;
   referenceMsDuties?: Maybe<Array<Maybe<ReferenceDutyType>>>;
   referenceOrgLocations?: Maybe<Array<Maybe<ReferenceOrgLocationType>>>;
   referencePhysicalStores?: Maybe<Array<Maybe<ReferencePhysicalStoreType>>>;
   referenceStockItems?: Maybe<Array<Maybe<ReferenceStockItemType>>>;
   salariesByIds?: Maybe<Array<Maybe<SalaryType>>>;
   salariesByMonth?: Maybe<Array<Maybe<SalaryType>>>;
+  securityCards?: Maybe<SecurityCardsType>;
   securityEventById?: Maybe<SecurityEventType>;
   securityEventDutyById?: Maybe<SecurityEventDutyType>;
   securityEventKarkunByBarcodeId?: Maybe<SecurityEventKarkunType>;
@@ -5541,6 +6481,16 @@ export type QueryAllSecurityServerChannelsArgs = {
 };
 
 
+export type QueryBonusLinesByPersonIdArgs = {
+  personId: Scalars['String']['input'];
+};
+
+
+export type QueryBonusRunByIdArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
 export type QueryCityByIdArgs = {
   _id: Scalars['String']['input'];
 };
@@ -5589,15 +6539,6 @@ export type QueryDuplicatePersonRelationCountsArgs = {
 };
 
 
-export type QueryDutyAttendanceCardsArgs = {
-  dutyId: Scalars['String']['input'];
-  karkunIds: Array<Scalars['String']['input']>;
-  locationId?: InputMaybe<Scalars['String']['input']>;
-  month: Scalars['String']['input'];
-  shiftId?: InputMaybe<Scalars['String']['input']>;
-};
-
-
 export type QueryDutyAttendanceSheetArgs = {
   dutyId: Scalars['String']['input'];
   locationId?: InputMaybe<Scalars['String']['input']>;
@@ -5619,6 +6560,27 @@ export type QueryDutyPlanWeekArgs = {
 };
 
 
+export type QueryEmployeeAttendanceSheetArgs = {
+  jobId?: InputMaybe<Scalars['String']['input']>;
+  month: Scalars['String']['input'];
+};
+
+
+export type QueryEmploymentEventsByPersonIdArgs = {
+  personId: Scalars['String']['input'];
+};
+
+
+export type QueryHrEmployeeByIdArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type QueryHrEmployeesByIdArgs = {
+  _ids: Scalars['String']['input'];
+};
+
+
 export type QueryHrKarkunByIdArgs = {
   _id: Scalars['String']['input'];
 };
@@ -5626,6 +6588,26 @@ export type QueryHrKarkunByIdArgs = {
 
 export type QueryHrKarkunsByIdArgs = {
   _ids: Scalars['String']['input'];
+};
+
+
+export type QueryHrLoanByIdArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type QueryHrLoanWriteOffByIdArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type QueryHrLoansByPersonIdArgs = {
+  personId: Scalars['String']['input'];
+};
+
+
+export type QueryHrPersonLoanSummaryArgs = {
+  personId: Scalars['String']['input'];
 };
 
 
@@ -5668,8 +6650,45 @@ export type QueryJobByIdArgs = {
 };
 
 
+export type QueryJobRosterDaysArgs = {
+  dayCount?: InputMaybe<Scalars['Int']['input']>;
+  jobId: Scalars['String']['input'];
+  startDate: Scalars['String']['input'];
+};
+
+
 export type QueryKarkunDutyAttendanceSheetArgs = {
   karkunId: Scalars['String']['input'];
+};
+
+
+export type QueryLeaveAdjustmentsByPersonIdArgs = {
+  personId: Scalars['String']['input'];
+  year?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryLeaveBalancesArgs = {
+  personId: Scalars['String']['input'];
+  year: Scalars['Int']['input'];
+};
+
+
+export type QueryLeaveDaysCountArgs = {
+  fromDate: Scalars['String']['input'];
+  halfDay?: InputMaybe<Scalars['Boolean']['input']>;
+  personId: Scalars['String']['input'];
+  toDate: Scalars['String']['input'];
+};
+
+
+export type QueryLeaveRequestByIdArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type QueryLeaveTypeByIdArgs = {
+  _id: Scalars['String']['input'];
 };
 
 
@@ -5721,6 +6740,15 @@ export type QueryPagedAdminUserKarkunsArgs = {
 };
 
 
+export type QueryPagedBonusRunsArgs = {
+  bonusTypeId?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  statuses?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  year?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type QueryPagedCitiesArgs = {
   filter?: InputMaybe<CityFilter>;
 };
@@ -5743,12 +6771,35 @@ export type QueryPagedFreeFormCountriesArgs = {
 };
 
 
-export type QueryPagedHrAuditLogsArgs = {
-  filter?: InputMaybe<AuditLogFilter>;
+export type QueryPagedHrBonusEmployeesArgs = {
+  cnicNumber?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  phoneNumber?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type QueryPagedHrEmployeeCandidateKarkunsArgs = {
+  cnicNumber?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  phoneNumber?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryPagedHrEmployeesArgs = {
+  filter?: InputMaybe<HrEmployeeFilter>;
+};
+
+
+export type QueryPagedHrEmployeesAuditLogsArgs = {
+  filter?: InputMaybe<AuditLogFilter>;
+};
+
+
+export type QueryPagedHrEmployeesPermissionKarkunsArgs = {
   cnicNumber?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   pageIndex?: InputMaybe<Scalars['String']['input']>;
@@ -5771,7 +6822,12 @@ export type QueryPagedHrKarkunsArgs = {
 };
 
 
-export type QueryPagedHrPermissionKarkunsArgs = {
+export type QueryPagedHrKarkunsAuditLogsArgs = {
+  filter?: InputMaybe<AuditLogFilter>;
+};
+
+
+export type QueryPagedHrKarkunsPermissionKarkunsArgs = {
   cnicNumber?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   pageIndex?: InputMaybe<Scalars['String']['input']>;
@@ -5780,7 +6836,71 @@ export type QueryPagedHrPermissionKarkunsArgs = {
 };
 
 
+export type QueryPagedHrLeaveConfirmationKarkunsArgs = {
+  cnicNumber?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  phoneNumber?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryPagedHrLeaveEmployeesArgs = {
+  cnicNumber?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  phoneNumber?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryPagedHrLoanEmployeesArgs = {
+  cnicNumber?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  phoneNumber?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryPagedHrLoanWriteOffsArgs = {
+  fromDate?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  personId?: InputMaybe<Scalars['String']['input']>;
+  statuses?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  toDate?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryPagedHrLoansArgs = {
+  loanType?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  personId?: InputMaybe<Scalars['String']['input']>;
+  statuses?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+
 export type QueryPagedHrPickerKarkunsArgs = {
+  cnicNumber?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  phoneNumber?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryPagedHrReportsToKarkunsArgs = {
+  cnicNumber?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  phoneNumber?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryPagedHrRosterEmployeesArgs = {
   cnicNumber?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   pageIndex?: InputMaybe<Scalars['String']['input']>;
@@ -5802,6 +6922,17 @@ export type QueryPagedIssuanceFormsArgs = {
 
 export type QueryPagedJobLogsArgs = {
   filter?: InputMaybe<JobLogsFilterType>;
+};
+
+
+export type QueryPagedLeaveRequestsArgs = {
+  fromDate?: InputMaybe<Scalars['String']['input']>;
+  leaveTypeId?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  personId?: InputMaybe<Scalars['String']['input']>;
+  statuses?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  toDate?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -6021,6 +7152,12 @@ export type QueryPagedScheduledJobsArgs = {
 
 export type QueryPagedSecurityAuditLogsArgs = {
   filter?: InputMaybe<AuditLogFilter>;
+};
+
+
+export type QueryPagedSecurityCardPeopleArgs = {
+  filter?: InputMaybe<SecurityCardPeopleFilter>;
+  kind: Scalars['String']['input'];
 };
 
 
@@ -6328,6 +7465,15 @@ export type QuerySalariesByIdsArgs = {
 export type QuerySalariesByMonthArgs = {
   jobId?: InputMaybe<Scalars['String']['input']>;
   month: Scalars['String']['input'];
+};
+
+
+export type QuerySecurityCardsArgs = {
+  cardType: Scalars['String']['input'];
+  dutyId?: InputMaybe<Scalars['String']['input']>;
+  dutyShiftId?: InputMaybe<Scalars['String']['input']>;
+  kind: Scalars['String']['input'];
+  personIds: Array<Scalars['String']['input']>;
 };
 
 
@@ -6864,6 +8010,12 @@ export type ReferenceDutyType = {
   name?: Maybe<Scalars['String']['output']>;
 };
 
+export type ReferenceJobType = {
+  __typename?: 'ReferenceJobType';
+  _id?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+};
+
 export type ReferenceOrgLocationType = {
   __typename?: 'ReferenceOrgLocationType';
   _id?: Maybe<Scalars['String']['output']>;
@@ -6887,6 +8039,25 @@ export type ReferenceStockItemType = {
   unitOfMeasurement?: Maybe<Scalars['String']['output']>;
 };
 
+export type SalaryBonusType = {
+  __typename?: 'SalaryBonusType';
+  amount?: Maybe<Scalars['Float']['output']>;
+  bonusId?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  runId?: Maybe<Scalars['String']['output']>;
+};
+
+export type SalaryLoanDeductionInput = {
+  amount: Scalars['Float']['input'];
+  loanId: Scalars['String']['input'];
+};
+
+export type SalaryLoanDeductionType = {
+  __typename?: 'SalaryLoanDeductionType';
+  amount?: Maybe<Scalars['Float']['output']>;
+  loanId?: Maybe<Scalars['String']['output']>;
+};
+
 export type SalaryType = {
   __typename?: 'SalaryType';
   _id?: Maybe<Scalars['String']['output']>;
@@ -6894,20 +8065,23 @@ export type SalaryType = {
   approvedOn?: Maybe<Scalars['String']['output']>;
   approver?: Maybe<PersonType>;
   arrears?: Maybe<Scalars['Int']['output']>;
+  benefits?: Maybe<Array<Maybe<BenefitLineType>>>;
+  bonuses?: Maybe<Array<Maybe<SalaryBonusType>>>;
   closingLoan?: Maybe<Scalars['Int']['output']>;
   createdAt?: Maybe<Scalars['String']['output']>;
   createdBy?: Maybe<Scalars['String']['output']>;
+  deductibleLoans?: Maybe<Array<Maybe<HrLoanType>>>;
   job?: Maybe<JobType>;
   jobId?: Maybe<Scalars['String']['output']>;
-  karkun?: Maybe<PersonType>;
+  karkun?: Maybe<HrEmployeeType>;
   karkunId?: Maybe<Scalars['String']['output']>;
   loanDeduction?: Maybe<Scalars['Int']['output']>;
+  loanDeductions?: Maybe<Array<Maybe<SalaryLoanDeductionType>>>;
   month?: Maybe<Scalars['String']['output']>;
   netPayment?: Maybe<Scalars['Int']['output']>;
   newLoan?: Maybe<Scalars['Int']['output']>;
   openingLoan?: Maybe<Scalars['Int']['output']>;
   otherDeduction?: Maybe<Scalars['Int']['output']>;
-  rashanMadad?: Maybe<Scalars['Int']['output']>;
   salary?: Maybe<Scalars['Int']['output']>;
   updatedAt?: Maybe<Scalars['String']['output']>;
   updatedBy?: Maybe<Scalars['String']['output']>;
@@ -6934,6 +8108,47 @@ export type ScheduledJobsFilterType = {
   pageIndex?: InputMaybe<Scalars['String']['input']>;
   pageSize?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type SecurityCardPeopleFilter = {
+  card?: InputMaybe<Scalars['String']['input']>;
+  dutyId?: InputMaybe<Scalars['String']['input']>;
+  dutyShiftId?: InputMaybe<Scalars['String']['input']>;
+  jobId?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type SecurityCardPersonType = {
+  __typename?: 'SecurityCardPersonType';
+  _id?: Maybe<Scalars['String']['output']>;
+  bloodGroup?: Maybe<Scalars['String']['output']>;
+  cardBarcodeGeneratedAt?: Maybe<Scalars['String']['output']>;
+  cardBarcodeId?: Maybe<Scalars['String']['output']>;
+  dutyNames?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+  imageThumbnailUrl?: Maybe<Scalars['String']['output']>;
+  imageUrl?: Maybe<Scalars['String']['output']>;
+  jobName?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+};
+
+export type SecurityCardType = {
+  __typename?: 'SecurityCardType';
+  _id?: Maybe<Scalars['String']['output']>;
+  barcodeId?: Maybe<Scalars['String']['output']>;
+  bloodGroup?: Maybe<Scalars['String']['output']>;
+  imageUrl?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  percentage?: Maybe<Scalars['Int']['output']>;
+  roleName?: Maybe<Scalars['String']['output']>;
+  shiftNames?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+};
+
+export type SecurityCardsType = {
+  __typename?: 'SecurityCardsType';
+  cards?: Maybe<Array<Maybe<SecurityCardType>>>;
+  meetingDate?: Maybe<Scalars['String']['output']>;
 };
 
 export type SecurityEventDutyType = {

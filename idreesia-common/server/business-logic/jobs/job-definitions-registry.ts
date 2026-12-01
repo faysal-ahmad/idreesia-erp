@@ -1,13 +1,15 @@
 import type { Job } from 'agenda';
-import { addMonths, format, startOfMonth } from 'date-fns';
+import { format, startOfMonth } from 'date-fns';
 
-import { createMonthlySalaries } from 'meteor/idreesia-common/server/business-logic/hr/create-monthly-salaries';
+import { createMonthlySalaries } from 'meteor/idreesia-common/server/business-logic/hr-employees/create-monthly-salaries';
+import { createTodayEmployeeDayAttendances } from 'meteor/idreesia-common/server/business-logic/hr-employees/employee-roster';
+import { markEmployeeAbsences } from 'meteor/idreesia-common/server/business-logic/hr-employees/employee-absences';
 import { backfillImageVectorData } from 'meteor/idreesia-common/server/business-logic/common/backfill-image-vector-data';
 import { publishExpiringLockNotifications } from 'meteor/idreesia-common/server/business-logic/dms';
 import { purgeNotifications } from 'meteor/idreesia-common/server/headless';
 import { createTodayDayRecords } from 'meteor/idreesia-common/server/business-logic/duties-attendance';
-import { createTodayDutyDayAttendances } from 'meteor/idreesia-common/server/business-logic/hr/duty-planning';
-import { markAttendanceFromCheckIns } from 'meteor/idreesia-common/server/business-logic/hr/duty-check-in-attendance';
+import { createTodayDutyDayAttendances } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/duty-planning';
+import { markAttendanceFromCheckIns } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/duty-check-in-attendance';
 import { getSystemUser } from './system-user';
 import { createProgressReporter } from './report-progress';
 
@@ -34,13 +36,8 @@ const JOB_DEFINITIONS_REGISTRY: JobDefinitionSeed[] = [
       const systemUser = await getSystemUser();
       const currentMonth = startOfMonth(new Date());
       const formattedCurrentMonth = format(currentMonth, 'MM-yyyy');
-      const formattedPreviousMonth = format(
-        addMonths(currentMonth, -1),
-        'MM-yyyy'
-      );
       await createMonthlySalaries(
         formattedCurrentMonth,
-        formattedPreviousMonth,
         systemUser,
         createProgressReporter(agendaJob)
       );
@@ -55,6 +52,14 @@ const JOB_DEFINITIONS_REGISTRY: JobDefinitionSeed[] = [
     },
   },
   {
+    name: 'create-employee-day-attendances',
+    displayName: 'Create Employee Day Attendances',
+    defaultSchedule: '5 0 * * *',
+    handler: async agendaJob => {
+      await createTodayEmployeeDayAttendances(createProgressReporter(agendaJob));
+    },
+  },
+  {
     name: 'mark-duty-attendance-from-check-ins',
     displayName: 'Mark Duty Attendance From Check-Ins',
     // After the day (and any shift that runs past midnight) is over: marks
@@ -63,6 +68,21 @@ const JOB_DEFINITIONS_REGISTRY: JobDefinitionSeed[] = [
     handler: async agendaJob => {
       const systemUser = await getSystemUser();
       await markAttendanceFromCheckIns(
+        systemUser,
+        undefined,
+        createProgressReporter(agendaJob)
+      );
+    },
+  },
+  {
+    name: 'mark-employee-absences',
+    displayName: 'Mark Employee Absences',
+    // After the day is over: marks yesterday's rostered employees with no
+    // recorded attendance (and not on full day leave) absent.
+    defaultSchedule: '0 4 * * *',
+    handler: async agendaJob => {
+      const systemUser = await getSystemUser();
+      await markEmployeeAbsences(
         systemUser,
         undefined,
         createProgressReporter(agendaJob)

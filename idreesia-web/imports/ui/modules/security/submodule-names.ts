@@ -8,6 +8,8 @@ const SubModuleNames = {
   eventLangarLocations: 'Event Langar Locations',
   eventCardVerification: 'Event Card Verification',
   dutyCardVerification: 'Duty Card Verification',
+  securityCardsKarkuns: 'Security Cards - Karkuns',
+  securityCardsEmployees: 'Security Cards - Employees',
   visitorStayReport: "Visitor's Stay Report",
   securityServerChannels: 'Security Server Channels',
   securityServerProfiles: 'Security Server Profiles',

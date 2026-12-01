@@ -1,0 +1,14 @@
+/* Security cards: centre the barcode in the card and shrink it to fit the
+ * card's width (the SVG keeps its aspect ratio through its viewBox). */
+.security_card_barcode {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 3px 4px;
+  box-sizing: border-box;
+}
+
+.security_card_barcode svg {
+  max-width: 100%;
+  height: auto;
+}

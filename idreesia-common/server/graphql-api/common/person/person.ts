@@ -71,13 +71,27 @@ type PersonKarkunDataType {
   attachments: [Attachment]
 }
 
+# Employment details. Only HrEmployeeType exposes them, and only the employee
+# and leave queries return that type: no PersonType query, karkun management's
+# included, ever reaches them.
 type PersonEmployeeDataType {
   jobId: String
+  workingDays: [String]
+  reportsToPersonId: String
+  employmentStatus: String
   employmentStartDate: String
   employmentEndDate: String
+  probationEndDate: String
+  confirmationDate: String
   bankAccountDetails: String
+  # The current pay; its history is in the employment events.
+  salary: Float
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+  benefits: [BenefitLineType]
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
 
   job: JobType
+  reportsTo: PersonType
 }
 
 type PersonType {
@@ -90,7 +104,6 @@ type PersonType {
   sharedData: PersonSharedDataType
   visitorData: PersonVisitorDataType
   karkunData: PersonKarkunDataType
-  employeeData: PersonEmployeeDataType
   createdAt: String
   createdBy: String
   updatedAt: String

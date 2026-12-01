@@ -35,6 +35,14 @@ const SecurityPermissionCatalog: SecurityPermissionGroup[] = [
     ],
   },
   {
+    featureKey: 'security-cards',
+    featureName: 'Security Cards',
+    permissions: [
+      { key: Permissions.SECURITY_VIEW_CARDS, name: 'View Security Cards', description: 'See karkuns and employees, and print their cards' },
+      { key: Permissions.SECURITY_MANAGE_CARDS, name: 'Manage Security Cards', description: 'Generate new karkun and employee cards, which stops the previous cards from working' },
+    ],
+  },
+  {
     featureKey: 'security-server',
     featureName: 'Security Server',
     permissions: [

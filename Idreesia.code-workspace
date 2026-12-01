@@ -1,19 +1,20 @@
 {
   "folders": [
     {
+      "name": "idreesia-erp",
       "path": "."
     },
     {
+      "name": "idreesia-security-server",
       "path": "../idreesia-security-server"
     },
     {
+      "name": "idreesia-erp.wiki",
+      "path": "../idreesia-erp.wiki"
+    },
+    {
+      "name": "_plan_documents",
       "path": "../_plan_documents"
-    },
-    {
-      "path": "../public-web-app-v2"
-    },
-    {
-      "path": "../mobile-flutter-version"
     }
   ],
   "settings": {}

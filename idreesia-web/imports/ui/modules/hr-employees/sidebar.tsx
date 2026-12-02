@@ -47,7 +47,7 @@ const menuItems = [
       {
         key: 'roster',
         icon: <CalendarOutlined style={IconStyle} />,
-        label: "Job's Roster",
+        label: "Job Roster",
       },
       {
         key: 'attendance-report',

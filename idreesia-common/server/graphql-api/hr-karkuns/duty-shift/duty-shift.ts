@@ -5,6 +5,7 @@ type DutyShiftType {
   _id: String
   dutyId: String
   name: String
+  urduName: String
   startTime: String
   endTime: String
 
@@ -25,6 +26,7 @@ extend type Query {
 extend type Mutation {
   createDutyShift(
     name: String!
+    urduName: String
     dutyId: String!
     startTime: String
     endTime: String
@@ -33,6 +35,7 @@ extend type Mutation {
   updateDutyShift(
     _id: String!
     name: String!
+    urduName: String
     dutyId: String!
     startTime: String
     endTime: String

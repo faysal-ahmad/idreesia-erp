@@ -1,15 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DutyDayAttendances, DutyShifts } from 'meteor/idreesia-common/server/collections/hr';
+import { People } from 'meteor/idreesia-common/server/collections/common';
+import {
+  DutyDayAttendances,
+  DutyShifts,
+  EmployeeDayAttendances,
+  Jobs,
+  LeaveRequests,
+} from 'meteor/idreesia-common/server/collections/hr';
 
 import {
   attendanceFromCheckIn,
   markAttendanceFromCheckIns,
 } from './duty-check-in-attendance';
-import { checkInKarkun, checkOutKarkun } from './attendance-kiosk';
+import { checkIn, checkOut } from './attendance-kiosk';
 
 // Face matching needs OpenCV, which only exists inside Meteor.
-vi.mock('../common/find-karkun-by-face-image', () => ({}));
+vi.mock('../common/find-person-by-face-image', () => ({}));
 
 const user = { _id: 'system' };
 // Karachi is UTC+5: a 06:00 shift starts at 01:00Z.
@@ -145,15 +152,15 @@ describe('check in and check out', () => {
   });
 
   it('checks in to the first duty that has not ended, then the next', async () => {
-    await checkInKarkun('k1');
+    await checkIn('k1');
     let mid = (await DutyDayAttendances.findOneAsync({ shiftId: 'mid' })) as any;
     expect(mid.karkuns[0].checkInAt).toEqual(NOW);
 
-    await checkInKarkun('k1');
+    await checkIn('k1');
     const late = (await DutyDayAttendances.findOneAsync({ shiftId: 'late' })) as any;
     expect(late.karkuns[0].checkInAt).toEqual(NOW);
 
-    await expect(checkInKarkun('k1')).rejects.toMatchObject({
+    await expect(checkIn('k1')).rejects.toMatchObject({
       extensions: { code: 'NOT_FOUND' },
     });
     mid = (await DutyDayAttendances.findOneAsync({ shiftId: 'early' })) as any;
@@ -161,17 +168,81 @@ describe('check in and check out', () => {
   });
 
   it('checks out of the most recent check in, once', async () => {
-    await expect(checkOutKarkun('k1')).rejects.toMatchObject({
+    await expect(checkOut('k1')).rejects.toMatchObject({
       extensions: { code: 'NOT_FOUND' },
     });
 
-    await checkInKarkun('k1');
+    await checkIn('k1');
     vi.setSystemTime(new Date('2024-01-10T05:00:00Z'));
-    await checkOutKarkun('k1');
+    await checkOut('k1');
 
     const mid = (await DutyDayAttendances.findOneAsync({ shiftId: 'mid' })) as any;
     expect(mid.karkuns[0].checkOutAt).toEqual(new Date('2024-01-10T05:00:00Z'));
-    await expect(checkOutKarkun('k1')).rejects.toMatchObject({
+    await expect(checkOut('k1')).rejects.toMatchObject({
+      extensions: { code: 'NOT_FOUND' },
+    });
+  });
+});
+
+describe('employee check in and check out', () => {
+  const NOW = new Date('2024-01-10T04:00:00Z'); // 09:00 Karachi
+
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    await People.insertAsync({
+      _id: 'e1',
+      isEmployee: true,
+      sharedData: { name: 'Zaid' },
+      employeeData: { jobId: 'j1', employmentStatus: 'confirmed' },
+    } as any);
+    // 08:00-16:00 Karachi.
+    await Jobs.insertAsync({
+      _id: 'j1',
+      name: 'Cook',
+      startTime: '2024-01-01T03:00:00Z',
+      endTime: '2024-01-01T11:00:00Z',
+    } as any);
+  });
+
+  it("checks in to and out of the employee's job today, once each", async () => {
+    await checkIn('e1');
+    let record = (await EmployeeDayAttendances.findOneAsync({
+      jobId: 'j1',
+      date: '2024-01-10',
+    })) as any;
+    expect(record.employees[0].checkInAt).toEqual(NOW);
+    await expect(checkIn('e1')).rejects.toMatchObject({
+      extensions: { code: 'NOT_FOUND' },
+    });
+
+    vi.setSystemTime(new Date('2024-01-10T11:00:00Z'));
+    await checkOut('e1');
+    record = (await EmployeeDayAttendances.findOneAsync({ jobId: 'j1' })) as any;
+    expect(record.employees[0].checkOutAt).toEqual(new Date('2024-01-10T11:00:00Z'));
+    await expect(checkOut('e1')).rejects.toMatchObject({
+      extensions: { code: 'NOT_FOUND' },
+    });
+  });
+
+  it('has nothing to check in to on a full day leave', async () => {
+    await LeaveRequests.insertAsync({
+      personId: 'e1',
+      leaveTypeId: 'lt1',
+      fromDate: '2024-01-10',
+      toDate: '2024-01-10',
+      halfDay: false,
+      days: 1,
+      status: 'approved',
+    } as any);
+    await expect(checkIn('e1')).rejects.toMatchObject({
+      extensions: { code: 'NOT_FOUND' },
+    });
+  });
+
+  it('has nothing to check in to once the job has ended', async () => {
+    vi.setSystemTime(new Date('2024-01-10T12:00:00Z'));
+    await expect(checkIn('e1')).rejects.toMatchObject({
       extensions: { code: 'NOT_FOUND' },
     });
   });

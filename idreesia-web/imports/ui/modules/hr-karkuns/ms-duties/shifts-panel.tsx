@@ -12,6 +12,7 @@ export interface DutyShiftRow {
   _id: string;
   dutyId?: string | null;
   name: string;
+  urduName?: string | null;
   startTime?: string | null;
   endTime?: string | null;
   canDelete?: boolean | null;
@@ -48,6 +49,11 @@ const DutyShiftsPanel = ({ shifts, onAdd, onEdit }: Props) => {
           {text}
         </Button>
       ),
+    },
+    {
+      title: 'Urdu Name',
+      dataIndex: 'urduName',
+      key: 'urduName',
     },
     {
       title: 'Start Time',

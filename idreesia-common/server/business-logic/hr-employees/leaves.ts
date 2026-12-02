@@ -22,6 +22,7 @@ import {
   formatKarachiDate,
   isCalendarDate,
 } from '../hr-common/duty-planning-dates';
+import { clearAbsencesForLeave, markCancelledLeaveDays } from './employee-absences';
 import { assertValidReportsTo } from './employee-info';
 import { getEmploymentStatus } from './employment-lifecycle';
 import { hrError } from '../hr-common/errors';
@@ -678,18 +679,28 @@ async function moveLeaveRequest(
   });
 }
 
-/** Approves a submitted request. Going over the balance doesn't block. */
+/**
+ * Approves a submitted request. Going over the balance doesn't block. A full
+ * day leave takes the employee off the roster for its days; any of those
+ * days already marked absent (the leave was approved late) lose the mark.
+ */
 export async function approveLeaveRequest(_id: string, user: UserRef) {
-  return moveLeaveRequest(
-    _id,
-    [LeaveRequestStatus.SUBMITTED],
-    {
-      status: LeaveRequestStatus.APPROVED,
-      approvedAt: new Date(),
-      approvedBy: user._id,
-    },
-    user
-  );
+  return runInTransaction(async () => {
+    const approved = (await moveLeaveRequest(
+      _id,
+      [LeaveRequestStatus.SUBMITTED],
+      {
+        status: LeaveRequestStatus.APPROVED,
+        approvedAt: new Date(),
+        approvedBy: user._id,
+      },
+      user
+    )) as
+      | { personId: string; fromDate: string; toDate: string; halfDay?: boolean | null }
+      | undefined;
+    if (approved) await clearAbsencesForLeave(approved, user);
+    return approved;
+  });
 }
 
 export async function rejectLeaveRequest(
@@ -710,18 +721,29 @@ export async function rejectLeaveRequest(
   );
 }
 
-/** Cancels a submitted or approved request, giving the days back. */
+/**
+ * Cancels a submitted or approved request, giving the days back. Past days
+ * of an approved leave, left unmarked while it stood, are marked from the
+ * employee's check-ins.
+ */
 export async function cancelLeaveRequest(_id: string, user: UserRef) {
-  return moveLeaveRequest(
-    _id,
-    [LeaveRequestStatus.SUBMITTED, LeaveRequestStatus.APPROVED],
-    {
-      status: LeaveRequestStatus.CANCELLED,
-      cancelledAt: new Date(),
-      cancelledBy: user._id,
-    },
-    user
-  );
+  return runInTransaction(async () => {
+    const before = await requireLeaveRequest(_id);
+    const cancelled = (await moveLeaveRequest(
+      _id,
+      [LeaveRequestStatus.SUBMITTED, LeaveRequestStatus.APPROVED],
+      {
+        status: LeaveRequestStatus.CANCELLED,
+        cancelledAt: new Date(),
+        cancelledBy: user._id,
+      },
+      user
+    )) as { personId: string; fromDate: string; toDate: string } | undefined;
+    if (cancelled && before.status === LeaveRequestStatus.APPROVED) {
+      await markCancelledLeaveDays(cancelled, user);
+    }
+    return cancelled;
+  });
 }
 
 // ---------------------------------------------------------------------------

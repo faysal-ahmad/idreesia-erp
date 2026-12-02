@@ -1,12 +1,10 @@
 import React from 'react';
-import { Form, Input, Select, type FormInstance } from 'antd';
-
-import { useAllCommittees } from '/imports/ui/modules/hr-karkuns/common/hooks';
+import { Form, Input, type FormInstance } from 'antd';
 
 export interface DutyFormValues {
   name: string;
+  urduName?: string;
   description?: string;
-  committeeId?: string;
 }
 
 interface DutyFormProps {
@@ -19,13 +17,6 @@ const formItemLayout = {
 };
 
 const DutyForm = ({ form }: DutyFormProps) => {
-  const { allCommittees } = useAllCommittees();
-  const committeeOptions = (allCommittees ?? []).flatMap(committee =>
-    committee?._id && committee.name
-      ? [{ value: committee._id, label: committee.name }]
-      : []
-  );
-
   return (
     <Form
       form={form}
@@ -46,14 +37,8 @@ const DutyForm = ({ form }: DutyFormProps) => {
       >
         <Input />
       </Form.Item>
-      <Form.Item name="committeeId" label="Committee" {...formItemLayout}>
-        <Select
-          allowClear
-          showSearch
-          optionFilterProp="label"
-          placeholder="Committee responsible for this duty"
-          options={committeeOptions}
-        />
+      <Form.Item name="urduName" label="Urdu Name" {...formItemLayout}>
+        <Input />
       </Form.Item>
       <Form.Item name="description" label="Description" {...formItemLayout}>
         <Input.TextArea rows={4} />

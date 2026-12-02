@@ -4,9 +4,7 @@ import {
   getDutyPlanDays,
   getDutyPlanWeek,
   getKarkunDutyAttendanceSheet,
-  setDutyAttendance,
   setDutyDayOverride,
-  setDutyShiftTeam,
 } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/duty-planning';
 
 type ResolverField = ((...args: any[]) => any) | ResolverMap;
@@ -33,18 +31,6 @@ const resolvers: ResolverMap = {
   },
 
   Mutation: {
-    setDutyShiftTeam: async (
-      obj,
-      { dutyId, locationId, shiftId, teamId },
-      { user }
-    ) =>
-      setDutyShiftTeam({
-        dutyId,
-        locationId,
-        shiftId,
-        teamId,
-        user,
-      }),
     setDutyDayOverride: async (
       obj,
       { dutyId, locationId, shiftId, date, addedKarkunIds, absentKarkunIds },
@@ -57,20 +43,6 @@ const resolvers: ResolverMap = {
         date,
         addedKarkunIds,
         absentKarkunIds,
-        user,
-      }),
-    setDutyAttendance: async (
-      obj,
-      { dutyId, locationId, shiftId, date, karkunId, status },
-      { user }
-    ) =>
-      setDutyAttendance({
-        dutyId,
-        locationId,
-        shiftId,
-        date,
-        karkunId,
-        status,
         user,
       }),
   },

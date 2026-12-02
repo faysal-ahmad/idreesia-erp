@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import dayjs from 'dayjs';
 import gql from 'graphql-tag';
 import type { TypedDocumentNode } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
@@ -31,9 +32,11 @@ import type {
   UpdateJobMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
 import { useAllJobs } from '/imports/ui/modules/hr-employees/common/hooks';
+import { formatShiftTime } from '/imports/ui/modules/helpers/shifts';
 
 import NewForm, { type NewJobFormValues } from './new-form';
 import EmploymentSettingsButton from './employment-settings';
+import JobEmployeesPanel from './employees-panel';
 
 const DEFAULT_PAGE_SIZE = 20;
 const TABLE_HEADER_ROW_HEIGHT = 55;
@@ -43,11 +46,26 @@ const CREATE_JOB: TypedDocumentNode<
   CreateJobMutation,
   CreateJobMutationVariables
 > = gql`
-  mutation createJob($name: String!, $description: String) {
-    createJob(name: $name, description: $description) {
+  mutation createJob(
+    $name: String!
+    $urduName: String
+    $description: String
+    $startTime: String
+    $endTime: String
+  ) {
+    createJob(
+      name: $name
+      urduName: $urduName
+      description: $description
+      startTime: $startTime
+      endTime: $endTime
+    ) {
       _id
       name
+      urduName
       description
+      startTime
+      endTime
     }
   }
 `;
@@ -56,8 +74,22 @@ const UPDATE_JOB: TypedDocumentNode<
   UpdateJobMutation,
   UpdateJobMutationVariables
 > = gql`
-  mutation updateJob($id: String!, $name: String!, $description: String) {
-    updateJob(id: $id, name: $name, description: $description) {
+  mutation updateJob(
+    $id: String!
+    $name: String!
+    $urduName: String
+    $description: String
+    $startTime: String
+    $endTime: String
+  ) {
+    updateJob(
+      id: $id
+      name: $name
+      urduName: $urduName
+      description: $description
+      startTime: $startTime
+      endTime: $endTime
+    ) {
       _id
     }
   }
@@ -71,6 +103,13 @@ const REMOVE_JOB: TypedDocumentNode<
     removeJob(_id: $_id)
   }
 `;
+
+const toTimeVariable = (value: unknown): string | null => {
+  if (value == null || value === '') return null;
+  if (dayjs.isDayjs(value)) return value.toISOString();
+  if (value instanceof Date) return value.toISOString();
+  return String(value);
+};
 
 type JobRow = NonNullable<NonNullable<AllJobsQuery['allJobs']>[number]> & {
   _id: string;
@@ -177,7 +216,10 @@ const List = () => {
         createJob({
           variables: {
             name: values.name,
+            urduName: values.urduName?.trim() || null,
             description: values.description,
+            startTime: toTimeVariable(values.startTime),
+            endTime: toTimeVariable(values.endTime),
           },
         })
       )
@@ -194,7 +236,10 @@ const List = () => {
   const handleEditClicked = (record: JobRow) => {
     editForm.setFieldsValue({
       name: record.name,
+      urduName: record.urduName ?? undefined,
       description: record.description ?? undefined,
+      startTime: record.startTime ? dayjs(record.startTime) : undefined,
+      endTime: record.endTime ? dayjs(record.endTime) : undefined,
     });
     setEditingJobId(record._id);
   };
@@ -212,7 +257,10 @@ const List = () => {
           variables: {
             id: editingJobId as string,
             name: values.name,
+            urduName: values.urduName?.trim() || null,
             description: values.description,
+            startTime: toTimeVariable(values.startTime),
+            endTime: toTimeVariable(values.endTime),
           },
         })
       )
@@ -277,6 +325,25 @@ const List = () => {
           {text}
         </Button>
       ),
+    },
+    {
+      title: 'Urdu Name',
+      dataIndex: 'urduName',
+      key: 'urduName',
+    },
+    {
+      title: 'Start Time',
+      dataIndex: 'startTime',
+      key: 'startTime',
+      width: 120,
+      render: (value: string | null | undefined) => formatShiftTime(value),
+    },
+    {
+      title: 'End Time',
+      dataIndex: 'endTime',
+      key: 'endTime',
+      width: 120,
+      render: (value: string | null | undefined) => formatShiftTime(value),
     },
     {
       title: 'Description',
@@ -353,6 +420,12 @@ const List = () => {
           tableLayout="fixed"
           pagination={false}
           scroll={{ y: scrollY }}
+          expandable={{
+            expandedRowRender: (record: JobRow) => (
+              <JobEmployeesPanel jobId={record._id} />
+            ),
+            rowExpandable: (record: JobRow) => (record.usedCount ?? 0) > 0,
+          }}
           footer={() => (
             <Pagination
               current={safePageIndex + 1}

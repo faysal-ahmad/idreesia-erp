@@ -8,14 +8,23 @@ type TeamMemberType {
   karkun: PersonBasicType
 }
 
+type TeamAssignmentType {
+  dutyId: String
+  locationId: String
+  shiftId: String
+  startDate: String
+  location: DutyLocationType
+  shift: DutyShiftType
+}
+
 type TeamType {
   _id: String
   name: String
-  color: String
   description: String
   dutyId: String
   members: [TeamMemberType]
   duty: DutyType
+  assignment: TeamAssignmentType
 
   createdAt: String
   createdBy: String
@@ -29,9 +38,9 @@ extend type Query {
 }
 
 extend type Mutation {
-  createTeam(name: String!, color: String, description: String, dutyId: String!): TeamType
+  createTeam(name: String!, description: String, dutyId: String!, locationId: String, shiftId: String): TeamType
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
-  updateTeam(id: String!, name: String!, color: String, description: String, dutyId: String!): TeamType
+  updateTeam(id: String!, name: String!, description: String, dutyId: String!, locationId: String, shiftId: String): TeamType
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
   removeTeam(_id: String!): Int
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])

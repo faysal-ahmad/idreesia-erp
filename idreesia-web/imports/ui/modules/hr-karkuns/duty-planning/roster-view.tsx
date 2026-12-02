@@ -6,7 +6,6 @@ import { message } from '/imports/ui/antd-feedback';
 
 import type {
   DutyPlanDaysQuery,
-  DutyPlanTeamsQuery,
   DutyPlanWeekQuery,
 } from 'meteor/idreesia-common/types/client-operations';
 import { PersonPickerDrawer } from '/imports/ui/modules/helpers/controls';
@@ -14,13 +13,10 @@ import { hrPickerKarkunSource } from '/imports/ui/modules/hr-karkuns/karkuns/gql
 
 import {
   DUTY_PLAN_DAYS,
-  DUTY_PLAN_TEAMS,
   DUTY_PLAN_WEEK,
   SET_DUTY_DAY_OVERRIDE,
-  SET_DUTY_SHIFT_TEAM,
 } from './gql';
-import SlotModal from './edit/slot-modal';
-import WeekView from './edit/week-view';
+import DutyRosterBoard from './roster-board';
 
 export interface PlanDuty {
   _id: string;
@@ -36,20 +32,16 @@ interface Props {
   duty: PlanDuty;
   location: PlanLocation;
   startDate: string;
-  dayCount?: number;
-  showImages?: boolean;
+  dayCount: number;
+  showImages: boolean;
 }
 
-export interface PlanWeeklyViewHandle {
+export interface DutyRosterViewHandle {
   refresh: () => Promise<unknown>;
 }
 
 type WeekData = NonNullable<DutyPlanWeekQuery['dutyPlanWeek']>;
 type WeekShift = NonNullable<NonNullable<WeekData['shifts']>[number]>;
-type WeekSlot = NonNullable<NonNullable<WeekData['slots']>[number]>;
-type TeamOption = NonNullable<
-  NonNullable<DutyPlanTeamsQuery['allTeams']>[number]
->;
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : '';
@@ -62,12 +54,9 @@ type DayCard = NonNullable<NonNullable<DaysResult['days']>[number]> & {
   date: string;
 };
 
-const PlanWeeklyView = React.forwardRef<PlanWeeklyViewHandle, Props>(
-  ({ duty, location, startDate, dayCount = 7, showImages = false }, ref) => {
-    const [editingShift, setEditingShift] = useState<{
-      shiftId: string;
-      shiftName: string;
-    } | null>(null);
+/** A duty location's roster for `dayCount` days from `startDate`. */
+const DutyRosterView = React.forwardRef<DutyRosterViewHandle, Props>(
+  ({ duty, location, startDate, dayCount, showImages }, ref) => {
     const [addingFor, setAddingFor] = useState<{
       shiftId: string;
       date: string;
@@ -87,12 +76,6 @@ const PlanWeeklyView = React.forwardRef<PlanWeeklyViewHandle, Props>(
       fetchPolicy: 'cache-and-network',
       notifyOnNetworkStatusChange: true,
     });
-    const { data: teamsData } = useQuery(DUTY_PLAN_TEAMS, {
-      fetchPolicy: 'cache-and-network',
-    });
-    const [setShiftTeam, { loading: savingSlot }] = useMutation(
-      SET_DUTY_SHIFT_TEAM
-    );
     const [setDayOverride] = useMutation(SET_DUTY_DAY_OVERRIDE);
 
     const week = data?.dutyPlanWeek;
@@ -100,13 +83,6 @@ const PlanWeeklyView = React.forwardRef<PlanWeeklyViewHandle, Props>(
       (shift): shift is WeekShift & { _id: string; name: string } =>
         shift?._id != null && shift.name != null
     );
-    const slots = (week?.slots ?? []).filter(
-      (slot): slot is WeekSlot & { shiftId: string } => slot?.shiftId != null
-    );
-    const teams = ((teamsData?.allTeams ?? []).filter(
-      (team): team is TeamOption & { _id: string; name: string } =>
-        team?._id != null && team.name != null && team.dutyId === duty._id
-    )) as Array<TeamOption & { _id: string; name: string }>;
 
     const reportError = (error: unknown) => {
       const text = errorMessage(error);
@@ -151,10 +127,6 @@ const PlanWeeklyView = React.forwardRef<PlanWeeklyViewHandle, Props>(
       );
     }
 
-    const editingAssignment = editingShift
-      ? slots.find(slot => slot.shiftId === editingShift.shiftId)
-      : undefined;
-
     return (
       <div className="duty-roster-page">
         <h3 className="duty-roster-range">
@@ -169,43 +141,13 @@ const PlanWeeklyView = React.forwardRef<PlanWeeklyViewHandle, Props>(
           />
         ) : null}
 
-        <WeekView
+        <DutyRosterBoard
           columns={dayCount}
           showImages={showImages}
           loading={daysLoading && !daysView}
           days={assignmentDays}
-          onSetTeam={setEditingShift}
           onAddKarkun={(shiftId, date) => setAddingFor({ shiftId, date })}
           onChangeOverride={saveOverride}
-        />
-
-        <SlotModal
-          open={editingShift != null}
-          shiftName={editingShift?.shiftName ?? ''}
-          teams={teams.map(team => ({
-            _id: team._id,
-            name: team.name,
-            color: team.color,
-          }))}
-          teamId={editingAssignment?.teamId}
-          confirmLoading={savingSlot}
-          onCancel={() => setEditingShift(null)}
-          onSave={teamId => {
-            if (!editingShift) return;
-            setShiftTeam({
-              variables: {
-                ...planKey,
-                shiftId: editingShift.shiftId,
-                teamId,
-              },
-            })
-              .then(() => {
-                message.success('Team saved. The change applies from tomorrow.', 3);
-                setEditingShift(null);
-                return refresh();
-              })
-              .catch(reportError);
-          }}
         />
 
         <PersonPickerDrawer
@@ -243,4 +185,4 @@ const PlanWeeklyView = React.forwardRef<PlanWeeklyViewHandle, Props>(
   }
 );
 
-export default PlanWeeklyView;
+export default DutyRosterView;

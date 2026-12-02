@@ -105,20 +105,52 @@ afterEach(() => {
 });
 
 describe('searchSecurityCardPeople', () => {
-  it('lists karkuns with their duties and card', async () => {
-    const result = await searchSecurityCardPeople('karkun');
-    expect(result.data.map(row => row._id)).toEqual(['k2', 'e1', 'k1']);
-    const zaid = result.data.find(row => row._id === 'k1')!;
-    expect(zaid.dutyNames).toEqual(['Bag Room', 'Gate']);
-    expect(result.data.find(row => row._id === 'k2')!.cardBarcodeId).toBe('old-k2');
+  // k3 is rostered on Bag Room through t3. k1 is rostered on Gate through t1;
+  // its Bag Room team t2 has no shift. k2 is on no team, e1 is an employee.
+  beforeEach(async () => {
+    await People.insertAsync({
+      _id: 'k3',
+      isKarkun: true,
+      sharedData: { name: 'Hamza' },
+      karkunData: { cityLocationId: 'mul', cardBarcodeId: 'card-k3' },
+    } as any);
+    await DutyShifts.insertAsync({ _id: 'sh2', dutyId: 'd2', name: 'Evening' } as any);
+    await Teams.insertAsync({
+      _id: 't3',
+      name: 'Team C',
+      dutyId: 'd2',
+      members: [{ karkunId: 'k3' }],
+    } as any);
+    await DutyTeamAssignments.insertAsync({
+      dutyId: 'd2',
+      locationId: 'l1',
+      shiftId: 'sh2',
+      teamId: 't3',
+      startDate: '2024-01-01',
+    } as any);
   });
 
-  it('filters karkuns by duty and by card', async () => {
+  it('lists only rostered karkuns who are not employees, with their duties and card', async () => {
+    const result = await searchSecurityCardPeople('karkun');
+    expect(result.data.map(row => row._id)).toEqual(['k3', 'k1']);
+    expect(result.totalResults).toBe(2);
+    const zaid = result.data.find(row => row._id === 'k1')!;
+    // t2 has no shift, so Bag Room isn't one of k1's duties.
+    expect(zaid.dutyNames).toEqual(['Gate']);
+    expect(result.data.find(row => row._id === 'k3')!.cardBarcodeId).toBe('card-k3');
+  });
+
+  it('filters karkuns by rostered duty and shift, and by card', async () => {
     const byDuty = await searchSecurityCardPeople('karkun', { dutyId: 'd2' });
-    expect(byDuty.data.map(row => row._id)).toEqual(['k1']);
+    expect(byDuty.data.map(row => row._id)).toEqual(['k3']);
+    const byShift = await searchSecurityCardPeople('karkun', {
+      dutyId: 'd1',
+      dutyShiftId: 'sh1',
+    });
+    expect(byShift.data.map(row => row._id)).toEqual(['k1']);
 
     const withCard = await searchSecurityCardPeople('karkun', { card: 'with' });
-    expect(withCard.data.map(row => row._id)).toEqual(['k2', 'e1']);
+    expect(withCard.data.map(row => row._id)).toEqual(['k3']);
     const withoutCard = await searchSecurityCardPeople('karkun', { card: 'without' });
     expect(withoutCard.data.map(row => row._id)).toEqual(['k1']);
   });
@@ -210,6 +242,17 @@ describe('getSecurityCards', () => {
     ]);
   });
 
+  it("prints the job's Urdu name on employee cards when it has one", async () => {
+    await People.updateAsync('e1', { $set: { 'employeeData.cardBarcodeId': 'emp-e1' } });
+    await Jobs.updateAsync('j1', { $set: { urduName: 'باورچی' } });
+    const result = await getSecurityCards({
+      kind: 'employee',
+      cardType: 'identity',
+      personIds: ['e1'],
+    });
+    expect(result.cards[0]).toMatchObject({ roleName: 'باورچی' });
+  });
+
   it('prints meeting cards for everyone with the month barcode and last month attendance', async () => {
     await day('2024-01-02', 'd1', [{ karkunId: 'k1', name: 'Zaid', attendance: 'present' }]);
     await day('2024-01-03', 'd2', [{ karkunId: 'k1', name: 'Zaid', attendance: 'absent' }]);
@@ -224,7 +267,7 @@ describe('getSecurityCards', () => {
       ['k2', 'k2-022024', 0],
       ['k1', 'k1-022024', 50],
     ]);
-    expect(result.cards[1]).toMatchObject({ roleName: 'Bag Room, Gate', bloodGroup: 'B+' });
+    expect(result.cards[1]).toMatchObject({ roleName: 'Gate', bloodGroup: 'B+' });
 
     const oneDuty = await getSecurityCards({
       kind: 'karkun',

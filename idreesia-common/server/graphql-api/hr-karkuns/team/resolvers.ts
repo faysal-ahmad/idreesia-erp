@@ -1,8 +1,16 @@
-import { Duties, Teams } from 'meteor/idreesia-common/server/collections/hr';
-import { teamIsAssigned } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/duty-planning';
+import {
+  Duties,
+  DutyLocations,
+  DutyShifts,
+  Teams,
+} from 'meteor/idreesia-common/server/collections/hr';
+import { getTeamAssignment } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/duty-planning';
 import {
   addTeamMember,
+  createTeam,
+  removeTeam,
   removeTeamMember,
+  updateTeam,
   updateTeamMember,
   updateTeamMemberDays,
 } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/teams';
@@ -12,36 +20,18 @@ interface ResolverMap {
   [key: string]: ResolverField;
 }
 
-const ensureDuty = async (dutyId: string | null | undefined) => {
-  if (!dutyId) {
-    throw new Error('Please select a duty for the team.');
-  }
-  const duty = await Duties.findOneAsync(dutyId);
-  if (!duty || duty.isMehfilDuty) {
-    throw new Error('Please select a valid duty.');
-  }
-};
-
-const ensureDutyChangeIsAllowed = async (
-  teamId: string,
-  nextDutyId: string
-) => {
-  const existingTeam = await Teams.findOneAsync(teamId);
-  if (!existingTeam) throw new Error('Team not found.');
-  if (existingTeam.dutyId === nextDutyId) return;
-  if (await teamIsAssigned(teamId)) {
-    throw new Error(
-      'This team is assigned in duty planning, so its duty cannot be changed.'
-    );
-  }
-};
-
 const resolvers: ResolverMap = {
   TeamType: {
     duty: async team => {
       if (!team.dutyId) return null;
       return Duties.findOneAsync(team.dutyId);
     },
+    assignment: async team => (await getTeamAssignment(team._id)) ?? null,
+  },
+
+  TeamAssignmentType: {
+    location: async assignment => DutyLocations.findOneAsync(assignment.locationId),
+    shift: async assignment => DutyShifts.findOneAsync(assignment.shiftId),
   },
 
   TeamMemberType: {
@@ -56,55 +46,32 @@ const resolvers: ResolverMap = {
   },
 
   Mutation: {
-    createTeam: async (obj, { name, color, description, dutyId }, { user }) => {
-      await ensureDuty(dutyId);
-
-      const date = new Date();
-      const teamId = await Teams.insertAsync({
-        name,
-        color,
-        description,
-        dutyId,
-        members: [],
-        createdAt: date,
-        createdBy: user._id,
-        updatedAt: date,
-        updatedBy: user._id,
-      });
-
+    createTeam: async (
+      obj,
+      { name, description, dutyId, locationId, shiftId },
+      { user }
+    ) => {
+      const teamId = await createTeam(
+        { name, description, dutyId, locationId, shiftId },
+        user
+      );
       return Teams.findOneAsync(teamId);
     },
 
     updateTeam: async (
       obj,
-      { id, name, color, description, dutyId },
+      { id, name, description, dutyId, locationId, shiftId },
       { user }
     ) => {
-      await ensureDuty(dutyId);
-      await ensureDutyChangeIsAllowed(id, dutyId);
-
-      await Teams.updateAsync(id, {
-        $set: {
-          name,
-          color,
-          description,
-          dutyId,
-          updatedAt: new Date(),
-          updatedBy: user._id,
-        },
-      });
-
+      await updateTeam(
+        id,
+        { name, description, dutyId, locationId, shiftId },
+        user
+      );
       return Teams.findOneAsync(id);
     },
 
-    removeTeam: async (obj, { _id }) => {
-      if (await teamIsAssigned(_id)) {
-        throw new Error(
-          'This team is assigned in duty planning and cannot be deleted.'
-        );
-      }
-      return Teams.removeAsync(_id);
-    },
+    removeTeam: async (obj, { _id }) => removeTeam(_id),
 
     addTeamMember: async (obj, { teamId, karkunId, daysOfWeek }) => {
       await addTeamMember(teamId, karkunId, daysOfWeek);

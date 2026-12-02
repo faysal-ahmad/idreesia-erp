@@ -8,7 +8,6 @@ import { type History } from 'history';
 import {
   AuditOutlined,
   CalendarOutlined,
-  CheckCircleOutlined,
   LaptopOutlined,
   SafetyCertificateOutlined,
   SolutionOutlined,
@@ -34,14 +33,9 @@ const menuItems = [
     label: 'Karkuns',
   },
   {
-    key: 'duty-planning',
+    key: 'duty-roster',
     icon: <CalendarOutlined style={IconStyle} />,
-    label: 'Duty Planning',
-  },
-  {
-    key: 'duty-attendance',
-    icon: <CheckCircleOutlined style={IconStyle} />,
-    label: 'Duty Attendance',
+    label: 'Duty Roster',
   },
   {
     key: 'attendance-report',
@@ -116,16 +110,10 @@ const menuRouteMatches: MenuRouteMatch[] = [
     matches: pathname => isPath(pathname, paths.attendanceReportPath),
   },
   {
-    key: 'duty-planning',
+    key: 'duty-roster',
     openKeys: [],
-    subModuleName: SubModuleNames.dutyPlanning,
-    matches: pathname => isPath(pathname, paths.dutyPlanningPath),
-  },
-  {
-    key: 'duty-attendance',
-    openKeys: [],
-    subModuleName: SubModuleNames.dutyAttendance,
-    matches: pathname => isPath(pathname, paths.dutyAttendancePath),
+    subModuleName: SubModuleNames.dutyRoster,
+    matches: pathname => isPath(pathname, paths.dutyRosterPath),
   },
   {
     key: 'ms-duties',
@@ -206,12 +194,8 @@ const Sidebar = ({ history }: SidebarProps) => {
         history.push(paths.attendanceReportPath);
         break;
 
-      case 'duty-planning':
-        history.push(paths.dutyPlanningPath);
-        break;
-
-      case 'duty-attendance':
-        history.push(paths.dutyAttendancePath);
+      case 'duty-roster':
+        history.push(paths.dutyRosterPath);
         break;
 
       case 'teams':

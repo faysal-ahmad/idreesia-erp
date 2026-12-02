@@ -12,6 +12,7 @@ const UPDATE_DUTY_SHIFT: TypedDocumentNode<
   mutation updateDutyShift(
     $_id: String!
     $name: String!
+    $urduName: String
     $dutyId: String!
     $startTime: String
     $endTime: String
@@ -19,12 +20,14 @@ const UPDATE_DUTY_SHIFT: TypedDocumentNode<
     updateDutyShift(
       _id: $_id
       name: $name
+      urduName: $urduName
       dutyId: $dutyId
       startTime: $startTime
       endTime: $endTime
     ) {
       _id
       name
+      urduName
       dutyId
       startTime
       endTime

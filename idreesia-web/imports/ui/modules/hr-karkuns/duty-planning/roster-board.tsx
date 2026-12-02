@@ -5,21 +5,20 @@ import { CheckOutlined, CloseOutlined, SettingOutlined } from '@ant-design/icons
 
 import type { DutyPlanDaysQuery } from 'meteor/idreesia-common/types/client-operations';
 
-import { AttendanceMark, asStatus } from '../attendance-board';
-import { todayInKarachi } from '../dates';
-import RosterPersonName from '../roster-person-name';
+import { AttendanceMark, asStatus } from './attendance-mark';
+import { todayInKarachi } from './dates';
+import RosterPersonName from './roster-person-name';
 
 type DaysResult = NonNullable<DutyPlanDaysQuery['dutyPlanDays']>;
 type DayCard = NonNullable<NonNullable<DaysResult['days']>[number]> & {
   date: string;
 };
 
-interface WeekViewProps {
+interface DutyRosterBoardProps {
   columns: number;
   showImages: boolean;
   loading: boolean;
   days: DayCard[];
-  onSetTeam: (shift: { shiftId: string; shiftName: string }) => void;
   onAddKarkun: (shiftId: string, date: string) => void;
   onChangeOverride: (
     shiftId: string,
@@ -93,22 +92,26 @@ const PersonRow = ({
       showOffMark={member && off}
     />
     {showAttendance ? (
-      <AttendanceMark status={attendance} editable={false} />
+      <AttendanceMark status={attendance} />
     ) : (
       showAction && <PersonAction name={name} restore={off} onClick={onAction} />
     )}
   </div>
 );
 
-const WeekView = ({
+/**
+ * A duty location's roster over a few days: one column per day, one block per
+ * shift. Future days can be changed; today and earlier are locked and show the
+ * attendance the kiosk recorded.
+ */
+const DutyRosterBoard = ({
   columns,
   showImages,
   loading,
   days,
-  onSetTeam,
   onAddKarkun,
   onChangeOverride,
-}: WeekViewProps) => {
+}: DutyRosterBoardProps) => {
   const today = todayInKarachi();
 
   return (
@@ -175,16 +178,9 @@ const WeekView = ({
                           trigger={['click']}
                           menu={{
                             items: [
-                              { key: 'team', label: 'Set team (from tomorrow)' },
                               { key: 'karkun', label: 'Add karkun for this day' },
                             ],
                             onClick: ({ key }) => {
-                              if (key === 'team') {
-                                onSetTeam({
-                                  shiftId: slot.shiftId as string,
-                                  shiftName: slot.shiftName ?? '',
-                                });
-                              }
                               if (key === 'karkun') {
                                 onAddKarkun(slot.shiftId as string, day.date);
                               }
@@ -276,4 +272,4 @@ const WeekView = ({
   );
 };
 
-export default WeekView;
+export default DutyRosterBoard;

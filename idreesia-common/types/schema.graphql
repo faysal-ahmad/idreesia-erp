@@ -1631,10 +1631,8 @@ type EmployeeRosterDayEmployeeType {
   name: String
   imageUrl: String
   imageThumbnailUrl: String
-  addedForDay: Boolean
-  # Normally on the roster, but off for the day (or moved to another job).
+  # On the roster, but on approved full day leave.
   off: Boolean
-  movedToJobName: String
   # "full" or "half" when on approved leave that day.
   leave: String
   # Recorded by the attendance kiosk on locked days: present, late or absent.
@@ -1647,8 +1645,6 @@ type EmployeeRosterDayType {
   # Today and earlier: the roster is fixed.
   locked: Boolean
   employees: [EmployeeRosterDayEmployeeType]
-  addedEmployeeIds: [String]
-  absentEmployeeIds: [String]
 }
 
 type EmployeeRosterDaysType {
@@ -1686,26 +1682,6 @@ extend type Query {
   # month is MM-yyyy; no job means every job.
   employeeAttendanceSheet(month: String!, jobId: String): [EmployeeAttendanceSheetRowType]
     @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
-
-  # Current employees, to add to a job's roster for a day.
-  pagedHrRosterEmployees(
-    name: String
-    cnicNumber: String
-    phoneNumber: String
-    pageIndex: String
-    pageSize: String
-  ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
-}
-
-extend type Mutation {
-  setEmployeeDayOverride(
-    jobId: String!
-    date: String!
-    addedEmployeeIds: [String!]
-    absentEmployeeIds: [String!]
-  ): Boolean
-    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 }
 
 # An employee: the person, with their employment details. This is the only
@@ -1751,6 +1727,10 @@ extend type Query {
     @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
 
   hrEmployeesById(_ids: String!): [HrEmployeeType]
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+
+  # A job's current employees, all of them, by name.
+  hrJobEmployees(jobId: String!): [HrEmployeeType]
     @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
 
   # Current employees of Multan.
@@ -1925,7 +1905,10 @@ extend type Mutation {
 type JobType {
   _id: String
   name: String
+  urduName: String
   description: String
+  startTime: String
+  endTime: String
 
   usedCount: Int
 
@@ -1943,9 +1926,22 @@ extend type Query {
 }
 
 extend type Mutation {
-  createJob(name: String!, description: String): JobType
+  createJob(
+    name: String!
+    urduName: String
+    description: String
+    startTime: String
+    endTime: String
+  ): JobType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
-  updateJob(id: String!, name: String!, description: String): JobType
+  updateJob(
+    id: String!
+    name: String!
+    urduName: String
+    description: String
+    startTime: String
+    endTime: String
+  ): JobType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
   removeJob(_id: String!): Int
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
@@ -2528,7 +2524,6 @@ type DutyPlanWeekSlotType {
   shiftId: String
   teamId: String
   teamName: String
-  teamColor: String
   startDate: String
 }
 
@@ -2610,13 +2605,6 @@ extend type Query {
 }
 
 extend type Mutation {
-  setDutyShiftTeam(
-    dutyId: String!
-    locationId: String!
-    shiftId: String!
-    teamId: String
-  ): Boolean
-    @checkPermissions(permissions: [HR_MANAGE_KARKUNS])
   setDutyDayOverride(
     dutyId: String!
     locationId: String!
@@ -2626,21 +2614,13 @@ extend type Mutation {
     absentKarkunIds: [String!]
   ): Boolean
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS])
-  setDutyAttendance(
-    dutyId: String!
-    locationId: String!
-    shiftId: String!
-    date: String!
-    karkunId: String!
-    status: String
-  ): Boolean
-    @checkPermissions(permissions: [HR_MANAGE_KARKUNS])
 }
 
 type DutyShiftType {
   _id: String
   dutyId: String
   name: String
+  urduName: String
   startTime: String
   endTime: String
 
@@ -2661,6 +2641,7 @@ extend type Query {
 extend type Mutation {
   createDutyShift(
     name: String!
+    urduName: String
     dutyId: String!
     startTime: String
     endTime: String
@@ -2669,6 +2650,7 @@ extend type Mutation {
   updateDutyShift(
     _id: String!
     name: String!
+    urduName: String
     dutyId: String!
     startTime: String
     endTime: String
@@ -2681,11 +2663,10 @@ extend type Mutation {
 type DutyType {
   _id: String
   name: String
+  urduName: String
   isMehfilDuty: Boolean
   description: String
-  committeeId: String
 
-  committee: CommitteeBasicType
   usedCount: Int
   shifts: [DutyShiftType]
   locations: [DutyLocationType]
@@ -2703,9 +2684,9 @@ extend type Query {
 }
 
 extend type Mutation {
-  createDuty(name: String!, isMehfilDuty: Boolean!, description: String, committeeId: String): DutyType
+  createDuty(name: String!, urduName: String, isMehfilDuty: Boolean!, description: String): DutyType
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
-  updateDuty(id: String!, name: String!, description: String, committeeId: String): DutyType
+  updateDuty(id: String!, name: String!, urduName: String, description: String): DutyType
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
   removeDuty(_id: String!): Int
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
@@ -2715,9 +2696,6 @@ extend type Mutation {
 # reaches karkuns only (isKarkun). Employment details are not part of
 # PersonType; employee management has its own operations in hr/employee.
 extend type Query {
-  hrCommitteeOptions: [CommitteeType]
-    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
-
   hrKarkunById(_id: String!): PersonType
   @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS])
 
@@ -2850,14 +2828,23 @@ type TeamMemberType {
   karkun: PersonBasicType
 }
 
+type TeamAssignmentType {
+  dutyId: String
+  locationId: String
+  shiftId: String
+  startDate: String
+  location: DutyLocationType
+  shift: DutyShiftType
+}
+
 type TeamType {
   _id: String
   name: String
-  color: String
   description: String
   dutyId: String
   members: [TeamMemberType]
   duty: DutyType
+  assignment: TeamAssignmentType
 
   createdAt: String
   createdBy: String
@@ -2871,9 +2858,9 @@ extend type Query {
 }
 
 extend type Mutation {
-  createTeam(name: String!, color: String, description: String, dutyId: String!): TeamType
+  createTeam(name: String!, description: String, dutyId: String!, locationId: String, shiftId: String): TeamType
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
-  updateTeam(id: String!, name: String!, color: String, description: String, dutyId: String!): TeamType
+  updateTeam(id: String!, name: String!, description: String, dutyId: String!, locationId: String, shiftId: String): TeamType
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
   removeTeam(_id: String!): Int
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])

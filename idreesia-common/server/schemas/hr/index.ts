@@ -7,7 +7,6 @@ export { default as Team } from './team';
 export { default as DutyTeamAssignment } from './duty-team-assignment';
 export { default as DutyDayOverride } from './duty-day-override';
 export { default as DutyDayAttendance } from './duty-day-attendance';
-export { default as EmployeeDayOverride } from './employee-day-override';
 export { default as EmployeeDayAttendance } from './employee-day-attendance';
 export { default as EmploymentEvent } from './employment-event';
 export { default as LeaveType } from './leave-type';

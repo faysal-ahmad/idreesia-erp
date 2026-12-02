@@ -11,15 +11,18 @@ export {
   getKarkunDutyAttendanceSheet,
   getKarkunsMonthlyAttendance,
   locationIsPlanned,
-  setDutyAttendance,
   setDutyDayOverride,
-  setDutyShiftTeam,
+  getTeamAssignment,
+  setTeamAssignment,
   shiftIsPlanned,
   teamIsAssigned,
 } from './duty-planning';
 export {
   addTeamMember,
+  createTeam,
+  removeTeam,
   removeTeamMember,
+  updateTeam,
   updateTeamMember,
   updateTeamMemberDays,
 } from './teams';

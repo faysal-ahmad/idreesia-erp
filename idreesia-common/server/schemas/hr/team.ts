@@ -6,10 +6,6 @@ export default new SimpleSchema({
   name: {
     type: String,
   },
-  color: {
-    type: String,
-    optional: true,
-  },
   description: {
     type: String,
     optional: true,

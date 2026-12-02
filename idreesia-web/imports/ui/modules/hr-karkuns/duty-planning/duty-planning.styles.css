@@ -256,14 +256,6 @@
   line-height: 1;
 }
 
-button.duty-attendance-mark-button {
-  cursor: pointer;
-}
-
-button.duty-attendance-mark-button:hover .duty-attendance-mark {
-  background: #f2f4f7;
-}
-
 .duty-attendance-mark {
   display: inline-flex;
   align-items: center;

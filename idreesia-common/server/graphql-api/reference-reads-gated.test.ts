@@ -3,7 +3,6 @@ import type { DocumentNode, FieldDefinitionNode } from 'graphql';
 
 import DutyLocationSchema from './hr-karkuns/duty-location/duty-location';
 import JobSchema from './hr-employees/job/job';
-import KarkunSchema from './hr-karkuns/karkun/karkun';
 import EventDutySchema from './security/event-duty/event-duty';
 import EventLangarDishSchema from './security/event-langar-dish/event-langar-dish';
 import EventLangarLocationSchema from './security/event-langar-location/event-langar-location';
@@ -36,7 +35,6 @@ const expected: Array<[DocumentNode, string, string[]]> = [
   [JobSchema, 'allJobs', HR_EMPLOYEES],
   [JobSchema, 'jobById', HR_EMPLOYEES],
   [DutyLocationSchema, 'allDutyLocations', HR_KARKUNS],
-  [KarkunSchema, 'hrCommitteeOptions', ['HR_MANAGE_KARKUNS_SETUP_DATA']],
   [EventDutySchema, 'allSecurityEventDuties', EVENT_DUTIES],
   [EventDutySchema, 'securityEventDutyById', EVENT_DUTIES],
   [EventLangarDishSchema, 'allSecurityEventLangarDishes', SETUP],

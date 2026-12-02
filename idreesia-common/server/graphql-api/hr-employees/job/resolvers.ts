@@ -22,11 +22,11 @@ const resolvers: ResolverMap = {
   },
 
   Mutation: {
-    createJob: async (obj, { name, description }, { user }) =>
-      createJob({ name, description }, user),
+    createJob: async (obj, { name, urduName, description }, { user }) =>
+      createJob({ name, urduName, description }, user),
 
-    updateJob: async (obj, { id, name, description }, { user }) =>
-      updateJob(id, { name, description }, user),
+    updateJob: async (obj, { id, name, urduName, description }, { user }) =>
+      updateJob(id, { name, urduName, description }, user),
 
     removeJob: async (obj, { _id }) => removeJob(_id),
   },

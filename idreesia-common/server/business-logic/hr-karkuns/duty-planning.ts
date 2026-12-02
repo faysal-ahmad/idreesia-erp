@@ -61,7 +61,6 @@ interface TeamMember {
 interface TeamDocument {
   _id: string;
   name: string;
-  color?: string | null;
   dutyId?: string | null;
   members?: TeamMember[] | null;
 }
@@ -75,12 +74,6 @@ interface OverrideDocument {
 }
 
 export type DutyAttendanceStatus = 'present' | 'late' | 'absent';
-
-const DUTY_ATTENDANCE_STATUSES: readonly DutyAttendanceStatus[] = [
-  'present',
-  'late',
-  'absent',
-];
 
 export interface DayKarkun {
   karkunId: string;
@@ -116,7 +109,6 @@ export interface WeekSlot {
   shiftId: string;
   teamId: string;
   teamName: string;
-  teamColor?: string | null;
   startDate: string;
 }
 
@@ -148,13 +140,21 @@ export function ensureDutyPlanIndexes() {
   return indexesReady;
 }
 
-async function createDutyPlanIndexes() {
+// Exported for tests; callers use ensureDutyPlanIndexes.
+export async function createDutyPlanIndexes() {
   const assignments = DutyTeamAssignments.rawCollection();
   await assignments.createIndex(
     { dutyId: 1, locationId: 1, shiftId: 1 },
     { unique: true }
   );
-  await assignments.createIndex({ teamId: 1 });
+  // A team covers at most one location and shift. Earlier versions created a
+  // non-unique teamId index under the same name; replace it.
+  const existingIndexes = await assignments.indexes();
+  const teamIndex = existingIndexes.find(index => index.name === 'teamId_1');
+  if (teamIndex && !teamIndex.unique) {
+    await assignments.dropIndex('teamId_1');
+  }
+  await assignments.createIndex({ teamId: 1 }, { unique: true });
   await DutyDayOverrides.rawCollection().createIndex(
     { dutyId: 1, locationId: 1, shiftId: 1, date: 1 },
     { unique: true }
@@ -389,14 +389,6 @@ async function lockDays(
   }
 }
 
-async function findDayAttendance(key: PlanKey, shiftId: string, date: string) {
-  return (await DutyDayAttendances.findOneAsync({
-    ...key,
-    shiftId,
-    date,
-  })) as DayAttendanceDocument | undefined;
-}
-
 // Locks every past and current day a team covers, so that a change to the
 // team only affects days that are still being planned.
 export async function ensureDutyDayAttendancesForTeam(teamId: string) {
@@ -484,51 +476,93 @@ export async function locationIsPlanned(locationId: string) {
   return isPlanned({ locationId });
 }
 
-export async function setDutyShiftTeam(args: {
-  dutyId: string;
-  locationId: string;
-  shiftId: string;
-  teamId?: string | null;
+export async function getTeamAssignment(teamId: string) {
+  return (await DutyTeamAssignments.findOneAsync({ teamId })) as
+    | TeamAssignmentDocument
+    | undefined;
+}
+
+// Sets the duty location and shift a team covers. A team covers at most one
+// location and shift, and each location and shift has at most one team.
+// Today is already locked, so a change starts tomorrow; the days the old
+// assignment covered are locked first. Without a location and shift, the
+// team's assignment is removed. Must run inside a transaction, after
+// ensureDutyPlanIndexes.
+export async function setTeamAssignment(args: {
+  teamId: string;
+  locationId?: string | null;
+  shiftId?: string | null;
   user: Actor;
 }) {
-  // Indexes are created outside the transaction, which can't create them.
-  await ensureDutyPlanIndexes();
-  return runInTransaction(async () => {
-    const key = await requireDutyAndLocation(args.dutyId, args.locationId);
-    const shift = await requireShift(key.dutyId, args.shiftId);
-    const teamId = args.teamId || null;
+  const team = (await Teams.findOneAsync(args.teamId)) as TeamDocument | undefined;
+  if (!team) throw new Error('Team not found.');
 
-    if (teamId) {
-      const team = (await Teams.findOneAsync(teamId)) as TeamDocument | undefined;
-      if (!team || team.dutyId !== key.dutyId) {
-        throw new Error('Please select a team for this duty.');
-      }
-    }
+  const locationId = args.locationId || null;
+  const shiftId = args.shiftId || null;
+  if (!!locationId !== !!shiftId) {
+    throw new Error('Please select both a location and a shift for the team.');
+  }
 
-    const shiftKey = { ...key, shiftId: shift._id };
-    const existing = (await DutyTeamAssignments.findOneAsync(shiftKey)) as
+  let next: (PlanKey & { shiftId: string }) | null = null;
+  if (locationId && shiftId) {
+    const key = await requireDutyAndLocation(team.dutyId ?? '', locationId);
+    const shift = await requireShift(key.dutyId, shiftId);
+    next = { ...key, shiftId: shift._id };
+  }
+
+  const existing = await getTeamAssignment(team._id);
+  if (
+    existing &&
+    next &&
+    existing.dutyId === next.dutyId &&
+    existing.locationId === next.locationId &&
+    existing.shiftId === next.shiftId
+  ) {
+    return true;
+  }
+  if (!existing && !next) return true;
+
+  if (next) {
+    const holder = (await DutyTeamAssignments.findOneAsync(next)) as
       | TeamAssignmentDocument
       | undefined;
-    if ((existing?.teamId ?? null) === teamId) return true;
-
-    // Today is already locked, so a new team starts tomorrow. Lock the days the
-    // old team covered before it goes.
-    const today = todayInKarachi();
-    if (existing && existing.startDate <= today) {
-      await lockDays(key, shift, existing.startDate, today);
+    if (holder && holder.teamId !== team._id) {
+      const other = (await Teams.findOneAsync(holder.teamId)) as
+        | TeamDocument
+        | undefined;
+      throw new Error(
+        `${other?.name ?? 'Another team'} already covers this shift at this location.`
+      );
     }
+  }
 
-    await DutyTeamAssignments.removeAsync(shiftKey);
-    if (teamId) {
-      await DutyTeamAssignments.insertAsync({
-        ...shiftKey,
-        teamId,
-        startDate: addCalendarDays(today, 1),
-        ...stamp(args.user._id),
-      });
+  const today = todayInKarachi();
+  if (existing) {
+    if (existing.startDate <= today) {
+      const oldShift = (await DutyShifts.findOneAsync(existing.shiftId)) as
+        | ShiftDocument
+        | undefined;
+      if (oldShift) {
+        await lockDays(
+          { dutyId: existing.dutyId, locationId: existing.locationId },
+          oldShift,
+          existing.startDate,
+          today
+        );
+      }
     }
-    return true;
-  });
+    await DutyTeamAssignments.removeAsync({ teamId: team._id });
+  }
+
+  if (next) {
+    await DutyTeamAssignments.insertAsync({
+      ...next,
+      teamId: team._id,
+      startDate: addCalendarDays(today, 1),
+      ...stamp(args.user._id),
+    });
+  }
+  return true;
 }
 
 export async function setDutyDayOverride(args: {
@@ -580,60 +614,6 @@ export async function setDutyDayOverride(args: {
   return true;
 }
 
-export async function setDutyAttendance(args: {
-  dutyId: string;
-  locationId: string;
-  shiftId: string;
-  date: string;
-  karkunId: string;
-  status?: string | null;
-  user: Actor;
-}) {
-  // Indexes are created outside the transaction, which can't create them.
-  await ensureDutyPlanIndexes();
-  return runInTransaction(async () => {
-    const key = await requireDutyAndLocation(args.dutyId, args.locationId);
-    const shift = await requireShift(key.dutyId, args.shiftId);
-    assertDate(args.date, 'date');
-    if (args.date > todayInKarachi()) {
-      throw new Error('Attendance cannot be recorded for a future day.');
-    }
-
-    const status = args.status || null;
-    if (status && !DUTY_ATTENDANCE_STATUSES.includes(status as DutyAttendanceStatus)) {
-      throw new Error('Please select present, late, or absent.');
-    }
-
-    await lockDays(key, shift, args.date, args.date);
-    const record = await findDayAttendance(key, shift._id, args.date);
-    if (!record?.karkuns.some(karkun => karkun.karkunId === args.karkunId)) {
-      throw new Error('This karkun is not on duty for this shift.');
-    }
-
-    const selector = { _id: record._id, 'karkuns.karkunId': args.karkunId };
-    if (status) {
-      await DutyDayAttendances.updateAsync(selector, {
-        $set: {
-          'karkuns.$.attendance': status,
-          'karkuns.$.attendanceUpdatedAt': new Date(),
-          'karkuns.$.attendanceUpdatedBy': args.user._id,
-          ...touch(args.user._id),
-        },
-      });
-    } else {
-      await DutyDayAttendances.updateAsync(selector, {
-        $unset: {
-          'karkuns.$.attendance': '',
-          'karkuns.$.attendanceUpdatedAt': '',
-          'karkuns.$.attendanceUpdatedBy': '',
-        },
-        $set: touch(args.user._id),
-      });
-    }
-    return true;
-  });
-}
-
 export async function getDutyPlanWeek(dutyId: string, locationId: string) {
   await ensureDutyPlanIndexes();
   const key = await requireDutyAndLocation(dutyId, locationId);
@@ -655,7 +635,6 @@ export async function getDutyPlanWeek(dutyId: string, locationId: string) {
       shiftId: shift._id,
       teamId: team._id,
       teamName: team.name,
-      teamColor: team.color ?? null,
       startDate: assignment.startDate,
     });
   }

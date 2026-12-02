@@ -14,6 +14,7 @@ const ALL_JOBS_QUERY: TypedDocumentNode<
     allJobs {
       _id
       name
+      urduName
       description
       usedCount
     }

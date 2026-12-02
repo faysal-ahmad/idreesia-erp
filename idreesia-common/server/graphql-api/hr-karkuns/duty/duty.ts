@@ -4,11 +4,10 @@ export default gql`
 type DutyType {
   _id: String
   name: String
+  urduName: String
   isMehfilDuty: Boolean
   description: String
-  committeeId: String
 
-  committee: CommitteeBasicType
   usedCount: Int
   shifts: [DutyShiftType]
   locations: [DutyLocationType]
@@ -26,9 +25,9 @@ extend type Query {
 }
 
 extend type Mutation {
-  createDuty(name: String!, isMehfilDuty: Boolean!, description: String, committeeId: String): DutyType
+  createDuty(name: String!, urduName: String, isMehfilDuty: Boolean!, description: String): DutyType
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
-  updateDuty(id: String!, name: String!, description: String, committeeId: String): DutyType
+  updateDuty(id: String!, name: String!, urduName: String, description: String): DutyType
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
   removeDuty(_id: String!): Int
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])

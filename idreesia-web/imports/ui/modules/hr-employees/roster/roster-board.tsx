@@ -7,7 +7,7 @@ import type { JobRosterDaysQuery } from 'meteor/idreesia-common/types/client-ope
 import {
   AttendanceMark,
   asStatus,
-} from '/imports/ui/modules/hr-karkuns/duty-planning/attendance-board';
+} from '/imports/ui/modules/hr-karkuns/duty-planning/attendance-mark';
 import { todayInKarachi } from '/imports/ui/modules/hr-karkuns/duty-planning/dates';
 import RosterPersonName from '/imports/ui/modules/hr-karkuns/duty-planning/roster-person-name';
 
@@ -183,10 +183,7 @@ const RosterBoard = ({
                       ) : null}
                       {/* On full day leave, attendance doesn't apply: the Leave note says it all. */}
                       {locked && !employee.off && employee.leave !== 'full' ? (
-                        <AttendanceMark
-                          status={asStatus(employee.attendance)}
-                          editable={false}
-                        />
+                        <AttendanceMark status={asStatus(employee.attendance)} />
                       ) : null}
                       {locked && (employee.off || employee.leave === 'full') ? (
                         <span className="duty-attendance-mark-button" />

@@ -12,6 +12,7 @@ import {
 } from 'meteor/idreesia-common/server/collections/hr';
 
 import {
+  createDutyPlanIndexes,
   createTodayDutyDayAttendances,
   ensureDutyDayAttendancesForTeam,
   getDutyAttendanceSheet,
@@ -20,9 +21,9 @@ import {
   getKarkunDutyAttendanceSheet,
   getKarkunsMonthlyAttendance,
   locationIsPlanned,
-  setDutyAttendance,
   setDutyDayOverride,
-  setDutyShiftTeam,
+  getTeamAssignment,
+  setTeamAssignment,
   shiftIsPlanned,
   teamIsAssigned,
 } from './duty-planning';
@@ -80,7 +81,6 @@ const seed = async (
   await Teams.insertAsync({
     _id: 't1',
     name: 'Team A',
-    color: 'red',
     dutyId: 'd1',
     members,
   } as any);
@@ -116,46 +116,56 @@ const record = async (date: string, shiftId = 'sh1') =>
 const allRecords = async () =>
   (await DutyDayAttendances.find({}).fetchAsync()) as unknown as DayRecord[];
 
-describe('setDutyShiftTeam', () => {
+describe('setTeamAssignment', () => {
+  const assignTeam = (extra: Record<string, unknown> = {}) =>
+    setTeamAssignment({
+      teamId: 't1',
+      locationId: 'l1',
+      shiftId: 'sh1',
+      user,
+      ...extra,
+    } as any);
+
   it.each([
-    ['an unknown duty', { dutyId: 'nope' }, 'Please select a valid duty.'],
+    ['an unknown team', { teamId: 'nope' }, 'Team not found.'],
     ['an unknown location', { locationId: 'nope' }, 'Please select a location for this duty.'],
     ['an unknown shift', { shiftId: 'nope' }, 'Please select a shift for this duty.'],
-    ['an unknown team', { teamId: 'nope' }, 'Please select a team for this duty.'],
+    ['a location without a shift', { shiftId: null }, 'Please select both a location and a shift for the team.'],
+    ['a shift without a location', { locationId: null }, 'Please select both a location and a shift for the team.'],
   ])('rejects %s', async (_label, override, message) => {
     await seed();
-    await expect(
-      setDutyShiftTeam({ ...planArgs, teamId: 't1', ...override, user })
-    ).rejects.toThrow(message);
+    await expect(assignTeam(override)).rejects.toThrow(message);
   });
 
-  it('rejects a mehfil duty, a foreign location, a foreign shift and a foreign team', async () => {
+  it("rejects another duty's location or shift", async () => {
     await seed();
-    await Duties.insertAsync({ _id: 'mehfil', name: 'M', isMehfilDuty: true } as any);
     await Duties.insertAsync({ _id: 'd2', name: 'Other' } as any);
     await DutyLocations.insertAsync({ _id: 'l2', dutyId: 'd2', name: 'X' } as any);
     await DutyShifts.insertAsync({ _id: 'sh9', dutyId: 'd2', name: 'X' } as any);
-    await Teams.insertAsync({ _id: 't9', name: 'X', dutyId: 'd2', members: [] } as any);
 
-    await expect(
-      setDutyShiftTeam({ ...planArgs, dutyId: 'mehfil', teamId: 't1', user })
-    ).rejects.toThrow('Please select a valid duty.');
-    await expect(
-      setDutyShiftTeam({ ...planArgs, locationId: 'l2', teamId: 't1', user })
-    ).rejects.toThrow('Please select a location for this duty.');
-    await expect(
-      setDutyShiftTeam({ ...planArgs, shiftId: 'sh9', teamId: 't1', user })
-    ).rejects.toThrow('Please select a shift for this duty.');
-    await expect(
-      setDutyShiftTeam({ ...planArgs, teamId: 't9', user })
-    ).rejects.toThrow('Please select a team for this duty.');
+    await expect(assignTeam({ locationId: 'l2' })).rejects.toThrow(
+      'Please select a location for this duty.'
+    );
+    await expect(assignTeam({ shiftId: 'sh9' })).rejects.toThrow(
+      'Please select a shift for this duty.'
+    );
   });
 
-  it('assigns a new team starting tomorrow', async () => {
+  it('rejects a location and shift another team already covers', async () => {
     await seed();
-    expect(await setDutyShiftTeam({ ...planArgs, teamId: 't1', user })).toBe(true);
-    const assignment = await DutyTeamAssignments.findOneAsync({});
-    expect(assignment).toMatchObject({
+    await Teams.insertAsync({ _id: 't2', name: 'Team B', dutyId: 'd1', members: [] } as any);
+    await assign('2024-01-08', 'sh1', 't2');
+
+    await expect(assignTeam()).rejects.toThrow(
+      'Team B already covers this shift at this location.'
+    );
+    expect(await getTeamAssignment('t1')).toBeUndefined();
+  });
+
+  it('assigns the team starting tomorrow', async () => {
+    await seed();
+    expect(await assignTeam()).toBe(true);
+    expect(await getTeamAssignment('t1')).toMatchObject({
       ...planArgs,
       teamId: 't1',
       startDate: '2024-01-11',
@@ -163,28 +173,23 @@ describe('setDutyShiftTeam', () => {
     });
   });
 
-  it('does nothing when the team is unchanged', async () => {
+  it('does nothing when the assignment is unchanged', async () => {
     await seed();
     await assign('2024-01-05');
-    await setDutyShiftTeam({ ...planArgs, teamId: 't1', user });
-    expect((await DutyTeamAssignments.findOneAsync({}))?.startDate).toBe('2024-01-05');
+    await assignTeam();
+    expect((await getTeamAssignment('t1'))?.startDate).toBe('2024-01-05');
     expect(await DutyDayAttendances.find({}).countAsync()).toBe(0);
   });
 
-  it('locks the days the old team covered before replacing it', async () => {
+  it('locks the days the old assignment covered before moving the team', async () => {
     await seed();
-    await Teams.insertAsync({
-      _id: 't2',
-      name: 'Team B',
-      dutyId: 'd1',
-      members: [{ karkunId: 'k3' }],
-    } as any);
     await assign('2024-01-08'); // Monday
 
-    await setDutyShiftTeam({ ...planArgs, teamId: 't2', user });
+    await assignTeam({ shiftId: 'sh2' });
 
     const records = await allRecords();
     expect(records.map(r => r.date).sort()).toEqual(['2024-01-08', '2024-01-09', '2024-01-10']);
+    expect(records.every(r => r.shiftId === 'sh1')).toBe(true);
     const monday = records.find(r => r.date === '2024-01-08');
     // k2 only works Mondays.
     expect(monday?.karkuns.map(k => k.name)).toEqual(['Ali', 'Zaid']);
@@ -199,32 +204,23 @@ describe('setDutyShiftTeam', () => {
 
     const assignments = await DutyTeamAssignments.find({}).fetchAsync();
     expect(assignments).toHaveLength(1);
-    expect(assignments[0]).toMatchObject({ teamId: 't2', startDate: '2024-01-11' });
+    expect(assignments[0]).toMatchObject({ shiftId: 'sh2', startDate: '2024-01-11' });
   });
 
-  it('removes the assignment when the team is cleared', async () => {
+  it('removes the assignment when the location and shift are cleared', async () => {
     await seed();
     await assign('2024-01-09');
-    await setDutyShiftTeam({ ...planArgs, teamId: null, user });
+    await assignTeam({ locationId: null, shiftId: null });
     expect(await DutyTeamAssignments.find({}).countAsync()).toBe(0);
     expect(await DutyDayAttendances.find({}).countAsync()).toBe(2);
   });
 
-  it('rolls back the locked days and removal when the new assignment cannot be written', async () => {
+  it('does not lock days for an assignment that has not started', async () => {
     await seed();
-    await Teams.insertAsync({ _id: 't2', name: 'B', dutyId: 'd1', members: [] } as any);
-    await assign('2024-01-08');
-
-    vi.spyOn(DutyTeamAssignments, 'insertAsync').mockRejectedValueOnce(
-      new Error('insert failed')
-    );
-    await expect(
-      setDutyShiftTeam({ ...planArgs, teamId: 't2', user })
-    ).rejects.toThrow('insert failed');
-
+    await assign('2024-01-11');
+    await assignTeam({ shiftId: 'sh2' });
     expect(await DutyDayAttendances.find({}).countAsync()).toBe(0);
-    const assignments = await DutyTeamAssignments.find({}).fetchAsync();
-    expect(assignments.map(a => a.teamId)).toEqual(['t1']);
+    expect((await getTeamAssignment('t1'))?.shiftId).toBe('sh2');
   });
 });
 
@@ -277,101 +273,23 @@ describe('setDutyDayOverride', () => {
   });
 });
 
-describe('setDutyAttendance', () => {
-  const mark = (extra: Record<string, unknown> = {}) =>
-    setDutyAttendance({ ...planArgs, date: TODAY, karkunId: 'k1', status: 'present', user, ...extra });
+describe('ensureDutyPlanIndexes', () => {
+  it('replaces an old non-unique team index, allowing one assignment per team', async () => {
+    const raw = DutyTeamAssignments.rawCollection();
+    await raw.createIndex({ teamId: 1 });
+    await createDutyPlanIndexes();
 
-  it('rejects future days, bad dates and bad statuses', async () => {
-    await seed();
-    await assign('2024-01-08');
-    await expect(mark({ date: '2024-01-11' })).rejects.toThrow(
-      'Attendance cannot be recorded for a future day.'
-    );
-    await expect(mark({ date: 'soon' })).rejects.toThrow('Please select a valid date.');
-    await expect(mark({ status: 'sleeping' })).rejects.toThrow(
-      'Please select present, late, or absent.'
-    );
-  });
-
-  it('rejects a karkun who is not on duty (including off weekdays)', async () => {
-    await seed();
-    await assign('2024-01-08');
-    await expect(mark({ karkunId: 'k3' })).rejects.toThrow(
-      'This karkun is not on duty for this shift.'
-    );
-    // k2 only works Mondays and today is Wednesday.
-    await expect(mark({ karkunId: 'k2' })).rejects.toThrow(
-      'This karkun is not on duty for this shift.'
-    );
-  });
-
-  it('rejects a day nobody planned', async () => {
-    await seed();
-    await expect(mark()).rejects.toThrow('This karkun is not on duty for this shift.');
-    expect(await DutyDayAttendances.find({}).countAsync()).toBe(0);
-  });
-
-  it.each(['present', 'late', 'absent'])('records %s and locks the day', async status => {
-    await seed();
-    await assign('2024-01-08');
-    expect(await mark({ status })).toBe(true);
-
-    const day = await record(TODAY);
-    const karkun = day?.karkuns.find(k => k.karkunId === 'k1');
-    expect(karkun).toMatchObject({
-      attendance: status,
-      attendanceUpdatedBy: 'u1',
-    });
-    expect(karkun?.attendanceUpdatedAt).toEqual(new Date('2024-01-10T10:00:00Z'));
-    expect(day?.updatedBy).toBe('u1');
-  });
-
-  it('clears attendance when the status is empty', async () => {
-    await seed();
-    await assign('2024-01-08');
-    await mark();
-    await mark({ status: null });
-    const karkun = (await record(TODAY))?.karkuns.find(k => k.karkunId === 'k1');
-    expect(karkun?.attendance).toBeUndefined();
-    expect(karkun?.attendanceUpdatedAt).toBeUndefined();
-    expect(karkun?.attendanceUpdatedBy).toBeUndefined();
-  });
-
-  it('can mark people added for the day by an override', async () => {
-    await seed();
-    await DutyDayOverrides.insertAsync({
-      ...planArgs,
-      date: TODAY,
-      addedKarkunIds: ['k3'],
-      absentKarkunIds: [],
-    } as any);
-    await mark({ karkunId: 'k3', status: 'late' });
-    const day = await record(TODAY);
-    expect(day?.karkuns).toHaveLength(1);
-    expect(day?.karkuns[0]).toMatchObject({
-      karkunId: 'k3',
-      addedForDay: true,
-      attendance: 'late',
-    });
-    expect(day?.karkuns[0].teamId).toBeUndefined();
-  });
-
-  it('rolls back the locked day when the attendance update fails', async () => {
-    await seed();
-    await assign('2024-01-08');
-    vi.spyOn(DutyDayAttendances, 'updateAsync').mockRejectedValueOnce(
-      new Error('update failed')
-    );
-    await expect(mark()).rejects.toThrow('update failed');
-    expect(await DutyDayAttendances.find({}).countAsync()).toBe(0);
+    const indexes = await raw.indexes();
+    expect(indexes.find(index => index.name === 'teamId_1')?.unique).toBe(true);
+    await assign('2024-01-05');
+    await expect(assign('2024-01-05', 'sh2')).rejects.toThrow(/E11000|duplicate/i);
   });
 });
 
 describe('ensureDutyDayAttendancesForTeam', () => {
-  it('locks every started assignment of the team and skips future ones', async () => {
+  it("locks the days of the team's started assignment", async () => {
     await seed();
     await assign('2024-01-09');
-    await assign('2024-01-11', 'sh2');
 
     await ensureDutyDayAttendancesForTeam('t1');
 
@@ -380,6 +298,13 @@ describe('ensureDutyDayAttendancesForTeam', () => {
       'sh1:2024-01-09',
       'sh1:2024-01-10',
     ]);
+  });
+
+  it('skips an assignment that has not started', async () => {
+    await seed();
+    await assign('2024-01-11', 'sh2');
+    await ensureDutyDayAttendancesForTeam('t1');
+    expect(await DutyDayAttendances.find({}).countAsync()).toBe(0);
   });
 
   it('does not duplicate days that are already locked', async () => {
@@ -403,8 +328,9 @@ describe('ensureDutyDayAttendancesForTeam', () => {
 describe('createTodayDutyDayAttendances', () => {
   it('locks today for every started assignment and today override', async () => {
     await seed();
+    await Teams.insertAsync({ _id: 't2', name: 'Team B', dutyId: 'd1', members: [] } as any);
     await assign('2024-01-05');
-    await assign('2024-01-20', 'sh2'); // not started
+    await assign('2024-01-20', 'sh2', 't2'); // not started
     await DutyDayOverrides.insertAsync({
       ...planArgs,
       shiftId: 'sh2',
@@ -478,7 +404,6 @@ describe('getDutyPlanWeek', () => {
         shiftId: 'sh2',
         teamId: 't1',
         teamName: 'Team A',
-        teamColor: 'red',
         startDate: '2024-01-11',
       },
     ]);
@@ -564,7 +489,10 @@ describe('getDutyPlanDays', () => {
     await assign('2024-01-10');
     await getDutyPlanDays('d1', 'l1', '2024-01-10');
     await Teams.updateAsync('t1', { $push: { members: { karkunId: 'k3' } } });
-    await setDutyAttendance({ ...planArgs, date: TODAY, karkunId: 'k1', status: 'late', user });
+    await DutyDayAttendances.updateAsync(
+      { date: TODAY, 'karkuns.karkunId': 'k1' },
+      { $set: { 'karkuns.$.attendance': 'late' } }
+    );
 
     const result = await getDutyPlanDays('d1', 'l1', '2024-01-10');
     const today = result.days[0].slots[0];

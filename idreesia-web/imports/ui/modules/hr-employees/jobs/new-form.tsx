@@ -3,6 +3,7 @@ import { Form, Input, type FormInstance } from 'antd';
 
 export interface NewJobFormValues {
   name: string;
+  urduName?: string;
   description?: string;
 }
 
@@ -33,6 +34,9 @@ const NewForm = ({ form }: NewFormProps) => (
       ]}
       {...formItemLayout}
     >
+      <Input />
+    </Form.Item>
+    <Form.Item name="urduName" label="Urdu Name" {...formItemLayout}>
       <Input />
     </Form.Item>
     <Form.Item name="description" label="Description" {...formItemLayout}>

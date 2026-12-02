@@ -15,6 +15,7 @@ interface UserRef {
 
 interface JobValues {
   name: string;
+  urduName?: string | null;
   description?: string | null;
 }
 
@@ -23,10 +24,14 @@ export async function countJobEmployees(jobId: string) {
   return People.find({ 'employeeData.jobId': jobId }).countAsync();
 }
 
-export async function createJob({ name, description }: JobValues, user: UserRef) {
+export async function createJob(
+  { name, urduName, description }: JobValues,
+  user: UserRef
+) {
   const date = new Date();
   const jobId = await Jobs.insertAsync({
     name,
+    ...(urduName ? { urduName } : {}),
     description,
     createdAt: date,
     createdBy: user._id,
@@ -38,11 +43,19 @@ export async function createJob({ name, description }: JobValues, user: UserRef)
 
 export async function updateJob(
   id: string,
-  { name, description }: JobValues,
+  { name, urduName, description }: JobValues,
   user: UserRef
 ) {
+  // An empty Urdu name clears it.
   await Jobs.updateAsync(id, {
-    $set: { name, description, updatedAt: new Date(), updatedBy: user._id },
+    $set: {
+      name,
+      description,
+      updatedAt: new Date(),
+      updatedBy: user._id,
+      ...(urduName ? { urduName } : {}),
+    },
+    ...(urduName ? {} : { $unset: { urduName: '' } }),
   });
   return Jobs.findOneAsync(id);
 }

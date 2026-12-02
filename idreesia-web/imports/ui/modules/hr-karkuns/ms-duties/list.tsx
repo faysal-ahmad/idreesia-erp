@@ -57,17 +57,14 @@ const LIST_ALL_MS_DUTIES: TypedDocumentNode<
     allMSDuties {
       _id
       name
+      urduName
       description
-      committeeId
-      committee {
-        _id
-        name
-      }
       canDelete
       shifts {
         _id
         dutyId
         name
+        urduName
         startTime
         endTime
         canDelete
@@ -88,15 +85,15 @@ const CREATE_DUTY: TypedDocumentNode<
 > = gql`
   mutation createDuty(
     $name: String!
+    $urduName: String
     $isMehfilDuty: Boolean!
     $description: String
-    $committeeId: String
   ) {
     createDuty(
       name: $name
+      urduName: $urduName
       isMehfilDuty: $isMehfilDuty
       description: $description
-      committeeId: $committeeId
     ) {
       _id
       name
@@ -113,14 +110,14 @@ const UPDATE_DUTY: TypedDocumentNode<
   mutation updateDuty(
     $id: String!
     $name: String!
+    $urduName: String
     $description: String
-    $committeeId: String
   ) {
     updateDuty(
       id: $id
       name: $name
+      urduName: $urduName
       description: $description
-      committeeId: $committeeId
     ) {
       _id
     }
@@ -282,8 +279,8 @@ const List = () => {
           variables: {
             name: values.name,
             isMehfilDuty: false,
+            urduName: values.urduName?.trim() || null,
             description: values.description,
-            committeeId: values.committeeId || null,
           },
         })
       )
@@ -300,8 +297,8 @@ const List = () => {
   const handleEditClicked = (record: DutyRow) => {
     editForm.setFieldsValue({
       name: record.name,
+      urduName: record.urduName ?? undefined,
       description: record.description ?? undefined,
-      committeeId: record.committeeId ?? undefined,
     });
     setEditingDutyId(record._id);
   };
@@ -319,9 +316,8 @@ const List = () => {
           variables: {
             id: editingDutyId as string,
             name: values.name,
+            urduName: values.urduName?.trim() || null,
             description: values.description,
-            // null clears the committee.
-            committeeId: values.committeeId || null,
           },
         })
       )
@@ -365,6 +361,7 @@ const List = () => {
     setEditingShift(shift);
     shiftForm.setFieldsValue({
       name: shift.name,
+      urduName: shift.urduName ?? undefined,
       startTime: shift.startTime ? dayjs(shift.startTime) : null,
       endTime: shift.endTime ? dayjs(shift.endTime) : null,
     });
@@ -380,6 +377,7 @@ const List = () => {
       .then(values => {
         const variables = {
           name: values.name,
+          urduName: values.urduName?.trim() || null,
           dutyId,
           startTime: toTimeVariable(values.startTime),
           endTime: toTimeVariable(values.endTime),
@@ -501,6 +499,7 @@ const List = () => {
         _id: shift._id as string,
         dutyId: shift.dutyId,
         name: shift.name as string,
+        urduName: shift.urduName,
         startTime: shift.startTime,
         endTime: shift.endTime,
         canDelete: shift.canDelete,
@@ -543,9 +542,9 @@ const List = () => {
       ),
     },
     {
-      title: 'Committee',
-      key: 'committee',
-      render: (_text: unknown, record: DutyRow) => record.committee?.name ?? '',
+      title: 'Urdu Name',
+      dataIndex: 'urduName',
+      key: 'urduName',
     },
     {
       title: 'Shifts',

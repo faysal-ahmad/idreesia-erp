@@ -34,6 +34,7 @@ import { useAllJobs } from '/imports/ui/modules/hr-employees/common/hooks';
 
 import NewForm, { type NewJobFormValues } from './new-form';
 import EmploymentSettingsButton from './employment-settings';
+import JobEmployeesPanel from './employees-panel';
 
 const DEFAULT_PAGE_SIZE = 20;
 const TABLE_HEADER_ROW_HEIGHT = 55;
@@ -43,10 +44,11 @@ const CREATE_JOB: TypedDocumentNode<
   CreateJobMutation,
   CreateJobMutationVariables
 > = gql`
-  mutation createJob($name: String!, $description: String) {
-    createJob(name: $name, description: $description) {
+  mutation createJob($name: String!, $urduName: String, $description: String) {
+    createJob(name: $name, urduName: $urduName, description: $description) {
       _id
       name
+      urduName
       description
     }
   }
@@ -56,8 +58,18 @@ const UPDATE_JOB: TypedDocumentNode<
   UpdateJobMutation,
   UpdateJobMutationVariables
 > = gql`
-  mutation updateJob($id: String!, $name: String!, $description: String) {
-    updateJob(id: $id, name: $name, description: $description) {
+  mutation updateJob(
+    $id: String!
+    $name: String!
+    $urduName: String
+    $description: String
+  ) {
+    updateJob(
+      id: $id
+      name: $name
+      urduName: $urduName
+      description: $description
+    ) {
       _id
     }
   }
@@ -177,6 +189,7 @@ const List = () => {
         createJob({
           variables: {
             name: values.name,
+            urduName: values.urduName?.trim() || null,
             description: values.description,
           },
         })
@@ -194,6 +207,7 @@ const List = () => {
   const handleEditClicked = (record: JobRow) => {
     editForm.setFieldsValue({
       name: record.name,
+      urduName: record.urduName ?? undefined,
       description: record.description ?? undefined,
     });
     setEditingJobId(record._id);
@@ -212,6 +226,7 @@ const List = () => {
           variables: {
             id: editingJobId as string,
             name: values.name,
+            urduName: values.urduName?.trim() || null,
             description: values.description,
           },
         })
@@ -277,6 +292,11 @@ const List = () => {
           {text}
         </Button>
       ),
+    },
+    {
+      title: 'Urdu Name',
+      dataIndex: 'urduName',
+      key: 'urduName',
     },
     {
       title: 'Description',
@@ -353,6 +373,12 @@ const List = () => {
           tableLayout="fixed"
           pagination={false}
           scroll={{ y: scrollY }}
+          expandable={{
+            expandedRowRender: (record: JobRow) => (
+              <JobEmployeesPanel jobId={record._id} />
+            ),
+            rowExpandable: (record: JobRow) => (record.usedCount ?? 0) > 0,
+          }}
           footer={() => (
             <Pagination
               current={safePageIndex + 1}

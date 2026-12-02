@@ -5,7 +5,6 @@ type DutyPlanWeekSlotType {
   shiftId: String
   teamId: String
   teamName: String
-  teamColor: String
   startDate: String
 }
 
@@ -87,13 +86,6 @@ extend type Query {
 }
 
 extend type Mutation {
-  setDutyShiftTeam(
-    dutyId: String!
-    locationId: String!
-    shiftId: String!
-    teamId: String
-  ): Boolean
-    @checkPermissions(permissions: [HR_MANAGE_KARKUNS])
   setDutyDayOverride(
     dutyId: String!
     locationId: String!
@@ -101,15 +93,6 @@ extend type Mutation {
     date: String!
     addedKarkunIds: [String!]
     absentKarkunIds: [String!]
-  ): Boolean
-    @checkPermissions(permissions: [HR_MANAGE_KARKUNS])
-  setDutyAttendance(
-    dutyId: String!
-    locationId: String!
-    shiftId: String!
-    date: String!
-    karkunId: String!
-    status: String
   ): Boolean
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS])
 }

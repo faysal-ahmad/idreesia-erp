@@ -3,6 +3,7 @@ import { Form, Input, TimePicker, type FormInstance } from 'antd';
 
 export interface ShiftFormValues {
   name: string;
+  urduName?: string;
   startTime?: unknown;
   endTime?: unknown;
 }
@@ -34,6 +35,9 @@ const ShiftForm = ({ form }: ShiftFormProps) => (
       ]}
       {...formItemLayout}
     >
+      <Input />
+    </Form.Item>
+    <Form.Item name="urduName" label="Urdu Name" {...formItemLayout}>
       <Input />
     </Form.Item>
     <Form.Item name="startTime" label="Start Time" {...formItemLayout}>

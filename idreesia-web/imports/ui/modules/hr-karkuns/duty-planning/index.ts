@@ -1,2 +1,1 @@
-export { default as DutyPlanningList } from './list';
-export { default as DutyAttendanceList } from './attendance-list';
+export { default as DutyRosterList } from './roster-page';

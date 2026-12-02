@@ -1,10 +1,12 @@
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
-import { Teams } from 'meteor/idreesia-common/server/collections/hr';
+import { Duties, Teams } from 'meteor/idreesia-common/server/collections/hr';
 
 import { DAYS_OF_WEEK, isDayOfWeek } from '../hr-common/duty-planning-dates';
 import {
   ensureDutyDayAttendancesForTeam,
   ensureDutyPlanIndexes,
+  setTeamAssignment,
+  teamIsAssigned,
 } from './duty-planning';
 import { ensureKarkuns } from './ensure-karkuns';
 
@@ -29,6 +31,90 @@ const normalizeDaysOfWeek = (
   }
   return DAYS_OF_WEEK.filter(day => selected.has(day));
 };
+
+interface Actor {
+  _id: string;
+}
+
+export interface TeamInput {
+  name: string;
+  description?: string | null;
+  dutyId: string;
+  // The duty location and shift the team covers, from tomorrow.
+  locationId?: string | null;
+  shiftId?: string | null;
+}
+
+const ensureDuty = async (dutyId: string | null | undefined) => {
+  if (!dutyId) {
+    throw new Error('Please select a duty for the team.');
+  }
+  const duty = await Duties.findOneAsync(dutyId);
+  if (!duty || duty.isMehfilDuty) {
+    throw new Error('Please select a valid duty.');
+  }
+};
+
+export async function createTeam(input: TeamInput, user: Actor) {
+  await ensureDuty(input.dutyId);
+  await ensureDutyPlanIndexes();
+  return runInTransaction(async () => {
+    const date = new Date();
+    const teamId = await Teams.insertAsync({
+      name: input.name,
+      description: input.description,
+      dutyId: input.dutyId,
+      members: [],
+      createdAt: date,
+      createdBy: user._id,
+      updatedAt: date,
+      updatedBy: user._id,
+    });
+    await setTeamAssignment({
+      teamId,
+      locationId: input.locationId,
+      shiftId: input.shiftId,
+      user,
+    });
+    return teamId;
+  });
+}
+
+// A duty change moves the team off its old location and shift (from
+// tomorrow), so the new duty's location and shift come with it, or none.
+export async function updateTeam(teamId: string, input: TeamInput, user: Actor) {
+  await ensureDuty(input.dutyId);
+  await ensureDutyPlanIndexes();
+  return runInTransaction(async () => {
+    const team = await Teams.findOneAsync(teamId);
+    if (!team) throw new Error('Team not found.');
+
+    await Teams.updateAsync(teamId, {
+      $set: {
+        name: input.name,
+        description: input.description,
+        dutyId: input.dutyId,
+        updatedAt: new Date(),
+        updatedBy: user._id,
+      },
+    });
+    await setTeamAssignment({
+      teamId,
+      locationId: input.locationId,
+      shiftId: input.shiftId,
+      user,
+    });
+  });
+}
+
+export async function removeTeam(teamId: string) {
+  if (await teamIsAssigned(teamId)) {
+    throw new Error(
+      'This team is assigned to a duty shift and cannot be deleted. Clear its location and shift first.'
+    );
+  }
+  return Teams.removeAsync(teamId);
+}
 
 /** Updates one member of a team, failing if the karkun is not a member. */
 export async function updateTeamMember(

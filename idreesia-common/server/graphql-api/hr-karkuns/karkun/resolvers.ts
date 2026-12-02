@@ -1,8 +1,5 @@
 import { People } from 'meteor/idreesia-common/server/collections/common';
-import {
-  Committees,
-  OrgLocations,
-} from 'meteor/idreesia-common/server/collections/admin';
+import { OrgLocations } from 'meteor/idreesia-common/server/collections/admin';
 import { OrgLocationTypes } from 'meteor/idreesia-common/constants/organization';
 import { DataSource } from 'meteor/idreesia-common/constants';
 import {
@@ -46,9 +43,6 @@ interface ResolverMap {
 
 const resolvers: ResolverMap = {
   Query: {
-    hrCommitteeOptions: async () =>
-      Committees.find({}, { sort: { name: 1 }, fields: { name: 1 } }).fetchAsync(),
-
     hrKarkunById: async (obj, { _id }) =>
       People.findOneAsync({ _id: { $eq: _id }, ...HR_KARKUN_SELECTOR }),
 

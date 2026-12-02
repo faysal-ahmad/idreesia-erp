@@ -20,9 +20,9 @@ interface Props {
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : '';
 
-/** Job's Roster: a job's employees, day by day, with recorded attendance. */
+/** Job Roster: a job's employees, day by day, with recorded attendance. */
 const RosterPage = ({ history, location }: Props) => {
-  useBreadcrumbs(['HR - Employees', "Job's Roster"]);
+  useBreadcrumbs(['HR - Employees', "Job Roster"]);
   const viewRef = useRef<RosterViewHandle>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [startDate, setStartDate] = useState(todayInKarachi);

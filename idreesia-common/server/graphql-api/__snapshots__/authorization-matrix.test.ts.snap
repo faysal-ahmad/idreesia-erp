@@ -2546,16 +2546,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.setDutyAttendance": [
-    {
-      "args": {
-        "permissions": [
-          "HR_MANAGE_KARKUNS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
   "Mutation.setDutyDayOverride": [
     {
       "args": {
@@ -2571,16 +2561,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_MANAGE_EVENTS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Mutation.setDutyShiftTeam": [
-    {
-      "args": {
-        "permissions": [
-          "HR_MANAGE_KARKUNS",
         ],
       },
       "directive": "checkPermissions",
@@ -4819,16 +4799,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Query.hrCommitteeOptions": [
-    {
-      "args": {
-        "permissions": [
-          "HR_MANAGE_KARKUNS_SETUP_DATA",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
   "Query.hrEmployeeById": [
     {
       "args": {
@@ -4878,6 +4848,17 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_EMPLOYEES",
           "HR_MANAGE_EMPLOYEES",
           "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrJobEmployees": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_EMPLOYEES",
+          "HR_MANAGE_EMPLOYEES",
         ],
       },
       "directive": "checkPermissions",

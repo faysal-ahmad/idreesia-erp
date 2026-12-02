@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import dayjs from 'dayjs';
 import gql from 'graphql-tag';
 import type { TypedDocumentNode } from '@apollo/client';
 import { useMutation, useQuery } from '@apollo/client/react';
@@ -17,8 +18,8 @@ import {
   Space,
   Spin,
   Table,
-  Tag,
   Tooltip,
+  Typography,
 } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
@@ -37,6 +38,7 @@ import type {
 } from 'meteor/idreesia-common/types/client-operations';
 import { PersonPickerDrawer, type PickerPerson } from '/imports/ui/modules/helpers/controls';
 import { hrPickerKarkunSource } from '/imports/ui/modules/hr-karkuns/karkuns/gql';
+import { todayInKarachi } from '/imports/ui/modules/hr-karkuns/duty-planning/dates';
 
 import MemberDaysModal, { TEAM_DAYS } from './member-days-modal';
 import TeamForm, { type TeamFormValues } from './team-form';
@@ -54,7 +56,6 @@ const LIST_ALL_TEAMS: TypedDocumentNode<
     allTeams {
       _id
       name
-      color
       description
       dutyId
       members {
@@ -77,6 +78,19 @@ const LIST_ALL_TEAMS: TypedDocumentNode<
         _id
         name
       }
+      assignment {
+        locationId
+        shiftId
+        startDate
+        location {
+          _id
+          name
+        }
+        shift {
+          _id
+          name
+        }
+      }
     }
   }
 `;
@@ -87,15 +101,17 @@ const CREATE_TEAM: TypedDocumentNode<
 > = gql`
   mutation createTeam(
     $name: String!
-    $color: String
     $description: String
     $dutyId: String!
+    $locationId: String
+    $shiftId: String
   ) {
     createTeam(
       name: $name
-      color: $color
       description: $description
       dutyId: $dutyId
+      locationId: $locationId
+      shiftId: $shiftId
     ) {
       _id
       name
@@ -110,16 +126,18 @@ const UPDATE_TEAM: TypedDocumentNode<
   mutation updateTeam(
     $id: String!
     $name: String!
-    $color: String
     $description: String
     $dutyId: String!
+    $locationId: String
+    $shiftId: String
   ) {
     updateTeam(
       id: $id
       name: $name
-      color: $color
       description: $description
       dutyId: $dutyId
+      locationId: $locationId
+      shiftId: $shiftId
     ) {
       _id
       name
@@ -266,9 +284,10 @@ const List = () => {
         createTeam({
           variables: {
             name: values.name,
-            color: values.color,
             description: values.description,
             dutyId: values.dutyId,
+            locationId: values.locationId ?? null,
+            shiftId: values.shiftId ?? null,
           },
         })
       )
@@ -285,9 +304,10 @@ const List = () => {
   const handleEditClicked = (record: TeamRow) => {
     editForm.setFieldsValue({
       name: record.name,
-      color: record.color ?? undefined,
       description: record.description ?? undefined,
       dutyId: record.dutyId ?? undefined,
+      locationId: record.assignment?.locationId ?? undefined,
+      shiftId: record.assignment?.shiftId ?? undefined,
     });
     setEditingTeamId(record._id);
   };
@@ -305,9 +325,10 @@ const List = () => {
           variables: {
             id: editingTeamId as string,
             name: values.name,
-            color: values.color,
             description: values.description,
             dutyId: values.dutyId,
+            locationId: values.locationId ?? null,
+            shiftId: values.shiftId ?? null,
           },
         })
       )
@@ -424,23 +445,13 @@ const List = () => {
       dataIndex: 'name',
       key: 'name',
       render: (text: string, record: TeamRow) => (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 8,
-          }}
+        <Button
+          type="link"
+          style={{ padding: 0, height: 'auto' }}
+          onClick={() => handleEditClicked(record)}
         >
-          <Button
-            type="link"
-            style={{ padding: 0, height: 'auto' }}
-            onClick={() => handleEditClicked(record)}
-          >
-            {text}
-          </Button>
-          {record.color ? <Tag color={record.color}>&nbsp;</Tag> : null}
-        </div>
+          {text}
+        </Button>
       ),
     },
     {
@@ -457,6 +468,29 @@ const List = () => {
       title: 'Duty',
       key: 'duty',
       render: (_text: unknown, record: TeamRow) => record.duty?.name ?? '',
+    },
+    {
+      title: 'Location / Shift',
+      key: 'assignment',
+      render: (_text: unknown, record: TeamRow) => {
+        const { assignment } = record;
+        if (!assignment) {
+          return <Typography.Text type="secondary">Not assigned</Typography.Text>;
+        }
+        const label = [assignment.location?.name, assignment.shift?.name]
+          .filter(Boolean)
+          .join(' / ');
+        return assignment.startDate && assignment.startDate > todayInKarachi() ? (
+          <>
+            {label}{' '}
+            <Typography.Text type="secondary">
+              (from {dayjs(assignment.startDate).format('DD MMM')})
+            </Typography.Text>
+          </>
+        ) : (
+          label
+        );
+      },
     },
     {
       title: 'Members',

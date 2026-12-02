@@ -111,8 +111,9 @@ const uniqueIds = (ids: Array<string | null | undefined>) => [
 ];
 
 /**
- * Each karkun's duties and shifts, through their teams. A duty (and shift)
- * narrows it to that duty (and shift).
+ * Each karkun's duties and shifts, through their rostered teams (teams
+ * assigned to a duty shift). A duty (and shift) narrows it to that duty (and
+ * shift).
  */
 async function karkunDuties(
   karkunIds: string[],
@@ -149,6 +150,7 @@ async function karkunDuties(
       }).fetchAsync()) as Array<{ _id: string; name: string }>
     ).map(shift => [shift._id, shift.name])
   );
+  const rosteredTeamIds = new Set(assignments.map(assignment => assignment.teamId));
   const teamShifts = new Map<string, string[]>();
   for (const assignment of assignments) {
     const name = shifts.get(assignment.shiftId);
@@ -158,8 +160,8 @@ async function karkunDuties(
 
   const wanted = new Set(karkunIds);
   for (const team of teams) {
-    // With a shift, only teams on that shift count.
-    if (dutyShiftId && !teamShifts.has(team._id)) continue;
+    // Only rostered teams count (with a shift, only teams on that shift).
+    if (!rosteredTeamIds.has(team._id)) continue;
     const dutyName = team.dutyId ? duties.get(team.dutyId) : undefined;
     for (const member of team.members ?? []) {
       if (!wanted.has(member.karkunId)) continue;
@@ -177,13 +179,17 @@ async function karkunDuties(
   return result;
 }
 
-async function jobNames(people: PersonDocument[]) {
+/** Job name by job id; printed cards prefer the job's Urdu name when set. */
+async function jobNames(people: PersonDocument[], preferUrdu = false) {
   const jobIds = uniqueIds(people.map(person => person.employeeData?.jobId));
   const jobs = (await Jobs.find({ _id: { $in: jobIds } }).fetchAsync()) as Array<{
     _id: string;
     name: string;
+    urduName?: string | null;
   }>;
-  return new Map(jobs.map(job => [job._id, job.name]));
+  return new Map(
+    jobs.map(job => [job._id, (preferUrdu && job.urduName?.trim()) || job.name])
+  );
 }
 
 async function toCardPeople(
@@ -210,7 +216,32 @@ async function toCardPeople(
   });
 }
 
-/** A page of Multan karkuns, or of current Multan employees, for cards. */
+/**
+ * Karkuns on the duty roster: members of a team assigned to a duty shift,
+ * narrowed to a duty (and shift) when given. A shift has one assignment at a
+ * time, so every assignment is current (or starts tomorrow).
+ */
+async function rosteredKarkunIds(dutyId?: string | null, dutyShiftId?: string | null) {
+  const assignments = (await DutyTeamAssignments.find(
+    {
+      ...(dutyId ? { dutyId } : {}),
+      ...(dutyShiftId ? { shiftId: dutyShiftId } : {}),
+    },
+    { fields: { teamId: 1 } }
+  ).fetchAsync()) as Array<{ teamId: string }>;
+  const teams = (await Teams.find(
+    { _id: { $in: uniqueIds(assignments.map(assignment => assignment.teamId)) } },
+    { fields: { members: 1 } }
+  ).fetchAsync()) as Array<{ members?: Array<{ karkunId: string }> | null }>;
+  return uniqueIds(
+    teams.flatMap(team => (team.members ?? []).map(member => member.karkunId))
+  );
+}
+
+/**
+ * A page of Multan karkuns on the duty roster who are not employees, or of
+ * current Multan employees, for cards.
+ */
 export async function searchSecurityCardPeople(
   kind: SecurityCardKind,
   filter: SecurityCardFilter = {}
@@ -222,11 +253,17 @@ export async function searchSecurityCardPeople(
   const { card, dutyId, dutyShiftId, jobId, name, pageIndex, pageSize } = filter;
   const params =
     kind === 'karkun'
-      ? { name, dutyId, dutyShiftId, karkunCard: card }
+      ? {
+          name,
+          karkunCard: card,
+          personIds: await rosteredKarkunIds(dutyId, dutyShiftId),
+        }
       : { name, jobId, employeeCard: card };
   const result = (await searchPeople(
     { ...params, pageIndex, pageSize, cityLocationId: multanCity._id },
-    kind === 'karkun' ? { includeKarkuns: true } : { includeEmployees: true }
+    kind === 'karkun'
+      ? { includeKarkuns: true, includeEmployees: false }
+      : { includeEmployees: true }
   )) as { data: PersonDocument[]; totalResults: number };
 
   return {
@@ -332,7 +369,7 @@ export async function getSecurityCards(args: {
     kind === 'karkun'
       ? await karkunDuties(ids, dutyId, dutyShiftId)
       : new Map<string, { dutyNames: string[]; shiftNames: string[] }>();
-  const jobs = kind === 'employee' ? await jobNames(people) : new Map<string, string>();
+  const jobs = kind === 'employee' ? await jobNames(people, true) : new Map<string, string>();
 
   const meetingDate = cardType === 'meeting' ? nextMeetingDate() : null;
   let percentages = new Map<string, number>();

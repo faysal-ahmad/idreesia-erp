@@ -3314,7 +3314,7 @@ export type PagedHrBonusEmployeesQuery = { pagedHrBonusEmployees: { totalResults
 export type AllJobsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AllJobsQuery = { allJobs: Array<{ _id: string | null, name: string | null, description: string | null, usedCount: number | null } | null> | null };
+export type AllJobsQuery = { allJobs: Array<{ _id: string | null, name: string | null, urduName: string | null, description: string | null, usedCount: number | null } | null> | null };
 
 export type AddHrEmployeeAttachmentMutationVariables = Exact<{
   _id: string;
@@ -3503,6 +3503,13 @@ export type UpdateHrEmployeeMutationVariables = Exact<{
 
 export type UpdateHrEmployeeMutation = { updateHrEmployee: { _id: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, emailAddress: string | null, currentAddress: string | null, permanentAddress: string | null, bloodGroup: string | null, educationalQualification: string | null, meansOfEarning: string | null, ehadDate: string | null, birthDate: string | null, deathDate: string | null, referenceName: string | null } | null, karkunData: { cityLocationId: string | null, mehfilLocationId: string | null, lastTarteebDate: string | null, mehfilRaabta: string | null, msRaabta: string | null } | null } | null };
 
+export type JobEmployeesQueryVariables = Exact<{
+  jobId: string;
+}>;
+
+
+export type JobEmployeesQuery = { hrJobEmployees: Array<{ _id: string | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, employeeData: { employmentStatus: string | null, employmentStartDate: string | null, probationEndDate: string | null } | null } | null> | null };
+
 export type HrEmploymentSettingsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -3517,15 +3524,17 @@ export type UpdateHrEmploymentSettingsMutation = { updateHrEmploymentSettings: {
 
 export type CreateJobMutationVariables = Exact<{
   name: string;
+  urduName?: string | null | undefined;
   description?: string | null | undefined;
 }>;
 
 
-export type CreateJobMutation = { createJob: { _id: string | null, name: string | null, description: string | null } | null };
+export type CreateJobMutation = { createJob: { _id: string | null, name: string | null, urduName: string | null, description: string | null } | null };
 
 export type UpdateJobMutationVariables = Exact<{
   id: string;
   name: string;
+  urduName?: string | null | undefined;
   description?: string | null | undefined;
 }>;
 
@@ -4116,11 +4125,6 @@ export type PagedHrKarkunsAuditLogsQueryVariables = Exact<{
 
 export type PagedHrKarkunsAuditLogsQuery = { pagedHrKarkunsAuditLogs: { totalResults: number | null, data: Array<{ _id: string | null, entityId: string | null, entityType: string | null, operationType: string | null, auditValues: Array<string | null> | null, operationTime: string | null, operationBy: string | null, operationByName: string | null, operationByImageUrl: string | null, operationByImageThumbnailUrl: string | null } | null> | null } | null };
 
-export type ComposerHrCommitteeOptionsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type ComposerHrCommitteeOptionsQuery = { hrCommitteeOptions: Array<{ _id: string | null, name: string | null } | null> | null };
-
 export type ComposerAllDutyLocationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -4142,7 +4146,7 @@ export type DutyPlanWeekQueryVariables = Exact<{
 }>;
 
 
-export type DutyPlanWeekQuery = { dutyPlanWeek: { shifts: Array<{ _id: string | null, name: string | null, startTime: string | null, endTime: string | null } | null> | null, slots: Array<{ shiftId: string | null, teamId: string | null, teamName: string | null, teamColor: string | null, startDate: string | null } | null> | null } | null };
+export type DutyPlanWeekQuery = { dutyPlanWeek: { shifts: Array<{ _id: string | null, name: string | null, startTime: string | null, endTime: string | null } | null> | null, slots: Array<{ shiftId: string | null, teamId: string | null, teamName: string | null, startDate: string | null } | null> | null } | null };
 
 export type DutyPlanDaysQueryVariables = Exact<{
   dutyId: string;
@@ -4152,21 +4156,6 @@ export type DutyPlanDaysQueryVariables = Exact<{
 
 
 export type DutyPlanDaysQuery = { dutyPlanDays: { startDate: string | null, days: Array<{ date: string | null, dayOfWeek: string | null, locked: boolean | null, slots: Array<{ shiftId: string | null, shiftName: string | null, teamName: string | null, addedKarkunIds: Array<string | null> | null, absentKarkunIds: Array<string | null> | null, teamKarkuns: Array<{ karkunId: string | null, name: string | null, off: boolean | null, imageUrl: string | null, imageThumbnailUrl: string | null, attendance: string | null } | null> | null, addedKarkuns: Array<{ karkunId: string | null, name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, attendance: string | null } | null> | null } | null> | null } | null> | null } | null };
-
-export type DutyPlanTeamsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type DutyPlanTeamsQuery = { allTeams: Array<{ _id: string | null, name: string | null, color: string | null, dutyId: string | null } | null> | null };
-
-export type SetDutyShiftTeamMutationVariables = Exact<{
-  dutyId: string;
-  locationId: string;
-  shiftId: string;
-  teamId?: string | null | undefined;
-}>;
-
-
-export type SetDutyShiftTeamMutation = { setDutyShiftTeam: boolean | null };
 
 export type SetDutyDayOverrideMutationVariables = Exact<{
   dutyId: string;
@@ -4179,18 +4168,6 @@ export type SetDutyDayOverrideMutationVariables = Exact<{
 
 
 export type SetDutyDayOverrideMutation = { setDutyDayOverride: boolean | null };
-
-export type SetDutyAttendanceMutationVariables = Exact<{
-  dutyId: string;
-  locationId: string;
-  shiftId: string;
-  date: string;
-  karkunId: string;
-  status?: string | null | undefined;
-}>;
-
-
-export type SetDutyAttendanceMutation = { setDutyAttendance: boolean | null };
 
 export type AddHrKarkunAttachmentMutationVariables = Exact<{
   _id: string;
@@ -4336,13 +4313,14 @@ export type CreateDutyLocationMutation = { createDutyLocation: { _id: string | n
 
 export type CreateDutyShiftMutationVariables = Exact<{
   name: string;
+  urduName?: string | null | undefined;
   dutyId: string;
   startTime?: string | null | undefined;
   endTime?: string | null | undefined;
 }>;
 
 
-export type CreateDutyShiftMutation = { createDutyShift: { _id: string | null, name: string | null, dutyId: string | null, startTime: string | null, endTime: string | null } | null };
+export type CreateDutyShiftMutation = { createDutyShift: { _id: string | null, name: string | null, urduName: string | null, dutyId: string | null, startTime: string | null, endTime: string | null } | null };
 
 export type RemoveDutyLocationMutationVariables = Exact<{
   _id: string;
@@ -4370,24 +4348,25 @@ export type UpdateDutyLocationMutation = { updateDutyLocation: { _id: string | n
 export type UpdateDutyShiftMutationVariables = Exact<{
   _id: string;
   name: string;
+  urduName?: string | null | undefined;
   dutyId: string;
   startTime?: string | null | undefined;
   endTime?: string | null | undefined;
 }>;
 
 
-export type UpdateDutyShiftMutation = { updateDutyShift: { _id: string | null, name: string | null, dutyId: string | null, startTime: string | null, endTime: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+export type UpdateDutyShiftMutation = { updateDutyShift: { _id: string | null, name: string | null, urduName: string | null, dutyId: string | null, startTime: string | null, endTime: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
 
 export type ListAllMsDutiesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ListAllMsDutiesQuery = { allMSDuties: Array<{ _id: string | null, name: string | null, description: string | null, committeeId: string | null, canDelete: boolean | null, committee: { _id: string | null, name: string | null } | null, shifts: Array<{ _id: string | null, dutyId: string | null, name: string | null, startTime: string | null, endTime: string | null, canDelete: boolean | null } | null> | null, locations: Array<{ _id: string | null, dutyId: string | null, name: string | null, canDelete: boolean | null } | null> | null } | null> | null };
+export type ListAllMsDutiesQuery = { allMSDuties: Array<{ _id: string | null, name: string | null, urduName: string | null, description: string | null, canDelete: boolean | null, shifts: Array<{ _id: string | null, dutyId: string | null, name: string | null, urduName: string | null, startTime: string | null, endTime: string | null, canDelete: boolean | null } | null> | null, locations: Array<{ _id: string | null, dutyId: string | null, name: string | null, canDelete: boolean | null } | null> | null } | null> | null };
 
 export type CreateDutyMutationVariables = Exact<{
   name: string;
+  urduName?: string | null | undefined;
   isMehfilDuty: boolean;
   description?: string | null | undefined;
-  committeeId?: string | null | undefined;
 }>;
 
 
@@ -4396,8 +4375,8 @@ export type CreateDutyMutation = { createDuty: { _id: string | null, name: strin
 export type UpdateDutyMutationVariables = Exact<{
   id: string;
   name: string;
+  urduName?: string | null | undefined;
   description?: string | null | undefined;
-  committeeId?: string | null | undefined;
 }>;
 
 
@@ -4522,13 +4501,14 @@ export type UpdateHrKarkunsUserGroupMutation = { updateHrKarkunsUserGroup: { _id
 export type ListAllTeamsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ListAllTeamsQuery = { allTeams: Array<{ _id: string | null, name: string | null, color: string | null, description: string | null, dutyId: string | null, members: Array<{ karkunId: string | null, isCoordinator: boolean | null, daysOfWeek: Array<string | null> | null, karkun: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null } | null } | null } | null> | null, duty: { _id: string | null, name: string | null } | null } | null> | null };
+export type ListAllTeamsQuery = { allTeams: Array<{ _id: string | null, name: string | null, description: string | null, dutyId: string | null, members: Array<{ karkunId: string | null, isCoordinator: boolean | null, daysOfWeek: Array<string | null> | null, karkun: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null } | null } | null } | null> | null, duty: { _id: string | null, name: string | null } | null, assignment: { locationId: string | null, shiftId: string | null, startDate: string | null, location: { _id: string | null, name: string | null } | null, shift: { _id: string | null, name: string | null } | null } | null } | null> | null };
 
 export type CreateTeamMutationVariables = Exact<{
   name: string;
-  color?: string | null | undefined;
   description?: string | null | undefined;
   dutyId: string;
+  locationId?: string | null | undefined;
+  shiftId?: string | null | undefined;
 }>;
 
 
@@ -4537,9 +4517,10 @@ export type CreateTeamMutation = { createTeam: { _id: string | null, name: strin
 export type UpdateTeamMutationVariables = Exact<{
   id: string;
   name: string;
-  color?: string | null | undefined;
   description?: string | null | undefined;
   dutyId: string;
+  locationId?: string | null | undefined;
+  shiftId?: string | null | undefined;
 }>;
 
 

@@ -37,6 +37,16 @@ const resolvers: ResolverMap = {
         ...HR_EMPLOYEE_SELECTOR,
       }).fetchAsync(),
 
+    hrJobEmployees: async (obj, { jobId }) =>
+      People.find(
+        {
+          'employeeData.jobId': { $eq: jobId },
+          isEmployee: true,
+          deletedAt: { $exists: false },
+        },
+        { sort: { 'sharedData.name': 1 } }
+      ).fetchAsync(),
+
     pagedHrEmployees: async (obj, { filter }) => searchHrEmployees(filter ?? {}),
 
     pagedHrEmployeeCandidateKarkuns: async (obj, args) =>

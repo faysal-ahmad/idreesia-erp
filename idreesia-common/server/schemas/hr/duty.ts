@@ -6,15 +6,14 @@ export default new SimpleSchema({
   name: {
     type: String,
   },
+  urduName: {
+    type: String,
+    optional: true,
+  },
   isMehfilDuty: {
     type: Boolean,
   },
   description: {
-    type: String,
-    optional: true,
-  },
-  // The committee responsible for this duty.
-  committeeId: {
     type: String,
     optional: true,
   },

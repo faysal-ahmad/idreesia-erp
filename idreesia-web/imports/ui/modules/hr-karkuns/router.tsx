@@ -17,7 +17,7 @@ import {
 } from './attendance-report';
 import { AuditLogsList } from './audit-logs';
 import { PermissionsPage } from './permissions';
-import { DutyAttendanceList, DutyPlanningList } from './duty-planning';
+import { DutyRosterList } from './duty-planning';
 
 const Router = () => (
   <Switch>
@@ -31,8 +31,7 @@ const Router = () => (
     <Route path={paths.karkunsPath} component={KarkunsList} />
 
     <Route path={paths.attendanceReportPrintSheetPath} component={AttendanceReportPrintSheet} />
-    <Route path={paths.dutyPlanningPath} component={DutyPlanningList} />
-    <Route path={paths.dutyAttendancePath} component={DutyAttendanceList} />
+    <Route path={paths.dutyRosterPath} component={DutyRosterList} />
     <Route path={paths.attendanceReportPath} component={AttendanceReportList} />
 
     <Route path={paths.auditLogsPath} component={AuditLogsList} />

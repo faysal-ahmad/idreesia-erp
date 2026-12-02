@@ -5,12 +5,9 @@ import { barcodeOptions, PageStyle } from '../barcode-options';
 import type { PrintCard } from '../use-security-cards';
 
 // Employee cards: long-lived cards carrying the employee's stored barcode.
-// Same format as the karkun card for now; kept separate so they can diverge.
+// The heading is the employee's job (its Urdu name when it has one).
 
 interface CardsProps {
-  cardHeading?: string;
-  cardSubHeading?: string | null;
-  showRoleInfo?: boolean;
   cards?: PrintCard[];
 }
 
@@ -27,28 +24,12 @@ export default class Cards extends Component<CardsProps> {
     </div>
   );
 
-  getRoleInfo = (card: PrintCard) => {
-    if (!this.props.showRoleInfo) return null;
-    return (
-      <p className="mehfil_card_duty_shift_job">
-        {card.roleName}
-        <br />
-        {(card.shiftNames ?? []).filter(Boolean).join(', ')}
-      </p>
-    );
-  };
-
   getCardMarkup(card: PrintCard) {
-    const { cardHeading, cardSubHeading, showRoleInfo } = this.props;
-    const cardHeight = showRoleInfo ? 355 : 325;
-
     return (
-      <div key={card._id} className="mehfil_card" style={{ height: cardHeight }}>
-        <div className="mehfil_card_heading">{cardHeading}</div>
-        {cardSubHeading ? <div className="mehfil_card_subheading">{cardSubHeading}</div> : null}
+      <div key={card._id} className="mehfil_card" style={{ height: 325 }}>
+        <div className="mehfil_card_heading">{card.roleName}</div>
         {this.getImage(card)}
         <h1 className="mehfil_card_name">{card.name}</h1>
-        {this.getRoleInfo(card)}
         <div className="security_card_barcode">
           <Barcode value={card.barcodeId} {...barcodeOptions} />
         </div>

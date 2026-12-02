@@ -4,7 +4,10 @@ export default gql`
 type JobType {
   _id: String
   name: String
+  urduName: String
   description: String
+  startTime: String
+  endTime: String
 
   usedCount: Int
 
@@ -22,9 +25,22 @@ extend type Query {
 }
 
 extend type Mutation {
-  createJob(name: String!, description: String): JobType
+  createJob(
+    name: String!
+    urduName: String
+    description: String
+    startTime: String
+    endTime: String
+  ): JobType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
-  updateJob(id: String!, name: String!, description: String): JobType
+  updateJob(
+    id: String!
+    name: String!
+    urduName: String
+    description: String
+    startTime: String
+    endTime: String
+  ): JobType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
   removeJob(_id: String!): Int
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])

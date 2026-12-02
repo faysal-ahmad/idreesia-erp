@@ -15,10 +15,9 @@ export default class SubModulePaths {
     `${SubModulePaths.karkunsPath}/${karkunId}`;
 
   // ******************************************************************************
-  // Duty Planning
+  // Duty Roster
   // ******************************************************************************
-  static dutyPlanningPath = `${base}/duty-planning`;
-  static dutyAttendancePath = `${base}/duty-attendance`;
+  static dutyRosterPath = `${base}/duty-roster`;
 
   // ******************************************************************************
   // Attendance Report

@@ -26,9 +26,6 @@ export default new SimpleSchema({
   'employees.$.name': {
     type: String,
   },
-  'employees.$.addedForDay': {
-    type: Boolean,
-  },
   'employees.$.attendance': {
     type: String,
     optional: true,
@@ -40,6 +37,16 @@ export default new SimpleSchema({
   },
   'employees.$.attendanceUpdatedBy': {
     type: String,
+    optional: true,
+  },
+  // When the employee checked in / out at the attendance kiosk. A daily job
+  // marks the day's attendance from the check-in.
+  'employees.$.checkInAt': {
+    type: Date,
+    optional: true,
+  },
+  'employees.$.checkOutAt': {
+    type: Date,
     optional: true,
   },
 })

@@ -46,6 +46,10 @@ extend type Query {
   hrEmployeesById(_ids: String!): [HrEmployeeType]
     @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
 
+  # A job's current employees, all of them, by name.
+  hrJobEmployees(jobId: String!): [HrEmployeeType]
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+
   # Current employees of Multan.
   pagedHrEmployees(filter: HrEmployeeFilter): PagedHrEmployeeType
     @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])

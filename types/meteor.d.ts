@@ -187,6 +187,7 @@ declare module 'meteor/mongo' {
       };
       createIndex(keys: unknown, options?: unknown): Promise<string>;
       dropIndex(indexName: string): Promise<unknown>;
+      indexes(): Promise<Array<{ name?: string; key: Record<string, unknown>; unique?: boolean }>>;
       // Atlas Search / Vector Search index management. Distinct from createIndex above: these are
       // served by mongot, and are only available on Atlas (or the atlas-local image). Listing goes
       // through aggregate([{ $listSearchIndexes: {} }]) rather than a dedicated method.

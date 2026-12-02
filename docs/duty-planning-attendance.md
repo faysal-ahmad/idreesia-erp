@@ -2,7 +2,7 @@
 
 > This is the HR module's duty planning. The headless [Duties and Attendance](mehfil-headless-modules/duties-attendance-design-and-usage.md) module, owned by a mehfil, is separate: its duties, rosters and attendance live in their own collections.
 
-Data model and rules for duty planning (HR - Karkuns → Duty Planning) and duty attendance (HR - Karkuns → Duty Attendance). Schemas live in `idreesia-common/server/schemas/hr/`; the business logic is in `idreesia-common/server/business-logic/hr-karkuns/duty-planning.ts`.
+Data model and rules for duty planning and duty attendance (HR - Karkuns → Duty Roster). Attendance is recorded only through the attendance kiosk (§3a); the Duty Roster page shows it read-only. Schemas live in `idreesia-common/server/schemas/hr/`; the business logic is in `idreesia-common/server/business-logic/hr-karkuns/duty-planning.ts`.
 
 Planning is done per **duty location**: a non-mehfil duty plus one of its locations. Future days are planned with a team per shift and per-day changes. At the start of each day, that day's plan is written to a day attendance record and locked. From then on, only attendance can be recorded for it.
 
@@ -160,13 +160,12 @@ Dates are `YYYY-MM-DD` strings compared in Karachi time (`todayInKarachi`).
 - **Creating day attendance records** (`lockDays`). A record is written for a date only when a plan applies to it, meaning a started team assignment or an override. The record's list can be empty. Inserts are safe to repeat because of the unique index. Records are written:
   - by the job `create-duty-day-attendances` ("Create Duty Day Attendances", 00:05) for today
   - when a locked date is read and has no record yet, for example because the job didn't run or the server's clock is behind Karachi
-  - before attendance is marked
   - before a plan change that would alter locked days (see below)
 - **Plan changes**
   - **Setting a shift's team:** the days the old team already covered are locked first. The new team starts tomorrow.
   - **Day overrides:** only accepted for dates after today.
   - **Team member changes** (add or remove a member, change their days): the days the team already covered are locked first, so the change only affects future days. Coordinator changes don't affect planning.
-- **Attendance** is set on a karkun's entry in the day's record, so a mark can only exist for someone who was on duty that day. Clearing a mark removes the attendance and audit fields.
+- **Attendance** is set on a karkun's entry in the day's record, so a mark can only exist for someone who was on duty that day. It is set only by the check-in job (§3a); there is no manual marking.
 - **Delete guards**
   - A shift or location can't be deleted while it has a team assignment or an override dated after today.
   - A team can't be deleted, or moved to another duty, while it's assigned.
@@ -184,7 +183,11 @@ The public `/attendance` page (an attendance kiosk) identifies a karkun by face 
   - check-in up to 15 minutes after the start (or earlier) → `present`
   - check-in later than that → `late`
   - A shift with no start time: a check-in makes the karkun `present`; no check-in leaves them unmarked.
-- Marks set by hand are never overwritten. The job stamps `attendanceUpdatedBy` with the system user.
+- An entry that already has a mark is never overwritten. The job stamps `attendanceUpdatedBy` with the system user.
+
+**Employees** use the same kiosk. Face matching accepts a karkun or an employee, and a person who is both sees their duties and their job together. An employee's job for today is their entry in today's `hr-employee-day-attendances` record for their job (the kiosk locks today's roster first if the daily job hasn't). It shows as a duty with the job's name and the job's start / end time (jobs have `startTime` / `endTime`, stored like a duty shift's), and check in / out set `checkInAt` / `checkOutAt` on that entry by the same rules. The job `mark-employee-absences` (04:00) marks yesterday's unmarked employees the same way: present / late from the check-in and the job's start time, absent without one (except on full day leave); a job with no start time makes a check-in `present`. The month table shows the employee's attendance sheet rows for the month, one per job.
+
+The job roster can't be changed by hand: approved leave is what takes an employee off it. On a full day leave they show as off with no attendance expected, and the kiosk has nothing for them to check in to; a half day leave still expects them. Approving a full day leave after its days were already marked removes those `absent` marks (present and late marks are kept). Cancelling an approved leave marks its past days (up to yesterday) from the employee's check-ins, as the daily job would have; today and later are left to the daily job.
 
 ## 4. Attendance report
 

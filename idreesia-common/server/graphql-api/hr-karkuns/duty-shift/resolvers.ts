@@ -23,12 +23,13 @@ const resolvers: ResolverMap = {
   Mutation: {
     createDutyShift: async (
       obj,
-      { name, dutyId, startTime, endTime },
+      { name, urduName, dutyId, startTime, endTime },
       { user }
     ) => {
       const date = new Date();
       const dutyShiftId = await DutyShifts.insertAsync({
         name,
+        ...(urduName ? { urduName } : {}),
         dutyId,
         startTime,
         endTime,
@@ -43,7 +44,7 @@ const resolvers: ResolverMap = {
 
     updateDutyShift: async (
       obj,
-      { _id, name, dutyId, startTime, endTime },
+      { _id, name, urduName, dutyId, startTime, endTime },
       { user }
     ) => {
       const date = new Date();
@@ -55,7 +56,9 @@ const resolvers: ResolverMap = {
           endTime,
           updatedAt: date,
           updatedBy: user._id,
+          ...(urduName ? { urduName } : {}),
         },
+        ...(urduName ? {} : { $unset: { urduName: '' } }),
       });
 
       return DutyShifts.findOneAsync(_id);

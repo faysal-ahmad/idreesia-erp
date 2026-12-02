@@ -5,9 +5,6 @@ export default gql`
 # reaches karkuns only (isKarkun). Employment details are not part of
 # PersonType; employee management has its own operations in hr/employee.
 extend type Query {
-  hrCommitteeOptions: [CommitteeType]
-    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
-
   hrKarkunById(_id: String!): PersonType
   @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS])
 

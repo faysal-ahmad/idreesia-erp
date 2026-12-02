@@ -1,5 +1,4 @@
 import { Committees } from 'meteor/idreesia-common/server/collections/admin';
-import { Duties } from 'meteor/idreesia-common/server/collections/hr';
 import { CommitteeFeatures } from 'meteor/idreesia-common/constants/organization';
 import { assertLocationExists } from 'meteor/idreesia-common/server/business-logic/admin';
 import {
@@ -150,15 +149,7 @@ const resolvers: ResolverMap = {
     moveCommittee: async (obj, { committeeId, locationId }, { user }) =>
       moveCommittee(committeeId, locationId, user._id),
 
-    removeCommittee: async (obj, { _id }) => {
-      const dutyCount = await Duties.find({ committeeId: _id }).countAsync();
-      if (dutyCount > 0) {
-        throw new Error(
-          'This committee is responsible for one or more duties and cannot be deleted.'
-        );
-      }
-      return Committees.removeAsync(_id);
-    },
+    removeCommittee: async (obj, { _id }) => Committees.removeAsync(_id),
 
     addCommitteeMember: async (
       obj,

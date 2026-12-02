@@ -6,13 +6,10 @@ import { message } from '/imports/ui/antd-feedback';
 import { useBreadcrumbs, useQueryParams } from 'meteor/idreesia-common/hooks/common';
 
 import { todayInKarachi } from './dates';
-import PlanDaysView from './plan-days-view';
 import PlanSelection from './plan-selection';
-import PlanWeeklyView, {
-  type PlanWeeklyViewHandle,
-} from './plan-weekly-view';
+import DutyRosterView, { type DutyRosterViewHandle } from './roster-view';
 
-interface ListProps {
+interface Props {
   history: History;
   location: {
     pathname: string;
@@ -23,12 +20,16 @@ interface ListProps {
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : '';
 
-const List = ({ history, location }: ListProps) => {
-  useBreadcrumbs(['HR - Karkuns', 'Duty Planning']);
-  const planRef = useRef<PlanWeeklyViewHandle>(null);
+/**
+ * Duty Roster: who is on duty at a duty location, shift by shift and day by
+ * day, with the attendance the kiosk recorded.
+ */
+const DutyRosterPage = ({ history, location }: Props) => {
+  useBreadcrumbs(['HR - Karkuns', 'Duty Roster']);
+  const viewRef = useRef<DutyRosterViewHandle>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [daysStart, setDaysStart] = useState(todayInKarachi);
-  const [planView, setPlanView] = useState<'days' | 'week'>('week');
+  const [startDate, setStartDate] = useState(todayInKarachi);
+  const [view, setView] = useState<'days' | 'week'>('week');
   const { queryParams, setPageParams } = useQueryParams({
     history,
     location,
@@ -38,7 +39,7 @@ const List = ({ history, location }: ListProps) => {
 
   const handleRefresh = (optionsRefresh: Promise<unknown>) => {
     setRefreshing(true);
-    Promise.all([optionsRefresh, planRef.current?.refresh()])
+    Promise.all([optionsRefresh, viewRef.current?.refresh()])
       .catch((error: unknown) => {
         const text = errorMessage(error);
         if (text) message.error(text, 5);
@@ -46,34 +47,34 @@ const List = ({ history, location }: ListProps) => {
       .finally(() => setRefreshing(false));
   };
 
-  const PlanView = planView === 'days' ? PlanDaysView : PlanWeeklyView;
-
   return (
     <PlanSelection
       locationId={locationId}
       onLocationIdChange={value => setPageParams({ locationId: value || null })}
-      daysStart={daysStart}
-      onDaysStartChange={setDaysStart}
-      view={planView}
-      onViewChange={setPlanView}
+      daysStart={startDate}
+      onDaysStartChange={setStartDate}
+      view={view}
+      onViewChange={setView}
       refreshing={refreshing}
       onRefresh={handleRefresh}
     >
       {selected =>
         selected ? (
-          <PlanView
+          <DutyRosterView
             key={`${selected.duty._id}:${selected.location._id}`}
-            ref={planRef}
+            ref={viewRef}
             duty={selected.duty}
             location={selected.location}
-            startDate={daysStart}
+            startDate={startDate}
+            dayCount={view === 'days' ? 3 : 7}
+            showImages={view === 'days'}
           />
         ) : (
-          <Empty description="Select a duty location to see its plan." />
+          <Empty description="Select a duty location to see its roster." />
         )
       }
     </PlanSelection>
   );
 };
 
-export default List;
+export default DutyRosterPage;

@@ -13,6 +13,7 @@ import './9-create-employment-history';
 import './10-create-leaves';
 import './11-create-loans-and-bonuses';
 import './12-create-benefits';
+import './13-drop-employee-day-overrides';
 
 Migrations.config({
   log: true,

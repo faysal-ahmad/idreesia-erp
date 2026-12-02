@@ -12,7 +12,10 @@ import {
 
 import {
   addTeamMember,
+  createTeam,
+  removeTeam,
   removeTeamMember,
+  updateTeam,
   updateTeamMember,
   updateTeamMemberDays,
 } from './teams';
@@ -179,5 +182,96 @@ describe('updateTeamMember', () => {
     await expect(
       updateTeamMember('t1', 'k2', { $set: { 'members.$.isCoordinator': true } })
     ).rejects.toThrow('This person is not a member of the team.');
+  });
+});
+
+describe('createTeam', () => {
+  const user = { _id: 'u1' };
+
+  it('creates the team with its location and shift from tomorrow', async () => {
+    await DutyShifts.insertAsync({ _id: 'sh2', dutyId: 'd1', name: 'Evening' } as any);
+    const teamId = await createTeam(
+      { name: 'Team B', dutyId: 'd1', locationId: 'l1', shiftId: 'sh2' },
+      user
+    );
+    expect(await Teams.findOneAsync(teamId)).toMatchObject({
+      name: 'Team B',
+      dutyId: 'd1',
+      members: [],
+      createdBy: 'u1',
+    });
+    expect(await DutyTeamAssignments.findOneAsync({ teamId })).toMatchObject({
+      locationId: 'l1',
+      shiftId: 'sh2',
+      startDate: '2024-01-11',
+    });
+  });
+
+  it('creates an unassigned team', async () => {
+    const teamId = await createTeam({ name: 'Team B', dutyId: 'd1' }, user);
+    expect(await DutyTeamAssignments.find({ teamId }).countAsync()).toBe(0);
+  });
+
+  it('rolls back the team when the shift is already covered', async () => {
+    await expect(
+      createTeam({ name: 'Team B', dutyId: 'd1', locationId: 'l1', shiftId: 'sh1' }, user)
+    ).rejects.toThrow('Team A already covers this shift at this location.');
+    expect(await Teams.find({ name: 'Team B' }).countAsync()).toBe(0);
+  });
+
+  it('rejects a mehfil duty', async () => {
+    await Duties.insertAsync({ _id: 'mehfil', name: 'M', isMehfilDuty: true } as any);
+    await expect(createTeam({ name: 'Team B', dutyId: 'mehfil' }, user)).rejects.toThrow(
+      'Please select a valid duty.'
+    );
+  });
+});
+
+describe('updateTeam', () => {
+  const user = { _id: 'u1' };
+
+  it('moves the team to another duty, locking the old shift through today', async () => {
+    await Duties.insertAsync({ _id: 'd2', name: 'Langar' } as any);
+    await DutyLocations.insertAsync({ _id: 'l2', dutyId: 'd2', name: 'Hall' } as any);
+    await DutyShifts.insertAsync({ _id: 'sh9', dutyId: 'd2', name: 'Lunch' } as any);
+
+    await updateTeam(
+      't1',
+      { name: 'Team A2', dutyId: 'd2', locationId: 'l2', shiftId: 'sh9' },
+      user
+    );
+
+    expect(await Teams.findOneAsync('t1')).toMatchObject({ name: 'Team A2', dutyId: 'd2' });
+    const records = await loadRecords();
+    expect(records.map(r => r.date).sort()).toEqual(['2024-01-08', '2024-01-09', '2024-01-10']);
+    const assignments = await DutyTeamAssignments.find({ teamId: 't1' }).fetchAsync();
+    expect(assignments).toHaveLength(1);
+    expect(assignments[0]).toMatchObject({
+      dutyId: 'd2',
+      locationId: 'l2',
+      shiftId: 'sh9',
+      startDate: '2024-01-11',
+    });
+  });
+
+  it('rolls back the team change when the new location is not for the duty', async () => {
+    await Duties.insertAsync({ _id: 'd2', name: 'Langar' } as any);
+    await expect(
+      updateTeam('t1', { name: 'X', dutyId: 'd2', locationId: 'l1', shiftId: 'sh1' }, user)
+    ).rejects.toThrow('Please select a location for this duty.');
+    expect(await Teams.findOneAsync('t1')).toMatchObject({ name: 'Team A', dutyId: 'd1' });
+    expect(await DutyDayAttendances.find({}).countAsync()).toBe(0);
+  });
+});
+
+describe('removeTeam', () => {
+  it('rejects an assigned team', async () => {
+    await expect(removeTeam('t1')).rejects.toThrow('cannot be deleted');
+  });
+
+  it('removes an unassigned team', async () => {
+    await DutyTeamAssignments.removeAsync({});
+    await removeTeam('t1');
+    expect(await Teams.find({}).countAsync()).toBe(0);
   });
 });

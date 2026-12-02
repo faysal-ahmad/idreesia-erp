@@ -6,10 +6,8 @@ type EmployeeRosterDayEmployeeType {
   name: String
   imageUrl: String
   imageThumbnailUrl: String
-  addedForDay: Boolean
-  # Normally on the roster, but off for the day (or moved to another job).
+  # On the roster, but on approved full day leave.
   off: Boolean
-  movedToJobName: String
   # "full" or "half" when on approved leave that day.
   leave: String
   # Recorded by the attendance kiosk on locked days: present, late or absent.
@@ -22,8 +20,6 @@ type EmployeeRosterDayType {
   # Today and earlier: the roster is fixed.
   locked: Boolean
   employees: [EmployeeRosterDayEmployeeType]
-  addedEmployeeIds: [String]
-  absentEmployeeIds: [String]
 }
 
 type EmployeeRosterDaysType {
@@ -61,25 +57,5 @@ extend type Query {
   # month is MM-yyyy; no job means every job.
   employeeAttendanceSheet(month: String!, jobId: String): [EmployeeAttendanceSheetRowType]
     @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
-
-  # Current employees, to add to a job's roster for a day.
-  pagedHrRosterEmployees(
-    name: String
-    cnicNumber: String
-    phoneNumber: String
-    pageIndex: String
-    pageSize: String
-  ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
-}
-
-extend type Mutation {
-  setEmployeeDayOverride(
-    jobId: String!
-    date: String!
-    addedEmployeeIds: [String!]
-    absentEmployeeIds: [String!]
-  ): Boolean
-    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 }
 `;

@@ -534,7 +534,6 @@ export type DutyPlanWeekSlotType = {
   __typename?: 'DutyPlanWeekSlotType';
   shiftId?: Maybe<Scalars['String']['output']>;
   startDate?: Maybe<Scalars['String']['output']>;
-  teamColor?: Maybe<Scalars['String']['output']>;
   teamId?: Maybe<Scalars['String']['output']>;
   teamName?: Maybe<Scalars['String']['output']>;
 };
@@ -558,14 +557,13 @@ export type DutyShiftType = {
   startTime?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['String']['output']>;
   updatedBy?: Maybe<Scalars['String']['output']>;
+  urduName?: Maybe<Scalars['String']['output']>;
 };
 
 export type DutyType = {
   __typename?: 'DutyType';
   _id?: Maybe<Scalars['String']['output']>;
   canDelete?: Maybe<Scalars['Boolean']['output']>;
-  committee?: Maybe<CommitteeBasicType>;
-  committeeId?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['String']['output']>;
   createdBy?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
@@ -575,6 +573,7 @@ export type DutyType = {
   shifts?: Maybe<Array<Maybe<DutyShiftType>>>;
   updatedAt?: Maybe<Scalars['String']['output']>;
   updatedBy?: Maybe<Scalars['String']['output']>;
+  urduName?: Maybe<Scalars['String']['output']>;
   usedCount?: Maybe<Scalars['Int']['output']>;
 };
 
@@ -601,21 +600,17 @@ export type EmployeeAttendanceSheetRowType = {
 
 export type EmployeeRosterDayEmployeeType = {
   __typename?: 'EmployeeRosterDayEmployeeType';
-  addedForDay?: Maybe<Scalars['Boolean']['output']>;
   attendance?: Maybe<Scalars['String']['output']>;
   employeeId?: Maybe<Scalars['String']['output']>;
   imageThumbnailUrl?: Maybe<Scalars['String']['output']>;
   imageUrl?: Maybe<Scalars['String']['output']>;
   leave?: Maybe<Scalars['String']['output']>;
-  movedToJobName?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   off?: Maybe<Scalars['Boolean']['output']>;
 };
 
 export type EmployeeRosterDayType = {
   __typename?: 'EmployeeRosterDayType';
-  absentEmployeeIds?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
-  addedEmployeeIds?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
   date?: Maybe<Scalars['String']['output']>;
   dayOfWeek?: Maybe<Scalars['String']['output']>;
   employees?: Maybe<Array<Maybe<EmployeeRosterDayEmployeeType>>>;
@@ -1024,9 +1019,12 @@ export type JobType = {
   createdAt?: Maybe<Scalars['String']['output']>;
   createdBy?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
+  endTime?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  startTime?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['String']['output']>;
   updatedBy?: Maybe<Scalars['String']['output']>;
+  urduName?: Maybe<Scalars['String']['output']>;
   usedCount?: Maybe<Scalars['Int']['output']>;
 };
 
@@ -1473,11 +1471,8 @@ export type Mutation = {
   sendInboxMessage?: Maybe<InboxMessageType>;
   setCommitteeMemberDiscussionAccess?: Maybe<Scalars['Boolean']['output']>;
   setCommitteeMemberRole?: Maybe<CommitteeType>;
-  setDutyAttendance?: Maybe<Scalars['Boolean']['output']>;
   setDutyDayOverride?: Maybe<Scalars['Boolean']['output']>;
   setDutyDetail?: Maybe<Array<Maybe<SecurityEventKarkunType>>>;
-  setDutyShiftTeam?: Maybe<Scalars['Boolean']['output']>;
-  setEmployeeDayOverride?: Maybe<Scalars['Boolean']['output']>;
   setHrEmployeeEmploymentInfo?: Maybe<HrEmployeeType>;
   setHrEmployeeProfileImage?: Maybe<HrEmployeeType>;
   setHrKarkunProfileImage?: Maybe<PersonType>;
@@ -2082,10 +2077,10 @@ export type MutationCreateCommitteeArgs = {
 
 
 export type MutationCreateDutyArgs = {
-  committeeId?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   isMehfilDuty: Scalars['Boolean']['input'];
   name: Scalars['String']['input'];
+  urduName?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -2100,6 +2095,7 @@ export type MutationCreateDutyShiftArgs = {
   endTime?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   startTime?: InputMaybe<Scalars['String']['input']>;
+  urduName?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -2155,7 +2151,10 @@ export type MutationCreateItemCategoryArgs = {
 
 export type MutationCreateJobArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
+  endTime?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
+  startTime?: InputMaybe<Scalars['String']['input']>;
+  urduName?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -2471,10 +2470,11 @@ export type MutationCreateStoreUserGroupArgs = {
 
 
 export type MutationCreateTeamArgs = {
-  color?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   dutyId: Scalars['String']['input'];
+  locationId?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
+  shiftId?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -3342,16 +3342,6 @@ export type MutationSetCommitteeMemberRoleArgs = {
 };
 
 
-export type MutationSetDutyAttendanceArgs = {
-  date: Scalars['String']['input'];
-  dutyId: Scalars['String']['input'];
-  karkunId: Scalars['String']['input'];
-  locationId: Scalars['String']['input'];
-  shiftId: Scalars['String']['input'];
-  status?: InputMaybe<Scalars['String']['input']>;
-};
-
-
 export type MutationSetDutyDayOverrideArgs = {
   absentKarkunIds?: InputMaybe<Array<Scalars['String']['input']>>;
   addedKarkunIds?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -3365,22 +3355,6 @@ export type MutationSetDutyDayOverrideArgs = {
 export type MutationSetDutyDetailArgs = {
   dutyDetail?: InputMaybe<Scalars['String']['input']>;
   ids: Array<InputMaybe<Scalars['String']['input']>>;
-};
-
-
-export type MutationSetDutyShiftTeamArgs = {
-  dutyId: Scalars['String']['input'];
-  locationId: Scalars['String']['input'];
-  shiftId: Scalars['String']['input'];
-  teamId?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type MutationSetEmployeeDayOverrideArgs = {
-  absentEmployeeIds?: InputMaybe<Array<Scalars['String']['input']>>;
-  addedEmployeeIds?: InputMaybe<Array<Scalars['String']['input']>>;
-  date: Scalars['String']['input'];
-  jobId: Scalars['String']['input'];
 };
 
 
@@ -3632,10 +3606,10 @@ export type MutationUpdateCommitteeArgs = {
 
 
 export type MutationUpdateDutyArgs = {
-  committeeId?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['String']['input'];
   name: Scalars['String']['input'];
+  urduName?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -3652,6 +3626,7 @@ export type MutationUpdateDutyShiftArgs = {
   endTime?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   startTime?: InputMaybe<Scalars['String']['input']>;
+  urduName?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -3759,8 +3734,11 @@ export type MutationUpdateItemCategoryArgs = {
 
 export type MutationUpdateJobArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
+  endTime?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['String']['input'];
   name: Scalars['String']['input'];
+  startTime?: InputMaybe<Scalars['String']['input']>;
+  urduName?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -4078,11 +4056,12 @@ export type MutationUpdateStoreUserGroupArgs = {
 
 
 export type MutationUpdateTeamArgs = {
-  color?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   dutyId: Scalars['String']['input'];
   id: Scalars['String']['input'];
+  locationId?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
+  shiftId?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -6223,12 +6202,12 @@ export type Query = {
   dutyPlanWeek?: Maybe<DutyPlanWeekType>;
   employeeAttendanceSheet?: Maybe<Array<Maybe<EmployeeAttendanceSheetRowType>>>;
   employmentEventsByPersonId?: Maybe<Array<Maybe<EmploymentEventType>>>;
-  hrCommitteeOptions?: Maybe<Array<Maybe<CommitteeType>>>;
   hrEmployeeById?: Maybe<HrEmployeeType>;
   hrEmployeesById?: Maybe<Array<Maybe<HrEmployeeType>>>;
   hrEmployeesPermissionAssignments?: Maybe<Array<Maybe<HrPermissionGroup>>>;
   hrEmployeesUserGroups?: Maybe<Array<Maybe<HrUserGroup>>>;
   hrEmploymentSettings?: Maybe<HrEmploymentSettingsType>;
+  hrJobEmployees?: Maybe<Array<Maybe<HrEmployeeType>>>;
   hrKarkunById?: Maybe<PersonType>;
   hrKarkunsById?: Maybe<Array<Maybe<PersonType>>>;
   hrKarkunsPermissionAssignments?: Maybe<Array<Maybe<HrPermissionGroup>>>;
@@ -6290,7 +6269,6 @@ export type Query = {
   pagedHrLoans?: Maybe<PagedHrLoanType>;
   pagedHrPickerKarkuns?: Maybe<PagedPickerPersonType>;
   pagedHrReportsToKarkuns?: Maybe<PagedPickerPersonType>;
-  pagedHrRosterEmployees?: Maybe<PagedPickerPersonType>;
   pagedInboxConversations?: Maybe<PagedInboxConversationType>;
   pagedIssuanceForms?: Maybe<PagedIssuanceForm>;
   pagedJobLogs?: Maybe<PagedJobLogsType>;
@@ -6578,6 +6556,11 @@ export type QueryHrEmployeeByIdArgs = {
 
 export type QueryHrEmployeesByIdArgs = {
   _ids: Scalars['String']['input'];
+};
+
+
+export type QueryHrJobEmployeesArgs = {
+  jobId: Scalars['String']['input'];
 };
 
 
@@ -6892,15 +6875,6 @@ export type QueryPagedHrPickerKarkunsArgs = {
 
 
 export type QueryPagedHrReportsToKarkunsArgs = {
-  cnicNumber?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  pageIndex?: InputMaybe<Scalars['String']['input']>;
-  pageSize?: InputMaybe<Scalars['String']['input']>;
-  phoneNumber?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type QueryPagedHrRosterEmployeesArgs = {
   cnicNumber?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   pageIndex?: InputMaybe<Scalars['String']['input']>;
@@ -8617,6 +8591,16 @@ export type SyncOrgLocationObserversResult = {
   removedCount?: Maybe<Scalars['Int']['output']>;
 };
 
+export type TeamAssignmentType = {
+  __typename?: 'TeamAssignmentType';
+  dutyId?: Maybe<Scalars['String']['output']>;
+  location?: Maybe<DutyLocationType>;
+  locationId?: Maybe<Scalars['String']['output']>;
+  shift?: Maybe<DutyShiftType>;
+  shiftId?: Maybe<Scalars['String']['output']>;
+  startDate?: Maybe<Scalars['String']['output']>;
+};
+
 export type TeamMemberType = {
   __typename?: 'TeamMemberType';
   daysOfWeek?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
@@ -8628,7 +8612,7 @@ export type TeamMemberType = {
 export type TeamType = {
   __typename?: 'TeamType';
   _id?: Maybe<Scalars['String']['output']>;
-  color?: Maybe<Scalars['String']['output']>;
+  assignment?: Maybe<TeamAssignmentType>;
   createdAt?: Maybe<Scalars['String']['output']>;
   createdBy?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;

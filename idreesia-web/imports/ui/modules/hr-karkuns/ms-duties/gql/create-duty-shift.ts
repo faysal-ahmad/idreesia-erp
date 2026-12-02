@@ -11,18 +11,21 @@ const CREATE_DUTY_SHIFT: TypedDocumentNode<
 > = gql`
   mutation createDutyShift(
     $name: String!
+    $urduName: String
     $dutyId: String!
     $startTime: String
     $endTime: String
   ) {
     createDutyShift(
       name: $name
+      urduName: $urduName
       dutyId: $dutyId
       startTime: $startTime
       endTime: $endTime
     ) {
       _id
       name
+      urduName
       dutyId
       startTime
       endTime

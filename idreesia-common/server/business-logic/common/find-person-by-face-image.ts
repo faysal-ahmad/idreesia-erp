@@ -5,21 +5,21 @@ import { computeVectorFromImageBuffer } from './compute-image-vector-data';
 import { getPersonImageUrls } from './person-images';
 import { searchPeopleByFaceVector } from './search-people-by-face-vector';
 
-// A few candidates, because the best overall match may be a visitor or an
-// employee while a karkun sits just below it.
+// A few candidates, because the best overall match may be a visitor while a
+// karkun or employee sits just below it.
 const CANDIDATE_LIMIT = 5;
 
-export interface KarkunFaceMatch {
+export interface PersonFaceMatch {
   personId: string;
   name: string | null;
   imageUrl: string | null;
 }
 
-export interface FindKarkunByFaceImageResult {
+export interface FindPersonByFaceImageResult {
   // 'computed' when the photo was usable (whether or not anyone matched);
   // otherwise the reason it was not, so the caller can ask for a retake.
   status: string;
-  match: KarkunFaceMatch | null;
+  match: PersonFaceMatch | null;
 }
 
 // The capture control sends a canvas data URL; tolerate it with or without the prefix.
@@ -27,13 +27,14 @@ const stripDataUrlPrefix = (imageData: string) =>
   imageData.replace(/^data:image\/[a-zA-Z+]+;base64,/, '');
 
 /**
- * Finds the karkun whose stored photo best matches the face in `imageData`.
+ * Finds the karkun or employee whose stored photo best matches the face in
+ * `imageData`.
  * Only the name and photo are returned, as this backs the public attendance
  * kiosk.
  */
-export async function findKarkunByFaceImage(
+export async function findPersonByFaceImage(
   imageData: string
-): Promise<FindKarkunByFaceImageResult> {
+): Promise<FindPersonByFaceImageResult> {
   const settings = await getSelfAttendanceFaceSettings();
   const { vector, status } = computeVectorFromImageBuffer(
     Buffer.from(stripDataUrlPrefix(imageData), 'base64'),
@@ -54,7 +55,9 @@ export async function findKarkunByFaceImage(
   const matches = await searchPeopleByFaceVector(vector, CANDIDATE_LIMIT, {
     minRawCosine: settings.matchThreshold,
   });
-  const best = matches.find(({ person }) => person.isKarkun);
+  const best = matches.find(
+    ({ person }) => person.isKarkun || person.isEmployee
+  );
   if (!best) return { status: ImageVectorStatus.COMPUTED, match: null };
 
   // The best match must be clearly ahead of the next-best different person: a close runner-up

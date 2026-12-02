@@ -600,21 +600,17 @@ export type EmployeeAttendanceSheetRowType = {
 
 export type EmployeeRosterDayEmployeeType = {
   __typename?: 'EmployeeRosterDayEmployeeType';
-  addedForDay?: Maybe<Scalars['Boolean']['output']>;
   attendance?: Maybe<Scalars['String']['output']>;
   employeeId?: Maybe<Scalars['String']['output']>;
   imageThumbnailUrl?: Maybe<Scalars['String']['output']>;
   imageUrl?: Maybe<Scalars['String']['output']>;
   leave?: Maybe<Scalars['String']['output']>;
-  movedToJobName?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   off?: Maybe<Scalars['Boolean']['output']>;
 };
 
 export type EmployeeRosterDayType = {
   __typename?: 'EmployeeRosterDayType';
-  absentEmployeeIds?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
-  addedEmployeeIds?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
   date?: Maybe<Scalars['String']['output']>;
   dayOfWeek?: Maybe<Scalars['String']['output']>;
   employees?: Maybe<Array<Maybe<EmployeeRosterDayEmployeeType>>>;
@@ -1023,7 +1019,9 @@ export type JobType = {
   createdAt?: Maybe<Scalars['String']['output']>;
   createdBy?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
+  endTime?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  startTime?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['String']['output']>;
   updatedBy?: Maybe<Scalars['String']['output']>;
   urduName?: Maybe<Scalars['String']['output']>;
@@ -1475,7 +1473,6 @@ export type Mutation = {
   setCommitteeMemberRole?: Maybe<CommitteeType>;
   setDutyDayOverride?: Maybe<Scalars['Boolean']['output']>;
   setDutyDetail?: Maybe<Array<Maybe<SecurityEventKarkunType>>>;
-  setEmployeeDayOverride?: Maybe<Scalars['Boolean']['output']>;
   setHrEmployeeEmploymentInfo?: Maybe<HrEmployeeType>;
   setHrEmployeeProfileImage?: Maybe<HrEmployeeType>;
   setHrKarkunProfileImage?: Maybe<PersonType>;
@@ -2154,7 +2151,9 @@ export type MutationCreateItemCategoryArgs = {
 
 export type MutationCreateJobArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
+  endTime?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
+  startTime?: InputMaybe<Scalars['String']['input']>;
   urduName?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -3359,14 +3358,6 @@ export type MutationSetDutyDetailArgs = {
 };
 
 
-export type MutationSetEmployeeDayOverrideArgs = {
-  absentEmployeeIds?: InputMaybe<Array<Scalars['String']['input']>>;
-  addedEmployeeIds?: InputMaybe<Array<Scalars['String']['input']>>;
-  date: Scalars['String']['input'];
-  jobId: Scalars['String']['input'];
-};
-
-
 export type MutationSetHrEmployeeEmploymentInfoArgs = {
   _id: Scalars['String']['input'];
   bankAccountDetails?: InputMaybe<Scalars['String']['input']>;
@@ -3743,8 +3734,10 @@ export type MutationUpdateItemCategoryArgs = {
 
 export type MutationUpdateJobArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
+  endTime?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['String']['input'];
   name: Scalars['String']['input'];
+  startTime?: InputMaybe<Scalars['String']['input']>;
   urduName?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -6276,7 +6269,6 @@ export type Query = {
   pagedHrLoans?: Maybe<PagedHrLoanType>;
   pagedHrPickerKarkuns?: Maybe<PagedPickerPersonType>;
   pagedHrReportsToKarkuns?: Maybe<PagedPickerPersonType>;
-  pagedHrRosterEmployees?: Maybe<PagedPickerPersonType>;
   pagedInboxConversations?: Maybe<PagedInboxConversationType>;
   pagedIssuanceForms?: Maybe<PagedIssuanceForm>;
   pagedJobLogs?: Maybe<PagedJobLogsType>;
@@ -6883,15 +6875,6 @@ export type QueryPagedHrPickerKarkunsArgs = {
 
 
 export type QueryPagedHrReportsToKarkunsArgs = {
-  cnicNumber?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  pageIndex?: InputMaybe<Scalars['String']['input']>;
-  pageSize?: InputMaybe<Scalars['String']['input']>;
-  phoneNumber?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type QueryPagedHrRosterEmployeesArgs = {
   cnicNumber?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   pageIndex?: InputMaybe<Scalars['String']['input']>;

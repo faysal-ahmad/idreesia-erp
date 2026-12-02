@@ -22,7 +22,7 @@ vi.mock('../admin/system-settings', () => ({
   getSelfAttendanceFaceSettings: mocks.settings,
 }));
 
-import { findKarkunByFaceImage } from './find-karkun-by-face-image';
+import { findPersonByFaceImage } from './find-person-by-face-image';
 
 const settings = {
   matchThreshold: 0.6,
@@ -46,10 +46,10 @@ beforeEach(() => {
   mocks.settings.mockReset().mockResolvedValue(settings);
 });
 
-describe('findKarkunByFaceImage settings', () => {
+describe('findPersonByFaceImage settings', () => {
   it('passes the configured quality gates and threshold through', async () => {
     mocks.search.mockResolvedValue([karkun('a', 0.9)]);
-    await findKarkunByFaceImage('abc');
+    await findPersonByFaceImage('abc');
     expect(mocks.compute).toHaveBeenCalledWith(expect.any(Buffer), {
       useLargestFace: true,
       minDetectionScore: 0.7,
@@ -62,14 +62,14 @@ describe('findKarkunByFaceImage settings', () => {
 
   it('matches when the margin is off, even with a close runner-up', async () => {
     mocks.search.mockResolvedValue([karkun('a', 0.7), karkun('b', 0.69)]);
-    const result = await findKarkunByFaceImage('abc');
+    const result = await findPersonByFaceImage('abc');
     expect(result.match?.personId).toBe('a');
   });
 
   it('refuses a match whose runner-up is within the margin', async () => {
     mocks.settings.mockResolvedValue({ ...settings, minMatchMargin: 0.1 });
     mocks.search.mockResolvedValue([karkun('a', 0.58), karkun('b', 0.55)]);
-    expect(await findKarkunByFaceImage('abc')).toEqual({
+    expect(await findPersonByFaceImage('abc')).toEqual({
       status: ImageVectorStatus.COMPUTED,
       match: null,
     });
@@ -78,14 +78,29 @@ describe('findKarkunByFaceImage settings', () => {
   it('accepts a match that clears the margin, or has no runner-up', async () => {
     mocks.settings.mockResolvedValue({ ...settings, minMatchMargin: 0.1 });
     mocks.search.mockResolvedValue([karkun('a', 0.72), karkun('b', 0.4)]);
-    expect((await findKarkunByFaceImage('abc')).match?.personId).toBe('a');
+    expect((await findPersonByFaceImage('abc')).match?.personId).toBe('a');
     mocks.search.mockResolvedValue([karkun('a', 0.72)]);
-    expect((await findKarkunByFaceImage('abc')).match?.personId).toBe('a');
+    expect((await findPersonByFaceImage('abc')).match?.personId).toBe('a');
   });
 
   it('treats a person with several records as one person', async () => {
     mocks.settings.mockResolvedValue({ ...settings, minMatchMargin: 0.1 });
     mocks.search.mockResolvedValue([karkun('a', 0.7), karkun('a', 0.69)]);
-    expect((await findKarkunByFaceImage('abc')).match?.personId).toBe('a');
+    expect((await findPersonByFaceImage('abc')).match?.personId).toBe('a');
+  });
+});
+
+describe('findPersonByFaceImage people', () => {
+  it('matches karkuns and employees, but not visitors', async () => {
+    mocks.search.mockResolvedValue([
+      { person: { _id: 'v', sharedData: { name: 'v' } }, score: 0.9 },
+      { person: { _id: 'e', isEmployee: true, sharedData: { name: 'e' } }, score: 0.8 },
+    ]);
+    expect((await findPersonByFaceImage('abc')).match?.personId).toBe('e');
+
+    mocks.search.mockResolvedValue([
+      { person: { _id: 'v', sharedData: { name: 'v' } }, score: 0.9 },
+    ]);
+    expect((await findPersonByFaceImage('abc')).match).toBeNull();
   });
 });

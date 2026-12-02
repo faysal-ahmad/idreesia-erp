@@ -4,7 +4,6 @@ export {
   createTodayEmployeeDayAttendances,
   ensureEmployeeRosterIndexes,
   getJobRosterDays,
-  setEmployeeDayOverride,
 } from './employee-roster';
 export { markEmployeeAbsences } from './employee-absences';
 export { getEmployeeAttendanceSheet } from './employee-attendance-sheet';

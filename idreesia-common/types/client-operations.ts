@@ -3314,7 +3314,7 @@ export type PagedHrBonusEmployeesQuery = { pagedHrBonusEmployees: { totalResults
 export type AllJobsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AllJobsQuery = { allJobs: Array<{ _id: string | null, name: string | null, urduName: string | null, description: string | null, usedCount: number | null } | null> | null };
+export type AllJobsQuery = { allJobs: Array<{ _id: string | null, name: string | null, urduName: string | null, description: string | null, startTime: string | null, endTime: string | null, usedCount: number | null } | null> | null };
 
 export type AddHrEmployeeAttachmentMutationVariables = Exact<{
   _id: string;
@@ -3526,16 +3526,20 @@ export type CreateJobMutationVariables = Exact<{
   name: string;
   urduName?: string | null | undefined;
   description?: string | null | undefined;
+  startTime?: string | null | undefined;
+  endTime?: string | null | undefined;
 }>;
 
 
-export type CreateJobMutation = { createJob: { _id: string | null, name: string | null, urduName: string | null, description: string | null } | null };
+export type CreateJobMutation = { createJob: { _id: string | null, name: string | null, urduName: string | null, description: string | null, startTime: string | null, endTime: string | null } | null };
 
 export type UpdateJobMutationVariables = Exact<{
   id: string;
   name: string;
   urduName?: string | null | undefined;
   description?: string | null | undefined;
+  startTime?: string | null | undefined;
+  endTime?: string | null | undefined;
 }>;
 
 
@@ -4021,28 +4025,7 @@ export type JobRosterDaysQueryVariables = Exact<{
 }>;
 
 
-export type JobRosterDaysQuery = { jobRosterDays: { jobId: string | null, startDate: string | null, days: Array<{ date: string | null, dayOfWeek: string | null, locked: boolean | null, addedEmployeeIds: Array<string | null> | null, absentEmployeeIds: Array<string | null> | null, employees: Array<{ employeeId: string | null, name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, addedForDay: boolean | null, off: boolean | null, movedToJobName: string | null, leave: string | null, attendance: string | null } | null> | null } | null> | null } | null };
-
-export type SetEmployeeDayOverrideMutationVariables = Exact<{
-  jobId: string;
-  date: string;
-  addedEmployeeIds?: Array<string> | string | null | undefined;
-  absentEmployeeIds?: Array<string> | string | null | undefined;
-}>;
-
-
-export type SetEmployeeDayOverrideMutation = { setEmployeeDayOverride: boolean | null };
-
-export type PagedHrRosterEmployeesQueryVariables = Exact<{
-  name?: string | null | undefined;
-  cnicNumber?: string | null | undefined;
-  phoneNumber?: string | null | undefined;
-  pageIndex?: string | null | undefined;
-  pageSize?: string | null | undefined;
-}>;
-
-
-export type PagedHrRosterEmployeesQuery = { pagedHrRosterEmployees: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
+export type JobRosterDaysQuery = { jobRosterDays: { jobId: string | null, startDate: string | null, days: Array<{ date: string | null, dayOfWeek: string | null, locked: boolean | null, employees: Array<{ employeeId: string | null, name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, off: boolean | null, leave: string | null, attendance: string | null } | null> | null } | null> | null } | null };
 
 export type CreateSalariesMutationVariables = Exact<{
   month: string;

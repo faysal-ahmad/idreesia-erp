@@ -26,7 +26,6 @@ const EntityTypeDisplayNames: Record<string, string> = {
   // Changes to the shared data of people who are employees.
   [EntityType.PERSON]: 'Person',
   [EntityType.HR_EMPLOYMENT_EVENT]: 'Employment Event',
-  [EntityType.HR_EMPLOYEE_DAY_OVERRIDE]: 'Roster Change',
   [EntityType.HR_LEAVE_TYPE]: 'Leave Type',
   [EntityType.HR_LEAVE_REQUEST]: 'Leave Request',
   [EntityType.HR_LEAVE_ADJUSTMENT]: 'Leave Adjustment',
@@ -47,8 +46,6 @@ const entityPath = (entityType: string, entityId: string) => {
       return paths.leaveRequestPath(entityId);
     case EntityType.HR_LEAVE_TYPE:
       return paths.leaveTypesPath;
-    case EntityType.HR_EMPLOYEE_DAY_OVERRIDE:
-      return paths.rosterPath;
     case EntityType.HR_LOAN:
       return paths.loanPath(entityId);
     case EntityType.HR_LOAN_WRITE_OFF:

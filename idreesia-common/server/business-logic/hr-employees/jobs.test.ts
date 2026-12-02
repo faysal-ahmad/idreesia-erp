@@ -31,3 +31,18 @@ describe('job urdu name', () => {
   });
 });
 
+
+describe('job times', () => {
+  it('stores start and end times and clears them when empty', async () => {
+    const startTime = '2024-01-01T04:00:00.000Z';
+    const endTime = '2024-01-01T12:00:00.000Z';
+    const job = await createJob({ name: 'Cook', startTime, endTime }, user);
+    expect(job).toMatchObject({ startTime, endTime });
+
+    const jobId = job?._id as string;
+    await updateJob(jobId, { name: 'Cook', startTime, endTime: null }, user);
+    const updated = await Jobs.findOneAsync(jobId);
+    expect(updated?.startTime).toBe(startTime);
+    expect(updated).not.toHaveProperty('endTime');
+  });
+});

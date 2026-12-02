@@ -4,6 +4,8 @@ import { OrgLocationTypes } from 'meteor/idreesia-common/constants/organization'
 import { OrgLocations } from 'meteor/idreesia-common/server/collections/admin';
 import { People } from 'meteor/idreesia-common/server/collections/common';
 import {
+  EmployeeDayAttendances,
+  Jobs,
   LeaveRequests,
   LeaveTypes,
 } from 'meteor/idreesia-common/server/collections/hr';
@@ -192,6 +194,77 @@ describe('status moves', () => {
     expect((await LeaveRequests.findOneAsync(created._id))?.status).toBe(
       'cancelled'
     );
+  });
+
+  it('removes absent marks on the days of a full day leave approved late', async () => {
+    const day = (date: string, attendance?: string) =>
+      EmployeeDayAttendances.insertAsync({
+        jobId: 'j1',
+        date,
+        employees: [
+          { employeeId: 'e1', name: 'A', ...(attendance ? { attendance, attendanceUpdatedBy: 'system' } : {}) },
+          { employeeId: 'e2', name: 'B', attendance: 'absent' },
+        ],
+      } as any);
+    await day('2026-03-02', 'absent');
+    await day('2026-03-03', 'present');
+    await day('2026-03-09', 'absent');
+
+    const created = (await request()) as any;
+    await approveLeaveRequest(created._id, user);
+
+    const marks = async (date: string) =>
+      ((await EmployeeDayAttendances.findOneAsync({ date })) as any).employees.map(
+        (entry: any) => [entry.employeeId, entry.attendance ?? null, entry.attendanceUpdatedBy ?? null]
+      );
+    expect(await marks('2026-03-02')).toEqual([
+      ['e1', null, null],
+      ['e2', 'absent', null],
+    ]);
+    expect((await marks('2026-03-03'))[0]).toEqual(['e1', 'present', 'system']);
+    // After the leave.
+    expect((await marks('2026-03-09'))[0]).toEqual(['e1', 'absent', 'system']);
+  });
+
+  it('re-marks the past days from check-ins when an approved leave is cancelled', async () => {
+    // Starts at 09:00 Karachi.
+    await Jobs.insertAsync({ _id: 'j1', name: 'Cook', startTime: '2026-01-01T04:00:00Z' } as any);
+    const day = (date: string, entry: Record<string, unknown>) =>
+      EmployeeDayAttendances.insertAsync({
+        jobId: 'j1',
+        date,
+        employees: [{ employeeId: 'e1', name: 'A', ...entry }],
+      } as any);
+    await day('2026-03-02', { attendance: 'absent' });
+    await day('2026-03-03', { checkInAt: new Date('2026-03-03T04:05:00Z') });
+    await day('2026-03-04', { checkInAt: new Date('2026-03-04T05:00:00Z') });
+
+    const created = (await request()) as any;
+    await approveLeaveRequest(created._id, user);
+    const marks = async () =>
+      (await EmployeeDayAttendances.find({}, { sort: { date: 1 } }).fetchAsync()).map(
+        (record: any) => record.employees[0].attendance ?? null
+      );
+    expect(await marks()).toEqual([null, null, null]);
+
+    await cancelLeaveRequest(created._id, user);
+    expect(await marks()).toEqual(['absent', 'present', 'late']);
+  });
+
+  it('keeps absent marks for a half day leave', async () => {
+    await EmployeeDayAttendances.insertAsync({
+      jobId: 'j1',
+      date: '2026-03-02',
+      employees: [{ employeeId: 'e1', name: 'A', attendance: 'absent' }],
+    } as any);
+    const created = (await request({
+      fromDate: '2026-03-02',
+      toDate: '2026-03-02',
+      halfDay: true,
+    })) as any;
+    await approveLeaveRequest(created._id, user);
+    const record = (await EmployeeDayAttendances.findOneAsync({ date: '2026-03-02' })) as any;
+    expect(record.employees[0].attendance).toBe('absent');
   });
 
   it('returns CONFLICT for a move from the wrong status', async () => {

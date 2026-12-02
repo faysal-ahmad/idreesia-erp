@@ -185,6 +185,10 @@ The public `/attendance` page (an attendance kiosk) identifies a karkun by face 
   - A shift with no start time: a check-in makes the karkun `present`; no check-in leaves them unmarked.
 - An entry that already has a mark is never overwritten. The job stamps `attendanceUpdatedBy` with the system user.
 
+**Employees** use the same kiosk. Face matching accepts a karkun or an employee, and a person who is both sees their duties and their job together. An employee's job for today is their entry in today's `hr-employee-day-attendances` record for their job (the kiosk locks today's roster first if the daily job hasn't). It shows as a duty with the job's name and the job's start / end time (jobs have `startTime` / `endTime`, stored like a duty shift's), and check in / out set `checkInAt` / `checkOutAt` on that entry by the same rules. The job `mark-employee-absences` (04:00) marks yesterday's unmarked employees the same way: present / late from the check-in and the job's start time, absent without one (except on full day leave); a job with no start time makes a check-in `present`. The month table shows the employee's attendance sheet rows for the month, one per job.
+
+The job roster can't be changed by hand: approved leave is what takes an employee off it. On a full day leave they show as off with no attendance expected, and the kiosk has nothing for them to check in to; a half day leave still expects them. Approving a full day leave after its days were already marked removes those `absent` marks (present and late marks are kept). Cancelling an approved leave marks its past days (up to yesterday) from the employee's check-ins, as the daily job would have; today and later are left to the daily job.
+
 ## 4. Attendance report
 
 The Attendance Report page shows monthly totals computed from the day attendance records. Nothing monthly is stored.

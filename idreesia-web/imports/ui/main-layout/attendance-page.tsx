@@ -125,7 +125,7 @@ const NameStyle: CSSProperties = {
 };
 
 // Same box as the camera, so the layout doesn't shift between the two views. Shown empty
-// when the karkun has no photo.
+// when the person has no photo.
 const ImageFrameStyle: CSSProperties = {
   width: '100%',
   // Takes whatever height the rest of the screen leaves over.
@@ -180,7 +180,7 @@ interface UpcomingDuty {
   checkedOutAt: string | null;
 }
 
-interface KarkunMatch {
+interface KioskMatch {
   token: string;
   name: string | null;
   imageUrl: string | null;
@@ -195,6 +195,12 @@ const DutyDetailStyle: CSSProperties = {
   color: '#595959',
 };
 
+// A job (for an employee) has no location or shift, so shows no detail line.
+const DutyDetail = ({ locationName, shiftName }: { locationName: string; shiftName: string }) => {
+  const detail = [locationName, shiftName].filter(Boolean).join(' · ');
+  return detail ? <div style={DutyDetailStyle}>{detail}</div> : null;
+};
+
 const UpcomingColumns = [
   {
     title: 'Duty',
@@ -204,9 +210,7 @@ const UpcomingColumns = [
     render: (dutyName: string, row: UpcomingDuty) => (
       <div>
         <div>{dutyName}</div>
-        <div style={DutyDetailStyle}>
-          {[row.locationName, row.shiftName].filter(Boolean).join(' · ')}
-        </div>
+        <DutyDetail locationName={row.locationName} shiftName={row.shiftName} />
       </div>
     ),
   },
@@ -236,9 +240,7 @@ const AttendanceColumns = [
     render: (dutyName: string, row: DutyAttendance) => (
       <div>
         <div>{dutyName}</div>
-        <div style={DutyDetailStyle}>
-          {[row.locationName, row.shiftName].filter(Boolean).join(' · ')}
-        </div>
+        <DutyDetail locationName={row.locationName} shiftName={row.shiftName} />
       </div>
     ),
   },
@@ -276,7 +278,7 @@ const AttendanceColumns = [
 export const AttendancePage = () => {
   const cameraRef = useRef<Camera | null>(null);
   const [loading, setLoading] = useState(false);
-  const [match, setMatch] = useState<KarkunMatch | null>(null);
+  const [match, setMatch] = useState<KioskMatch | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<{
     type: 'success' | 'error';
@@ -374,7 +376,7 @@ export const AttendancePage = () => {
     }
   };
 
-  // Checked in to a duty and not yet out: only check out is possible. Otherwise check in,
+  // Checked in to a duty (or job) and not yet out: only check out is possible. Otherwise check in,
   // while there is a duty left to check in to.
   const isCheckedIn =
     match?.upcomingDuties.some(duty => duty.checkedInAt && !duty.checkedOutAt) ?? false;

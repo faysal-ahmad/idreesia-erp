@@ -16,6 +16,8 @@ const ALL_JOBS_QUERY: TypedDocumentNode<
       name
       urduName
       description
+      startTime
+      endTime
       usedCount
     }
   }

@@ -3,16 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { People } from 'meteor/idreesia-common/server/collections/common';
 import {
   EmployeeDayAttendances,
-  EmployeeDayOverrides,
   Jobs,
   LeaveRequests,
 } from 'meteor/idreesia-common/server/collections/hr';
-import { AuditLogs } from 'meteor/idreesia-common/server/collections/common';
 
 import {
   createTodayEmployeeDayAttendances,
   getJobRosterDays,
-  setEmployeeDayOverride,
 } from './employee-roster';
 import { setEmployeeInfo } from './employee-info';
 import { changeEmployeeJob, exitEmployee } from './employment-lifecycle';
@@ -127,10 +124,20 @@ describe('getJobRosterDays', () => {
     await leave('2024-01-12', '2024-01-12', true);
     await leave('2024-01-13', '2024-01-13', false, 'requested');
     const { days } = await getJobRosterDays('j1', '2024-01-09', 5);
-    const zaid = days.map(
-      day => day.employees.find(row => row.employeeId === 'e1')?.leave
-    );
-    expect(zaid).toEqual(['full', 'full', null, 'half', null]);
+    const zaid = days.map(day => {
+      const row = day.employees.find(item => item.employeeId === 'e1');
+      return [row?.leave, row?.off];
+    });
+    // A full day leave takes them off the roster for the day; a half day doesn't.
+    expect(zaid).toEqual([
+      ['full', true],
+      ['full', true],
+      [null, false],
+      ['half', false],
+      [null, false],
+    ]);
+    // Those off go after everyone working.
+    expect(days[1].employees.map(row => row.name)).toEqual(['Danish', 'Zaid']);
   });
 
   it('shows the attendance recorded on a locked day', async () => {
@@ -146,101 +153,6 @@ describe('getJobRosterDays', () => {
     ]);
   });
 
-});
-
-describe('setEmployeeDayOverride', () => {
-  it('changes future days only', async () => {
-    await expect(
-      setEmployeeDayOverride({ jobId: 'j1', date: TODAY, absentEmployeeIds: ['e1'], user })
-    ).rejects.toThrow('Only future days');
-  });
-
-  it('gives the day off and adds employees from other jobs, moving them', async () => {
-    await setEmployeeDayOverride({
-      jobId: 'j1',
-      date: '2024-01-11',
-      addedEmployeeIds: ['e3'],
-      absentEmployeeIds: ['e1'],
-      user,
-    });
-
-    const cooks = await rosterOn('j1', '2024-01-11');
-    expect(
-      cooks.employees.map(row => [row.name, row.addedForDay, row.off])
-    ).toEqual([
-      ['Ali', false, false],
-      ['Bilal', true, false],
-      ['Danish', false, false],
-      ['Zaid', false, true],
-    ]);
-    expect(cooks.addedEmployeeIds).toEqual(['e3']);
-    expect(cooks.absentEmployeeIds).toEqual(['e1']);
-
-    const drivers = await rosterOn('j2', '2024-01-11');
-    expect(drivers.employees).toMatchObject([
-      { name: 'Bilal', off: true, movedToJobName: 'Cook' },
-    ]);
-    expect(await namesOn('j2', '2024-01-12')).toEqual(['Bilal']);
-
-    const logs = await AuditLogs.find({ entityType: 'hr-employee-day-override' }).fetchAsync();
-    expect(logs).toHaveLength(1);
-  });
-
-  it('refuses an employee already added to another job that day', async () => {
-    await setEmployeeDayOverride({
-      jobId: 'j1',
-      date: '2024-01-11',
-      addedEmployeeIds: ['e3'],
-      user,
-    });
-    await expect(
-      setEmployeeDayOverride({
-        jobId: 'j3',
-        date: '2024-01-11',
-        addedEmployeeIds: ['e3'],
-        user,
-      })
-    ).rejects.toThrow('Bilal is already added to Cook on that day.');
-  });
-
-  it('refuses people not employed that day', async () => {
-    await expect(
-      setEmployeeDayOverride({
-        jobId: 'j3',
-        date: '2024-01-12',
-        addedEmployeeIds: ['e4'],
-        user,
-      })
-    ).rejects.toThrow('Danish is not employed on that day.');
-  });
-
-  it('removes the change when nothing is left', async () => {
-    await setEmployeeDayOverride({
-      jobId: 'j1',
-      date: '2024-01-11',
-      absentEmployeeIds: ['e1'],
-      user,
-    });
-    await setEmployeeDayOverride({ jobId: 'j1', date: '2024-01-11', user });
-    expect(await EmployeeDayOverrides.find({}).countAsync()).toBe(0);
-    expect(await namesOn('j1', '2024-01-11')).toContain('Zaid');
-  });
-
-  it('locks the changed day once it comes', async () => {
-    await setEmployeeDayOverride({
-      jobId: 'j1',
-      date: '2024-01-11',
-      absentEmployeeIds: ['e1'],
-      user,
-    });
-    vi.setSystemTime(new Date('2024-01-11T10:00:00Z'));
-    await createTodayEmployeeDayAttendances();
-    const record = (await EmployeeDayAttendances.findOneAsync({
-      jobId: 'j1',
-      date: '2024-01-11',
-    })) as any;
-    expect(record.employees.map((row: any) => row.employeeId)).toEqual(['e2', 'e4']);
-  });
 });
 
 describe('roster changes take effect tomorrow', () => {
@@ -285,7 +197,7 @@ describe('removeJob', () => {
     await EmployeeDayAttendances.insertAsync({
       jobId: 'j3',
       date: '2024-01-01',
-      employees: [{ employeeId: 'e3', name: 'Bilal', addedForDay: true }],
+      employees: [{ employeeId: 'e3', name: 'Bilal' }],
     } as any);
     await expect(removeJob('j3')).rejects.toThrow('roster and attendance history');
   });

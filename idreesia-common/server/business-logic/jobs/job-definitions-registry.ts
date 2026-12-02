@@ -78,7 +78,8 @@ const JOB_DEFINITIONS_REGISTRY: JobDefinitionSeed[] = [
     name: 'mark-employee-absences',
     displayName: 'Mark Employee Absences',
     // After the day is over: marks yesterday's rostered employees with no
-    // recorded attendance (and not on full day leave) absent.
+    // recorded attendance present, late (from their kiosk check-in and the
+    // job's start time) or absent (unless on full day leave).
     defaultSchedule: '0 4 * * *',
     handler: async agendaJob => {
       const systemUser = await getSystemUser();

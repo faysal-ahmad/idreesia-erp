@@ -17,22 +17,35 @@ interface JobValues {
   name: string;
   urduName?: string | null;
   description?: string | null;
+  startTime?: string | null;
+  endTime?: string | null;
 }
+
+// Empty times are left out (or cleared on an update).
+const timeFields = ({ startTime, endTime }: JobValues) => ({
+  set: {
+    ...(startTime ? { startTime } : {}),
+    ...(endTime ? { endTime } : {}),
+  },
+  unset: {
+    ...(startTime ? {} : { startTime: '' }),
+    ...(endTime ? {} : { endTime: '' }),
+  },
+});
 
 /** How many people (current or past employees) have this job. */
 export async function countJobEmployees(jobId: string) {
   return People.find({ 'employeeData.jobId': jobId }).countAsync();
 }
 
-export async function createJob(
-  { name, urduName, description }: JobValues,
-  user: UserRef
-) {
+export async function createJob(values: JobValues, user: UserRef) {
+  const { name, urduName, description } = values;
   const date = new Date();
   const jobId = await Jobs.insertAsync({
     name,
     ...(urduName ? { urduName } : {}),
     description,
+    ...timeFields(values).set,
     createdAt: date,
     createdBy: user._id,
     updatedAt: date,
@@ -41,12 +54,11 @@ export async function createJob(
   return Jobs.findOneAsync(jobId);
 }
 
-export async function updateJob(
-  id: string,
-  { name, urduName, description }: JobValues,
-  user: UserRef
-) {
-  // An empty Urdu name clears it.
+export async function updateJob(id: string, values: JobValues, user: UserRef) {
+  const { name, urduName, description } = values;
+  const times = timeFields(values);
+  // An empty Urdu name or time clears it.
+  const unset = { ...(urduName ? {} : { urduName: '' }), ...times.unset };
   await Jobs.updateAsync(id, {
     $set: {
       name,
@@ -54,8 +66,9 @@ export async function updateJob(
       updatedAt: new Date(),
       updatedBy: user._id,
       ...(urduName ? { urduName } : {}),
+      ...times.set,
     },
-    ...(urduName ? {} : { $unset: { urduName: '' } }),
+    ...(Object.keys(unset).length ? { $unset: unset } : {}),
   });
   return Jobs.findOneAsync(id);
 }

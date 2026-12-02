@@ -2566,16 +2566,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.setEmployeeDayOverride": [
-    {
-      "args": {
-        "permissions": [
-          "HR_MANAGE_EMPLOYEES",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
   "Mutation.setHrEmployeeEmploymentInfo": [
     {
       "args": {
@@ -5424,16 +5414,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     },
   ],
   "Query.pagedHrReportsToKarkuns": [
-    {
-      "args": {
-        "permissions": [
-          "HR_MANAGE_EMPLOYEES",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Query.pagedHrRosterEmployees": [
     {
       "args": {
         "permissions": [

@@ -1,24 +1,18 @@
-import { EntityType, OperationType } from 'meteor/idreesia-common/constants/audit';
 import {
   EmploymentStatus,
   LeaveRequestStatus,
 } from 'meteor/idreesia-common/constants/hr/employment';
-import {
-  isInTransaction,
-  runInTransaction,
-} from 'meteor/idreesia-common/server/collections';
+import { isInTransaction } from 'meteor/idreesia-common/server/collections';
 import {
   People,
   type PersonDocument,
 } from 'meteor/idreesia-common/server/collections/common';
 import {
   EmployeeDayAttendances,
-  EmployeeDayOverrides,
   Jobs,
   LeaveRequests,
 } from 'meteor/idreesia-common/server/collections/hr';
 
-import { createAuditLog } from '../common/audit-logs';
 import { getPersonImageUrls } from '../common/person-images';
 import {
   addCalendarDays,
@@ -33,17 +27,14 @@ import { hrError } from '../hr-common/errors';
 /*
  * Employee roster and attendance, per job. An employee is on their job's
  * roster on the days they work (employeeData.workingDays, none meaning every
- * day) while employed. Future days can be changed per day: employees added
- * (from any job, which takes them off their own job that day) or given the
- * day off (EmployeeDayOverrides). At the start of each day the roster for
- * that day is written to EmployeeDayAttendances and locked. Attendance on a
- * locked day is recorded there by the attendance kiosk (not by HR). Approved
- * leave (managed on the Leaves page) is shown, read live for every day.
+ * day) while employed. At the start of each day the roster for that day is
+ * written to EmployeeDayAttendances and locked. Attendance on a locked day is
+ * recorded there by the attendance kiosk (not by HR). The roster can't be
+ * changed by hand: approved leave (managed on the Leaves page, read live for
+ * every day) is what takes an employee off it. On a full day leave they are
+ * shown as off, with no attendance expected; a half day leave still expects
+ * them.
  */
-
-interface UserRef {
-  _id: string;
-}
 
 export type EmployeeAttendanceStatus = 'present' | 'late' | 'absent';
 
@@ -62,21 +53,14 @@ export interface LeaveDocument {
   halfDay?: boolean | null;
 }
 
-interface OverrideDocument {
-  _id: string;
-  jobId: string;
-  date: string;
-  addedEmployeeIds?: string[] | null;
-  absentEmployeeIds?: string[] | null;
-}
-
 export interface RosterEntry {
   employeeId: string;
   name: string;
-  addedForDay: boolean;
   attendance?: EmployeeAttendanceStatus | null;
   attendanceUpdatedAt?: Date | null;
   attendanceUpdatedBy?: string | null;
+  checkInAt?: Date | null;
+  checkOutAt?: Date | null;
 }
 
 interface DayAttendanceDocument {
@@ -109,9 +93,6 @@ export function ensureEmployeeRosterIndexes() {
 }
 
 async function createIndexes() {
-  const overrides = EmployeeDayOverrides.rawCollection();
-  await overrides.createIndex({ jobId: 1, date: 1 }, { unique: true });
-  await overrides.createIndex({ date: 1, addedEmployeeIds: 1 });
   const attendances = EmployeeDayAttendances.rawCollection();
   await attendances.createIndex({ jobId: 1, date: 1 }, { unique: true });
   await attendances.createIndex({ 'employees.employeeId': 1, date: 1 });
@@ -184,75 +165,26 @@ async function loadPeople(ids: string[]) {
   return new Map(people.map(person => [person._id, person]));
 }
 
-const overrideIds = (override?: OverrideDocument) => {
-  const added = uniqueIds(override?.addedEmployeeIds);
-  const absent = uniqueIds(override?.absentEmployeeIds).filter(
-    id => !added.includes(id)
-  );
-  return { added, absent };
-};
-
 /** Everything needed to work out a job's roster over a range of dates. */
 interface RosterContext {
   jobId: string;
   homePeople: PersonDocument[];
   people: Map<string, PersonDocument>;
-  overrideByDate: Map<string, OverrideDocument>;
-  // date → employee id → the job they were added to that day, for this job's
-  // employees added to another job.
-  movedAway: Map<string, Map<string, string>>;
 }
 
-async function loadRosterContext(
-  jobId: string,
-  startDate: string,
-  endDate: string
-): Promise<RosterContext> {
-  const range = { $gte: startDate, $lte: endDate };
+async function loadRosterContext(jobId: string): Promise<RosterContext> {
   const homePeople = (await People.find({
     'employeeData.jobId': jobId,
   }).fetchAsync()) as PersonDocument[];
-  const homeIds = homePeople.map(person => person._id);
-
-  const overrides = (await EmployeeDayOverrides.find({
-    jobId,
-    date: range,
-  }).fetchAsync()) as unknown as OverrideDocument[];
-  const elsewhere = homeIds.length
-    ? ((await EmployeeDayOverrides.find({
-        jobId: { $ne: jobId },
-        date: range,
-        addedEmployeeIds: { $in: homeIds },
-      }).fetchAsync()) as unknown as OverrideDocument[])
-    : [];
-
-  const movedAway = new Map<string, Map<string, string>>();
-  elsewhere.forEach(override => {
-    const byEmployee = movedAway.get(override.date) ?? new Map<string, string>();
-    uniqueIds(override.addedEmployeeIds)
-      .filter(id => homeIds.includes(id))
-      .forEach(id => byEmployee.set(id, override.jobId));
-    movedAway.set(override.date, byEmployee);
-  });
-
-  const people = new Map(homePeople.map(person => [person._id, person]));
-  const others = await loadPeople(
-    overrides
-      .flatMap(override => uniqueIds(override.addedEmployeeIds))
-      .filter(id => !people.has(id))
-  );
-  others.forEach((person, id) => people.set(id, person));
 
   return {
     jobId,
     homePeople,
-    people,
-    overrideByDate: new Map(overrides.map(override => [override.date, override])),
-    movedAway,
+    people: new Map(homePeople.map(person => [person._id, person])),
   };
 }
 
-/** The job's own employees who would work on a date, before any change. */
+/** The job's employees who work on a date. */
 function homeRoster(context: RosterContext, date: string) {
   const weekday = dayOfWeek(date);
   return context.homePeople.filter(
@@ -262,41 +194,18 @@ function homeRoster(context: RosterContext, date: string) {
 
 /** The roster for a date that is not locked yet. */
 function composeRoster(context: RosterContext, date: string): RosterEntry[] {
-  const { added, absent } = overrideIds(context.overrideByDate.get(date));
-  const moved = context.movedAway.get(date);
-  const entries = new Map<string, RosterEntry>();
-
-  homeRoster(context, date).forEach(person => {
-    if (absent.includes(person._id) || moved?.has(person._id)) return;
-    entries.set(person._id, {
+  return homeRoster(context, date)
+    .map(person => ({
       employeeId: person._id,
       name: personName(context.people, person._id),
-      addedForDay: false,
-    });
-  });
-
-  added.forEach(id => {
-    const person = context.people.get(id);
-    if (!person || !isEmployedOn(person, date)) return;
-    const existing = entries.get(id);
-    if (existing) {
-      existing.addedForDay = true;
-      return;
-    }
-    entries.set(id, {
-      employeeId: id,
-      name: personName(context.people, id),
-      addedForDay: true,
-    });
-  });
-
-  return [...entries.values()].sort(byName);
+    }))
+    .sort(byName);
 }
 
 /**
  * Writes the locked roster for every date in the range up to today that has
- * none yet, when anyone is on it or the day was changed. Dates after today
- * are ignored: they can still change.
+ * none yet, when anyone is on it. Dates after today are ignored: they can
+ * still change.
  */
 export async function lockJobDays(jobId: string, fromDate: string, toDate: string) {
   const today = todayInKarachi();
@@ -313,10 +222,10 @@ export async function lockJobDays(jobId: string, fromDate: string, toDate: strin
   );
   if (pending.length === 0) return;
 
-  const context = await loadRosterContext(jobId, fromDate, lastDate);
+  const context = await loadRosterContext(jobId);
   for (const date of pending) {
     const employees = composeRoster(context, date);
-    if (employees.length === 0 && !context.overrideByDate.has(date)) continue;
+    if (employees.length === 0) continue;
     try {
       await EmployeeDayAttendances.insertAsync({
         jobId,
@@ -390,11 +299,8 @@ export interface RosterDayEmployee {
   name: string;
   imageUrl: string | null;
   imageThumbnailUrl: string | null;
-  addedForDay: boolean;
-  /** Normally on the roster, but off for the day (or moved to another job). */
+  /** On the roster, but on approved full day leave. */
   off: boolean;
-  /** The job they were moved to for the day, when off for that reason. */
-  movedToJobName: string | null;
   /** Approved leave covering the day. */
   leave: LeaveKind | null;
   attendance: EmployeeAttendanceStatus | null;
@@ -405,8 +311,6 @@ export interface RosterDay {
   dayOfWeek: DayOfWeek;
   locked: boolean;
   employees: RosterDayEmployee[];
-  addedEmployeeIds: string[];
-  absentEmployeeIds: string[];
 }
 
 /** A job's roster for `dayCount` days from `startDate`, locking past days. */
@@ -424,7 +328,7 @@ export async function getJobRosterDays(
 
   await lockJobDays(jobId, startDate, endDate);
 
-  const context = await loadRosterContext(jobId, startDate, endDate);
+  const context = await loadRosterContext(jobId);
   const records = (await EmployeeDayAttendances.find({
     jobId,
     date: { $gte: startDate, $lte: endDate },
@@ -434,193 +338,42 @@ export async function getJobRosterDays(
   const recordIds = records.flatMap(record =>
     record.employees.map(entry => entry.employeeId)
   );
-  const absentIds = [...context.overrideByDate.values()].flatMap(override =>
-    uniqueIds(override.absentEmployeeIds)
-  );
-  const extra = await loadPeople(
-    [...recordIds, ...absentIds].filter(id => !context.people.has(id))
-  );
+  const extra = await loadPeople(recordIds.filter(id => !context.people.has(id)));
   const people = new Map([...context.people, ...extra]);
-
-  const movedJobIds = uniqueIds(
-    [...context.movedAway.values()].flatMap(byEmployee => [...byEmployee.values()])
-  );
-  const movedJobs = (await Jobs.find({ _id: { $in: movedJobIds } }).fetchAsync()) as Array<{
-    _id: string;
-    name: string;
-  }>;
-  const jobName = new Map(movedJobs.map(job => [job._id, job.name]));
 
   const leaves = await approvedLeaves([...people.keys()], startDate, endDate);
 
-  const toRow = (
-    entry: { employeeId: string; name?: string; addedForDay?: boolean; attendance?: string | null },
-    date: string,
-    off: boolean,
-    movedToJobName: string | null = null
-  ): RosterDayEmployee => ({
-    employeeId: entry.employeeId,
-    name: entry.name || personName(people, entry.employeeId),
-    ...getPersonImageUrls(people.get(entry.employeeId)?.sharedData),
-    addedForDay: !!entry.addedForDay,
-    off,
-    movedToJobName,
-    leave: leaveOn(leaves, entry.employeeId, date),
-    attendance: ATTENDANCE_STATUSES.includes(entry.attendance as EmployeeAttendanceStatus)
-      ? (entry.attendance as EmployeeAttendanceStatus)
-      : null,
-  });
+  const toRow = (entry: RosterEntry, date: string): RosterDayEmployee => {
+    const leave = leaveOn(leaves, entry.employeeId, date);
+    return {
+      employeeId: entry.employeeId,
+      name: entry.name || personName(people, entry.employeeId),
+      ...getPersonImageUrls(people.get(entry.employeeId)?.sharedData),
+      off: leave === 'full',
+      leave,
+      attendance: ATTENDANCE_STATUSES.includes(entry.attendance as EmployeeAttendanceStatus)
+        ? (entry.attendance as EmployeeAttendanceStatus)
+        : null,
+    };
+  };
 
   const days: RosterDay[] = datesBetween(startDate, endDate).map(date => {
     const locked = date <= today;
-    const override = context.overrideByDate.get(date);
-    const { added, absent } = overrideIds(override);
-    const moved = context.movedAway.get(date);
-
     const onRoster = locked
       ? recordByDate.get(date)?.employees ?? []
       : composeRoster(context, date);
-    const listed = new Set(onRoster.map(entry => entry.employeeId));
-    const rows = onRoster.map(entry => toRow(entry, date, false));
+    const rows = onRoster.map(entry => toRow(entry, date));
 
-    // Who is normally on the roster but not that day.
-    const offRows: RosterDayEmployee[] = [];
-    absent.forEach(id => {
-      if (listed.has(id)) return;
-      listed.add(id);
-      offRows.push(toRow({ employeeId: id }, date, true));
-    });
-    if (!locked) {
-      homeRoster(context, date).forEach(person => {
-        const movedTo = moved?.get(person._id);
-        if (!movedTo || listed.has(person._id)) return;
-        listed.add(person._id);
-        offRows.push(
-          toRow({ employeeId: person._id }, date, true, jobName.get(movedTo) ?? null)
-        );
-      });
-    }
-
+    // Those on full day leave go after everyone working that day.
     return {
       date,
       dayOfWeek: dayOfWeek(date),
       locked,
-      employees: [...rows, ...offRows.sort(byName)],
-      addedEmployeeIds: added,
-      absentEmployeeIds: absent,
+      employees: [...rows.filter(row => !row.off), ...rows.filter(row => row.off)],
     };
   });
 
   return { jobId, startDate, days };
-}
-
-// ---------------------------------------------------------------------------
-// Changes
-// ---------------------------------------------------------------------------
-
-/** Adds employees to, or gives them the day off from, a job's future day. */
-export async function setEmployeeDayOverride(args: {
-  jobId: string;
-  date: string;
-  addedEmployeeIds?: Array<string | null> | null;
-  absentEmployeeIds?: Array<string | null> | null;
-  user: UserRef;
-}) {
-  await ensureEmployeeRosterIndexes();
-  return runInTransaction(async () => {
-    await requireJob(args.jobId);
-    assertDate(args.date, 'date');
-    if (args.date <= todayInKarachi()) {
-      throw hrError(
-        'BAD_USER_INPUT',
-        'Only future days can be changed. The roster for today is locked.'
-      );
-    }
-
-    const added = uniqueIds(args.addedEmployeeIds);
-    const absent = uniqueIds(args.absentEmployeeIds).filter(id => !added.includes(id));
-    const people = await loadPeople([...added, ...absent]);
-    [...added, ...absent].forEach(id => {
-      const person = people.get(id);
-      if (!person || person.deletedAt || !isEmployedOn(person, args.date)) {
-        throw hrError(
-          'BAD_USER_INPUT',
-          `${person?.sharedData?.name || 'This person'} is not employed on that day.`
-        );
-      }
-    });
-
-    if (added.length > 0) {
-      const clash = (await EmployeeDayOverrides.findOneAsync({
-        jobId: { $ne: args.jobId },
-        date: args.date,
-        addedEmployeeIds: { $in: added },
-      })) as OverrideDocument | undefined;
-      if (clash) {
-        const job = (await Jobs.findOneAsync(clash.jobId)) as { name?: string } | undefined;
-        const id = added.find(item => uniqueIds(clash.addedEmployeeIds).includes(item));
-        throw hrError(
-          'CONFLICT',
-          `${personName(people, id as string) || 'An employee'} is already added to ${
-            job?.name ?? 'another job'
-          } on that day.`
-        );
-      }
-    }
-
-    const selector = { jobId: args.jobId, date: args.date };
-    const existing = (await EmployeeDayOverrides.findOneAsync(selector)) as
-      | OverrideDocument
-      | undefined;
-    const now = new Date();
-    const values = { addedEmployeeIds: added, absentEmployeeIds: absent };
-
-    if (added.length === 0 && absent.length === 0) {
-      if (!existing) return true;
-      await EmployeeDayOverrides.removeAsync(existing._id);
-      await createAuditLog({
-        entityId: existing._id,
-        entityType: EntityType.HR_EMPLOYEE_DAY_OVERRIDE,
-        operationType: OperationType.DELETE,
-        operationBy: args.user._id,
-        operationTime: now,
-      });
-    } else if (existing) {
-      await EmployeeDayOverrides.updateAsync(existing._id, {
-        $set: { ...values, updatedAt: now, updatedBy: args.user._id },
-      });
-      await createAuditLog(
-        {
-          entityId: existing._id,
-          entityType: EntityType.HR_EMPLOYEE_DAY_OVERRIDE,
-          operationType: OperationType.UPDATE,
-          operationBy: args.user._id,
-          operationTime: now,
-          auditValues: values,
-        },
-        existing as unknown as Record<string, unknown>
-      );
-    } else {
-      const doc = {
-        ...selector,
-        ...values,
-        createdAt: now,
-        createdBy: args.user._id,
-        updatedAt: now,
-        updatedBy: args.user._id,
-      };
-      const _id = await EmployeeDayOverrides.insertAsync(doc);
-      await createAuditLog({
-        entityId: _id,
-        entityType: EntityType.HR_EMPLOYEE_DAY_OVERRIDE,
-        operationType: OperationType.CREATE,
-        operationBy: args.user._id,
-        operationTime: now,
-        auditValues: doc,
-      });
-    }
-    return true;
-  });
 }
 
 /** Whether a job has roster history, which keeps it from being deleted. */
@@ -632,8 +385,7 @@ export async function jobHasRosterHistory(jobId: string) {
   return count > 0;
 }
 
-/** Removes a job's empty roster days and changes, when the job is deleted. */
+/** Removes a job's empty roster days, when the job is deleted. */
 export async function removeJobRoster(jobId: string) {
   await EmployeeDayAttendances.removeAsync({ jobId });
-  await EmployeeDayOverrides.removeAsync({ jobId });
 }

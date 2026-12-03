@@ -1,5 +1,6 @@
 import {
   getDiscussionVideoCallParticipantCount,
+  isVideoCallsEnabled,
   joinDiscussionVideoCall,
 } from 'meteor/idreesia-common/server/business-logic/discussions';
 import {
@@ -37,6 +38,7 @@ const resolvers: ResolverMap = {
       return {
         ...getConversationInfo(context.user),
         canPin: getCommitteeAccess(context, committeeId).isCoordinator,
+        videoCallsEnabled: isVideoCallsEnabled(),
       };
     },
 

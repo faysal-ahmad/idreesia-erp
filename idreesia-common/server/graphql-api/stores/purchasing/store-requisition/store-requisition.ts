@@ -12,6 +12,8 @@ extend type Query {
     physicalStoreId: String!
     search: String
     status: String
+    # Any of these statuses (ignored when status is given).
+    statuses: [String]
     pageIndex: Int
     pageSize: Int
   ): PagedPurchasingRequisitions

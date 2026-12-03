@@ -400,7 +400,7 @@ const OrderPage = ({ match, history }: RouteComponentProps<{ orderId?: string }>
             Mark as Sent
           </Button>
         ) : null}
-        {RECEIVING.includes(status) && !isStore && can(P.PURCHASING_MANAGE_RECEIPTS) ? (
+        {RECEIVING.includes(status) && can(P.PURCHASING_MANAGE_RECEIPTS) ? (
           <Button type="primary" onClick={() => history.push(`${paths.receiptNewPath}?orderId=${orderId}`)}>
             Receive Goods
           </Button>

@@ -39,7 +39,7 @@ export const MeetingFormScreen = () => {
   const history = useHistory();
   const client = useApolloClient();
   const [form] = Form.useForm<FormValues>();
-  const { members } = useMeetingsInfo(committeeId);
+  const { members, videoCallsEnabled } = useMeetingsInfo(committeeId);
   const { meeting, loading, error, refetch } = useMeeting(committeeId, meetingId ?? '', {
     skip: !isEdit,
   });
@@ -197,7 +197,11 @@ export const MeetingFormScreen = () => {
             columns={2}
             options={[
               { value: 'in-person', label: 'In person' },
-              { value: 'video-call', label: 'Video call' },
+              {
+                value: 'video-call',
+                label: videoCallsEnabled ? 'Video call' : 'Video call (not available yet)',
+                disabled: !videoCallsEnabled,
+              },
             ]}
             value={[videoCall ? 'video-call' : 'in-person']}
             onChange={([choice]) => choice && setVideoCall(choice === 'video-call')}

@@ -39,6 +39,7 @@ export type {
 export {
   getMeetingVideoCallParticipantCount,
   getMeetingVideoCallUrl,
+  isVideoCallsEnabled,
 } from './video-call';
 
 export {

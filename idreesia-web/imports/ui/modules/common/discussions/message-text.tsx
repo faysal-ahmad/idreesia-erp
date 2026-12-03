@@ -1,6 +1,8 @@
 import React, { useContext } from 'react';
-import { Button } from 'antd';
+import { Button, Tooltip } from 'antd';
 import { VideoCameraOutlined } from '@ant-design/icons';
+
+import { VIDEO_CALLS_UNAVAILABLE } from '/imports/ui/modules/common/video-call';
 
 import { DiscussionActionsContext } from './discussion-actions';
 
@@ -26,7 +28,8 @@ const VIDEO_CALL_LINK = 'videocall://join';
 const renderInline = (
   text: string,
   keyPrefix: string,
-  joinVideoCall?: () => void
+  joinVideoCall?: () => void,
+  videoCallsEnabled = false
 ): React.ReactNode[] => {
   const nodes: React.ReactNode[] = [];
   let lastIndex = 0;
@@ -49,15 +52,20 @@ const renderInline = (
       // Only people who can join get the button; others see just the label.
       nodes.push(
         joinVideoCall ? (
-          <Button
-            size="small"
-            type="primary"
-            icon={<VideoCameraOutlined />}
-            onClick={joinVideoCall}
+          <Tooltip
+            title={videoCallsEnabled ? undefined : VIDEO_CALLS_UNAVAILABLE}
             key={key}
           >
-            {linkLabel}
-          </Button>
+            <Button
+              size="small"
+              type="primary"
+              icon={<VideoCameraOutlined />}
+              disabled={!videoCallsEnabled}
+              onClick={joinVideoCall}
+            >
+              {linkLabel}
+            </Button>
+          </Tooltip>
         ) : (
           linkLabel
         )
@@ -99,13 +107,15 @@ interface Props {
 }
 
 const MessageText = ({ text }: Props) => {
-  const joinVideoCall = useContext(DiscussionActionsContext)?.joinVideoCall;
+  const actions = useContext(DiscussionActionsContext);
+  const joinVideoCall = actions?.joinVideoCall;
+  const videoCallsEnabled = !!actions?.videoCallsEnabled;
   const nodes: React.ReactNode[] = [];
   let lastIndex = 0;
 
   for (const match of text.matchAll(CODE_BLOCK)) {
     if (match.index > lastIndex) {
-      nodes.push(...renderInline(text.slice(lastIndex, match.index), `t${lastIndex}`, joinVideoCall));
+      nodes.push(...renderInline(text.slice(lastIndex, match.index), `t${lastIndex}`, joinVideoCall, videoCallsEnabled));
     }
     nodes.push(
       <pre className="discussion-md-code-block" key={`b${match.index}`}>
@@ -115,7 +125,7 @@ const MessageText = ({ text }: Props) => {
     lastIndex = match.index + match[0].length;
   }
   if (lastIndex < text.length) {
-    nodes.push(...renderInline(text.slice(lastIndex), `t${lastIndex}`, joinVideoCall));
+    nodes.push(...renderInline(text.slice(lastIndex), `t${lastIndex}`, joinVideoCall, videoCallsEnabled));
   }
 
   return <div className="discussion-message-text">{nodes}</div>;

@@ -22,7 +22,12 @@ const INLINE =
 // (posted by the server; the web's message-text.tsx renders the same one).
 const VIDEO_CALL_LINK = 'videocall://join';
 
-const renderInline = (text: string, keyPrefix: string, onJoinVideoCall?: () => void): React.ReactNode[] => {
+const renderInline = (
+  text: string,
+  keyPrefix: string,
+  onJoinVideoCall?: () => void,
+  videoCallsEnabled = false,
+): React.ReactNode[] => {
   const nodes: React.ReactNode[] = [];
   let lastIndex = 0;
 
@@ -42,7 +47,7 @@ const renderInline = (text: string, keyPrefix: string, onJoinVideoCall?: () => v
       // Only people who can join get the button; others see just the label.
       nodes.push(
         onJoinVideoCall ? (
-          <Button color="primary" key={key} size="small" onClick={onJoinVideoCall}>
+          <Button color="primary" disabled={!videoCallsEnabled} key={key} size="small" onClick={onJoinVideoCall}>
             <VideoOutline /> {linkLabel}
           </Button>
         ) : (
@@ -81,13 +86,22 @@ const renderInline = (text: string, keyPrefix: string, onJoinVideoCall?: () => v
   return nodes;
 };
 
-export const MessageText = ({ text, onJoinVideoCall }: { text: string; onJoinVideoCall?: () => void }) => {
+export const MessageText = ({
+  text,
+  onJoinVideoCall,
+  videoCallsEnabled = false,
+}: {
+  text: string;
+  onJoinVideoCall?: () => void;
+  /** Video calls are switched on; while off, "Join call" is disabled. */
+  videoCallsEnabled?: boolean;
+}) => {
   const nodes: React.ReactNode[] = [];
   let lastIndex = 0;
 
   for (const match of text.matchAll(CODE_BLOCK)) {
     const index = match.index ?? 0;
-    if (index > lastIndex) nodes.push(...renderInline(text.slice(lastIndex, index), `t${lastIndex}`, onJoinVideoCall));
+    if (index > lastIndex) nodes.push(...renderInline(text.slice(lastIndex, index), `t${lastIndex}`, onJoinVideoCall, videoCallsEnabled));
     nodes.push(
       <pre className="discussion-md-code-block" key={`b${index}`}>
         {match[1].replace(/\n$/, '')}
@@ -95,7 +109,7 @@ export const MessageText = ({ text, onJoinVideoCall }: { text: string; onJoinVid
     );
     lastIndex = index + match[0].length;
   }
-  if (lastIndex < text.length) nodes.push(...renderInline(text.slice(lastIndex), `t${lastIndex}`, onJoinVideoCall));
+  if (lastIndex < text.length) nodes.push(...renderInline(text.slice(lastIndex), `t${lastIndex}`, onJoinVideoCall, videoCallsEnabled));
 
   return <div className="discussion-bubble-text">{nodes}</div>;
 };

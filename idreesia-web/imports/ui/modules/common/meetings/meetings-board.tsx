@@ -433,6 +433,7 @@ const MeetingsBoard = ({ provider, onOpenMeeting }: Props) => {
       <MeetingFormModal
         open={creating}
         members={members}
+        videoCallsEnabled={info.videoCallsEnabled}
         initialDate={mode === 'calendar' ? selectedDate : null}
         onCancel={() => setCreating(false)}
         onSubmit={async (details, participantIds) => {

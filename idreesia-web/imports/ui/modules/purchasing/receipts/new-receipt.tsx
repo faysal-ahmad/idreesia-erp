@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { type RouteComponentProps } from 'react-router-dom';
 import { parse } from 'query-string';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { Collapse, Empty, Form, Input, InputNumber, Modal, Spin, Table } from 'antd';
+import { Alert, Collapse, Empty, Form, Input, InputNumber, Modal, Spin, Table } from 'antd';
 import dayjs from 'dayjs';
 
 import { useDynamicBreadcrumbs, useLoggedInUser } from 'meteor/idreesia-common/hooks/common';
@@ -93,9 +93,7 @@ const NewReceipt = ({ history, location }: RouteComponentProps) => {
           onChange={setOrderId}
           query={PAGED_PURCHASING_ORDERS}
           dataKey="pagedPurchasingOrders"
-          // Goods for a store are received by the store, not by purchasing.
-          variables={{ source: 'purchasing' }}
-          filterRow={(o) => RECEIVABLE.includes(o.status) && o.source !== 'store'}
+          filterRow={(o) => RECEIVABLE.includes(o.status)}
           labelOf={(o) => (o.number ? `${o.number} - ${o.vendor?.name ?? ''}` : '')}
           selected={order}
           placeholder="Choose the order the goods are for"
@@ -108,14 +106,21 @@ const NewReceipt = ({ history, location }: RouteComponentProps) => {
   if (orderId && loading) {
     body = <Spin />;
   } else if (orderId && order) {
-    if (order.source === 'store') {
-      body = <Empty description="Goods for a store are received by the store." />;
-    } else if (!RECEIVABLE.includes(order.status ?? '')) {
+    if (!RECEIVABLE.includes(order.status ?? '')) {
       body = <Empty description="Goods can't be received against this order." />;
     } else if (dueLines.length === 0) {
       body = <Empty description="Everything on this order has been received." />;
     } else {
       body = (
+        <>
+          {order.source === 'store' ? (
+            <Alert
+              type="info"
+              showIcon
+              style={{ marginBottom: 12 }}
+              message="This order is for a store. The accepted goods are added to that store's stock."
+            />
+          ) : null}
         <Form
           key={order._id}
           layout="horizontal"
@@ -232,6 +237,7 @@ const NewReceipt = ({ history, location }: RouteComponentProps) => {
             isFieldsTouched={!saving}
           />
         </Form>
+        </>
       );
     }
   }

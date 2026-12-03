@@ -44,6 +44,7 @@ export default {
       args: StoreArgs & {
         search?: string;
         status?: RequisitionStatusValue;
+        statuses?: RequisitionStatusValue[];
         pageIndex?: number;
         pageSize?: number;
       }

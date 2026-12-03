@@ -62,6 +62,8 @@ export interface MessageHandlers {
   onOpenThread?: (message: DiscussionMessage) => void;
   /** The "Join call" button in a video call message; leave out for people who can't join. */
   onJoinVideoCall?: () => void;
+  /** Video calls are switched on; while off, "Join call" is disabled. */
+  videoCallsEnabled?: boolean;
 }
 
 interface RowProps extends MessageHandlers {
@@ -78,6 +80,7 @@ const MessageRow = ({
   onToggleReaction,
   onOpenThread,
   onJoinVideoCall,
+  videoCallsEnabled,
 }: RowProps) => {
   const longPress = useLongPress(() => onOpenActions(message));
   const showSender = first && !message.isOwn;
@@ -105,7 +108,13 @@ const MessageRow = ({
               <DiscussionAttachment attachment={attachment} />
             </div>
           ))}
-          {message.text && <MessageText onJoinVideoCall={onJoinVideoCall} text={message.text} />}
+          {message.text && (
+            <MessageText
+              text={message.text}
+              videoCallsEnabled={videoCallsEnabled}
+              onJoinVideoCall={onJoinVideoCall}
+            />
+          )}
           <div className="discussion-bubble-meta">
             {message.isPinned && <span className="discussion-badge">Pinned · </span>}
             {message.isStarred && <StarFill className="discussion-star" />}

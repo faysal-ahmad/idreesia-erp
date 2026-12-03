@@ -1,0 +1,4 @@
+/* Apps tab → Stores section (apps/stores/stores-section.tsx): a store's pages sit indented under it */
+.stores-page-link {
+  --padding-left: 40px;
+}

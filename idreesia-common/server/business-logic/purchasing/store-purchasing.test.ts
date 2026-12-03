@@ -26,6 +26,8 @@ import {
   getReceipt,
   getRequisition,
   listRequestedForValues,
+  listRequisitions,
+  listStoreOrdersOfRequisition,
   postReceipt,
   submitOrder,
   submitRequisition,
@@ -206,6 +208,26 @@ describe('store requisitions', () => {
     const draft = await createRequisition({ title: 'P', lines: [{ description: 'A', unit: 'pc', quantity: 1 }] }, user);
     await expect(submitRequisition(draft._id, user, storeA)).rejects.toMatchObject({ extensions: { code: 'NOT_FOUND' } });
   });
+
+  it('lists a store\'s own requisitions in any of several statuses', async () => {
+    const physicalStoreId = `store-${Math.random()}`;
+    const origin = { physicalStoreId };
+    const item = await newStockItem(physicalStoreId, 'Rice');
+    const lines = [{ externalCatalogId: item, quantity: 1 }];
+    const draft = await createRequisition({ title: 'Draft', lines }, user, origin);
+    const submitted = await createRequisition({ title: 'Submitted', lines }, user, origin);
+    await submitRequisition(submitted._id, user, origin);
+    const { requisition: approved } = await storeRequisition(origin, [1]);
+    await storeRequisition(storeB, [1]);
+
+    const open = await listRequisitions({ physicalStoreId, statuses: ['submitted', 'approved', 'ordered'] });
+    expect(open.data.map((r) => r._id).sort()).toEqual([submitted._id, approved._id].sort());
+    expect(open.totalResults).toBe(2);
+
+    // A single status wins over the list.
+    const drafts = await listRequisitions({ physicalStoreId, status: 'draft', statuses: ['submitted'] });
+    expect(drafts.data.map((r) => r._id)).toEqual([draft._id]);
+  });
 });
 
 describe('source fields', () => {
@@ -265,19 +287,31 @@ describe('store orders and receiving', () => {
     expect((await getOrder(order._id)).status).toBe('received');
   });
 
-  it('is received only by its own store', async () => {
+  it('lists every visible order of a store\'s requisition, for that store only', async () => {
+    const { requisition } = await storeRequisition(storeA, [10]);
+    const order = await approvedOrderOf(requisition._id);
+
+    expect((await listStoreOrdersOfRequisition(requisition._id, 'store-a')).map((o) => o._id)).toEqual([order._id]);
+    expect(await listStoreOrdersOfRequisition(requisition._id, 'store-b')).toEqual([]);
+  });
+
+  it('is received by its own store or by purchasing, never by another store', async () => {
     const { requisition, itemIds } = await storeRequisition(storeA, [10]);
     const order = await approvedOrderOf(requisition._id);
     const lines = [{ orderLineId: order.lines[0]._id, receivedQuantity: 3 }];
 
-    await expect(postReceipt({ orderId: order._id, receivedDate: today, lines }, user)).rejects.toMatchObject({
-      extensions: { code: 'CONFLICT' },
-    });
     await expect(postReceipt({ orderId: order._id, receivedDate: today, lines }, user, storeB)).rejects.toMatchObject({
       extensions: { code: 'NOT_FOUND' },
     });
     expect(await stockOf(itemIds[0])).toBe(0);
     expect((await getOrder(order._id)).lines[0].receivedQuantity).toBe(0);
+
+    // Purchasing receiving a store's order still fills that store's stock.
+    const receipt = await postReceipt({ orderId: order._id, receivedDate: today, lines }, user);
+    expect(receipt).toMatchObject({ source: 'store', externalSourceId: 'store-a' });
+    expect(await stockOf(itemIds[0])).toBe(3);
+    expect((await getOrder(order._id)).lines[0].receivedQuantity).toBe(3);
+    expect((await getReceipt(receipt._id, storeA))._id).toBe(receipt._id);
 
     // And a store can't receive purchasing's orders.
     const own = await approvedOrderOf((await purchasingRequisition())._id);
@@ -290,14 +324,13 @@ describe('store orders and receiving', () => {
     ).rejects.toMatchObject({ extensions: { code: 'NOT_FOUND' } });
   });
 
-  it('voiding takes the stock back, by the store only, and is refused once it was issued', async () => {
+  it('voiding takes the stock back, not by another store, and is refused once it was issued', async () => {
     const { requisition, itemIds } = await storeRequisition(storeA, [10]);
     const order = await approvedOrderOf(requisition._id);
     const receipt = await receiveAll(order, storeA);
     expect(await stockOf(itemIds[0])).toBe(10);
 
     await expect(getReceipt(receipt._id, storeB)).rejects.toMatchObject({ extensions: { code: 'NOT_FOUND' } });
-    await expect(voidReceipt(receipt._id, 'Oops', user)).rejects.toMatchObject({ extensions: { code: 'CONFLICT' } });
     await expect(voidReceipt(receipt._id, 'Oops', user, storeB)).rejects.toMatchObject({
       extensions: { code: 'NOT_FOUND' },
     });
@@ -314,6 +347,17 @@ describe('store orders and receiving', () => {
     await StockItems.updateAsync({ _id: itemIds[0] }, { $set: { currentStockLevel: 12 } });
     expect((await voidReceipt(receipt._id, 'Oops', user, storeA)).status).toBe('voided');
     expect(await stockOf(itemIds[0])).toBe(2);
+    expect((await getOrder(order._id)).lines[0].receivedQuantity).toBe(0);
+  });
+
+  it('a store\'s receipt can be voided by purchasing, taking the stock back out', async () => {
+    const { requisition, itemIds } = await storeRequisition(storeA, [10]);
+    const order = await approvedOrderOf(requisition._id);
+    const receipt = await receiveAll(order, storeA);
+    expect(await stockOf(itemIds[0])).toBe(10);
+
+    expect((await voidReceipt(receipt._id, 'Wrong order', user)).status).toBe('voided');
+    expect(await stockOf(itemIds[0])).toBe(0);
     expect((await getOrder(order._id)).lines[0].receivedQuantity).toBe(0);
   });
 });

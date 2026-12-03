@@ -80,6 +80,11 @@ export interface DiscussionInfo {
   canPost: boolean;
   /** The current user can pin and unpin messages. */
   canPin: boolean;
+  /**
+   * Video calls are switched on. While off, the call options are shown but
+   * disabled.
+   */
+  videoCallsEnabled: boolean;
 }
 
 export interface DiscussionVideoCallInfo {

@@ -6159,6 +6159,10 @@ extend type Query {
   storeOrderById(physicalStoreId: String!, _id: String!): StoreOrder
     @checkStoreAccess(permissions: [IN_VIEW_RECEIPTS, IN_MANAGE_RECEIPTS, IN_VIEW_REQUISITIONS, IN_MANAGE_REQUISITIONS], physicalStoreIdArgName: "physicalStoreId", returnType: "object")
 
+  # Every order made from one of the store's requisitions (unpaged; a requisition has few).
+  storeOrdersByRequisition(physicalStoreId: String!, requisitionId: String!): [StoreOrder]
+    @checkStoreAccess(permissions: [IN_VIEW_RECEIPTS, IN_MANAGE_RECEIPTS, IN_VIEW_REQUISITIONS, IN_MANAGE_REQUISITIONS], physicalStoreIdArgName: "physicalStoreId", returnType: "list")
+
   # statuses limits the orders to those states (e.g. the ones goods can still
   # be received in). Orders that are still drafts or awaiting approval are
   # never listed.
@@ -6248,6 +6252,8 @@ extend type Query {
     physicalStoreId: String!
     search: String
     status: String
+    # Any of these statuses (ignored when status is given).
+    statuses: [String]
     pageIndex: Int
     pageSize: Int
   ): PagedPurchasingRequisitions
@@ -6459,6 +6465,9 @@ type DiscussionInfoType {
   canPost: Boolean
   # The logged-in user can pin/unpin messages (committee coordinators).
   canPin: Boolean
+  # Audio/video calls are switched on (VIDEO_CALLS_ENABLED); while off the
+  # call options are shown disabled.
+  videoCallsEnabled: Boolean
 }
 
 type DiscussionVideoCallType {
@@ -7065,6 +7074,9 @@ type WorkspaceMeetingsInfoType {
     canManage: Boolean
     # The logged-in user can join meetings' video calls (not observers).
     canJoinVideoCall: Boolean
+    # Audio/video calls are switched on (VIDEO_CALLS_ENABLED); while off the
+    # call options are shown disabled.
+    videoCallsEnabled: Boolean
     # The logged-in user's participant id (karkun id), if any.
     myParticipantId: String
     # Largest attachment, in bytes, that can be uploaded.

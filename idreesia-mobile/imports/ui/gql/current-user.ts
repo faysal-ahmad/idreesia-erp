@@ -25,5 +25,12 @@ export const MOBILE_CURRENT_USER: TypedDocumentNode<
         }
       }
     }
+    # The stores this user can work in, with the store permissions held on
+    # each (store permissions are per store, so they aren't in permissions).
+    allAccessiblePhysicalStores {
+      _id
+      name
+      permissions
+    }
   }
 `;

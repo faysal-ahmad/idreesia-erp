@@ -483,7 +483,7 @@ export type MobilePurchasingOrderByIdQueryVariables = Exact<{
 }>;
 
 
-export type MobilePurchasingOrderByIdQuery = { purchasingOrderById: { _id: string | null, number: string | null, status: string | null, version: number | null, orderDate: string | null, expectedDeliveryDate: string | null, deliveryAddress: string | null, paymentTermsDays: number | null, notes: string | null, rejectionReason: string | null, subtotal: number | null, taxTotal: number | null, discount: number | null, shipping: number | null, total: number | null, vendor: { _id: string | null, name: string | null, phone: string | null } | null, lines: Array<{ _id: string | null, description: string | null, unit: string | null, quantity: number | null, unitPrice: number | null, taxRate: number | null, receivedQuantity: number | null, invoicedQuantity: number | null } | null> | null } | null };
+export type MobilePurchasingOrderByIdQuery = { purchasingOrderById: { _id: string | null, number: string | null, status: string | null, source: string | null, version: number | null, orderDate: string | null, expectedDeliveryDate: string | null, deliveryAddress: string | null, paymentTermsDays: number | null, notes: string | null, rejectionReason: string | null, subtotal: number | null, taxTotal: number | null, discount: number | null, shipping: number | null, total: number | null, vendor: { _id: string | null, name: string | null, phone: string | null } | null, lines: Array<{ _id: string | null, description: string | null, unit: string | null, quantity: number | null, unitPrice: number | null, taxRate: number | null, receivedQuantity: number | null, invoicedQuantity: number | null } | null> | null } | null };
 
 export type MobilePurchasingApproveOrderMutationVariables = Exact<{
   _id: string;
@@ -720,10 +720,90 @@ export type MobileVisitorStaysByVisitorIdQueryVariables = Exact<{
 
 export type MobileVisitorStaysByVisitorIdQuery = { pagedVisitorStaysByVisitorId: { totalResults: number | null, data: Array<{ _id: string | null, fromDate: string | null, numOfDays: number | null, cancelledDate: string | null } | null> | null } | null };
 
+export type MobileStoresPagedOrdersQueryVariables = Exact<{
+  physicalStoreId: string;
+  search?: string | null | undefined;
+  requisitionId?: string | null | undefined;
+  statuses?: Array<string | null | undefined> | string | null | undefined;
+  pageIndex?: number | null | undefined;
+  pageSize?: number | null | undefined;
+}>;
+
+
+export type MobileStoresPagedOrdersQuery = { pagedStoreOrders: { totalResults: number | null, data: Array<{ _id: string | null, number: string | null, status: string | null, vendorName: string | null, requisitionNumber: string | null, orderDate: string | null, expectedDeliveryDate: string | null } | null> | null } | null };
+
+export type MobileStoresRequisitionOrdersQueryVariables = Exact<{
+  physicalStoreId: string;
+  requisitionId: string;
+}>;
+
+
+export type MobileStoresRequisitionOrdersQuery = { storeOrdersByRequisition: Array<{ _id: string | null, number: string | null, status: string | null, vendorName: string | null, expectedDeliveryDate: string | null } | null> | null };
+
+export type MobileStoresOrderByIdQueryVariables = Exact<{
+  physicalStoreId: string;
+  _id: string;
+}>;
+
+
+export type MobileStoresOrderByIdQuery = { storeOrderById: { _id: string | null, number: string | null, status: string | null, requisitionId: string | null, requisitionNumber: string | null, vendorName: string | null, orderDate: string | null, expectedDeliveryDate: string | null, lines: Array<{ _id: string | null, description: string | null, unit: string | null, quantity: number | null, receivedQuantity: number | null } | null> | null } | null };
+
+export type MobileStoresPagedReceiptsQueryVariables = Exact<{
+  physicalStoreId: string;
+  search?: string | null | undefined;
+  status?: string | null | undefined;
+  pageIndex?: number | null | undefined;
+  pageSize?: number | null | undefined;
+}>;
+
+
+export type MobileStoresPagedReceiptsQuery = { pagedStoreReceipts: { totalResults: number | null, data: Array<{ _id: string | null, number: string | null, orderNumber: string | null, receivedDate: string | null, status: string | null } | null> | null } | null };
+
+export type MobileStoresReceiptByIdQueryVariables = Exact<{
+  physicalStoreId: string;
+  _id: string;
+}>;
+
+
+export type MobileStoresReceiptByIdQuery = { storeReceiptById: { _id: string | null, number: string | null, orderNumber: string | null, receivedDate: string | null, deliveryNoteNo: string | null, notes: string | null, status: string | null, voidReason: string | null, receivedByPerson: { _id: string | null, sharedData: { name: string | null } | null } | null, lines: Array<{ _id: string | null, description: string | null, unit: string | null, receivedQuantity: number | null, rejectedQuantity: number | null, remarks: string | null } | null> | null } | null };
+
+export type MobileStoresPostReceiptMutationVariables = Exact<{
+  physicalStoreId: string;
+  orderId: string;
+  receivedDate: string;
+  receivedBy?: string | null | undefined;
+  deliveryNoteNo?: string | null | undefined;
+  notes?: string | null | undefined;
+  lines: Array<Types.PurchasingReceiptLineInput> | Types.PurchasingReceiptLineInput;
+}>;
+
+
+export type MobileStoresPostReceiptMutation = { postStoreReceipt: { _id: string | null, number: string | null } | null };
+
+export type MobileStoresPagedRequisitionsQueryVariables = Exact<{
+  physicalStoreId: string;
+  search?: string | null | undefined;
+  status?: string | null | undefined;
+  statuses?: Array<string | null | undefined> | string | null | undefined;
+  pageIndex?: number | null | undefined;
+  pageSize?: number | null | undefined;
+}>;
+
+
+export type MobileStoresPagedRequisitionsQuery = { pagedStoreRequisitions: { totalResults: number | null, data: Array<{ _id: string | null, number: string | null, title: string | null, status: string | null, neededBy: string | null, requestedByPerson: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null } | null };
+
+export type MobileStoresRequisitionByIdQueryVariables = Exact<{
+  physicalStoreId: string;
+  _id: string;
+}>;
+
+
+export type MobileStoresRequisitionByIdQuery = { storeRequisitionById: { _id: string | null, number: string | null, title: string | null, purpose: string | null, status: string | null, neededBy: string | null, rejectionReason: string | null, requestedByPerson: { _id: string | null, sharedData: { name: string | null } | null } | null, lines: Array<{ _id: string | null, description: string | null, unit: string | null, quantity: number | null } | null> | null } | null };
+
 export type MobileCurrentUserQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MobileCurrentUserQuery = { currentUser: { _id: string | null, username: string | null, displayName: string | null, email: string | null, twoFactorEnabled: boolean | null, permissions: Array<string | null> | null, karkun: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null } | null } | null } | null };
+export type MobileCurrentUserQuery = { currentUser: { _id: string | null, username: string | null, displayName: string | null, email: string | null, twoFactorEnabled: boolean | null, permissions: Array<string | null> | null, karkun: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null } | null } | null } | null, allAccessiblePhysicalStores: Array<{ _id: string | null, name: string | null, permissions: Array<string | null> | null } | null> | null };
 
 export type MobileRegisterUserMutationVariables = Exact<{
   displayName: string;
@@ -876,7 +956,7 @@ export type MobileWorkspaceDiscussionInfoQueryVariables = Exact<{
 }>;
 
 
-export type MobileWorkspaceDiscussionInfoQuery = { workspaceCommitteeById: { _id: string | null, name: string | null } | null, workspaceDiscussionInfo: { canPost: boolean | null, canPin: boolean | null } | null };
+export type MobileWorkspaceDiscussionInfoQuery = { workspaceCommitteeById: { _id: string | null, name: string | null } | null, workspaceDiscussionInfo: { canPost: boolean | null, canPin: boolean | null, videoCallsEnabled: boolean | null } | null };
 
 export type MobileWorkspaceDiscussionSyncQueryVariables = Exact<{
   committeeId: string;
@@ -1564,7 +1644,7 @@ export type MobileWorkspaceMeetingsInfoQueryVariables = Exact<{
 }>;
 
 
-export type MobileWorkspaceMeetingsInfoQuery = { workspaceMeetingsInfo: { canManage: boolean | null, canJoinVideoCall: boolean | null, myParticipantId: string | null, maxFileSize: number | null } | null };
+export type MobileWorkspaceMeetingsInfoQuery = { workspaceMeetingsInfo: { canManage: boolean | null, canJoinVideoCall: boolean | null, videoCallsEnabled: boolean | null, myParticipantId: string | null, maxFileSize: number | null } | null };
 
 export type MobileWorkspaceMeetingMembersQueryVariables = Exact<{
   committeeId: string;
@@ -7063,7 +7143,7 @@ export type WorkspaceDiscussionInfoQueryVariables = Exact<{
 }>;
 
 
-export type WorkspaceDiscussionInfoQuery = { workspaceDiscussionInfo: { canPost: boolean | null, canPin: boolean | null } | null };
+export type WorkspaceDiscussionInfoQuery = { workspaceDiscussionInfo: { canPost: boolean | null, canPin: boolean | null, videoCallsEnabled: boolean | null } | null };
 
 export type WorkspaceDiscussionVideoCallInfoQueryVariables = Exact<{
   committeeId: string;
@@ -7586,7 +7666,7 @@ export type WorkspaceMeetingsInfoQueryVariables = Exact<{
 }>;
 
 
-export type WorkspaceMeetingsInfoQuery = { workspaceMeetingsInfo: { canManage: boolean | null, canJoinVideoCall: boolean | null, myParticipantId: string | null, maxFileSize: number | null, timeZone: string | null } | null };
+export type WorkspaceMeetingsInfoQuery = { workspaceMeetingsInfo: { canManage: boolean | null, canJoinVideoCall: boolean | null, videoCallsEnabled: boolean | null, myParticipantId: string | null, maxFileSize: number | null, timeZone: string | null } | null };
 
 export type WorkspaceMeetingMembersQueryVariables = Exact<{
   committeeId: string;

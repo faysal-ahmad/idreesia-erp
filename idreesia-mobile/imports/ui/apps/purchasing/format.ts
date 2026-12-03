@@ -42,6 +42,9 @@ const STATUS_LABELS: Record<string, string> = {
   'partially-received': 'Partially received',
   'partially-paid': 'Partially paid',
   'bank-transfer': 'Bank transfer',
+  // List filters that stand for several statuses (Stores lists).
+  open: 'Open',
+  'awaiting-delivery': 'Awaiting delivery',
 };
 
 /** Sentence-case label for a status or payment method value. */

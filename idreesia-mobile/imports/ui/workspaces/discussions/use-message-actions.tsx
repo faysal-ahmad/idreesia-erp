@@ -27,7 +27,7 @@ const run = async (action: () => Promise<void>, failure: string, success?: strin
  */
 export const useMessageActions = (options: { onOpenThread?: (message: DiscussionMessage) => void }) => {
   const { canPost, canPin, actions } = useDiscussionContext();
-  const { join: joinVideoCall } = useJoinVideoCall();
+  const { join: joinVideoCall, enabled: videoCallsEnabled } = useJoinVideoCall();
   const [selected, setSelected] = useState<DiscussionMessage | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [reacting, setReacting] = useState<DiscussionMessage | null>(null);
@@ -97,6 +97,7 @@ export const useMessageActions = (options: { onOpenThread?: (message: Discussion
     },
     onOpenThread: options.onOpenThread,
     onJoinVideoCall: joinVideoCall,
+    videoCallsEnabled,
   };
 
   const elements = (

@@ -57,6 +57,7 @@ export const MOBILE_PURCHASING_ORDER_BY_ID: TypedDocumentNode<
       _id
       number
       status
+      source
       version
       orderDate
       expectedDeliveryDate

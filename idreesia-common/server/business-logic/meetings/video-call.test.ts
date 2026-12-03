@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { getVideoConfig } = vi.hoisted(() => ({ getVideoConfig: vi.fn() }));
-vi.mock('meteor/idreesia-common/server/video/config', () => ({ getVideoConfig }));
+vi.mock('meteor/idreesia-common/server/video/config', () => ({
+  getVideoConfig,
+  isVideoCallsEnabled: () => true,
+}));
 
 import {
   buildRoomName,

@@ -7,11 +7,16 @@ import { Page, PageEmpty, PageError, PageLoading } from '../layout';
 import { useHistory } from '../router';
 import { getUsableFeatures, getUsableModules } from './access';
 import { modules } from './registry';
+import { storePages, StoresSection } from './stores';
+import { storesWithPages } from './stores/access';
 
-/** Apps tab: one section per module this user can use, with its features listed under it. */
+/**
+ * Apps tab: one section per module this user can use, with its features listed
+ * under it, then the stores the user can work in, each with its pages.
+ */
 export const ModulesScreen = () => {
   const history = useHistory();
-  const { user, userLoading, userError, refetchUser, refreshUser } = useCurrentUser();
+  const { user, stores, userLoading, userError, refetchUser, refreshUser } = useCurrentUser();
 
   let content;
   if (userLoading && !user) {
@@ -20,8 +25,9 @@ export const ModulesScreen = () => {
     content = <PageError error={userError} onRetry={refetchUser} />;
   } else {
     const usableModules = getUsableModules(user, modules);
+    const usableStores = storesWithPages(stores, storePages);
     content =
-      usableModules.length === 0 ? (
+      usableModules.length === 0 && usableStores.length === 0 ? (
         <PageEmpty
           description="Your account doesn't have access to any mobile features yet. Ask an administrator if you need access."
           title="Nothing here yet"
@@ -45,6 +51,7 @@ export const ModulesScreen = () => {
               </CollapsibleSection>
             );
           })}
+          {usableStores.length > 0 && <StoresSection pages={storePages} stores={usableStores} />}
         </>
       );
   }

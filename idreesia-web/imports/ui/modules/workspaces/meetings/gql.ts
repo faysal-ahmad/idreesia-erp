@@ -161,6 +161,7 @@ export const WORKSPACE_MEETINGS_INFO: TypedDocumentNode<
     workspaceMeetingsInfo(committeeId: $committeeId) {
       canManage
       canJoinVideoCall
+      videoCallsEnabled
       myParticipantId
       maxFileSize
       timeZone

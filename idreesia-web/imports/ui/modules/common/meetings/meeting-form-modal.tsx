@@ -58,6 +58,8 @@ interface Props {
   initialDate?: Dayjs | null;
   /** Who can be invited; create only. */
   members?: MeetingMember[];
+  /** Video calls are switched on; while off, "Video call" can't be picked. */
+  videoCallsEnabled: boolean;
   onCancel: () => void;
   onSubmit: (details: MeetingDetails, participantIds: string[]) => Promise<void>;
 }
@@ -71,6 +73,7 @@ const MeetingFormModal = ({
   meeting,
   initialDate,
   members = [],
+  videoCallsEnabled,
   onCancel,
   onSubmit,
 }: Props) => {
@@ -167,7 +170,13 @@ const MeetingFormModal = ({
           <Radio.Group
             options={[
               { value: 'in-person', label: 'In person' },
-              { value: 'video-call', label: 'Video call' },
+              {
+                value: 'video-call',
+                label: videoCallsEnabled
+                  ? 'Video call'
+                  : 'Video call (not available yet)',
+                disabled: !videoCallsEnabled,
+              },
             ]}
           />
         </Form.Item>

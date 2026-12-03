@@ -6831,6 +6831,21 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkStoreAccess",
     },
   ],
+  "Query.storeOrdersByRequisition": [
+    {
+      "args": {
+        "permissions": [
+          "IN_VIEW_RECEIPTS",
+          "IN_MANAGE_RECEIPTS",
+          "IN_VIEW_REQUISITIONS",
+          "IN_MANAGE_REQUISITIONS",
+        ],
+        "physicalStoreIdArgName": "physicalStoreId",
+        "returnType": "list",
+      },
+      "directive": "checkStoreAccess",
+    },
+  ],
   "Query.storeReceiptById": [
     {
       "args": {

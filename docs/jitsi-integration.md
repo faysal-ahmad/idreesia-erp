@@ -32,7 +32,7 @@ browser / mobile ──GraphQL──▶ ERP server        (checks access, builds
 
 | Piece | Location |
 |---|---|
-| Env config (`JITSI_URL`, `JITSI_ROOM_SECRET`, `JITSI_ROOM_CENSUS_URL`) | `idreesia-common/server/video/config.ts` |
+| Env config (`VIDEO_CALLS_ENABLED`, `JITSI_URL`, `JITSI_ROOM_SECRET`, `JITSI_ROOM_CENSUS_URL`) | `idreesia-common/server/video/config.ts` |
 | Room name, link and census reader | `idreesia-common/server/video/room.ts` |
 | Discussion join/announce logic | `idreesia-common/server/business-logic/discussions/video-call.ts` |
 | Web call window | `idreesia-web/imports/ui/modules/common/video-call/` |
@@ -41,10 +41,15 @@ browser / mobile ──GraphQL──▶ ERP server        (checks access, builds
 
 ## ERP environment variables
 
-All three are in `idreesia-web/.env.example`. Without `JITSI_URL` and `JITSI_ROOM_SECRET`, joining a call fails with "Video calls are not configured".
+All four are in `idreesia-web/.env.example`.
+
+Video calls are **off unless `VIDEO_CALLS_ENABLED` is exactly `true`**. While off (missing, empty, `false` or anything else), the call options stay in the UI but are disabled: the Video call button and the "Join call" button in call announcements in discussions, the Join video call button in meetings, and the "Video call" location when scheduling a meeting (web and mobile). The server also refuses to give out call links ("Video calls are not available yet"). Clients learn the setting from `videoCallsEnabled` on `workspaceDiscussionInfo` and `workspaceMeetingsInfo`.
+
+With calls enabled but without `JITSI_URL` and `JITSI_ROOM_SECRET`, joining a call fails with "Video calls are not configured".
 
 | Variable | Required | Meaning |
 |---|---|---|
+| `VIDEO_CALLS_ENABLED` | yes | `true` turns audio/video calls on. Anything else leaves them disabled. |
 | `JITSI_URL` | yes | Public base URL of Jitsi, as users' devices reach it. No trailing slash needed. |
 | `JITSI_ROOM_SECRET` | yes | Secret the room names are derived from. Keep it private and stable. |
 | `JITSI_ROOM_CENSUS_URL` | no | Jitsi's `/room-census` endpoint. Lets the ERP tell a starting call from a running one. |
@@ -163,6 +168,7 @@ Set these on the ERP app in App Platform (Settings → the `idreesia-web` compon
 
 | Variable | Value |
 |---|---|
+| `VIDEO_CALLS_ENABLED` | `true` |
 | `JITSI_URL` | `https://meet.example.org` |
 | `JITSI_ROOM_SECRET` | a new random value (`openssl rand -hex 32`), different from dev |
 | `JITSI_ROOM_CENSUS_URL` | `https://meet.example.org/<CENSUS_PATH_SECRET>/room-census` |
@@ -184,6 +190,7 @@ The census lists every active room name and participant count and has no authent
 - **Upgrades:** bump all four `jitsi/*` image tags together (to a tag from the [docker-jitsi-meet releases](https://github.com/jitsi/docker-jitsi-meet/releases)), mirror the change in `docker-compose.yml`, `git pull && docker compose pull && docker compose up -d`, and retest a call. Active calls drop during the restart, so do it off-hours.
 - **Logs:** `docker compose logs -f jvb` (media problems), `jicofo` (conference creation), `prosody` (signaling and census).
 - **Media not connecting** (call loads, but no audio/video): almost always UDP 10000 blocked or `JVB_ADVERTISE_IPS` not the Droplet's public IP. Check the Cloud Firewall and the `.env`.
+- **Call options disabled, or "Video calls are not available yet":** `VIDEO_CALLS_ENABLED` isn't `true` on the App Platform app.
 - **"Video calls are not configured" in the ERP:** `JITSI_URL` or `JITSI_ROOM_SECRET` is missing on the App Platform app.
 - **Camera/mic blocked on a phone:** `JITSI_URL` isn't HTTPS.
 - **Capacity:** one JVB handles a modest number of concurrent calls. If load grows, move to a larger Droplet before considering multiple bridges.

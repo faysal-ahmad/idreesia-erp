@@ -8,5 +8,6 @@ export {
 } from './workspaces';
 export {
   getDiscussionVideoCallParticipantCount,
+  isVideoCallsEnabled,
   joinDiscussionVideoCall,
 } from './video-call';

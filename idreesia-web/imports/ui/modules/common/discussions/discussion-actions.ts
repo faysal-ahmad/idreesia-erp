@@ -21,6 +21,8 @@ export interface DiscussionActions {
    * calls or the user cannot post. Reports its own errors.
    */
   joinVideoCall?: () => void;
+  /** Video calls are switched on; while off, the call options are disabled. */
+  videoCallsEnabled: boolean;
   /** Scrolls to a message in the discussion (or its thread) and highlights it. */
   jumpTo(message: DiscussionMessage): void;
 }

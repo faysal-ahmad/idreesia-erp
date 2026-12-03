@@ -34,6 +34,10 @@ extend type Query {
   storeOrderById(physicalStoreId: String!, _id: String!): StoreOrder
     @checkStoreAccess(permissions: [IN_VIEW_RECEIPTS, IN_MANAGE_RECEIPTS, IN_VIEW_REQUISITIONS, IN_MANAGE_REQUISITIONS], physicalStoreIdArgName: "physicalStoreId", returnType: "object")
 
+  # Every order made from one of the store's requisitions (unpaged; a requisition has few).
+  storeOrdersByRequisition(physicalStoreId: String!, requisitionId: String!): [StoreOrder]
+    @checkStoreAccess(permissions: [IN_VIEW_RECEIPTS, IN_MANAGE_RECEIPTS, IN_VIEW_REQUISITIONS, IN_MANAGE_REQUISITIONS], physicalStoreIdArgName: "physicalStoreId", returnType: "list")
+
   # statuses limits the orders to those states (e.g. the ones goods can still
   # be received in). Orders that are still drafts or awaiting approval are
   # never listed.

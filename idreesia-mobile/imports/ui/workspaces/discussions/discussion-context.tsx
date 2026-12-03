@@ -21,6 +21,8 @@ export interface DiscussionContextValue {
   title: string | null;
   canPost: boolean;
   canPin: boolean;
+  /** Video calls are switched on; while off, the call options are disabled. */
+  videoCallsEnabled: boolean;
   infoLoading: boolean;
   infoError: unknown;
   retryInfo: () => void;
@@ -137,6 +139,7 @@ export const DiscussionProvider = ({ scope, title, children }: Props) => {
       title: title ?? (scope.titleFromInfo ? (info.data?.workspaceCommitteeById?.name ?? null) : null),
       canPost: Boolean(info.data?.workspaceDiscussionInfo?.canPost),
       canPin: Boolean(info.data?.workspaceDiscussionInfo?.canPin),
+      videoCallsEnabled: Boolean(info.data?.workspaceDiscussionInfo?.videoCallsEnabled),
       infoLoading: info.loading && !info.data,
       infoError: info.data ? null : info.error,
       retryInfo: () => {

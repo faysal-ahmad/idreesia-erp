@@ -1214,6 +1214,7 @@ export type DiscussionAttachmentTypeResolvers<ContextType = any, ParentType exte
 export type DiscussionInfoTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['DiscussionInfoType'] = ResolversParentTypes['DiscussionInfoType']> = ResolversObject<{
   canPin?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   canPost?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  videoCallsEnabled?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
 }>;
 
 export type DiscussionMemberTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['DiscussionMemberType'] = ResolversParentTypes['DiscussionMemberType']> = ResolversObject<{
@@ -3697,6 +3698,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   stockItemById?: Resolver<Types.Maybe<ResolversTypes['StockItem']>, ParentType, ContextType, RequireFields<Types.QueryStockItemByIdArgs, '_id' | 'physicalStoreId'>>;
   stockItemsById?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['StockItem']>>>, ParentType, ContextType, RequireFields<Types.QueryStockItemsByIdArgs, '_ids' | 'physicalStoreId'>>;
   storeOrderById?: Resolver<Types.Maybe<ResolversTypes['StoreOrder']>, ParentType, ContextType, RequireFields<Types.QueryStoreOrderByIdArgs, '_id' | 'physicalStoreId'>>;
+  storeOrdersByRequisition?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['StoreOrder']>>>, ParentType, ContextType, RequireFields<Types.QueryStoreOrdersByRequisitionArgs, 'physicalStoreId' | 'requisitionId'>>;
   storeReceiptById?: Resolver<Types.Maybe<ResolversTypes['StoreReceipt']>, ParentType, ContextType, RequireFields<Types.QueryStoreReceiptByIdArgs, '_id' | 'physicalStoreId'>>;
   storeRequisitionById?: Resolver<Types.Maybe<ResolversTypes['PurchasingRequisition']>, ParentType, ContextType, RequireFields<Types.QueryStoreRequisitionByIdArgs, '_id' | 'physicalStoreId'>>;
   storeUserGroups?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['StoreUserGroup']>>>, ParentType, ContextType>;
@@ -4683,6 +4685,7 @@ export type WorkspaceMeetingsInfoTypeResolvers<ContextType = any, ParentType ext
   maxFileSize?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   myParticipantId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   timeZone?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  videoCallsEnabled?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
 }>;
 
 export type WorkspaceMehfilDetailsTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['WorkspaceMehfilDetailsType'] = ResolversParentTypes['WorkspaceMehfilDetailsType']> = ResolversObject<{

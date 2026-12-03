@@ -69,8 +69,9 @@ export interface ListReceiptsOptions extends PageOptions {
 }
 
 /**
- * Goods for a store are received by that store, and only by it. Purchasing's
- * own orders are received without an origin.
+ * Set when a store receives goods: it can only receive (and void) against its
+ * own orders. Purchasing passes no origin and can receive any order, a store's
+ * included; a store order's goods always go into that store's stock.
  */
 export interface ReceiptOrigin {
   physicalStoreId: string;
@@ -79,11 +80,9 @@ export interface ReceiptOrigin {
 const isStoreDoc = (doc: { source?: string; externalSourceId?: string }) =>
   doc.source === RequisitionSource.STORE && !!doc.externalSourceId;
 
-/** Whether the document may be worked on by this origin (a store, or purchasing when none). */
+/** Whether the document may be worked on by this origin: a store only its own, purchasing (no origin) any. */
 function inScope(doc: { source?: string; externalSourceId?: string }, origin?: ReceiptOrigin) {
-  return origin
-    ? isStoreDoc(doc) && doc.externalSourceId === origin.physicalStoreId
-    : !isStoreDoc(doc);
+  return origin ? isStoreDoc(doc) && doc.externalSourceId === origin.physicalStoreId : true;
 }
 
 export async function getReceipt(
@@ -91,8 +90,7 @@ export async function getReceipt(
   origin?: ReceiptOrigin
 ): Promise<PurchasingReceiptDocument> {
   const doc = await PurchasingReceipts.findOneAsync({ _id: { $eq: _id } });
-  // Purchasing can still read a store's receipt (it isn't the one changing it).
-  if (!doc || (origin && !inScope(doc, origin))) {
+  if (!doc || !inScope(doc, origin)) {
     throw purchasingError('NOT_FOUND', 'Receipt not found.');
   }
   return doc;
@@ -113,11 +111,8 @@ function stockMovementsOf(lines: ReceiptLine[]): StockMovement[] {
 export async function postReceipt(values: ReceiptValues, user: ActingUser, origin?: ReceiptOrigin) {
   return runInTransaction(async () => {
     const order = await getOrder(values.orderId);
-    if (origin && !inScope(order, origin)) {
+    if (!inScope(order, origin)) {
       throw purchasingError('NOT_FOUND', 'Purchase order not found.');
-    }
-    if (!origin && isStoreDoc(order)) {
-      throw purchasingError('CONFLICT', 'Goods for a store are received by the store.');
     }
     if (!ReceivableOrderStatuses.includes(order.status)) {
       throw purchasingError('CONFLICT', 'Goods can only be received against an approved order that is not yet fully received.');
@@ -221,9 +216,7 @@ export async function voidReceipt(_id: string, reason: string, user: ActingUser,
   return runInTransaction(async () => {
     const receipt = await getReceipt(_id);
     if (!inScope(receipt, origin)) {
-      throw origin
-        ? purchasingError('NOT_FOUND', 'Receipt not found.')
-        : purchasingError('CONFLICT', 'A store\'s receipt can only be voided by the store.');
+      throw purchasingError('NOT_FOUND', 'Receipt not found.');
     }
     if (receipt.status !== ReceiptStatus.POSTED) {
       throw purchasingError('CONFLICT', 'This receipt is already voided.');

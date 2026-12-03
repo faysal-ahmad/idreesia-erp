@@ -12,6 +12,8 @@ export const useCurrentUser = () => {
 
   return {
     user: data?.currentUser ?? null,
+    /** The stores the user can work in, each with the store permissions held on it. */
+    stores: data?.allAccessiblePhysicalStores ?? [],
     userLoading: loading,
     userError: error,
     /** Resolves when the refetch finishes; for pull-to-refresh. */

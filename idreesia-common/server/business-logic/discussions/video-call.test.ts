@@ -8,7 +8,10 @@ const { sendConversationMessage, getVideoConfig } = vi.hoisted(() => ({
 vi.mock('meteor/idreesia-common/server/business-logic/rocket-chat', () => ({
   sendConversationMessage,
 }));
-vi.mock('meteor/idreesia-common/server/video/config', () => ({ getVideoConfig }));
+vi.mock('meteor/idreesia-common/server/video/config', () => ({
+  getVideoConfig,
+  isVideoCallsEnabled: () => true,
+}));
 
 import {
   buildRoomName,

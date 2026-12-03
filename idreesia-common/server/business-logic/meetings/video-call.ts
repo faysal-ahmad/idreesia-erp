@@ -1,5 +1,8 @@
 import { MeetingStatus } from 'meteor/idreesia-common/constants/meetings';
-import { getVideoConfig } from 'meteor/idreesia-common/server/video/config';
+import {
+  getVideoConfig,
+  isVideoCallsEnabled,
+} from 'meteor/idreesia-common/server/video/config';
 import {
   buildRoomName,
   buildVideoCallUrl,
@@ -8,6 +11,8 @@ import {
 
 import { meetingsError } from './errors';
 import { requireMeeting, requireUserId } from './internal';
+
+export { isVideoCallsEnabled };
 
 /**
  * The room key of a meeting's call. Prefixed so it can never equal another

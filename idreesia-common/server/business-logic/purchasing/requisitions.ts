@@ -53,6 +53,8 @@ export interface RequisitionValues {
 export interface ListRequisitionsOptions extends PageOptions {
   search?: string;
   status?: RequisitionStatusValue;
+  /** Any of these statuses (ignored when status is given). */
+  statuses?: RequisitionStatusValue[];
   requestedBy?: string;
   /** Only requisitions raised by purchasing, or only those raised by a store. */
   source?: 'purchasing' | 'store';
@@ -347,6 +349,7 @@ export async function listRequestedForValues(): Promise<string[]> {
 export async function listRequisitions({
   search,
   status,
+  statuses,
   requestedBy,
   source,
   physicalStoreId,
@@ -359,6 +362,7 @@ export async function listRequisitions({
     selector.$or = [{ number: regex }, { title: regex }];
   }
   if (status) selector.status = status;
+  else if (statuses?.length) selector.status = { $in: statuses };
   if (requestedBy) selector.requestedBy = requestedBy;
   if (physicalStoreId) {
     selector.source = RequisitionSource.STORE;

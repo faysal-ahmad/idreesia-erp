@@ -9,6 +9,9 @@ export default gql`
     canManage: Boolean
     # The logged-in user can join meetings' video calls (not observers).
     canJoinVideoCall: Boolean
+    # Audio/video calls are switched on (VIDEO_CALLS_ENABLED); while off the
+    # call options are shown disabled.
+    videoCallsEnabled: Boolean
     # The logged-in user's participant id (karkun id), if any.
     myParticipantId: String
     # Largest attachment, in bytes, that can be uploaded.

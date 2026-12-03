@@ -2,6 +2,7 @@ import { PurchasingRequisitions } from 'meteor/idreesia-common/server/collection
 import {
   getStoreOrder,
   listStoreOrders,
+  listStoreOrdersOfRequisition,
 } from 'meteor/idreesia-common/server/business-logic/purchasing';
 import type { OrderStatusValue } from 'meteor/idreesia-common/constants/purchasing';
 
@@ -31,6 +32,11 @@ export default {
       _obj: unknown,
       { _id, physicalStoreId }: { _id: string; physicalStoreId: string }
     ) => getStoreOrder(_id, physicalStoreId),
+
+    storeOrdersByRequisition: async (
+      _obj: unknown,
+      { requisitionId, physicalStoreId }: { requisitionId: string; physicalStoreId: string }
+    ) => listStoreOrdersOfRequisition(requisitionId, physicalStoreId),
 
     pagedStoreOrders: async (
       _obj: unknown,

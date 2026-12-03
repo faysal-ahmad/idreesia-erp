@@ -78,6 +78,7 @@ export const WORKSPACE_DISCUSSION_INFO: TypedDocumentNode<
     workspaceDiscussionInfo(committeeId: $committeeId) {
       canPost
       canPin
+      videoCallsEnabled
     }
   }
 `;

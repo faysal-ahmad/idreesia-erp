@@ -289,6 +289,7 @@ export default class CommitteeMeetingsProvider implements MeetingsDataProvider {
       workspaceMeetingsInfo?: {
         canManage?: boolean | null;
         canJoinVideoCall?: boolean | null;
+        videoCallsEnabled?: boolean | null;
         myParticipantId?: string | null;
         maxFileSize?: number | null;
       } | null;
@@ -297,6 +298,7 @@ export default class CommitteeMeetingsProvider implements MeetingsDataProvider {
     return {
       canManage: !!info?.canManage,
       canJoinVideoCall: !!info?.canJoinVideoCall,
+      videoCallsEnabled: !!info?.videoCallsEnabled,
       myParticipantId: info?.myParticipantId ?? null,
       maxFileSize: info?.maxFileSize ?? 0,
     };

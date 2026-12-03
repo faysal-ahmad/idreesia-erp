@@ -11,9 +11,23 @@ export interface VideoConfig {
 
 const REQUIRED_VARS = ['JITSI_URL', 'JITSI_ROOM_SECRET'] as const;
 
-// Read lazily rather than at import time: the server loads .env via dotenv
-// during startup, which can run after this module is first imported.
+/**
+ * Audio/video calls (discussions and meetings) are off unless
+ * VIDEO_CALLS_ENABLED is explicitly 'true'. While off, the clients show the
+ * call options disabled and the server refuses to hand out call links.
+ *
+ * Read lazily rather than at import time: the server loads .env via dotenv
+ * during startup, which can run after this module is first imported.
+ */
+export function isVideoCallsEnabled(): boolean {
+  return process.env.VIDEO_CALLS_ENABLED === 'true';
+}
+
 export function getVideoConfig(): VideoConfig {
+  if (!isVideoCallsEnabled()) {
+    throw new Error('Video calls are not available yet.');
+  }
+
   const missing = REQUIRED_VARS.filter(name => !process.env[name]);
   if (missing.length > 0) {
     throw new Error(

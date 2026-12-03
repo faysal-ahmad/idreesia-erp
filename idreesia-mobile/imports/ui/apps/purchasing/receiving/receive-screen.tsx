@@ -185,6 +185,9 @@ export const ReceiveScreen = () => {
       >
         <Form.Header>
           {order.number} · {order.vendor?.name}
+          {order.source === 'store' && (
+            <div className="purchasing-receive-hint">Store order: the accepted goods go into the store's stock.</div>
+          )}
         </Form.Header>
         <Form.Item arrowIcon label="Received on" onClick={() => setDateOpen(true)}>
           <span>{formatDate(String(receivedDate.getTime()))}</span>

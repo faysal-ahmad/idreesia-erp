@@ -512,6 +512,22 @@ export async function getStoreOrder(
   })) ?? null;
 }
 
+/** Every order a store can see that was made from one of its requisitions, oldest first. */
+export async function listStoreOrdersOfRequisition(
+  requisitionId: string,
+  physicalStoreId: string
+): Promise<PurchasingOrderDocument[]> {
+  return PurchasingOrders.find(
+    {
+      requisitionId: { $eq: requisitionId },
+      source: RequisitionSource.STORE,
+      externalSourceId: { $eq: physicalStoreId },
+      status: { $in: StoreVisibleOrderStatuses },
+    },
+    { sort: { createdAt: 1 } }
+  ).fetchAsync();
+}
+
 /** The approved orders made for a store's requisitions, optionally only in some states. */
 export async function listStoreOrders({
   physicalStoreId,

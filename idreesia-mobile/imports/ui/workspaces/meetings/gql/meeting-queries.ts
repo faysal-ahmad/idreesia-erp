@@ -33,6 +33,7 @@ export const MOBILE_WORKSPACE_MEETINGS_INFO: TypedDocumentNode<
     workspaceMeetingsInfo(committeeId: $committeeId) {
       canManage
       canJoinVideoCall
+      videoCallsEnabled
       myParticipantId
       maxFileSize
     }

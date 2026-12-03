@@ -2,14 +2,22 @@ import {
   sendConversationMessage,
   type ConversationActor,
 } from 'meteor/idreesia-common/server/business-logic/rocket-chat';
-import { getVideoConfig } from 'meteor/idreesia-common/server/video/config';
+import {
+  getVideoConfig,
+  isVideoCallsEnabled,
+} from 'meteor/idreesia-common/server/video/config';
 import {
   buildRoomName,
   buildVideoCallUrl,
   getRoomParticipantCount,
 } from 'meteor/idreesia-common/server/video/room';
 
-export { buildRoomName, buildVideoCallUrl, getRoomParticipantCount };
+export {
+  buildRoomName,
+  buildVideoCallUrl,
+  getRoomParticipantCount,
+  isVideoCallsEnabled,
+};
 
 // The marker the discussion UI turns into a "Join call" button.
 export const VIDEO_CALL_ANNOUNCEMENT =

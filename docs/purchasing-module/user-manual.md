@@ -118,7 +118,7 @@ Once a purchase order has been made from it, the requisition shows as **Ordered*
 
 ### Requisitions from stores
 
-A store can raise a requisition for its own stock items (the store's own screens, under **Stores > Purchasing**). Its lines are always the store's items. Purchasing sees these in the Requisitions list with the store's name in the **Source** column, and approves or rejects them like any other; only the store can edit, submit or delete its own draft. Purchasing makes the order. The **store** then records the goods when they arrive (**Stores > Purchasing > Goods Receipts**), and its stock goes up by the accepted quantity. Purchasing can't receive goods for a store.
+A store can raise a requisition for its own stock items (the store's own screens, under **Stores > Purchasing**). Its lines are always the store's items. Purchasing sees these in the Requisitions list with the store's name in the **Source** column, and approves or rejects them like any other; only the store can edit, submit or delete its own draft. Purchasing makes the order. The **store** usually records the goods when they arrive (**Stores > Purchasing > Goods Receipts**, or the Stores section of the mobile app), and its stock goes up by the accepted quantity. Purchasing can also receive goods against a store's order (and void such a receipt); the accepted goods still go into that store's stock, and the receipt shows up in the store's own Goods Receipts. A store can only receive goods against its own orders.
 
 ## 8. Quotes
 
@@ -151,7 +151,7 @@ On a quote page, **Select This Quote** picks the winner. The other open quotes f
 
 Statuses in order: Draft, Pending Approval, Approved, Sent, Partially Received, Received, Closed (or Cancelled). Receiving goods moves the status along on its own.
 
-**Need to change an approved order?** Its items are locked. Cancel it and make a new one from the requisition. Orders for a store are received by the store, so **Receive Goods** isn't offered on them.
+**Need to change an approved order?** Its items are locked. Cancel it and make a new one from the requisition. **Receive Goods** is offered on store orders too; the accepted goods go into that store's stock.
 
 ## 10. Goods receipts
 

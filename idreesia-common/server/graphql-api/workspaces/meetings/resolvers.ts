@@ -11,6 +11,7 @@ import {
   deleteMeeting,
   getMeetingVideoCallParticipantCount,
   getMeetingVideoCallUrl,
+  isVideoCallsEnabled,
   markAttendance,
   removeAgendaItem,
   reorderAgenda,
@@ -107,6 +108,7 @@ const resolvers: ResolverMap = {
       return {
         ...(await getCommitteeMeetingsInfo(access.workspaceId, access)),
         canJoinVideoCall: access.canJoinVideoCall,
+        videoCallsEnabled: isVideoCallsEnabled(),
       };
     },
 

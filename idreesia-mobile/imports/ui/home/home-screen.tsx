@@ -128,11 +128,6 @@ export const HomeScreen = () => {
                   key={item.key}
                   arrowIcon
                   className="home-item"
-                  extra={
-                    <Tag color="warning" fill="outline">
-                      {item.count}
-                    </Tag>
-                  }
                   onClick={() => history.push(item.path)}
                 >
                   <ItemTitle title={item.label} />

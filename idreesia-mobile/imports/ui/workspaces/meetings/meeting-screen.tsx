@@ -45,7 +45,7 @@ export const MeetingScreen = ({ meetingId }: Props) => {
   const { committeeId } = useParams<{ committeeId: string }>();
   const history = useHistory();
   const client = useApolloClient();
-  const { canManage, canJoinVideoCall } = useMeetingsInfo(committeeId);
+  const { canManage, canJoinVideoCall, videoCallsEnabled } = useMeetingsInfo(committeeId);
   const { meeting, participants, agenda, loading, error, refetch } = useMeeting(committeeId, meetingId);
   const [menuOpen, setMenuOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -96,7 +96,7 @@ export const MeetingScreen = ({ meetingId }: Props) => {
   const status = meetingStatus(meeting.status, meeting.startsAt, meeting.endsAt);
   const isScheduled = meeting.status === 'scheduled';
   const me = participants.find(participant => participant.isMe);
-  const canJoinCall = canJoinVideoCall && meeting.status !== 'cancelled';
+  const canJoinCall = canJoinVideoCall && videoCallsEnabled && meeting.status !== 'cancelled';
   const openPart = (part: MeetingPart) =>
     history.push(WorkspacesPaths.committeeMeetingPart(committeeId, meetingId, part));
   const refreshList = () => client.refetchQueries({ include: ['mobileWorkspaceMeetings'] });

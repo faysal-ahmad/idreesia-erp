@@ -30,6 +30,8 @@ export const useMeetingsInfo = (committeeId: string) => {
   return {
     canManage: !!info.data?.workspaceMeetingsInfo?.canManage,
     canJoinVideoCall: !!info.data?.workspaceMeetingsInfo?.canJoinVideoCall,
+    /** Video calls are switched on; while off, the call options are disabled. */
+    videoCallsEnabled: !!info.data?.workspaceMeetingsInfo?.videoCallsEnabled,
     maxFileSize: info.data?.workspaceMeetingsInfo?.maxFileSize ?? 0,
     members: (members.data?.workspaceMeetingMembers ?? []).filter(
       (member): member is Member & { participantId: string } => !!member?.participantId,

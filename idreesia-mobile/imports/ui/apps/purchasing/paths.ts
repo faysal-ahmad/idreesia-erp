@@ -41,6 +41,7 @@ export const PurchasingPaths = {
   requisitionEdit: (id: string) => `${requisitions}/${id}/edit`,
 
   orders,
+  ordersWithStatus: (status: string) => `${orders}?status=${status}`,
   orderPattern: `${orders}/:id`,
   order: (id: string) => `${orders}/${id}`,
 

@@ -126,7 +126,11 @@ export default class CommitteeDiscussionProvider implements DiscussionDataProvid
 
   async getInfo(): Promise<DiscussionInfo> {
     const info = await this.query(this.scope.queries.info);
-    return { canPost: !!info?.canPost, canPin: !!info?.canPin };
+    return {
+      canPost: !!info?.canPost,
+      canPin: !!info?.canPin,
+      videoCallsEnabled: !!info?.videoCallsEnabled,
+    };
   }
 
   async getVideoCallInfo(): Promise<DiscussionVideoCallInfo> {

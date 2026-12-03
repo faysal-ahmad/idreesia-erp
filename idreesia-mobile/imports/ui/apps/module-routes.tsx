@@ -4,6 +4,7 @@ import { Route } from '../router';
 import { FeatureGate } from './feature-gate';
 import { ModuleScreen } from './module-screen';
 import { modules } from './registry';
+import { storePages, StorePageGate } from './stores';
 
 /**
  * Routes for every module and feature, to spread into the signed-in <Switch>
@@ -20,4 +21,11 @@ export const renderModuleRoutes = () =>
         <FeatureGate feature={feature} module={module} />
       </Route>
     )),
-  ]);
+  ]).concat(
+    // Store pages exist once per store, under /stores/:physicalStoreId.
+    storePages.map(page => (
+      <Route key={page.pattern} path={page.pattern}>
+        <StorePageGate page={page} />
+      </Route>
+    ))
+  );

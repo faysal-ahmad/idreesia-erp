@@ -35,13 +35,13 @@ It is **joined to Stores through requisitions**. Everything bought starts from a
 
 ## Stores integration
 
-A store raises requisitions for its own stock items and receives the goods, with purchasing doing everything in between (approval, quotes, orders, invoices, payments).
+A store raises requisitions for its own stock items and (usually) receives the goods, with purchasing doing everything in between (approval, quotes, orders, invoices, payments).
 
 **Data.** Requisitions, orders and receipts raised for a store have `source: 'store'` and `externalSourceId` (the physical store id). Purchasing's own documents have neither field: absence means purchasing, and `'purchasing'` is never stored (the GraphQL `source` field maps it). Order and receipt copy both fields from the requisition. A store requisition's lines carry `externalCatalogId` (the stock item id), so receiving can map goods back to stock. A store order holds exactly one store's requisition.
 
-**Store API** (`graphql-api/stores/purchasing/`, `@checkStoreAccess` per store): `store-requisition` (create, update, submit, reopen, cancel, delete, list, by id), `store-order` (read-only; approved orders only, no prices, a slim type) and `store-receipt` (post, void, list, by id). Permissions are per store: `stores-view-requisitions`, `stores-manage-requisitions`, `stores-view-receipts`, `stores-manage-receipts`. By-id reads are scoped to the store. Resolvers are thin; the origin (`{ physicalStoreId }`) is passed into `requisitions.ts` and `receipts.ts`, which enforce ownership: a store can touch only its own documents, purchasing can't edit or submit a store's draft, and purchasing can't receive or void goods for a store.
+**Store API** (`graphql-api/stores/purchasing/`, `@checkStoreAccess` per store): `store-requisition` (create, update, submit, reopen, cancel, delete, list, by id), `store-order` (read-only; approved orders only, no prices, a slim type; paged, by id, and every order of one requisition) and `store-receipt` (post, void, list, by id). Permissions are per store: `stores-view-requisitions`, `stores-manage-requisitions`, `stores-view-receipts`, `stores-manage-receipts`. By-id reads are scoped to the store. Resolvers are thin; the origin (`{ physicalStoreId }`) is passed into `requisitions.ts` and `receipts.ts`, which enforce ownership: a store can touch only its own documents, and purchasing can't edit or submit a store's draft. Purchasing (no origin) can receive and void against any order, a store's included.
 
-**Receiving.** `postReceipt` on a store order adds the accepted quantity (never the rejected) to each stock item's `currentStockLevel` in the same transaction (`applyStockMovements`). `voidReceipt` takes it back, and is refused when the stock was already issued below that amount. Order status, requisition closure and stock all move together or not at all.
+**Receiving.** `postReceipt` on a store order, whether the store or purchasing posts it, adds the accepted quantity (never the rejected) to each stock item's `currentStockLevel` in the same transaction (`applyStockMovements`). `voidReceipt` takes it back, and is refused when the stock was already issued below that amount. Order status, requisition closure and stock all move together or not at all.
 
 ## The cycle and document states
 
@@ -238,7 +238,14 @@ Excel downloads go through `/generate-report` with generators `PurchasingSpendin
 | Dashboard | Counters and payables aging | `view-reports` |
 
 - Every document detail screen has an attachments section (camera or file picker, presigned upload as on the web, 10 MB limit).
-- The **Home tab** has a Purchasing section for users who can use any Purchasing feature: counts of requisitions and orders awaiting their approval, orders awaiting delivery, their own draft requisitions and overdue invoices. Each row counts only what the user's permissions allow, hides when zero, and opens the screen that deals with it (`use-purchasing-home.ts`).
+- The **Home tab** has a Purchasing section listing what is waiting on the user, one row per kind of document, such as "3 Requisitions Pending Approval". Each row opens the Purchasing list filtered to those documents. Rows that count zero are hidden (`use-purchasing-home.ts`). The rows, and who sees each:
+  - requisitions pending approval: users who can approve requisitions;
+  - purchase orders pending approval: users who can approve orders;
+  - the user's own draft requisitions to submit, and their rejected requisitions to revise: users who manage requisitions;
+  - approved requisitions with no order yet, and draft orders (new or sent back) to submit: users who manage orders;
+  - overdue invoices to pay: users who manage payments and can see invoices.
+
+  Orders awaiting delivery are not listed, because they wait on the vendor rather than the user.
 - Offline is read-only: lists and details come from the saved cache; actions are disabled.
 - `pagedPurchasingOrders` also takes `statuses` (any of several statuses) so Receiving and the Home count can ask for every receivable status at once.
 - Not on mobile: purchase order, quote, invoice and payment entry, voids, vendor and catalog management, reports and Excel, audit logs and history, permissions admin.

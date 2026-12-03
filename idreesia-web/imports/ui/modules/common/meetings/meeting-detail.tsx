@@ -14,6 +14,7 @@ import {
   Space,
   Spin,
   Tabs,
+  Tooltip,
   Typography,
 } from 'antd';
 import {
@@ -26,7 +27,10 @@ import {
 } from '@ant-design/icons';
 
 import { message } from '/imports/ui/antd-feedback';
-import { useVideoCall } from '/imports/ui/modules/common/video-call';
+import {
+  useVideoCall,
+  VIDEO_CALLS_UNAVAILABLE,
+} from '/imports/ui/modules/common/video-call';
 
 import ActionItemsPanel from './action-items-panel';
 import ActivityPanel from './activity-panel';
@@ -238,6 +242,7 @@ const MeetingDetail = ({ provider, meetingId, onBack }: Props) => {
     meeting.videoCall &&
     meeting.status !== 'cancelled' &&
     info.canJoinVideoCall &&
+    info.videoCallsEnabled &&
     !!getVideoCallUrl;
   const joinCall = () =>
     requestCall({
@@ -333,15 +338,19 @@ const MeetingDetail = ({ provider, meetingId, onBack }: Props) => {
             key: 'location',
             label: 'Location',
             children: meeting.videoCall ? (
-              <Button
-                type="primary"
-                size="small"
-                icon={<VideoCameraOutlined />}
-                disabled={!canJoinCall}
-                onClick={joinCall}
+              <Tooltip
+                title={info.videoCallsEnabled ? undefined : VIDEO_CALLS_UNAVAILABLE}
               >
-                Join video call
-              </Button>
+                <Button
+                  type="primary"
+                  size="small"
+                  icon={<VideoCameraOutlined />}
+                  disabled={!canJoinCall}
+                  onClick={joinCall}
+                >
+                  Join video call
+                </Button>
+              </Tooltip>
             ) : (
               meeting.location ?? '—'
             ),
@@ -410,6 +419,7 @@ const MeetingDetail = ({ provider, meetingId, onBack }: Props) => {
       <MeetingFormModal
         open={editing}
         meeting={meeting}
+        videoCallsEnabled={info.videoCallsEnabled}
         onCancel={() => setEditing(false)}
         onSubmit={async details => {
           if (await run(() => provider.updateMeeting(meeting._id, details), 'Meeting saved')) {

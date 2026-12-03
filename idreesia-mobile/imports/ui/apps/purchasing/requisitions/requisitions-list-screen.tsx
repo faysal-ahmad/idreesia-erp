@@ -15,7 +15,7 @@ import { MOBILE_PURCHASING_PAGED_REQUISITIONS } from '../gql';
 import { PurchasingPaths } from '../paths';
 import { usePurchasingAccess } from '../use-purchasing-access';
 
-/** Purchasing → Requisitions. `?status=draft&mine=1` opens it already filtered (Home tab links). */
+/** Purchasing → Requisitions. `?status=submitted` (Home tab) or `?status=draft&mine=1` opens it already filtered. */
 export const RequisitionsListScreen = () => {
   const history = useHistory();
   const params = useQueryParams();

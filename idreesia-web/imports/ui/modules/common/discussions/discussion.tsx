@@ -9,7 +9,10 @@ import {
 } from '@ant-design/icons';
 
 import { message as toast, modal } from '/imports/ui/antd-feedback';
-import { useVideoCall } from '/imports/ui/modules/common/video-call';
+import {
+  useVideoCall,
+  VIDEO_CALLS_UNAVAILABLE,
+} from '/imports/ui/modules/common/video-call';
 
 import Composer from './composer';
 import {
@@ -54,6 +57,7 @@ const Discussion = ({ provider, title, subtitle }: Props) => {
     messages,
     canPost,
     canPin,
+    videoCallsEnabled,
     loading,
     error,
     hasOlder,
@@ -151,6 +155,7 @@ const Discussion = ({ provider, title, subtitle }: Props) => {
         provider.getVideoCallUrl && canPost
           ? handleJoinVideoCall
           : undefined,
+      videoCallsEnabled,
       react: (messageId, emoji, shouldReact) => {
         operations.reactToMessage(messageId, emoji, shouldReact).catch(showError);
       },
@@ -204,7 +209,7 @@ const Discussion = ({ provider, title, subtitle }: Props) => {
           .catch(showError);
       },
     }),
-    [canPost, canPin, operations, provider, handleJoinVideoCall]
+    [canPost, canPin, videoCallsEnabled, operations, provider, handleJoinVideoCall]
   );
 
   let body: React.ReactNode;
@@ -294,10 +299,12 @@ const Discussion = ({ provider, title, subtitle }: Props) => {
             </div>
             <Space size={8}>
               {provider.getVideoCallUrl && canPost ? (
-                <Tooltip title="Video call">
+                <Tooltip
+                  title={videoCallsEnabled ? 'Video call' : VIDEO_CALLS_UNAVAILABLE}
+                >
                   <Button
                     icon={<VideoCameraOutlined />}
-                    disabled={loading || !!error}
+                    disabled={loading || !!error || !videoCallsEnabled}
                     onClick={handleJoinVideoCall}
                   />
                 </Tooltip>

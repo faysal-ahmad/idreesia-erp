@@ -84,6 +84,7 @@ export {
   getStoreOrder,
   listOrders,
   listStoreOrders,
+  listStoreOrdersOfRequisition,
 } from './orders';
 export type { OrderValues, OrderLineInput, ListOrdersOptions } from './orders';
 

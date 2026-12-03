@@ -69,6 +69,9 @@ type DiscussionInfoType {
   canPost: Boolean
   # The logged-in user can pin/unpin messages (committee coordinators).
   canPin: Boolean
+  # Audio/video calls are switched on (VIDEO_CALLS_ENABLED); while off the
+  # call options are shown disabled.
+  videoCallsEnabled: Boolean
 }
 
 type DiscussionVideoCallType {

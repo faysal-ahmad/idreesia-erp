@@ -22,7 +22,7 @@ antd-mobile only ships components and theming docs. It has no guidance on page p
 | Permission rules | `idreesia-mobile/imports/ui/apps/access.ts` |
 | Example module (Security → Visitors) | `idreesia-mobile/imports/ui/apps/security/` |
 | Purchasing module (approvals, receiving with photos, browse lists, dashboard; shared list controls, document page, attachments section) | `idreesia-mobile/imports/ui/apps/purchasing/` |
-| Home tab Purchasing section (counts of what needs attention, each linking to its screen) | `idreesia-mobile/imports/ui/apps/purchasing/use-purchasing-home.ts` + `imports/ui/home/home-screen.tsx` |
+| Home tab Purchasing section (one row per kind of document waiting on the user, each linking to its filtered list) | `idreesia-mobile/imports/ui/apps/purchasing/use-purchasing-home.ts` + `imports/ui/home/home-screen.tsx` |
 | List screen (search, filters, paging) | `idreesia-mobile/imports/ui/apps/security/visitors/visitors-list-screen.tsx` |
 | List row | `idreesia-mobile/imports/ui/apps/security/visitors/visitor-list-item.tsx` |
 | Camera capture (Cordova + browser) | `idreesia-mobile/imports/ui/utilities/capture-photo.ts` + `imports/ui/components/camera-view.tsx` |

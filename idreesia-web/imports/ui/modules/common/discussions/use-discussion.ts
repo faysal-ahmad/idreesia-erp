@@ -35,6 +35,7 @@ const useDiscussion = (provider: DiscussionDataProvider) => {
   const [messages, setMessages] = useState<DiscussionMessage[]>([]);
   const [canPost, setCanPost] = useState(false);
   const [canPin, setCanPin] = useState(false);
+  const [videoCallsEnabled, setVideoCallsEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hasOlder, setHasOlder] = useState(false);
@@ -97,6 +98,7 @@ const useDiscussion = (provider: DiscussionDataProvider) => {
         if (cancelled) return;
         setCanPost(info.canPost);
         setCanPin(info.canPin);
+        setVideoCallsEnabled(info.videoCallsEnabled);
         applySync(initial);
         oldestLoadedRef.current = oldestSentAt(initial.messages);
         hasOlderRef.current = !!initial.hasOlder && !!oldestLoadedRef.current;
@@ -216,6 +218,7 @@ const useDiscussion = (provider: DiscussionDataProvider) => {
     messages,
     canPost,
     canPin,
+    videoCallsEnabled,
     loading,
     error,
     hasOlder,

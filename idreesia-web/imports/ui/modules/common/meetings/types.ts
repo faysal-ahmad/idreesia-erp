@@ -20,6 +20,11 @@ export interface MeetingsInfo {
   canManage: boolean;
   /** The current user can join video-call meetings. */
   canJoinVideoCall: boolean;
+  /**
+   * Video calls are switched on. While off, the call options are shown but
+   * disabled.
+   */
+  videoCallsEnabled: boolean;
   /** The current user's participant id, if they can be invited. */
   myParticipantId: string | null;
   /** Largest attachment, in bytes, that can be uploaded. */

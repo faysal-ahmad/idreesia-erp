@@ -372,6 +372,7 @@ export type DiscussionInfoType = {
   __typename?: 'DiscussionInfoType';
   canPin?: Maybe<Scalars['Boolean']['output']>;
   canPost?: Maybe<Scalars['Boolean']['output']>;
+  videoCallsEnabled?: Maybe<Scalars['Boolean']['output']>;
 };
 
 export type DiscussionMemberType = {
@@ -6383,6 +6384,7 @@ export type Query = {
   stockItemById?: Maybe<StockItem>;
   stockItemsById?: Maybe<Array<Maybe<StockItem>>>;
   storeOrderById?: Maybe<StoreOrder>;
+  storeOrdersByRequisition?: Maybe<Array<Maybe<StoreOrder>>>;
   storeReceiptById?: Maybe<StoreReceipt>;
   storeRequisitionById?: Maybe<PurchasingRequisition>;
   storeUserGroups?: Maybe<Array<Maybe<StoreUserGroup>>>;
@@ -7236,6 +7238,7 @@ export type QueryPagedStoreRequisitionsArgs = {
   physicalStoreId: Scalars['String']['input'];
   search?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
+  statuses?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
 
@@ -7561,6 +7564,12 @@ export type QueryStockItemsByIdArgs = {
 export type QueryStoreOrderByIdArgs = {
   _id: Scalars['String']['input'];
   physicalStoreId: Scalars['String']['input'];
+};
+
+
+export type QueryStoreOrdersByRequisitionArgs = {
+  physicalStoreId: Scalars['String']['input'];
+  requisitionId: Scalars['String']['input'];
 };
 
 
@@ -9073,6 +9082,7 @@ export type WorkspaceMeetingsInfoType = {
   maxFileSize?: Maybe<Scalars['Float']['output']>;
   myParticipantId?: Maybe<Scalars['String']['output']>;
   timeZone?: Maybe<Scalars['String']['output']>;
+  videoCallsEnabled?: Maybe<Scalars['Boolean']['output']>;
 };
 
 export type WorkspaceMehfilDetailsType = {

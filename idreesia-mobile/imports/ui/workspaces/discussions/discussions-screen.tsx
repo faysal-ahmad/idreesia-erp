@@ -3,6 +3,7 @@ import { ActionSheet } from 'antd-mobile';
 import { MoreOutline } from 'antd-mobile-icons';
 
 import { MessageComposer } from '../../components';
+import { VIDEO_CALLS_UNAVAILABLE } from '../../components/video-call';
 import { Page, PageError, PageLoading, showInfo } from '../../layout';
 import { useHistory } from '../../router';
 import { useDiscussionContext } from './discussion-context';
@@ -34,7 +35,7 @@ export const DiscussionsScreen = ({ active }: Props) => {
   const openThread = (message: DiscussionMessage) =>
     history.push(scope.paths.thread(message.threadId ?? message._id));
   const messageActions = useMessageActions({ onOpenThread: openThread });
-  const { join: joinVideoCall } = useJoinVideoCall();
+  const { join: joinVideoCall, enabled: videoCallsEnabled } = useJoinVideoCall();
 
   const mainList = useMemo(
     () => discussion.messages.filter(message => !message.threadId || message.showInMainList),
@@ -120,6 +121,8 @@ export const DiscussionsScreen = ({ active }: Props) => {
                 {
                   key: 'video',
                   text: 'Video call',
+                  description: videoCallsEnabled ? undefined : VIDEO_CALLS_UNAVAILABLE,
+                  disabled: !videoCallsEnabled,
                   onClick: joinVideoCall,
                 },
               ]

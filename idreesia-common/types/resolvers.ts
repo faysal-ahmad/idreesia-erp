@@ -2075,7 +2075,6 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   generateSecurityCards?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SecurityCardPersonType']>>>, ParentType, ContextType, RequireFields<Types.MutationGenerateSecurityCardsArgs, 'kind' | 'personIds'>>;
   hardDeletePeople?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationHardDeletePeopleArgs, '_ids'>>;
   hireEmployee?: Resolver<Types.Maybe<ResolversTypes['HrEmployeeType']>, ParentType, ContextType, RequireFields<Types.MutationHireEmployeeArgs, 'jobId' | 'onProbation' | 'personId' | 'salary' | 'startDate'>>;
-  importSecurityVisitorsCsvData?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType, RequireFields<Types.MutationImportSecurityVisitorsCsvDataArgs, 'csvData'>>;
   linkOrgLocationUser?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationLinkOrgLocationUserArgs, 'karkunId' | 'locationId' | 'userId'>>;
   markBonusRunPaid?: Resolver<Types.Maybe<ResolversTypes['BonusRunType']>, ParentType, ContextType, RequireFields<Types.MutationMarkBonusRunPaidArgs, '_id'>>;
   markNotificationsRead?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<Types.MutationMarkNotificationsReadArgs, 'ids'>>;

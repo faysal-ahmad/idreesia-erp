@@ -21,7 +21,8 @@ extend type Query {
     @checkPermissions(
       permissions: [
         SECURITY_VIEW_VISITORS
-        SECURITY_MANAGE_VISITORS
+        SECURITY_CREATE_VISITORS
+        SECURITY_EDIT_VISITORS
         SECURITY_VIEW_CARDS
         SECURITY_MANAGE_CARDS
         ADMIN_VIEW_USERS_AND_GROUPS
@@ -33,7 +34,8 @@ extend type Query {
     @checkPermissions(
       permissions: [
         SECURITY_VIEW_VISITORS
-        SECURITY_MANAGE_VISITORS
+        SECURITY_CREATE_VISITORS
+        SECURITY_EDIT_VISITORS
         SECURITY_VIEW_CARDS
         SECURITY_MANAGE_CARDS
       ]

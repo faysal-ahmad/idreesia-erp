@@ -1,21 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { type RouteComponentProps } from 'react-router';
 import { useMutation, useQuery } from '@apollo/client/react';
-import {
-  Button,
-  Drawer,
-  Dropdown,
-  Space,
-} from 'antd';
+import { Button, Drawer, Space } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
-import { downloadReport } from 'meteor/idreesia-common/utilities';
-import {
-  DownloadOutlined,
-  UploadOutlined,
-  PlusCircleOutlined,
-  SettingOutlined,
-  ScanOutlined,
-} from '@ant-design/icons';
+import { PlusCircleOutlined, ScanOutlined } from '@ant-design/icons';
 
 import {
   useBreadcrumbs,
@@ -35,6 +23,7 @@ import { SecuritySubModulePaths as paths } from '/imports/ui/modules/security';
 import { ALL_PEOPLE_TAGS } from '/imports/ui/modules/admin/people-tags/gql';
 
 import { PAGED_SECURITY_VISITORS, DELETE_SECURITY_VISITOR } from '../gql';
+import useCanCreateVisitors from '../use-can-create-visitors';
 import useCanDeleteVisitors from '../use-can-delete-visitors';
 
 type VisitorRecord = PersonListItem;
@@ -44,7 +33,6 @@ type Props = RouteComponentProps;
 const List = ({ history, location }: Props) => {
   useBreadcrumbs(['Security', 'Visitor Registration', 'List']);
 
-  const visitorsList = useRef<InstanceType<typeof PersonGeneralList> | null>(null);
   const [showStayList, setShowStayList] = useState(false);
   const [visitorForStayList, setVisitorForStayList] = useState<VisitorRecord | null>(null);
   const { queryParams, setPageParams } = useQueryParams({
@@ -64,6 +52,7 @@ const List = ({ history, location }: Props) => {
     ],
   });
 
+  const canCreateVisitors = useCanCreateVisitors();
   const canDeleteVisitors = useCanDeleteVisitors();
   const [deleteSecurityVisitor] = useMutation(DELETE_SECURITY_VISITOR);
   const { distinctCities, distinctCitiesRefetch } = useDistinctCities(
@@ -136,10 +125,6 @@ const List = ({ history, location }: Props) => {
     history.push(paths.visitorRegistrationNewFormPath);
   };
 
-  const handleUploadClicked = () => {
-    history.push(paths.visitorRegistrationUploadFormPath);
-  };
-
   const handleScanClicked = () => {
     history.push(paths.visitorRegistrationPath);
   };
@@ -156,64 +141,6 @@ const List = ({ history, location }: Props) => {
   const handleStayListClose = () => {
     setShowStayList(false);
     setVisitorForStayList(null);
-  };
-
-  const handleDownloadSelectedAsCSV = () => {
-    const selectedRows = visitorsList.current?.getSelectedRows() ?? [];
-    if (selectedRows.length === 0) return;
-
-    const reportArgs = (selectedRows as PersonListItem[]).map((row) => row._id);
-    downloadReport('Visitors', reportArgs.join(',')).catch(() =>
-      message.error('The report could not be downloaded.', 5)
-    );
-  };
-
-  const handleDownloadAllAsCSV = () => {
-    downloadReport('Visitors', 'all').catch(() =>
-      message.error('The report could not be downloaded.', 5)
-    );
-  };
-
-  const getActionsMenu = () => {
-    const menuItems = [
-      {
-        key: '1',
-        label: (
-          <>
-            <DownloadOutlined />&nbsp;
-            Download Selected
-          </>
-        ),
-        onClick: handleDownloadSelectedAsCSV,
-      },
-      {
-        key: '2',
-        label: (
-          <>
-            <UploadOutlined />&nbsp;
-            Download All
-          </>
-        ),
-        onClick: handleDownloadAllAsCSV,
-      },
-      { type: 'divider' as const },
-      {
-        key: '3',
-        label: (
-          <>
-            <UploadOutlined />&nbsp;
-            Upload CSV Data
-          </>
-        ),
-        onClick: handleUploadClicked,
-      },
-    ];
-
-    return (
-      <Dropdown menu={{ items: menuItems }}>
-        <Button icon={<SettingOutlined />} />
-      </Dropdown>
-    );
   };
 
   const filterProps = {
@@ -235,13 +162,15 @@ const List = ({ history, location }: Props) => {
   const getTableHeader = () => (
     <div className="list-table-header">
       <Space size={12}>
-        <Button
-          type="primary"
-          icon={<PlusCircleOutlined />}
-          onClick={handleNewClicked}
-        >
-          New Visitor
-        </Button>
+        {canCreateVisitors ? (
+          <Button
+            type="primary"
+            icon={<PlusCircleOutlined />}
+            onClick={handleNewClicked}
+          >
+            New Visitor
+          </Button>
+        ) : null}
         <Button icon={<ScanOutlined />} onClick={handleScanClicked}>
           Scan CNIC
         </Button>
@@ -249,7 +178,6 @@ const List = ({ history, location }: Props) => {
       <div className="list-table-header-utilities">
         <Space size={8}>
           <PersonGeneralListFilter {...filterProps} />
-          {getActionsMenu()}
         </Space>
         <PersonGeneralListFilterChips {...filterProps} />
       </div>
@@ -291,9 +219,7 @@ const List = ({ history, location }: Props) => {
   return (
     <>
       <PersonGeneralList
-        ref={visitorsList}
         itemsLabel="visitors"
-        showSelectionColumn
         showCnicColumn
         showPhoneNumbersColumn
         showCityCountryColumn

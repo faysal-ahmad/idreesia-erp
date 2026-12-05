@@ -60,8 +60,12 @@ const Permissions = {
   SECURITY_MANAGE_PERMISSIONS: 'security-manage-permissions',
 
   SECURITY_VIEW_VISITORS: 'security-view-visitors',
-  SECURITY_MANAGE_VISITORS: 'security-manage-visitors',
+  SECURITY_CREATE_VISITORS: 'security-create-visitors',
+  SECURITY_EDIT_VISITORS: 'security-edit-visitors',
   SECURITY_DELETE_VISITORS: 'security-delete-visitors',
+  SECURITY_ADD_NIGHT_STAY: 'security-add-night-stay',
+  SECURITY_ADD_PARKING_TOKEN: 'security-add-parking-token',
+  SECURITY_ADD_BAGGAGE_TOKEN: 'security-add-baggage-token',
 
   SECURITY_VIEW_EVENTS: 'security-view-events',
   SECURITY_MANAGE_EVENTS: 'security-manage-events',

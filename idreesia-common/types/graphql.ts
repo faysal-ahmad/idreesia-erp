@@ -1367,7 +1367,6 @@ export type Mutation = {
   generateSecurityCards?: Maybe<Array<Maybe<SecurityCardPersonType>>>;
   hardDeletePeople?: Maybe<Scalars['Int']['output']>;
   hireEmployee?: Maybe<HrEmployeeType>;
-  importSecurityVisitorsCsvData?: Maybe<Scalars['String']['output']>;
   linkOrgLocationUser?: Maybe<UserType>;
   markBonusRunPaid?: Maybe<BonusRunType>;
   markNotificationsRead: Scalars['Boolean']['output'];
@@ -2700,11 +2699,6 @@ export type MutationHireEmployeeArgs = {
   remarks?: InputMaybe<Scalars['String']['input']>;
   salary: Scalars['Float']['input'];
   startDate: Scalars['String']['input'];
-};
-
-
-export type MutationImportSecurityVisitorsCsvDataArgs = {
-  csvData: Scalars['String']['input'];
 };
 
 
@@ -5352,13 +5346,17 @@ export enum Permission {
   PurchasingViewReports = 'PURCHASING_VIEW_REPORTS',
   PurchasingViewRequisitions = 'PURCHASING_VIEW_REQUISITIONS',
   PurchasingViewVendors = 'PURCHASING_VIEW_VENDORS',
+  SecurityAddBaggageToken = 'SECURITY_ADD_BAGGAGE_TOKEN',
+  SecurityAddNightStay = 'SECURITY_ADD_NIGHT_STAY',
+  SecurityAddParkingToken = 'SECURITY_ADD_PARKING_TOKEN',
+  SecurityCreateVisitors = 'SECURITY_CREATE_VISITORS',
   SecurityDeleteVisitors = 'SECURITY_DELETE_VISITORS',
+  SecurityEditVisitors = 'SECURITY_EDIT_VISITORS',
   SecurityManageCards = 'SECURITY_MANAGE_CARDS',
   SecurityManageEvents = 'SECURITY_MANAGE_EVENTS',
   SecurityManagePermissions = 'SECURITY_MANAGE_PERMISSIONS',
   SecurityManageSecurityServerData = 'SECURITY_MANAGE_SECURITY_SERVER_DATA',
   SecurityManageSetupData = 'SECURITY_MANAGE_SETUP_DATA',
-  SecurityManageVisitors = 'SECURITY_MANAGE_VISITORS',
   SecuritySyncSecurityServerData = 'SECURITY_SYNC_SECURITY_SERVER_DATA',
   SecurityViewAuditLogs = 'SECURITY_VIEW_AUDIT_LOGS',
   SecurityViewCards = 'SECURITY_VIEW_CARDS',

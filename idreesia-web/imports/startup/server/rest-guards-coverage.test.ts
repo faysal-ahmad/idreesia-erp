@@ -25,7 +25,6 @@ vi.mock('meteor/idreesia-common/server/business-logic/common/compute-image-vecto
 vi.mock('meteor/idreesia-common/server/business-logic/common/stored-attachments', stub);
 vi.mock('meteor/idreesia-common/server/business-logic/admin', stub);
 vi.mock('meteor/idreesia-common/server/business-logic/hr-karkuns/karkuns-exporter', stub);
-vi.mock('meteor/idreesia-common/server/business-logic/security/visitors-exporter', stub);
 vi.mock('meteor/idreesia-common/server/business-logic/purchasing/exporters', stub);
 vi.mock('meteor/idreesia-common/server/business-logic/inventory', stub);
 vi.mock('meteor/idreesia-common/server/business-logic/rocket-chat', stub);

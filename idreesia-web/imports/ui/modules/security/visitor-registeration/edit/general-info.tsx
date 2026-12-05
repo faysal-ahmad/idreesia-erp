@@ -13,6 +13,7 @@ import { SecuritySubModulePaths as paths } from '/imports/ui/modules/security';
 
 import Picture from './picture';
 import useCanDeleteVisitors from '../use-can-delete-visitors';
+import useCanEditVisitors from '../use-can-edit-visitors';
 import {
   DELETE_SECURITY_VISITOR,
   UPDATE_SECURITY_VISITOR,
@@ -31,6 +32,7 @@ interface Props {
 
 const GeneralInfo = ({ history, visitorId, securityVisitorById }: Props) => {
   const canDeleteVisitors = useCanDeleteVisitors();
+  const canEditVisitors = useCanEditVisitors();
   const refetchQueries = [
     'pagedSecurityVisitors',
     'securityRegistrationVisitorById',
@@ -139,12 +141,14 @@ const GeneralInfo = ({ history, visitorId, securityVisitorById }: Props) => {
       handleFinish={handleFinish}
       handleCancel={handleCancel}
       showAdditionalInfoSection
+      hideSaveButton={!canEditVisitors}
       formButtonsExtra={deleteButton}
       tagsModuleFilter={ModuleNames.security}
       sideContent={
         <Picture
           visitorId={visitorId}
           securityVisitorById={securityVisitorById}
+          canEdit={canEditVisitors}
         />
       }
     />

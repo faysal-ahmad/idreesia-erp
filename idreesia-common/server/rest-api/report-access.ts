@@ -55,12 +55,6 @@ export const REPORT_ACCESS = {
   Karkuns: {
     permissions: [Permissions.HR_VIEW_KARKUNS, Permissions.HR_MANAGE_KARKUNS],
   },
-  Visitors: {
-    permissions: [
-      Permissions.SECURITY_VIEW_VISITORS,
-      Permissions.SECURITY_MANAGE_VISITORS,
-    ],
-  },
   PurchasingSpendingByVendor: {
     permissions: [Permissions.PURCHASING_VIEW_REPORTS],
   },

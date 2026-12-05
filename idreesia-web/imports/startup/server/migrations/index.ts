@@ -14,6 +14,7 @@ import './10-create-leaves';
 import './11-create-loans-and-bonuses';
 import './12-create-benefits';
 import './13-drop-employee-day-overrides';
+import './14-split-manage-visitors';
 
 Migrations.config({
   log: true,

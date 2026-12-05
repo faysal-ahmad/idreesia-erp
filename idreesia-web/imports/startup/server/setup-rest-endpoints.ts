@@ -30,7 +30,6 @@ import {
   reserveLoginAttempt,
 } from 'meteor/idreesia-common/server/business-logic/admin';
 import { exportKarkuns } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/karkuns-exporter';
-import { exportVisitors } from 'meteor/idreesia-common/server/business-logic/security/visitors-exporter';
 import {
   exportPurchasingOpenOrders,
   exportPurchasingPayablesAging,
@@ -81,7 +80,6 @@ const ReportGenerators: Record<ReportName, ReportGenerator> = {
   },
   StockItems: { generate: exportStockItems },
   Karkuns: { generate: exportKarkuns },
-  Visitors: { generate: exportVisitors },
   PurchasingSpendingByVendor: { generate: exportPurchasingSpendingByVendor },
   PurchasingSpendingByMonth: { generate: exportPurchasingSpendingByMonth },
   PurchasingOpenOrders: { generate: () => exportPurchasingOpenOrders() },

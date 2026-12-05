@@ -531,7 +531,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -1115,7 +1115,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_CREATE_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -1220,7 +1220,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_ADD_NIGHT_STAY",
         ],
       },
       "directive": "checkPermissions",
@@ -1485,7 +1485,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -1516,16 +1516,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Mutation.importSecurityVisitorsCsvData": [
-    {
-      "args": {
-        "permissions": [
-          "SECURITY_MANAGE_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -2724,7 +2714,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -3304,7 +3294,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -3314,7 +3304,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -3419,7 +3409,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -4692,7 +4682,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_VIEW_VISITORS",
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -5847,7 +5838,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_VIEW_VISITORS",
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -5986,7 +5978,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_VIEW_VISITORS",
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -5997,7 +5990,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_VIEW_VISITORS",
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -6436,7 +6430,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_VIEW_VISITORS",
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
           "SECURITY_VIEW_CARDS",
           "SECURITY_MANAGE_CARDS",
         ],
@@ -6460,7 +6455,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_VIEW_VISITORS",
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
           "SECURITY_VIEW_CARDS",
           "SECURITY_MANAGE_CARDS",
           "ADMIN_VIEW_USERS_AND_GROUPS",
@@ -6627,7 +6623,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_VIEW_VISITORS",
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -6718,7 +6715,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_VIEW_VISITORS",
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -6729,7 +6727,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_VIEW_VISITORS",
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -6740,7 +6739,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_VIEW_VISITORS",
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",
@@ -6962,7 +6962,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_VIEW_VISITORS",
-          "SECURITY_MANAGE_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
         ],
       },
       "directive": "checkPermissions",

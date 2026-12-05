@@ -252,12 +252,28 @@ export const SecurityPermissionsData: PermissionNode = {
           key: PermissionConstants.SECURITY_VIEW_VISITORS,
         },
         {
-          title: 'Manage Visitors',
-          key: PermissionConstants.SECURITY_MANAGE_VISITORS,
+          title: 'Create Visitors',
+          key: PermissionConstants.SECURITY_CREATE_VISITORS,
+        },
+        {
+          title: 'Edit Visitors',
+          key: PermissionConstants.SECURITY_EDIT_VISITORS,
         },
         {
           title: 'Delete Visitors',
           key: PermissionConstants.SECURITY_DELETE_VISITORS,
+        },
+        {
+          title: 'Add Night Stay',
+          key: PermissionConstants.SECURITY_ADD_NIGHT_STAY,
+        },
+        {
+          title: 'Add Parking Token',
+          key: PermissionConstants.SECURITY_ADD_PARKING_TOKEN,
+        },
+        {
+          title: 'Add Baggage Token',
+          key: PermissionConstants.SECURITY_ADD_BAGGAGE_TOKEN,
         },
       ],
     },

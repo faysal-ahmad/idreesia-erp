@@ -13,9 +13,6 @@ export {
   default as SET_SECURITY_VISITOR_IMAGE,
 } from './set-security-visitor-image';
 export {
-  default as IMPORT_SECURITY_VISITORS_CSV_DATA,
-} from './import-security-visitors-csv-data';
-export {
   default as SECURITY_FACE_VECTOR_FROM_IMAGE,
 } from './security-face-vector-from-image';
 export {

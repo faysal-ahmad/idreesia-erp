@@ -6195,13 +6195,6 @@ export type DeleteSecurityVisitorMutationVariables = Exact<{
 
 export type DeleteSecurityVisitorMutation = { deleteSecurityVisitor: number | null };
 
-export type ImportSecurityVisitorsCsvDataMutationVariables = Exact<{
-  csvData: string;
-}>;
-
-
-export type ImportSecurityVisitorsCsvDataMutation = { importSecurityVisitorsCsvData: string | null };
-
 export type PagedSecurityVisitorsQueryVariables = Exact<{
   filter?: Types.VisitorFilter | null | undefined;
 }>;

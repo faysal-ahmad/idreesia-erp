@@ -98,10 +98,8 @@ describe('canDownloadReport', () => {
     expect(await canDownloadReport(user, 'IssuanceForms', 'ids', ['s2'])).toBe(false);
   });
 
-  it('HR and security reports need no store', async () => {
+  it('HR reports need no store', async () => {
     expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_KARKUNS] }), 'Karkuns', '')).toBe(true);
-    expect(await canDownloadReport(makeUser({ permissions: [Permissions.SECURITY_VIEW_VISITORS] }), 'Visitors', '')).toBe(true);
-    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_KARKUNS] }), 'Visitors', '')).toBe(false);
   });
 
   it('the karkuns report is not open to the employee permissions', async () => {

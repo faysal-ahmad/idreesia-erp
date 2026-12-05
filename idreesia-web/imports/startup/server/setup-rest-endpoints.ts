@@ -30,6 +30,7 @@ import {
   reserveLoginAttempt,
 } from 'meteor/idreesia-common/server/business-logic/admin';
 import { exportKarkuns } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/karkuns-exporter';
+import { exportHrQmsDashboard, exportHrSkillsMatrix } from 'meteor/idreesia-common/server/business-logic/hr-employees/qms-exporters';
 import {
   exportPurchasingOpenOrders,
   exportPurchasingPayablesAging,
@@ -80,6 +81,8 @@ const ReportGenerators: Record<ReportName, ReportGenerator> = {
   },
   StockItems: { generate: exportStockItems },
   Karkuns: { generate: exportKarkuns },
+  HrSkillsMatrix: { generate: exportHrSkillsMatrix },
+  HrQmsDashboard: { generate: exportHrQmsDashboard },
   PurchasingSpendingByVendor: { generate: exportPurchasingSpendingByVendor },
   PurchasingSpendingByMonth: { generate: exportPurchasingSpendingByMonth },
   PurchasingOpenOrders: { generate: () => exportPurchasingOpenOrders() },

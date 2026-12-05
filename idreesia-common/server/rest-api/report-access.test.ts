@@ -106,4 +106,9 @@ describe('canDownloadReport', () => {
     expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_EMPLOYEES] }), 'Karkuns', '')).toBe(false);
     expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_MANAGE_EMPLOYEES] }), 'Karkuns', '')).toBe(false);
   });
+
+  it('the quality dashboard needs the quality view permission', async () => {
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_QMS] }), 'HrQmsDashboard', '')).toBe(true);
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_MANAGE_CAPA] }), 'HrQmsDashboard', '')).toBe(false);
+  });
 });

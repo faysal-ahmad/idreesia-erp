@@ -55,6 +55,18 @@ export const REPORT_ACCESS = {
   Karkuns: {
     permissions: [Permissions.HR_VIEW_KARKUNS, Permissions.HR_MANAGE_KARKUNS],
   },
+  // HR - Employees: the skills matrix (same permissions as skillsMatrix).
+  HrSkillsMatrix: {
+    permissions: [
+      Permissions.HR_VIEW_QMS,
+      Permissions.HR_MANAGE_COMPETENCE,
+      Permissions.HR_MANAGE_TRAINING,
+    ],
+  },
+  // HR - Employees: the quality dashboard (same permissions as qmsDashboard).
+  HrQmsDashboard: {
+    permissions: [Permissions.HR_VIEW_QMS],
+  },
   PurchasingSpendingByVendor: {
     permissions: [Permissions.PURCHASING_VIEW_REPORTS],
   },

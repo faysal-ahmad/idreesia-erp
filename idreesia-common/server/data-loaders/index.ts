@@ -12,10 +12,13 @@ import {
   bonusRunsDataLoader,
   bonusRunTotalsDataLoader,
   bonusTypesDataLoader,
+  competenciesDataLoader,
   jobsDataLoader,
   karkunTeamsDataLoader,
   loanOutstandingsDataLoader,
   loansDataLoader,
+  trainingCoursesDataLoader,
+  hrDocumentsDataLoader,
 } from './hr';
 import {
   itemCategoriesDataLoader,
@@ -52,6 +55,9 @@ export function getDataLoaders() {
       bonusTypes: bonusTypesDataLoader(),
       bonusRuns: bonusRunsDataLoader(),
       bonusRunTotals: bonusRunTotalsDataLoader(),
+      competencies: competenciesDataLoader(),
+      trainingCourses: trainingCoursesDataLoader(),
+      hrDocuments: hrDocumentsDataLoader(),
     },
     inventory: {
       itemCategories: itemCategoriesDataLoader(),

@@ -9,6 +9,7 @@ import {
   updatePerson,
 } from '../common/people/people-mutations';
 import { setPersonImage } from '../common/set-person-image';
+import { filterWithoutProbationAppraisal } from '../hr-employees/appraisals';
 import { hrError } from './errors';
 import {
   isHrEmployee,
@@ -61,6 +62,8 @@ export interface HrEmployeeFilter {
   jobId?: string | null;
   employmentStatus?: string | null;
   probationEndingWithinDays?: string | null;
+  /** Only those on probation with no probation appraisal of this employment. */
+  withoutProbationAppraisal?: boolean | null;
   pageIndex?: string | null;
   pageSize?: string | null;
 }
@@ -70,8 +73,18 @@ export async function searchHrEmployees(filter: HrEmployeeFilter = {}) {
   const multanCity = await findMultanCityLocation();
   if (!multanCity) return { data: [], totalResults: 0 };
 
+  const { withoutProbationAppraisal, ...params } = filter;
+  let personIds: string[] | undefined;
+  if (withoutProbationAppraisal) {
+    const onProbation = (await People.find(
+      { 'employeeData.employmentStatus': 'probation' },
+      { fields: { _id: 1 } }
+    ).fetchAsync()) as Array<{ _id: string }>;
+    personIds = await filterWithoutProbationAppraisal(onProbation.map(person => person._id));
+  }
+
   const result = (await searchPeople(
-    { ...filter, cityLocationId: multanCity._id },
+    { ...params, ...(personIds ? { personIds } : {}), cityLocationId: multanCity._id },
     { includeEmployees: true }
   )) as { data: unknown[]; totalResults: number };
   return { data: result.data, totalResults: result.totalResults };

@@ -49,6 +49,17 @@ const Permissions = {
   HR_MANAGE_BONUSES: 'hr-employees-manage-bonuses',
   HR_APPROVE_BONUSES: 'hr-employees-approve-bonuses',
 
+  HR_VIEW_QMS: 'hr-employees-view-qms',
+  HR_MANAGE_COMPETENCE: 'hr-employees-manage-competence',
+  HR_MANAGE_TRAINING: 'hr-employees-manage-training',
+  HR_MANAGE_DOCUMENTS: 'hr-employees-manage-documents',
+  HR_APPROVE_DOCUMENTS: 'hr-employees-approve-documents',
+  HR_MANAGE_APPRAISALS: 'hr-employees-manage-appraisals',
+  HR_REVIEW_APPRAISALS: 'hr-employees-review-appraisals',
+  HR_MANAGE_CAPA: 'hr-employees-manage-capa',
+  HR_VIEW_RESTRICTED_CAPA: 'hr-employees-view-restricted-capa',
+  HR_MANAGE_DISCIPLINARY: 'hr-employees-manage-disciplinary',
+
   HR_EMPLOYEES_VIEW_AUDIT_LOGS: 'hr-employees-view-audit-logs',
   HR_EMPLOYEES_MANAGE_PERMISSIONS: 'hr-employees-manage-permissions',
 

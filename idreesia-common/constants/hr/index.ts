@@ -6,3 +6,4 @@ export {
 export type { HrPermissionGroup, HrPermissionInfo } from './permission-catalog';
 export * from './employment';
 export * from './payments';
+export * from './qms';

@@ -56,12 +56,37 @@ export default class SubModulePaths {
   static salarySheetsBenefitReceiptsPath = `${SubModulePaths.salarySheetsPath}/benefit-receipts`;
 
   // ******************************************************************************
+  // Quality
+  // ******************************************************************************
+  static skillsMatrixPath = `${base}/skills-matrix`;
+  static expiringCompetencesPath = `${base}/expiring-competences`;
+  static trainingPath = `${base}/training`;
+  static trainingSessionPath = (sessionId = ':sessionId') =>
+    `${SubModulePaths.trainingPath}/${sessionId}`;
+  static hrDocumentsPath = `${base}/documents`;
+  static hrDocumentPath = (documentId = ':documentId') =>
+    `${SubModulePaths.hrDocumentsPath}/${documentId}`;
+  static appraisalsPath = `${base}/appraisals`;
+  static appraisalPath = (appraisalId = ':appraisalId') =>
+    `${SubModulePaths.appraisalsPath}/${appraisalId}`;
+  static qmsDashboardPath = `${base}/quality-dashboard`;
+  static ncrsPath = `${base}/corrective-actions`;
+  static ncrPath = (ncrId = ':ncrId') => `${SubModulePaths.ncrsPath}/${ncrId}`;
+  static hrAuditsPath = `${base}/audits`;
+  static hrAuditPath = (auditId = ':auditId') => `${SubModulePaths.hrAuditsPath}/${auditId}`;
+
+  // ******************************************************************************
   // Setup
   // ******************************************************************************
   static jobsPath = `${base}/jobs`;
   static leaveTypesPath = `${base}/leave-types`;
   static bonusTypesPath = `${base}/bonus-types`;
   static benefitTypesPath = `${base}/benefit-types`;
+  static competenciesPath = `${base}/competencies`;
+  static trainingCoursesPath = `${base}/training-courses`;
+  static inductionTemplatesPath = `${base}/induction-templates`;
+  static appraisalTemplatesPath = `${base}/appraisal-templates`;
+  static auditChecklistsPath = `${base}/audit-checklists`;
 
   // ******************************************************************************
   // Administration

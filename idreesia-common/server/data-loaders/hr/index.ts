@@ -7,3 +7,8 @@ export {
   loanOutstandingsDataLoader,
   loansDataLoader,
 } from './payments';
+export {
+  competenciesDataLoader,
+  hrDocumentsDataLoader,
+  trainingCoursesDataLoader,
+} from './qms';

@@ -23,4 +23,7 @@ export const StorageFolders = {
   // Purchasing module (business-logic/purchasing) - one object per attachment:
   // <folder>/<ownerType>/<ownerId>/<attachmentId>.<ext>
   PurchasingAttachments: 'purchasing-attachments',
+  // HR - Employees quality records (business-logic/hr-employees/hr-files) -
+  // private, one object per file: <folder>/<ownerType>/<ownerId>/<fileId>.<ext>
+  HrFiles: 'hr-files',
 } as const;

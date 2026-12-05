@@ -222,6 +222,52 @@ export const HrEmployeesPermissionsData: PermissionNode = {
         },
       ],
     },
+    {
+      title: 'Quality',
+      key: 'module-hr-employees-quality',
+      children: [
+        {
+          title: 'View Quality Records',
+          key: PermissionConstants.HR_VIEW_QMS,
+        },
+        {
+          title: 'Manage Competence',
+          key: PermissionConstants.HR_MANAGE_COMPETENCE,
+        },
+        {
+          title: 'Manage Training',
+          key: PermissionConstants.HR_MANAGE_TRAINING,
+        },
+        {
+          title: 'Manage Documents',
+          key: PermissionConstants.HR_MANAGE_DOCUMENTS,
+        },
+        {
+          title: 'Approve Documents',
+          key: PermissionConstants.HR_APPROVE_DOCUMENTS,
+        },
+        {
+          title: 'Manage Appraisals',
+          key: PermissionConstants.HR_MANAGE_APPRAISALS,
+        },
+        {
+          title: 'Review Appraisals',
+          key: PermissionConstants.HR_REVIEW_APPRAISALS,
+        },
+        {
+          title: 'Manage Corrective Actions and Audits',
+          key: PermissionConstants.HR_MANAGE_CAPA,
+        },
+        {
+          title: 'View Restricted NCRs',
+          key: PermissionConstants.HR_VIEW_RESTRICTED_CAPA,
+        },
+        {
+          title: 'Manage Disciplinary Records',
+          key: PermissionConstants.HR_MANAGE_DISCIPLINARY,
+        },
+      ],
+    },
   ],
 };
 

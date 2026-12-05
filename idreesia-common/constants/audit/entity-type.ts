@@ -31,6 +31,23 @@ const EntityType = {
   HR_BONUS_TYPE: 'hr-bonus-type',
   HR_BONUS_RUN: 'hr-bonus-run',
   HR_BENEFIT_TYPE: 'hr-benefit-type',
+  HR_JOB: 'hr-job',
+  HR_COMPETENCY: 'hr-competency',
+  HR_EMPLOYEE_COMPETENCE: 'hr-employee-competence',
+  HR_TRAINING_COURSE: 'hr-training-course',
+  HR_TRAINING_SESSION: 'hr-training-session',
+  HR_FILE: 'hr-file',
+  HR_DOCUMENT: 'hr-document',
+  HR_DOCUMENT_REVISION: 'hr-document-revision',
+  HR_DOCUMENT_ACKNOWLEDGEMENT: 'hr-document-acknowledgement',
+  HR_INDUCTION_TEMPLATE: 'hr-induction-template',
+  HR_INDUCTION: 'hr-induction',
+  HR_APPRAISAL_TEMPLATE: 'hr-appraisal-template',
+  HR_APPRAISAL: 'hr-appraisal',
+  HR_NCR: 'hr-ncr',
+  HR_DISCIPLINARY_ACTION: 'hr-disciplinary-action',
+  HR_AUDIT_CHECKLIST: 'hr-audit-checklist',
+  HR_AUDIT: 'hr-audit',
 };
 
 export default EntityType;

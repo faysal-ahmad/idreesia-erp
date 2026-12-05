@@ -33,6 +33,8 @@ input HrEmployeeFilter {
   jobId: String
   employmentStatus: String
   probationEndingWithinDays: String
+  # On probation with no probation appraisal of this employment.
+  withoutProbationAppraisal: Boolean
   pageIndex: String
   pageSize: String
 }

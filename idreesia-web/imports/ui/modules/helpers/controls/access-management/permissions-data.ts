@@ -255,6 +255,10 @@ export const SecurityPermissionsData: PermissionNode = {
           title: 'Manage Visitors',
           key: PermissionConstants.SECURITY_MANAGE_VISITORS,
         },
+        {
+          title: 'Delete Visitors',
+          key: PermissionConstants.SECURITY_DELETE_VISITORS,
+        },
       ],
     },
     {

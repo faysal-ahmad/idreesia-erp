@@ -64,6 +64,8 @@ interface Props {
   tagsModuleFilter?: string;
   /** Hide the Save button, leaving only Cancel (fields remain interactive). */
   hideSaveButton?: boolean;
+  /** Extra content shown at the left end of the Save/Cancel row (e.g. a Delete button). */
+  formButtonsExtra?: ReactNode;
 }
 
 const hasText = (value?: string | null) => Boolean(value && value.trim());
@@ -77,6 +79,7 @@ const GeneralInfo = ({
   sideContent,
   tagsModuleFilter,
   hideSaveButton = false,
+  formButtonsExtra,
 }: Props) => {
   const [form] = Form.useForm();
   const [isFieldsTouched, setIsFieldsTouched] = useState(false);
@@ -383,6 +386,7 @@ const GeneralInfo = ({
             handleCancel={handleCancel}
             isFieldsTouched={isFieldsTouched}
             hideSave={hideSaveButton}
+            extra={formButtonsExtra}
             fullWidth
           />
         </Space>

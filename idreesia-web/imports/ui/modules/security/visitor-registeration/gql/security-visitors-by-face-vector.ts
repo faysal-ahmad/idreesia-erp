@@ -16,6 +16,8 @@ const SECURITY_VISITORS_BY_FACE_VECTOR: TypedDocumentNode<
       score
       person {
         _id
+        isKarkun
+        isEmployee
         sharedData {
           name
           parentName

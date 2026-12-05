@@ -35,6 +35,7 @@ import { SecuritySubModulePaths as paths } from '/imports/ui/modules/security';
 import { ALL_PEOPLE_TAGS } from '/imports/ui/modules/admin/people-tags/gql';
 
 import { PAGED_SECURITY_VISITORS, DELETE_SECURITY_VISITOR } from '../gql';
+import useCanDeleteVisitors from '../use-can-delete-visitors';
 
 type VisitorRecord = PersonListItem;
 
@@ -63,6 +64,7 @@ const List = ({ history, location }: Props) => {
     ],
   });
 
+  const canDeleteVisitors = useCanDeleteVisitors();
   const [deleteSecurityVisitor] = useMutation(DELETE_SECURITY_VISITOR);
   const { distinctCities, distinctCitiesRefetch } = useDistinctCities(
     'cache-first'
@@ -276,6 +278,7 @@ const List = ({ history, location }: Props) => {
               criminalRecord: person.visitorData?.criminalRecord,
               otherNotes: person.visitorData?.otherNotes,
               isKarkun: person.isKarkun,
+              isEmployee: person.isEmployee,
               tags: person.sharedData?.tags,
             } as PersonListItem,
           ]
@@ -296,7 +299,7 @@ const List = ({ history, location }: Props) => {
         showCityCountryColumn
         showStayHistoryAction
         showAuditLogsAction
-        showDeleteAction
+        showDeleteAction={canDeleteVisitors}
         listHeader={getTableHeader}
         handleSelectItem={handleSelectItem}
         handleDeleteItem={handleDeleteItem}

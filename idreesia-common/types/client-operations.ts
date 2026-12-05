@@ -2470,7 +2470,7 @@ export type PagedDeletedPeopleQueryVariables = Exact<{
 }>;
 
 
-export type PagedDeletedPeopleQuery = { pagedDeletedPeople: { totalResults: number | null, data: Array<{ _id: string | null, isKarkun: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null, tags: Array<{ _id: string | null, name: string | null, color: string | null, textColor: string | null } | null> | null } | null, visitorData: { city: string | null, country: string | null, criminalRecord: string | null, otherNotes: string | null } | null } | null> | null } | null };
+export type PagedDeletedPeopleQuery = { pagedDeletedPeople: { totalResults: number | null, data: Array<{ _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null, tags: Array<{ _id: string | null, name: string | null, color: string | null, textColor: string | null } | null> | null } | null, visitorData: { city: string | null, country: string | null, criminalRecord: string | null, otherNotes: string | null } | null } | null> | null } | null };
 
 export type RestorePersonMutationVariables = Exact<{
   _id: string;
@@ -2780,9 +2780,10 @@ export type LocationCommitteesQuery = { committeesByLocationId: Array<{ _id: str
 
 export type CreateLocationCommitteeMutationVariables = Exact<{
   name: string;
-  color?: string | null | undefined;
   description?: string | null | undefined;
   locationId: string;
+  features?: Array<string> | string | null | undefined;
+  includeSampleData?: boolean | null | undefined;
 }>;
 
 
@@ -6206,7 +6207,7 @@ export type PagedSecurityVisitorsQueryVariables = Exact<{
 }>;
 
 
-export type PagedSecurityVisitorsQuery = { pagedSecurityVisitors: { totalResults: number | null, data: Array<{ _id: string | null, isKarkun: boolean | null, sharedData: { name: string | null, parentName: string | null, referenceName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, imageVectorData: { status: string | null } | null, tags: Array<{ _id: string | null, name: string | null, color: string | null, textColor: string | null } | null> | null } | null, visitorData: { city: string | null, country: string | null, criminalRecord: string | null, otherNotes: string | null } | null } | null> | null } | null };
+export type PagedSecurityVisitorsQuery = { pagedSecurityVisitors: { totalResults: number | null, data: Array<{ _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, parentName: string | null, referenceName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, imageVectorData: { status: string | null } | null, tags: Array<{ _id: string | null, name: string | null, color: string | null, textColor: string | null } | null> | null } | null, visitorData: { city: string | null, country: string | null, criminalRecord: string | null, otherNotes: string | null } | null } | null> | null } | null };
 
 export type SecurityFaceVectorFromImageQueryVariables = Exact<{
   imageData: string;
@@ -6220,7 +6221,7 @@ export type SecurityVisitorByCnicQueryVariables = Exact<{
 }>;
 
 
-export type SecurityVisitorByCnicQuery = { securityVisitorByCnic: { _id: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null } | null, visitorData: { city: string | null, country: string | null } | null } | null };
+export type SecurityVisitorByCnicQuery = { securityVisitorByCnic: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null } | null, visitorData: { city: string | null, country: string | null } | null } | null };
 
 export type SecurityRegistrationVisitorByIdQueryVariables = Exact<{
   _id: string;
@@ -6235,7 +6236,7 @@ export type SecurityVisitorsByFaceVectorQueryVariables = Exact<{
 }>;
 
 
-export type SecurityVisitorsByFaceVectorQuery = { securityVisitorsByFaceVector: Array<{ score: number | null, person: { _id: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null } | null, visitorData: { city: string | null, country: string | null } | null } | null } | null> | null };
+export type SecurityVisitorsByFaceVectorQuery = { securityVisitorsByFaceVector: Array<{ score: number | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null } | null, visitorData: { city: string | null, country: string | null } | null } | null } | null> | null };
 
 export type SetSecurityVisitorImageMutationVariables = Exact<{
   _id: string;

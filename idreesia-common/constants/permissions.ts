@@ -61,6 +61,7 @@ const Permissions = {
 
   SECURITY_VIEW_VISITORS: 'security-view-visitors',
   SECURITY_MANAGE_VISITORS: 'security-manage-visitors',
+  SECURITY_DELETE_VISITORS: 'security-delete-visitors',
 
   SECURITY_VIEW_EVENTS: 'security-view-events',
   SECURITY_MANAGE_EVENTS: 'security-manage-events',

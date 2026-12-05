@@ -77,8 +77,17 @@ extend type Query {
 }
 
 extend type Mutation {
-  # locationId is the location the committee belongs to.
-  createCommittee(name: String!, color: String, description: String, locationId: String!): CommitteeType
+  # locationId is the location the committee belongs to. features are the
+  # keys of the features to enable on the new committee; includeSampleData
+  # adds sample records for them.
+  createCommittee(
+    name: String!
+    color: String
+    description: String
+    locationId: String!
+    features: [String!]
+    includeSampleData: Boolean
+  ): CommitteeType
     @checkPermissions(permissions: [ADMIN_MANAGE_COMMITTEES])
   updateCommittee(id: String!, name: String!, color: String, description: String): CommitteeType
     @checkPermissions(permissions: [ADMIN_MANAGE_COMMITTEES])

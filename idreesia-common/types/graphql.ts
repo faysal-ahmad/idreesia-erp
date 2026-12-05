@@ -2072,6 +2072,8 @@ export type MutationCreateCityMehfilArgs = {
 export type MutationCreateCommitteeArgs = {
   color?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
+  features?: InputMaybe<Array<Scalars['String']['input']>>;
+  includeSampleData?: InputMaybe<Scalars['Boolean']['input']>;
   locationId: Scalars['String']['input'];
   name: Scalars['String']['input'];
 };
@@ -5350,6 +5352,7 @@ export enum Permission {
   PurchasingViewReports = 'PURCHASING_VIEW_REPORTS',
   PurchasingViewRequisitions = 'PURCHASING_VIEW_REQUISITIONS',
   PurchasingViewVendors = 'PURCHASING_VIEW_VENDORS',
+  SecurityDeleteVisitors = 'SECURITY_DELETE_VISITORS',
   SecurityManageCards = 'SECURITY_MANAGE_CARDS',
   SecurityManageEvents = 'SECURITY_MANAGE_EVENTS',
   SecurityManagePermissions = 'SECURITY_MANAGE_PERMISSIONS',

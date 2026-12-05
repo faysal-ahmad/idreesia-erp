@@ -15,6 +15,7 @@ const PAGED_DELETED_PEOPLE: TypedDocumentNode<
       data {
         _id
         isKarkun
+        isEmployee
         sharedData {
           name
           cnicNumber

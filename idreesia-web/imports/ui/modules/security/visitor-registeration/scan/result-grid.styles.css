@@ -57,6 +57,30 @@
   font-size: 48px;
 }
 
+.visitor-result-card-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.visitor-result-card-info {
+  min-width: 0;
+}
+
+/* Karkun / Employee pills, stacked on the right of the person's details. */
+.visitor-result-card-roles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.visitor-result-card-roles .ant-tag {
+  margin-inline-end: 0;
+}
+
 .visitor-result-card-name {
   font-weight: 600;
   font-size: 16px;

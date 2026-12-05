@@ -1401,8 +1401,12 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
   ],
   "Mutation.deleteSecurityVisitor": [
     {
-      "args": {},
-      "directive": "superAdminOnly",
+      "args": {
+        "permissions": [
+          "SECURITY_DELETE_VISITORS",
+        ],
+      },
+      "directive": "checkPermissions",
     },
   ],
   "Mutation.deleteStoreRequisition": [

@@ -24,6 +24,7 @@ const SecurityPermissionCatalog: SecurityPermissionGroup[] = [
     permissions: [
       { key: Permissions.SECURITY_VIEW_VISITORS, name: 'View Visitors', description: 'See visitors and visitor stays' },
       { key: Permissions.SECURITY_MANAGE_VISITORS, name: 'Manage Visitors', description: 'Register and manage visitors and their stays' },
+      { key: Permissions.SECURITY_DELETE_VISITORS, name: 'Delete Visitors', description: 'Delete visitors (soft delete; restorable from Admin > Deleted People)' },
     ],
   },
   {

@@ -97,10 +97,13 @@ const List = ({
   const [scrollY, setScrollY] = useState(360);
   const [selectedRows, setSelectedRows] = useState<HrKarkunRow[]>([]);
   const [exitingRecord, setExitingRecord] = useState<HrKarkunRow | null>(null);
-  const employmentStatus =
-    status && status !== 'probation-ending' ? status : undefined;
-  const probationEndingWithinDays =
-    status === 'probation-ending' ? '30' : undefined;
+  const probationEnding =
+    status === 'probation-ending' ||
+    status === 'probation-ending-without-appraisal';
+  const employmentStatus = status && !probationEnding ? status : undefined;
+  const probationEndingWithinDays = probationEnding ? '30' : undefined;
+  const withoutProbationAppraisal =
+    status === 'probation-ending-without-appraisal' ? true : undefined;
   const {
     data,
     loading,
@@ -115,6 +118,7 @@ const List = ({
         jobId,
         employmentStatus,
         probationEndingWithinDays,
+        withoutProbationAppraisal,
         pageIndex: pageIndex.toString(),
         pageSize: pageSize.toString(),
       },

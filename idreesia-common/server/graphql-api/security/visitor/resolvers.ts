@@ -12,7 +12,6 @@ import {
 } from 'meteor/idreesia-common/server/business-logic/common';
 
 import { getPeopleSearchFaceSettings } from 'meteor/idreesia-common/server/business-logic/admin';
-import { processCsvData } from 'meteor/idreesia-common/server/business-logic/security/visitor-csv-import';
 
 // The capture control sends a canvas data URL; tolerate it with or without the prefix.
 const stripDataUrlPrefix = (imageData: string) =>
@@ -101,9 +100,6 @@ const resolvers: ResolverMap = {
       const personValues = visitorToPerson(values);
       return updatePerson(personValues, user);
     },
-
-    importSecurityVisitorsCsvData: async (obj, { csvData }, { user }) =>
-      processCsvData(csvData, new Date(), user),
   },
 };
 

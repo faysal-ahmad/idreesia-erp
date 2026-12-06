@@ -24,6 +24,7 @@ import { hrError } from '../hr-common/errors';
 import { parseHrDate, requireHrDate } from '../hr-common/internal';
 import { type BenefitLine, cleanPay } from './employee-pay';
 import { ensureEmployeeRosterIndexes, lockTodayForJobs } from './employee-roster';
+import { startInductionForNewEmployee } from './inductions';
 
 /*
  * Employment lifecycle: hiring, confirming, changing job, exiting and
@@ -185,6 +186,9 @@ async function startEmployment(
     },
     remarks: values.remarks,
   });
+
+  // Their job's induction checklist, when HR has set one up.
+  await startInductionForNewEmployee(values.personId, values.jobId, startDate, user);
 
   return People.findOneAsync(values.personId);
 }

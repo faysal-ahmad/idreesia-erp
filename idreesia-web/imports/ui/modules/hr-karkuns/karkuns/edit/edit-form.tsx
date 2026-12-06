@@ -12,17 +12,21 @@ import GeneralInfo from './general-info';
 import AttendanceSheets from './attendance-sheets';
 import AttachmentsList from './attachments-list';
 import { HR_KARKUN_BY_ID } from '../gql';
+import { KarkunCompetence } from '../../competence';
+import { useKarkunQmsAccess } from '../../common/qms/qms-display';
 
 type Props = RouteComponentProps<{ karkunId: string }>;
 
 const TAB_GENERAL = 'general';
 const TAB_ATTENDANCE = 'attendance';
 const TAB_ATTACHMENTS = 'attachments';
+const TAB_QUALITY = 'quality';
 
 const VALID_TAB_KEYS = new Set([
   TAB_GENERAL,
   TAB_ATTENDANCE,
   TAB_ATTACHMENTS,
+  TAB_QUALITY,
 ]);
 
 const normalizeTabKey = (key: string) => {
@@ -48,6 +52,9 @@ const normalizeTabKey = (key: string) => {
 
 const EditForm = ({ match, location, history }: Props) => {
   const karkunId = match.params.karkunId;
+  const { canView, canViewServiceRecord } = useKarkunQmsAccess();
+  // The Quality tab also carries the service record.
+  const canViewQms = canView || canViewServiceRecord;
   const { queryParams, setPageParams } = useQueryParams({
     history,
     location,
@@ -105,6 +112,15 @@ const EditForm = ({ match, location, history }: Props) => {
           label: 'Attendance Sheets',
           children: <AttendanceSheets karkunId={karkunId} />,
         },
+        ...(canViewQms
+          ? [
+              {
+                key: TAB_QUALITY,
+                label: 'Quality',
+                children: <KarkunCompetence karkunId={karkunId} />,
+              },
+            ]
+          : []),
         {
           key: TAB_ATTACHMENTS,
           label: 'File Attachments',

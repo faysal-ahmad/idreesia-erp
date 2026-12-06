@@ -1,0 +1,90 @@
+/* HR - Employees → Quality → Dashboard */
+
+.qms-dashboard {
+  max-width: 1100px;
+}
+
+.qms-dashboard-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.qms-dashboard-as-of {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.qms-dashboard-section {
+  margin-bottom: 24px;
+}
+
+.qms-dashboard-heading {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.qms-dashboard-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.qms-dashboard-tile {
+  height: 100%;
+}
+
+.qms-dashboard-tile .ant-statistic-content {
+  font-weight: 600;
+}
+
+.qms-dashboard-tile-detail {
+  margin-top: 2px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.qms-dashboard-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.qms-dashboard-alerts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+}
+
+.qms-dashboard-alerts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.qms-dashboard-alerts li + li {
+  border-top: 1px solid #eaecf0;
+}
+
+.qms-dashboard-alerts li > a {
+  margin-left: auto;
+}
+
+.qms-dashboard-alert-icon {
+  color: #dc6803;
+}
+
+.qms-dashboard-all-clear {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+}
+
+.qms-dashboard-ok-icon {
+  color: #079455;
+}

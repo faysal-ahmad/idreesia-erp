@@ -2,6 +2,8 @@ import React from 'react';
 import { message } from '/imports/ui/antd-feedback';
 import { type History } from 'history';
 import { useMutation } from '@apollo/client/react';
+import { Button, Popconfirm } from 'antd';
+import { DeleteOutlined } from '@ant-design/icons';
 
 import { ModuleNames } from 'meteor/idreesia-common/constants';
 import { PersonGeneralInfo } from '/imports/ui/modules/common';
@@ -10,7 +12,10 @@ import type { SecurityRegistrationVisitorByIdQuery } from 'meteor/idreesia-commo
 import { SecuritySubModulePaths as paths } from '/imports/ui/modules/security';
 
 import Picture from './picture';
+import useCanDeleteVisitors from '../use-can-delete-visitors';
+import useCanEditVisitors from '../use-can-edit-visitors';
 import {
+  DELETE_SECURITY_VISITOR,
   UPDATE_SECURITY_VISITOR,
   UPDATE_SECURITY_VISITOR_NOTES,
 } from '../gql';
@@ -26,6 +31,8 @@ interface Props {
 }
 
 const GeneralInfo = ({ history, visitorId, securityVisitorById }: Props) => {
+  const canDeleteVisitors = useCanDeleteVisitors();
+  const canEditVisitors = useCanEditVisitors();
   const refetchQueries = [
     'pagedSecurityVisitors',
     'securityRegistrationVisitorById',
@@ -40,9 +47,37 @@ const GeneralInfo = ({ history, visitorId, securityVisitorById }: Props) => {
     { refetchQueries }
   );
 
+  const [deleteSecurityVisitor, { loading: deleting }] = useMutation(
+    DELETE_SECURITY_VISITOR,
+    { refetchQueries: ['pagedSecurityVisitors'] }
+  );
+
   const handleCancel = () => {
     history.push(paths.visitorRegistrationListPath);
   };
+
+  const handleDelete = () =>
+    deleteSecurityVisitor({ variables: { _id: visitorId } })
+      .then(() => {
+        message.success('Visitor deleted', 2);
+        history.push(paths.visitorRegistrationListPath);
+      })
+      .catch((error: Error) => {
+        message.error(error.message, 5);
+      });
+
+  const deleteButton = canDeleteVisitors ? (
+    <Popconfirm
+      title="Are you sure you want to delete the data for this person?"
+      onConfirm={handleDelete}
+      okText="Yes"
+      cancelText="No"
+    >
+      <Button size="large" danger icon={<DeleteOutlined />} loading={deleting}>
+        Delete
+      </Button>
+    </Popconfirm>
+  ) : null;
 
   const handleFinish = ({
     name,
@@ -106,11 +141,14 @@ const GeneralInfo = ({ history, visitorId, securityVisitorById }: Props) => {
       handleFinish={handleFinish}
       handleCancel={handleCancel}
       showAdditionalInfoSection
+      hideSaveButton={!canEditVisitors}
+      formButtonsExtra={deleteButton}
       tagsModuleFilter={ModuleNames.security}
       sideContent={
         <Picture
           visitorId={visitorId}
           securityVisitorById={securityVisitorById}
+          canEdit={canEditVisitors}
         />
       }
     />

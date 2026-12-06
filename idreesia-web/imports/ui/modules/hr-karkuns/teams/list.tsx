@@ -40,6 +40,7 @@ import { PersonPickerDrawer, type PickerPerson } from '/imports/ui/modules/helpe
 import { hrPickerKarkunSource } from '/imports/ui/modules/hr-karkuns/karkuns/gql';
 import { todayInKarachi } from '/imports/ui/modules/hr-karkuns/duty-planning/dates';
 
+import { useKarkunsAccess } from '../common/hooks';
 import MemberDaysModal, { TEAM_DAYS } from './member-days-modal';
 import TeamForm, { type TeamFormValues } from './team-form';
 import TeamMembersPanel, { type TeamMember } from './members-panel';
@@ -176,6 +177,7 @@ type TeamRow = NonNullable<
 const List = () => {
   useBreadcrumbs(['HR - Karkuns', 'Teams']);
 
+  const { canManageSetup } = useKarkunsAccess();
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrollY, setScrollY] = useState(360);
   const [pageIndex, setPageIndex] = useState(0);
@@ -444,15 +446,18 @@ const List = () => {
       title: 'Name',
       dataIndex: 'name',
       key: 'name',
-      render: (text: string, record: TeamRow) => (
-        <Button
-          type="link"
-          style={{ padding: 0, height: 'auto' }}
-          onClick={() => handleEditClicked(record)}
-        >
-          {text}
-        </Button>
-      ),
+      render: (text: string, record: TeamRow) =>
+        canManageSetup ? (
+          <Button
+            type="link"
+            style={{ padding: 0, height: 'auto' }}
+            onClick={() => handleEditClicked(record)}
+          >
+            {text}
+          </Button>
+        ) : (
+          text
+        ),
     },
     {
       title: 'Coordinators',
@@ -499,44 +504,47 @@ const List = () => {
       render: (_text: unknown, record: TeamRow) =>
         record.members?.length ?? 0,
     },
-    {
-      key: 'action',
-      width: 96,
-      render: (_text: unknown, record: TeamRow) => (
-        <div className="list-actions-column">
-          <Tooltip title="Add Member">
-            <UserAddOutlined
-              className="list-actions-icon"
-              onClick={() => handleAddMemberClicked(record)}
-            />
-          </Tooltip>
-          <Popconfirm
-            title="Are you sure you want to delete this team?"
-            onConfirm={() => {
-              handleDeleteClicked(record);
-            }}
-            okText="Yes"
-            cancelText="No"
-          >
-            <Tooltip title="Delete">
-              <DeleteOutlined className="list-actions-icon" />
-            </Tooltip>
-          </Popconfirm>
-        </div>
-      ),
-    },
   ];
+  const actionsColumn = {
+    key: 'action',
+    width: 96,
+    render: (_text: unknown, record: TeamRow) => (
+      <div className="list-actions-column">
+        <Tooltip title="Add Member">
+          <UserAddOutlined
+            className="list-actions-icon"
+            onClick={() => handleAddMemberClicked(record)}
+          />
+        </Tooltip>
+        <Popconfirm
+          title="Are you sure you want to delete this team?"
+          onConfirm={() => {
+            handleDeleteClicked(record);
+          }}
+          okText="Yes"
+          cancelText="No"
+        >
+          <Tooltip title="Delete">
+            <DeleteOutlined className="list-actions-icon" />
+          </Tooltip>
+        </Popconfirm>
+      </div>
+    ),
+  };
+  if (canManageSetup) columns.push(actionsColumn);
 
   const getTableHeader = () => (
     <div className="list-table-header">
       <Space size={12}>
-        <Button
-          type="primary"
-          icon={<PlusCircleOutlined />}
-          onClick={handleNewClicked}
-        >
-          New Team
-        </Button>
+        {canManageSetup ? (
+          <Button
+            type="primary"
+            icon={<PlusCircleOutlined />}
+            onClick={handleNewClicked}
+          >
+            New Team
+          </Button>
+        ) : null}
       </Space>
       <div className="list-table-header-utilities">
         <Space size={8}>
@@ -569,6 +577,7 @@ const List = () => {
               <TeamMembersPanel
                 teamId={record._id}
                 members={getTeamMembers(record)}
+                canManage={canManageSetup}
               />
             ),
           }}

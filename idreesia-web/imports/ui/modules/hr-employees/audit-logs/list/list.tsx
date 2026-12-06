@@ -34,6 +34,22 @@ const EntityTypeDisplayNames: Record<string, string> = {
   [EntityType.HR_BONUS_TYPE]: 'Bonus Type',
   [EntityType.HR_BONUS_RUN]: 'Bonus Run',
   [EntityType.HR_BENEFIT_TYPE]: 'Benefit Type',
+  [EntityType.HR_JOB]: 'Job',
+  [EntityType.HR_COMPETENCY]: 'Competency',
+  [EntityType.HR_EMPLOYEE_COMPETENCE]: 'Competence Record',
+  [EntityType.HR_TRAINING_COURSE]: 'Training Course',
+  [EntityType.HR_TRAINING_SESSION]: 'Training Session',
+  [EntityType.HR_FILE]: 'HR File',
+  [EntityType.HR_DOCUMENT]: 'Document',
+  [EntityType.HR_DOCUMENT_REVISION]: 'Document Revision',
+  [EntityType.HR_DOCUMENT_ACKNOWLEDGEMENT]: 'Document Acknowledgement',
+  [EntityType.HR_INDUCTION_TEMPLATE]: 'Induction Template',
+  [EntityType.HR_INDUCTION]: 'Induction',
+  [EntityType.HR_APPRAISAL_TEMPLATE]: 'Appraisal Template',
+  [EntityType.HR_APPRAISAL]: 'Appraisal',
+  [EntityType.HR_NCR]: 'Corrective Action',
+  [EntityType.HR_AUDIT_CHECKLIST]: 'Audit Checklist',
+  [EntityType.HR_AUDIT]: 'Audit',
 };
 
 // Where an entry's entity can be opened, when it has a page of its own.
@@ -56,6 +72,30 @@ const entityPath = (entityType: string, entityId: string) => {
       return paths.bonusRunPath(entityId);
     case EntityType.HR_BENEFIT_TYPE:
       return paths.benefitTypesPath;
+    case EntityType.HR_JOB:
+      return paths.jobsPath;
+    case EntityType.HR_COMPETENCY:
+      return paths.competenciesPath;
+    case EntityType.HR_TRAINING_COURSE:
+      return paths.trainingCoursesPath;
+    case EntityType.HR_TRAINING_SESSION:
+      return paths.trainingSessionPath(entityId);
+    case EntityType.HR_DOCUMENT:
+    case EntityType.HR_DOCUMENT_ACKNOWLEDGEMENT:
+      // Acknowledgement entries are logged against their document.
+      return paths.hrDocumentPath(entityId);
+    case EntityType.HR_INDUCTION_TEMPLATE:
+      return paths.inductionTemplatesPath;
+    case EntityType.HR_APPRAISAL_TEMPLATE:
+      return paths.appraisalTemplatesPath;
+    case EntityType.HR_APPRAISAL:
+      return paths.appraisalPath(entityId);
+    case EntityType.HR_NCR:
+      return paths.ncrPath(entityId);
+    case EntityType.HR_AUDIT_CHECKLIST:
+      return paths.auditChecklistsPath;
+    case EntityType.HR_AUDIT:
+      return paths.hrAuditPath(entityId);
     default:
       return null;
   }

@@ -4,7 +4,6 @@ import { PlusCircleOutlined } from '@ant-design/icons';
 import { Button, Form, Modal } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
-import { OrgLocationTypes } from 'meteor/idreesia-common/constants/organization';
 import {
   CITY_MEHFIL_TYPES,
   LocationPickerField,
@@ -14,6 +13,7 @@ import {
   type PickerPerson,
 } from '/imports/ui/modules/helpers/controls';
 
+import { useMultanCityMehfil } from '../common/multan-locations';
 import { PROMOTE_HR_KARKUN, hrKarkunCandidateSource } from '../gql';
 
 interface LocationFormValues {
@@ -27,10 +27,8 @@ const AddKarkunButton = () => {
   const [picked, setPicked] = useState<PickerPerson | null>(null);
   const [form] = Form.useForm<LocationFormValues>();
   const { locations } = useReferenceLocations(CITY_MEHFIL_TYPES);
-  // HR karkuns belong to Multan, so it is picked unless changed.
-  const multanCityId = locations.find(
-    location => location.type === OrgLocationTypes.CITY && location.name === 'Multan'
-  )?._id;
+  // HR karkuns belong to Multan, so it is picked unless one of its mehfils is.
+  const { multanCityId, isMultanCityOrMehfil } = useMultanCityMehfil(locations);
   const [promoteHrKarkun, { loading: promoting }] = useMutation(PROMOTE_HR_KARKUN, {
     refetchQueries: ['hrKarkunsPagedHrKarkuns'],
   });
@@ -94,8 +92,9 @@ const AddKarkunButton = () => {
             fieldName="locationId"
             fieldLabel="City/Mehfil"
             fieldLayout={{}}
+            isSelectable={isMultanCityOrMehfil}
             initialValue={multanCityId}
-            placeholder="Select the city, or its mehfil if known"
+            placeholder="Select Multan, or its mehfil if known"
             required
             requiredMessage="Please select a city or a mehfil."
           />

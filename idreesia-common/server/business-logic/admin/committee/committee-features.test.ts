@@ -1,16 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as chat from 'meteor/idreesia-common/server/chat';
-import { Users } from 'meteor/idreesia-common/server/collections/admin';
+import { OrgLocations, Users } from 'meteor/idreesia-common/server/collections/admin';
 import Notifications from 'meteor/idreesia-common/server/collections/common/notifications';
 import { DiscussionsWorkspaces } from 'meteor/idreesia-common/server/collections/discussions';
-import { DmsWorkspaces } from 'meteor/idreesia-common/server/collections/dms';
+import { DmsDocuments, DmsFolders, DmsWorkspaces } from 'meteor/idreesia-common/server/collections/dms';
 import Committees from 'meteor/idreesia-common/server/collections/admin/committees';
-import { MeetingsWorkspaces } from 'meteor/idreesia-common/server/collections/meetings';
-import { PollsWorkspaces } from 'meteor/idreesia-common/server/collections/polls';
-import { ProjectsWorkspaces } from 'meteor/idreesia-common/server/collections/projects';
+import {
+  MeetingActionItems,
+  Meetings,
+  MeetingsWorkspaces,
+} from 'meteor/idreesia-common/server/collections/meetings';
+import { Polls, PollsWorkspaces } from 'meteor/idreesia-common/server/collections/polls';
+import {
+  ProjectTasks,
+  Projects,
+  ProjectsWorkspaces,
+} from 'meteor/idreesia-common/server/collections/projects';
 import { createNotifier } from 'meteor/idreesia-common/server/headless';
 
+import { createCommittee } from './committee-create';
 import {
   disableCommitteeFeature,
   enableCommitteeFeature,
@@ -163,6 +172,81 @@ describe('enable / disable committee features', () => {
       extensions: { code: 'FEATURE_ACTION_FAILED' },
     });
     expect((await committee()).features).toEqual([]);
+    expect(await DiscussionsWorkspaces.find({}).countAsync()).toBe(0);
+  });
+});
+
+describe('create committee with features', () => {
+  let locationId: string;
+  beforeEach(async () => {
+    locationId = await OrgLocations.insertAsync({ name: 'Lahore', type: 'city' } as any);
+  });
+
+  it('creates the committee and enables the chosen features once each', async () => {
+    const created = (await createCommittee(
+      { name: 'Langar', locationId, features: ['meetings', 'members', 'meetings'] },
+      'u1'
+    )) as any;
+    expect(created.name).toBe('Langar');
+    expect(created.locationId).toBe(locationId);
+    expect(created.createdBy).toBe('u1');
+    expect(created.features).toEqual(['meetings', 'members']);
+    const workspace = (await MeetingsWorkspaces.findOneAsync(created.meetingsWorkspaceId)) as any;
+    expect(workspace.metadata).toEqual({ committeeId: created._id });
+  });
+
+  it('creates a committee without features', async () => {
+    const created = (await createCommittee({ name: 'Langar', locationId }, 'u1')) as any;
+    expect(created.features ?? []).toEqual([]);
+  });
+
+  it('adds sample data only when asked, and only for the enabled features', async () => {
+    const plain = (await createCommittee(
+      { name: 'Plain', locationId, features: ['meetings', 'polls'] },
+      'u1'
+    )) as any;
+    expect(await Meetings.find({ workspaceId: plain.meetingsWorkspaceId }).countAsync()).toBe(0);
+    expect(await Polls.find({ workspaceId: plain.pollsWorkspaceId }).countAsync()).toBe(0);
+
+    const created = (await createCommittee(
+      {
+        name: 'Langar',
+        locationId,
+        features: ['members', 'meetings', 'polls', 'projects', 'documents'],
+        includeSampleData: true,
+      },
+      'u1'
+    )) as any;
+    const meetings = await Meetings.find({ workspaceId: created.meetingsWorkspaceId }).fetchAsync();
+    expect(meetings.map(m => m.status).sort()).toEqual(['completed', 'scheduled']);
+    expect(meetings.find(m => m.status === 'completed')?.minutes?.text).toBeTruthy();
+    expect(await MeetingActionItems.find({ workspaceId: created.meetingsWorkspaceId }).countAsync()).toBe(1);
+    const polls = await Polls.find({ workspaceId: created.pollsWorkspaceId }).fetchAsync();
+    expect(polls.map(p => p.status).sort()).toEqual(['draft', 'open']);
+    expect(await Projects.find({ workspaceId: created.projectsWorkspaceId }).countAsync()).toBe(2);
+    const tasks = await ProjectTasks.find({ workspaceId: created.projectsWorkspaceId }).fetchAsync();
+    expect(tasks).toHaveLength(7);
+    expect(tasks.filter(t => !t.projectId)).toHaveLength(2);
+    expect(tasks.every(t => !t.assigneeId)).toBe(true);
+    expect(await DmsFolders.find({ workspaceId: created.dmsWorkspaceId }).countAsync()).toBe(2);
+    expect(await DmsDocuments.find({ workspaceId: created.dmsWorkspaceId }).countAsync()).toBe(3);
+    expect(created.members).toEqual([]);
+  });
+
+  it('creates nothing when the location is missing, a feature is unknown or fails to set up', async () => {
+    await rejectsWith(createCommittee({ name: 'A', locationId: 'missing' }, 'u1'), 'NOT_FOUND');
+    await rejectsWith(
+      createCommittee({ name: 'B', locationId, features: ['meetings', 'teleport'] }, 'u1'),
+      'BAD_USER_INPUT'
+    );
+    chatMock.createChatGroup.mockRejectedValueOnce(new Error('chat down'));
+    await rejectsWith(
+      createCommittee({ name: 'C', locationId, features: ['polls', 'discussions'] }, 'u1'),
+      'FEATURE_ACTION_FAILED'
+    );
+    expect(await Committees.find({ locationId }).countAsync()).toBe(0);
+    expect(await MeetingsWorkspaces.find({}).countAsync()).toBe(0);
+    expect(await PollsWorkspaces.find({}).countAsync()).toBe(0);
     expect(await DiscussionsWorkspaces.find({}).countAsync()).toBe(0);
   });
 });

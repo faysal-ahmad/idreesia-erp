@@ -131,6 +131,40 @@ export const HrKarkunsPermissionsData: PermissionNode = {
         },
       ],
     },
+    {
+      title: 'Quality',
+      key: 'module-hr-karkuns-quality',
+      children: [
+        {
+          title: 'View Quality Records',
+          key: PermissionConstants.HR_KARKUNS_VIEW_QMS,
+        },
+        {
+          title: 'Manage Competence',
+          key: PermissionConstants.HR_KARKUNS_MANAGE_COMPETENCE,
+        },
+        {
+          title: 'Manage Training',
+          key: PermissionConstants.HR_KARKUNS_MANAGE_TRAINING,
+        },
+        {
+          title: 'Manage Documents',
+          key: PermissionConstants.HR_KARKUNS_MANAGE_DOCUMENTS,
+        },
+        {
+          title: 'Approve Documents',
+          key: PermissionConstants.HR_KARKUNS_APPROVE_DOCUMENTS,
+        },
+        {
+          title: 'Manage Corrective Actions and Audits',
+          key: PermissionConstants.HR_KARKUNS_MANAGE_CAPA,
+        },
+        {
+          title: 'View Restricted NCRs',
+          key: PermissionConstants.HR_KARKUNS_VIEW_RESTRICTED_CAPA,
+        },
+      ],
+    },
   ],
 };
 
@@ -222,6 +256,52 @@ export const HrEmployeesPermissionsData: PermissionNode = {
         },
       ],
     },
+    {
+      title: 'Quality',
+      key: 'module-hr-employees-quality',
+      children: [
+        {
+          title: 'View Quality Records',
+          key: PermissionConstants.HR_VIEW_QMS,
+        },
+        {
+          title: 'Manage Competence',
+          key: PermissionConstants.HR_MANAGE_COMPETENCE,
+        },
+        {
+          title: 'Manage Training',
+          key: PermissionConstants.HR_MANAGE_TRAINING,
+        },
+        {
+          title: 'Manage Documents',
+          key: PermissionConstants.HR_MANAGE_DOCUMENTS,
+        },
+        {
+          title: 'Approve Documents',
+          key: PermissionConstants.HR_APPROVE_DOCUMENTS,
+        },
+        {
+          title: 'Manage Appraisals',
+          key: PermissionConstants.HR_MANAGE_APPRAISALS,
+        },
+        {
+          title: 'Review Appraisals',
+          key: PermissionConstants.HR_REVIEW_APPRAISALS,
+        },
+        {
+          title: 'Manage Corrective Actions and Audits',
+          key: PermissionConstants.HR_MANAGE_CAPA,
+        },
+        {
+          title: 'View Restricted NCRs',
+          key: PermissionConstants.HR_VIEW_RESTRICTED_CAPA,
+        },
+        {
+          title: 'Manage Disciplinary Records',
+          key: PermissionConstants.HR_MANAGE_DISCIPLINARY,
+        },
+      ],
+    },
   ],
 };
 
@@ -252,8 +332,28 @@ export const SecurityPermissionsData: PermissionNode = {
           key: PermissionConstants.SECURITY_VIEW_VISITORS,
         },
         {
-          title: 'Manage Visitors',
-          key: PermissionConstants.SECURITY_MANAGE_VISITORS,
+          title: 'Create Visitors',
+          key: PermissionConstants.SECURITY_CREATE_VISITORS,
+        },
+        {
+          title: 'Edit Visitors',
+          key: PermissionConstants.SECURITY_EDIT_VISITORS,
+        },
+        {
+          title: 'Delete Visitors',
+          key: PermissionConstants.SECURITY_DELETE_VISITORS,
+        },
+        {
+          title: 'Add Night Stay',
+          key: PermissionConstants.SECURITY_ADD_NIGHT_STAY,
+        },
+        {
+          title: 'Add Parking Token',
+          key: PermissionConstants.SECURITY_ADD_PARKING_TOKEN,
+        },
+        {
+          title: 'Add Baggage Token',
+          key: PermissionConstants.SECURITY_ADD_BAGGAGE_TOKEN,
         },
       ],
     },

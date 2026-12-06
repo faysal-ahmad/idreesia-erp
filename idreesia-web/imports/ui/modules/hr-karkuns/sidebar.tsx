@@ -6,14 +6,26 @@ import React, {
 } from 'react';
 import { type History } from 'history';
 import {
+  AlertOutlined,
+  AppstoreOutlined,
   AuditOutlined,
+  BookOutlined,
   CalendarOutlined,
+  CheckSquareOutlined,
+  DashboardOutlined,
+  FileProtectOutlined,
+  FileSearchOutlined,
+  HourglassOutlined,
   LaptopOutlined,
+  OrderedListOutlined,
+  ReadOutlined,
   SafetyCertificateOutlined,
   SolutionOutlined,
   TagsOutlined,
   TeamOutlined,
   ToolOutlined,
+  TrophyOutlined,
+  UnorderedListOutlined,
   UsergroupAddOutlined
 } from '@ant-design/icons';
 
@@ -43,6 +55,48 @@ const menuItems = [
     label: 'Attendance Report',
   },
   {
+    key: 'quality',
+    icon: <CheckSquareOutlined style={IconStyle} />,
+    label: 'Quality',
+    children: [
+      {
+        key: 'quality-dashboard',
+        icon: <DashboardOutlined style={IconStyle} />,
+        label: 'Dashboard',
+      },
+      {
+        key: 'skills-matrix',
+        icon: <AppstoreOutlined style={IconStyle} />,
+        label: 'Skills Matrix',
+      },
+      {
+        key: 'expiring-competences',
+        icon: <HourglassOutlined style={IconStyle} />,
+        label: 'Expiring Competences',
+      },
+      {
+        key: 'training',
+        icon: <ReadOutlined style={IconStyle} />,
+        label: 'Training',
+      },
+      {
+        key: 'documents',
+        icon: <FileProtectOutlined style={IconStyle} />,
+        label: 'Documents',
+      },
+      {
+        key: 'corrective-actions',
+        icon: <AlertOutlined style={IconStyle} />,
+        label: 'Corrective Actions',
+      },
+      {
+        key: 'audits',
+        icon: <FileSearchOutlined style={IconStyle} />,
+        label: 'Audits',
+      },
+    ],
+  },
+  {
     key: 'setup',
     icon: <LaptopOutlined style={IconStyle} />,
     label: 'Setup',
@@ -56,6 +110,26 @@ const menuItems = [
         key: 'teams',
         icon: <UsergroupAddOutlined style={IconStyle} />,
         label: 'Teams',
+      },
+      {
+        key: 'competencies',
+        icon: <TrophyOutlined style={IconStyle} />,
+        label: 'Competencies',
+      },
+      {
+        key: 'training-courses',
+        icon: <BookOutlined style={IconStyle} />,
+        label: 'Training Courses',
+      },
+      {
+        key: 'induction-templates',
+        icon: <OrderedListOutlined style={IconStyle} />,
+        label: 'Induction Templates',
+      },
+      {
+        key: 'audit-checklists',
+        icon: <UnorderedListOutlined style={IconStyle} />,
+        label: 'Audit Checklists',
       },
     ],
   },
@@ -116,6 +190,48 @@ const menuRouteMatches: MenuRouteMatch[] = [
     matches: pathname => isPath(pathname, paths.dutyRosterPath),
   },
   {
+    key: 'quality-dashboard',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.qmsDashboard,
+    matches: pathname => isPath(pathname, paths.qmsDashboardPath),
+  },
+  {
+    key: 'skills-matrix',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.skillsMatrix,
+    matches: pathname => isPath(pathname, paths.skillsMatrixPath),
+  },
+  {
+    key: 'expiring-competences',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.expiringCompetences,
+    matches: pathname => isPath(pathname, paths.expiringCompetencesPath),
+  },
+  {
+    key: 'training',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.training,
+    matches: pathname => isPath(pathname, paths.trainingPath),
+  },
+  {
+    key: 'documents',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.documents,
+    matches: pathname => isPath(pathname, paths.documentsPath),
+  },
+  {
+    key: 'corrective-actions',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.ncrs,
+    matches: pathname => isPath(pathname, paths.ncrsPath),
+  },
+  {
+    key: 'audits',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.audits,
+    matches: pathname => isPath(pathname, paths.auditsPath),
+  },
+  {
     key: 'ms-duties',
     openKeys: ['setup'],
     subModuleName: SubModuleNames.msDuties,
@@ -126,6 +242,30 @@ const menuRouteMatches: MenuRouteMatch[] = [
     openKeys: ['setup'],
     subModuleName: SubModuleNames.teams,
     matches: pathname => isPath(pathname, paths.teamsPath),
+  },
+  {
+    key: 'competencies',
+    openKeys: ['setup'],
+    subModuleName: SubModuleNames.competencies,
+    matches: pathname => isPath(pathname, paths.competenciesPath),
+  },
+  {
+    key: 'training-courses',
+    openKeys: ['setup'],
+    subModuleName: SubModuleNames.trainingCourses,
+    matches: pathname => isPath(pathname, paths.trainingCoursesPath),
+  },
+  {
+    key: 'induction-templates',
+    openKeys: ['setup'],
+    subModuleName: SubModuleNames.inductionTemplates,
+    matches: pathname => isPath(pathname, paths.inductionTemplatesPath),
+  },
+  {
+    key: 'audit-checklists',
+    openKeys: ['setup'],
+    subModuleName: SubModuleNames.auditChecklists,
+    matches: pathname => isPath(pathname, paths.auditChecklistsPath),
   },
   {
     key: 'audit-logs',
@@ -200,6 +340,50 @@ const Sidebar = ({ history }: SidebarProps) => {
 
       case 'teams':
         history.push(paths.teamsPath);
+        break;
+
+      case 'competencies':
+        history.push(paths.competenciesPath);
+        break;
+
+      case 'training-courses':
+        history.push(paths.trainingCoursesPath);
+        break;
+
+      case 'quality-dashboard':
+        history.push(paths.qmsDashboardPath);
+        break;
+
+      case 'corrective-actions':
+        history.push(paths.ncrsPath);
+        break;
+
+      case 'audits':
+        history.push(paths.auditsPath);
+        break;
+
+      case 'audit-checklists':
+        history.push(paths.auditChecklistsPath);
+        break;
+
+      case 'skills-matrix':
+        history.push(paths.skillsMatrixPath);
+        break;
+
+      case 'expiring-competences':
+        history.push(paths.expiringCompetencesPath);
+        break;
+
+      case 'training':
+        history.push(paths.trainingPath);
+        break;
+
+      case 'documents':
+        history.push(paths.documentsPath);
+        break;
+
+      case 'induction-templates':
+        history.push(paths.inductionTemplatesPath);
         break;
 
       case 'karkuns':

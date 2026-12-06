@@ -20,6 +20,8 @@ import NewForm from '../new-form';
 import EditForm from '../edit-form';
 import CardContainer, { type CardVisitor } from '../card/card-container';
 import { CANCEL_VISITOR_STAY, PAGED_VISITOR_STAYS } from '../gql';
+import useCanAddNightStay from '../use-can-add-night-stay';
+import useCanEditVisitors from '../../visitor-registeration/use-can-edit-visitors';
 
 type VisitorStay = NonNullable<
   NonNullable<
@@ -39,6 +41,11 @@ interface ListProps {
   showNewButton?: boolean;
   showDutyColumn?: boolean;
   showActionsColumn?: boolean;
+  // Adding a night stay and printing its token need the Add Night Stay
+  // permission.
+  canAddNightStay: boolean;
+  // Editing and cancelling a stay need the Edit Visitors permission.
+  canEditVisitors: boolean;
   setPageParams(params: Record<string, unknown>): void;
   cancelVisitorStay(args: { variables: { _id: string } }): Promise<unknown>;
   loading?: boolean;
@@ -56,7 +63,11 @@ interface ListState {
   visitorStayId: string | null;
 }
 
-interface ListWithDataProps extends Omit<ListProps, 'cancelVisitorStay' | 'pagedVisitorStays' | 'loading'> {}
+interface ListWithDataProps
+  extends Omit<
+    ListProps,
+    'cancelVisitorStay' | 'pagedVisitorStays' | 'loading' | 'canAddNightStay' | 'canEditVisitors'
+  > {}
 
 const emptyPagedVisitorStays: PagedVisitorStays = {
   data: [],
@@ -116,7 +127,8 @@ class List extends Component<ListProps, ListState> {
         return <Tooltip title={title}>Cancelled</Tooltip>;
       }
 
-      const editAction = (
+      const { canEditVisitors } = this.props;
+      const editAction = canEditVisitors ? (
         <Tooltip title="Edit stay">
           <EditOutlined
             className="list-actions-icon"
@@ -125,9 +137,9 @@ class List extends Component<ListProps, ListState> {
             }}
           />
         </Tooltip>
-      );
+      ) : null;
 
-      const cancelAction = (
+      const cancelAction = canEditVisitors ? (
         <Popconfirm
           title="Are you sure you want to cancel this stay entry?"
           onConfirm={() => {
@@ -140,7 +152,7 @@ class List extends Component<ListProps, ListState> {
             <StopOutlined className="list-actions-icon" />
           </Tooltip>
         </Popconfirm>
-      );
+      ) : null;
 
       const dutyCardAction = record.stayReason ? (
         <Tooltip title="Duty Card">
@@ -153,16 +165,20 @@ class List extends Component<ListProps, ListState> {
         </Tooltip>
       ) : null;
 
+      const nightStayCardAction = this.props.canAddNightStay ? (
+        <Tooltip title="Night Stay Card">
+          <SolutionOutlined
+            className="list-actions-icon"
+            onClick={() => {
+              this.handleNightStayCardClicked(record);
+            }}
+          />
+        </Tooltip>
+      ) : null;
+
       return (
         <div className="list-actions-column">
-          <Tooltip title="Night Stay Card">
-            <SolutionOutlined
-              className="list-actions-icon"
-              onClick={() => {
-                this.handleNightStayCardClicked(record);
-              }}
-            />
-          </Tooltip>
+          {nightStayCardAction}
           {editAction}
           {cancelAction}
           {dutyCardAction}
@@ -259,8 +275,8 @@ class List extends Component<ListProps, ListState> {
   };
 
   getTableHeader = () => {
-    const { showNewButton } = this.props;
-    if (!showNewButton) return null;
+    const { showNewButton, canAddNightStay } = this.props;
+    if (!showNewButton || !canAddNightStay) return null;
 
     return (
       <div className="list-table-header">
@@ -393,6 +409,8 @@ class List extends Component<ListProps, ListState> {
 
 const ListWithData = (props: ListWithDataProps) => {
   const { visitorId, pageIndex, pageSize } = props;
+  const canAddNightStay = useCanAddNightStay();
+  const canEditVisitors = useCanEditVisitors();
   const [cancelVisitorStay] = useMutation(CANCEL_VISITOR_STAY, {
     refetchQueries: ['visitorStaysPagedVisitorStays'],
   });
@@ -413,6 +431,8 @@ const ListWithData = (props: ListWithDataProps) => {
   return (
     <List
       {...props}
+      canAddNightStay={canAddNightStay}
+      canEditVisitors={canEditVisitors}
       loading={loading}
       pagedVisitorStays={pagedVisitorStays}
       cancelVisitorStay={cancelVisitorStay}

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { OrgLocationTypes } from 'meteor/idreesia-common/constants/organization';
 import { OrgLocations } from 'meteor/idreesia-common/server/collections/admin';
 import { People } from 'meteor/idreesia-common/server/collections/common';
+import { Appraisals } from 'meteor/idreesia-common/server/collections/hr';
 
 import {
   HR_EMPLOYEE_SELECTOR,
@@ -140,5 +141,37 @@ describe('searchHrEmployees', () => {
   it('is empty when Multan is not set up', async () => {
     await OrgLocations.removeAsync({});
     expect(await searchHrEmployees({})).toEqual({ data: [], totalResults: 0 });
+  });
+
+  it('can list only those on probation without a probation appraisal', async () => {
+    const onProbation = (_id: string) =>
+      People.insertAsync({
+        _id,
+        isKarkun: true,
+        isEmployee: true,
+        sharedData: { name: _id },
+        karkunData: { cityLocationId: 'mul' },
+        employeeData: {
+          jobId: 'j1',
+          employmentStatus: 'probation',
+          employmentStartDate: new Date('2024-03-01T00:00:00Z'),
+        },
+      } as any);
+    await onProbation('newA');
+    await onProbation('newB');
+    await Appraisals.insertAsync({
+      personId: 'newA',
+      templateId: 't',
+      templateName: 'Probation review',
+      type: 'probation',
+      periodFrom: new Date('2024-03-01T00:00:00Z'),
+      periodTo: new Date('2024-05-31T00:00:00Z'),
+      ratingLabels: ['1', '2', '3', '4', '5'],
+      ratings: [],
+      status: 'draft',
+      version: 1,
+    } as any);
+    const result = await searchHrEmployees({ withoutProbationAppraisal: true });
+    expect((result.data as { _id: string }[]).map(p => p._id)).toEqual(['newB']);
   });
 });

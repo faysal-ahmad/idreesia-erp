@@ -8,6 +8,10 @@ type JobType {
   description: String
   startTime: String
   endTime: String
+  # What the job holder answers for and may decide.
+  responsibilities: String
+  # The competencies the job needs.
+  requirements: [JobRequirementType]
 
   usedCount: Int
 
@@ -15,6 +19,22 @@ type JobType {
   createdBy: String
   updatedAt: String
   updatedBy: String
+}
+
+type JobRequirementType {
+  competencyId: String
+  # 1 to 4.
+  requiredLevel: Int
+  # Must be held before the employee works on their own.
+  isMandatory: Boolean
+
+  competency: CompetencyType
+}
+
+input JobRequirementInput {
+  competencyId: String!
+  requiredLevel: Int!
+  isMandatory: Boolean
 }
 
 extend type Query {
@@ -43,6 +63,13 @@ extend type Mutation {
   ): JobType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
   removeJob(_id: String!): Int
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
+  # Replaces what the job requires, and its responsibilities.
+  setJobRequirements(
+    jobId: String!
+    requirements: [JobRequirementInput]!
+    responsibilities: String
+  ): JobType
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES_SETUP_DATA])
 }
 `;

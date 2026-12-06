@@ -28,6 +28,13 @@ const Permissions = {
   HR_MANAGE_KARKUNS_SETUP_DATA: 'hr-karkuns-manage-setup-data',
   HR_KARKUNS_VIEW_AUDIT_LOGS: 'hr-karkuns-view-audit-logs',
   HR_KARKUNS_MANAGE_PERMISSIONS: 'hr-karkuns-manage-permissions',
+  HR_KARKUNS_VIEW_QMS: 'hr-karkuns-view-qms',
+  HR_KARKUNS_MANAGE_COMPETENCE: 'hr-karkuns-manage-competence',
+  HR_KARKUNS_MANAGE_TRAINING: 'hr-karkuns-manage-training',
+  HR_KARKUNS_MANAGE_DOCUMENTS: 'hr-karkuns-manage-documents',
+  HR_KARKUNS_APPROVE_DOCUMENTS: 'hr-karkuns-approve-documents',
+  HR_KARKUNS_MANAGE_CAPA: 'hr-karkuns-manage-capa',
+  HR_KARKUNS_VIEW_RESTRICTED_CAPA: 'hr-karkuns-view-restricted-capa',
 
   // ****************************************************************************************
   // HR - Employees Module
@@ -49,6 +56,17 @@ const Permissions = {
   HR_MANAGE_BONUSES: 'hr-employees-manage-bonuses',
   HR_APPROVE_BONUSES: 'hr-employees-approve-bonuses',
 
+  HR_VIEW_QMS: 'hr-employees-view-qms',
+  HR_MANAGE_COMPETENCE: 'hr-employees-manage-competence',
+  HR_MANAGE_TRAINING: 'hr-employees-manage-training',
+  HR_MANAGE_DOCUMENTS: 'hr-employees-manage-documents',
+  HR_APPROVE_DOCUMENTS: 'hr-employees-approve-documents',
+  HR_MANAGE_APPRAISALS: 'hr-employees-manage-appraisals',
+  HR_REVIEW_APPRAISALS: 'hr-employees-review-appraisals',
+  HR_MANAGE_CAPA: 'hr-employees-manage-capa',
+  HR_VIEW_RESTRICTED_CAPA: 'hr-employees-view-restricted-capa',
+  HR_MANAGE_DISCIPLINARY: 'hr-employees-manage-disciplinary',
+
   HR_EMPLOYEES_VIEW_AUDIT_LOGS: 'hr-employees-view-audit-logs',
   HR_EMPLOYEES_MANAGE_PERMISSIONS: 'hr-employees-manage-permissions',
 
@@ -60,7 +78,12 @@ const Permissions = {
   SECURITY_MANAGE_PERMISSIONS: 'security-manage-permissions',
 
   SECURITY_VIEW_VISITORS: 'security-view-visitors',
-  SECURITY_MANAGE_VISITORS: 'security-manage-visitors',
+  SECURITY_CREATE_VISITORS: 'security-create-visitors',
+  SECURITY_EDIT_VISITORS: 'security-edit-visitors',
+  SECURITY_DELETE_VISITORS: 'security-delete-visitors',
+  SECURITY_ADD_NIGHT_STAY: 'security-add-night-stay',
+  SECURITY_ADD_PARKING_TOKEN: 'security-add-parking-token',
+  SECURITY_ADD_BAGGAGE_TOKEN: 'security-add-baggage-token',
 
   SECURITY_VIEW_EVENTS: 'security-view-events',
   SECURITY_MANAGE_EVENTS: 'security-manage-events',

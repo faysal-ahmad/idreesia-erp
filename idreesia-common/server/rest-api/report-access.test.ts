@@ -11,6 +11,7 @@ import {
 import {
   asReportName,
   canDownloadReport,
+  karkunReportNcrAccess,
   REPORT_ACCESS,
   type ReportName,
 } from './report-access';
@@ -98,14 +99,34 @@ describe('canDownloadReport', () => {
     expect(await canDownloadReport(user, 'IssuanceForms', 'ids', ['s2'])).toBe(false);
   });
 
-  it('HR and security reports need no store', async () => {
+  it('HR reports need no store', async () => {
     expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_KARKUNS] }), 'Karkuns', '')).toBe(true);
-    expect(await canDownloadReport(makeUser({ permissions: [Permissions.SECURITY_VIEW_VISITORS] }), 'Visitors', '')).toBe(true);
-    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_KARKUNS] }), 'Visitors', '')).toBe(false);
   });
 
   it('the karkuns report is not open to the employee permissions', async () => {
     expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_EMPLOYEES] }), 'Karkuns', '')).toBe(false);
     expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_MANAGE_EMPLOYEES] }), 'Karkuns', '')).toBe(false);
+  });
+
+  it('the quality dashboard needs the quality view permission', async () => {
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_QMS] }), 'HrQmsDashboard', '')).toBe(true);
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_MANAGE_CAPA] }), 'HrQmsDashboard', '')).toBe(false);
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_KARKUNS_VIEW_QMS] }), 'HrKarkunQmsDashboard', '')).toBe(true);
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_QMS] }), 'HrKarkunQmsDashboard', '')).toBe(false);
+  });
+
+  it('the karkun skills matrix needs a karkun quality permission, not an employee one', async () => {
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_KARKUNS_MANAGE_TRAINING] }), 'HrKarkunSkillsMatrix', '')).toBe(true);
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_QMS] }), 'HrKarkunSkillsMatrix', '')).toBe(false);
+  });
+});
+
+describe('karkunReportNcrAccess', () => {
+  it('shows restricted NCRs only to users who may see them', () => {
+    expect(karkunReportNcrAccess(makeUser({ permissions: [Permissions.HR_KARKUNS_VIEW_QMS] }))).toEqual({ canSeeRestricted: false });
+    expect(
+      karkunReportNcrAccess(makeUser({ permissions: [Permissions.HR_KARKUNS_VIEW_RESTRICTED_CAPA] }))
+    ).toEqual({ canSeeRestricted: true });
+    expect(karkunReportNcrAccess(makeSuperAdmin())).toEqual({ canSeeRestricted: true });
   });
 });

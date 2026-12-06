@@ -13,13 +13,32 @@ const insert = (collection: { rawCollection(): unknown }, doc: Doc) =>
 const user = { _id: 'admin' };
 
 const setUp = async () => {
-  await insert(OrgLocations, { _id: 'multan', name: 'Multan', type: 'city' });
-  await insert(OrgLocations, { _id: 'lahore', name: 'Lahore', type: 'city' });
+  await insert(OrgLocations, { _id: 'pakistan', name: 'Pakistan', type: 'country' });
+  await insert(OrgLocations, {
+    _id: 'multan',
+    name: 'Multan',
+    type: 'city',
+    parentId: 'pakistan',
+    allParentIds: ['pakistan'],
+  });
+  await insert(OrgLocations, {
+    _id: 'lahore',
+    name: 'Lahore',
+    type: 'city',
+    parentId: 'pakistan',
+    allParentIds: ['pakistan'],
+  });
   await insert(OrgLocations, {
     _id: 'm1',
     name: 'Mehfil 1',
     type: 'mehfil',
     parentId: 'multan',
+  });
+  await insert(OrgLocations, {
+    _id: 'm2',
+    name: 'Mehfil 2',
+    type: 'mehfil',
+    parentId: 'lahore',
   });
   await insert(People, {
     _id: 'v1',
@@ -45,21 +64,27 @@ describe('promoting a person to karkun', () => {
   it('needs only the city', async () => {
     await setUp();
 
-    await promoteToKarkun('v1', { cityLocationId: 'lahore' }, user);
+    await promoteToKarkun('v1', { cityLocationId: 'multan' }, user);
 
     const person = await People.findOneAsync('v1');
-    expect(person?.karkunData?.cityLocationId).toBe('lahore');
+    expect(person?.karkunData?.cityLocationId).toBe('multan');
     expect(person?.karkunData?.mehfilLocationId).toBeUndefined();
   });
 
-  it('refuses a mehfil of another city, or a location that is not a city', async () => {
+  it('refuses a city other than Multan, or a mehfil of another city', async () => {
     await setUp();
 
+    await expect(promoteToKarkun('v1', { cityLocationId: 'lahore' }, user)).rejects.toThrow(
+      'Karkuns here belong to Multan.'
+    );
     await expect(
-      promoteToKarkun('v1', { cityLocationId: 'lahore', mehfilLocationId: 'm1' }, user)
-    ).rejects.toThrow('The mehfil is not in the selected city.');
+      promoteToKarkun('v1', { cityLocationId: 'lahore', mehfilLocationId: 'm2' }, user)
+    ).rejects.toThrow('Karkuns here belong to Multan.');
+    await expect(
+      promoteToKarkun('v1', { cityLocationId: 'multan', mehfilLocationId: 'm2' }, user)
+    ).rejects.toThrow('Please select a mehfil of Multan.');
     await expect(promoteToKarkun('v1', { cityLocationId: 'm1' }, user)).rejects.toThrow(
-      'Please select a city.'
+      'Karkuns here belong to Multan.'
     );
     expect((await People.findOneAsync('v1'))?.isKarkun).toBeUndefined();
   });

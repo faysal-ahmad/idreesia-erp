@@ -2,7 +2,12 @@ import {
   Duties,
   DutyLocations,
 } from 'meteor/idreesia-common/server/collections/hr';
-import { locationIsPlanned } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/duty-planning';
+import {
+  createDutyLocation,
+  getDutyLocationUses,
+  removeDutyLocation,
+  updateDutyLocation,
+} from 'meteor/idreesia-common/server/business-logic/hr-karkuns/duty-setup';
 
 type ResolverField = ((...args: any[]) => any) | ResolverMap;
 interface ResolverMap {
@@ -14,7 +19,7 @@ const resolvers: ResolverMap = {
     duty: async dutyLocationType =>
       Duties.findOneAsync(dutyLocationType.dutyId),
     canDelete: async dutyLocationType =>
-      !(await locationIsPlanned(dutyLocationType._id)),
+      (await getDutyLocationUses(dutyLocationType._id)).length === 0,
   },
 
   Query: {
@@ -24,42 +29,16 @@ const resolvers: ResolverMap = {
 
   Mutation: {
     createDutyLocation: async (obj, { name, dutyId }, { user }) => {
-      const date = new Date();
-      const dutyLocationId = await DutyLocations.insertAsync({
-        name,
-        dutyId,
-        createdAt: date,
-        createdBy: user._id,
-        updatedAt: date,
-        updatedBy: user._id,
-      });
-
+      const dutyLocationId = await createDutyLocation({ name, dutyId }, user);
       return DutyLocations.findOneAsync(dutyLocationId);
     },
 
     updateDutyLocation: async (obj, { id, name, dutyId }, { user }) => {
-      const date = new Date();
-      await DutyLocations.updateAsync(id, {
-        $set: {
-          name,
-          dutyId,
-          updatedAt: date,
-          updatedBy: user._id,
-        },
-      });
-
+      await updateDutyLocation(id, { name, dutyId }, user);
       return DutyLocations.findOneAsync(id);
     },
 
-    removeDutyLocation: async (obj, { _id }) => {
-      if (await locationIsPlanned(_id)) {
-        throw new Error(
-          'This location cannot be deleted as it is currently in use.'
-        );
-      }
-
-      return DutyLocations.removeAsync(_id);
-    },
+    removeDutyLocation: async (obj, { _id }) => removeDutyLocation(_id),
   },
 };
 

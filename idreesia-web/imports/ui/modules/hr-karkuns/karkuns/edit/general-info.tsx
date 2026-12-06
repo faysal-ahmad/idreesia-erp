@@ -31,6 +31,7 @@ import {
 } from '/imports/ui/modules/helpers/controls';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
 
+import { useMultanCityMehfil } from '../common/multan-locations';
 import Picture from './picture';
 import { UPDATE_HR_KARKUN } from '../gql';
 
@@ -85,6 +86,7 @@ const GeneralInfo = ({ history, karkunId, karkun }: Props) => {
   const [isFieldsTouched, setIsFieldsTouched] = useState(false);
   const { locations, loading: cityMehfilLocationsLoading } =
     useReferenceLocations(CITY_MEHFIL_TYPES);
+  const { isMultanCityOrMehfil } = useMultanCityMehfil(locations);
   const [updateHrKarkun] = useMutation(UPDATE_HR_KARKUN, {
     refetchQueries: ['hrKarkunsPagedHrKarkuns', 'hrKarkunByIdForKarkuns'],
   });
@@ -226,11 +228,12 @@ const GeneralInfo = ({ history, karkunId, karkun }: Props) => {
             types={CITY_MEHFIL_TYPES}
             fieldName="cityMehfilLocationId"
             fieldLabel="City/Mehfil"
+            isSelectable={isMultanCityOrMehfil}
             initialValue={
               karkun.karkunData?.mehfilLocationId ??
               karkun.karkunData?.cityLocationId
             }
-            placeholder="Select the city, or its mehfil"
+            placeholder="Select Multan, or its mehfil"
             required
             requiredMessage="Please select a city or a mehfil."
           />

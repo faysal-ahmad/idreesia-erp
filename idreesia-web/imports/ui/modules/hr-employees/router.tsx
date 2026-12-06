@@ -25,6 +25,14 @@ import {
   SalarySheetsSalaryReceipts,
   SalarySheetsBenefitReceipts,
 } from './salary-sheets';
+import { CompetenciesList, ExpiringCompetencesList, SkillsMatrix } from './competence';
+import { TrainingCoursesList, TrainingSessionView, TrainingSessionsList } from './training';
+import { HrDocumentView, HrDocumentsList } from './documents';
+import { InductionTemplatesList } from './induction';
+import { AppraisalTemplatesList, AppraisalView, AppraisalsList } from './appraisals';
+import { NcrView, NcrsList } from './ncrs';
+import { AuditChecklistsList, HrAuditView, HrAuditsList } from './audits';
+import { QmsDashboard } from './qms-dashboard';
 import { AuditLogsList } from './audit-logs';
 import { PermissionsPage } from './permissions';
 
@@ -67,6 +75,25 @@ const Router = () => (
       component={SalarySheetsBenefitReceipts}
     />
     <Route path={paths.salarySheetsPath} component={SalarySheetsList} />
+
+    <Route path={paths.competenciesPath} component={CompetenciesList} />
+    <Route path={paths.trainingCoursesPath} component={TrainingCoursesList} />
+    <Route path={paths.skillsMatrixPath} component={SkillsMatrix} />
+    <Route path={paths.expiringCompetencesPath} component={ExpiringCompetencesList} />
+    <Route path={paths.trainingSessionPath()} component={TrainingSessionView} />
+    <Route path={paths.trainingPath} component={TrainingSessionsList} />
+    <Route path={paths.hrDocumentPath()} component={HrDocumentView} />
+    <Route path={paths.hrDocumentsPath} component={HrDocumentsList} />
+    <Route path={paths.inductionTemplatesPath} component={InductionTemplatesList} />
+    <Route path={paths.appraisalPath()} component={AppraisalView} />
+    <Route path={paths.appraisalsPath} component={AppraisalsList} />
+    <Route path={paths.appraisalTemplatesPath} component={AppraisalTemplatesList} />
+    <Route path={paths.qmsDashboardPath} component={QmsDashboard} />
+    <Route path={paths.ncrPath()} component={NcrView} />
+    <Route path={paths.ncrsPath} component={NcrsList} />
+    <Route path={paths.hrAuditPath()} component={HrAuditView} />
+    <Route path={paths.hrAuditsPath} component={HrAuditsList} />
+    <Route path={paths.auditChecklistsPath} component={AuditChecklistsList} />
 
     <Route path={paths.auditLogsPath} component={AuditLogsList} />
     <Route path={paths.permissionsPath} component={PermissionsPage} />

@@ -1,8 +1,8 @@
 import { Committees } from 'meteor/idreesia-common/server/collections/admin';
 import { CommitteeFeatures } from 'meteor/idreesia-common/constants/organization';
-import { assertLocationExists } from 'meteor/idreesia-common/server/business-logic/admin';
 import {
   addCommitteeMember,
+  createCommittee,
   disableCommitteeFeature,
   enableCommitteeFeature,
   getCommitteeMemberAccess,
@@ -105,28 +105,8 @@ const resolvers: ResolverMap = {
   },
 
   Mutation: {
-    createCommittee: async (
-      obj,
-      { name, color, description, locationId },
-      { user }
-    ) => {
-      await assertLocationExists(locationId);
-
-      const date = new Date();
-      const committeeId = await Committees.insertAsync({
-        name,
-        color,
-        description,
-        locationId,
-        members: [],
-        createdAt: date,
-        createdBy: user._id,
-        updatedAt: date,
-        updatedBy: user._id,
-      });
-
-      return Committees.findOneAsync(committeeId);
-    },
+    createCommittee: async (obj, args, { user }) =>
+      createCommittee(args, user._id),
 
     updateCommittee: async (
       obj,

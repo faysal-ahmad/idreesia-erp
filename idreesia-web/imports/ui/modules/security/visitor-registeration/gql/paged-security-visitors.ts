@@ -15,6 +15,7 @@ const PAGED_SECURITY_VISITORS: TypedDocumentNode<
       data {
         _id
         isKarkun
+        isEmployee
         sharedData {
           name
           parentName

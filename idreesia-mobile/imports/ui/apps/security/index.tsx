@@ -19,7 +19,11 @@ export const SecurityModule: ModuleDefinition = {
       description: 'Search visitors by name, CNIC or phone',
       icon: <TeamOutline />,
       path: SecurityPaths.visitors,
-      permissions: [Permissions.SECURITY_VIEW_VISITORS, Permissions.SECURITY_MANAGE_VISITORS],
+      permissions: [
+        Permissions.SECURITY_VIEW_VISITORS,
+        Permissions.SECURITY_CREATE_VISITORS,
+        Permissions.SECURITY_EDIT_VISITORS,
+      ],
       component: VisitorsFeature,
     },
     {
@@ -28,7 +32,11 @@ export const SecurityModule: ModuleDefinition = {
       description: "Visitors staying on a chosen date",
       icon: <CalendarOutline />,
       path: SecurityPaths.stayReport,
-      permissions: [Permissions.SECURITY_VIEW_VISITORS, Permissions.SECURITY_MANAGE_VISITORS],
+      permissions: [
+        Permissions.SECURITY_VIEW_VISITORS,
+        Permissions.SECURITY_CREATE_VISITORS,
+        Permissions.SECURITY_EDIT_VISITORS,
+      ],
       component: StayReportFeature,
     },
   ],

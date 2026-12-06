@@ -364,3 +364,10 @@
 .duty-roster-calendar-person .duty-roster-person-remove.is-restore.ant-btn:hover {
   color: #067647;
 }
+
+/* A karkun who doesn't meet a mandatory competence of the duty (warning only). */
+.duty-roster-competence-warning {
+  flex: none;
+  color: #fa8c16;
+  font-size: 14px;
+}

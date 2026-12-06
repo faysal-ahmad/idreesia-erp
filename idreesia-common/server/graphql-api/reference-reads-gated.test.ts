@@ -29,7 +29,11 @@ const EVENT_DUTIES = [
   'SECURITY_MANAGE_SETUP_DATA',
 ];
 const SETUP = ['SECURITY_MANAGE_SETUP_DATA'];
-const VISITORS = ['SECURITY_VIEW_VISITORS', 'SECURITY_MANAGE_VISITORS'];
+const VISITORS = [
+  'SECURITY_VIEW_VISITORS',
+  'SECURITY_CREATE_VISITORS',
+  'SECURITY_EDIT_VISITORS',
+];
 
 const expected: Array<[DocumentNode, string, string[]]> = [
   [JobSchema, 'allJobs', HR_EMPLOYEES],

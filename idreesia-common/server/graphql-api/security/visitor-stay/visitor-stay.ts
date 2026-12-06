@@ -33,16 +33,16 @@ type PagedVisitorStayType {
 
 extend type Query {
   pagedVisitorStays(queryString: String!): PagedVisitorStayType
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
   pagedVisitorStaysByVisitorId(visitorId: String!): PagedVisitorStayType
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
   visitorStayById(_id: String!): VisitorStayType
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
   distinctStayAllowedBy: [String]
-    @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_MANAGE_VISITORS])
+    @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 }
 
 extend type Mutation {
@@ -54,7 +54,7 @@ extend type Mutation {
     dutyId: String
     shiftId: String
   ): VisitorStayType
-  @checkPermissions(permissions: [SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_ADD_NIGHT_STAY])
 
   updateVisitorStay(
     _id: String!
@@ -65,12 +65,12 @@ extend type Mutation {
     dutyId: String
     shiftId: String
   ): VisitorStayType
-  @checkPermissions(permissions: [SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_EDIT_VISITORS])
 
   fixNameSpelling(existingSpelling: String!, newSpelling: String!): Int
-  @checkPermissions(permissions: [SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_EDIT_VISITORS])
 
   cancelVisitorStay(_id: String!): VisitorStayType
-  @checkPermissions(permissions: [SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_EDIT_VISITORS])
 }
 `;

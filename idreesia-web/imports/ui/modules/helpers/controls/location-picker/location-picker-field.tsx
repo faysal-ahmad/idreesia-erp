@@ -3,6 +3,7 @@ import { Form } from 'antd';
 import type { Rule } from 'antd/es/form';
 
 import LocationTreeSelect from './location-tree-select';
+import type { PickerLocation } from './types';
 import { useReferenceLocations } from './use-reference-locations';
 
 const formItemLayout = {
@@ -17,6 +18,8 @@ interface Props {
   types: string[];
   /** Types that can be picked; defaults to all of `types`. */
   selectableTypes?: string[];
+  /** A finer rule than selectableTypes, e.g. only the mehfils of one city. */
+  isSelectable?(location: PickerLocation): boolean;
   placeholder?: string;
   fieldLayout?: Record<string, unknown>;
   initialValue?: string | null;
@@ -33,6 +36,7 @@ const LocationPickerField = ({
   fieldLabel,
   types,
   selectableTypes = types,
+  isSelectable,
   placeholder,
   fieldLayout = formItemLayout,
   initialValue,
@@ -55,6 +59,7 @@ const LocationPickerField = ({
       <LocationTreeSelect
         locations={locations}
         selectableTypes={selectableTypes}
+        isSelectable={isSelectable}
         loading={loading}
         placeholder={placeholder}
         disabled={disabled}

@@ -26,6 +26,7 @@ import { noop } from 'meteor/idreesia-common/utilities/lodash';
 import type { HrKarkunsPagedHrKarkunsQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
 import { PersonName } from '/imports/ui/modules/helpers/controls';
+import { useKarkunsAccess } from '../../common/hooks';
 import AddKarkunButton from './add-karkun-button';
 import ListFilter, {
   KarkunsFilterChips,
@@ -94,6 +95,7 @@ const List = ({
   showActionsColumn,
   mode = 'karkuns',
 }: Props) => {
+  const { canManageKarkuns, canDeleteKarkuns, canViewAuditLogs } = useKarkunsAccess();
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrollY, setScrollY] = useState(360);
   const [selectedRows, setSelectedRows] = useState<KarkunRow[]>([]);
@@ -282,26 +284,30 @@ const List = ({
             }}
           />
         </Tooltip>
-        <Tooltip title="Audit Log">
-          <AuditOutlined
-            className="list-actions-icon"
-            onClick={() => {
-              handleAuditLogClicked?.(record);
-            }}
-          />
-        </Tooltip>
-        <Popconfirm
-          title="Are you sure you want to delete this karkun?"
-          onConfirm={() => {
-            handleDeleteClicked(record);
-          }}
-          okText="Yes"
-          cancelText="No"
-        >
-          <Tooltip title="Delete">
-            <DeleteOutlined className="list-actions-icon" />
+        {canViewAuditLogs ? (
+          <Tooltip title="Audit Log">
+            <AuditOutlined
+              className="list-actions-icon"
+              onClick={() => {
+                handleAuditLogClicked?.(record);
+              }}
+            />
           </Tooltip>
-        </Popconfirm>
+        ) : null}
+        {canDeleteKarkuns ? (
+          <Popconfirm
+            title="Are you sure you want to delete this karkun?"
+            onConfirm={() => {
+              handleDeleteClicked(record);
+            }}
+            okText="Yes"
+            cancelText="No"
+          >
+            <Tooltip title="Delete">
+              <DeleteOutlined className="list-actions-icon" />
+            </Tooltip>
+          </Popconfirm>
+        ) : null}
       </div>
     ),
   };
@@ -410,7 +416,7 @@ const List = ({
     return (
       <div className="list-table-header">
         <Space size={12}>
-          {showNewButton ? (
+          {showNewButton && canManageKarkuns ? (
             <Button
               type="primary"
               icon={<PlusCircleOutlined />}
@@ -419,7 +425,7 @@ const List = ({
               New Karkun
             </Button>
           ) : null}
-          {showNewButton ? <AddKarkunButton /> : null}
+          {showNewButton && canManageKarkuns ? <AddKarkunButton /> : null}
         </Space>
         <div className="list-table-header-utilities">
           <Space size={8}>

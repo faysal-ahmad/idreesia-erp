@@ -11,6 +11,7 @@ import {
 import {
   asReportName,
   canDownloadReport,
+  karkunReportNcrAccess,
   REPORT_ACCESS,
   type ReportName,
 } from './report-access';
@@ -110,5 +111,22 @@ describe('canDownloadReport', () => {
   it('the quality dashboard needs the quality view permission', async () => {
     expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_QMS] }), 'HrQmsDashboard', '')).toBe(true);
     expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_MANAGE_CAPA] }), 'HrQmsDashboard', '')).toBe(false);
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_KARKUNS_VIEW_QMS] }), 'HrKarkunQmsDashboard', '')).toBe(true);
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_QMS] }), 'HrKarkunQmsDashboard', '')).toBe(false);
+  });
+
+  it('the karkun skills matrix needs a karkun quality permission, not an employee one', async () => {
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_KARKUNS_MANAGE_TRAINING] }), 'HrKarkunSkillsMatrix', '')).toBe(true);
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_QMS] }), 'HrKarkunSkillsMatrix', '')).toBe(false);
+  });
+});
+
+describe('karkunReportNcrAccess', () => {
+  it('shows restricted NCRs only to users who may see them', () => {
+    expect(karkunReportNcrAccess(makeUser({ permissions: [Permissions.HR_KARKUNS_VIEW_QMS] }))).toEqual({ canSeeRestricted: false });
+    expect(
+      karkunReportNcrAccess(makeUser({ permissions: [Permissions.HR_KARKUNS_VIEW_RESTRICTED_CAPA] }))
+    ).toEqual({ canSeeRestricted: true });
+    expect(karkunReportNcrAccess(makeSuperAdmin())).toEqual({ canSeeRestricted: true });
   });
 });

@@ -67,6 +67,19 @@ export const REPORT_ACCESS = {
   HrQmsDashboard: {
     permissions: [Permissions.HR_VIEW_QMS],
   },
+  // HR - Karkuns: the skills matrix (same permissions as hrKarkunSkillsMatrix).
+  HrKarkunSkillsMatrix: {
+    permissions: [
+      Permissions.HR_KARKUNS_VIEW_QMS,
+      Permissions.HR_KARKUNS_MANAGE_COMPETENCE,
+      Permissions.HR_KARKUNS_MANAGE_TRAINING,
+    ],
+  },
+  // HR - Karkuns: the quality dashboard (same permissions as hrKarkunQmsDashboard).
+  // Restricted NCRs count only for users with HR_KARKUNS_VIEW_RESTRICTED_CAPA.
+  HrKarkunQmsDashboard: {
+    permissions: [Permissions.HR_KARKUNS_VIEW_QMS],
+  },
   PurchasingSpendingByVendor: {
     permissions: [Permissions.PURCHASING_VIEW_REPORTS],
   },
@@ -92,6 +105,14 @@ export const asReportName = (name: unknown): ReportName | undefined =>
   Object.prototype.hasOwnProperty.call(REPORT_ACCESS, name)
     ? (name as ReportName)
     : undefined;
+
+/**
+ * What a karkun quality report may show the user downloading it: restricted
+ * NCRs only with HR_KARKUNS_VIEW_RESTRICTED_CAPA, as in GraphQL.
+ */
+export const karkunReportNcrAccess = (user: ReportUser) => ({
+  canSeeRestricted: hasOnePermission(user, [Permissions.HR_KARKUNS_VIEW_RESTRICTED_CAPA]),
+});
 
 /**
  * Whether the user may download the report: the permission (on the report's

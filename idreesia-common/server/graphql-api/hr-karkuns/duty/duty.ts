@@ -7,8 +7,9 @@ type DutyType {
   urduName: String
   isMehfilDuty: Boolean
   description: String
+  # The competencies karkuns on this duty need (karkun quality records).
+  requirements: [HrKarkunDutyRequirementType]
 
-  usedCount: Int
   shifts: [DutyShiftType]
   locations: [DutyLocationType]
   canDelete: Boolean
@@ -21,7 +22,19 @@ type DutyType {
 
 extend type Query {
   allMSDuties: [DutyType]
-    @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS, HR_MANAGE_KARKUNS_SETUP_DATA])
+    @checkPermissions(
+      permissions: [
+        HR_VIEW_KARKUNS,
+        HR_MANAGE_KARKUNS,
+        HR_MANAGE_KARKUNS_SETUP_DATA,
+        HR_KARKUNS_VIEW_QMS,
+        HR_KARKUNS_MANAGE_COMPETENCE,
+        HR_KARKUNS_MANAGE_TRAINING,
+        HR_KARKUNS_MANAGE_DOCUMENTS,
+        HR_KARKUNS_APPROVE_DOCUMENTS,
+        HR_KARKUNS_MANAGE_CAPA,
+      ]
+    )
 }
 
 extend type Mutation {

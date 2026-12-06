@@ -305,3 +305,34 @@ export async function updateHrQmsSettings(values: HrQmsSettings, user: UserRef) 
   await setSettingsGroup(HR_QMS_GROUP, numbers, user);
   return getHrQmsSettings();
 }
+
+// ---------------------------------------------------------------------------------------------
+// HR - Karkuns: quality records (competence and training). Kept apart from the employees' group.
+// ---------------------------------------------------------------------------------------------
+const HR_KARKUN_QMS_GROUP = 'hr-karkun-qms';
+
+export interface HrKarkunQmsSettings {
+  /** A karkun's competence expiring within this many days shows as "expiring". */
+  expiryWarningDays: number;
+}
+
+export const HR_KARKUN_QMS_DEFAULTS: HrKarkunQmsSettings = {
+  expiryWarningDays: 30,
+};
+
+const HR_KARKUN_QMS_RANGES: Record<keyof HrKarkunQmsSettings, Range> = {
+  expiryWarningDays: { min: 1, max: 365, integer: true },
+};
+
+export async function getHrKarkunQmsSettings() {
+  return getSettingsGroup(HR_KARKUN_QMS_GROUP, HR_KARKUN_QMS_DEFAULTS);
+}
+
+export async function updateHrKarkunQmsSettings(values: HrKarkunQmsSettings, user: UserRef) {
+  const numbers = validateRanges<HrKarkunQmsSettings>(
+    { expiryWarningDays: values.expiryWarningDays },
+    HR_KARKUN_QMS_RANGES
+  );
+  await setSettingsGroup(HR_KARKUN_QMS_GROUP, numbers, user);
+  return getHrKarkunQmsSettings();
+}

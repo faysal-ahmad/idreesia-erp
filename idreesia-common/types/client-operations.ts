@@ -62,6 +62,39 @@ export type HrEmployeeFilter = {
   withoutProbationAppraisal?: boolean | null | undefined;
 };
 
+export type HrKarkunAuditChecklistItemInput = {
+  _id?: string | null | undefined;
+  autoCheck?: string | null | undefined;
+  guidance?: string | null | undefined;
+  title: string;
+};
+
+export type HrKarkunDutyRequirementInput = {
+  competencyId: string;
+  isMandatory?: boolean | null | undefined;
+  requiredLevel: number;
+};
+
+export type HrKarkunInductionTemplateItemInput = {
+  _id?: string | null | undefined;
+  courseId?: string | null | undefined;
+  documentId?: string | null | undefined;
+  title: string;
+};
+
+export type HrKarkunTrainingAttendeeResultInput = {
+  attendance: string;
+  personId: string;
+  remarks?: string | null | undefined;
+  result?: string | null | undefined;
+  score?: number | null | undefined;
+};
+
+export type HrKarkunTrainingCourseCompetencyInput = {
+  competencyId: string;
+  level: number;
+};
+
 export type InboxConversationFilter = {
   pageIndex?: string | null | undefined;
   pageSize?: string | null | undefined;
@@ -5353,6 +5386,144 @@ export type PagedHrKarkunsAuditLogsQueryVariables = Exact<{
 
 export type PagedHrKarkunsAuditLogsQuery = { pagedHrKarkunsAuditLogs: { totalResults: number | null, data: Array<{ _id: string | null, entityId: string | null, entityType: string | null, operationType: string | null, auditValues: Array<string | null> | null, operationTime: string | null, operationBy: string | null, operationByName: string | null, operationByImageUrl: string | null, operationByImageThumbnailUrl: string | null } | null> | null } | null };
 
+export type HrKarkunAuditChecklistFieldsFragment = { _id: string | null, name: string | null, isActive: boolean | null, usedCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, items: Array<{ _id: string | null, title: string | null, guidance: string | null, autoCheck: string | null } | null> | null };
+
+export type HrKarkunAuditSummaryFieldsFragment = { _id: string | null, auditNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, auditDate: string | null, auditorPersonId: string | null, dutyIds: Array<string | null> | null, status: string | null, version: number | null, auditor: { _id: string | null, sharedData: { name: string | null } | null } | null, duties: Array<{ _id: string | null, name: string | null } | null> | null };
+
+export type HrKarkunAuditFieldsFragment = { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, auditNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, auditDate: string | null, auditorPersonId: string | null, dutyIds: Array<string | null> | null, status: string | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, autoCheck: string | null, result: string | null, notes: string | null, affectedPersonIds: Array<string | null> | null, ncrId: string | null, affectedPeople: Array<{ _id: string | null, sharedData: { name: string | null } | null } | null> | null, ncr: { _id: string | null, ncrNo: string | null, status: string | null } | null } | null> | null, auditor: { _id: string | null, sharedData: { name: string | null } | null } | null, duties: Array<{ _id: string | null, name: string | null } | null> | null };
+
+export type AllHrKarkunAuditChecklistsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllHrKarkunAuditChecklistsQuery = { allHrKarkunAuditChecklists: Array<{ _id: string | null, name: string | null, isActive: boolean | null, usedCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, items: Array<{ _id: string | null, title: string | null, guidance: string | null, autoCheck: string | null } | null> | null } | null> | null };
+
+export type CreateHrKarkunAuditChecklistMutationVariables = Exact<{
+  name: string;
+  items: Array<Types.HrKarkunAuditChecklistItemInput | null | undefined> | Types.HrKarkunAuditChecklistItemInput;
+  isActive: boolean;
+}>;
+
+
+export type CreateHrKarkunAuditChecklistMutation = { createHrKarkunAuditChecklist: { _id: string | null, name: string | null, isActive: boolean | null, usedCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, items: Array<{ _id: string | null, title: string | null, guidance: string | null, autoCheck: string | null } | null> | null } | null };
+
+export type UpdateHrKarkunAuditChecklistMutationVariables = Exact<{
+  _id: string;
+  name: string;
+  items: Array<Types.HrKarkunAuditChecklistItemInput | null | undefined> | Types.HrKarkunAuditChecklistItemInput;
+  isActive: boolean;
+}>;
+
+
+export type UpdateHrKarkunAuditChecklistMutation = { updateHrKarkunAuditChecklist: { _id: string | null, name: string | null, isActive: boolean | null, usedCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, items: Array<{ _id: string | null, title: string | null, guidance: string | null, autoCheck: string | null } | null> | null } | null };
+
+export type RemoveHrKarkunAuditChecklistMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveHrKarkunAuditChecklistMutation = { removeHrKarkunAuditChecklist: number | null };
+
+export type PagedHrKarkunAuditsQueryVariables = Exact<{
+  statuses?: Array<string | null | undefined> | string | null | undefined;
+  checklistId?: string | null | undefined;
+  dutyId?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrKarkunAuditsQuery = { pagedHrKarkunAudits: { totalResults: number | null, data: Array<{ _id: string | null, auditNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, auditDate: string | null, auditorPersonId: string | null, dutyIds: Array<string | null> | null, status: string | null, version: number | null, auditor: { _id: string | null, sharedData: { name: string | null } | null } | null, duties: Array<{ _id: string | null, name: string | null } | null> | null } | null> | null } | null };
+
+export type HrKarkunAuditByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type HrKarkunAuditByIdQuery = { hrKarkunAuditById: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, auditNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, auditDate: string | null, auditorPersonId: string | null, dutyIds: Array<string | null> | null, status: string | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, autoCheck: string | null, result: string | null, notes: string | null, affectedPersonIds: Array<string | null> | null, ncrId: string | null, affectedPeople: Array<{ _id: string | null, sharedData: { name: string | null } | null } | null> | null, ncr: { _id: string | null, ncrNo: string | null, status: string | null } | null } | null> | null, auditor: { _id: string | null, sharedData: { name: string | null } | null } | null, duties: Array<{ _id: string | null, name: string | null } | null> | null } | null };
+
+export type CreateHrKarkunAuditMutationVariables = Exact<{
+  checklistId: string;
+  title: string;
+  auditDate: string;
+  auditorPersonId?: string | null | undefined;
+  dutyIds?: Array<string | null | undefined> | string | null | undefined;
+}>;
+
+
+export type CreateHrKarkunAuditMutation = { createHrKarkunAudit: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, auditNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, auditDate: string | null, auditorPersonId: string | null, dutyIds: Array<string | null> | null, status: string | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, autoCheck: string | null, result: string | null, notes: string | null, affectedPersonIds: Array<string | null> | null, ncrId: string | null, affectedPeople: Array<{ _id: string | null, sharedData: { name: string | null } | null } | null> | null, ncr: { _id: string | null, ncrNo: string | null, status: string | null } | null } | null> | null, auditor: { _id: string | null, sharedData: { name: string | null } | null } | null, duties: Array<{ _id: string | null, name: string | null } | null> | null } | null };
+
+export type UpdateHrKarkunAuditMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  title: string;
+  auditDate: string;
+  auditorPersonId?: string | null | undefined;
+  dutyIds?: Array<string | null | undefined> | string | null | undefined;
+}>;
+
+
+export type UpdateHrKarkunAuditMutation = { updateHrKarkunAudit: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, auditNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, auditDate: string | null, auditorPersonId: string | null, dutyIds: Array<string | null> | null, status: string | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, autoCheck: string | null, result: string | null, notes: string | null, affectedPersonIds: Array<string | null> | null, ncrId: string | null, affectedPeople: Array<{ _id: string | null, sharedData: { name: string | null } | null } | null> | null, ncr: { _id: string | null, ncrNo: string | null, status: string | null } | null } | null> | null, auditor: { _id: string | null, sharedData: { name: string | null } | null } | null, duties: Array<{ _id: string | null, name: string | null } | null> | null } | null };
+
+export type StartHrKarkunAuditMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type StartHrKarkunAuditMutation = { startHrKarkunAudit: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, auditNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, auditDate: string | null, auditorPersonId: string | null, dutyIds: Array<string | null> | null, status: string | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, autoCheck: string | null, result: string | null, notes: string | null, affectedPersonIds: Array<string | null> | null, ncrId: string | null, affectedPeople: Array<{ _id: string | null, sharedData: { name: string | null } | null } | null> | null, ncr: { _id: string | null, ncrNo: string | null, status: string | null } | null } | null> | null, auditor: { _id: string | null, sharedData: { name: string | null } | null } | null, duties: Array<{ _id: string | null, name: string | null } | null> | null } | null };
+
+export type RecordHrKarkunAuditFindingMutationVariables = Exact<{
+  auditId: string;
+  findingId: string;
+  result?: string | null | undefined;
+  notes?: string | null | undefined;
+}>;
+
+
+export type RecordHrKarkunAuditFindingMutation = { recordHrKarkunAuditFinding: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, auditNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, auditDate: string | null, auditorPersonId: string | null, dutyIds: Array<string | null> | null, status: string | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, autoCheck: string | null, result: string | null, notes: string | null, affectedPersonIds: Array<string | null> | null, ncrId: string | null, affectedPeople: Array<{ _id: string | null, sharedData: { name: string | null } | null } | null> | null, ncr: { _id: string | null, ncrNo: string | null, status: string | null } | null } | null> | null, auditor: { _id: string | null, sharedData: { name: string | null } | null } | null, duties: Array<{ _id: string | null, name: string | null } | null> | null } | null };
+
+export type RunHrKarkunAuditAutoChecksMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RunHrKarkunAuditAutoChecksMutation = { runHrKarkunAuditAutoChecks: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, auditNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, auditDate: string | null, auditorPersonId: string | null, dutyIds: Array<string | null> | null, status: string | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, autoCheck: string | null, result: string | null, notes: string | null, affectedPersonIds: Array<string | null> | null, ncrId: string | null, affectedPeople: Array<{ _id: string | null, sharedData: { name: string | null } | null } | null> | null, ncr: { _id: string | null, ncrNo: string | null, status: string | null } | null } | null> | null, auditor: { _id: string | null, sharedData: { name: string | null } | null } | null, duties: Array<{ _id: string | null, name: string | null } | null> | null } | null };
+
+export type RaiseHrKarkunNcrFromAuditFindingMutationVariables = Exact<{
+  auditId: string;
+  findingId: string;
+  severity: string;
+  description?: string | null | undefined;
+}>;
+
+
+export type RaiseHrKarkunNcrFromAuditFindingMutation = { raiseHrKarkunNcrFromAuditFinding: { _id: string | null, ncrNo: string | null } | null };
+
+export type CompleteHrKarkunAuditMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type CompleteHrKarkunAuditMutation = { completeHrKarkunAudit: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, auditNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, auditDate: string | null, auditorPersonId: string | null, dutyIds: Array<string | null> | null, status: string | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, autoCheck: string | null, result: string | null, notes: string | null, affectedPersonIds: Array<string | null> | null, ncrId: string | null, affectedPeople: Array<{ _id: string | null, sharedData: { name: string | null } | null } | null> | null, ncr: { _id: string | null, ncrNo: string | null, status: string | null } | null } | null> | null, auditor: { _id: string | null, sharedData: { name: string | null } | null } | null, duties: Array<{ _id: string | null, name: string | null } | null> | null } | null };
+
+export type CancelHrKarkunAuditMutationVariables = Exact<{
+  _id: string;
+  cancellationReason?: string | null | undefined;
+}>;
+
+
+export type CancelHrKarkunAuditMutation = { cancelHrKarkunAudit: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, auditNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, auditDate: string | null, auditorPersonId: string | null, dutyIds: Array<string | null> | null, status: string | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, autoCheck: string | null, result: string | null, notes: string | null, affectedPersonIds: Array<string | null> | null, ncrId: string | null, affectedPeople: Array<{ _id: string | null, sharedData: { name: string | null } | null } | null> | null, ncr: { _id: string | null, ncrNo: string | null, status: string | null } | null } | null> | null, auditor: { _id: string | null, sharedData: { name: string | null } | null } | null, duties: Array<{ _id: string | null, name: string | null } | null> | null } | null };
+
+export type PagedHrKarkunAuditorsQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrKarkunAuditorsQuery = { pagedHrKarkunAuditors: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
+
 export type ComposerAllDutyLocationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -5367,6 +5538,386 @@ export type ComposerAllMsDutiesQueryVariables = Exact<{ [key: string]: never; }>
 
 
 export type ComposerAllMsDutiesQuery = { allMSDuties: Array<{ _id: string | null, name: string | null } | null> | null };
+
+export type HrKarkunFilesQueryVariables = Exact<{
+  ownerType: string;
+  ownerId: string;
+}>;
+
+
+export type HrKarkunFilesQuery = { hrKarkunFiles: Array<{ _id: string | null, ownerType: string | null, ownerId: string | null, name: string | null, fileName: string | null, mimeType: string | null, size: number | null, createdAt: string | null, createdBy: string | null } | null> | null };
+
+export type HrKarkunFileDownloadQueryVariables = Exact<{
+  _id: string;
+  inline?: boolean | null | undefined;
+}>;
+
+
+export type HrKarkunFileDownloadQuery = { hrKarkunFileDownload: { url: string | null, fileName: string | null, mimeType: string | null } | null };
+
+export type CreateHrKarkunFileUploadMutationVariables = Exact<{
+  ownerType: string;
+  ownerId: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  name?: string | null | undefined;
+}>;
+
+
+export type CreateHrKarkunFileUploadMutation = { createHrKarkunFileUpload: { uploadId: string | null, url: string | null, contentType: string | null } | null };
+
+export type CompleteHrKarkunFileUploadMutationVariables = Exact<{
+  uploadId: string;
+}>;
+
+
+export type CompleteHrKarkunFileUploadMutation = { completeHrKarkunFileUpload: { _id: string | null } | null };
+
+export type AbortHrKarkunFileUploadMutationVariables = Exact<{
+  uploadId: string;
+}>;
+
+
+export type AbortHrKarkunFileUploadMutation = { abortHrKarkunFileUpload: boolean | null };
+
+export type DeleteHrKarkunFileMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type DeleteHrKarkunFileMutation = { deleteHrKarkunFile: boolean | null };
+
+export type AllHrKarkunCompetenciesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllHrKarkunCompetenciesQuery = { allHrKarkunCompetencies: Array<{ _id: string | null, name: string | null, category: string | null, description: string | null, validityMonths: number | null, isActive: boolean | null, usedCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null> | null };
+
+export type CreateHrKarkunCompetencyMutationVariables = Exact<{
+  name: string;
+  category: string;
+  description?: string | null | undefined;
+  validityMonths?: number | null | undefined;
+  isActive: boolean;
+}>;
+
+
+export type CreateHrKarkunCompetencyMutation = { createHrKarkunCompetency: { _id: string | null } | null };
+
+export type UpdateHrKarkunCompetencyMutationVariables = Exact<{
+  _id: string;
+  name: string;
+  category: string;
+  description?: string | null | undefined;
+  validityMonths?: number | null | undefined;
+  isActive: boolean;
+}>;
+
+
+export type UpdateHrKarkunCompetencyMutation = { updateHrKarkunCompetency: { _id: string | null } | null };
+
+export type RemoveHrKarkunCompetencyMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveHrKarkunCompetencyMutation = { removeHrKarkunCompetency: number | null };
+
+export type SetHrKarkunDutyRequirementsMutationVariables = Exact<{
+  dutyId: string;
+  requirements: Array<Types.HrKarkunDutyRequirementInput | null | undefined> | Types.HrKarkunDutyRequirementInput;
+}>;
+
+
+export type SetHrKarkunDutyRequirementsMutation = { setHrKarkunDutyRequirements: { _id: string | null } | null };
+
+export type HrKarkunQmsDutiesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type HrKarkunQmsDutiesQuery = { allMSDuties: Array<{ _id: string | null, name: string | null, requirements: Array<{ competencyId: string | null } | null> | null } | null> | null };
+
+export type HrKarkunQmsTeamsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type HrKarkunQmsTeamsQuery = { allTeams: Array<{ _id: string | null, name: string | null, dutyId: string | null } | null> | null };
+
+export type HrKarkunQmsSettingsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type HrKarkunQmsSettingsQuery = { hrKarkunQmsSettings: { expiryWarningDays: number | null } | null };
+
+export type UpdateHrKarkunQmsSettingsMutationVariables = Exact<{
+  expiryWarningDays: number;
+}>;
+
+
+export type UpdateHrKarkunQmsSettingsMutation = { updateHrKarkunQmsSettings: { expiryWarningDays: number | null } | null };
+
+export type HrKarkunCompetencesByPersonIdQueryVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type HrKarkunCompetencesByPersonIdQuery = { hrKarkunCompetencesByPersonId: Array<{ _id: string | null, personId: string | null, competencyId: string | null, level: number | null, achievedOn: string | null, expiresOn: string | null, source: string | null, trainingSessionId: string | null, remarks: string | null, verifiedAt: string | null, verifiedBy: string | null, isCurrent: boolean | null, status: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, competency: { _id: string | null, name: string | null, category: string | null, validityMonths: number | null } | null } | null> | null };
+
+export type HrKarkunCompetenceGapsQueryVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type HrKarkunCompetenceGapsQuery = { hrKarkunCompetenceGaps: Array<{ competencyId: string | null, isRequired: boolean | null, requiredLevel: number | null, isMandatory: boolean | null, dutyIds: Array<string | null> | null, recordId: string | null, level: number | null, expiresOn: string | null, status: string | null, competency: { _id: string | null, name: string | null, category: string | null } | null, duties: Array<{ _id: string | null, name: string | null } | null> | null } | null> | null };
+
+export type HrKarkunCompetenceRecordFieldsFragment = { _id: string | null, level: number | null, achievedOn: string | null, expiresOn: string | null, remarks: string | null, isCurrent: boolean | null };
+
+export type RecordHrKarkunCompetenceMutationVariables = Exact<{
+  personId: string;
+  competencyId: string;
+  level: number;
+  achievedOn: string;
+  expiresOn?: string | null | undefined;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type RecordHrKarkunCompetenceMutation = { recordHrKarkunCompetence: { _id: string | null, level: number | null, achievedOn: string | null, expiresOn: string | null, remarks: string | null, isCurrent: boolean | null } | null };
+
+export type UpdateHrKarkunCompetenceMutationVariables = Exact<{
+  _id: string;
+  level: number;
+  achievedOn: string;
+  expiresOn?: string | null | undefined;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type UpdateHrKarkunCompetenceMutation = { updateHrKarkunCompetence: { _id: string | null, level: number | null, achievedOn: string | null, expiresOn: string | null, remarks: string | null, isCurrent: boolean | null } | null };
+
+export type VerifyHrKarkunCompetenceMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type VerifyHrKarkunCompetenceMutation = { verifyHrKarkunCompetence: { _id: string | null, verifiedAt: string | null, verifiedBy: string | null } | null };
+
+export type RemoveHrKarkunCompetenceMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveHrKarkunCompetenceMutation = { removeHrKarkunCompetence: boolean | null };
+
+export type HrKarkunSkillsMatrixQueryVariables = Exact<{
+  dutyIds?: Array<string | null | undefined> | string | null | undefined;
+  teamId?: string | null | undefined;
+}>;
+
+
+export type HrKarkunSkillsMatrixQuery = { hrKarkunSkillsMatrix: { competencies: Array<{ _id: string | null, name: string | null, category: string | null } | null> | null, rows: Array<{ personId: string | null, dutyIds: Array<string | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duties: Array<{ _id: string | null, name: string | null } | null> | null, cells: Array<{ competencyId: string | null, isRequired: boolean | null, requiredLevel: number | null, isMandatory: boolean | null, level: number | null, expiresOn: string | null, status: string | null, duties: Array<{ _id: string | null, name: string | null } | null> | null } | null> | null } | null> | null } | null };
+
+export type PagedHrKarkunExpiringCompetencesQueryVariables = Exact<{
+  withinDays?: number | null | undefined;
+  dutyId?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrKarkunExpiringCompetencesQuery = { pagedHrKarkunExpiringCompetences: { totalResults: number | null, data: Array<{ _id: string | null, personId: string | null, level: number | null, achievedOn: string | null, expiresOn: string | null, status: string | null, competency: { _id: string | null, name: string | null, category: string | null } | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, karkunData: { teams: Array<{ _id: string | null, duty: { _id: string | null, name: string | null } | null } | null> | null } | null } | null } | null> | null } | null };
+
+export type HrKarkunDocumentRevisionFieldsFragment = { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null };
+
+export type HrKarkunDocumentSummaryFieldsFragment = { _id: string | null, documentNo: string | null, title: string | null, category: string | null, description: string | null, ownerPersonId: string | null, reviewIntervalMonths: number | null, currentRevisionId: string | null, effectiveDate: string | null, reviewDueDate: string | null, lastReviewedAt: string | null, status: string | null, version: number | null, isReviewDue: boolean | null, audienceCount: number | null, acknowledgedCount: number | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null, currentRevision: { _id: string | null, revisionNo: number | null } | null };
+
+export type PagedHrKarkunDocumentsQueryVariables = Exact<{
+  text?: string | null | undefined;
+  category?: string | null | undefined;
+  status?: string | null | undefined;
+  reviewDue?: boolean | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrKarkunDocumentsQuery = { pagedHrKarkunDocuments: { totalResults: number | null, data: Array<{ _id: string | null, documentNo: string | null, title: string | null, category: string | null, description: string | null, ownerPersonId: string | null, reviewIntervalMonths: number | null, currentRevisionId: string | null, effectiveDate: string | null, reviewDueDate: string | null, lastReviewedAt: string | null, status: string | null, version: number | null, isReviewDue: boolean | null, audienceCount: number | null, acknowledgedCount: number | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null, currentRevision: { _id: string | null, revisionNo: number | null } | null } | null> | null } | null };
+
+export type AllHrKarkunDocumentsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllHrKarkunDocumentsQuery = { allHrKarkunDocuments: Array<{ _id: string | null, documentNo: string | null, title: string | null } | null> | null };
+
+export type HrKarkunDocumentByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type HrKarkunDocumentByIdQuery = { hrKarkunDocumentById: { lastReviewedBy: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, documentNo: string | null, title: string | null, category: string | null, description: string | null, ownerPersonId: string | null, reviewIntervalMonths: number | null, currentRevisionId: string | null, effectiveDate: string | null, reviewDueDate: string | null, lastReviewedAt: string | null, status: string | null, version: number | null, isReviewDue: boolean | null, audienceCount: number | null, acknowledgedCount: number | null, revisions: Array<{ _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null> | null, assignments: Array<{ _id: string | null, targetType: string | null, targetId: string | null, targetName: string | null } | null> | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null, currentRevision: { _id: string | null, revisionNo: number | null } | null } | null };
+
+export type HrKarkunDocumentAcknowledgementStatusQueryVariables = Exact<{
+  documentId: string;
+}>;
+
+
+export type HrKarkunDocumentAcknowledgementStatusQuery = { hrKarkunDocumentAcknowledgementStatus: Array<{ personId: string | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, karkunData: { teams: Array<{ _id: string | null, duty: { _id: string | null, name: string | null } | null } | null> | null } | null } | null, acknowledgement: { _id: string | null, acknowledgedAt: string | null, method: string | null } | null } | null> | null };
+
+export type HrKarkunDocumentsByPersonIdQueryVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type HrKarkunDocumentsByPersonIdQuery = { hrKarkunDocumentsByPersonId: Array<{ documentId: string | null, document: { _id: string | null, documentNo: string | null, title: string | null, category: string | null, effectiveDate: string | null, currentRevision: { _id: string | null, revisionNo: number | null } | null } | null, acknowledgement: { _id: string | null, acknowledgedAt: string | null } | null } | null> | null };
+
+export type AllHrKarkunDocumentDutiesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllHrKarkunDocumentDutiesQuery = { allHrKarkunDocumentDuties: Array<{ _id: string | null, name: string | null } | null> | null };
+
+export type AllHrKarkunDocumentTeamsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllHrKarkunDocumentTeamsQuery = { allHrKarkunDocumentTeams: Array<{ _id: string | null, name: string | null, duty: { _id: string | null, name: string | null } | null } | null> | null };
+
+export type CreateHrKarkunDocumentMutationVariables = Exact<{
+  documentNo: string;
+  title: string;
+  category: string;
+  description?: string | null | undefined;
+  ownerPersonId?: string | null | undefined;
+  reviewIntervalMonths: number;
+}>;
+
+
+export type CreateHrKarkunDocumentMutation = { createHrKarkunDocument: { _id: string | null } | null };
+
+export type UpdateHrKarkunDocumentMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  documentNo: string;
+  title: string;
+  category: string;
+  description?: string | null | undefined;
+  ownerPersonId?: string | null | undefined;
+  reviewIntervalMonths: number;
+}>;
+
+
+export type UpdateHrKarkunDocumentMutation = { updateHrKarkunDocument: { _id: string | null } | null };
+
+export type MarkHrKarkunDocumentObsoleteMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type MarkHrKarkunDocumentObsoleteMutation = { markHrKarkunDocumentObsolete: { _id: string | null } | null };
+
+export type ReactivateHrKarkunDocumentMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type ReactivateHrKarkunDocumentMutation = { reactivateHrKarkunDocument: { _id: string | null } | null };
+
+export type RecordHrKarkunDocumentReviewMutationVariables = Exact<{
+  _id: string;
+  reviewedOn?: string | null | undefined;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type RecordHrKarkunDocumentReviewMutation = { recordHrKarkunDocumentReview: { _id: string | null } | null };
+
+export type CreateHrKarkunDocumentRevisionMutationVariables = Exact<{
+  documentId: string;
+  changeSummary?: string | null | undefined;
+}>;
+
+
+export type CreateHrKarkunDocumentRevisionMutation = { createHrKarkunDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+
+export type UpdateHrKarkunDocumentRevisionMutationVariables = Exact<{
+  _id: string;
+  changeSummary?: string | null | undefined;
+}>;
+
+
+export type UpdateHrKarkunDocumentRevisionMutation = { updateHrKarkunDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+
+export type SubmitHrKarkunDocumentRevisionMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type SubmitHrKarkunDocumentRevisionMutation = { submitHrKarkunDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+
+export type WithdrawHrKarkunDocumentRevisionMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type WithdrawHrKarkunDocumentRevisionMutation = { withdrawHrKarkunDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+
+export type ReturnHrKarkunDocumentRevisionMutationVariables = Exact<{
+  _id: string;
+  returnReason: string;
+}>;
+
+
+export type ReturnHrKarkunDocumentRevisionMutation = { returnHrKarkunDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+
+export type ApproveHrKarkunDocumentRevisionMutationVariables = Exact<{
+  _id: string;
+  effectiveDate?: string | null | undefined;
+}>;
+
+
+export type ApproveHrKarkunDocumentRevisionMutation = { approveHrKarkunDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+
+export type SetHrKarkunDocumentAssignmentsMutationVariables = Exact<{
+  documentId: string;
+  dutyIds: Array<string | null | undefined> | string;
+  teamIds: Array<string | null | undefined> | string;
+  personIds: Array<string | null | undefined> | string;
+}>;
+
+
+export type SetHrKarkunDocumentAssignmentsMutation = { setHrKarkunDocumentAssignments: { _id: string | null } | null };
+
+export type RecordHrKarkunDocumentAcknowledgementsMutationVariables = Exact<{
+  documentId: string;
+  personIds: Array<string | null | undefined> | string;
+  acknowledgedOn?: string | null | undefined;
+}>;
+
+
+export type RecordHrKarkunDocumentAcknowledgementsMutation = { recordHrKarkunDocumentAcknowledgements: number | null };
+
+export type RemoveHrKarkunDocumentAcknowledgementMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveHrKarkunDocumentAcknowledgementMutation = { removeHrKarkunDocumentAcknowledgement: number | null };
+
+export type PagedHrKarkunDocumentKarkunsQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrKarkunDocumentKarkunsQuery = { pagedHrKarkunDocumentKarkuns: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
+
+export type PagedHrKarkunDocumentOwnersQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrKarkunDocumentOwnersQuery = { pagedHrKarkunDocumentOwners: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
 
 export type DutyPlanWeekQueryVariables = Exact<{
   dutyId: string;
@@ -5396,6 +5947,94 @@ export type SetDutyDayOverrideMutationVariables = Exact<{
 
 
 export type SetDutyDayOverrideMutation = { setDutyDayOverride: boolean | null };
+
+export type HrKarkunDutyCompetenceWarningsQueryVariables = Exact<{
+  dutyId: string;
+  karkunIds: Array<string | null | undefined> | string;
+}>;
+
+
+export type HrKarkunDutyCompetenceWarningsQuery = { hrKarkunDutyCompetenceWarnings: Array<{ karkunId: string | null, issues: Array<{ competencyId: string | null, requiredLevel: number | null, level: number | null, expiresOn: string | null, status: string | null, competency: { _id: string | null, name: string | null } | null } | null> | null } | null> | null };
+
+export type HrKarkunInductionTemplateFieldsFragment = { _id: string | null, name: string | null, dutyIds: Array<string | null> | null, isActive: boolean | null, usedCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, duties: Array<{ _id: string | null, name: string | null } | null> | null, items: Array<{ _id: string | null, title: string | null, documentId: string | null, courseId: string | null, document: { _id: string | null, documentNo: string | null, title: string | null } | null, course: { _id: string | null, title: string | null } | null } | null> | null };
+
+export type AllHrKarkunInductionTemplatesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllHrKarkunInductionTemplatesQuery = { allHrKarkunInductionTemplates: Array<{ _id: string | null, name: string | null, dutyIds: Array<string | null> | null, isActive: boolean | null, usedCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, duties: Array<{ _id: string | null, name: string | null } | null> | null, items: Array<{ _id: string | null, title: string | null, documentId: string | null, courseId: string | null, document: { _id: string | null, documentNo: string | null, title: string | null } | null, course: { _id: string | null, title: string | null } | null } | null> | null } | null> | null };
+
+export type CreateHrKarkunInductionTemplateMutationVariables = Exact<{
+  name: string;
+  dutyIds?: Array<string | null | undefined> | string | null | undefined;
+  items: Array<Types.HrKarkunInductionTemplateItemInput | null | undefined> | Types.HrKarkunInductionTemplateItemInput;
+  isActive: boolean;
+}>;
+
+
+export type CreateHrKarkunInductionTemplateMutation = { createHrKarkunInductionTemplate: { _id: string | null, name: string | null, dutyIds: Array<string | null> | null, isActive: boolean | null, usedCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, duties: Array<{ _id: string | null, name: string | null } | null> | null, items: Array<{ _id: string | null, title: string | null, documentId: string | null, courseId: string | null, document: { _id: string | null, documentNo: string | null, title: string | null } | null, course: { _id: string | null, title: string | null } | null } | null> | null } | null };
+
+export type UpdateHrKarkunInductionTemplateMutationVariables = Exact<{
+  _id: string;
+  name: string;
+  dutyIds?: Array<string | null | undefined> | string | null | undefined;
+  items: Array<Types.HrKarkunInductionTemplateItemInput | null | undefined> | Types.HrKarkunInductionTemplateItemInput;
+  isActive: boolean;
+}>;
+
+
+export type UpdateHrKarkunInductionTemplateMutation = { updateHrKarkunInductionTemplate: { _id: string | null, name: string | null, dutyIds: Array<string | null> | null, isActive: boolean | null, usedCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, duties: Array<{ _id: string | null, name: string | null } | null> | null, items: Array<{ _id: string | null, title: string | null, documentId: string | null, courseId: string | null, document: { _id: string | null, documentNo: string | null, title: string | null } | null, course: { _id: string | null, title: string | null } | null } | null> | null } | null };
+
+export type RemoveHrKarkunInductionTemplateMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveHrKarkunInductionTemplateMutation = { removeHrKarkunInductionTemplate: number | null };
+
+export type HrKarkunInductionFieldsFragment = { _id: string | null, personId: string | null, templateId: string | null, templateName: string | null, startedOn: string | null, status: string | null, completedAt: string | null, version: number | null, items: Array<{ _id: string | null, title: string | null, documentId: string | null, courseId: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, document: { _id: string | null, documentNo: string | null, title: string | null } | null, course: { _id: string | null, title: string | null } | null } | null> | null };
+
+export type HrKarkunInductionQueryVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type HrKarkunInductionQuery = { hrKarkunInduction: { _id: string | null, personId: string | null, templateId: string | null, templateName: string | null, startedOn: string | null, status: string | null, completedAt: string | null, version: number | null, items: Array<{ _id: string | null, title: string | null, documentId: string | null, courseId: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, document: { _id: string | null, documentNo: string | null, title: string | null } | null, course: { _id: string | null, title: string | null } | null } | null> | null } | null };
+
+export type StartHrKarkunInductionMutationVariables = Exact<{
+  personId: string;
+  templateId?: string | null | undefined;
+  startedOn?: string | null | undefined;
+}>;
+
+
+export type StartHrKarkunInductionMutation = { startHrKarkunInduction: { _id: string | null, personId: string | null, templateId: string | null, templateName: string | null, startedOn: string | null, status: string | null, completedAt: string | null, version: number | null, items: Array<{ _id: string | null, title: string | null, documentId: string | null, courseId: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, document: { _id: string | null, documentNo: string | null, title: string | null } | null, course: { _id: string | null, title: string | null } | null } | null> | null } | null };
+
+export type CompleteHrKarkunInductionItemMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  itemId: string;
+  completedOn?: string | null | undefined;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type CompleteHrKarkunInductionItemMutation = { completeHrKarkunInductionItem: { _id: string | null, personId: string | null, templateId: string | null, templateName: string | null, startedOn: string | null, status: string | null, completedAt: string | null, version: number | null, items: Array<{ _id: string | null, title: string | null, documentId: string | null, courseId: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, document: { _id: string | null, documentNo: string | null, title: string | null } | null, course: { _id: string | null, title: string | null } | null } | null> | null } | null };
+
+export type ReopenHrKarkunInductionItemMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  itemId: string;
+}>;
+
+
+export type ReopenHrKarkunInductionItemMutation = { reopenHrKarkunInductionItem: { _id: string | null, personId: string | null, templateId: string | null, templateName: string | null, startedOn: string | null, status: string | null, completedAt: string | null, version: number | null, items: Array<{ _id: string | null, title: string | null, documentId: string | null, courseId: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, document: { _id: string | null, documentNo: string | null, title: string | null } | null, course: { _id: string | null, title: string | null } | null } | null> | null } | null };
+
+export type CancelHrKarkunInductionMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type CancelHrKarkunInductionMutation = { cancelHrKarkunInduction: { _id: string | null, personId: string | null, templateId: string | null, templateName: string | null, startedOn: string | null, status: string | null, completedAt: string | null, version: number | null, items: Array<{ _id: string | null, title: string | null, documentId: string | null, courseId: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, document: { _id: string | null, documentNo: string | null, title: string | null } | null, course: { _id: string | null, title: string | null } | null } | null> | null } | null };
 
 export type AddHrKarkunAttachmentMutationVariables = Exact<{
   _id: string;
@@ -5588,7 +6227,7 @@ export type UpdateDutyShiftMutation = { updateDutyShift: { _id: string | null, n
 export type ListAllMsDutiesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ListAllMsDutiesQuery = { allMSDuties: Array<{ _id: string | null, name: string | null, urduName: string | null, description: string | null, canDelete: boolean | null, shifts: Array<{ _id: string | null, dutyId: string | null, name: string | null, urduName: string | null, startTime: string | null, endTime: string | null, canDelete: boolean | null } | null> | null, locations: Array<{ _id: string | null, dutyId: string | null, name: string | null, canDelete: boolean | null } | null> | null } | null> | null };
+export type ListAllMsDutiesQuery = { allMSDuties: Array<{ _id: string | null, name: string | null, urduName: string | null, description: string | null, canDelete: boolean | null, shifts: Array<{ _id: string | null, dutyId: string | null, name: string | null, urduName: string | null, startTime: string | null, endTime: string | null, canDelete: boolean | null } | null> | null, locations: Array<{ _id: string | null, dutyId: string | null, name: string | null, canDelete: boolean | null } | null> | null, requirements: Array<{ competencyId: string | null, requiredLevel: number | null, isMandatory: boolean | null, competency: { _id: string | null, name: string | null } | null } | null> | null } | null> | null };
 
 export type CreateDutyMutationVariables = Exact<{
   name: string;
@@ -5616,6 +6255,160 @@ export type RemoveDutyMutationVariables = Exact<{
 
 
 export type RemoveDutyMutation = { removeDuty: number | null };
+
+export type HrKarkunNcrSummaryFieldsFragment = { _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null };
+
+export type HrKarkunNcrFieldsFragment = { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null };
+
+export type PagedHrKarkunNcrsQueryVariables = Exact<{
+  statuses?: Array<string | null | undefined> | string | null | undefined;
+  severity?: string | null | undefined;
+  source?: string | null | undefined;
+  dutyId?: string | null | undefined;
+  personId?: string | null | undefined;
+  overdueActions?: boolean | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrKarkunNcrsQuery = { pagedHrKarkunNcrs: { totalResults: number | null, data: Array<{ _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null } | null> | null } | null };
+
+export type HrKarkunNcrByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type HrKarkunNcrByIdQuery = { hrKarkunNcrById: { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null } | null };
+
+export type CreateHrKarkunNcrMutationVariables = Exact<{
+  title: string;
+  raisedOn?: string | null | undefined;
+  dutyId?: string | null | undefined;
+  locationId?: string | null | undefined;
+  personId?: string | null | undefined;
+  source: string;
+  severity: string;
+  description: string;
+  isRestricted?: boolean | null | undefined;
+}>;
+
+
+export type CreateHrKarkunNcrMutation = { createHrKarkunNcr: { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null } | null };
+
+export type UpdateHrKarkunNcrMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  title: string;
+  raisedOn?: string | null | undefined;
+  dutyId?: string | null | undefined;
+  locationId?: string | null | undefined;
+  personId?: string | null | undefined;
+  source: string;
+  severity: string;
+  description: string;
+  rootCause?: string | null | undefined;
+  isRestricted?: boolean | null | undefined;
+}>;
+
+
+export type UpdateHrKarkunNcrMutation = { updateHrKarkunNcr: { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null } | null };
+
+export type AddHrKarkunNcrActionMutationVariables = Exact<{
+  ncrId: string;
+  description: string;
+  ownerPersonId?: string | null | undefined;
+  dueDate: string;
+}>;
+
+
+export type AddHrKarkunNcrActionMutation = { addHrKarkunNcrAction: { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null } | null };
+
+export type UpdateHrKarkunNcrActionMutationVariables = Exact<{
+  ncrId: string;
+  actionId: string;
+  description: string;
+  ownerPersonId?: string | null | undefined;
+  dueDate: string;
+}>;
+
+
+export type UpdateHrKarkunNcrActionMutation = { updateHrKarkunNcrAction: { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null } | null };
+
+export type RemoveHrKarkunNcrActionMutationVariables = Exact<{
+  ncrId: string;
+  actionId: string;
+}>;
+
+
+export type RemoveHrKarkunNcrActionMutation = { removeHrKarkunNcrAction: { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null } | null };
+
+export type CompleteHrKarkunNcrActionMutationVariables = Exact<{
+  ncrId: string;
+  actionId: string;
+  completedOn?: string | null | undefined;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type CompleteHrKarkunNcrActionMutation = { completeHrKarkunNcrAction: { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null } | null };
+
+export type StartHrKarkunNcrInvestigationMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type StartHrKarkunNcrInvestigationMutation = { startHrKarkunNcrInvestigation: { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null } | null };
+
+export type PlanHrKarkunNcrActionsMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type PlanHrKarkunNcrActionsMutation = { planHrKarkunNcrActions: { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null } | null };
+
+export type MarkHrKarkunNcrImplementedMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type MarkHrKarkunNcrImplementedMutation = { markHrKarkunNcrImplemented: { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null } | null };
+
+export type VerifyHrKarkunNcrMutationVariables = Exact<{
+  _id: string;
+  effective: boolean;
+  verifiedOn?: string | null | undefined;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type VerifyHrKarkunNcrMutation = { verifyHrKarkunNcr: { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null } | null };
+
+export type CloseHrKarkunNcrMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type CloseHrKarkunNcrMutation = { closeHrKarkunNcr: { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null } | null };
+
+export type CancelHrKarkunNcrMutationVariables = Exact<{
+  _id: string;
+  cancellationReason?: string | null | undefined;
+}>;
+
+
+export type CancelHrKarkunNcrMutation = { cancelHrKarkunNcr: { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, dutyId: string | null, locationId: string | null, personId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null } | null };
+
+export type PagedHrKarkunNcrKarkunsQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrKarkunNcrKarkunsQuery = { pagedHrKarkunNcrKarkuns: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
 
 export type AddHrKarkunsGroupMemberMutationVariables = Exact<{
   groupId: string;
@@ -5726,6 +6519,22 @@ export type UpdateHrKarkunsUserGroupMutationVariables = Exact<{
 
 export type UpdateHrKarkunsUserGroupMutation = { updateHrKarkunsUserGroup: { _id: string, name: string, description: string | null } | null };
 
+export type HrKarkunQmsDashboardQueryVariables = Exact<{
+  dutyId?: string | null | undefined;
+}>;
+
+
+export type HrKarkunQmsDashboardQuery = { hrKarkunQmsDashboard: { asOf: string | null, activeKarkuns: number | null, competence: { required: number | null, met: number | null, coveragePercent: number | null, expiring: number | null, expired: number | null, missing: number | null } | null, perDuty: Array<{ dutyId: string | null, karkuns: number | null, required: number | null, met: number | null, coveragePercent: number | null, missing: number | null, expiring: number | null, expired: number | null, attendance: { marked: number | null, presentPercent: number | null, latePercent: number | null, absentPercent: number | null } | null, duty: { _id: string | null, name: string | null } | null } | null> | null, training: { sessionsCompleted: number | null, karkunsTrained: number | null } | null, documents: { active: number | null, audience: number | null, acknowledged: number | null, acknowledgementPercent: number | null, reviewDue: number | null } | null, inductions: { open: number | null, overdue: number | null } | null, capa: { openNcrs: number | null, awaitingClosure: number | null, overdueActions: number | null } | null, attendance: { fromDate: string | null, toDate: string | null, marked: number | null, present: number | null, late: number | null, absent: number | null, presentPercent: number | null, latePercent: number | null, absentPercent: number | null, karkunsWithoutDuty: number | null } | null, alerts: Array<{ key: string | null, count: number | null, message: string | null } | null> | null } | null };
+
+export type HrKarkunServiceAttendanceFieldsFragment = { daysOnDuty: number | null, shifts: number | null, present: number | null, late: number | null, absent: number | null, unmarked: number | null, reliabilityPercent: number | null };
+
+export type HrKarkunServiceRecordQueryVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type HrKarkunServiceRecordQuery = { hrKarkunServiceRecord: { personId: string | null, currentCompetences: number | null, inductionsCompleted: number | null, teams: Array<{ teamId: string | null, teamName: string | null, dutyId: string | null, locationId: string | null, shiftId: string | null, isCoordinator: boolean | null, duty: { _id: string | null, name: string | null } | null, location: { _id: string | null, name: string | null } | null, shift: { _id: string | null, name: string | null } | null } | null> | null, attendance: { firstDutyDate: string | null, lastDutyDate: string | null, allTime: { daysOnDuty: number | null, shifts: number | null, present: number | null, late: number | null, absent: number | null, unmarked: number | null, reliabilityPercent: number | null } | null, lastTwelveMonths: { daysOnDuty: number | null, shifts: number | null, present: number | null, late: number | null, absent: number | null, unmarked: number | null, reliabilityPercent: number | null } | null } | null, training: { sessionsAttended: number | null, sessionsPassed: number | null, sessions: Array<{ sessionId: string | null, courseId: string | null, title: string | null, scheduledOn: string | null, attendance: string | null, result: string | null } | null> | null } | null, documents: { applicable: number | null, acknowledged: number | null } | null } | null };
+
 export type ListAllTeamsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -5802,6 +6611,167 @@ export type UpdateTeamMemberDaysMutationVariables = Exact<{
 
 
 export type UpdateTeamMemberDaysMutation = { updateTeamMemberDays: { _id: string | null } | null };
+
+export type HrKarkunTrainingCourseFieldsFragment = { _id: string | null, title: string | null, description: string | null, durationHours: number | null, deliveryType: string | null, isActive: boolean | null, usedCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, competencies: Array<{ competencyId: string | null, level: number | null, competency: { _id: string | null, name: string | null, isActive: boolean | null } | null } | null> | null };
+
+export type AllHrKarkunTrainingCoursesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllHrKarkunTrainingCoursesQuery = { allHrKarkunTrainingCourses: Array<{ _id: string | null, title: string | null, description: string | null, durationHours: number | null, deliveryType: string | null, isActive: boolean | null, usedCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, competencies: Array<{ competencyId: string | null, level: number | null, competency: { _id: string | null, name: string | null, isActive: boolean | null } | null } | null> | null } | null> | null };
+
+export type CreateHrKarkunTrainingCourseMutationVariables = Exact<{
+  title: string;
+  description?: string | null | undefined;
+  competencies: Array<Types.HrKarkunTrainingCourseCompetencyInput | null | undefined> | Types.HrKarkunTrainingCourseCompetencyInput;
+  durationHours?: number | null | undefined;
+  deliveryType: string;
+  isActive: boolean;
+}>;
+
+
+export type CreateHrKarkunTrainingCourseMutation = { createHrKarkunTrainingCourse: { _id: string | null, title: string | null, description: string | null, durationHours: number | null, deliveryType: string | null, isActive: boolean | null, usedCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, competencies: Array<{ competencyId: string | null, level: number | null, competency: { _id: string | null, name: string | null, isActive: boolean | null } | null } | null> | null } | null };
+
+export type UpdateHrKarkunTrainingCourseMutationVariables = Exact<{
+  _id: string;
+  title: string;
+  description?: string | null | undefined;
+  competencies: Array<Types.HrKarkunTrainingCourseCompetencyInput | null | undefined> | Types.HrKarkunTrainingCourseCompetencyInput;
+  durationHours?: number | null | undefined;
+  deliveryType: string;
+  isActive: boolean;
+}>;
+
+
+export type UpdateHrKarkunTrainingCourseMutation = { updateHrKarkunTrainingCourse: { _id: string | null, title: string | null, description: string | null, durationHours: number | null, deliveryType: string | null, isActive: boolean | null, usedCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, competencies: Array<{ competencyId: string | null, level: number | null, competency: { _id: string | null, name: string | null, isActive: boolean | null } | null } | null> | null } | null };
+
+export type RemoveHrKarkunTrainingCourseMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveHrKarkunTrainingCourseMutation = { removeHrKarkunTrainingCourse: number | null };
+
+export type HrKarkunTrainingSessionSummaryFieldsFragment = { _id: string | null, courseId: string | null, title: string | null, scheduledOn: string | null, endsOn: string | null, trainerPersonId: string | null, trainerName: string | null, venue: string | null, status: string | null, attendeeCount: number | null, version: number | null, course: { _id: string | null, title: string | null } | null, trainer: { _id: string | null, sharedData: { name: string | null } | null } | null };
+
+export type PagedHrKarkunTrainingSessionsQueryVariables = Exact<{
+  statuses?: Array<string | null | undefined> | string | null | undefined;
+  courseId?: string | null | undefined;
+  fromDate?: string | null | undefined;
+  toDate?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrKarkunTrainingSessionsQuery = { pagedHrKarkunTrainingSessions: { totalResults: number | null, data: Array<{ _id: string | null, courseId: string | null, title: string | null, scheduledOn: string | null, endsOn: string | null, trainerPersonId: string | null, trainerName: string | null, venue: string | null, status: string | null, attendeeCount: number | null, version: number | null, course: { _id: string | null, title: string | null } | null, trainer: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null } | null };
+
+export type HrKarkunTrainingSessionFieldsFragment = { remarks: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, courseId: string | null, title: string | null, scheduledOn: string | null, endsOn: string | null, trainerPersonId: string | null, trainerName: string | null, venue: string | null, status: string | null, attendeeCount: number | null, version: number | null, course: { _id: string | null, title: string | null, competencies: Array<{ competencyId: string | null, level: number | null, competency: { _id: string | null, name: string | null } | null } | null> | null } | null, attendees: Array<{ personId: string | null, attendance: string | null, result: string | null, score: number | null, remarks: string | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, karkunData: { teams: Array<{ _id: string | null, duty: { _id: string | null, name: string | null } | null } | null> | null } | null } | null } | null> | null, trainer: { _id: string | null, sharedData: { name: string | null } | null } | null };
+
+export type HrKarkunTrainingSessionByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type HrKarkunTrainingSessionByIdQuery = { hrKarkunTrainingSessionById: { remarks: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, courseId: string | null, title: string | null, scheduledOn: string | null, endsOn: string | null, trainerPersonId: string | null, trainerName: string | null, venue: string | null, status: string | null, attendeeCount: number | null, version: number | null, course: { _id: string | null, title: string | null, competencies: Array<{ competencyId: string | null, level: number | null, competency: { _id: string | null, name: string | null } | null } | null> | null } | null, attendees: Array<{ personId: string | null, attendance: string | null, result: string | null, score: number | null, remarks: string | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, karkunData: { teams: Array<{ _id: string | null, duty: { _id: string | null, name: string | null } | null } | null> | null } | null } | null } | null> | null, trainer: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type HrKarkunTrainingSessionsByPersonIdQueryVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type HrKarkunTrainingSessionsByPersonIdQuery = { hrKarkunTrainingSessionsByPersonId: Array<{ _id: string | null, courseId: string | null, title: string | null, scheduledOn: string | null, endsOn: string | null, trainerPersonId: string | null, trainerName: string | null, venue: string | null, status: string | null, attendeeCount: number | null, version: number | null, attendees: Array<{ personId: string | null, attendance: string | null, result: string | null, score: number | null } | null> | null, course: { _id: string | null, title: string | null } | null, trainer: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null };
+
+export type CreateHrKarkunTrainingSessionMutationVariables = Exact<{
+  courseId: string;
+  title?: string | null | undefined;
+  scheduledOn: string;
+  endsOn?: string | null | undefined;
+  trainerPersonId?: string | null | undefined;
+  trainerName?: string | null | undefined;
+  venue?: string | null | undefined;
+  remarks?: string | null | undefined;
+  attendeePersonIds?: Array<string | null | undefined> | string | null | undefined;
+}>;
+
+
+export type CreateHrKarkunTrainingSessionMutation = { createHrKarkunTrainingSession: { _id: string | null, courseId: string | null, title: string | null, scheduledOn: string | null, endsOn: string | null, trainerPersonId: string | null, trainerName: string | null, venue: string | null, status: string | null, attendeeCount: number | null, version: number | null, course: { _id: string | null, title: string | null } | null, trainer: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type UpdateHrKarkunTrainingSessionMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  title?: string | null | undefined;
+  scheduledOn: string;
+  endsOn?: string | null | undefined;
+  trainerPersonId?: string | null | undefined;
+  trainerName?: string | null | undefined;
+  venue?: string | null | undefined;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type UpdateHrKarkunTrainingSessionMutation = { updateHrKarkunTrainingSession: { remarks: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, courseId: string | null, title: string | null, scheduledOn: string | null, endsOn: string | null, trainerPersonId: string | null, trainerName: string | null, venue: string | null, status: string | null, attendeeCount: number | null, version: number | null, course: { _id: string | null, title: string | null, competencies: Array<{ competencyId: string | null, level: number | null, competency: { _id: string | null, name: string | null } | null } | null> | null } | null, attendees: Array<{ personId: string | null, attendance: string | null, result: string | null, score: number | null, remarks: string | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, karkunData: { teams: Array<{ _id: string | null, duty: { _id: string | null, name: string | null } | null } | null> | null } | null } | null } | null> | null, trainer: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type AddHrKarkunTrainingAttendeesMutationVariables = Exact<{
+  _id: string;
+  personIds: Array<string | null | undefined> | string;
+}>;
+
+
+export type AddHrKarkunTrainingAttendeesMutation = { addHrKarkunTrainingAttendees: { remarks: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, courseId: string | null, title: string | null, scheduledOn: string | null, endsOn: string | null, trainerPersonId: string | null, trainerName: string | null, venue: string | null, status: string | null, attendeeCount: number | null, version: number | null, course: { _id: string | null, title: string | null, competencies: Array<{ competencyId: string | null, level: number | null, competency: { _id: string | null, name: string | null } | null } | null> | null } | null, attendees: Array<{ personId: string | null, attendance: string | null, result: string | null, score: number | null, remarks: string | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, karkunData: { teams: Array<{ _id: string | null, duty: { _id: string | null, name: string | null } | null } | null> | null } | null } | null } | null> | null, trainer: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type RemoveHrKarkunTrainingAttendeeMutationVariables = Exact<{
+  _id: string;
+  personId: string;
+}>;
+
+
+export type RemoveHrKarkunTrainingAttendeeMutation = { removeHrKarkunTrainingAttendee: { remarks: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, courseId: string | null, title: string | null, scheduledOn: string | null, endsOn: string | null, trainerPersonId: string | null, trainerName: string | null, venue: string | null, status: string | null, attendeeCount: number | null, version: number | null, course: { _id: string | null, title: string | null, competencies: Array<{ competencyId: string | null, level: number | null, competency: { _id: string | null, name: string | null } | null } | null> | null } | null, attendees: Array<{ personId: string | null, attendance: string | null, result: string | null, score: number | null, remarks: string | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, karkunData: { teams: Array<{ _id: string | null, duty: { _id: string | null, name: string | null } | null } | null> | null } | null } | null } | null> | null, trainer: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type CompleteHrKarkunTrainingSessionMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  results: Array<Types.HrKarkunTrainingAttendeeResultInput | null | undefined> | Types.HrKarkunTrainingAttendeeResultInput;
+}>;
+
+
+export type CompleteHrKarkunTrainingSessionMutation = { completeHrKarkunTrainingSession: { remarks: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, courseId: string | null, title: string | null, scheduledOn: string | null, endsOn: string | null, trainerPersonId: string | null, trainerName: string | null, venue: string | null, status: string | null, attendeeCount: number | null, version: number | null, course: { _id: string | null, title: string | null, competencies: Array<{ competencyId: string | null, level: number | null, competency: { _id: string | null, name: string | null } | null } | null> | null } | null, attendees: Array<{ personId: string | null, attendance: string | null, result: string | null, score: number | null, remarks: string | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, karkunData: { teams: Array<{ _id: string | null, duty: { _id: string | null, name: string | null } | null } | null> | null } | null } | null } | null> | null, trainer: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type CancelHrKarkunTrainingSessionMutationVariables = Exact<{
+  _id: string;
+  cancellationReason?: string | null | undefined;
+}>;
+
+
+export type CancelHrKarkunTrainingSessionMutation = { cancelHrKarkunTrainingSession: { remarks: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, courseId: string | null, title: string | null, scheduledOn: string | null, endsOn: string | null, trainerPersonId: string | null, trainerName: string | null, venue: string | null, status: string | null, attendeeCount: number | null, version: number | null, course: { _id: string | null, title: string | null, competencies: Array<{ competencyId: string | null, level: number | null, competency: { _id: string | null, name: string | null } | null } | null> | null } | null, attendees: Array<{ personId: string | null, attendance: string | null, result: string | null, score: number | null, remarks: string | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, karkunData: { teams: Array<{ _id: string | null, duty: { _id: string | null, name: string | null } | null } | null> | null } | null } | null } | null> | null, trainer: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type HrKarkunTrainingNeedsQueryVariables = Exact<{
+  dutyId?: string | null | undefined;
+}>;
+
+
+export type HrKarkunTrainingNeedsQuery = { hrKarkunTrainingNeeds: Array<{ courseId: string | null, course: { _id: string | null, title: string | null } | null, people: Array<{ personId: string | null, competencyIds: Array<string | null> | null, person: { _id: string | null, sharedData: { name: string | null } | null, karkunData: { teams: Array<{ _id: string | null, duty: { _id: string | null, name: string | null } | null } | null> | null } | null } | null, competencies: Array<{ _id: string | null, name: string | null } | null> | null } | null> | null } | null> | null };
+
+export type PagedHrKarkunTrainingKarkunsQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrKarkunTrainingKarkunsQuery = { pagedHrKarkunTrainingKarkuns: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
+
+export type PagedHrKarkunTrainingTrainersQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedHrKarkunTrainingTrainersQuery = { pagedHrKarkunTrainingTrainers: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
 
 export type CreatePurchasingCatalogItemMutationVariables = Exact<{
   name: string;

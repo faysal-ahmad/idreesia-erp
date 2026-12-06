@@ -188,6 +188,24 @@ import TeamResolvers from './hr-karkuns/team/resolvers';
 
 import DutyPlanSchema from './hr-karkuns/duty-plan/duty-plan';
 import DutyPlanResolvers from './hr-karkuns/duty-plan/resolvers';
+import HrKarkunCompetenceSchema from './hr-karkuns/karkun-competence/karkun-competence';
+import HrKarkunCompetenceResolvers from './hr-karkuns/karkun-competence/resolvers';
+import HrKarkunTrainingSchema from './hr-karkuns/karkun-training/karkun-training';
+import HrKarkunTrainingResolvers from './hr-karkuns/karkun-training/resolvers';
+import HrKarkunFileSchema from './hr-karkuns/karkun-file/karkun-file';
+import HrKarkunFileResolvers from './hr-karkuns/karkun-file/resolvers';
+import HrKarkunDocumentsSchema from './hr-karkuns/karkun-documents/karkun-documents';
+import HrKarkunDocumentsResolvers from './hr-karkuns/karkun-documents/resolvers';
+import HrKarkunInductionSchema from './hr-karkuns/karkun-induction/karkun-induction';
+import HrKarkunInductionResolvers from './hr-karkuns/karkun-induction/resolvers';
+import HrKarkunNcrsSchema from './hr-karkuns/karkun-ncrs/karkun-ncrs';
+import HrKarkunNcrsResolvers from './hr-karkuns/karkun-ncrs/resolvers';
+import HrKarkunAuditsSchema from './hr-karkuns/karkun-audits/karkun-audits';
+import HrKarkunAuditsResolvers from './hr-karkuns/karkun-audits/resolvers';
+import HrKarkunQmsDashboardSchema from './hr-karkuns/karkun-qms-dashboard/karkun-qms-dashboard';
+import HrKarkunQmsDashboardResolvers from './hr-karkuns/karkun-qms-dashboard/resolvers';
+import HrKarkunServiceRecordSchema from './hr-karkuns/karkun-service-record/karkun-service-record';
+import HrKarkunServiceRecordResolvers from './hr-karkuns/karkun-service-record/resolvers';
 
 import CommitteeSchema from './organization/committee/committee';
 import CommitteeResolvers from './organization/committee/resolvers';
@@ -397,6 +415,15 @@ const typeDefs = [
   DutyLocationSchema,
   TeamSchema,
   DutyPlanSchema,
+  HrKarkunCompetenceSchema,
+  HrKarkunTrainingSchema,
+  HrKarkunFileSchema,
+  HrKarkunDocumentsSchema,
+  HrKarkunInductionSchema,
+  HrKarkunNcrsSchema,
+  HrKarkunAuditsSchema,
+  HrKarkunQmsDashboardSchema,
+  HrKarkunServiceRecordSchema,
   CommitteeSchema,
   JobSchema,
   EmployeeRosterSchema,
@@ -528,6 +555,15 @@ const resolvers = merge(
   DutyLocationResolvers,
   TeamResolvers,
   DutyPlanResolvers,
+  HrKarkunCompetenceResolvers,
+  HrKarkunTrainingResolvers,
+  HrKarkunFileResolvers,
+  HrKarkunDocumentsResolvers,
+  HrKarkunInductionResolvers,
+  HrKarkunNcrsResolvers,
+  HrKarkunAuditsResolvers,
+  HrKarkunQmsDashboardResolvers,
+  HrKarkunServiceRecordResolvers,
   CommitteeResolvers,
   JobResolvers,
   EmployeeRosterResolvers,

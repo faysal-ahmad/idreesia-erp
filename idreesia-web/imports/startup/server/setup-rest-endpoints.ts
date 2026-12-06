@@ -12,6 +12,7 @@ import { assertCanViewAttachment } from 'meteor/idreesia-common/server/graphql-a
 import {
   asReportName,
   canDownloadReport,
+  karkunReportNcrAccess,
   type ReportName,
 } from 'meteor/idreesia-common/server/rest-api/report-access';
 import {
@@ -31,6 +32,10 @@ import {
 } from 'meteor/idreesia-common/server/business-logic/admin';
 import { exportKarkuns } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/karkuns-exporter';
 import { exportHrQmsDashboard, exportHrSkillsMatrix } from 'meteor/idreesia-common/server/business-logic/hr-employees/qms-exporters';
+import {
+  exportHrKarkunQmsDashboard,
+  exportHrKarkunSkillsMatrix,
+} from 'meteor/idreesia-common/server/business-logic/hr-karkuns/karkun-qms-exporters';
 import {
   exportPurchasingOpenOrders,
   exportPurchasingPayablesAging,
@@ -55,11 +60,13 @@ import { createAttendanceRouter } from './setup-attendance-endpoints';
 import { createDiagnosticsRouter } from './setup-diagnostics-endpoints';
 import { getBrowserMonitoringConfig } from './newrelic';
 import { getClientAddress, getThrottleAddress } from './client-address';
-import { requireLogin, type RequestWithUser } from './rest-guards';
+import { requireLogin, type RequestWithUser, type RestUser } from './rest-guards';
 import { limitRequests, limitUploads } from './rate-limits';
 
 interface ReportGenerator {
-  generate(reportArgs: string): Promise<unknown>;
+  // The user is the one downloading, for reports whose content depends on
+  // what they may see.
+  generate(reportArgs: string, user: RestUser): Promise<unknown>;
   // Reports whose argument is a list of form ids also need access to the
   // store of every one of those forms.
   storeIdsOf?(reportArgs: string): Promise<string[]>;
@@ -83,6 +90,11 @@ const ReportGenerators: Record<ReportName, ReportGenerator> = {
   Karkuns: { generate: exportKarkuns },
   HrSkillsMatrix: { generate: exportHrSkillsMatrix },
   HrQmsDashboard: { generate: exportHrQmsDashboard },
+  HrKarkunSkillsMatrix: { generate: exportHrKarkunSkillsMatrix },
+  HrKarkunQmsDashboard: {
+    generate: (reportArgs, user) =>
+      exportHrKarkunQmsDashboard(reportArgs, karkunReportNcrAccess(user)),
+  },
   PurchasingSpendingByVendor: { generate: exportPurchasingSpendingByVendor },
   PurchasingSpendingByMonth: { generate: exportPurchasingSpendingByMonth },
   PurchasingOpenOrders: { generate: () => exportPurchasingOpenOrders() },
@@ -203,7 +215,7 @@ export function createRestApp() {
           res.status(403).json({ error: 'Not authorized.' });
           return;
         }
-        const report = await reportGenerator.generate(normalizedReportArgs);
+        const report = await reportGenerator.generate(normalizedReportArgs, user);
         res.writeHead(200, {
           'Content-Type': 'application/vnd.ms-excel',
           'Content-Disposition': `attachment; filename=${kebabCase(

@@ -93,6 +93,13 @@ enum Permission {
   HR_MANAGE_KARKUNS_SETUP_DATA
   HR_KARKUNS_VIEW_AUDIT_LOGS
   HR_KARKUNS_MANAGE_PERMISSIONS
+  HR_KARKUNS_VIEW_QMS
+  HR_KARKUNS_MANAGE_COMPETENCE
+  HR_KARKUNS_MANAGE_TRAINING
+  HR_KARKUNS_MANAGE_DOCUMENTS
+  HR_KARKUNS_APPROVE_DOCUMENTS
+  HR_KARKUNS_MANAGE_CAPA
+  HR_KARKUNS_VIEW_RESTRICTED_CAPA
 
   HR_VIEW_EMPLOYEES
   HR_MANAGE_EMPLOYEES
@@ -4104,8 +4111,9 @@ type DutyType {
   urduName: String
   isMehfilDuty: Boolean
   description: String
+  # The competencies karkuns on this duty need (karkun quality records).
+  requirements: [HrKarkunDutyRequirementType]
 
-  usedCount: Int
   shifts: [DutyShiftType]
   locations: [DutyLocationType]
   canDelete: Boolean
@@ -4118,7 +4126,19 @@ type DutyType {
 
 extend type Query {
   allMSDuties: [DutyType]
-    @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS, HR_MANAGE_KARKUNS_SETUP_DATA])
+    @checkPermissions(
+      permissions: [
+        HR_VIEW_KARKUNS,
+        HR_MANAGE_KARKUNS,
+        HR_MANAGE_KARKUNS_SETUP_DATA,
+        HR_KARKUNS_VIEW_QMS,
+        HR_KARKUNS_MANAGE_COMPETENCE,
+        HR_KARKUNS_MANAGE_TRAINING,
+        HR_KARKUNS_MANAGE_DOCUMENTS,
+        HR_KARKUNS_APPROVE_DOCUMENTS,
+        HR_KARKUNS_MANAGE_CAPA,
+      ]
+    )
 }
 
 extend type Mutation {
@@ -4128,6 +4148,1338 @@ extend type Mutation {
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
   removeDuty(_id: String!): Int
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+}
+
+type HrKarkunAuditChecklistItemType {
+  _id: String
+  title: String
+  guidance: String
+  # Checked by the ERP: missing-mandatory-competence, expired-competence,
+  # document-not-acknowledged, induction-overdue, shift-without-coordinator
+  # or shift-not-covered
+  autoCheck: String
+}
+
+input HrKarkunAuditChecklistItemInput {
+  _id: String
+  title: String!
+  guidance: String
+  autoCheck: String
+}
+
+type HrKarkunAuditChecklistType {
+  _id: String
+  name: String
+  items: [HrKarkunAuditChecklistItemType]
+  isActive: Boolean
+
+  # Audits planned from it; a used checklist can't be deleted.
+  usedCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type HrKarkunAuditFindingType {
+  _id: String
+  itemId: String
+  title: String
+  guidance: String
+  autoCheck: String
+  # conform, nonconform, observation or not-applicable
+  result: String
+  notes: String
+  # Who an automatic check found (empty for the shift checks: see notes).
+  affectedPersonIds: [String]
+  ncrId: String
+
+  affectedPeople: [PersonType]
+  # Null when the NCR is restricted and the user can't see it.
+  ncr: HrKarkunNcrType
+}
+
+type HrKarkunAuditType {
+  _id: String
+  auditNo: String
+  title: String
+  checklistId: String
+  checklistName: String
+  auditDate: String
+  auditorPersonId: String
+  # Empty: every non-mehfil duty.
+  dutyIds: [String]
+  # planned, in-progress, completed or cancelled
+  status: String
+  findings: [HrKarkunAuditFindingType]
+  startedAt: String
+  startedBy: String
+  completedAt: String
+  completedBy: String
+  cancelledAt: String
+  cancelledBy: String
+  cancellationReason: String
+  version: Int
+
+  auditor: PersonType
+  duties: [DutyType]
+  fileCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedHrKarkunAuditType {
+  totalResults: Int
+  data: [HrKarkunAuditType]
+}
+
+extend type Query {
+  allHrKarkunAuditChecklists: [HrKarkunAuditChecklistType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_CAPA, HR_MANAGE_KARKUNS_SETUP_DATA])
+  pagedHrKarkunAudits(
+    statuses: [String]
+    checklistId: String
+    # Audits covering this duty, and those covering every duty.
+    dutyId: String
+    pageIndex: String
+    pageSize: String
+  ): PagedHrKarkunAuditType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_CAPA])
+  hrKarkunAuditById(_id: String!): HrKarkunAuditType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_CAPA])
+
+  # Karkuns of Multan, to pick the auditor.
+  pagedHrKarkunAuditors(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+}
+
+extend type Mutation {
+  createHrKarkunAuditChecklist(
+    name: String!
+    items: [HrKarkunAuditChecklistItemInput]!
+    isActive: Boolean!
+  ): HrKarkunAuditChecklistType
+    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+  updateHrKarkunAuditChecklist(
+    _id: String!
+    name: String!
+    items: [HrKarkunAuditChecklistItemInput]!
+    isActive: Boolean!
+  ): HrKarkunAuditChecklistType
+    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+  removeHrKarkunAuditChecklist(_id: String!): Int
+    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+
+  createHrKarkunAudit(
+    checklistId: String!
+    title: String!
+    auditDate: String!
+    auditorPersonId: String
+    dutyIds: [String]
+  ): HrKarkunAuditType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  updateHrKarkunAudit(
+    _id: String!
+    version: Int!
+    title: String!
+    auditDate: String!
+    auditorPersonId: String
+    dutyIds: [String]
+  ): HrKarkunAuditType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  startHrKarkunAudit(_id: String!): HrKarkunAuditType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  recordHrKarkunAuditFinding(
+    auditId: String!
+    findingId: String!
+    result: String
+    notes: String
+  ): HrKarkunAuditType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  runHrKarkunAuditAutoChecks(_id: String!): HrKarkunAuditType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  # Returns the new NCR.
+  raiseHrKarkunNcrFromAuditFinding(
+    auditId: String!
+    findingId: String!
+    severity: String!
+    description: String
+  ): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  completeHrKarkunAudit(_id: String!): HrKarkunAuditType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  cancelHrKarkunAudit(_id: String!, cancellationReason: String): HrKarkunAuditType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+}
+
+# A competency of the HR - Karkuns catalogue (kept apart from the employees').
+type HrKarkunCompetencyType {
+  _id: String
+  name: String
+  # skill, qualification, certification, training or behaviour
+  category: String
+  description: String
+  # How long a record stays valid; empty means it never expires.
+  validityMonths: Int
+  isActive: Boolean
+
+  # Duties, courses and karkun records using it; a used one can't be deleted.
+  usedCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+# A competency a duty requires of its karkuns.
+type HrKarkunDutyRequirementType {
+  competencyId: String
+  requiredLevel: Int
+  isMandatory: Boolean
+
+  competency: HrKarkunCompetencyType
+}
+
+input HrKarkunDutyRequirementInput {
+  competencyId: String!
+  requiredLevel: Int!
+  isMandatory: Boolean
+}
+
+# A competency a karkun holds. The latest record of a competency is current.
+type HrKarkunCompetenceType {
+  _id: String
+  personId: String
+  competencyId: String
+  level: Int
+  achievedOn: String
+  expiresOn: String
+  # manual or training
+  source: String
+  trainingSessionId: String
+  remarks: String
+  verifiedAt: String
+  verifiedBy: String
+  isCurrent: Boolean
+
+  competency: HrKarkunCompetencyType
+  person: PersonType
+  # Where a current record stands today (met, expiring, expired...).
+  status: String
+  fileCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedHrKarkunCompetenceType {
+  totalResults: Int
+  data: [HrKarkunCompetenceType]
+}
+
+# Where a karkun stands against one competency.
+type HrKarkunCompetenceCellType {
+  competencyId: String
+  isRequired: Boolean
+  requiredLevel: Int
+  isMandatory: Boolean
+  # The karkun's duties that require it.
+  dutyIds: [String]
+  recordId: String
+  level: Int
+  expiresOn: String
+  # met, expiring, below-level, expired, missing or not-required
+  status: String
+
+  competency: HrKarkunCompetencyType
+  duties: [DutyType]
+}
+
+type HrKarkunSkillsMatrixRowType {
+  personId: String
+  dutyIds: [String]
+  cells: [HrKarkunCompetenceCellType]
+
+  person: PersonType
+  duties: [DutyType]
+}
+
+type HrKarkunSkillsMatrixType {
+  competencies: [HrKarkunCompetencyType]
+  rows: [HrKarkunSkillsMatrixRowType]
+}
+
+# One of a duty's mandatory requirements a karkun doesn't meet.
+type HrKarkunDutyCompetenceIssueType {
+  competencyId: String
+  requiredLevel: Int
+  level: Int
+  expiresOn: String
+  # missing, below-level or expired
+  status: String
+
+  competency: HrKarkunCompetencyType
+}
+
+# What the duty roster warns about for a karkun. Never stops planning.
+type HrKarkunDutyCompetenceWarningType {
+  karkunId: String
+  issues: [HrKarkunDutyCompetenceIssueType]
+}
+
+type HrKarkunQmsSettingsType {
+  expiryWarningDays: Int
+  updatedAt: String
+  updatedBy: String
+}
+
+extend type Query {
+  allHrKarkunCompetencies: [HrKarkunCompetencyType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_MANAGE_KARKUNS_SETUP_DATA])
+
+  # Every record of the karkun, current and superseded.
+  hrKarkunCompetencesByPersonId(personId: String!): [HrKarkunCompetenceType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING])
+  # Where the karkun stands against each requirement of their duties.
+  hrKarkunCompetenceGaps(personId: String!): [HrKarkunCompetenceCellType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING])
+  # Empty dutyIds means every duty that requires something.
+  hrKarkunSkillsMatrix(dutyIds: [String], teamId: String): HrKarkunSkillsMatrixType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING])
+  # Current records of karkuns expired or expiring within the days.
+  pagedHrKarkunExpiringCompetences(
+    withinDays: Int
+    dutyId: String
+    pageIndex: String
+    pageSize: String
+  ): PagedHrKarkunCompetenceType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING])
+  # The duty roster's warnings for the karkuns shown on it.
+  hrKarkunDutyCompetenceWarnings(dutyId: String!, karkunIds: [String]!): [HrKarkunDutyCompetenceWarningType]
+    @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS])
+
+  hrKarkunQmsSettings: HrKarkunQmsSettingsType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_MANAGE_KARKUNS_SETUP_DATA])
+}
+
+extend type Mutation {
+  createHrKarkunCompetency(
+    name: String!
+    category: String!
+    description: String
+    validityMonths: Int
+    isActive: Boolean!
+  ): HrKarkunCompetencyType
+    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+  updateHrKarkunCompetency(
+    _id: String!
+    name: String!
+    category: String!
+    description: String
+    validityMonths: Int
+    isActive: Boolean!
+  ): HrKarkunCompetencyType
+    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+  removeHrKarkunCompetency(_id: String!): Int
+    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+
+  # Replaces what a duty requires. An empty list clears it.
+  setHrKarkunDutyRequirements(
+    dutyId: String!
+    requirements: [HrKarkunDutyRequirementInput]!
+  ): DutyType
+    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+
+  # A blank expiresOn is worked out from the competency's validity.
+  recordHrKarkunCompetence(
+    personId: String!
+    competencyId: String!
+    level: Int!
+    achievedOn: String!
+    expiresOn: String
+    remarks: String
+  ): HrKarkunCompetenceType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE])
+  updateHrKarkunCompetence(
+    _id: String!
+    level: Int!
+    achievedOn: String!
+    expiresOn: String
+    remarks: String
+  ): HrKarkunCompetenceType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE])
+  verifyHrKarkunCompetence(_id: String!): HrKarkunCompetenceType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE])
+  removeHrKarkunCompetence(_id: String!): Boolean
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE])
+
+  updateHrKarkunQmsSettings(expiryWarningDays: Int!): HrKarkunQmsSettingsType
+    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+}
+
+type HrKarkunDocumentRevisionType {
+  _id: String
+  documentId: String
+  revisionNo: Int
+  changeSummary: String
+  # draft, submitted, approved, superseded or withdrawn
+  status: String
+  submittedAt: String
+  submittedBy: String
+  returnedAt: String
+  returnedBy: String
+  returnReason: String
+  approvedAt: String
+  approvedBy: String
+  effectiveDate: String
+  supersededAt: String
+  withdrawnAt: String
+  withdrawnBy: String
+  version: Int
+
+  # Karkun files with owner type document-revision.
+  fileCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+# Who a karkun document applies to: a duty's karkuns, a team or one karkun.
+type HrKarkunDocumentAssignmentType {
+  _id: String
+  documentId: String
+  # duty, team or person
+  targetType: String
+  targetId: String
+  # The duty's or team's name, or the karkun's.
+  targetName: String
+
+  duty: DutyType
+  team: TeamType
+  person: PersonType
+}
+
+type HrKarkunDocumentType {
+  _id: String
+  documentNo: String
+  title: String
+  # policy, sop, code-of-conduct, duty-briefing, form or other
+  category: String
+  description: String
+  ownerPersonId: String
+  reviewIntervalMonths: Int
+  currentRevisionId: String
+  effectiveDate: String
+  reviewDueDate: String
+  lastReviewedAt: String
+  lastReviewedBy: String
+  # active or obsolete
+  status: String
+  version: Int
+
+  owner: PersonType
+  currentRevision: HrKarkunDocumentRevisionType
+  # The review date has passed.
+  isReviewDue: Boolean
+  # Every revision, newest first.
+  revisions: [HrKarkunDocumentRevisionType]
+  # Duties first, then teams, then karkuns.
+  assignments: [HrKarkunDocumentAssignmentType]
+  # Karkuns it applies to, and how many acknowledged the current revision.
+  audienceCount: Int
+  acknowledgedCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedHrKarkunDocumentType {
+  totalResults: Int
+  data: [HrKarkunDocumentType]
+}
+
+type HrKarkunDocumentAcknowledgementType {
+  _id: String
+  documentId: String
+  revisionId: String
+  personId: String
+  acknowledgedAt: String
+  # hr-recorded or self
+  method: String
+  recordedBy: String
+}
+
+# A karkun a document applies to, and their acknowledgement of the current revision.
+type HrKarkunDocumentAudienceType {
+  personId: String
+  person: PersonType
+  acknowledgement: HrKarkunDocumentAcknowledgementType
+}
+
+type PersonHrKarkunDocumentType {
+  documentId: String
+  document: HrKarkunDocumentType
+  acknowledgement: HrKarkunDocumentAcknowledgementType
+}
+
+extend type Query {
+  pagedHrKarkunDocuments(
+    text: String
+    category: String
+    status: String
+    reviewDue: Boolean
+    pageIndex: String
+    pageSize: String
+  ): PagedHrKarkunDocumentType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_APPROVE_DOCUMENTS])
+  # Active documents, to pick from (induction templates).
+  allHrKarkunDocuments: [HrKarkunDocumentType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_DOCUMENTS, HR_MANAGE_KARKUNS_SETUP_DATA])
+  hrKarkunDocumentById(_id: String!): HrKarkunDocumentType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_APPROVE_DOCUMENTS])
+  hrKarkunDocumentAcknowledgementStatus(documentId: String!): [HrKarkunDocumentAudienceType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_APPROVE_DOCUMENTS])
+  # The documents that apply to a karkun, with their acknowledgements.
+  hrKarkunDocumentsByPersonId(personId: String!): [PersonHrKarkunDocumentType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_APPROVE_DOCUMENTS])
+
+  # Duties (not mehfil duties) and teams, to assign a document to.
+  allHrKarkunDocumentDuties: [DutyType]
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+  allHrKarkunDocumentTeams: [TeamType]
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+  # Karkuns of Multan, to assign a document to.
+  pagedHrKarkunDocumentKarkuns(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+  # Karkuns of Multan, to pick a document's owner.
+  pagedHrKarkunDocumentOwners(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+}
+
+extend type Mutation {
+  createHrKarkunDocument(
+    documentNo: String!
+    title: String!
+    category: String!
+    description: String
+    ownerPersonId: String
+    reviewIntervalMonths: Int!
+  ): HrKarkunDocumentType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+  updateHrKarkunDocument(
+    _id: String!
+    version: Int!
+    documentNo: String!
+    title: String!
+    category: String!
+    description: String
+    ownerPersonId: String
+    reviewIntervalMonths: Int!
+  ): HrKarkunDocumentType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+  markHrKarkunDocumentObsolete(_id: String!): HrKarkunDocumentType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+  reactivateHrKarkunDocument(_id: String!): HrKarkunDocumentType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+  # Reviewed and still right: the next review is one interval later.
+  recordHrKarkunDocumentReview(_id: String!, reviewedOn: String, remarks: String): HrKarkunDocumentType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_APPROVE_DOCUMENTS])
+
+  createHrKarkunDocumentRevision(documentId: String!, changeSummary: String): HrKarkunDocumentRevisionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+  updateHrKarkunDocumentRevision(_id: String!, changeSummary: String): HrKarkunDocumentRevisionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+  submitHrKarkunDocumentRevision(_id: String!): HrKarkunDocumentRevisionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+  withdrawHrKarkunDocumentRevision(_id: String!): HrKarkunDocumentRevisionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+  returnHrKarkunDocumentRevision(_id: String!, returnReason: String!): HrKarkunDocumentRevisionType
+    @checkPermissions(permissions: [HR_KARKUNS_APPROVE_DOCUMENTS])
+  approveHrKarkunDocumentRevision(_id: String!, effectiveDate: String): HrKarkunDocumentRevisionType
+    @checkPermissions(permissions: [HR_KARKUNS_APPROVE_DOCUMENTS])
+
+  # Replaces the whole set.
+  setHrKarkunDocumentAssignments(
+    documentId: String!
+    dutyIds: [String]!
+    teamIds: [String]!
+    personIds: [String]!
+  ): HrKarkunDocumentType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+  # Returns how many acknowledgements were recorded.
+  recordHrKarkunDocumentAcknowledgements(
+    documentId: String!
+    personIds: [String]!
+    acknowledgedOn: String
+  ): Int
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+  removeHrKarkunDocumentAcknowledgement(_id: String!): Int
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+}
+
+type HrKarkunFileType {
+  _id: String
+  # competence, training-session, document-revision, ncr or audit
+  ownerType: String
+  ownerId: String
+  name: String
+  fileName: String
+  mimeType: String
+  size: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type HrKarkunFileUploadType {
+  uploadId: String
+  # PUT the file here with the Content-Type below.
+  url: String
+  contentType: String
+}
+
+type HrKarkunFileDownloadType {
+  url: String
+  fileName: String
+  mimeType: String
+}
+
+extend type Query {
+  # The permission of the kind of record is checked in the resolver.
+  hrKarkunFiles(ownerType: String!, ownerId: String!): [HrKarkunFileType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_APPROVE_DOCUMENTS, HR_KARKUNS_MANAGE_CAPA])
+  hrKarkunFileDownload(_id: String!, inline: Boolean): HrKarkunFileDownloadType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_APPROVE_DOCUMENTS, HR_KARKUNS_MANAGE_CAPA])
+}
+
+extend type Mutation {
+  # Step 1 of an upload: get a URL, PUT the file to it, then complete.
+  createHrKarkunFileUpload(
+    ownerType: String!
+    ownerId: String!
+    fileName: String!
+    mimeType: String!
+    size: Int!
+    name: String
+  ): HrKarkunFileUploadType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_MANAGE_CAPA])
+  completeHrKarkunFileUpload(uploadId: String!): HrKarkunFileType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_MANAGE_CAPA])
+  abortHrKarkunFileUpload(uploadId: String!): Boolean
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_MANAGE_CAPA])
+  deleteHrKarkunFile(_id: String!): Boolean
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_MANAGE_CAPA])
+}
+
+type HrKarkunInductionTemplateItemType {
+  _id: String
+  title: String
+  # A karkun document to acknowledge, or a karkun training course to attend.
+  documentId: String
+  courseId: String
+
+  document: HrKarkunDocumentType
+  course: HrKarkunTrainingCourseType
+}
+
+input HrKarkunInductionTemplateItemInput {
+  _id: String
+  title: String!
+  documentId: String
+  courseId: String
+}
+
+type HrKarkunInductionTemplateType {
+  _id: String
+  name: String
+  # Empty: the default, for karkuns whose duties have no template of their own.
+  dutyIds: [String]
+  items: [HrKarkunInductionTemplateItemType]
+  isActive: Boolean
+
+  duties: [DutyType]
+  # Inductions started from it; a used template can't be deleted.
+  usedCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type HrKarkunInductionItemType {
+  _id: String
+  title: String
+  documentId: String
+  courseId: String
+  completedOn: String
+  completedBy: String
+  remarks: String
+
+  document: HrKarkunDocumentType
+  course: HrKarkunTrainingCourseType
+}
+
+type HrKarkunInductionType {
+  _id: String
+  personId: String
+  templateId: String
+  templateName: String
+  startedOn: String
+  items: [HrKarkunInductionItemType]
+  # open, completed or cancelled
+  status: String
+  completedAt: String
+  cancelledAt: String
+  cancelledBy: String
+  version: Int
+
+  person: PersonType
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+extend type Query {
+  allHrKarkunInductionTemplates: [HrKarkunInductionTemplateType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_TRAINING, HR_MANAGE_KARKUNS_SETUP_DATA])
+  # The karkun's latest induction that wasn't cancelled.
+  hrKarkunInduction(personId: String!): HrKarkunInductionType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_TRAINING])
+  # Every induction of the karkun, cancelled ones included, newest first.
+  hrKarkunInductionsByPersonId(personId: String!): [HrKarkunInductionType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_TRAINING])
+}
+
+extend type Mutation {
+  createHrKarkunInductionTemplate(
+    name: String!
+    dutyIds: [String]
+    items: [HrKarkunInductionTemplateItemInput]!
+    isActive: Boolean!
+  ): HrKarkunInductionTemplateType
+    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+  updateHrKarkunInductionTemplate(
+    _id: String!
+    name: String!
+    dutyIds: [String]
+    items: [HrKarkunInductionTemplateItemInput]!
+    isActive: Boolean!
+  ): HrKarkunInductionTemplateType
+    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+  removeHrKarkunInductionTemplate(_id: String!): Int
+    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+
+  # Empty templateId: the template of one of the karkun's duties, else the default.
+  startHrKarkunInduction(personId: String!, templateId: String, startedOn: String): HrKarkunInductionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+  completeHrKarkunInductionItem(
+    _id: String!
+    version: Int!
+    itemId: String!
+    completedOn: String
+    remarks: String
+  ): HrKarkunInductionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+  reopenHrKarkunInductionItem(_id: String!, version: Int!, itemId: String!): HrKarkunInductionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+  cancelHrKarkunInduction(_id: String!): HrKarkunInductionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+}
+
+type HrKarkunNcrActionType {
+  _id: String
+  description: String
+  ownerPersonId: String
+  dueDate: String
+  completedOn: String
+  completedBy: String
+  remarks: String
+
+  owner: PersonType
+  isOverdue: Boolean
+}
+
+type HrKarkunNcrVerificationType {
+  effective: Boolean
+  remarks: String
+  verifiedOn: String
+  verifiedBy: String
+}
+
+type HrKarkunNcrType {
+  _id: String
+  ncrNo: String
+  title: String
+  raisedOn: String
+  dutyId: String
+  # A location of the duty.
+  locationId: String
+  # The karkun it is about.
+  personId: String
+  # audit, incident, complaint, grievance or other
+  source: String
+  sourceRefId: String
+  # minor, major or critical
+  severity: String
+  description: String
+  rootCause: String
+  isRestricted: Boolean
+  # open, investigating, action-planned, implemented, verified, closed or cancelled
+  status: String
+  actions: [HrKarkunNcrActionType]
+  verifications: [HrKarkunNcrVerificationType]
+  closedAt: String
+  closedBy: String
+  cancelledAt: String
+  cancelledBy: String
+  cancellationReason: String
+  version: Int
+
+  duty: DutyType
+  location: DutyLocationType
+  person: PersonType
+  overdueActionCount: Int
+  fileCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedHrKarkunNcrType {
+  totalResults: Int
+  data: [HrKarkunNcrType]
+}
+
+# Restricted NCRs are hidden from everyone without HR_KARKUNS_VIEW_RESTRICTED_CAPA.
+extend type Query {
+  pagedHrKarkunNcrs(
+    statuses: [String]
+    severity: String
+    source: String
+    dutyId: String
+    personId: String
+    overdueActions: Boolean
+    pageIndex: String
+    pageSize: String
+  ): PagedHrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_CAPA])
+  hrKarkunNcrById(_id: String!): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_CAPA])
+
+  # Karkuns of Multan, to say who an NCR is about or who owns an action.
+  pagedHrKarkunNcrKarkuns(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+}
+
+extend type Mutation {
+  createHrKarkunNcr(
+    title: String!
+    raisedOn: String
+    dutyId: String
+    locationId: String
+    personId: String
+    source: String!
+    severity: String!
+    description: String!
+    rootCause: String
+    isRestricted: Boolean
+  ): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  updateHrKarkunNcr(
+    _id: String!
+    version: Int!
+    title: String!
+    raisedOn: String
+    dutyId: String
+    locationId: String
+    personId: String
+    source: String!
+    severity: String!
+    description: String!
+    rootCause: String
+    isRestricted: Boolean
+  ): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+
+  addHrKarkunNcrAction(
+    ncrId: String!
+    description: String!
+    ownerPersonId: String
+    dueDate: String!
+  ): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  updateHrKarkunNcrAction(
+    ncrId: String!
+    actionId: String!
+    description: String!
+    ownerPersonId: String
+    dueDate: String!
+  ): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  removeHrKarkunNcrAction(ncrId: String!, actionId: String!): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  completeHrKarkunNcrAction(
+    ncrId: String!
+    actionId: String!
+    completedOn: String
+    remarks: String
+  ): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+
+  startHrKarkunNcrInvestigation(_id: String!): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  planHrKarkunNcrActions(_id: String!): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  markHrKarkunNcrImplemented(_id: String!): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  verifyHrKarkunNcr(
+    _id: String!
+    effective: Boolean!
+    verifiedOn: String
+    remarks: String
+  ): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  closeHrKarkunNcr(_id: String!): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+  cancelHrKarkunNcr(_id: String!, cancellationReason: String): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+}
+
+type HrKarkunQmsCompetenceFiguresType {
+  required: Int
+  met: Int
+  coveragePercent: Float
+  expiring: Int
+  expired: Int
+  missing: Int
+}
+
+# Marked attendance only (present, late, absent).
+type HrKarkunQmsAttendanceFiguresType {
+  marked: Int
+  present: Int
+  late: Int
+  absent: Int
+  presentPercent: Float
+  latePercent: Float
+  absentPercent: Float
+}
+
+type HrKarkunQmsDutyFiguresType {
+  dutyId: String
+  # Karkuns on the duty's teams.
+  karkuns: Int
+  required: Int
+  met: Int
+  coveragePercent: Float
+  missing: Int
+  expiring: Int
+  expired: Int
+  # The last 90 days.
+  attendance: HrKarkunQmsAttendanceFiguresType
+
+  duty: DutyType
+}
+
+type HrKarkunQmsTrainingFiguresType {
+  # This year.
+  sessionsCompleted: Int
+  karkunsTrained: Int
+}
+
+type HrKarkunQmsDocumentFiguresType {
+  active: Int
+  audience: Int
+  acknowledged: Int
+  acknowledgementPercent: Float
+  reviewDue: Int
+}
+
+type HrKarkunQmsInductionFiguresType {
+  open: Int
+  # Open more than 30 days.
+  overdue: Int
+}
+
+type HrKarkunQmsCapaFiguresType {
+  # Every NCR not yet closed (or cancelled), those awaiting closure included.
+  openNcrs: Int
+  # Verified, waiting to be closed.
+  awaitingClosure: Int
+  overdueActions: Int
+}
+
+type HrKarkunQmsAttendanceWindowType {
+  # YYYY-MM-DD (Karachi), the last 90 days.
+  fromDate: String
+  toDate: String
+  marked: Int
+  present: Int
+  late: Int
+  absent: Int
+  presentPercent: Float
+  latePercent: Float
+  absentPercent: Float
+  # Karkuns on the teams with no day on duty (present or late) in the window.
+  karkunsWithoutDuty: Int
+  karkunsWithoutDutyIds: [String]
+}
+
+type HrKarkunQmsAlertType {
+  key: String
+  count: Int
+  message: String
+}
+
+type HrKarkunQmsDashboardType {
+  asOf: String
+  # Karkuns on the teams of the duty (or of every non-mehfil duty).
+  activeKarkuns: Int
+  competence: HrKarkunQmsCompetenceFiguresType
+  perDuty: [HrKarkunQmsDutyFiguresType]
+  training: HrKarkunQmsTrainingFiguresType
+  documents: HrKarkunQmsDocumentFiguresType
+  inductions: HrKarkunQmsInductionFiguresType
+  capa: HrKarkunQmsCapaFiguresType
+  attendance: HrKarkunQmsAttendanceWindowType
+  # For the duty when one is given, else across every duty.
+  alerts: [HrKarkunQmsAlertType]
+}
+
+# Restricted NCRs only count for users with HR_KARKUNS_VIEW_RESTRICTED_CAPA.
+extend type Query {
+  hrKarkunQmsDashboard(dutyId: String): HrKarkunQmsDashboardType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS])
+  hrKarkunQmsAlerts: [HrKarkunQmsAlertType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS])
+}
+
+type HrKarkunServiceTeamType {
+  teamId: String
+  teamName: String
+  dutyId: String
+  # The location and shift the team covers, if assigned.
+  locationId: String
+  shiftId: String
+  isCoordinator: Boolean
+
+  duty: DutyType
+  location: DutyLocationType
+  shift: DutyShiftType
+}
+
+type HrKarkunServiceAttendanceFiguresType {
+  # Distinct dates on a day's duty.
+  daysOnDuty: Int
+  # Shifts on duty (a day can have more than one).
+  shifts: Int
+  present: Int
+  late: Int
+  absent: Int
+  unmarked: Int
+  # Present or late, out of the shifts with attendance marked.
+  reliabilityPercent: Float
+}
+
+type HrKarkunServiceAttendanceType {
+  # YYYY-MM-DD
+  firstDutyDate: String
+  lastDutyDate: String
+  allTime: HrKarkunServiceAttendanceFiguresType
+  lastTwelveMonths: HrKarkunServiceAttendanceFiguresType
+}
+
+type HrKarkunServiceTrainingSessionType {
+  sessionId: String
+  courseId: String
+  title: String
+  scheduledOn: String
+  # present or absent
+  attendance: String
+  # pass, fail or n/a
+  result: String
+}
+
+type HrKarkunServiceTrainingType {
+  sessionsAttended: Int
+  sessionsPassed: Int
+  # Completed sessions the karkun was on, newest first.
+  sessions: [HrKarkunServiceTrainingSessionType]
+}
+
+type HrKarkunServiceDocumentsType {
+  # Active documents with an approved revision that apply to the karkun.
+  applicable: Int
+  # Of those, how many have the current revision acknowledged.
+  acknowledged: Int
+}
+
+type HrKarkunServiceRecordType {
+  personId: String
+  teams: [HrKarkunServiceTeamType]
+  attendance: HrKarkunServiceAttendanceType
+  training: HrKarkunServiceTrainingType
+  # Current competence records that haven't expired.
+  currentCompetences: Int
+  inductionsCompleted: Int
+  documents: HrKarkunServiceDocumentsType
+
+  person: PersonType
+}
+
+extend type Query {
+  hrKarkunServiceRecord(personId: String!): HrKarkunServiceRecordType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_MANAGE_CAPA])
+}
+
+type HrKarkunTrainingCourseCompetencyType {
+  competencyId: String
+  # The level passing the course gives.
+  level: Int
+
+  competency: HrKarkunCompetencyType
+}
+
+input HrKarkunTrainingCourseCompetencyInput {
+  competencyId: String!
+  level: Int!
+}
+
+type HrKarkunTrainingCourseType {
+  _id: String
+  title: String
+  description: String
+  competencies: [HrKarkunTrainingCourseCompetencyType]
+  durationHours: Float
+  # internal or external
+  deliveryType: String
+  isActive: Boolean
+
+  # Sessions of it; a course with sessions can't be deleted.
+  usedCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type HrKarkunTrainingAttendeeType {
+  personId: String
+  # present or absent, once the session is completed.
+  attendance: String
+  # pass, fail or n/a
+  result: String
+  score: Float
+  remarks: String
+
+  person: PersonType
+}
+
+input HrKarkunTrainingAttendeeResultInput {
+  personId: String!
+  attendance: String!
+  result: String
+  score: Float
+  remarks: String
+}
+
+type HrKarkunTrainingSessionType {
+  _id: String
+  courseId: String
+  title: String
+  scheduledOn: String
+  endsOn: String
+  trainerPersonId: String
+  trainerName: String
+  venue: String
+  remarks: String
+  # planned, completed or cancelled
+  status: String
+  attendees: [HrKarkunTrainingAttendeeType]
+  completedAt: String
+  completedBy: String
+  cancelledAt: String
+  cancelledBy: String
+  cancellationReason: String
+  version: Int
+
+  course: HrKarkunTrainingCourseType
+  trainer: PersonType
+  attendeeCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedHrKarkunTrainingSessionType {
+  totalResults: Int
+  data: [HrKarkunTrainingSessionType]
+}
+
+type HrKarkunTrainingNeedPersonType {
+  personId: String
+  competencyIds: [String]
+
+  person: PersonType
+  competencies: [HrKarkunCompetencyType]
+}
+
+# The karkuns whose gaps a course would close.
+type HrKarkunTrainingNeedType {
+  courseId: String
+  people: [HrKarkunTrainingNeedPersonType]
+
+  course: HrKarkunTrainingCourseType
+}
+
+extend type Query {
+  allHrKarkunTrainingCourses: [HrKarkunTrainingCourseType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_TRAINING, HR_MANAGE_KARKUNS_SETUP_DATA])
+
+  pagedHrKarkunTrainingSessions(
+    statuses: [String]
+    courseId: String
+    fromDate: String
+    toDate: String
+    pageIndex: String
+    pageSize: String
+  ): PagedHrKarkunTrainingSessionType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_TRAINING])
+  hrKarkunTrainingSessionById(_id: String!): HrKarkunTrainingSessionType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_TRAINING])
+  # Every session the karkun was on, newest first.
+  hrKarkunTrainingSessionsByPersonId(personId: String!): [HrKarkunTrainingSessionType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING])
+  # Empty dutyId means every duty that requires something.
+  hrKarkunTrainingNeeds(dutyId: String): [HrKarkunTrainingNeedType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_TRAINING])
+
+  # Karkuns of Multan, to add to a training session.
+  pagedHrKarkunTrainingKarkuns(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+  # Karkuns of Multan, to pick an internal trainer.
+  pagedHrKarkunTrainingTrainers(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+}
+
+extend type Mutation {
+  createHrKarkunTrainingCourse(
+    title: String!
+    description: String
+    competencies: [HrKarkunTrainingCourseCompetencyInput]!
+    durationHours: Float
+    deliveryType: String!
+    isActive: Boolean!
+  ): HrKarkunTrainingCourseType
+    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+  updateHrKarkunTrainingCourse(
+    _id: String!
+    title: String!
+    description: String
+    competencies: [HrKarkunTrainingCourseCompetencyInput]!
+    durationHours: Float
+    deliveryType: String!
+    isActive: Boolean!
+  ): HrKarkunTrainingCourseType
+    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+  removeHrKarkunTrainingCourse(_id: String!): Int
+    @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
+
+  createHrKarkunTrainingSession(
+    courseId: String!
+    title: String
+    scheduledOn: String!
+    endsOn: String
+    trainerPersonId: String
+    trainerName: String
+    venue: String
+    remarks: String
+    attendeePersonIds: [String]
+  ): HrKarkunTrainingSessionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+  updateHrKarkunTrainingSession(
+    _id: String!
+    version: Int!
+    title: String
+    scheduledOn: String!
+    endsOn: String
+    trainerPersonId: String
+    trainerName: String
+    venue: String
+    remarks: String
+  ): HrKarkunTrainingSessionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+  addHrKarkunTrainingAttendees(_id: String!, personIds: [String]!): HrKarkunTrainingSessionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+  removeHrKarkunTrainingAttendee(_id: String!, personId: String!): HrKarkunTrainingSessionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+  # Records every attendee's attendance and result; those who passed get the
+  # course's competencies.
+  completeHrKarkunTrainingSession(
+    _id: String!
+    version: Int!
+    results: [HrKarkunTrainingAttendeeResultInput]!
+  ): HrKarkunTrainingSessionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+  cancelHrKarkunTrainingSession(_id: String!, cancellationReason: String): HrKarkunTrainingSessionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
 }
 
 # Karkun management. Gated by the karkun permissions only, and each operation
@@ -4292,7 +5644,19 @@ type TeamType {
 
 extend type Query {
   allTeams: [TeamType]
-    @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS, HR_MANAGE_KARKUNS_SETUP_DATA])
+    @checkPermissions(
+      permissions: [
+        HR_VIEW_KARKUNS,
+        HR_MANAGE_KARKUNS,
+        HR_MANAGE_KARKUNS_SETUP_DATA,
+        HR_KARKUNS_VIEW_QMS,
+        HR_KARKUNS_MANAGE_COMPETENCE,
+        HR_KARKUNS_MANAGE_TRAINING,
+        HR_KARKUNS_MANAGE_DOCUMENTS,
+        HR_KARKUNS_APPROVE_DOCUMENTS,
+        HR_KARKUNS_MANAGE_CAPA,
+      ]
+    )
 }
 
 extend type Mutation {

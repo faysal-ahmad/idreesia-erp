@@ -8,7 +8,23 @@ interface ResolverMap {
 }
 
 // The audit entries of karkun management.
-const ENTITY_TYPES = [EntityType.KARKUN];
+const ENTITY_TYPES = [
+  EntityType.KARKUN,
+  EntityType.HR_DUTY,
+  EntityType.HR_KARKUN_COMPETENCY,
+  EntityType.HR_KARKUN_COMPETENCE,
+  EntityType.HR_KARKUN_TRAINING_COURSE,
+  EntityType.HR_KARKUN_TRAINING_SESSION,
+  EntityType.HR_KARKUN_FILE,
+  EntityType.HR_KARKUN_DOCUMENT,
+  EntityType.HR_KARKUN_DOCUMENT_REVISION,
+  EntityType.HR_KARKUN_DOCUMENT_ACKNOWLEDGEMENT,
+  EntityType.HR_KARKUN_INDUCTION_TEMPLATE,
+  EntityType.HR_KARKUN_INDUCTION,
+  EntityType.HR_KARKUN_NCR,
+  EntityType.HR_KARKUN_AUDIT_CHECKLIST,
+  EntityType.HR_KARKUN_AUDIT,
+];
 
 const resolvers: ResolverMap = {
   Query: {

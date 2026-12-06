@@ -19,6 +19,12 @@ import {
   loansDataLoader,
   trainingCoursesDataLoader,
   hrDocumentsDataLoader,
+  karkunCompetenciesDataLoader,
+  karkunDocumentsDataLoader,
+  karkunTrainingCoursesDataLoader,
+  dutiesDataLoader,
+  dutyLocationsDataLoader,
+  dutyShiftsDataLoader,
 } from './hr';
 import {
   itemCategoriesDataLoader,
@@ -58,6 +64,12 @@ export function getDataLoaders() {
       competencies: competenciesDataLoader(),
       trainingCourses: trainingCoursesDataLoader(),
       hrDocuments: hrDocumentsDataLoader(),
+      karkunCompetencies: karkunCompetenciesDataLoader(),
+      karkunTrainingCourses: karkunTrainingCoursesDataLoader(),
+      karkunDocuments: karkunDocumentsDataLoader(),
+      duties: dutiesDataLoader(),
+      dutyLocations: dutyLocationsDataLoader(),
+      dutyShifts: dutyShiftsDataLoader(),
     },
     inventory: {
       itemCategories: itemCategoriesDataLoader(),

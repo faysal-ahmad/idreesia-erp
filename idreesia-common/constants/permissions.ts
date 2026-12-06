@@ -28,6 +28,13 @@ const Permissions = {
   HR_MANAGE_KARKUNS_SETUP_DATA: 'hr-karkuns-manage-setup-data',
   HR_KARKUNS_VIEW_AUDIT_LOGS: 'hr-karkuns-view-audit-logs',
   HR_KARKUNS_MANAGE_PERMISSIONS: 'hr-karkuns-manage-permissions',
+  HR_KARKUNS_VIEW_QMS: 'hr-karkuns-view-qms',
+  HR_KARKUNS_MANAGE_COMPETENCE: 'hr-karkuns-manage-competence',
+  HR_KARKUNS_MANAGE_TRAINING: 'hr-karkuns-manage-training',
+  HR_KARKUNS_MANAGE_DOCUMENTS: 'hr-karkuns-manage-documents',
+  HR_KARKUNS_APPROVE_DOCUMENTS: 'hr-karkuns-approve-documents',
+  HR_KARKUNS_MANAGE_CAPA: 'hr-karkuns-manage-capa',
+  HR_KARKUNS_VIEW_RESTRICTED_CAPA: 'hr-karkuns-view-restricted-capa',
 
   // ****************************************************************************************
   // HR - Employees Module

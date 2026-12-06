@@ -19,6 +19,9 @@ import './15-create-qms-indexes';
 import './16-create-document-indexes';
 import './17-create-appraisals';
 import './18-create-capa-indexes';
+import './19-create-karkun-qms-indexes';
+import './20-create-karkun-document-indexes';
+import './21-create-karkun-capa-indexes';
 
 Migrations.config({
   log: true,

@@ -131,6 +131,40 @@ export const HrKarkunsPermissionsData: PermissionNode = {
         },
       ],
     },
+    {
+      title: 'Quality',
+      key: 'module-hr-karkuns-quality',
+      children: [
+        {
+          title: 'View Quality Records',
+          key: PermissionConstants.HR_KARKUNS_VIEW_QMS,
+        },
+        {
+          title: 'Manage Competence',
+          key: PermissionConstants.HR_KARKUNS_MANAGE_COMPETENCE,
+        },
+        {
+          title: 'Manage Training',
+          key: PermissionConstants.HR_KARKUNS_MANAGE_TRAINING,
+        },
+        {
+          title: 'Manage Documents',
+          key: PermissionConstants.HR_KARKUNS_MANAGE_DOCUMENTS,
+        },
+        {
+          title: 'Approve Documents',
+          key: PermissionConstants.HR_KARKUNS_APPROVE_DOCUMENTS,
+        },
+        {
+          title: 'Manage Corrective Actions and Audits',
+          key: PermissionConstants.HR_KARKUNS_MANAGE_CAPA,
+        },
+        {
+          title: 'View Restricted NCRs',
+          key: PermissionConstants.HR_KARKUNS_VIEW_RESTRICTED_CAPA,
+        },
+      ],
+    },
   ],
 };
 

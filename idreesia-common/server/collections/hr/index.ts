@@ -37,6 +37,21 @@ export { default as Ncrs } from './ncrs';
 export { default as DisciplinaryActions } from './disciplinary-actions';
 export { default as AuditChecklists } from './audit-checklists';
 export { default as HrAudits } from './hr-audits';
+export { default as KarkunCompetencies } from './karkun-competencies';
+export { default as KarkunCompetences } from './karkun-competences';
+export { default as KarkunTrainingCourses } from './karkun-training-courses';
+export { default as KarkunTrainingSessions } from './karkun-training-sessions';
+export { default as KarkunFiles } from './karkun-files';
+export { default as KarkunDocuments } from './karkun-documents';
+export { default as KarkunDocumentRevisions } from './karkun-document-revisions';
+export { default as KarkunDocumentAssignments } from './karkun-document-assignments';
+export { default as KarkunDocumentAcknowledgements } from './karkun-document-acknowledgements';
+export { default as KarkunInductionTemplates } from './karkun-induction-templates';
+export { default as KarkunInductions } from './karkun-inductions';
+export { default as KarkunCounters } from './karkun-counters';
+export { default as KarkunNcrs } from './karkun-ncrs';
+export { default as KarkunAuditChecklists } from './karkun-audit-checklists';
+export { default as KarkunAudits } from './karkun-audits';
 export type {
   BenefitLine,
   BenefitTypeDocument,
@@ -79,3 +94,28 @@ export type {
   TrainingEffectiveness,
   TrainingSessionDocument,
 } from './qms-types';
+export type {
+  DutyRequirement,
+  KarkunAuditChecklistDocument,
+  KarkunAuditChecklistItem,
+  KarkunAuditDocument,
+  KarkunAuditFinding,
+  KarkunCounterDocument,
+  KarkunNcrAction,
+  KarkunNcrDocument,
+  KarkunNcrVerification,
+  KarkunCompetenceDocument,
+  KarkunCompetencyDocument,
+  KarkunDocumentAcknowledgementDocument,
+  KarkunDocumentAssignmentDocument,
+  KarkunDocumentDocument,
+  KarkunDocumentRevisionDocument,
+  KarkunFileDocument,
+  KarkunInductionDocument,
+  KarkunInductionItem,
+  KarkunInductionTemplateDocument,
+  KarkunInductionTemplateItem,
+  KarkunTrainingAttendee,
+  KarkunTrainingCourseDocument,
+  KarkunTrainingSessionDocument,
+} from './karkun-qms-types';

@@ -1,4 +1,8 @@
-import { Duties, DutyLocations, DutyShifts, Teams } from 'meteor/idreesia-common/server/collections/hr';
+import { Duties, DutyLocations, DutyShifts } from 'meteor/idreesia-common/server/collections/hr';
+import {
+  getDutyUses,
+  removeMsDuty,
+} from 'meteor/idreesia-common/server/business-logic/hr-karkuns/duty-setup';
 
 type ResolverField = ((...args: any[]) => any) | ResolverMap;
 interface ResolverMap {
@@ -16,24 +20,7 @@ const resolvers: ResolverMap = {
         { dutyId: { $eq: dutyType._id } },
         { sort: { name: 1 } }
       ).fetchAsync(),
-    canDelete: async dutyType => {
-      const shiftCount = await DutyShifts.find({
-        dutyId: { $eq: dutyType._id },
-      }).countAsync();
-      if (shiftCount > 0) return false;
-
-      const locationCount = await DutyLocations.find({
-        dutyId: { $eq: dutyType._id },
-      }).countAsync();
-      if (locationCount > 0) return false;
-
-      const teamCount = await Teams.find({
-        dutyId: { $eq: dutyType._id },
-      }).countAsync();
-      if (teamCount > 0) return false;
-
-      return true;
-    },
+    canDelete: async dutyType => (await getDutyUses(dutyType._id)).length === 0,
   },
 
   Query: {
@@ -81,7 +68,7 @@ const resolvers: ResolverMap = {
       return Duties.findOneAsync(id);
     },
 
-    removeDuty: async (obj, { _id }) => Duties.removeAsync(_id),
+    removeDuty: async (obj, { _id }) => removeMsDuty(_id),
   },
 };
 

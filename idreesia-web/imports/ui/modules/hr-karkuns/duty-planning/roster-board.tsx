@@ -8,6 +8,7 @@ import type { DutyPlanDaysQuery } from 'meteor/idreesia-common/types/client-oper
 import { AttendanceMark, asStatus } from './attendance-mark';
 import { todayInKarachi } from './dates';
 import RosterPersonName from './roster-person-name';
+import CompetenceWarning, { type CompetenceIssue } from './competence-warning';
 
 type DaysResult = NonNullable<DutyPlanDaysQuery['dutyPlanDays']>;
 type DayCard = NonNullable<NonNullable<DaysResult['days']>[number]> & {
@@ -19,6 +20,10 @@ interface DutyRosterBoardProps {
   showImages: boolean;
   loading: boolean;
   days: DayCard[];
+  /** Unmet mandatory competences of the duty, by karkun. */
+  competenceIssues?: Map<string, CompetenceIssue[]>;
+  /** Whether the user may change the days still being planned. */
+  canChange: boolean;
   onAddKarkun: (shiftId: string, date: string) => void;
   onChangeOverride: (
     shiftId: string,
@@ -64,6 +69,7 @@ const PersonRow = ({
   showAction,
   showAttendance,
   attendance,
+  issues,
   onAction,
 }: {
   karkunId: string;
@@ -76,6 +82,7 @@ const PersonRow = ({
   showAction: boolean;
   showAttendance: boolean;
   attendance: ReturnType<typeof asStatus>;
+  issues?: CompetenceIssue[];
   onAction?: () => void;
 }) => (
   <div
@@ -91,6 +98,7 @@ const PersonRow = ({
       showImage={showImage}
       showOffMark={member && off}
     />
+    <CompetenceWarning issues={issues} />
     {showAttendance ? (
       <AttendanceMark status={attendance} />
     ) : (
@@ -109,6 +117,8 @@ const DutyRosterBoard = ({
   showImages,
   loading,
   days,
+  competenceIssues,
+  canChange,
   onAddKarkun,
   onChangeOverride,
 }: DutyRosterBoardProps) => {
@@ -167,13 +177,14 @@ const DutyRosterBoard = ({
                 );
                 // Today and earlier are locked: only attendance can change.
                 const locked = !!day.locked;
+                const editable = !locked && canChange;
                 const addedKarkunIds = idsOf(slot.addedKarkunIds);
                 const absentKarkunIds = idsOf(slot.absentKarkunIds);
                 return (
                   <div key={slot.shiftId} className="duty-roster-calendar-shift">
                     <div className="duty-roster-calendar-shift-name">
                       <span>{slot.shiftName}</span>
-                      {locked ? null : (
+                      {editable ? (
                         <Dropdown
                           trigger={['click']}
                           menu={{
@@ -195,7 +206,7 @@ const DutyRosterBoard = ({
                             aria-label="Shift actions"
                           />
                         </Dropdown>
-                      )}
+                      ) : null}
                     </div>
                     {slot.teamName ? (
                       <div className="duty-roster-calendar-team">
@@ -214,9 +225,10 @@ const DutyRosterBoard = ({
                         showImage={showImages}
                         showAttendance={locked}
                         attendance={karkun.attendance}
-                        showAction={!locked}
+                        issues={competenceIssues?.get(karkun.karkunId)}
+                        showAction={editable}
                         onAction={
-                          !locked
+                          editable
                             ? () => {
                                 const absent = absentKarkunIds.filter(
                                   id => id !== karkun.karkunId
@@ -244,9 +256,10 @@ const DutyRosterBoard = ({
                         showImage={showImages}
                         showAttendance={locked}
                         attendance={karkun.attendance}
-                        showAction={!locked}
+                        issues={competenceIssues?.get(karkun.karkunId)}
+                        showAction={editable}
                         onAction={
-                          !locked
+                          editable
                             ? () =>
                                 onChangeOverride(
                                   slot.shiftId as string,

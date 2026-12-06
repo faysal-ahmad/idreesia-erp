@@ -2,7 +2,7 @@
 
 A feature of a **mehfil** (an org location of type `mehfil`) rather than a committee. A mehfil with the feature turned on defines duties, plans who is on each duty each day, and marks attendance.
 
-It is the [HR duty planning](../duty-planning-attendance.md) model without shifts, duty locations or teams: a duty has a direct roster of karkuns. The two are separate. They share no collections and no code paths; the names carry a `duties-attendance` / `Da` prefix so they don't collide with HR's duties and duty locations.
+It is the [HR duty planning](../hr-karkuns-module/design.md#duty-planning-and-attendance) model without shifts, duty locations or teams: a duty has a direct roster of karkuns. The two are separate. They share no collections and no code paths; the names carry a `duties-attendance` / `Da` prefix so they don't collide with HR's duties and duty locations.
 
 ## Contents
 

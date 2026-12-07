@@ -12,6 +12,8 @@ const SECURITY_VISITOR_BY_CNIC: TypedDocumentNode<
   query securityVisitorByCnic($cnicNumbers: [String]!) {
     securityVisitorByCnic(cnicNumbers: $cnicNumbers) {
       _id
+      isKarkun
+      isEmployee
       sharedData {
         name
         parentName

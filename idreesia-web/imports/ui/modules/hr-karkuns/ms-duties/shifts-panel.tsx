@@ -19,12 +19,14 @@ export interface DutyShiftRow {
 }
 
 interface Props {
+  /** Whether the user may change the duty's setup. */
+  canManage: boolean;
   shifts: DutyShiftRow[];
   onAdd: () => void;
   onEdit: (shift: DutyShiftRow) => void;
 }
 
-const DutyShiftsPanel = ({ shifts, onAdd, onEdit }: Props) => {
+const DutyShiftsPanel = ({ canManage, shifts, onAdd, onEdit }: Props) => {
   const [removeDutyShift] = useMutation(REMOVE_DUTY_SHIFT, {
     refetchQueries: ['listAllMSDuties', 'composerAllMSDuties'],
   });
@@ -40,15 +42,18 @@ const DutyShiftsPanel = ({ shifts, onAdd, onEdit }: Props) => {
       title: 'Shift Name',
       dataIndex: 'name',
       key: 'name',
-      render: (text: string, record: DutyShiftRow) => (
-        <Button
-          type="link"
-          style={{ padding: 0, height: 'auto' }}
-          onClick={() => onEdit(record)}
-        >
-          {text}
-        </Button>
-      ),
+      render: (text: string, record: DutyShiftRow) =>
+        canManage ? (
+          <Button
+            type="link"
+            style={{ padding: 0, height: 'auto' }}
+            onClick={() => onEdit(record)}
+          >
+            {text}
+          </Button>
+        ) : (
+          text
+        ),
     },
     {
       title: 'Urdu Name',
@@ -80,7 +85,7 @@ const DutyShiftsPanel = ({ shifts, onAdd, onEdit }: Props) => {
       key: 'action',
       width: 72,
       render: (_text: unknown, record: DutyShiftRow) => {
-        if (!record.canDelete) return null;
+        if (!canManage || !record.canDelete) return null;
 
         return (
           <div className="list-actions-column">
@@ -104,9 +109,11 @@ const DutyShiftsPanel = ({ shifts, onAdd, onEdit }: Props) => {
     <div>
       <div className="duty-expanded-header">
         <div className="duty-expanded-title">Shifts</div>
-        <Button size="small" icon={<PlusOutlined />} onClick={onAdd}>
-          Add Shift
-        </Button>
+        {canManage ? (
+          <Button size="small" icon={<PlusOutlined />} onClick={onAdd}>
+            Add Shift
+          </Button>
+        ) : null}
       </div>
       <Table
         rowKey="_id"

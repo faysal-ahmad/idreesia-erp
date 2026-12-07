@@ -2,7 +2,12 @@ import {
   Duties,
   DutyShifts,
 } from 'meteor/idreesia-common/server/collections/hr';
-import { shiftIsPlanned } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/duty-planning';
+import {
+  createDutyShift,
+  getDutyShiftUses,
+  removeDutyShift,
+  updateDutyShift,
+} from 'meteor/idreesia-common/server/business-logic/hr-karkuns/duty-setup';
 
 type ResolverField = ((...args: any[]) => any) | ResolverMap;
 interface ResolverMap {
@@ -12,7 +17,8 @@ interface ResolverMap {
 const resolvers: ResolverMap = {
   DutyShiftType: {
     duty: async dutyShiftType => Duties.findOneAsync(dutyShiftType.dutyId),
-    canDelete: async dutyShiftType => !(await shiftIsPlanned(dutyShiftType._id)),
+    canDelete: async dutyShiftType =>
+      (await getDutyShiftUses(dutyShiftType._id)).length === 0,
   },
 
   Query: {
@@ -26,19 +32,10 @@ const resolvers: ResolverMap = {
       { name, urduName, dutyId, startTime, endTime },
       { user }
     ) => {
-      const date = new Date();
-      const dutyShiftId = await DutyShifts.insertAsync({
-        name,
-        ...(urduName ? { urduName } : {}),
-        dutyId,
-        startTime,
-        endTime,
-        createdAt: date,
-        createdBy: user._id,
-        updatedAt: date,
-        updatedBy: user._id,
-      });
-
+      const dutyShiftId = await createDutyShift(
+        { name, urduName, dutyId, startTime, endTime },
+        user
+      );
       return DutyShifts.findOneAsync(dutyShiftId);
     },
 
@@ -47,32 +44,11 @@ const resolvers: ResolverMap = {
       { _id, name, urduName, dutyId, startTime, endTime },
       { user }
     ) => {
-      const date = new Date();
-      await DutyShifts.updateAsync(_id, {
-        $set: {
-          name,
-          dutyId,
-          startTime,
-          endTime,
-          updatedAt: date,
-          updatedBy: user._id,
-          ...(urduName ? { urduName } : {}),
-        },
-        ...(urduName ? {} : { $unset: { urduName: '' } }),
-      });
-
+      await updateDutyShift(_id, { name, urduName, dutyId, startTime, endTime }, user);
       return DutyShifts.findOneAsync(_id);
     },
 
-    removeDutyShift: async (obj, { _id }) => {
-      if (await shiftIsPlanned(_id)) {
-        throw new Error(
-          'This shift cannot be deleted as it is currently in use.'
-        );
-      }
-
-      return DutyShifts.removeAsync(_id);
-    },
+    removeDutyShift: async (obj, { _id }) => removeDutyShift(_id),
   },
 };
 

@@ -2,6 +2,10 @@ export {
   disableCommitteeFeature,
   enableCommitteeFeature,
 } from './committee-features';
+export {
+  createCommittee,
+  type CreateCommitteeInput,
+} from './committee-create';
 export { moveCommittee } from './committee-location';
 export {
   getCommitteeChatGroupId,

@@ -23,6 +23,16 @@ describe('ensureKarkuns', () => {
     await expect(ensureKarkuns([null, undefined])).resolves.toBeUndefined();
   });
 
+  it('accepts a deleted karkun unless deleted karkuns are excluded', async () => {
+    await seed();
+    await People.insertAsync({ _id: 'k3', isKarkun: true, deletedAt: new Date() } as any);
+    await expect(ensureKarkuns(['k1', 'k3'])).resolves.toBeUndefined();
+    await expect(ensureKarkuns(['k1', 'k3'], { excludeDeleted: true })).rejects.toThrow(
+      'Please select a valid karkun.'
+    );
+    await expect(ensureKarkuns(['k1'], { excludeDeleted: true })).resolves.toBeUndefined();
+  });
+
   it.each([
     ['a person who is not a karkun', ['k1', 'v1']],
     ['an unknown id', ['k1', 'missing']],

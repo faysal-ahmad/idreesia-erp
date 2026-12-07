@@ -98,6 +98,7 @@ interface DayAttendanceDocument {
 
 interface PersonDocument {
   _id: string;
+  deletedAt?: Date | null;
   sharedData?: {
     name?: string | null;
     imageKey?: string | null;
@@ -174,6 +175,12 @@ async function loadPeople(ids: string[]): Promise<Map<string, PersonDocument>> {
     _id: { $in: unique },
   }).fetchAsync()) as PersonDocument[];
   return new Map(people.map(person => [person._id, person]));
+}
+
+// A deleted karkun is left out of days still being planned (and of the day
+// locked when it starts), whatever team or day change still names them.
+function isDeleted(people: Map<string, PersonDocument>, karkunId: string) {
+  return !!people.get(karkunId)?.deletedAt;
 }
 
 function personName(people: Map<string, PersonDocument>, karkunId: string) {
@@ -295,6 +302,7 @@ function composeKarkuns(args: {
       if (!member?.karkunId || byKarkun.has(member.karkunId)) return;
       if (!teamMemberAvailable(member, weekday)) return;
       if (absentKarkunIds.includes(member.karkunId)) return;
+      if (isDeleted(people, member.karkunId)) return;
       byKarkun.set(member.karkunId, {
         karkunId: member.karkunId,
         name: personName(people, member.karkunId),
@@ -306,6 +314,7 @@ function composeKarkuns(args: {
   }
 
   addedKarkunIds.forEach(karkunId => {
+    if (isDeleted(people, karkunId)) return;
     const existing = byKarkun.get(karkunId);
     if (existing) {
       existing.addedForDay = true;
@@ -458,24 +467,6 @@ export async function teamIsAssigned(teamId: string) {
   return count > 0;
 }
 
-async function isPlanned(selector: { shiftId: string } | { locationId: string }) {
-  const assignments = await DutyTeamAssignments.find(selector).countAsync();
-  if (assignments > 0) return true;
-  const overrides = await DutyDayOverrides.find({
-    ...selector,
-    date: { $gt: todayInKarachi() },
-  }).countAsync();
-  return overrides > 0;
-}
-
-export async function shiftIsPlanned(shiftId: string) {
-  return isPlanned({ shiftId });
-}
-
-export async function locationIsPlanned(locationId: string) {
-  return isPlanned({ locationId });
-}
-
 export async function getTeamAssignment(teamId: string) {
   return (await DutyTeamAssignments.findOneAsync({ teamId })) as
     | TeamAssignmentDocument
@@ -586,7 +577,10 @@ export async function setDutyDayOverride(args: {
   const absentKarkunIds = uniqueIds(args.absentKarkunIds).filter(
     karkunId => !addedKarkunIds.includes(karkunId)
   );
-  await ensureKarkuns([...addedKarkunIds, ...absentKarkunIds]);
+  // A deleted karkun can't be added to a day; one already marked absent may
+  // stay so.
+  await ensureKarkuns(addedKarkunIds, { excludeDeleted: true });
+  await ensureKarkuns(absentKarkunIds);
 
   const selector = { ...key, shiftId: args.shiftId, date: args.date };
   const existing = (await DutyDayOverrides.findOneAsync(selector)) as
@@ -705,7 +699,7 @@ function buildDaysSlot(args: {
 
   // Team members marked absent for the day are listed as off.
   absentKarkunIds.forEach(karkunId => {
-    if (listed.has(karkunId)) return;
+    if (listed.has(karkunId) || isDeleted(args.people, karkunId)) return;
     const member = (args.team?.members ?? []).find(
       item => item?.karkunId === karkunId
     );

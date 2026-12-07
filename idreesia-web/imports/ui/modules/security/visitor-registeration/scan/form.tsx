@@ -11,6 +11,7 @@ import ScanCnic from '/imports/ui/modules/helpers/controls/cnic/scan-cnic';
 import SearchByPicture from '/imports/ui/modules/helpers/controls/picture/search-by-picture';
 import SearchResult from './search-result';
 import FaceSearchResult from './face-search-result';
+import useCanCreateVisitors from '../use-can-create-visitors';
 
 type Props = RouteComponentProps;
 
@@ -21,6 +22,7 @@ type Search =
   | { kind: 'face'; vector: number[] };
 
 const Form = ({ history }: Props) => {
+  const canCreateVisitors = useCanCreateVisitors();
   useBreadcrumbs(['Security', 'Visitor Registration']);
 
   const manualCnicRef = useRef<HTMLInputElement | null>(null);
@@ -99,16 +101,18 @@ const Form = ({ history }: Props) => {
             </Col>
           </Row>
         </Col>
-        <Col order={2}>
-          <Button
-            size="large"
-            icon={<UserAddOutlined />}
-            type="primary"
-            onClick={handleNewVisitor}
-          >
-            New Visitor Registration
-          </Button>
-        </Col>
+        {canCreateVisitors ? (
+          <Col order={2}>
+            <Button
+              size="large"
+              icon={<UserAddOutlined />}
+              type="primary"
+              onClick={handleNewVisitor}
+            >
+              New Visitor Registration
+            </Button>
+          </Col>
+        ) : null}
       </Row>
       <Row>
         <Divider />

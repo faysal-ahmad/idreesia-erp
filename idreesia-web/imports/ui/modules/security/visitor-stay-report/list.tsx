@@ -18,6 +18,7 @@ import { SortableColumnHeader } from '/imports/ui/modules/helpers/controls';
 
 import ListFilter, { StayReportFilterChips } from './list-filter';
 import FixSpelling from './fix-spelling';
+import useCanEditVisitors from '../visitor-registeration/use-can-edit-visitors';
 import ViewForm from '../visitor-stays/view-form';
 import type { PageParams } from './list-container';
 
@@ -85,6 +86,8 @@ interface ListProps {
   refreshData?: () => Promise<unknown>;
   loading?: boolean;
   pagedVisitorStays?: PagedVisitorStays;
+  // Fixing a name's spelling needs the Edit Visitors permission.
+  canEditVisitors: boolean;
 }
 
 interface ListState {
@@ -300,16 +303,19 @@ class List extends Component<ListProps, ListState> {
     key: 'stayAllowedBy',
     dataIndex: 'stayAllowedBy',
     width: 160,
-    render: (text: string) => (
-      <div
-        style={LinkStyle}
-        onClick={() => {
-          this.handleFixSpellingShow(SPELLING_TYPE.NAME, text);
-        }}
-      >
-        {text}
-      </div>
-    ),
+    render: (text: string) =>
+      this.props.canEditVisitors ? (
+        <div
+          style={LinkStyle}
+          onClick={() => {
+            this.handleFixSpellingShow(SPELLING_TYPE.NAME, text);
+          }}
+        >
+          {text}
+        </div>
+      ) : (
+        text
+      ),
   };
 
   getColumns = () => [
@@ -533,6 +539,7 @@ interface ListWithDataProps extends Omit<
   | 'pagedVisitorStays'
   | 'loading'
   | 'refreshData'
+  | 'canEditVisitors'
 > {}
 
 const ListWithData = (props: ListWithDataProps) => {
@@ -546,6 +553,7 @@ const ListWithData = (props: ListWithDataProps) => {
       queryString: reportQueryString,
     },
   });
+  const canEditVisitors = useCanEditVisitors();
   const [fixNameSpelling] = useMutation(FIX_NAME_SPELLING, {
     refetchQueries: ['pagedSecurityVisitors', 'reportPagedVisitorStays'],
   });
@@ -590,6 +598,7 @@ const ListWithData = (props: ListWithDataProps) => {
       loading={loading}
       pagedVisitorStays={pagedVisitorStays}
       fixNameSpelling={fixNameSpelling}
+      canEditVisitors={canEditVisitors}
       refreshData={refetch}
     />
   );

@@ -1,39 +1,29 @@
 import { People } from 'meteor/idreesia-common/server/collections/common';
-import { OrgLocations } from 'meteor/idreesia-common/server/collections/admin';
-import { OrgLocationTypes } from 'meteor/idreesia-common/constants/organization';
-import { DataSource } from 'meteor/idreesia-common/constants';
-import {
-  createPerson,
-  karkunToPerson,
-  removePerson,
-  searchPeople,
-} from 'meteor/idreesia-common/server/business-logic/common';
+import { searchPeople } from 'meteor/idreesia-common/server/business-logic/common';
+import { findMultanCityLocation } from 'meteor/idreesia-common/server/business-logic/common/people/picker-people';
 
 import { promoteToKarkun } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/promote-karkun';
+import {
+  createHrKarkun,
+  deleteHrKarkun,
+  updateHrKarkun,
+} from 'meteor/idreesia-common/server/business-logic/hr-karkuns/hr-karkun-mutations';
 import {
   HR_KARKUN_SELECTOR,
   addHrPersonAttachment,
   removeHrPersonAttachment,
   setHrPersonImage,
-  updateHrPerson,
 } from 'meteor/idreesia-common/server/business-logic/hr-common/hr-people';
 import {
   searchHrKarkunCandidatePeople,
   searchHrPickerKarkuns,
 } from 'meteor/idreesia-common/server/business-logic/hr-common/picker-karkuns';
 
-// HR karkuns all belong to Multan.
-const getMultanCity = async () => {
-  const pakistan = await OrgLocations.findOneAsync({
-    name: 'Pakistan',
-    type: OrgLocationTypes.COUNTRY,
-  });
-  if (!pakistan) return null;
-  return OrgLocations.findOneAsync({
-    name: 'Multan',
-    type: OrgLocationTypes.CITY,
-    allParentIds: pakistan._id,
-  });
+// Karkuns of this module, leaving out deleted ones (as its list and every
+// change to a karkun do).
+const CURRENT_HR_KARKUN_SELECTOR = {
+  ...HR_KARKUN_SELECTOR,
+  deletedAt: { $exists: false },
 };
 
 type ResolverField = ((...args: any[]) => any) | ResolverMap;
@@ -44,13 +34,13 @@ interface ResolverMap {
 const resolvers: ResolverMap = {
   Query: {
     hrKarkunById: async (obj, { _id }) =>
-      People.findOneAsync({ _id: { $eq: _id }, ...HR_KARKUN_SELECTOR }),
+      People.findOneAsync({ _id: { $eq: _id }, ...CURRENT_HR_KARKUN_SELECTOR }),
 
     hrKarkunsById: async (obj, { _ids }) => {
       const idsArray = _ids.split(',');
       return People.find({
         _id: { $in: idsArray },
-        ...HR_KARKUN_SELECTOR,
+        ...CURRENT_HR_KARKUN_SELECTOR,
       }).fetchAsync();
     },
 
@@ -60,7 +50,7 @@ const resolvers: ResolverMap = {
       searchHrKarkunCandidatePeople(args),
 
     pagedHrKarkuns: async (obj, { filter }) => {
-      const multanCity = await getMultanCity();
+      const multanCity = await findMultanCityLocation();
 
       if (!multanCity) {
         return {
@@ -90,22 +80,7 @@ const resolvers: ResolverMap = {
   },
 
   Mutation: {
-    createHrKarkun: async (obj, values, { user }) => {
-      const multanCity = await getMultanCity();
-      if (!multanCity) throw new Error('Multan city is not configured.');
-      const personValues = await karkunToPerson({
-        ...values,
-        isKarkun: true,
-        isVisitor: true,
-        cityLocationId: multanCity._id,
-        dataSource: DataSource.HR,
-        visitorData: {
-          city: multanCity.name,
-          country: 'Pakistan',
-        },
-      });
-      return createPerson(personValues, user);
-    },
+    createHrKarkun: async (obj, values, { user }) => createHrKarkun(values, user),
 
     promoteHrKarkun: async (
       obj,
@@ -113,11 +88,9 @@ const resolvers: ResolverMap = {
       { user }
     ) => promoteToKarkun(_id, { cityLocationId, mehfilLocationId }, user),
 
-    updateHrKarkun: async (obj, values, { user }) =>
-      updateHrPerson('karkun', values, user),
+    updateHrKarkun: async (obj, values, { user }) => updateHrKarkun(values, user),
 
-    deleteHrKarkun: async (obj, { _id }, { user }) =>
-      removePerson(_id, user),
+    deleteHrKarkun: async (obj, { _id }, { user }) => deleteHrKarkun(_id, user),
 
     setHrKarkunProfileImage: async (obj, { _id, imageData }, { user }) =>
       setHrPersonImage('karkun', _id, imageData, user),

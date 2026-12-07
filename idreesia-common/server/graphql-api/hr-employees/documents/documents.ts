@@ -1,0 +1,195 @@
+import gql from 'graphql-tag';
+
+export default gql`
+type HrDocumentRevisionType {
+  _id: String
+  documentId: String
+  revisionNo: Int
+  changeSummary: String
+  # draft, submitted, approved, superseded or withdrawn
+  status: String
+  submittedAt: String
+  submittedBy: String
+  returnedAt: String
+  returnedBy: String
+  returnReason: String
+  approvedAt: String
+  approvedBy: String
+  effectiveDate: String
+  supersededAt: String
+  withdrawnAt: String
+  withdrawnBy: String
+  version: Int
+
+  fileCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type HrDocumentType {
+  _id: String
+  documentNo: String
+  title: String
+  category: String
+  description: String
+  ownerPersonId: String
+  reviewIntervalMonths: Int
+  currentRevisionId: String
+  effectiveDate: String
+  reviewDueDate: String
+  lastReviewedAt: String
+  lastReviewedBy: String
+  # active or obsolete
+  status: String
+  version: Int
+
+  owner: HrEmployeeType
+  currentRevision: HrDocumentRevisionType
+  # The review date has passed.
+  isReviewDue: Boolean
+  # Every revision, newest first.
+  revisions: [HrDocumentRevisionType]
+  assignedJobs: [JobType]
+  assignedPeople: [HrEmployeeType]
+  # Current employees it applies to, and how many acknowledged the current revision.
+  audienceCount: Int
+  acknowledgedCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedHrDocumentType {
+  totalResults: Int
+  data: [HrDocumentType]
+}
+
+type HrDocumentAcknowledgementType {
+  _id: String
+  documentId: String
+  revisionId: String
+  personId: String
+  acknowledgedAt: String
+  # hr-recorded or self
+  method: String
+  recordedBy: String
+}
+
+# Someone a document applies to, and their acknowledgement of the current revision.
+type HrDocumentAudienceType {
+  personId: String
+  person: HrEmployeeType
+  acknowledgement: HrDocumentAcknowledgementType
+}
+
+type PersonHrDocumentType {
+  documentId: String
+  document: HrDocumentType
+  acknowledgement: HrDocumentAcknowledgementType
+}
+
+extend type Query {
+  pagedHrDocuments(
+    text: String
+    category: String
+    status: String
+    reviewDue: Boolean
+    pageIndex: String
+    pageSize: String
+  ): PagedHrDocumentType
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+  # Active documents, to pick from (induction templates).
+  allHrDocuments: [HrDocumentType]
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+  hrDocumentById(_id: String!): HrDocumentType
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+  hrDocumentAcknowledgementStatus(documentId: String!): [HrDocumentAudienceType]
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+  # The documents that apply to an employee, with their acknowledgements.
+  hrDocumentsByPersonId(personId: String!): [PersonHrDocumentType]
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+
+  # Current employees, to assign a document to.
+  pagedHrDocumentEmployees(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+  # Karkuns of Multan, to pick a document's owner.
+  pagedHrDocumentOwners(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+}
+
+extend type Mutation {
+  createHrDocument(
+    documentNo: String!
+    title: String!
+    category: String!
+    description: String
+    ownerPersonId: String
+    reviewIntervalMonths: Int!
+  ): HrDocumentType
+    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+  updateHrDocument(
+    _id: String!
+    version: Int!
+    documentNo: String!
+    title: String!
+    category: String!
+    description: String
+    ownerPersonId: String
+    reviewIntervalMonths: Int!
+  ): HrDocumentType
+    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+  markHrDocumentObsolete(_id: String!): HrDocumentType
+    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+  reactivateHrDocument(_id: String!): HrDocumentType
+    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+  # Reviewed and still right: the next review is one interval later.
+  recordHrDocumentReview(_id: String!, reviewedOn: String, remarks: String): HrDocumentType
+    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+
+  createHrDocumentRevision(documentId: String!, changeSummary: String): HrDocumentRevisionType
+    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+  updateHrDocumentRevision(_id: String!, changeSummary: String): HrDocumentRevisionType
+    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+  submitHrDocumentRevision(_id: String!): HrDocumentRevisionType
+    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+  withdrawHrDocumentRevision(_id: String!): HrDocumentRevisionType
+    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+  returnHrDocumentRevision(_id: String!, returnReason: String!): HrDocumentRevisionType
+    @checkPermissions(permissions: [HR_APPROVE_DOCUMENTS])
+  approveHrDocumentRevision(_id: String!, effectiveDate: String): HrDocumentRevisionType
+    @checkPermissions(permissions: [HR_APPROVE_DOCUMENTS])
+
+  setHrDocumentAssignments(
+    documentId: String!
+    jobIds: [String]!
+    personIds: [String]!
+  ): HrDocumentType
+    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+  # Returns how many acknowledgements were recorded.
+  recordHrDocumentAcknowledgements(
+    documentId: String!
+    personIds: [String]!
+    acknowledgedOn: String
+  ): Int
+    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+  removeHrDocumentAcknowledgement(_id: String!): Int
+    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+}
+`;

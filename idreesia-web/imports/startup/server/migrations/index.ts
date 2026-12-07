@@ -14,6 +14,14 @@ import './10-create-leaves';
 import './11-create-loans-and-bonuses';
 import './12-create-benefits';
 import './13-drop-employee-day-overrides';
+import './14-split-manage-visitors';
+import './15-create-qms-indexes';
+import './16-create-document-indexes';
+import './17-create-appraisals';
+import './18-create-capa-indexes';
+import './19-create-karkun-qms-indexes';
+import './20-create-karkun-document-indexes';
+import './21-create-karkun-capa-indexes';
 
 Migrations.config({
   log: true,

@@ -96,11 +96,13 @@ export interface TeamMember {
 interface Props {
   teamId: string;
   members: TeamMember[];
+  /** Whether the user may change the team's members. */
+  canManage: boolean;
 }
 
 const hasDays = (member: TeamMember) => (member.daysOfWeek ?? []).length > 0;
 
-const TeamMembersPanel = ({ teamId, members }: Props) => {
+const TeamMembersPanel = ({ teamId, members, canManage }: Props) => {
   const [editingMember, setEditingMember] = useState<TeamMember | null>(null);
   const [removeTeamMember] = useMutation(REMOVE_TEAM_MEMBER, {
     refetchQueries: ['listAllTeams'],
@@ -148,7 +150,7 @@ const TeamMembersPanel = ({ teamId, members }: Props) => {
       });
   };
 
-  const columns = [
+  const columns: any[] = [
     {
       title: 'Name',
       dataIndex: 'name',
@@ -184,51 +186,52 @@ const TeamMembersPanel = ({ teamId, members }: Props) => {
         return <>{numbers}</>;
       },
     },
-    {
-      key: 'action',
-      width: 110,
-      render: (_text: unknown, record: TeamMember) => {
-        const { isCoordinator } = record;
-        return (
-          <div className="list-actions-column">
-            <Tooltip title="Available days">
-              <CalendarOutlined
-                className="list-actions-icon"
-                onClick={() => setEditingMember(record)}
-              />
-            </Tooltip>
-            <Tooltip
-              title={
-                isCoordinator ? 'Remove as Coordinator' : 'Make Coordinator'
-              }
-            >
-              {isCoordinator ? (
-                <CrownFilled
-                  className="list-actions-icon"
-                  onClick={() => handleToggleCoordinator(record._id, true)}
-                />
-              ) : (
-                <CrownOutlined
-                  className="list-actions-icon"
-                  onClick={() => handleToggleCoordinator(record._id, false)}
-                />
-              )}
-            </Tooltip>
-            <Popconfirm
-              title="Remove this person from the team?"
-              onConfirm={() => handleRemove(record._id)}
-              okText="Yes"
-              cancelText="No"
-            >
-              <Tooltip title="Remove">
-                <UserDeleteOutlined className="list-actions-icon" />
-              </Tooltip>
-            </Popconfirm>
-          </div>
-        );
-      },
-    },
   ];
+  const actionsColumn = {
+    key: 'action',
+    width: 110,
+    render: (_text: unknown, record: TeamMember) => {
+      const { isCoordinator } = record;
+      return (
+        <div className="list-actions-column">
+          <Tooltip title="Available days">
+            <CalendarOutlined
+              className="list-actions-icon"
+              onClick={() => setEditingMember(record)}
+            />
+          </Tooltip>
+          <Tooltip
+            title={
+              isCoordinator ? 'Remove as Coordinator' : 'Make Coordinator'
+            }
+          >
+            {isCoordinator ? (
+              <CrownFilled
+                className="list-actions-icon"
+                onClick={() => handleToggleCoordinator(record._id, true)}
+              />
+            ) : (
+              <CrownOutlined
+                className="list-actions-icon"
+                onClick={() => handleToggleCoordinator(record._id, false)}
+              />
+            )}
+          </Tooltip>
+          <Popconfirm
+            title="Remove this person from the team?"
+            onConfirm={() => handleRemove(record._id)}
+            okText="Yes"
+            cancelText="No"
+          >
+            <Tooltip title="Remove">
+              <UserDeleteOutlined className="list-actions-icon" />
+            </Tooltip>
+          </Popconfirm>
+        </div>
+      );
+    },
+  };
+  if (canManage) columns.push(actionsColumn);
 
   const editingDays =
     editingMember && hasDays(editingMember)

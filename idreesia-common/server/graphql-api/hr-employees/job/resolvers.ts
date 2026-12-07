@@ -5,6 +5,7 @@ import {
   removeJob,
   updateJob,
 } from 'meteor/idreesia-common/server/business-logic/hr-employees/jobs';
+import { setJobRequirements } from 'meteor/idreesia-common/server/business-logic/hr-employees/competencies';
 
 type ResolverField = ((...args: any[]) => any) | ResolverMap;
 interface ResolverMap {
@@ -14,6 +15,12 @@ interface ResolverMap {
 const resolvers: ResolverMap = {
   JobType: {
     usedCount: async jobType => countJobEmployees(jobType._id),
+    requirements: async jobType => jobType.requirements ?? [],
+  },
+
+  JobRequirementType: {
+    competency: async (requirement, args, { loaders }) =>
+      loaders.hr.competencies.load(requirement.competencyId),
   },
 
   Query: {
@@ -35,6 +42,12 @@ const resolvers: ResolverMap = {
     ) => updateJob(id, { name, urduName, description, startTime, endTime }, user),
 
     removeJob: async (obj, { _id }) => removeJob(_id),
+
+    setJobRequirements: async (
+      obj,
+      { jobId, requirements, responsibilities },
+      { user }
+    ) => setJobRequirements(jobId, requirements, responsibilities, user),
   },
 };
 

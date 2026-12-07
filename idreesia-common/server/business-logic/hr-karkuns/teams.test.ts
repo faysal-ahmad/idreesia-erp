@@ -7,6 +7,7 @@ import {
   DutyLocations,
   DutyShifts,
   DutyTeamAssignments,
+  KarkunDocumentAssignments,
   Teams,
 } from 'meteor/idreesia-common/server/collections/hr';
 
@@ -96,9 +97,10 @@ describe('addTeamMember', () => {
     await expect(addTeamMember('nope', 'k2', ['Mon'])).rejects.toThrow('Team not found.');
   });
 
-  it.each([['a visitor', 'v1'], ['an unknown person', 'ghost']])(
+  it.each([['a visitor', 'v1'], ['an unknown person', 'ghost'], ['a deleted karkun', 'k3']])(
     'rejects %s as a member and leaves nothing behind',
     async (_label, id) => {
+      await People.updateAsync('k3', { $set: { deletedAt: new Date() } });
       await expect(addTeamMember('t1', id, ['Mon'])).rejects.toThrow(
         'Please select a valid karkun.'
       );
@@ -267,6 +269,17 @@ describe('updateTeam', () => {
 describe('removeTeam', () => {
   it('rejects an assigned team', async () => {
     await expect(removeTeam('t1')).rejects.toThrow('cannot be deleted');
+  });
+
+  it('rejects a team that quality documents are assigned to', async () => {
+    await DutyTeamAssignments.removeAsync({});
+    await KarkunDocumentAssignments.insertAsync({
+      documentId: 'doc1',
+      targetType: 'team',
+      targetId: 't1',
+    } as any);
+    await expect(removeTeam('t1')).rejects.toThrow('quality document');
+    expect(await Teams.find({}).countAsync()).toBe(1);
   });
 
   it('removes an unassigned team', async () => {

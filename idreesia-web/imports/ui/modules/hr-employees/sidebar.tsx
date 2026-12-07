@@ -6,7 +6,21 @@ import React, {
 } from 'react';
 import { type History } from 'history';
 import {
+  AlertOutlined,
   AuditOutlined,
+  DashboardOutlined,
+  FileSearchOutlined,
+  UnorderedListOutlined,
+  AppstoreOutlined,
+  BookOutlined,
+  CheckSquareOutlined,
+  FileProtectOutlined,
+  FormOutlined,
+  ProfileOutlined,
+  OrderedListOutlined,
+  HourglassOutlined,
+  ReadOutlined,
+  TrophyOutlined,
   BankOutlined,
   CalendarOutlined,
   GiftOutlined,
@@ -89,6 +103,53 @@ const menuItems = [
     ],
   },
   {
+    key: 'quality',
+    icon: <CheckSquareOutlined style={IconStyle} />,
+    label: 'Quality',
+    children: [
+      {
+        key: 'quality-dashboard',
+        icon: <DashboardOutlined style={IconStyle} />,
+        label: 'Dashboard',
+      },
+      {
+        key: 'skills-matrix',
+        icon: <AppstoreOutlined style={IconStyle} />,
+        label: 'Skills Matrix',
+      },
+      {
+        key: 'expiring-competences',
+        icon: <HourglassOutlined style={IconStyle} />,
+        label: 'Expiring Competences',
+      },
+      {
+        key: 'training',
+        icon: <ReadOutlined style={IconStyle} />,
+        label: 'Training',
+      },
+      {
+        key: 'hr-documents',
+        icon: <FileProtectOutlined style={IconStyle} />,
+        label: 'Documents',
+      },
+      {
+        key: 'appraisals',
+        icon: <FormOutlined style={IconStyle} />,
+        label: 'Appraisals',
+      },
+      {
+        key: 'corrective-actions',
+        icon: <AlertOutlined style={IconStyle} />,
+        label: 'Corrective Actions',
+      },
+      {
+        key: 'hr-audits',
+        icon: <FileSearchOutlined style={IconStyle} />,
+        label: 'Audits',
+      },
+    ],
+  },
+  {
     key: 'employee-setup',
     icon: <LaptopOutlined style={IconStyle} />,
     label: 'Setup',
@@ -112,6 +173,31 @@ const menuItems = [
         key: 'benefit-types',
         icon: <TagsOutlined style={IconStyle} />,
         label: 'Benefit Types',
+      },
+      {
+        key: 'competencies',
+        icon: <TrophyOutlined style={IconStyle} />,
+        label: 'Competencies',
+      },
+      {
+        key: 'training-courses',
+        icon: <BookOutlined style={IconStyle} />,
+        label: 'Training Courses',
+      },
+      {
+        key: 'induction-templates',
+        icon: <OrderedListOutlined style={IconStyle} />,
+        label: 'Induction Templates',
+      },
+      {
+        key: 'appraisal-templates',
+        icon: <ProfileOutlined style={IconStyle} />,
+        label: 'Appraisal Templates',
+      },
+      {
+        key: 'audit-checklists',
+        icon: <UnorderedListOutlined style={IconStyle} />,
+        label: 'Audit Checklists',
       },
     ],
   },
@@ -226,6 +312,84 @@ const menuRouteMatches: MenuRouteMatch[] = [
     matches: pathname => isPath(pathname, paths.jobsPath),
   },
   {
+    key: 'skills-matrix',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.skillsMatrix,
+    matches: pathname => isPath(pathname, paths.skillsMatrixPath),
+  },
+  {
+    key: 'expiring-competences',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.expiringCompetences,
+    matches: pathname => isPath(pathname, paths.expiringCompetencesPath),
+  },
+  {
+    key: 'training',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.training,
+    matches: pathname => isPath(pathname, paths.trainingPath),
+  },
+  {
+    key: 'hr-documents',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.hrDocuments,
+    matches: pathname => isPath(pathname, paths.hrDocumentsPath),
+  },
+  {
+    key: 'appraisals',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.appraisals,
+    matches: pathname => isPath(pathname, paths.appraisalsPath),
+  },
+  {
+    key: 'quality-dashboard',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.qmsDashboard,
+    matches: pathname => isPath(pathname, paths.qmsDashboardPath),
+  },
+  {
+    key: 'corrective-actions',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.ncrs,
+    matches: pathname => isPath(pathname, paths.ncrsPath),
+  },
+  {
+    key: 'hr-audits',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.hrAudits,
+    matches: pathname => isPath(pathname, paths.hrAuditsPath),
+  },
+  {
+    key: 'audit-checklists',
+    openKeys: ['employee-setup'],
+    subModuleName: SubModuleNames.auditChecklists,
+    matches: pathname => isPath(pathname, paths.auditChecklistsPath),
+  },
+  {
+    key: 'appraisal-templates',
+    openKeys: ['employee-setup'],
+    subModuleName: SubModuleNames.appraisalTemplates,
+    matches: pathname => isPath(pathname, paths.appraisalTemplatesPath),
+  },
+  {
+    key: 'induction-templates',
+    openKeys: ['employee-setup'],
+    subModuleName: SubModuleNames.inductionTemplates,
+    matches: pathname => isPath(pathname, paths.inductionTemplatesPath),
+  },
+  {
+    key: 'competencies',
+    openKeys: ['employee-setup'],
+    subModuleName: SubModuleNames.competencies,
+    matches: pathname => isPath(pathname, paths.competenciesPath),
+  },
+  {
+    key: 'training-courses',
+    openKeys: ['employee-setup'],
+    subModuleName: SubModuleNames.trainingCourses,
+    matches: pathname => isPath(pathname, paths.trainingCoursesPath),
+  },
+  {
     key: 'audit-logs',
     openKeys: ['administration'],
     subModuleName: SubModuleNames.auditLogs,
@@ -330,6 +494,58 @@ const Sidebar = ({ history }: SidebarProps) => {
 
       case 'bonuses':
         history.push(paths.bonusesPath);
+        break;
+
+      case 'skills-matrix':
+        history.push(paths.skillsMatrixPath);
+        break;
+
+      case 'expiring-competences':
+        history.push(paths.expiringCompetencesPath);
+        break;
+
+      case 'training':
+        history.push(paths.trainingPath);
+        break;
+
+      case 'hr-documents':
+        history.push(paths.hrDocumentsPath);
+        break;
+
+      case 'induction-templates':
+        history.push(paths.inductionTemplatesPath);
+        break;
+
+      case 'appraisals':
+        history.push(paths.appraisalsPath);
+        break;
+
+      case 'appraisal-templates':
+        history.push(paths.appraisalTemplatesPath);
+        break;
+
+      case 'quality-dashboard':
+        history.push(paths.qmsDashboardPath);
+        break;
+
+      case 'corrective-actions':
+        history.push(paths.ncrsPath);
+        break;
+
+      case 'hr-audits':
+        history.push(paths.hrAuditsPath);
+        break;
+
+      case 'audit-checklists':
+        history.push(paths.auditChecklistsPath);
+        break;
+
+      case 'competencies':
+        history.push(paths.competenciesPath);
+        break;
+
+      case 'training-courses':
+        history.push(paths.trainingCoursesPath);
         break;
 
       case 'audit-logs':

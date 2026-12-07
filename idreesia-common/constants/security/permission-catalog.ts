@@ -23,7 +23,12 @@ const SecurityPermissionCatalog: SecurityPermissionGroup[] = [
     featureName: 'Visitors',
     permissions: [
       { key: Permissions.SECURITY_VIEW_VISITORS, name: 'View Visitors', description: 'See visitors and visitor stays' },
-      { key: Permissions.SECURITY_MANAGE_VISITORS, name: 'Manage Visitors', description: 'Register and manage visitors and their stays' },
+      { key: Permissions.SECURITY_CREATE_VISITORS, name: 'Create Visitors', description: 'Register new visitors' },
+      { key: Permissions.SECURITY_EDIT_VISITORS, name: 'Edit Visitors', description: 'Edit visitors, their pictures and notes, and edit or cancel their stays' },
+      { key: Permissions.SECURITY_DELETE_VISITORS, name: 'Delete Visitors', description: 'Delete visitors (soft delete; restorable from Admin > Deleted People)' },
+      { key: Permissions.SECURITY_ADD_NIGHT_STAY, name: 'Add Night Stay', description: 'Add a night stay for a visitor and print its token' },
+      { key: Permissions.SECURITY_ADD_PARKING_TOKEN, name: 'Add Parking Token', description: 'Add a parking token for a visitor' },
+      { key: Permissions.SECURITY_ADD_BAGGAGE_TOKEN, name: 'Add Baggage Token', description: 'Add a baggage token for a visitor' },
     ],
   },
   {

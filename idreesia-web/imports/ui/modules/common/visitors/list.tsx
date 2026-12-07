@@ -35,6 +35,7 @@ export interface PersonListItem {
   criminalRecord?: string | null;
   otherNotes?: string | null;
   isKarkun?: boolean | null;
+  isEmployee?: boolean | null;
   tags?: (PersonTag | null)[] | null;
 }
 
@@ -167,6 +168,8 @@ export default class PersonGeneralList extends Component<Props, State> {
       const tags = (record.tags ?? []).filter(
         (tag): tag is PersonTag => tag != null
       );
+      const showKarkunTag = Boolean(record.isKarkun);
+      const showEmployeeTag = Boolean(record.isEmployee);
 
       return (
         <div className="visitors-list-name-column">
@@ -180,8 +183,10 @@ export default class PersonGeneralList extends Component<Props, State> {
             }}
             onPersonNameClicked={() => this.props.handleSelectItem?.(record)}
           />
-          {tags.length > 0 ? (
+          {tags.length > 0 || showKarkunTag || showEmployeeTag ? (
             <div className="visitors-list-name-column-tags">
+              {showKarkunTag ? <Tag color="green">Karkun</Tag> : null}
+              {showEmployeeTag ? <Tag color="blue">Employee</Tag> : null}
               {tags.map((tag) => (
                 <Tag
                   key={tag._id}

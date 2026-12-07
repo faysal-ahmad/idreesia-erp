@@ -198,7 +198,6 @@ const menuRouteMatches: MenuRouteMatch[] = [
     matches: (pathname) =>
       isPath(pathname, paths.visitorRegistrationListPath) ||
       pathname === paths.visitorRegistrationNewFormPath ||
-      pathname === paths.visitorRegistrationUploadFormPath ||
       (pathname.startsWith(`${paths.visitorRegistrationPath}/`) &&
         !isPath(pathname, paths.visitorRegistrationListPath)),
   },

@@ -24,6 +24,51 @@ import { PAGED_HR_AUDIT_LOGS } from '../gql';
 const EntityTypeDisplayNames: Record<string, string> = {
   [EntityType.KARKUN]: 'Karkun',
   [EntityType.PERSON]: 'Person',
+  [EntityType.HR_DUTY]: 'Duty',
+  [EntityType.HR_KARKUN_COMPETENCY]: 'Competency',
+  [EntityType.HR_KARKUN_COMPETENCE]: 'Competence Record',
+  [EntityType.HR_KARKUN_TRAINING_COURSE]: 'Training Course',
+  [EntityType.HR_KARKUN_TRAINING_SESSION]: 'Training Session',
+  [EntityType.HR_KARKUN_FILE]: 'Quality File',
+  [EntityType.HR_KARKUN_DOCUMENT]: 'Document',
+  [EntityType.HR_KARKUN_DOCUMENT_REVISION]: 'Document Revision',
+  [EntityType.HR_KARKUN_DOCUMENT_ACKNOWLEDGEMENT]: 'Document Acknowledgement',
+  [EntityType.HR_KARKUN_INDUCTION_TEMPLATE]: 'Induction Template',
+  [EntityType.HR_KARKUN_INDUCTION]: 'Induction',
+  [EntityType.HR_KARKUN_NCR]: 'NCR',
+  [EntityType.HR_KARKUN_AUDIT_CHECKLIST]: 'Audit Checklist',
+  [EntityType.HR_KARKUN_AUDIT]: 'Audit',
+};
+
+// Where an entry's entity can be opened, when it has a page of its own.
+const entityPath = (entityType: string, entityId: string) => {
+  switch (entityType) {
+    case EntityType.KARKUN:
+    case EntityType.PERSON:
+      return paths.karkunsEditFormPath(entityId);
+    case EntityType.HR_DUTY:
+      return paths.msDutiesPath;
+    case EntityType.HR_KARKUN_COMPETENCY:
+      return paths.competenciesPath;
+    case EntityType.HR_KARKUN_TRAINING_COURSE:
+      return paths.trainingCoursesPath;
+    case EntityType.HR_KARKUN_TRAINING_SESSION:
+      return paths.trainingSessionPath(entityId);
+    case EntityType.HR_KARKUN_DOCUMENT:
+    case EntityType.HR_KARKUN_DOCUMENT_ACKNOWLEDGEMENT:
+      // Acknowledgement entries are logged against their document.
+      return paths.documentPath(entityId);
+    case EntityType.HR_KARKUN_INDUCTION_TEMPLATE:
+      return paths.inductionTemplatesPath;
+    case EntityType.HR_KARKUN_NCR:
+      return paths.ncrPath(entityId);
+    case EntityType.HR_KARKUN_AUDIT_CHECKLIST:
+      return paths.auditChecklistsPath;
+    case EntityType.HR_KARKUN_AUDIT:
+      return paths.auditPath(entityId);
+    default:
+      return null;
+  }
 };
 
 type AuditLogRow = NonNullable<
@@ -87,15 +132,11 @@ const List = ({ history, location }: ListProps) => {
   const getAuditLogEntityRenderer = (auditLog: AuditLogRow) => {
     const { entityId: _entityId, entityType, operationType } = auditLog;
     const name = entityType ? EntityTypeDisplayNames[entityType] : undefined;
-    if (name && _entityId) {
-      return (
-        <Link to={paths.karkunsEditFormPath(_entityId)}>
-          {`${name} [${OperationTypeDisplayName[operationType ?? ''] ?? ''}]`}
-        </Link>
-      );
-    }
+    if (!name || !_entityId) return _entityId;
 
-    return _entityId;
+    const label = `${name} [${OperationTypeDisplayName[operationType ?? ''] ?? ''}]`;
+    const path = entityPath(entityType as string, _entityId);
+    return path ? <Link to={path}>{label}</Link> : label;
   };
 
   const pagedHrKarkunsAuditLogs = data?.pagedHrKarkunsAuditLogs ?? {

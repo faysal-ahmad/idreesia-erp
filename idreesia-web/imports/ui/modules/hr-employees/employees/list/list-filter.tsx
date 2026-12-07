@@ -106,6 +106,10 @@ const BLOOD_GROUP_LABELS = Object.fromEntries(
 export const STATUS_FILTER_OPTIONS: LabelValue[] = [
   { label: 'Probation', value: 'probation' },
   { label: 'Probation ending in 30 days', value: 'probation-ending' },
+  {
+    label: 'Probation ending in 30 days, no appraisal',
+    value: 'probation-ending-without-appraisal',
+  },
   { label: 'Confirmed', value: 'confirmed' },
 ];
 

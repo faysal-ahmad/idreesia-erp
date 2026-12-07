@@ -14,9 +14,11 @@ type SecurityVisitor = NonNullable<
 interface Props {
   visitorId: string;
   securityVisitorById: SecurityVisitor;
+  /** Without it the picture is shown but can't be changed. */
+  canEdit: boolean;
 }
 
-const Picture = ({ visitorId, securityVisitorById }: Props) => {
+const Picture = ({ visitorId, securityVisitorById, canEdit }: Props) => {
   const [setSecurityVisitorImage] = useMutation(SET_SECURITY_VISITOR_IMAGE, {
     refetchQueries: ['pagedSecurityVisitors', 'securityRegistrationVisitorById'],
   });
@@ -36,7 +38,7 @@ const Picture = ({ visitorId, securityVisitorById }: Props) => {
     <PersonPicture
       imageUrl={securityVisitorById.sharedData?.imageUrl}
       personName={securityVisitorById.sharedData?.name ?? undefined}
-      onImageSelected={updateImage}
+      onImageSelected={canEdit ? updateImage : undefined}
     />
   );
 };

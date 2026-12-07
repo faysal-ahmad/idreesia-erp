@@ -1,9 +1,23 @@
 import React, { useEffect } from 'react';
 import dayjs, { type Dayjs } from 'dayjs';
-import { useMutation } from '@apollo/client/react';
-import { DatePicker, Form, Input, Modal } from 'antd';
+import { useMutation, useQuery } from '@apollo/client/react';
+import { Alert, DatePicker, Form, Input, Modal } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
+import {
+  AppraisalStatus,
+  AppraisalStatusNames,
+  InductionStatus,
+  type AppraisalStatusValue,
+} from 'meteor/idreesia-common/constants/hr/qms';
+
+import {
+  describeOverallRating,
+  formatOverallRating,
+} from '../../appraisals/appraisal-status-tag';
+import { PROBATION_APPRAISAL } from '../../appraisals/gql';
+import { formatQmsDate } from '../../common/qms/qms-display';
+import { EMPLOYEE_INDUCTION } from '../../induction/gql';
 import { CONFIRM_EMPLOYEE, LIFECYCLE_REFETCH_QUERIES } from '../gql';
 import { modalFormLayout, toDateVariable } from './shared';
 
@@ -31,6 +45,24 @@ const ConfirmEmployeeModal = ({
   const [confirmEmployee, { loading }] = useMutation(CONFIRM_EMPLOYEE, {
     refetchQueries: LIFECYCLE_REFETCH_QUERIES,
   });
+  // An unfinished induction is worth knowing about, but doesn't block it.
+  const { data: inductionData } = useQuery(EMPLOYEE_INDUCTION, {
+    variables: { personId },
+    skip: !open,
+    fetchPolicy: 'network-only',
+  });
+  // So is the probation appraisal: missing or unfinished is only a warning.
+  const { data: appraisalData, loading: appraisalLoading } = useQuery(PROBATION_APPRAISAL, {
+    variables: { personId },
+    skip: !open,
+    fetchPolicy: 'network-only',
+  });
+  const appraisal = appraisalData?.probationAppraisal;
+  const induction = inductionData?.employeeInduction;
+  const openItems =
+    induction?.status === InductionStatus.OPEN
+      ? (induction.items ?? []).filter(item => item && !item.completedOn).length
+      : 0;
 
   useEffect(() => {
     if (open) {
@@ -73,6 +105,37 @@ const ConfirmEmployeeModal = ({
       onCancel={onClose}
       forceRender
     >
+      {openItems ? (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message={`The induction is not finished: ${openItems} ${openItems === 1 ? 'item is' : 'items are'} still to do.`}
+        />
+      ) : null}
+      {!appraisalLoading && appraisalData ? (
+        <Alert
+          type={appraisal?.status === AppraisalStatus.CLOSED ? 'info' : 'warning'}
+          showIcon
+          style={{ marginBottom: 16 }}
+          message={
+            appraisal?._id
+              ? `Probation appraisal (${formatQmsDate(appraisal.periodFrom)} - ${formatQmsDate(
+                  appraisal.periodTo
+                )}): ${
+                  AppraisalStatusNames[appraisal.status as AppraisalStatusValue] ?? appraisal.status
+                }${
+                  appraisal.overallRating != null
+                    ? `, rated ${formatOverallRating(appraisal.overallRating)} (${describeOverallRating(
+                        appraisal.overallRating,
+                        appraisal.ratingLabels
+                      )})`
+                    : ''
+                }.`
+              : 'No probation appraisal has been recorded for this employment.'
+          }
+        />
+      ) : null}
       <Form form={form} layout="horizontal" style={{ width: '100%' }}>
         <Form.Item
           name="confirmationDate"

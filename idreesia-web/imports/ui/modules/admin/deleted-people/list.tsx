@@ -235,6 +235,7 @@ const List = ({ history, location }: Props) => {
               criminalRecord: person.visitorData?.criminalRecord,
               otherNotes: person.visitorData?.otherNotes,
               isKarkun: person.isKarkun,
+              isEmployee: person.isEmployee,
               tags: person.sharedData?.tags,
             } as DeletedPersonListItem,
           ]

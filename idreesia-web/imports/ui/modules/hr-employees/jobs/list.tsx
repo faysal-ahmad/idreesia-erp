@@ -37,6 +37,7 @@ import { formatShiftTime } from '/imports/ui/modules/helpers/shifts';
 import NewForm, { type NewJobFormValues } from './new-form';
 import EmploymentSettingsButton from './employment-settings';
 import JobEmployeesPanel from './employees-panel';
+import JobRequirementsModal, { type JobRequirementsTarget } from './requirements-modal';
 
 const DEFAULT_PAGE_SIZE = 20;
 const TABLE_HEADER_ROW_HEIGHT = 55;
@@ -127,6 +128,7 @@ const List = () => {
   const [newForm] = Form.useForm<NewJobFormValues>();
   const [editingJobId, setEditingJobId] = useState<string | null>(null);
   const [editForm] = Form.useForm<NewJobFormValues>();
+  const [requirementsJob, setRequirementsJob] = useState<JobRequirementsTarget | null>(null);
 
   const { allJobs, allJobsLoading, refetch } = useAllJobs();
   const jobs = (allJobs ?? []).filter(
@@ -351,6 +353,23 @@ const List = () => {
       key: 'description',
     },
     {
+      title: 'Requirements',
+      key: 'requirements',
+      width: 130,
+      render: (_text: unknown, record: JobRow) => {
+        const count = (record.requirements ?? []).filter(Boolean).length;
+        return (
+          <Button
+            type="link"
+            style={{ padding: 0, height: 'auto' }}
+            onClick={() => setRequirementsJob(record as JobRequirementsTarget)}
+          >
+            {count ? `${count} required` : 'Set'}
+          </Button>
+        );
+      },
+    },
+    {
       title: 'Employees',
       dataIndex: 'usedCount',
       key: 'usedCount',
@@ -467,6 +486,11 @@ const List = () => {
       >
         <NewForm form={editForm} />
       </Modal>
+
+      <JobRequirementsModal
+        job={requirementsJob}
+        onClose={() => setRequirementsJob(null)}
+      />
 
     </>
   );

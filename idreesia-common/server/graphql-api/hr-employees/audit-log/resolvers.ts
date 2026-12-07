@@ -8,7 +8,7 @@ interface ResolverMap {
 }
 
 // The audit entries of employee management: changes to employees' employee
-// data, employment history, leaves, loans and bonuses.
+// data, employment history, leaves, loans, bonuses and quality records.
 const ENTITY_TYPES = [
   EntityType.EMPLOYEE,
   EntityType.HR_EMPLOYMENT_EVENT,
@@ -20,6 +20,22 @@ const ENTITY_TYPES = [
   EntityType.HR_BONUS_TYPE,
   EntityType.HR_BONUS_RUN,
   EntityType.HR_BENEFIT_TYPE,
+  EntityType.HR_JOB,
+  EntityType.HR_COMPETENCY,
+  EntityType.HR_EMPLOYEE_COMPETENCE,
+  EntityType.HR_TRAINING_COURSE,
+  EntityType.HR_TRAINING_SESSION,
+  EntityType.HR_FILE,
+  EntityType.HR_DOCUMENT,
+  EntityType.HR_DOCUMENT_REVISION,
+  EntityType.HR_DOCUMENT_ACKNOWLEDGEMENT,
+  EntityType.HR_INDUCTION_TEMPLATE,
+  EntityType.HR_INDUCTION,
+  EntityType.HR_APPRAISAL_TEMPLATE,
+  EntityType.HR_APPRAISAL,
+  EntityType.HR_NCR,
+  EntityType.HR_AUDIT_CHECKLIST,
+  EntityType.HR_AUDIT,
 ];
 
 const resolvers: ResolverMap = {

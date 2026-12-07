@@ -1,6 +1,6 @@
 {
   "name": "idreesia-web",
-  "version": "1.35.0",
+  "version": "1.36.0",
   "private": true,
   "scripts": {
     "postinstall": "node ../scripts/meteor-fix-rc-component-exports.js",
@@ -30,7 +30,6 @@
     "body-parser": "^1.20.9",
     "cors": "^2.8.5",
     "cron-parser": "^5.10.0",
-    "csvtojson": "^2.0.10",
     "dataloader": "^2.2.3",
     "date-fns": "^4.4.0",
     "dayjs": "1.11.13",

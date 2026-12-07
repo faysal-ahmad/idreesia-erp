@@ -31,6 +31,19 @@ export const HrKarkunsPermissionCatalog: HrPermissionGroup[] = [
     ],
   },
   {
+    featureKey: 'quality',
+    featureName: 'Quality',
+    permissions: [
+      { key: Permissions.HR_KARKUNS_VIEW_QMS, name: 'View Quality Records', description: "See karkuns' competence records, the skills matrix, expiring competences, training, documents and their acknowledgements, inductions, corrective actions (NCRs), duty readiness audits, the quality dashboard and service records" },
+      { key: Permissions.HR_KARKUNS_MANAGE_COMPETENCE, name: 'Manage Competence', description: "Record, renew, verify and remove karkuns' competences and their evidence" },
+      { key: Permissions.HR_KARKUNS_MANAGE_TRAINING, name: 'Manage Training', description: 'Plan, complete and cancel karkun training sessions, record attendance and results, and start, complete and cancel karkun inductions' },
+      { key: Permissions.HR_KARKUNS_MANAGE_DOCUMENTS, name: 'Manage Documents', description: 'Create karkun documents and their revisions, submit revisions, set who they apply to and record acknowledgements' },
+      { key: Permissions.HR_KARKUNS_APPROVE_DOCUMENTS, name: 'Approve Documents', description: 'Approve or return submitted karkun document revisions' },
+      { key: Permissions.HR_KARKUNS_MANAGE_CAPA, name: 'Manage Corrective Actions and Audits', description: 'Raise and work karkun NCRs and their corrective actions, and plan and carry out duty readiness audits' },
+      { key: Permissions.HR_KARKUNS_VIEW_RESTRICTED_CAPA, name: 'View Restricted NCRs', description: 'See karkun NCRs marked restricted, such as conduct concerns, and restrict one. Without it they are hidden everywhere' },
+    ],
+  },
+  {
     featureKey: 'administration',
     featureName: 'Administration',
     permissions: [
@@ -76,6 +89,22 @@ export const HrEmployeesPermissionCatalog: HrPermissionGroup[] = [
       { key: Permissions.HR_VIEW_BONUSES, name: 'View Bonuses', description: 'See bonus runs and the bonuses in them' },
       { key: Permissions.HR_MANAGE_BONUSES, name: 'Manage Bonuses', description: 'Create bonus runs, adjust them before approval, mark them paid and cancel them' },
       { key: Permissions.HR_APPROVE_BONUSES, name: 'Approve Bonuses', description: 'Approve bonus runs' },
+    ],
+  },
+  {
+    featureKey: 'quality',
+    featureName: 'Quality',
+    permissions: [
+      { key: Permissions.HR_VIEW_QMS, name: 'View Quality Records', description: 'See competence records, the skills matrix, expiring competences, training, documents, inductions, appraisals, corrective actions (except restricted ones), audits and the quality dashboard' },
+      { key: Permissions.HR_MANAGE_COMPETENCE, name: 'Manage Competence', description: "Record, renew, verify and remove employees' competences and their evidence" },
+      { key: Permissions.HR_MANAGE_TRAINING, name: 'Manage Training', description: 'Plan, complete and cancel training sessions, record attendance and results, and complete induction checklists' },
+      { key: Permissions.HR_MANAGE_DOCUMENTS, name: 'Manage Documents', description: 'Create controlled documents and their revisions, submit revisions, set who they apply to and record acknowledgements' },
+      { key: Permissions.HR_APPROVE_DOCUMENTS, name: 'Approve Documents', description: 'Approve or return submitted document revisions' },
+      { key: Permissions.HR_MANAGE_APPRAISALS, name: 'Manage Appraisals', description: 'Create and rate appraisals, submit them, record the employee\'s acknowledgement and cancel them' },
+      { key: Permissions.HR_REVIEW_APPRAISALS, name: 'Review Appraisals', description: 'Review submitted appraisals, return them, and close them' },
+      { key: Permissions.HR_MANAGE_CAPA, name: 'Manage Corrective Actions and Audits', description: 'Raise and work nonconformances (NCRs) and their corrective actions, and plan and run internal HR audits' },
+      { key: Permissions.HR_VIEW_RESTRICTED_CAPA, name: 'View Restricted NCRs', description: 'See NCRs marked restricted, such as grievances. Without it they are hidden everywhere' },
+      { key: Permissions.HR_MANAGE_DISCIPLINARY, name: 'Manage Disciplinary Records', description: 'See and record warnings, show cause notices and suspensions. View Quality alone does not show them' },
     ],
   },
   {

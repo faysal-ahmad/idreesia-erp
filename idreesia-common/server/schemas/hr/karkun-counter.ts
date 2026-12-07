@@ -1,0 +1,17 @@
+import SimpleSchema from 'simpl-schema';
+
+// One running sequence per karkun document type and year (KNCR-2026-0001).
+export default new SimpleSchema({
+  _id: {
+    type: String,
+  },
+  type: {
+    type: String,
+  },
+  year: {
+    type: SimpleSchema.Integer,
+  },
+  seq: {
+    type: SimpleSchema.Integer,
+  },
+});

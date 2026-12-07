@@ -14,6 +14,8 @@ import EmploymentInfo from './employment-info';
 import EmploymentHistory from './employment-history';
 import { EmployeeLeaves } from '/imports/ui/modules/hr-employees/leaves';
 import { EmployeePayments } from '/imports/ui/modules/hr-employees/loans';
+import { EmployeeCompetence } from '/imports/ui/modules/hr-employees/competence';
+import { useQmsAccess } from '/imports/ui/modules/hr-employees/common/qms/qms-display';
 import SalarySheets from './salary-sheets';
 import { HR_EMPLOYEE_BY_ID } from '../gql';
 
@@ -26,6 +28,7 @@ const TAB_SALARIES = 'salaries';
 const TAB_HISTORY = 'history';
 const TAB_LEAVES = 'leaves';
 const TAB_LOANS = 'loans';
+const TAB_COMPETENCE = 'competence';
 
 const VALID_TAB_KEYS = new Set([
   TAB_GENERAL,
@@ -35,6 +38,7 @@ const VALID_TAB_KEYS = new Set([
   TAB_HISTORY,
   TAB_LEAVES,
   TAB_LOANS,
+  TAB_COMPETENCE,
 ]);
 
 const normalizeTabKey = (key: string) => {
@@ -60,6 +64,7 @@ const normalizeTabKey = (key: string) => {
 
 const EditForm = ({ match, location, history }: Props) => {
   const employeeId = match.params.employeeId;
+  const { canView: canViewQms } = useQmsAccess();
   const { queryParams, setPageParams } = useQueryParams({
     history,
     location,
@@ -134,6 +139,21 @@ const EditForm = ({ match, location, history }: Props) => {
           label: 'Loans & Bonuses',
           children: <EmployeePayments employeeId={employeeId} />,
         },
+        ...(canViewQms
+          ? [
+              {
+                key: TAB_COMPETENCE,
+                label: 'Quality',
+                children: (
+                  <EmployeeCompetence
+                    employeeId={employeeId}
+                    employeeName={employeeName}
+                    isCurrentEmployee={!!employee.isEmployee}
+                  />
+                ),
+              },
+            ]
+          : []),
         {
           key: TAB_SALARIES,
           label: 'Salary Sheets',

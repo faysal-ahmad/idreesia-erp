@@ -20,11 +20,9 @@ import {
   getDutyPlanWeek,
   getKarkunDutyAttendanceSheet,
   getKarkunsMonthlyAttendance,
-  locationIsPlanned,
   setDutyDayOverride,
   getTeamAssignment,
   setTeamAssignment,
-  shiftIsPlanned,
   teamIsAssigned,
 } from './duty-planning';
 
@@ -248,6 +246,15 @@ describe('setDutyDayOverride', () => {
     );
   });
 
+  it('rejects adding a deleted karkun, but keeps one marked absent', async () => {
+    await seed();
+    await People.updateAsync('k3', { $set: { deletedAt: new Date() } });
+    await expect(override({ addedKarkunIds: ['k3'] })).rejects.toThrow(
+      'Please select a valid karkun.'
+    );
+    await expect(override({ absentKarkunIds: ['k3'] })).resolves.toBe(true);
+  });
+
   it('creates, updates and clears an override', async () => {
     await seed();
     await override({ addedKarkunIds: ['k3', 'k3', null], absentKarkunIds: ['k1', 'k3'] });
@@ -373,24 +380,6 @@ describe('planning predicates', () => {
     await assign('2024-01-05');
     expect(await teamIsAssigned('t1')).toBe(true);
   });
-
-  it('shiftIsPlanned and locationIsPlanned count assignments and future overrides only', async () => {
-    await seed();
-    expect(await shiftIsPlanned('sh1')).toBe(false);
-    expect(await locationIsPlanned('l1')).toBe(false);
-
-    const base = { dutyId: 'd1', locationId: 'l1', addedKarkunIds: [], absentKarkunIds: [] };
-    await DutyDayOverrides.insertAsync({ ...base, shiftId: 'sh1', date: TODAY } as any);
-    expect(await shiftIsPlanned('sh1')).toBe(false);
-
-    await DutyDayOverrides.insertAsync({ ...base, shiftId: 'sh1', date: '2024-01-11' } as any);
-    expect(await shiftIsPlanned('sh1')).toBe(true);
-    expect(await shiftIsPlanned('sh2')).toBe(false);
-    expect(await locationIsPlanned('l1')).toBe(true);
-
-    await assign('2024-01-05', 'sh2');
-    expect(await shiftIsPlanned('sh2')).toBe(true);
-  });
 });
 
 describe('getDutyPlanWeek', () => {
@@ -512,6 +501,31 @@ describe('getDutyPlanDays', () => {
     } as any);
     const result = await getDutyPlanDays('d1', 'l1', '2024-01-12');
     expect(result.days[0].slots[0].teamKarkuns.map(k => k.karkunId)).toEqual(['k1']);
+  });
+
+  it('leaves deleted karkuns out of the days still being planned', async () => {
+    await seed([{ karkunId: 'k1' }, { karkunId: 'k2' }]);
+    await assign('2024-01-09');
+    await DutyDayOverrides.insertAsync({
+      ...planArgs,
+      date: '2024-01-12',
+      addedKarkunIds: ['k3'],
+      absentKarkunIds: ['k2'],
+    } as any);
+    // Today is locked with k2 on it before k2 and k3 are deleted.
+    await getDutyPlanDays('d1', 'l1', TODAY);
+    await People.updateAsync({ _id: { $in: ['k2', 'k3'] } }, { $set: { deletedAt: new Date() } }, {
+      multi: true,
+    });
+
+    const { days } = await getDutyPlanDays('d1', 'l1', TODAY);
+    const ids = (karkuns: Array<{ karkunId: string }>) => karkuns.map(k => k.karkunId);
+    // The locked day keeps who was on duty.
+    expect(ids(days[0].slots[0].teamKarkuns)).toEqual(['k2', 'k1']);
+    days.slice(1).forEach(day => {
+      expect(ids(day.slots[0].teamKarkuns)).toEqual(['k1']);
+      expect(day.slots[0].addedKarkuns).toEqual([]);
+    });
   });
 });
 

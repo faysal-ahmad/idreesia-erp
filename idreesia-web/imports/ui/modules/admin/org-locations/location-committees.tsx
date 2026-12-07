@@ -49,15 +49,17 @@ const CREATE_LOCATION_COMMITTEE: TypedDocumentNode<
 > = gql`
   mutation createLocationCommittee(
     $name: String!
-    $color: String
     $description: String
     $locationId: String!
+    $features: [String!]
+    $includeSampleData: Boolean
   ) {
     createCommittee(
       name: $name
-      color: $color
       description: $description
       locationId: $locationId
+      features: $features
+      includeSampleData: $includeSampleData
     ) {
       _id
       name
@@ -116,9 +118,10 @@ const LocationCommittees = ({ locationId }: Props) => {
         createCommittee({
           variables: {
             name: values.name,
-            color: values.color,
             description: values.description,
             locationId,
+            features: values.features ?? [],
+            includeSampleData: !!values.includeSampleData,
           },
         })
       )

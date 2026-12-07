@@ -1,5 +1,10 @@
+import { KarkunDocumentTargetType } from 'meteor/idreesia-common/constants/hr/karkun-qms';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
-import { Duties, Teams } from 'meteor/idreesia-common/server/collections/hr';
+import {
+  Duties,
+  KarkunDocumentAssignments,
+  Teams,
+} from 'meteor/idreesia-common/server/collections/hr';
 
 import { DAYS_OF_WEEK, isDayOfWeek } from '../hr-common/duty-planning-dates';
 import {
@@ -113,6 +118,15 @@ export async function removeTeam(teamId: string) {
       'This team is assigned to a duty shift and cannot be deleted. Clear its location and shift first.'
     );
   }
+  const documentCount = await KarkunDocumentAssignments.find({
+    targetType: KarkunDocumentTargetType.TEAM,
+    targetId: teamId,
+  }).countAsync();
+  if (documentCount > 0) {
+    throw new Error(
+      `This team is assigned ${documentCount} quality document(s) and cannot be deleted. Remove it from those documents first.`
+    );
+  }
   return Teams.removeAsync(teamId);
 }
 
@@ -141,7 +155,7 @@ export async function addTeamMember(
   return runInTransaction(async () => {
     const team = await Teams.findOneAsync(teamId);
     if (!team) throw new Error('Team not found.');
-    await ensureKarkuns([karkunId]);
+    await ensureKarkuns([karkunId], { excludeDeleted: true });
 
     await ensureDutyDayAttendancesForTeam(teamId);
     const added = await Teams.updateAsync(

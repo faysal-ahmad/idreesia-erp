@@ -36,23 +36,23 @@ type VisitorFaceMatchType {
 
 extend type Query {
   pagedSecurityVisitors(filter: VisitorFilter): PagedVisitorType
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
   securityVisitorById(_id: String!): PersonType
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
   securityVisitorByCnic(cnicNumbers: [String]!): PersonType
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
   # Step one of face search - embeds the captured photo and reports whether it is usable.
   # Deliberately does not search, so the capture dialog can report a bad photo and let the
   # operator retake without leaving the dialog.
   securityFaceVectorFromImage(imageData: String!): FaceVectorResultType
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
   # Step two - matches an already-computed vector against everyone who has one.
   securityVisitorsByFaceVector(vector: [Float!]!, limit: Int): [VisitorFaceMatchType]
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 }
 
 extend type Mutation {
@@ -74,7 +74,7 @@ extend type Mutation {
     imageData: String
     tagIds: [String]
   ): PersonType
-  @checkPermissions(permissions: [SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_CREATE_VISITORS])
 
   updateSecurityVisitor(
     _id: String!
@@ -94,24 +94,19 @@ extend type Mutation {
     meansOfEarning: String
     tagIds: [String]
   ): PersonType
-  @checkPermissions(permissions: [SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_EDIT_VISITORS])
 
   deleteSecurityVisitor(_id: String!): Int
-  @superAdminOnly
+  @checkPermissions(permissions: [SECURITY_DELETE_VISITORS])
 
   setSecurityVisitorImage(_id: String!, imageData: String!): PersonType
-  @checkPermissions(permissions: [SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_EDIT_VISITORS])
 
   updateSecurityVisitorNotes(
     _id: String!
     criminalRecord: String
     otherNotes: String
   ): PersonType
-  @checkPermissions(permissions: [SECURITY_MANAGE_VISITORS])
-
-  importSecurityVisitorsCsvData(
-    csvData: String!
-  ): String
-  @checkPermissions(permissions: [SECURITY_MANAGE_VISITORS])
+  @checkPermissions(permissions: [SECURITY_EDIT_VISITORS])
 }
 `;

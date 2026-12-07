@@ -39,11 +39,13 @@ import {
   UPDATE_DUTY_LOCATION,
   UPDATE_DUTY_SHIFT,
 } from './gql';
+import { useKarkunQmsAccess } from '../common/qms/qms-display';
 import DutyForm, { type DutyFormValues } from './duty-form';
 import LocationForm, { type LocationFormValues } from './location-form';
 import DutyLocationsPanel, { type DutyLocationRow } from './locations-panel';
 import { ShiftForm, type ShiftFormValues } from '/imports/ui/modules/helpers/shifts';
 import DutyShiftsPanel, { type DutyShiftRow } from './shifts-panel';
+import DutyRequirementsModal, { type DutyRequirementsTarget } from './requirements-modal';
 
 const DEFAULT_PAGE_SIZE = 20;
 const TABLE_HEADER_ROW_HEIGHT = 55;
@@ -74,6 +76,15 @@ const LIST_ALL_MS_DUTIES: TypedDocumentNode<
         dutyId
         name
         canDelete
+      }
+      requirements {
+        competencyId
+        requiredLevel
+        isMandatory
+        competency {
+          _id
+          name
+        }
       }
     }
   }
@@ -164,6 +175,10 @@ const List = () => {
   );
   const [locationForm] = Form.useForm<LocationFormValues>();
   const [expandedRowKeys, setExpandedRowKeys] = useState<string[]>([]);
+  const [requirementsDuty, setRequirementsDuty] = useState<DutyRequirementsTarget | null>(
+    null
+  );
+  const { canManageSetup } = useKarkunQmsAccess();
 
   const { data, loading, refetch } = useQuery(LIST_ALL_MS_DUTIES);
   const allMSDuties = (data?.allMSDuties ?? []).filter(
@@ -531,15 +546,18 @@ const List = () => {
       title: 'Name',
       dataIndex: 'name',
       key: 'name',
-      render: (text: string, record: DutyRow) => (
-        <Button
-          type="link"
-          style={{ padding: 0, height: 'auto' }}
-          onClick={() => handleEditClicked(record)}
-        >
-          {text}
-        </Button>
-      ),
+      render: (text: string, record: DutyRow) =>
+        canManageSetup ? (
+          <Button
+            type="link"
+            style={{ padding: 0, height: 'auto' }}
+            onClick={() => handleEditClicked(record)}
+          >
+            {text}
+          </Button>
+        ) : (
+          text
+        ),
     },
     {
       title: 'Urdu Name',
@@ -566,11 +584,29 @@ const List = () => {
       ellipsis: true,
     },
     {
+      title: 'Requirements',
+      key: 'requirements',
+      width: 130,
+      render: (_text: unknown, record: DutyRow) => {
+        const count = (record.requirements ?? []).filter(Boolean).length;
+        if (!canManageSetup) return count ? `${count} required` : '-';
+        return (
+          <Button
+            type="link"
+            style={{ padding: 0, height: 'auto' }}
+            onClick={() => setRequirementsDuty(record as DutyRequirementsTarget)}
+          >
+            {count ? `${count} required` : 'Set'}
+          </Button>
+        );
+      },
+    },
+    {
       key: 'action',
       width: 72,
       render: (_text: unknown, record: DutyRow) => (
         <div className="list-actions-column">
-          {record.canDelete ? (
+          {canManageSetup && record.canDelete ? (
             <Popconfirm
               title="Are you sure you want to delete this duty?"
               onConfirm={() => {
@@ -592,13 +628,15 @@ const List = () => {
   const getTableHeader = () => (
     <div className="list-table-header">
       <Space size={12}>
-        <Button
-          type="primary"
-          icon={<PlusCircleOutlined />}
-          onClick={handleNewClicked}
-        >
-          New Duty
-        </Button>
+        {canManageSetup ? (
+          <Button
+            type="primary"
+            icon={<PlusCircleOutlined />}
+            onClick={handleNewClicked}
+          >
+            New Duty
+          </Button>
+        ) : null}
       </Space>
       <div className="list-table-header-utilities">
         <Space size={8}>
@@ -632,11 +670,13 @@ const List = () => {
             expandedRowRender: (record: DutyRow) => (
               <div className="duty-expanded">
                 <DutyShiftsPanel
+                  canManage={canManageSetup}
                   shifts={getDutyShifts(record)}
                   onAdd={() => handleAddShiftClicked(record)}
                   onEdit={shift => handleEditShiftClicked(record._id, shift)}
                 />
                 <DutyLocationsPanel
+                  canManage={canManageSetup}
                   locations={getDutyLocations(record)}
                   onAdd={() => handleAddLocationClicked(record)}
                   onEdit={location =>
@@ -713,6 +753,11 @@ const List = () => {
       >
         <LocationForm form={locationForm} />
       </Modal>
+
+      <DutyRequirementsModal
+        duty={requirementsDuty}
+        onClose={() => setRequirementsDuty(null)}
+      />
     </>
   );
 };

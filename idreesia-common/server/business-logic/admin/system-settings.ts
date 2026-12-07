@@ -265,3 +265,74 @@ export async function updateHrEmploymentSettings(
   await setSettingsGroup(HR_EMPLOYMENT_GROUP, clean, user);
   return getHrEmploymentSettings();
 }
+
+// ---------------------------------------------------------------------------------------------
+// HR: quality records (competence and training).
+// ---------------------------------------------------------------------------------------------
+const HR_QMS_GROUP = 'hr-qms';
+
+export interface HrQmsSettings {
+  /** A competence expiring within this many days shows as "expiring". */
+  expiryWarningDays: number;
+  /** A completed session's training effectiveness is due this many days later. */
+  trainingEffectivenessDays: number;
+}
+
+export const HR_QMS_DEFAULTS: HrQmsSettings = {
+  expiryWarningDays: 30,
+  trainingEffectivenessDays: 90,
+};
+
+type HrQmsNumbers = Pick<HrQmsSettings, 'expiryWarningDays' | 'trainingEffectivenessDays'>;
+
+const HR_QMS_RANGES: Record<keyof HrQmsNumbers, Range> = {
+  expiryWarningDays: { min: 1, max: 365, integer: true },
+  trainingEffectivenessDays: { min: 1, max: 730, integer: true },
+};
+
+export async function getHrQmsSettings() {
+  return getSettingsGroup(HR_QMS_GROUP, HR_QMS_DEFAULTS);
+}
+
+export async function updateHrQmsSettings(values: HrQmsSettings, user: UserRef) {
+  const numbers = validateRanges<HrQmsNumbers>(
+    {
+      expiryWarningDays: values.expiryWarningDays,
+      trainingEffectivenessDays: values.trainingEffectivenessDays,
+    },
+    HR_QMS_RANGES
+  );
+  await setSettingsGroup(HR_QMS_GROUP, numbers, user);
+  return getHrQmsSettings();
+}
+
+// ---------------------------------------------------------------------------------------------
+// HR - Karkuns: quality records (competence and training). Kept apart from the employees' group.
+// ---------------------------------------------------------------------------------------------
+const HR_KARKUN_QMS_GROUP = 'hr-karkun-qms';
+
+export interface HrKarkunQmsSettings {
+  /** A karkun's competence expiring within this many days shows as "expiring". */
+  expiryWarningDays: number;
+}
+
+export const HR_KARKUN_QMS_DEFAULTS: HrKarkunQmsSettings = {
+  expiryWarningDays: 30,
+};
+
+const HR_KARKUN_QMS_RANGES: Record<keyof HrKarkunQmsSettings, Range> = {
+  expiryWarningDays: { min: 1, max: 365, integer: true },
+};
+
+export async function getHrKarkunQmsSettings() {
+  return getSettingsGroup(HR_KARKUN_QMS_GROUP, HR_KARKUN_QMS_DEFAULTS);
+}
+
+export async function updateHrKarkunQmsSettings(values: HrKarkunQmsSettings, user: UserRef) {
+  const numbers = validateRanges<HrKarkunQmsSettings>(
+    { expiryWarningDays: values.expiryWarningDays },
+    HR_KARKUN_QMS_RANGES
+  );
+  await setSettingsGroup(HR_KARKUN_QMS_GROUP, numbers, user);
+  return getHrKarkunQmsSettings();
+}

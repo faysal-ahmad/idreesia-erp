@@ -1,4 +1,4 @@
-import React, { useImperativeHandle, useState } from 'react';
+import React, { useImperativeHandle, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { Alert, Spin } from 'antd';
@@ -14,8 +14,11 @@ import { hrPickerKarkunSource } from '/imports/ui/modules/hr-karkuns/karkuns/gql
 import {
   DUTY_PLAN_DAYS,
   DUTY_PLAN_WEEK,
+  HR_KARKUN_DUTY_COMPETENCE_WARNINGS,
   SET_DUTY_DAY_OVERRIDE,
 } from './gql';
+import { type CompetenceIssue } from './competence-warning';
+import { useKarkunsAccess } from '../common/hooks';
 import DutyRosterBoard from './roster-board';
 
 export interface PlanDuty {
@@ -57,6 +60,7 @@ type DayCard = NonNullable<NonNullable<DaysResult['days']>[number]> & {
 /** A duty location's roster for `dayCount` days from `startDate`. */
 const DutyRosterView = React.forwardRef<DutyRosterViewHandle, Props>(
   ({ duty, location, startDate, dayCount, showImages }, ref) => {
+    const { canManageKarkuns } = useKarkunsAccess();
     const [addingFor, setAddingFor] = useState<{
       shiftId: string;
       date: string;
@@ -96,6 +100,36 @@ const DutyRosterView = React.forwardRef<DutyRosterViewHandle, Props>(
     const assignmentDays = (daysView?.days ?? [])
       .filter((day): day is DayCard => !!day?.date)
       .slice(0, dayCount);
+
+    // Karkuns shown on the roster, to warn about unmet duty competences.
+    const shownKarkunIds = Array.from(
+      new Set(
+        assignmentDays.flatMap(day =>
+          (day.slots ?? []).flatMap(slot => [
+            ...(slot?.teamKarkuns ?? []).map(karkun => karkun?.karkunId),
+            ...(slot?.addedKarkuns ?? []).map(karkun => karkun?.karkunId),
+          ])
+        )
+      )
+    )
+      .filter((id): id is string => !!id)
+      .sort();
+    const { data: warningsData } = useQuery(HR_KARKUN_DUTY_COMPETENCE_WARNINGS, {
+      variables: { dutyId: duty._id, karkunIds: shownKarkunIds },
+      skip: shownKarkunIds.length === 0,
+    });
+    const competenceIssues = useMemo(() => {
+      const issuesByKarkun = new Map<string, CompetenceIssue[]>();
+      (warningsData?.hrKarkunDutyCompetenceWarnings ?? []).forEach(warning => {
+        const issues = (warning?.issues ?? []).filter(
+          (issue): issue is CompetenceIssue => !!issue
+        );
+        if (warning?.karkunId && issues.length > 0) {
+          issuesByKarkun.set(warning.karkunId, issues);
+        }
+      });
+      return issuesByKarkun;
+    }, [warningsData]);
 
     const refresh = () => Promise.all([refetch(), refetchDays()]);
     useImperativeHandle(ref, () => ({ refresh }), [refetch, refetchDays]);
@@ -146,6 +180,8 @@ const DutyRosterView = React.forwardRef<DutyRosterViewHandle, Props>(
           showImages={showImages}
           loading={daysLoading && !daysView}
           days={assignmentDays}
+          competenceIssues={competenceIssues}
+          canChange={canManageKarkuns}
           onAddKarkun={(shiftId, date) => setAddingFor({ shiftId, date })}
           onChangeOverride={saveOverride}
         />

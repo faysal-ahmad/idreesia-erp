@@ -5,6 +5,8 @@ import type {
   DutyPlanDaysQueryVariables,
   DutyPlanWeekQuery,
   DutyPlanWeekQueryVariables,
+  HrKarkunDutyCompetenceWarningsQuery,
+  HrKarkunDutyCompetenceWarningsQueryVariables,
   SetDutyDayOverrideMutation,
   SetDutyDayOverrideMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
@@ -97,5 +99,28 @@ export const SET_DUTY_DAY_OVERRIDE: TypedDocumentNode<
       addedKarkunIds: $addedKarkunIds
       absentKarkunIds: $absentKarkunIds
     )
+  }
+`;
+
+// The duty's mandatory competences the karkuns shown don't meet. Only warns.
+export const HR_KARKUN_DUTY_COMPETENCE_WARNINGS: TypedDocumentNode<
+  HrKarkunDutyCompetenceWarningsQuery,
+  HrKarkunDutyCompetenceWarningsQueryVariables
+> = gql`
+  query hrKarkunDutyCompetenceWarnings($dutyId: String!, $karkunIds: [String]!) {
+    hrKarkunDutyCompetenceWarnings(dutyId: $dutyId, karkunIds: $karkunIds) {
+      karkunId
+      issues {
+        competencyId
+        requiredLevel
+        level
+        expiresOn
+        status
+        competency {
+          _id
+          name
+        }
+      }
+    }
   }
 `;

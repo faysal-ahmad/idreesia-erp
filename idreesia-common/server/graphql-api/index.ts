@@ -188,6 +188,24 @@ import TeamResolvers from './hr-karkuns/team/resolvers';
 
 import DutyPlanSchema from './hr-karkuns/duty-plan/duty-plan';
 import DutyPlanResolvers from './hr-karkuns/duty-plan/resolvers';
+import HrKarkunCompetenceSchema from './hr-karkuns/karkun-competence/karkun-competence';
+import HrKarkunCompetenceResolvers from './hr-karkuns/karkun-competence/resolvers';
+import HrKarkunTrainingSchema from './hr-karkuns/karkun-training/karkun-training';
+import HrKarkunTrainingResolvers from './hr-karkuns/karkun-training/resolvers';
+import HrKarkunFileSchema from './hr-karkuns/karkun-file/karkun-file';
+import HrKarkunFileResolvers from './hr-karkuns/karkun-file/resolvers';
+import HrKarkunDocumentsSchema from './hr-karkuns/karkun-documents/karkun-documents';
+import HrKarkunDocumentsResolvers from './hr-karkuns/karkun-documents/resolvers';
+import HrKarkunInductionSchema from './hr-karkuns/karkun-induction/karkun-induction';
+import HrKarkunInductionResolvers from './hr-karkuns/karkun-induction/resolvers';
+import HrKarkunNcrsSchema from './hr-karkuns/karkun-ncrs/karkun-ncrs';
+import HrKarkunNcrsResolvers from './hr-karkuns/karkun-ncrs/resolvers';
+import HrKarkunAuditsSchema from './hr-karkuns/karkun-audits/karkun-audits';
+import HrKarkunAuditsResolvers from './hr-karkuns/karkun-audits/resolvers';
+import HrKarkunQmsDashboardSchema from './hr-karkuns/karkun-qms-dashboard/karkun-qms-dashboard';
+import HrKarkunQmsDashboardResolvers from './hr-karkuns/karkun-qms-dashboard/resolvers';
+import HrKarkunServiceRecordSchema from './hr-karkuns/karkun-service-record/karkun-service-record';
+import HrKarkunServiceRecordResolvers from './hr-karkuns/karkun-service-record/resolvers';
 
 import CommitteeSchema from './organization/committee/committee';
 import CommitteeResolvers from './organization/committee/resolvers';
@@ -204,6 +222,26 @@ import LoanSchema from './hr-employees/loan/loan';
 import LoanResolvers from './hr-employees/loan/resolvers';
 import BonusSchema from './hr-employees/bonus/bonus';
 import BonusResolvers from './hr-employees/bonus/resolvers';
+import CompetenceSchema from './hr-employees/competence/competence';
+import CompetenceResolvers from './hr-employees/competence/resolvers';
+import TrainingSchema from './hr-employees/training/training';
+import TrainingResolvers from './hr-employees/training/resolvers';
+import HrFileSchema from './hr-employees/hr-file/hr-file';
+import HrFileResolvers from './hr-employees/hr-file/resolvers';
+import HrDocumentsSchema from './hr-employees/documents/documents';
+import HrDocumentsResolvers from './hr-employees/documents/resolvers';
+import InductionSchema from './hr-employees/induction/induction';
+import InductionResolvers from './hr-employees/induction/resolvers';
+import AppraisalsSchema from './hr-employees/appraisals/appraisals';
+import AppraisalsResolvers from './hr-employees/appraisals/resolvers';
+import NcrsSchema from './hr-employees/ncrs/ncrs';
+import NcrsResolvers from './hr-employees/ncrs/resolvers';
+import DisciplinarySchema from './hr-employees/disciplinary/disciplinary';
+import DisciplinaryResolvers from './hr-employees/disciplinary/resolvers';
+import HrAuditsSchema from './hr-employees/audits/audits';
+import HrAuditsResolvers from './hr-employees/audits/resolvers';
+import QmsDashboardSchema from './hr-employees/qms-dashboard/qms-dashboard';
+import QmsDashboardResolvers from './hr-employees/qms-dashboard/resolvers';
 import BenefitTypeSchema from './hr-employees/benefit-type/benefit-type';
 import BenefitTypeResolvers from './hr-employees/benefit-type/resolvers';
 
@@ -377,6 +415,15 @@ const typeDefs = [
   DutyLocationSchema,
   TeamSchema,
   DutyPlanSchema,
+  HrKarkunCompetenceSchema,
+  HrKarkunTrainingSchema,
+  HrKarkunFileSchema,
+  HrKarkunDocumentsSchema,
+  HrKarkunInductionSchema,
+  HrKarkunNcrsSchema,
+  HrKarkunAuditsSchema,
+  HrKarkunQmsDashboardSchema,
+  HrKarkunServiceRecordSchema,
   CommitteeSchema,
   JobSchema,
   EmployeeRosterSchema,
@@ -384,6 +431,16 @@ const typeDefs = [
   LeaveSchema,
   LoanSchema,
   BonusSchema,
+  CompetenceSchema,
+  TrainingSchema,
+  HrFileSchema,
+  HrDocumentsSchema,
+  InductionSchema,
+  AppraisalsSchema,
+  NcrsSchema,
+  DisciplinarySchema,
+  HrAuditsSchema,
+  QmsDashboardSchema,
   BenefitTypeSchema,
   HRKarkunSchema,
   HrEmployeeSchema,
@@ -498,6 +555,15 @@ const resolvers = merge(
   DutyLocationResolvers,
   TeamResolvers,
   DutyPlanResolvers,
+  HrKarkunCompetenceResolvers,
+  HrKarkunTrainingResolvers,
+  HrKarkunFileResolvers,
+  HrKarkunDocumentsResolvers,
+  HrKarkunInductionResolvers,
+  HrKarkunNcrsResolvers,
+  HrKarkunAuditsResolvers,
+  HrKarkunQmsDashboardResolvers,
+  HrKarkunServiceRecordResolvers,
   CommitteeResolvers,
   JobResolvers,
   EmployeeRosterResolvers,
@@ -505,6 +571,16 @@ const resolvers = merge(
   LeaveResolvers,
   LoanResolvers,
   BonusResolvers,
+  CompetenceResolvers,
+  TrainingResolvers,
+  HrFileResolvers,
+  HrDocumentsResolvers,
+  InductionResolvers,
+  AppraisalsResolvers,
+  NcrsResolvers,
+  DisciplinaryResolvers,
+  HrAuditsResolvers,
+  QmsDashboardResolvers,
   BenefitTypeResolvers,
   HRKarkunResolvers,
   HrEmployeeResolvers,

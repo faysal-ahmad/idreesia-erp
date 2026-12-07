@@ -91,3 +91,75 @@ export {
   migrateLegacyLoans,
   seedDefaultBonusTypes,
 } from './loan-migration';
+export {
+  abortHrFileUpload,
+  completeHrFileUpload,
+  countHrFiles,
+  createHrFileUpload,
+  deleteHrFile,
+  getHrFileDownload,
+  listHrFiles,
+} from './hr-files';
+export {
+  countCompetencyUses,
+  createCompetency,
+  removeCompetency,
+  setJobRequirements,
+  updateCompetency,
+} from './competencies';
+export {
+  getCompetenceGaps,
+  getRecordStatus,
+  getSkillsMatrix,
+  recordCompetence,
+  removeCompetence,
+  searchExpiringCompetences,
+  updateCompetence,
+  verifyCompetence,
+} from './employee-competences';
+export {
+  addTrainingAttendees,
+  cancelTrainingSession,
+  completeTrainingSession,
+  countTrainingCourseUses,
+  createTrainingCourse,
+  createTrainingSession,
+  getTrainingNeeds,
+  removeTrainingAttendee,
+  removeTrainingCourse,
+  searchTrainingSessions,
+  updateTrainingCourse,
+  updateTrainingSession,
+} from './training';
+export {
+  approveHrDocumentRevision,
+  createHrDocument,
+  createHrDocumentRevision,
+  getHrDocumentAcknowledgementStatus,
+  getHrDocumentAcknowledgementSummary,
+  getHrDocumentAssignments,
+  getPersonHrDocuments,
+  markHrDocumentObsolete,
+  reactivateHrDocument,
+  recordHrDocumentAcknowledgements,
+  recordHrDocumentReview,
+  removeHrDocumentAcknowledgement,
+  returnHrDocumentRevision,
+  searchHrDocuments,
+  setHrDocumentAssignments,
+  submitHrDocumentRevision,
+  updateHrDocument,
+  updateHrDocumentRevision,
+  withdrawHrDocumentRevision,
+} from './documents';
+export {
+  completeInductionItem,
+  countInductionTemplateUses,
+  createInductionTemplate,
+  getEmployeeInduction,
+  removeInductionTemplate,
+  reopenInductionItem,
+  startInduction,
+  updateInductionTemplate,
+} from './inductions';
+export { ensureDocumentIndexes, ensureQmsIndexes } from './qms-indexes';

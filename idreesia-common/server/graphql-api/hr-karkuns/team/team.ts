@@ -34,7 +34,19 @@ type TeamType {
 
 extend type Query {
   allTeams: [TeamType]
-    @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS, HR_MANAGE_KARKUNS_SETUP_DATA])
+    @checkPermissions(
+      permissions: [
+        HR_VIEW_KARKUNS,
+        HR_MANAGE_KARKUNS,
+        HR_MANAGE_KARKUNS_SETUP_DATA,
+        HR_KARKUNS_VIEW_QMS,
+        HR_KARKUNS_MANAGE_COMPETENCE,
+        HR_KARKUNS_MANAGE_TRAINING,
+        HR_KARKUNS_MANAGE_DOCUMENTS,
+        HR_KARKUNS_APPROVE_DOCUMENTS,
+        HR_KARKUNS_MANAGE_CAPA,
+      ]
+    )
 }
 
 extend type Mutation {

@@ -26,10 +26,31 @@ export default class SubModulePaths {
   static attendanceReportPrintSheetPath = `${SubModulePaths.attendanceReportPath}/print-attendance-sheet`;
 
   // ******************************************************************************
+  // Quality
+  // ******************************************************************************
+  static qmsDashboardPath = `${base}/quality-dashboard`;
+  static skillsMatrixPath = `${base}/skills-matrix`;
+  static expiringCompetencesPath = `${base}/expiring-competences`;
+  static trainingPath = `${base}/training`;
+  static trainingSessionPath = (sessionId = ':sessionId') =>
+    `${SubModulePaths.trainingPath}/${sessionId}`;
+  static documentsPath = `${base}/documents`;
+  static documentPath = (documentId = ':documentId') =>
+    `${SubModulePaths.documentsPath}/${documentId}`;
+  static ncrsPath = `${base}/corrective-actions`;
+  static ncrPath = (ncrId = ':ncrId') => `${SubModulePaths.ncrsPath}/${ncrId}`;
+  static auditsPath = `${base}/audits`;
+  static auditPath = (auditId = ':auditId') => `${SubModulePaths.auditsPath}/${auditId}`;
+
+  // ******************************************************************************
   // Setup
   // ******************************************************************************
   static msDutiesPath = `${base}/ms-duties`;
   static teamsPath = `${base}/teams`;
+  static competenciesPath = `${base}/competencies`;
+  static trainingCoursesPath = `${base}/training-courses`;
+  static inductionTemplatesPath = `${base}/induction-templates`;
+  static auditChecklistsPath = `${base}/audit-checklists`;
 
   // ******************************************************************************
   // Administration

@@ -14,12 +14,14 @@ export interface DutyLocationRow {
 }
 
 interface Props {
+  /** Whether the user may change the duty's setup. */
+  canManage: boolean;
   locations: DutyLocationRow[];
   onAdd: () => void;
   onEdit: (location: DutyLocationRow) => void;
 }
 
-const DutyLocationsPanel = ({ locations, onAdd, onEdit }: Props) => {
+const DutyLocationsPanel = ({ canManage, locations, onAdd, onEdit }: Props) => {
   const [removeDutyLocation] = useMutation(REMOVE_DUTY_LOCATION, {
     refetchQueries: [
       'listAllMSDuties',
@@ -41,21 +43,24 @@ const DutyLocationsPanel = ({ locations, onAdd, onEdit }: Props) => {
       title: 'Location Name',
       dataIndex: 'name',
       key: 'name',
-      render: (text: string, record: DutyLocationRow) => (
-        <Button
-          type="link"
-          style={{ padding: 0, height: 'auto' }}
-          onClick={() => onEdit(record)}
-        >
-          {text}
-        </Button>
-      ),
+      render: (text: string, record: DutyLocationRow) =>
+        canManage ? (
+          <Button
+            type="link"
+            style={{ padding: 0, height: 'auto' }}
+            onClick={() => onEdit(record)}
+          >
+            {text}
+          </Button>
+        ) : (
+          text
+        ),
     },
     {
       key: 'action',
       width: 72,
       render: (_text: unknown, record: DutyLocationRow) => {
-        if (!record.canDelete) return null;
+        if (!canManage || !record.canDelete) return null;
 
         return (
           <div className="list-actions-column">
@@ -79,9 +84,11 @@ const DutyLocationsPanel = ({ locations, onAdd, onEdit }: Props) => {
     <div>
       <div className="duty-expanded-header">
         <div className="duty-expanded-title">Locations</div>
-        <Button size="small" icon={<PlusOutlined />} onClick={onAdd}>
-          Add Location
-        </Button>
+        {canManage ? (
+          <Button size="small" icon={<PlusOutlined />} onClick={onAdd}>
+            Add Location
+          </Button>
+        ) : null}
       </div>
       <Table
         rowKey="_id"

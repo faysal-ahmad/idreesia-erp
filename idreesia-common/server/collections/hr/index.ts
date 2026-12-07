@@ -19,6 +19,39 @@ export { default as BonusTypes } from './bonus-types';
 export { default as BonusRuns } from './bonus-runs';
 export { default as Bonuses } from './bonuses';
 export { default as BenefitTypes } from './benefit-types';
+export { default as Competencies } from './competencies';
+export { default as EmployeeCompetences } from './employee-competences';
+export { default as TrainingCourses } from './training-courses';
+export { default as TrainingSessions } from './training-sessions';
+export { default as HrFiles } from './hr-files';
+export { default as HrDocuments } from './hr-documents';
+export { default as HrDocumentRevisions } from './hr-document-revisions';
+export { default as HrDocumentAssignments } from './hr-document-assignments';
+export { default as HrDocumentAcknowledgements } from './hr-document-acknowledgements';
+export { default as InductionTemplates } from './induction-templates';
+export { default as Inductions } from './inductions';
+export { default as AppraisalTemplates } from './appraisal-templates';
+export { default as Appraisals } from './appraisals';
+export { default as HrCounters } from './hr-counters';
+export { default as Ncrs } from './ncrs';
+export { default as DisciplinaryActions } from './disciplinary-actions';
+export { default as AuditChecklists } from './audit-checklists';
+export { default as HrAudits } from './hr-audits';
+export { default as KarkunCompetencies } from './karkun-competencies';
+export { default as KarkunCompetences } from './karkun-competences';
+export { default as KarkunTrainingCourses } from './karkun-training-courses';
+export { default as KarkunTrainingSessions } from './karkun-training-sessions';
+export { default as KarkunFiles } from './karkun-files';
+export { default as KarkunDocuments } from './karkun-documents';
+export { default as KarkunDocumentRevisions } from './karkun-document-revisions';
+export { default as KarkunDocumentAssignments } from './karkun-document-assignments';
+export { default as KarkunDocumentAcknowledgements } from './karkun-document-acknowledgements';
+export { default as KarkunInductionTemplates } from './karkun-induction-templates';
+export { default as KarkunInductions } from './karkun-inductions';
+export { default as KarkunCounters } from './karkun-counters';
+export { default as KarkunNcrs } from './karkun-ncrs';
+export { default as KarkunAuditChecklists } from './karkun-audit-checklists';
+export { default as KarkunAudits } from './karkun-audits';
 export type {
   BenefitLine,
   BenefitTypeDocument,
@@ -30,3 +63,59 @@ export type {
   LoanWriteOffDocument,
   SalaryDocument,
 } from './payment-types';
+export type {
+  AppraisalCriterion,
+  AppraisalDocument,
+  AppraisalRating,
+  AppraisalTemplateDocument,
+  AuditChecklistDocument,
+  AuditChecklistItem,
+  AuditFinding,
+  DisciplinaryActionDocument,
+  HrAuditDocument,
+  HrCounterDocument,
+  NcrAction,
+  NcrDocument,
+  NcrVerification,
+  CompetencyDocument,
+  EmployeeCompetenceDocument,
+  HrDocumentAcknowledgementDocument,
+  HrDocumentAssignmentDocument,
+  HrDocumentDocument,
+  HrDocumentRevisionDocument,
+  HrFileDocument,
+  InductionDocument,
+  InductionItem,
+  InductionTemplateDocument,
+  InductionTemplateItem,
+  JobRequirement,
+  TrainingAttendee,
+  TrainingCourseDocument,
+  TrainingEffectiveness,
+  TrainingSessionDocument,
+} from './qms-types';
+export type {
+  DutyRequirement,
+  KarkunAuditChecklistDocument,
+  KarkunAuditChecklistItem,
+  KarkunAuditDocument,
+  KarkunAuditFinding,
+  KarkunCounterDocument,
+  KarkunNcrAction,
+  KarkunNcrDocument,
+  KarkunNcrVerification,
+  KarkunCompetenceDocument,
+  KarkunCompetencyDocument,
+  KarkunDocumentAcknowledgementDocument,
+  KarkunDocumentAssignmentDocument,
+  KarkunDocumentDocument,
+  KarkunDocumentRevisionDocument,
+  KarkunFileDocument,
+  KarkunInductionDocument,
+  KarkunInductionItem,
+  KarkunInductionTemplateDocument,
+  KarkunInductionTemplateItem,
+  KarkunTrainingAttendee,
+  KarkunTrainingCourseDocument,
+  KarkunTrainingSessionDocument,
+} from './karkun-qms-types';

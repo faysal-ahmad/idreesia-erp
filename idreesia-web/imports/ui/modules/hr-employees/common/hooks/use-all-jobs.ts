@@ -19,6 +19,16 @@ const ALL_JOBS_QUERY: TypedDocumentNode<
       startTime
       endTime
       usedCount
+      responsibilities
+      requirements {
+        competencyId
+        requiredLevel
+        isMandatory
+        competency {
+          _id
+          name
+        }
+      }
     }
   }
 `;

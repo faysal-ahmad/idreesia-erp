@@ -62,23 +62,23 @@ type PagedSalaryType {
 extend type Query {
   pagedSalariesByKarkun(queryString: String): PagedSalaryType
     @checkPermissions(
-      permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES]
+      permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL]
       dataFieldName: "salaries"
     )
   salariesByMonth(
     month: String!
     jobId: String
   ): [SalaryType]
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL])
   salariesByIds(ids: String!): [SalaryType]
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL])
 }
 
 extend type Mutation {
   createSalaries(
     month: String!
   ): Int
-    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
 
   # Loans are deducted per loan; leaving loanDeductions out keeps them.
   # Changing salary or benefits changes the employee's pay from the row's
@@ -91,7 +91,7 @@ extend type Mutation {
     arrears: Int
     loanDeductions: [SalaryLoanDeductionInput]
   ): SalaryType
-    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
 
   deleteSalaries(month: String!, ids: [String]!): Int
     @superAdminOnly

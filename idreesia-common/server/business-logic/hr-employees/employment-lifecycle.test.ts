@@ -2,9 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { People } from 'meteor/idreesia-common/server/collections/common';
 import {
+  Appraisals,
   BenefitTypes,
   EmploymentEvents,
+  Inductions,
   Jobs,
+  LoanTransactions,
 } from 'meteor/idreesia-common/server/collections/hr';
 import { SystemSettings } from 'meteor/idreesia-common/server/collections/admin';
 
@@ -12,6 +15,8 @@ import {
   changeEmployeeJob,
   confirmEmployee,
   exitEmployee,
+  getEmployeeConfirmationInfo,
+  getEmployeeExitInfo,
   getEmploymentStatus,
   hireEmployee,
   rejoinEmployee,
@@ -292,5 +297,89 @@ describe('getEmploymentStatus', () => {
       })
     ).toBe('exited');
     expect(getEmploymentStatus({ _id: 'a', sharedData: {} })).toBeNull();
+  });
+});
+
+describe('getEmployeeExitInfo', () => {
+  it('gives what the person still owes, and 0 when nothing', async () => {
+    expect(await getEmployeeExitInfo('k1')).toEqual({ personId: 'k1', loanOutstanding: 0 });
+    const entry = (type: string, amount: number) =>
+      LoanTransactions.insertAsync({
+        loanId: 'l1',
+        personId: 'k1',
+        month: '01-2026',
+        date: new Date('2026-01-15'),
+        source: 'manual',
+        type,
+        amount,
+      } as any);
+    await entry('disbursement', 5000);
+    await entry('repayment', 1500);
+    expect(await getEmployeeExitInfo('k1')).toEqual({ personId: 'k1', loanOutstanding: 3500 });
+  });
+});
+
+describe('getEmployeeConfirmationInfo', () => {
+  it('has nothing to warn about without an induction or appraisal', async () => {
+    await hire();
+    expect(await getEmployeeConfirmationInfo('k1')).toEqual({
+      personId: 'k1',
+      openInductionItems: 0,
+      probationAppraisal: null,
+    });
+  });
+
+  it("counts an open induction's items still to do, and sums up the probation appraisal", async () => {
+    await hire();
+    await Inductions.insertAsync({
+      personId: 'k1',
+      templateId: 't',
+      templateName: 'Kitchen',
+      startedOn: new Date('2026-01-15'),
+      items: [
+        { _id: 'i1', title: 'Safety', completedOn: new Date('2026-01-16') },
+        { _id: 'i2', title: 'Hygiene' },
+        { _id: 'i3', title: 'Tour' },
+      ],
+      status: 'open',
+      version: 1,
+    } as any);
+    await Appraisals.insertAsync({
+      personId: 'k1',
+      templateId: 't',
+      templateName: 'Probation',
+      type: 'probation',
+      periodFrom: new Date('2026-01-15'),
+      periodTo: new Date('2026-04-14'),
+      ratingLabels: ['Poor', 'Fair', 'Good', 'Very good', 'Excellent'],
+      ratings: [],
+      overallRating: 3.6,
+      status: 'reviewed',
+      version: 1,
+    } as any);
+
+    const info = await getEmployeeConfirmationInfo('k1');
+    expect(info.openInductionItems).toBe(2);
+    expect(info.probationAppraisal).toEqual({
+      periodFrom: new Date('2026-01-15'),
+      periodTo: new Date('2026-04-14'),
+      status: 'reviewed',
+      overallRating: 3.6,
+      ratingLabel: 'Very good',
+    });
+  });
+
+  it('ignores a completed induction', async () => {
+    await hire();
+    await Inductions.insertAsync({
+      personId: 'k1',
+      templateId: 't',
+      templateName: 'Kitchen',
+      startedOn: new Date('2026-01-15'),
+      items: [{ _id: 'i1', title: 'Safety' }],
+      status: 'completed',
+      version: 1,
+    } as any);
+    expect((await getEmployeeConfirmationInfo('k1')).openInductionItems).toBe(0);
   });
 });

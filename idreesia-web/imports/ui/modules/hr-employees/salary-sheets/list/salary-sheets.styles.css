@@ -1,0 +1,10 @@
+/* Salary sheet: headers, names and amounts stay on one line, so the table
+   scrolls sideways (the shared .list-table clamps body overflow-x). */
+.list-table.salary-sheet-table .ant-table-body {
+  overflow-x: auto !important;
+}
+
+.list-table.salary-sheet-table .ant-table-thead > tr > th,
+.list-table.salary-sheet-table .ant-table-tbody > tr > td {
+  white-space: nowrap;
+}

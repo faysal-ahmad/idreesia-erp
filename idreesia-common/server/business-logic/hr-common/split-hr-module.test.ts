@@ -82,7 +82,7 @@ describe('splitHrModule', () => {
       'security-view-visitors',
     ]);
     expect((await Users.findOneAsync('u3'))?.permissions).toEqual(['purchasing-view-reports']);
-    expect((await Committees.findOneAsync('c1'))?.permissions).toEqual(['hr-employees-view-leaves']);
+    expect((await Committees.findOneAsync('c1'))?.permissions).toEqual(['hr-employees-view-time-attendance']);
   });
 
   it('moves a one-sided group to its module', async () => {

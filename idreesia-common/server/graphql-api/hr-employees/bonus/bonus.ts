@@ -81,7 +81,7 @@ type BonusLineType {
 
 extend type Query {
   allBonusTypes: [BonusTypeType]
-    @checkPermissions(permissions: [HR_VIEW_BONUSES, HR_MANAGE_BONUSES, HR_APPROVE_BONUSES, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_BONUSES, HR_VIEW_EMPLOYEES_SETUP_DATA])
 
   pagedBonusRuns(
     bonusTypeId: String
@@ -90,11 +90,11 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedBonusRunType
-    @checkPermissions(permissions: [HR_VIEW_BONUSES, HR_MANAGE_BONUSES, HR_APPROVE_BONUSES])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_BONUSES])
   bonusRunById(_id: String!): BonusRunType
-    @checkPermissions(permissions: [HR_VIEW_BONUSES, HR_MANAGE_BONUSES, HR_APPROVE_BONUSES])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_BONUSES])
   bonusLinesByPersonId(personId: String!): [BonusLineType]
-    @checkPermissions(permissions: [HR_VIEW_BONUSES, HR_MANAGE_BONUSES, HR_APPROVE_BONUSES])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_BONUSES])
 
   # Employees, to add to a bonus run.
   pagedHrBonusEmployees(
@@ -104,7 +104,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
 }
 
 extend type Mutation {
@@ -134,7 +134,7 @@ extend type Mutation {
     salaryMonth: String
     remarks: String
   ): BonusRunType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   updateBonusRun(
     _id: String!
     version: Int!
@@ -143,22 +143,22 @@ extend type Mutation {
     salaryMonth: String
     remarks: String
   ): BonusRunType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   regenerateBonusRun(_id: String!, version: Int!): BonusRunType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   addBonusLine(runId: String!, personId: String!, amount: Float, remarks: String): BonusLineType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   updateBonusLine(_id: String!, amount: Float!, remarks: String): BonusLineType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   removeBonusLine(_id: String!): Boolean
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   approveBonusRun(_id: String!): BonusRunType
     @checkPermissions(permissions: [HR_APPROVE_BONUSES])
   markBonusRunPaid(_id: String!, paidOn: String): BonusRunType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   payBonusLineSeparately(_id: String!, paidOn: String): BonusLineType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   cancelBonusRun(_id: String!): BonusRunType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
 }
 `;

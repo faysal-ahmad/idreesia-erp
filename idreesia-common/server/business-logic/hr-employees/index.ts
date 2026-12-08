@@ -16,6 +16,8 @@ export {
   changeEmployeeJob,
   confirmEmployee,
   exitEmployee,
+  getEmployeeConfirmationInfo,
+  getEmployeeExitInfo,
   getEmploymentStatus,
   hireEmployee,
   rejoinEmployee,

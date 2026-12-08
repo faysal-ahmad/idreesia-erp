@@ -105,7 +105,7 @@ type PagedHrAppraisalType {
 
 extend type Query {
   allAppraisalTemplates: [AppraisalTemplateType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_APPRAISALS, HR_REVIEW_APPRAISALS, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_REVIEW_APPRAISALS, HR_VIEW_EMPLOYEES_SETUP_DATA])
   pagedAppraisals(
     statuses: [String]
     type: String
@@ -116,15 +116,15 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedHrAppraisalType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_APPRAISALS, HR_REVIEW_APPRAISALS])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_REVIEW_APPRAISALS])
   appraisalById(_id: String!): HrAppraisalType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_APPRAISALS, HR_REVIEW_APPRAISALS])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_REVIEW_APPRAISALS])
   # Every appraisal of an employee, latest first.
   appraisalsByPersonId(personId: String!): [HrAppraisalType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_APPRAISALS, HR_REVIEW_APPRAISALS])
-  # The probation appraisal of the current employment. Also read when confirming an employee.
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_REVIEW_APPRAISALS])
+  # The probation appraisal of the current employment.
   probationAppraisal(personId: String!): HrAppraisalType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_APPRAISALS, HR_REVIEW_APPRAISALS, HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_REVIEW_APPRAISALS])
 
   # Current employees, to appraise.
   pagedAppraisalEmployees(
@@ -134,7 +134,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_APPRAISALS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Karkuns of Multan, to pick a reviewer.
   pagedAppraisalReviewers(
     name: String
@@ -143,7 +143,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_APPRAISALS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -174,7 +174,7 @@ extend type Mutation {
     periodTo: String!
     reviewerPersonId: String
   ): HrAppraisalType
-    @checkPermissions(permissions: [HR_MANAGE_APPRAISALS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateAppraisal(
     _id: String!
     version: Int!
@@ -186,9 +186,9 @@ extend type Mutation {
     improvements: String
     recommendedCourseIds: [String]
   ): HrAppraisalType
-    @checkPermissions(permissions: [HR_MANAGE_APPRAISALS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   submitAppraisal(_id: String!): HrAppraisalType
-    @checkPermissions(permissions: [HR_MANAGE_APPRAISALS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   returnAppraisal(_id: String!, returnReason: String!): HrAppraisalType
     @checkPermissions(permissions: [HR_REVIEW_APPRAISALS])
   reviewAppraisal(_id: String!, reviewerComments: String): HrAppraisalType
@@ -198,10 +198,10 @@ extend type Mutation {
     acknowledgedOn: String
     employeeComments: String
   ): HrAppraisalType
-    @checkPermissions(permissions: [HR_MANAGE_APPRAISALS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   closeAppraisal(_id: String!): HrAppraisalType
     @checkPermissions(permissions: [HR_REVIEW_APPRAISALS])
   cancelAppraisal(_id: String!, cancellationReason: String): HrAppraisalType
-    @checkPermissions(permissions: [HR_MANAGE_APPRAISALS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 `;

@@ -12,13 +12,15 @@ export const useQmsAccess = () => {
   const permissions = (user?.permissions ?? []) as string[];
   const has = (permission: string) =>
     !!user?.isSuperAdmin || permissions.includes(permission);
-  const canManageCompetence = has(Permissions.HR_MANAGE_COMPETENCE);
-  const canManageTraining = has(Permissions.HR_MANAGE_TRAINING);
-  const canManageDocuments = has(Permissions.HR_MANAGE_DOCUMENTS);
+  // One permission covers creating and changing every kind of quality record.
+  const canManageQms = has(Permissions.HR_MANAGE_QMS);
+  const canManageCompetence = canManageQms;
+  const canManageTraining = canManageQms;
+  const canManageDocuments = canManageQms;
   const canApproveDocuments = has(Permissions.HR_APPROVE_DOCUMENTS);
-  const canManageAppraisals = has(Permissions.HR_MANAGE_APPRAISALS);
+  const canManageAppraisals = canManageQms;
   const canReviewAppraisals = has(Permissions.HR_REVIEW_APPRAISALS);
-  const canManageCapa = has(Permissions.HR_MANAGE_CAPA);
+  const canManageCapa = canManageQms;
   const canViewAll = has(Permissions.HR_VIEW_QMS);
   // Competence records, gaps, training and inductions.
   const canViewCompetence = canViewAll || canManageCompetence || canManageTraining;

@@ -103,25 +103,20 @@ enum Permission {
 
   HR_VIEW_EMPLOYEES
   HR_MANAGE_EMPLOYEES
+  HR_VIEW_EMPLOYEES_SETUP_DATA
   HR_MANAGE_EMPLOYEES_SETUP_DATA
-  HR_VIEW_LEAVES
+  HR_VIEW_TIME_ATTENDANCE
   HR_MANAGE_LEAVES
   HR_APPROVE_LEAVES
-  HR_VIEW_LOANS
-  HR_MANAGE_LOANS
+  HR_VIEW_PAYROLL
+  HR_MANAGE_PAYROLL
   HR_APPROVE_LOANS
   HR_APPROVE_LOAN_WRITE_OFFS
-  HR_VIEW_BONUSES
-  HR_MANAGE_BONUSES
   HR_APPROVE_BONUSES
   HR_VIEW_QMS
-  HR_MANAGE_COMPETENCE
-  HR_MANAGE_TRAINING
-  HR_MANAGE_DOCUMENTS
+  HR_MANAGE_QMS
   HR_APPROVE_DOCUMENTS
-  HR_MANAGE_APPRAISALS
   HR_REVIEW_APPRAISALS
-  HR_MANAGE_CAPA
   HR_VIEW_RESTRICTED_CAPA
   HR_MANAGE_DISCIPLINARY
   HR_EMPLOYEES_VIEW_AUDIT_LOGS
@@ -1540,7 +1535,7 @@ type PagedHrAppraisalType {
 
 extend type Query {
   allAppraisalTemplates: [AppraisalTemplateType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_APPRAISALS, HR_REVIEW_APPRAISALS, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_REVIEW_APPRAISALS, HR_VIEW_EMPLOYEES_SETUP_DATA])
   pagedAppraisals(
     statuses: [String]
     type: String
@@ -1551,15 +1546,15 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedHrAppraisalType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_APPRAISALS, HR_REVIEW_APPRAISALS])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_REVIEW_APPRAISALS])
   appraisalById(_id: String!): HrAppraisalType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_APPRAISALS, HR_REVIEW_APPRAISALS])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_REVIEW_APPRAISALS])
   # Every appraisal of an employee, latest first.
   appraisalsByPersonId(personId: String!): [HrAppraisalType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_APPRAISALS, HR_REVIEW_APPRAISALS])
-  # The probation appraisal of the current employment. Also read when confirming an employee.
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_REVIEW_APPRAISALS])
+  # The probation appraisal of the current employment.
   probationAppraisal(personId: String!): HrAppraisalType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_APPRAISALS, HR_REVIEW_APPRAISALS, HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_REVIEW_APPRAISALS])
 
   # Current employees, to appraise.
   pagedAppraisalEmployees(
@@ -1569,7 +1564,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_APPRAISALS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Karkuns of Multan, to pick a reviewer.
   pagedAppraisalReviewers(
     name: String
@@ -1578,7 +1573,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_APPRAISALS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -1609,7 +1604,7 @@ extend type Mutation {
     periodTo: String!
     reviewerPersonId: String
   ): HrAppraisalType
-    @checkPermissions(permissions: [HR_MANAGE_APPRAISALS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateAppraisal(
     _id: String!
     version: Int!
@@ -1621,9 +1616,9 @@ extend type Mutation {
     improvements: String
     recommendedCourseIds: [String]
   ): HrAppraisalType
-    @checkPermissions(permissions: [HR_MANAGE_APPRAISALS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   submitAppraisal(_id: String!): HrAppraisalType
-    @checkPermissions(permissions: [HR_MANAGE_APPRAISALS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   returnAppraisal(_id: String!, returnReason: String!): HrAppraisalType
     @checkPermissions(permissions: [HR_REVIEW_APPRAISALS])
   reviewAppraisal(_id: String!, reviewerComments: String): HrAppraisalType
@@ -1633,11 +1628,11 @@ extend type Mutation {
     acknowledgedOn: String
     employeeComments: String
   ): HrAppraisalType
-    @checkPermissions(permissions: [HR_MANAGE_APPRAISALS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   closeAppraisal(_id: String!): HrAppraisalType
     @checkPermissions(permissions: [HR_REVIEW_APPRAISALS])
   cancelAppraisal(_id: String!, cancellationReason: String): HrAppraisalType
-    @checkPermissions(permissions: [HR_MANAGE_APPRAISALS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 extend type Query {
@@ -1731,16 +1726,16 @@ type PagedHrAuditType {
 
 extend type Query {
   allAuditChecklists: [AuditChecklistType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_CAPA, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
   pagedHrAudits(
     statuses: [String]
     checklistId: String
     pageIndex: String
     pageSize: String
   ): PagedHrAuditType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   hrAuditById(_id: String!): HrAuditType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
 
   # Karkuns of Multan, to pick the auditor.
   pagedHrAuditors(
@@ -1750,7 +1745,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -1773,7 +1768,7 @@ extend type Mutation {
     auditorPersonId: String
     jobIds: [String]
   ): HrAuditType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateHrAudit(
     _id: String!
     version: Int!
@@ -1782,13 +1777,13 @@ extend type Mutation {
     auditorPersonId: String
     jobIds: [String]
   ): HrAuditType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   startHrAudit(_id: String!): HrAuditType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   recordAuditFinding(auditId: String!, findingId: String!, result: String, notes: String): HrAuditType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   runAuditAutoChecks(_id: String!): HrAuditType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Returns the new NCR.
   raiseNcrFromAuditFinding(
     auditId: String!
@@ -1796,11 +1791,11 @@ extend type Mutation {
     severity: String!
     description: String
   ): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   completeHrAudit(_id: String!): HrAuditType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   cancelHrAudit(_id: String!, cancellationReason: String): HrAuditType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 type BenefitTypeType {
@@ -1832,7 +1827,7 @@ input BenefitLineInput {
 
 extend type Query {
   allBenefitTypes: [BenefitTypeType]
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL])
 }
 
 extend type Mutation {
@@ -1929,7 +1924,7 @@ type BonusLineType {
 
 extend type Query {
   allBonusTypes: [BonusTypeType]
-    @checkPermissions(permissions: [HR_VIEW_BONUSES, HR_MANAGE_BONUSES, HR_APPROVE_BONUSES, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_BONUSES, HR_VIEW_EMPLOYEES_SETUP_DATA])
 
   pagedBonusRuns(
     bonusTypeId: String
@@ -1938,11 +1933,11 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedBonusRunType
-    @checkPermissions(permissions: [HR_VIEW_BONUSES, HR_MANAGE_BONUSES, HR_APPROVE_BONUSES])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_BONUSES])
   bonusRunById(_id: String!): BonusRunType
-    @checkPermissions(permissions: [HR_VIEW_BONUSES, HR_MANAGE_BONUSES, HR_APPROVE_BONUSES])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_BONUSES])
   bonusLinesByPersonId(personId: String!): [BonusLineType]
-    @checkPermissions(permissions: [HR_VIEW_BONUSES, HR_MANAGE_BONUSES, HR_APPROVE_BONUSES])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_BONUSES])
 
   # Employees, to add to a bonus run.
   pagedHrBonusEmployees(
@@ -1952,7 +1947,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
 }
 
 extend type Mutation {
@@ -1982,7 +1977,7 @@ extend type Mutation {
     salaryMonth: String
     remarks: String
   ): BonusRunType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   updateBonusRun(
     _id: String!
     version: Int!
@@ -1991,23 +1986,23 @@ extend type Mutation {
     salaryMonth: String
     remarks: String
   ): BonusRunType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   regenerateBonusRun(_id: String!, version: Int!): BonusRunType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   addBonusLine(runId: String!, personId: String!, amount: Float, remarks: String): BonusLineType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   updateBonusLine(_id: String!, amount: Float!, remarks: String): BonusLineType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   removeBonusLine(_id: String!): Boolean
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   approveBonusRun(_id: String!): BonusRunType
     @checkPermissions(permissions: [HR_APPROVE_BONUSES])
   markBonusRunPaid(_id: String!, paidOn: String): BonusRunType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   payBonusLineSeparately(_id: String!, paidOn: String): BonusLineType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   cancelBonusRun(_id: String!): BonusRunType
-    @checkPermissions(permissions: [HR_MANAGE_BONUSES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
 }
 
 type CompetencyType {
@@ -2100,17 +2095,17 @@ type HrQmsSettingsType {
 
 extend type Query {
   allCompetencies: [CompetencyType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
 
   # Every record of the person, current and superseded.
   employeeCompetencesByPersonId(personId: String!): [EmployeeCompetenceType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   # Where the person stands against each requirement of their job.
   competenceGaps(personId: String!): [CompetenceCellType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   # Empty jobIds means every job that requires something.
   skillsMatrix(jobIds: [String]): SkillsMatrixType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   # Current records of current employees expired or expiring within the days.
   pagedExpiringCompetences(
     withinDays: Int
@@ -2118,10 +2113,10 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedEmployeeCompetenceType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
 
   hrQmsSettings: HrQmsSettingsType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
 }
 
 extend type Mutation {
@@ -2154,7 +2149,7 @@ extend type Mutation {
     expiresOn: String
     remarks: String
   ): EmployeeCompetenceType
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateCompetence(
     _id: String!
     level: Int!
@@ -2162,11 +2157,11 @@ extend type Mutation {
     expiresOn: String
     remarks: String
   ): EmployeeCompetenceType
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   verifyCompetence(_id: String!): EmployeeCompetenceType
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   removeCompetence(_id: String!): Boolean
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 
   updateHrQmsSettings(
     expiryWarningDays: Int!
@@ -2328,17 +2323,17 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedHrDocumentType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
   # Active documents, to pick from (induction templates).
   allHrDocuments: [HrDocumentType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
   hrDocumentById(_id: String!): HrDocumentType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
   hrDocumentAcknowledgementStatus(documentId: String!): [HrDocumentAudienceType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
   # The documents that apply to an employee, with their acknowledgements.
   hrDocumentsByPersonId(personId: String!): [PersonHrDocumentType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
 
   # Current employees, to assign a document to.
   pagedHrDocumentEmployees(
@@ -2348,7 +2343,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Karkuns of Multan, to pick a document's owner.
   pagedHrDocumentOwners(
     name: String
@@ -2357,7 +2352,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -2369,7 +2364,7 @@ extend type Mutation {
     ownerPersonId: String
     reviewIntervalMonths: Int!
   ): HrDocumentType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateHrDocument(
     _id: String!
     version: Int!
@@ -2380,23 +2375,23 @@ extend type Mutation {
     ownerPersonId: String
     reviewIntervalMonths: Int!
   ): HrDocumentType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   markHrDocumentObsolete(_id: String!): HrDocumentType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   reactivateHrDocument(_id: String!): HrDocumentType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Reviewed and still right: the next review is one interval later.
   recordHrDocumentReview(_id: String!, reviewedOn: String, remarks: String): HrDocumentType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
 
   createHrDocumentRevision(documentId: String!, changeSummary: String): HrDocumentRevisionType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateHrDocumentRevision(_id: String!, changeSummary: String): HrDocumentRevisionType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   submitHrDocumentRevision(_id: String!): HrDocumentRevisionType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   withdrawHrDocumentRevision(_id: String!): HrDocumentRevisionType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   returnHrDocumentRevision(_id: String!, returnReason: String!): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_APPROVE_DOCUMENTS])
   approveHrDocumentRevision(_id: String!, effectiveDate: String): HrDocumentRevisionType
@@ -2407,16 +2402,16 @@ extend type Mutation {
     jobIds: [String]!
     personIds: [String]!
   ): HrDocumentType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Returns how many acknowledgements were recorded.
   recordHrDocumentAcknowledgements(
     documentId: String!
     personIds: [String]!
     acknowledgedOn: String
   ): Int
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   removeHrDocumentAcknowledgement(_id: String!): Int
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 type EmployeeRosterDayEmployeeType {
@@ -2470,11 +2465,11 @@ type EmployeeAttendanceSheetRowType {
 
 extend type Query {
   jobRosterDays(jobId: String!, startDate: String!, dayCount: Int): EmployeeRosterDaysType
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
 
   # month is MM-yyyy; no job means every job.
   employeeAttendanceSheet(month: String!, jobId: String): [EmployeeAttendanceSheetRowType]
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
 }
 
 # An employee: the person, with their employment details. This is the only
@@ -2611,6 +2606,30 @@ type HrPayChangeResultType {
   skippedApprovedMonths: [String]
 }
 
+# What ending someone's employment warns about. Only what that screen needs,
+# so employee management doesn't read the loans themselves.
+type HrEmployeeExitInfoType {
+  personId: String
+  loanOutstanding: Float
+}
+
+type HrProbationAppraisalInfoType {
+  periodFrom: String
+  periodTo: String
+  status: String
+  overallRating: Float
+  # The label of the whole-number rating nearest overallRating.
+  ratingLabel: String
+}
+
+# What confirming someone warns about. Only what that screen needs, so
+# employee management doesn't read the induction or appraisal themselves.
+type HrEmployeeConfirmationInfoType {
+  personId: String
+  openInductionItems: Int
+  probationAppraisal: HrProbationAppraisalInfoType
+}
+
 type HrEmploymentSettingsType {
   defaultProbationMonths: Int
   updatedAt: String
@@ -2632,7 +2651,15 @@ extend type Query {
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 
   hrEmploymentSettings: HrEmploymentSettingsType
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_VIEW_EMPLOYEES_SETUP_DATA])
+
+  # For the End Employment screen.
+  hrEmployeeExitInfo(personId: String!): HrEmployeeExitInfoType
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
+
+  # For the Confirm Employee screen.
+  hrEmployeeConfirmationInfo(personId: String!): HrEmployeeConfirmationInfoType
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 }
 
 extend type Mutation {
@@ -2729,9 +2756,9 @@ type HrFileDownloadType {
 extend type Query {
   # The permission of the kind of record is checked in the resolver.
   hrFiles(ownerType: String!, ownerId: String!): [HrFileType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS, HR_MANAGE_APPRAISALS, HR_REVIEW_APPRAISALS, HR_MANAGE_CAPA, HR_MANAGE_DISCIPLINARY])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS, HR_REVIEW_APPRAISALS, HR_MANAGE_DISCIPLINARY])
   hrFileDownload(_id: String!, inline: Boolean): HrFileDownloadType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS, HR_MANAGE_APPRAISALS, HR_REVIEW_APPRAISALS, HR_MANAGE_CAPA, HR_MANAGE_DISCIPLINARY])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS, HR_REVIEW_APPRAISALS, HR_MANAGE_DISCIPLINARY])
 }
 
 extend type Mutation {
@@ -2744,13 +2771,13 @@ extend type Mutation {
     size: Int!
     name: String
   ): HrFileUploadType
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_DOCUMENTS, HR_MANAGE_APPRAISALS, HR_MANAGE_CAPA, HR_MANAGE_DISCIPLINARY])
+    @checkPermissions(permissions: [HR_MANAGE_QMS, HR_MANAGE_DISCIPLINARY])
   completeHrFileUpload(uploadId: String!): HrFileType
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_DOCUMENTS, HR_MANAGE_APPRAISALS, HR_MANAGE_CAPA, HR_MANAGE_DISCIPLINARY])
+    @checkPermissions(permissions: [HR_MANAGE_QMS, HR_MANAGE_DISCIPLINARY])
   abortHrFileUpload(uploadId: String!): Boolean
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_DOCUMENTS, HR_MANAGE_APPRAISALS, HR_MANAGE_CAPA, HR_MANAGE_DISCIPLINARY])
+    @checkPermissions(permissions: [HR_MANAGE_QMS, HR_MANAGE_DISCIPLINARY])
   deleteHrFile(_id: String!): Boolean
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_DOCUMENTS, HR_MANAGE_APPRAISALS, HR_MANAGE_CAPA, HR_MANAGE_DISCIPLINARY])
+    @checkPermissions(permissions: [HR_MANAGE_QMS, HR_MANAGE_DISCIPLINARY])
 }
 
 type InductionTemplateItemType {
@@ -2821,10 +2848,10 @@ type InductionType {
 
 extend type Query {
   allInductionTemplates: [InductionTemplateType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_TRAINING, HR_MANAGE_EMPLOYEES_SETUP_DATA])
-  # The employee's latest induction. Also read when confirming an employee.
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
+  # The employee's latest induction.
   employeeInduction(personId: String!): InductionType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -2848,16 +2875,16 @@ extend type Mutation {
 
   # For an existing employee; new ones get theirs when hired.
   startInduction(personId: String!, templateId: String, startedOn: String): InductionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   completeInductionItem(
     _id: String!
     itemId: String!
     completedOn: String
     remarks: String
   ): InductionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   reopenInductionItem(_id: String!, itemId: String!): InductionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 type JobType {
@@ -2898,9 +2925,9 @@ input JobRequirementInput {
 
 extend type Query {
   allJobs: [JobType]
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
   jobById(id: String!): JobType
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_VIEW_EMPLOYEES_SETUP_DATA])
 }
 
 extend type Mutation {
@@ -3021,9 +3048,9 @@ type LeaveBalanceType {
 
 extend type Query {
   allLeaveTypes: [LeaveTypeType]
-    @checkPermissions(permissions: [HR_VIEW_LEAVES, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES, HR_VIEW_EMPLOYEES_SETUP_DATA])
   leaveTypeById(_id: String!): LeaveTypeType
-    @checkPermissions(permissions: [HR_VIEW_LEAVES, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES, HR_VIEW_EMPLOYEES_SETUP_DATA])
 
   pagedLeaveRequests(
     personId: String
@@ -3034,15 +3061,15 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedLeaveRequestType
-    @checkPermissions(permissions: [HR_VIEW_LEAVES, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
   leaveRequestById(_id: String!): LeaveRequestType
-    @checkPermissions(permissions: [HR_VIEW_LEAVES, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
 
   leaveAdjustmentsByPersonId(personId: String!, year: Int): [LeaveAdjustmentType]
-    @checkPermissions(permissions: [HR_VIEW_LEAVES, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
 
   leaveBalances(personId: String!, year: Int!): [LeaveBalanceType]
-    @checkPermissions(permissions: [HR_VIEW_LEAVES, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
 
   # Leave days the dates would count for the employee, for the request form.
   leaveDaysCount(personId: String!, fromDate: String!, toDate: String!, halfDay: Boolean): Float
@@ -3234,15 +3261,15 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedHrLoanType
-    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
   hrLoanById(_id: String!): HrLoanType
-    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
   hrLoansByPersonId(personId: String!): [HrLoanType]
-    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
 
-  # What an employee owes; also shown when they are exited.
+  # What an employee owes.
   hrPersonLoanSummary(personId: String!): HrPersonLoanSummaryType
-    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS, HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
 
   pagedHrLoanWriteOffs(
     personId: String
@@ -3252,9 +3279,9 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedHrLoanWriteOffType
-    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
   hrLoanWriteOffById(_id: String!): HrLoanWriteOffType
-    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
 
   # Current employees, to request a loan for.
   pagedHrLoanEmployees(
@@ -3264,7 +3291,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
 }
 
 extend type Mutation {
@@ -3276,7 +3303,7 @@ extend type Mutation {
     startMonth: String
     reason: String
   ): HrLoanType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   updateHrLoanRequest(
     _id: String!
     version: Int!
@@ -3286,31 +3313,31 @@ extend type Mutation {
     startMonth: String
     reason: String
   ): HrLoanType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   cancelHrLoan(_id: String!): HrLoanType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   approveHrLoan(_id: String!): HrLoanType
     @checkPermissions(permissions: [HR_APPROVE_LOANS])
   rejectHrLoan(_id: String!, rejectionReason: String): HrLoanType
     @checkPermissions(permissions: [HR_APPROVE_LOANS])
   disburseHrLoan(_id: String!, disbursedOn: String!, startMonth: String): HrLoanType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   recordHrLoanRepayment(_id: String!, amount: Float!, date: String!, remarks: String): HrLoanType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   rescheduleHrLoan(
     _id: String!
     version: Int!
     installmentAmount: Float!
     startMonth: String!
   ): HrLoanType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
 
   requestHrLoanWriteOff(loanId: String!, amount: Float!, reason: String!): HrLoanWriteOffType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   updateHrLoanWriteOff(_id: String!, version: Int!, amount: Float!, reason: String!): HrLoanWriteOffType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   cancelHrLoanWriteOff(_id: String!): HrLoanWriteOffType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   approveHrLoanWriteOff(_id: String!): HrLoanWriteOffType
     @checkPermissions(permissions: [HR_APPROVE_LOAN_WRITE_OFFS])
   rejectHrLoanWriteOff(_id: String!, rejectionReason: String): HrLoanWriteOffType
@@ -3390,9 +3417,9 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedNcrType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   ncrById(_id: String!): NcrType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
 
   # Current employees, to say who an NCR is about or who owns an action.
   pagedNcrEmployees(
@@ -3402,7 +3429,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -3417,7 +3444,7 @@ extend type Mutation {
     rootCause: String
     isRestricted: Boolean
   ): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateNcr(
     _id: String!
     version: Int!
@@ -3431,10 +3458,10 @@ extend type Mutation {
     rootCause: String
     isRestricted: Boolean
   ): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 
   addNcrAction(ncrId: String!, description: String!, ownerPersonId: String, dueDate: String!): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateNcrAction(
     ncrId: String!
     actionId: String!
@@ -3442,24 +3469,24 @@ extend type Mutation {
     ownerPersonId: String
     dueDate: String!
   ): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   removeNcrAction(ncrId: String!, actionId: String!): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   completeNcrAction(ncrId: String!, actionId: String!, completedOn: String, remarks: String): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 
   startNcrInvestigation(_id: String!): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   planNcrActions(_id: String!): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   markNcrImplemented(_id: String!): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   verifyNcr(_id: String!, effective: Boolean!, verifiedOn: String, remarks: String): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   closeNcr(_id: String!): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   cancelNcr(_id: String!, cancellationReason: String): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 extend type Query {
@@ -3641,23 +3668,23 @@ type PagedSalaryType {
 extend type Query {
   pagedSalariesByKarkun(queryString: String): PagedSalaryType
     @checkPermissions(
-      permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES]
+      permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL]
       dataFieldName: "salaries"
     )
   salariesByMonth(
     month: String!
     jobId: String
   ): [SalaryType]
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL])
   salariesByIds(ids: String!): [SalaryType]
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL])
 }
 
 extend type Mutation {
   createSalaries(
     month: String!
   ): Int
-    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
 
   # Loans are deducted per loan; leaving loanDeductions out keeps them.
   # Changing salary or benefits changes the employee's pay from the row's
@@ -3670,7 +3697,7 @@ extend type Mutation {
     arrears: Int
     loanDeductions: [SalaryLoanDeductionInput]
   ): SalaryType
-    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
 
   deleteSalaries(month: String!, ids: [String]!): Int
     @superAdminOnly
@@ -3796,7 +3823,7 @@ type TrainingNeedType {
 
 extend type Query {
   allTrainingCourses: [TrainingCourseType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_TRAINING, HR_MANAGE_APPRAISALS, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
 
   pagedTrainingSessions(
     statuses: [String]
@@ -3808,15 +3835,15 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedTrainingSessionType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   trainingSessionById(_id: String!): TrainingSessionType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   # Every session the person was on, newest first.
   trainingSessionsByPersonId(personId: String!): [TrainingSessionType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   # Empty jobId means every job that requires something.
   trainingNeeds(jobId: String): [TrainingNeedType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
 
   # Current employees, to add to a training session.
   pagedHrTrainingEmployees(
@@ -3826,7 +3853,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Karkuns of Multan, to pick an internal trainer.
   pagedHrTrainingTrainers(
     name: String
@@ -3835,7 +3862,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -3872,7 +3899,7 @@ extend type Mutation {
     remarks: String
     attendeePersonIds: [String]
   ): TrainingSessionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateTrainingSession(
     _id: String!
     version: Int!
@@ -3884,11 +3911,11 @@ extend type Mutation {
     venue: String
     remarks: String
   ): TrainingSessionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   addTrainingAttendees(_id: String!, personIds: [String]!): TrainingSessionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   removeTrainingAttendee(_id: String!, personId: String!): TrainingSessionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Records every attendee's attendance and result; those who passed get the
   # course's competencies.
   completeTrainingSession(
@@ -3896,9 +3923,9 @@ extend type Mutation {
     version: Int!
     results: [TrainingAttendeeResultInput]!
   ): TrainingSessionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   cancelTrainingSession(_id: String!, cancellationReason: String): TrainingSessionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # How well the training worked for an attendee of a completed session.
   recordTrainingEffectiveness(
     _id: String!
@@ -3907,7 +3934,7 @@ extend type Mutation {
     remarks: String
     evaluatedOn: String
   ): TrainingSessionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 extend type Query {

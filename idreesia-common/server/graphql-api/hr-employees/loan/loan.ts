@@ -107,15 +107,15 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedHrLoanType
-    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
   hrLoanById(_id: String!): HrLoanType
-    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
   hrLoansByPersonId(personId: String!): [HrLoanType]
-    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
 
-  # What an employee owes; also shown when they are exited.
+  # What an employee owes.
   hrPersonLoanSummary(personId: String!): HrPersonLoanSummaryType
-    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS, HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
 
   pagedHrLoanWriteOffs(
     personId: String
@@ -125,9 +125,9 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedHrLoanWriteOffType
-    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
   hrLoanWriteOffById(_id: String!): HrLoanWriteOffType
-    @checkPermissions(permissions: [HR_VIEW_LOANS, HR_MANAGE_LOANS, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_LOANS, HR_APPROVE_LOAN_WRITE_OFFS])
 
   # Current employees, to request a loan for.
   pagedHrLoanEmployees(
@@ -137,7 +137,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
 }
 
 extend type Mutation {
@@ -149,7 +149,7 @@ extend type Mutation {
     startMonth: String
     reason: String
   ): HrLoanType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   updateHrLoanRequest(
     _id: String!
     version: Int!
@@ -159,31 +159,31 @@ extend type Mutation {
     startMonth: String
     reason: String
   ): HrLoanType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   cancelHrLoan(_id: String!): HrLoanType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   approveHrLoan(_id: String!): HrLoanType
     @checkPermissions(permissions: [HR_APPROVE_LOANS])
   rejectHrLoan(_id: String!, rejectionReason: String): HrLoanType
     @checkPermissions(permissions: [HR_APPROVE_LOANS])
   disburseHrLoan(_id: String!, disbursedOn: String!, startMonth: String): HrLoanType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   recordHrLoanRepayment(_id: String!, amount: Float!, date: String!, remarks: String): HrLoanType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   rescheduleHrLoan(
     _id: String!
     version: Int!
     installmentAmount: Float!
     startMonth: String!
   ): HrLoanType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
 
   requestHrLoanWriteOff(loanId: String!, amount: Float!, reason: String!): HrLoanWriteOffType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   updateHrLoanWriteOff(_id: String!, version: Int!, amount: Float!, reason: String!): HrLoanWriteOffType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   cancelHrLoanWriteOff(_id: String!): HrLoanWriteOffType
-    @checkPermissions(permissions: [HR_MANAGE_LOANS])
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   approveHrLoanWriteOff(_id: String!): HrLoanWriteOffType
     @checkPermissions(permissions: [HR_APPROVE_LOAN_WRITE_OFFS])
   rejectHrLoanWriteOff(_id: String!, rejectionReason: String): HrLoanWriteOffType

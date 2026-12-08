@@ -23,7 +23,7 @@ export const HR_PERMISSION_RENAMES: Record<string, string[]> = {
   'hr-view-employees': ['hr-employees-view'],
   'hr-manage-employees': ['hr-employees-manage'],
   'hr-manage-employees-setup-data': ['hr-employees-manage-setup-data'],
-  'hr-view-leaves': ['hr-employees-view-leaves'],
+  'hr-view-leaves': ['hr-employees-view-time-attendance'],
   'hr-manage-leaves': ['hr-employees-manage-leaves'],
   'hr-approve-leaves': ['hr-employees-approve-leaves'],
   // The shared administration permissions become one per module.

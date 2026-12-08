@@ -164,6 +164,8 @@ export type ResolversTypes = ResolversObject<{
   HrDocumentAudienceType: ResolverTypeWrapper<Types.HrDocumentAudienceType>;
   HrDocumentRevisionType: ResolverTypeWrapper<Types.HrDocumentRevisionType>;
   HrDocumentType: ResolverTypeWrapper<Types.HrDocumentType>;
+  HrEmployeeConfirmationInfoType: ResolverTypeWrapper<Types.HrEmployeeConfirmationInfoType>;
+  HrEmployeeExitInfoType: ResolverTypeWrapper<Types.HrEmployeeExitInfoType>;
   HrEmployeeFilter: Types.HrEmployeeFilter;
   HrEmployeeType: ResolverTypeWrapper<Types.HrEmployeeType>;
   HrEmploymentSettingsType: ResolverTypeWrapper<Types.HrEmploymentSettingsType>;
@@ -237,6 +239,7 @@ export type ResolversTypes = ResolversObject<{
   HrPermissionGroupHolder: ResolverTypeWrapper<Types.HrPermissionGroupHolder>;
   HrPermissionHolder: ResolverTypeWrapper<Types.HrPermissionHolder>;
   HrPersonLoanSummaryType: ResolverTypeWrapper<Types.HrPersonLoanSummaryType>;
+  HrProbationAppraisalInfoType: ResolverTypeWrapper<Types.HrProbationAppraisalInfoType>;
   HrQmsSettingsType: ResolverTypeWrapper<Types.HrQmsSettingsType>;
   HrUserGroup: ResolverTypeWrapper<Types.HrUserGroup>;
   InboxAttachmentType: ResolverTypeWrapper<Types.InboxAttachmentType>;
@@ -674,6 +677,8 @@ export type ResolversParentTypes = ResolversObject<{
   HrDocumentAudienceType: Types.HrDocumentAudienceType;
   HrDocumentRevisionType: Types.HrDocumentRevisionType;
   HrDocumentType: Types.HrDocumentType;
+  HrEmployeeConfirmationInfoType: Types.HrEmployeeConfirmationInfoType;
+  HrEmployeeExitInfoType: Types.HrEmployeeExitInfoType;
   HrEmployeeFilter: Types.HrEmployeeFilter;
   HrEmployeeType: Types.HrEmployeeType;
   HrEmploymentSettingsType: Types.HrEmploymentSettingsType;
@@ -747,6 +752,7 @@ export type ResolversParentTypes = ResolversObject<{
   HrPermissionGroupHolder: Types.HrPermissionGroupHolder;
   HrPermissionHolder: Types.HrPermissionHolder;
   HrPersonLoanSummaryType: Types.HrPersonLoanSummaryType;
+  HrProbationAppraisalInfoType: Types.HrProbationAppraisalInfoType;
   HrQmsSettingsType: Types.HrQmsSettingsType;
   HrUserGroup: Types.HrUserGroup;
   InboxAttachmentType: Types.InboxAttachmentType;
@@ -2016,6 +2022,17 @@ export type HrDocumentTypeResolvers<ContextType = any, ParentType extends Resolv
   version?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
 }>;
 
+export type HrEmployeeConfirmationInfoTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrEmployeeConfirmationInfoType'] = ResolversParentTypes['HrEmployeeConfirmationInfoType']> = ResolversObject<{
+  openInductionItems?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  personId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  probationAppraisal?: Resolver<Types.Maybe<ResolversTypes['HrProbationAppraisalInfoType']>, ParentType, ContextType>;
+}>;
+
+export type HrEmployeeExitInfoTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrEmployeeExitInfoType'] = ResolversParentTypes['HrEmployeeExitInfoType']> = ResolversObject<{
+  loanOutstanding?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  personId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
 export type HrEmployeeTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrEmployeeType'] = ResolversParentTypes['HrEmployeeType']> = ResolversObject<{
   _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -2767,6 +2784,14 @@ export type HrPersonLoanSummaryTypeResolvers<ContextType = any, ParentType exten
   activeLoans?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   outstanding?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   personId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type HrProbationAppraisalInfoTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrProbationAppraisalInfoType'] = ResolversParentTypes['HrProbationAppraisalInfoType']> = ResolversObject<{
+  overallRating?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  periodFrom?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  periodTo?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  ratingLabel?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
 export type HrQmsSettingsTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrQmsSettingsType'] = ResolversParentTypes['HrQmsSettingsType']> = ResolversObject<{
@@ -5072,6 +5097,8 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   hrDocumentById?: Resolver<Types.Maybe<ResolversTypes['HrDocumentType']>, ParentType, ContextType, RequireFields<Types.QueryHrDocumentByIdArgs, '_id'>>;
   hrDocumentsByPersonId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PersonHrDocumentType']>>>, ParentType, ContextType, RequireFields<Types.QueryHrDocumentsByPersonIdArgs, 'personId'>>;
   hrEmployeeById?: Resolver<Types.Maybe<ResolversTypes['HrEmployeeType']>, ParentType, ContextType, RequireFields<Types.QueryHrEmployeeByIdArgs, '_id'>>;
+  hrEmployeeConfirmationInfo?: Resolver<Types.Maybe<ResolversTypes['HrEmployeeConfirmationInfoType']>, ParentType, ContextType, RequireFields<Types.QueryHrEmployeeConfirmationInfoArgs, 'personId'>>;
+  hrEmployeeExitInfo?: Resolver<Types.Maybe<ResolversTypes['HrEmployeeExitInfoType']>, ParentType, ContextType, RequireFields<Types.QueryHrEmployeeExitInfoArgs, 'personId'>>;
   hrEmployeesById?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrEmployeeType']>>>, ParentType, ContextType, RequireFields<Types.QueryHrEmployeesByIdArgs, '_ids'>>;
   hrEmployeesPermissionAssignments?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrPermissionGroup']>>>, ParentType, ContextType>;
   hrEmployeesUserGroups?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrUserGroup']>>>, ParentType, ContextType>;
@@ -6707,6 +6734,8 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   HrDocumentAudienceType?: HrDocumentAudienceTypeResolvers<ContextType>;
   HrDocumentRevisionType?: HrDocumentRevisionTypeResolvers<ContextType>;
   HrDocumentType?: HrDocumentTypeResolvers<ContextType>;
+  HrEmployeeConfirmationInfoType?: HrEmployeeConfirmationInfoTypeResolvers<ContextType>;
+  HrEmployeeExitInfoType?: HrEmployeeExitInfoTypeResolvers<ContextType>;
   HrEmployeeType?: HrEmployeeTypeResolvers<ContextType>;
   HrEmploymentSettingsType?: HrEmploymentSettingsTypeResolvers<ContextType>;
   HrFileDownloadType?: HrFileDownloadTypeResolvers<ContextType>;
@@ -6774,6 +6803,7 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   HrPermissionGroupHolder?: HrPermissionGroupHolderResolvers<ContextType>;
   HrPermissionHolder?: HrPermissionHolderResolvers<ContextType>;
   HrPersonLoanSummaryType?: HrPersonLoanSummaryTypeResolvers<ContextType>;
+  HrProbationAppraisalInfoType?: HrProbationAppraisalInfoTypeResolvers<ContextType>;
   HrQmsSettingsType?: HrQmsSettingsTypeResolvers<ContextType>;
   HrUserGroup?: HrUserGroupResolvers<ContextType>;
   InboxAttachmentType?: InboxAttachmentTypeResolvers<ContextType>;

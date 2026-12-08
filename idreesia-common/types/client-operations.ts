@@ -3336,13 +3336,6 @@ export type AppraisalsByPersonIdQueryVariables = Exact<{
 
 export type AppraisalsByPersonIdQuery = { appraisalsByPersonId: Array<{ _id: string | null, personId: string | null, templateId: string | null, templateName: string | null, type: string | null, periodFrom: string | null, periodTo: string | null, reviewerPersonId: string | null, overallRating: number | null, status: string | null, version: number | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, employeeData: { job: { _id: string | null, name: string | null } | null } | null } | null, reviewer: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null };
 
-export type ProbationAppraisalQueryVariables = Exact<{
-  personId: string;
-}>;
-
-
-export type ProbationAppraisalQuery = { probationAppraisal: { _id: string | null, templateName: string | null, periodFrom: string | null, periodTo: string | null, overallRating: number | null, status: string | null, ratingLabels: Array<string | null> | null } | null };
-
 export type CreateAppraisalMutationVariables = Exact<{
   personId: string;
   templateId: string;
@@ -4274,6 +4267,20 @@ export type EmploymentEventsByPersonIdQueryVariables = Exact<{
 
 
 export type EmploymentEventsByPersonIdQuery = { employmentEventsByPersonId: Array<{ _id: string | null, eventType: string | null, effectiveDate: string | null, exitReason: string | null, details: unknown, remarks: string | null, createdAt: string | null, createdBy: string | null } | null> | null };
+
+export type HrEmployeeExitInfoQueryVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type HrEmployeeExitInfoQuery = { hrEmployeeExitInfo: { personId: string | null, loanOutstanding: number | null } | null };
+
+export type HrEmployeeConfirmationInfoQueryVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type HrEmployeeConfirmationInfoQuery = { hrEmployeeConfirmationInfo: { personId: string | null, openInductionItems: number | null, probationAppraisal: { periodFrom: string | null, periodTo: string | null, status: string | null, overallRating: number | null, ratingLabel: string | null } | null } | null };
 
 export type HrEmployeeByIdQueryVariables = Exact<{
   _id: string;

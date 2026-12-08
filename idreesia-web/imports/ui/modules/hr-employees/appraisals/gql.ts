@@ -19,8 +19,6 @@ import type {
   PagedAppraisalReviewersQuery,
   PagedAppraisalsQuery,
   PagedAppraisalsQueryVariables,
-  ProbationAppraisalQuery,
-  ProbationAppraisalQueryVariables,
   RecordAppraisalAcknowledgementMutation,
   RecordAppraisalAcknowledgementMutationVariables,
   RemoveAppraisalTemplateMutation,
@@ -270,23 +268,6 @@ export const APPRAISALS_BY_PERSON_ID: TypedDocumentNode<
     }
   }
   ${APPRAISAL_SUMMARY_FIELDS}
-`;
-
-export const PROBATION_APPRAISAL: TypedDocumentNode<
-  ProbationAppraisalQuery,
-  ProbationAppraisalQueryVariables
-> = gql`
-  query probationAppraisal($personId: String!) {
-    probationAppraisal(personId: $personId) {
-      _id
-      templateName
-      periodFrom
-      periodTo
-      overallRating
-      status
-      ratingLabels
-    }
-  }
 `;
 
 export const CREATE_APPRAISAL: TypedDocumentNode<

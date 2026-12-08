@@ -102,17 +102,17 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedHrDocumentType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
   # Active documents, to pick from (induction templates).
   allHrDocuments: [HrDocumentType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
   hrDocumentById(_id: String!): HrDocumentType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
   hrDocumentAcknowledgementStatus(documentId: String!): [HrDocumentAudienceType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
   # The documents that apply to an employee, with their acknowledgements.
   hrDocumentsByPersonId(personId: String!): [PersonHrDocumentType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
 
   # Current employees, to assign a document to.
   pagedHrDocumentEmployees(
@@ -122,7 +122,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Karkuns of Multan, to pick a document's owner.
   pagedHrDocumentOwners(
     name: String
@@ -131,7 +131,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -143,7 +143,7 @@ extend type Mutation {
     ownerPersonId: String
     reviewIntervalMonths: Int!
   ): HrDocumentType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateHrDocument(
     _id: String!
     version: Int!
@@ -154,23 +154,23 @@ extend type Mutation {
     ownerPersonId: String
     reviewIntervalMonths: Int!
   ): HrDocumentType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   markHrDocumentObsolete(_id: String!): HrDocumentType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   reactivateHrDocument(_id: String!): HrDocumentType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Reviewed and still right: the next review is one interval later.
   recordHrDocumentReview(_id: String!, reviewedOn: String, remarks: String): HrDocumentType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
 
   createHrDocumentRevision(documentId: String!, changeSummary: String): HrDocumentRevisionType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateHrDocumentRevision(_id: String!, changeSummary: String): HrDocumentRevisionType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   submitHrDocumentRevision(_id: String!): HrDocumentRevisionType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   withdrawHrDocumentRevision(_id: String!): HrDocumentRevisionType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   returnHrDocumentRevision(_id: String!, returnReason: String!): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_APPROVE_DOCUMENTS])
   approveHrDocumentRevision(_id: String!, effectiveDate: String): HrDocumentRevisionType
@@ -181,15 +181,15 @@ extend type Mutation {
     jobIds: [String]!
     personIds: [String]!
   ): HrDocumentType
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Returns how many acknowledgements were recorded.
   recordHrDocumentAcknowledgements(
     documentId: String!
     personIds: [String]!
     acknowledgedOn: String
   ): Int
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   removeHrDocumentAcknowledgement(_id: String!): Int
-    @checkPermissions(permissions: [HR_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 `;

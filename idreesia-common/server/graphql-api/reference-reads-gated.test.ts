@@ -16,7 +16,7 @@ import VisitorStaySchema from './security/visitor-stay/visitor-stay';
 const HR_EMPLOYEES = [
   'HR_VIEW_EMPLOYEES',
   'HR_MANAGE_EMPLOYEES',
-  'HR_MANAGE_EMPLOYEES_SETUP_DATA',
+  'HR_VIEW_EMPLOYEES_SETUP_DATA',
 ];
 const HR_KARKUNS = [
   'HR_VIEW_KARKUNS',
@@ -36,7 +36,8 @@ const VISITORS = [
 ];
 
 const expected: Array<[DocumentNode, string, string[]]> = [
-  [JobSchema, 'allJobs', HR_EMPLOYEES],
+  // The salary sheet's job filter also needs it.
+  [JobSchema, 'allJobs', [...HR_EMPLOYEES, 'HR_VIEW_PAYROLL', 'HR_MANAGE_PAYROLL', 'HR_VIEW_TIME_ATTENDANCE', 'HR_MANAGE_LEAVES', 'HR_APPROVE_LEAVES']],
   [JobSchema, 'jobById', HR_EMPLOYEES],
   [DutyLocationSchema, 'allDutyLocations', HR_KARKUNS],
   [EventDutySchema, 'allSecurityEventDuties', EVENT_DUTIES],

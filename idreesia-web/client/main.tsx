@@ -30,6 +30,8 @@ import './stay-cards.css';
 import '../imports/ui/modules/hr-karkuns/ms-duties/duty-expanded.styles.css';
 import '../imports/ui/modules/hr-karkuns/duty-planning/duty-planning.styles.css';
 import '../imports/ui/modules/hr-employees/roster/employee-roster.styles.css';
+import '../imports/ui/modules/hr-employees/attendance-report/attendance-report.styles.css';
+import '../imports/ui/modules/hr-employees/salary-sheets/list/salary-sheets.styles.css';
 import '../imports/ui/modules/hr-employees/qms-dashboard/qms-dashboard.styles.css';
 import '../imports/ui/modules/hr-karkuns/qms-dashboard/karkun-qms-dashboard.styles.css';
 import '../imports/ui/modules/security/security-cards/print/security-cards.styles.css';

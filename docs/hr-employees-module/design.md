@@ -134,7 +134,7 @@ There are no separate job shifts.
   - `countJobEmployees`, which counts everyone who ever had the job;
   - `removeJob`, refused while anyone has the job or the job has roster history.
 - **Requirements:** `setJobRequirements(jobId, requirements, responsibilities)`, in `competencies.ts`.
-- **API:** `allJobs` and `jobById` are gated by view, manage or setup. The mutations need `HR_MANAGE_EMPLOYEES_SETUP_DATA`.
+- **API:** `allJobs` and `jobById` are gated by view, manage or view setup. The mutations need `HR_MANAGE_EMPLOYEES_SETUP_DATA`.
 - **UI:** Setup → Jobs is a single table with:
   - the Edit Job modal;
   - a Requirements modal, which also holds the Responsibilities text;
@@ -158,8 +158,8 @@ The functions are in `employment-lifecycle.ts`, plus `changeEmployeePay` in `emp
 - **API:** `graphql-api/hr-employees/employment/`. The mutations need `HR_MANAGE_EMPLOYEES`. `employmentEventsByPersonId` needs view or manage, and `pagedHrReportsToKarkuns` needs manage.
 - **Induction:** hire and rejoin call `startInductionForNewEmployee` in the same transaction (see [Induction](#induction-checklists)).
 - **Warnings that never block:**
-  - The confirm modal warns about an unfinished induction and shows the probation appraisal, or warns that there is none. It reads `employeeInduction` and `probationAppraisal`, which `HR_MANAGE_EMPLOYEES` can also read.
-  - The exit modal warns about an outstanding loan balance (`hrPersonLoanSummary`).
+  - The confirm modal warns about an unfinished induction and shows the probation appraisal, or warns that there is none. It reads `hrEmployeeConfirmationInfo` (`HR_MANAGE_EMPLOYEES`): the count of open induction items and the appraisal's period, status, overall rating and rating label. It doesn't read the induction or appraisal queries, so it needs no quality permission.
+  - The exit modal warns about an outstanding loan balance. It reads `hrEmployeeExitInfo` (`HR_MANAGE_EMPLOYEES`), which returns only the total owed, not the loan queries.
 - **Pay history:** `getPayForMonth` rebuilds pay for any month from the joined, rejoined and pay-changed events, and payroll uses it. Migration 12 backfilled pay events from the salary-sheet history.
 
 ## Time and attendance
@@ -191,7 +191,7 @@ The functions are in `employment-lifecycle.ts`, plus `changeEmployeePay` in `emp
    - leave days, where a half day counts as 0.5;
    - the percentage: (present + late) ÷ (rostered days not on full-day leave).
 
-API (`graphql-api/hr-employees/employee-roster/`): `jobRosterDays` and `employeeAttendanceSheet`, gated by view or manage. There are no mutations. HR can't mark attendance by hand.
+API (`graphql-api/hr-employees/employee-roster/`): `jobRosterDays` and `employeeAttendanceSheet`, gated by `HR_VIEW_TIME_ATTENDANCE`, `HR_MANAGE_LEAVES` or `HR_APPROVE_LEAVES`. There are no mutations. HR can't mark attendance by hand.
 
 UI:
 - **Job Roster:** a job, a start date, and a 3-day or week view.
@@ -229,7 +229,7 @@ Logic (`leaves.ts`):
 API (`graphql-api/hr-employees/leave/`):
 - **Reads:** need any leave permission. Leave types can also be read with the setup permission.
 - `leaveDaysCount` and the pickers need `HR_MANAGE_LEAVES`.
-- Create, record check, cancel and adjustments need `HR_MANAGE_LEAVES`. Approve and reject need `HR_APPROVE_LEAVES`. Leave types need `HR_MANAGE_EMPLOYEES_SETUP_DATA`.
+- Create, record check, cancel and adjustments need `HR_MANAGE_LEAVES`. Approve and reject need `HR_APPROVE_LEAVES`. Reading leave types needs a leave permission or `HR_VIEW_EMPLOYEES_SETUP_DATA`; changing them needs `HR_MANAGE_EMPLOYEES_SETUP_DATA`.
 
 UI:
 - the Leaves list (defaults to Submitted), a New Leave Request modal with a live working-day count, and a request page with Record Check, Approve, Reject and Cancel Leave;
@@ -281,8 +281,8 @@ API (`graphql-api/hr-employees/salary/`):
 
 | Operation | Permission |
 |---|---|
-| `pagedSalariesByKarkun`, `salariesByMonth`, `salariesByIds` | view / manage employees |
-| `createSalaries`, `updateSalary` | `HR_MANAGE_EMPLOYEES` |
+| `pagedSalariesByKarkun`, `salariesByMonth`, `salariesByIds` | `HR_VIEW_PAYROLL` / `HR_MANAGE_PAYROLL` |
+| `createSalaries`, `updateSalary` | `HR_MANAGE_PAYROLL` |
 | `deleteSalaries`, `deleteAllSalaries` | super admin only |
 
 UI (`salary-sheets/`):
@@ -337,8 +337,8 @@ Write-offs:
 - `approveLoanWriteOff` checks the balance again: if deductions have since brought it below the write-off amount, it fails until the amount is changed. It writes a `write-off` entry. A full write-off moves the loan to `written-off`; a partial one leaves it active.
 
 API (`graphql-api/hr-employees/loan/`):
-- **Reads:** `pagedHrLoans`, `hrLoanById`, `hrLoansByPersonId`, `pagedHrLoanWriteOffs` and `hrLoanWriteOffById` need any loan permission. `hrPersonLoanSummary` can also be read with view or manage employees.
-- **Request, edit, cancel, disburse, repay, reschedule**, and requesting, editing or cancelling a write-off, need `HR_MANAGE_LOANS`.
+- **Reads:** `pagedHrLoans`, `hrLoanById`, `hrLoansByPersonId`, `pagedHrLoanWriteOffs` and `hrLoanWriteOffById` need any loan permission, and so does `hrPersonLoanSummary`.
+- **Request, edit, cancel, disburse, repay, reschedule**, and requesting, editing or cancelling a write-off, need `HR_MANAGE_PAYROLL`.
 - **Approve and reject:** `HR_APPROVE_LOANS` for loans, `HR_APPROVE_LOAN_WRITE_OFFS` for write-offs.
 
 UI:
@@ -372,7 +372,7 @@ Logic (`bonuses.ts`):
 
 API (`graphql-api/hr-employees/bonus/`):
 - **Reads:** any bonus permission.
-- **Run changes:** `HR_MANAGE_BONUSES`; **approval:** `HR_APPROVE_BONUSES`; **bonus types:** the setup permission.
+- **Run changes:** `HR_MANAGE_PAYROLL`; **approval:** `HR_APPROVE_BONUSES`; **bonus types:** the setup permission.
 
 UI: the Bonuses list, the New Bonus Run modal, the run page with lines, Approve, Mark Paid, Pay separately and Cancel, and printed receipts for runs paid separately. With-salary bonuses print on the salary receipt.
 
@@ -394,7 +394,7 @@ The QMS work was built in four phases, A–D; `_plan_documents/hr-qms-plan.md` d
 - **Gap status** (`getCompetenceGaps`, `getSkillsMatrix`): `met`, `below-level`, `missing`, `expiring` (within `expiryWarningDays`), `expired`, `not-required`. Never stored.
 - **API:**
   - `employeeCompetencesByPersonId`, `competenceGaps`, `skillsMatrix(jobIds)` and `pagedExpiringCompetences(withinDays, jobId)`;
-  - competence mutations need `HR_MANAGE_COMPETENCE`;
+  - competence mutations need `HR_MANAGE_QMS`;
   - the competency catalogue needs the setup permission.
 - **UI:**
   - Setup → Competencies, with the Quality Settings button;
@@ -412,7 +412,7 @@ The QMS work was built in four phases, A–D; `_plan_documents/hr-qms-plan.md` d
   - **`completeSession`:** in one transaction, writes or renews a competence record for every active competency the course gives, for each attendee who was present and passed (`source: 'training'`). `achievedOn` is the session's last day, never later than today. The level never drops below a still-valid current record. People who have left get nothing.
   - **`getTrainingNeeds({jobId})`:** people with gaps, grouped by a course that closes them. It also lists people whose appraisal recommended the course, until they pass it.
   - **`recordTrainingEffectiveness`:** completed sessions only, attendees who were present only. It falls due `trainingEffectivenessDays` after completion (`effectivenessDueDate`). `pagedTrainingSessions(effectivenessDue: true)` finds the sessions waiting for it.
-- **Permission:** `HR_MANAGE_TRAINING`. Courses use the setup permission.
+- **Permission:** `HR_MANAGE_QMS`. Courses use the setup permission.
 
 ### Controlled documents
 
@@ -435,7 +435,7 @@ The QMS work was built in four phases, A–D; `_plan_documents/hr-qms-plan.md` d
   - acknowledgements are recorded for the current revision only, for people the document applies to, and not before the effective date;
   - a new revision means everyone must acknowledge again.
 - **Permissions:**
-  - `HR_MANAGE_DOCUMENTS`: documents, revisions, assignments, acknowledgements;
+  - `HR_MANAGE_QMS`: documents, revisions, assignments, acknowledgements;
   - `HR_APPROVE_DOCUMENTS`: approve or return a revision;
   - either one can record a review.
 
@@ -448,7 +448,7 @@ The QMS work was built in four phases, A–D; `_plan_documents/hr-qms-plan.md` d
   - `startInduction` starts one for someone hired earlier;
   - items are ticked and unticked by hand; the induction completes when every item is done;
   - document and course items are **not** ticked automatically by acknowledgements or training.
-- **Permissions:** starting and ticking need `HR_MANAGE_TRAINING`; templates need the setup permission.
+- **Permissions:** starting and ticking need `HR_MANAGE_QMS`; templates need the setup permission.
 
 ### Appraisals
 
@@ -463,7 +463,7 @@ The QMS work was built in four phases, A–D; `_plan_documents/hr-qms-plan.md` d
   - `getProbationAppraisal(personId)` finds the latest non-cancelled probation appraisal of the current employment;
   - it feeds the confirm modal;
   - `filterWithoutProbationAppraisal` feeds the employees filter.
-- **Permissions:** `HR_MANAGE_APPRAISALS` creates, edits, submits, records acknowledgement and cancels. `HR_REVIEW_APPRAISALS` returns, reviews and closes. The GraphQL type is `HrAppraisalType`.
+- **Permissions:** `HR_MANAGE_QMS` creates, edits, submits, records acknowledgement and cancels. `HR_REVIEW_APPRAISALS` returns, reviews and closes. The GraphQL type is `HrAppraisalType`.
 
 ### Corrective actions (NCRs)
 
@@ -485,7 +485,7 @@ The QMS work was built in four phases, A–D; `_plan_documents/hr-qms-plan.md` d
   - Without `HR_VIEW_RESTRICTED_CAPA`, restricted NCRs are invisible everywhere: lists, reads, moves, files, and the NCR fields on disciplinary records and audit findings.
   - Only users who can see restricted NCRs can restrict one.
   - The audit log of a restricted NCR records no details.
-- **Permissions:** `HR_MANAGE_CAPA`; `HR_VIEW_QMS` can read.
+- **Permissions:** `HR_MANAGE_QMS`; `HR_VIEW_QMS` can read.
 
 ### Disciplinary records
 
@@ -510,7 +510,7 @@ The QMS work was built in four phases, A–D; `_plan_documents/hr-qms-plan.md` d
   A finding is conform when nobody is affected, and nonconform otherwise, with the people listed.
 - **NCRs from findings:** `raiseNcrFromAuditFinding` raises one from a nonconformity or an observation, once per finding, while the audit is in progress. The NCR gets `source: 'audit'`, plus the job when the audit covers a single job.
 - **Completing:** `completeHrAudit` needs a result on every finding.
-- **Permissions:** `HR_MANAGE_CAPA`; checklists need the setup permission.
+- **Permissions:** `HR_MANAGE_QMS`; checklists need the setup permission.
 
 ### Dashboard and alerts
 
@@ -592,19 +592,19 @@ After adding one, run `yarn codegen` and update the authorization-matrix snapsho
 
 | Constant | Value | Allows |
 |---|---|---|
-| `HR_VIEW_EMPLOYEES` | `hr-employees-view` | See employees, history, roster, attendance, salary sheets |
-| `HR_MANAGE_EMPLOYEES` | `hr-employees-manage` | Edit employees, lifecycle and pay, create and edit salary rows |
-| `HR_MANAGE_EMPLOYEES_SETUP_DATA` | `hr-employees-manage-setup-data` | All Setup lists and the module settings |
-| `HR_VIEW_LEAVES` / `HR_MANAGE_LEAVES` / `HR_APPROVE_LEAVES` | `…-view-leaves` / `…-manage-leaves` / `…-approve-leaves` | See / enter, check, cancel, adjust / approve, reject |
-| `HR_VIEW_LOANS` / `HR_MANAGE_LOANS` | `…-view-loans` / `…-manage-loans` | See / request, pay out, repay, reschedule, request write-offs |
+| `HR_VIEW_EMPLOYEES` | `hr-employees-view` | See employees and their history |
+| `HR_MANAGE_EMPLOYEES` | `hr-employees-manage` | Edit employees, lifecycle and pay |
+| `HR_VIEW_EMPLOYEES_SETUP_DATA` | `hr-employees-view-setup-data` | See all Setup lists and the module settings ("View Setup Data") |
+| `HR_MANAGE_EMPLOYEES_SETUP_DATA` | `hr-employees-manage-setup-data` | Add, edit and remove Setup lists and change the module settings ("Manage Setup Data"). Does not include reading them: the Setup pages also need View Setup Data |
+| `HR_VIEW_TIME_ATTENDANCE` | `…-view-time-attendance` | See the job roster, the attendance report and leave |
+| `HR_MANAGE_LEAVES` / `HR_APPROVE_LEAVES` | `…-manage-leaves` / `…-approve-leaves` | Enter, check, cancel, adjust / approve, reject; either one also sees the roster, the attendance report and leave |
+| `HR_VIEW_PAYROLL` / `HR_MANAGE_PAYROLL` | `…-view-payroll` / `…-manage-payroll` | See loans, write-offs, bonus runs and salary sheets / request, pay out, repay, reschedule loans, request write-offs, create, edit, pay, cancel bonus runs, and create and edit salary rows |
 | `HR_APPROVE_LOANS` / `HR_APPROVE_LOAN_WRITE_OFFS` | `…-approve-loans` / `…-approve-loan-write-offs` | Approve, reject loans / write-offs |
-| `HR_VIEW_BONUSES` / `HR_MANAGE_BONUSES` / `HR_APPROVE_BONUSES` | `…-view-bonuses` / `…-manage-bonuses` / `…-approve-bonuses` | See / create, edit, pay, cancel runs / approve runs |
+| `HR_APPROVE_BONUSES` | `…-approve-bonuses` | Approve bonus runs |
 | `HR_VIEW_QMS` | `…-view-qms` | Read every QMS feature except restricted NCRs and disciplinary records |
-| `HR_MANAGE_COMPETENCE` | `…-manage-competence` | Competence records |
-| `HR_MANAGE_TRAINING` | `…-manage-training` | Sessions, completion, effectiveness, inductions |
-| `HR_MANAGE_DOCUMENTS` / `HR_APPROVE_DOCUMENTS` | `…-manage-documents` / `…-approve-documents` | Document register / approve or return revisions |
-| `HR_MANAGE_APPRAISALS` / `HR_REVIEW_APPRAISALS` | `…-manage-appraisals` / `…-review-appraisals` | Appraisals / review, return, close |
-| `HR_MANAGE_CAPA` | `…-manage-capa` | NCRs and audits |
+| `HR_MANAGE_QMS` | `…-manage-qms` | Create and change every QMS record: competences, training sessions and inductions, the document register, appraisals, NCRs and audits ("Manage Quality Records") |
+| `HR_APPROVE_DOCUMENTS` | `…-approve-documents` | Approve or return document revisions |
+| `HR_REVIEW_APPRAISALS` | `…-review-appraisals` | Review, return and close appraisals |
 | `HR_VIEW_RESTRICTED_CAPA` | `…-view-restricted-capa` | See (and set) restricted NCRs |
 | `HR_MANAGE_DISCIPLINARY` | `…-manage-disciplinary` | Disciplinary records, read and write |
 | `HR_EMPLOYEES_VIEW_AUDIT_LOGS` | `…-view-audit-logs` | The Audit Logs page |
@@ -648,7 +648,7 @@ UI hooks only hide buttons. Super admins hold every permission.
 
 | Export | Where | Gate |
 |---|---|---|
-| `HrSkillsMatrix` | `/generate-report`, `qms-exporters.ts`; argument: comma-separated job ids | `HR_VIEW_QMS`, `HR_MANAGE_COMPETENCE` or `HR_MANAGE_TRAINING` |
+| `HrSkillsMatrix` | `/generate-report`, `qms-exporters.ts`; argument: comma-separated job ids | `HR_VIEW_QMS` or `HR_MANAGE_QMS` |
 | `HrQmsDashboard` | `/generate-report`, `qms-exporters.ts`; argument: a job id or empty; one row per figure, then per job, then per alert | `HR_VIEW_QMS` |
 | Salary sheet CSV | built in the browser on Salary Sheets | page access |
 | Selected employees | `Karkuns` report (shared with HR - Karkuns) | `HR_VIEW_KARKUNS` |
@@ -710,11 +710,8 @@ Roster indexes are created at runtime (`ensureEmployeeRosterIndexes`).
 - **Attendance:** it comes only from the kiosk. HR can't mark or correct attendance, and the roster can't be edited by hand.
 - **Holidays:** there is no holiday calendar, so every working day counts for leave.
 - **The salary editable window is enforced only in the UI.** The row actions show for the current and previous month, and the delete actions for the current month only. The ERP doesn't check the month on `updateSalary` or `createSalaries`. dayjs month differences also show these actions on future months.
-- **Salary delete actions show to everyone who can edit the sheet,** but the mutations are super admin only, so other users get an error.
 - **Salary approval is unused.** `approvedOn` / `approvedBy` exist and are cleared on every edit, but nothing sets them.
 - **Loan deductions are fixed when a month's rows are created.** A loan paid out or rescheduled afterwards needs a manual row edit.
-- **Loan visibility on the salary sheet:** the edit form lists a person's loans under the salary permissions, so a user with `HR_MANAGE_EMPLOYEES` and no loan permission can still see and change deductions there.
-- **Leaves tab:** it shows on every employee page, but its data needs a leave permission.
 - **Induction ticking:** document and course items are not ticked automatically when an acknowledgement or a training result is recorded.
 - **Exports:** there are no payroll Excel reports or payroll numbering. The only payroll export is the browser CSV.
 - **Former employees** never appear on the Employees list. Open them by URL, or through the Add Employee picker to rejoin them.

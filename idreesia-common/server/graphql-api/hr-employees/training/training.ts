@@ -119,7 +119,7 @@ type TrainingNeedType {
 
 extend type Query {
   allTrainingCourses: [TrainingCourseType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_TRAINING, HR_MANAGE_APPRAISALS, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
 
   pagedTrainingSessions(
     statuses: [String]
@@ -131,15 +131,15 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedTrainingSessionType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   trainingSessionById(_id: String!): TrainingSessionType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   # Every session the person was on, newest first.
   trainingSessionsByPersonId(personId: String!): [TrainingSessionType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   # Empty jobId means every job that requires something.
   trainingNeeds(jobId: String): [TrainingNeedType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
 
   # Current employees, to add to a training session.
   pagedHrTrainingEmployees(
@@ -149,7 +149,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Karkuns of Multan, to pick an internal trainer.
   pagedHrTrainingTrainers(
     name: String
@@ -158,7 +158,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -195,7 +195,7 @@ extend type Mutation {
     remarks: String
     attendeePersonIds: [String]
   ): TrainingSessionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateTrainingSession(
     _id: String!
     version: Int!
@@ -207,11 +207,11 @@ extend type Mutation {
     venue: String
     remarks: String
   ): TrainingSessionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   addTrainingAttendees(_id: String!, personIds: [String]!): TrainingSessionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   removeTrainingAttendee(_id: String!, personId: String!): TrainingSessionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Records every attendee's attendance and result; those who passed get the
   # course's competencies.
   completeTrainingSession(
@@ -219,9 +219,9 @@ extend type Mutation {
     version: Int!
     results: [TrainingAttendeeResultInput]!
   ): TrainingSessionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   cancelTrainingSession(_id: String!, cancellationReason: String): TrainingSessionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # How well the training worked for an attendee of a completed session.
   recordTrainingEffectiveness(
     _id: String!
@@ -230,6 +230,6 @@ extend type Mutation {
     remarks: String
     evaluatedOn: String
   ): TrainingSessionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 `;

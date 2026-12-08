@@ -33,9 +33,9 @@ type HrFileDownloadType {
 extend type Query {
   # The permission of the kind of record is checked in the resolver.
   hrFiles(ownerType: String!, ownerId: String!): [HrFileType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS, HR_MANAGE_APPRAISALS, HR_REVIEW_APPRAISALS, HR_MANAGE_CAPA, HR_MANAGE_DISCIPLINARY])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS, HR_REVIEW_APPRAISALS, HR_MANAGE_DISCIPLINARY])
   hrFileDownload(_id: String!, inline: Boolean): HrFileDownloadType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_DOCUMENTS, HR_APPROVE_DOCUMENTS, HR_MANAGE_APPRAISALS, HR_REVIEW_APPRAISALS, HR_MANAGE_CAPA, HR_MANAGE_DISCIPLINARY])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS, HR_REVIEW_APPRAISALS, HR_MANAGE_DISCIPLINARY])
 }
 
 extend type Mutation {
@@ -48,12 +48,12 @@ extend type Mutation {
     size: Int!
     name: String
   ): HrFileUploadType
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_DOCUMENTS, HR_MANAGE_APPRAISALS, HR_MANAGE_CAPA, HR_MANAGE_DISCIPLINARY])
+    @checkPermissions(permissions: [HR_MANAGE_QMS, HR_MANAGE_DISCIPLINARY])
   completeHrFileUpload(uploadId: String!): HrFileType
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_DOCUMENTS, HR_MANAGE_APPRAISALS, HR_MANAGE_CAPA, HR_MANAGE_DISCIPLINARY])
+    @checkPermissions(permissions: [HR_MANAGE_QMS, HR_MANAGE_DISCIPLINARY])
   abortHrFileUpload(uploadId: String!): Boolean
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_DOCUMENTS, HR_MANAGE_APPRAISALS, HR_MANAGE_CAPA, HR_MANAGE_DISCIPLINARY])
+    @checkPermissions(permissions: [HR_MANAGE_QMS, HR_MANAGE_DISCIPLINARY])
   deleteHrFile(_id: String!): Boolean
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_DOCUMENTS, HR_MANAGE_APPRAISALS, HR_MANAGE_CAPA, HR_MANAGE_DISCIPLINARY])
+    @checkPermissions(permissions: [HR_MANAGE_QMS, HR_MANAGE_DISCIPLINARY])
 }
 `;

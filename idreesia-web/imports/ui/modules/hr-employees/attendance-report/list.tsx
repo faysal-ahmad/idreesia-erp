@@ -184,7 +184,7 @@ const AttendanceReportList = ({ history, location }: Props) => {
     },
   ];
 
-  const countColumn = (title: string, dataIndex: keyof SheetRow, width = 90) => ({
+  const countColumn = (title: string, dataIndex: keyof SheetRow, width = 76) => ({
     title,
     dataIndex,
     key: dataIndex,
@@ -197,6 +197,7 @@ const AttendanceReportList = ({ history, location }: Props) => {
     {
       title: 'Name',
       key: 'name',
+      onCell: () => ({ style: { whiteSpace: 'nowrap' } }),
       render: (_text, record) => (
         <PersonName
           person={{
@@ -211,18 +212,18 @@ const AttendanceReportList = ({ history, location }: Props) => {
         />
       ),
     },
-    { title: 'Job', dataIndex: 'jobName', key: 'jobName' },
+    { title: 'Job', dataIndex: 'jobName', key: 'jobName', width: 180 },
     countColumn('Days', 'daysOnRoster'),
     countColumn('Present', 'presentCount'),
     countColumn('Late', 'lateCount'),
     countColumn('Absent', 'absentCount'),
-    countColumn('Not Marked', 'unmarkedCount', 110),
+    countColumn('Not Marked', 'unmarkedCount', 100),
     countColumn('Leave', 'leaveDays'),
     {
       title: 'Percentage',
       dataIndex: 'percentage',
       key: 'percentage',
-      width: 110,
+      width: 100,
       align: 'right',
       render: (value: number | null) => `${value ?? 0}%`,
     },
@@ -283,7 +284,7 @@ const AttendanceReportList = ({ history, location }: Props) => {
   return (
     <div className="list-container" ref={containerRef}>
       <Table
-        className="list-table"
+        className="list-table attendance-report-table"
         rowKey="_id"
         size="middle"
         title={getTableHeader}
@@ -294,7 +295,7 @@ const AttendanceReportList = ({ history, location }: Props) => {
         dataSource={rows}
         pagination={false}
         bordered
-        scroll={{ y: scrollY }}
+        scroll={{ x: 'max-content', y: scrollY }}
       />
     </div>
   );

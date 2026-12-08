@@ -74,9 +74,9 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedNcrType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   ncrById(_id: String!): NcrType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
 
   # Current employees, to say who an NCR is about or who owns an action.
   pagedNcrEmployees(
@@ -86,7 +86,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -101,7 +101,7 @@ extend type Mutation {
     rootCause: String
     isRestricted: Boolean
   ): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateNcr(
     _id: String!
     version: Int!
@@ -115,10 +115,10 @@ extend type Mutation {
     rootCause: String
     isRestricted: Boolean
   ): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 
   addNcrAction(ncrId: String!, description: String!, ownerPersonId: String, dueDate: String!): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateNcrAction(
     ncrId: String!
     actionId: String!
@@ -126,23 +126,23 @@ extend type Mutation {
     ownerPersonId: String
     dueDate: String!
   ): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   removeNcrAction(ncrId: String!, actionId: String!): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   completeNcrAction(ncrId: String!, actionId: String!, completedOn: String, remarks: String): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 
   startNcrInvestigation(_id: String!): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   planNcrActions(_id: String!): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   markNcrImplemented(_id: String!): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   verifyNcr(_id: String!, effective: Boolean!, verifiedOn: String, remarks: String): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   closeNcr(_id: String!): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   cancelNcr(_id: String!, cancellationReason: String): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 `;

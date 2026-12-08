@@ -1,0 +1,5 @@
+/* Attendance report: names stay on one line, so the table scrolls sideways
+   (the shared .list-table clamps body overflow-x). */
+.list-table.attendance-report-table .ant-table-body {
+  overflow-x: auto !important;
+}

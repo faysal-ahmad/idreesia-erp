@@ -20,24 +20,24 @@ export const HR_FILE_PERMISSIONS: Record<
   { view: string[]; manage: string[] }
 > = {
   [HrFileOwnerType.COMPETENCE]: {
-    view: [P.HR_VIEW_QMS, P.HR_MANAGE_COMPETENCE, P.HR_MANAGE_TRAINING],
-    manage: [P.HR_MANAGE_COMPETENCE],
+    view: [P.HR_VIEW_QMS, P.HR_MANAGE_QMS],
+    manage: [P.HR_MANAGE_QMS],
   },
   [HrFileOwnerType.TRAINING_SESSION]: {
-    view: [P.HR_VIEW_QMS, P.HR_MANAGE_TRAINING],
-    manage: [P.HR_MANAGE_TRAINING],
+    view: [P.HR_VIEW_QMS, P.HR_MANAGE_QMS],
+    manage: [P.HR_MANAGE_QMS],
   },
   [HrFileOwnerType.DOCUMENT_REVISION]: {
-    view: [P.HR_VIEW_QMS, P.HR_MANAGE_DOCUMENTS, P.HR_APPROVE_DOCUMENTS],
-    manage: [P.HR_MANAGE_DOCUMENTS],
+    view: [P.HR_VIEW_QMS, P.HR_MANAGE_QMS, P.HR_APPROVE_DOCUMENTS],
+    manage: [P.HR_MANAGE_QMS],
   },
   [HrFileOwnerType.APPRAISAL]: {
-    view: [P.HR_VIEW_QMS, P.HR_MANAGE_APPRAISALS, P.HR_REVIEW_APPRAISALS],
-    manage: [P.HR_MANAGE_APPRAISALS],
+    view: [P.HR_VIEW_QMS, P.HR_MANAGE_QMS, P.HR_REVIEW_APPRAISALS],
+    manage: [P.HR_MANAGE_QMS],
   },
   [HrFileOwnerType.NCR]: {
-    view: [P.HR_VIEW_QMS, P.HR_MANAGE_CAPA],
-    manage: [P.HR_MANAGE_CAPA],
+    view: [P.HR_VIEW_QMS, P.HR_MANAGE_QMS],
+    manage: [P.HR_MANAGE_QMS],
   },
   // Disciplinary records are sensitive: View Quality alone doesn't show them.
   [HrFileOwnerType.DISCIPLINARY]: {
@@ -45,8 +45,8 @@ export const HR_FILE_PERMISSIONS: Record<
     manage: [P.HR_MANAGE_DISCIPLINARY],
   },
   [HrFileOwnerType.AUDIT]: {
-    view: [P.HR_VIEW_QMS, P.HR_MANAGE_CAPA],
-    manage: [P.HR_MANAGE_CAPA],
+    view: [P.HR_VIEW_QMS, P.HR_MANAGE_QMS],
+    manage: [P.HR_MANAGE_QMS],
   },
 };
 

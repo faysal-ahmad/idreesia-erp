@@ -116,6 +116,8 @@ Setup lists need the *Manage Employees Setup Data* permission. Set them up befor
 | **Salary Sheets** | Every salary row for the person |
 | **File Attachments** | General attachments for the person |
 
+The **Leaves** tab shows only to people with a Time & Attendance or leave permission, the **Loans & Bonuses** and **Salary Sheets** tabs only to people with a payroll permission, and the **Quality** tab only to people with a quality permission.
+
 **Schedule & Reporting:**
 - **Working Days:** the days the person works. Leave counts only these days, and the roster expects the person only on these days.
 - **Reports To:** the karkun HR should check with, for example about leave. It is for information only and gives that person no access.
@@ -193,7 +195,7 @@ The **Leaves** list opens on submitted requests, so approvers see what is waitin
 
 ## 8. Salary sheets
 
-**Salary Sheets** (Payroll) shows one row per employee per month.
+**Salary Sheets** (Payroll) shows one row per employee per month. You need *View Payroll* to see it and *Manage Payroll* to create or edit rows.
 
 **Creating the month's rows.** Rows are created automatically at 2 am on the 1st of each month for everyone employed that month who has a job. People who join later, or anyone missed, can be added with **Actions > Create Missing Salaries**. This only adds missing rows and never changes existing ones.
 
@@ -448,20 +450,19 @@ HR - Employees has no fixed roles. What you can do depends only on the **permiss
 
 | Permission | Lets you |
 |---|---|
-| View Employees | See employees, their history, the roster, attendance and salary sheets |
-| Manage Employees | Add and edit employees; hire, confirm, change job and pay, end employment; create and edit salary rows |
+| View Employees | See employees and their history |
+| Manage Employees | Add and edit employees; hire, confirm, change job and pay, end employment |
 | Manage Employees Setup Data | All Setup lists, Employment Settings and Quality Settings |
-| View / Manage / Approve Leaves | See / enter, check, cancel and adjust / approve and reject leave |
-| View / Manage Loans | See / request, pay out, repay and reschedule loans, and request write-offs |
+| View Time & Attendance Data | See the job roster, the attendance report, and leave requests and balances |
+| Manage / Approve Leaves | Enter, check, cancel and adjust / approve and reject leave; either one also lets you see Time & Attendance data |
+| View / Manage Payroll | See loans, write-offs, bonus runs and salary sheets / request, pay out, repay and reschedule loans, request write-offs, create, edit, pay and cancel bonus runs, and create and edit salary rows |
 | Approve Loans | Approve and reject loans and advances |
 | Approve Loan Write-offs | Approve and reject write-offs |
-| View / Manage / Approve Bonuses | See / create, edit, pay and cancel runs / approve runs |
+| Approve Bonuses | Approve bonus runs |
 | View Quality Records | See every quality page except restricted NCRs and disciplinary records |
-| Manage Competence | Record, renew, verify and remove competences |
-| Manage Training | Plan, complete and cancel sessions, record effectiveness; start and tick inductions |
-| Manage Documents / Approve Documents | Documents, revisions, who they apply to, acknowledgements / approve or return revisions |
-| Manage Appraisals / Review Appraisals | Create, rate, submit, record acknowledgement, cancel / return, review, close |
-| Manage Corrective Actions and Audits | NCRs, their actions, and audits |
+| Manage Quality Records | Record, renew, verify and remove competences; plan, complete and cancel training sessions and record effectiveness; start and tick inductions; documents, revisions, who they apply to and acknowledgements; create, rate, submit, record acknowledgement and cancel appraisals; NCRs, their actions, and audits |
+| Approve Documents | Approve or return document revisions |
+| Review Appraisals | Return, review and close appraisals |
 | View Restricted NCRs | See and mark restricted NCRs |
 | Manage Disciplinary Records | See and record disciplinary records |
 | View Audit Logs | The Audit Logs page |
@@ -478,7 +479,7 @@ HR - Employees has no fixed roles. What you can do depends only on the **permiss
 
 **I can't see HR - Employees in the menu.** You have no HR - Employees permission. Ask whoever manages HR permissions.
 
-**A page opens but shows an error or nothing.** Every page appears in the menu, but you need its permission to use it. For example, the Leaves tab needs a leave permission.
+**A page opens but shows an error or nothing.** Every page appears in the menu, but you need its permission to use it. For example, the Job Roster needs View Time & Attendance Data.
 
 **I can't find an employee who left.** The list shows current employees only. To bring them back, use **Add Employee**: they are offered **Rejoin**.
 

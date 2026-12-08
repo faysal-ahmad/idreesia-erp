@@ -87,16 +87,16 @@ type PagedHrAuditType {
 
 extend type Query {
   allAuditChecklists: [AuditChecklistType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_CAPA, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
   pagedHrAudits(
     statuses: [String]
     checklistId: String
     pageIndex: String
     pageSize: String
   ): PagedHrAuditType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   hrAuditById(_id: String!): HrAuditType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
 
   # Karkuns of Multan, to pick the auditor.
   pagedHrAuditors(
@@ -106,7 +106,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -129,7 +129,7 @@ extend type Mutation {
     auditorPersonId: String
     jobIds: [String]
   ): HrAuditType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateHrAudit(
     _id: String!
     version: Int!
@@ -138,13 +138,13 @@ extend type Mutation {
     auditorPersonId: String
     jobIds: [String]
   ): HrAuditType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   startHrAudit(_id: String!): HrAuditType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   recordAuditFinding(auditId: String!, findingId: String!, result: String, notes: String): HrAuditType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   runAuditAutoChecks(_id: String!): HrAuditType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Returns the new NCR.
   raiseNcrFromAuditFinding(
     auditId: String!
@@ -152,10 +152,10 @@ extend type Mutation {
     severity: String!
     description: String
   ): NcrType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   completeHrAudit(_id: String!): HrAuditType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   cancelHrAudit(_id: String!, cancellationReason: String): HrAuditType
-    @checkPermissions(permissions: [HR_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 `;

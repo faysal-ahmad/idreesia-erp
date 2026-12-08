@@ -22,6 +22,30 @@ type HrPayChangeResultType {
   skippedApprovedMonths: [String]
 }
 
+# What ending someone's employment warns about. Only what that screen needs,
+# so employee management doesn't read the loans themselves.
+type HrEmployeeExitInfoType {
+  personId: String
+  loanOutstanding: Float
+}
+
+type HrProbationAppraisalInfoType {
+  periodFrom: String
+  periodTo: String
+  status: String
+  overallRating: Float
+  # The label of the whole-number rating nearest overallRating.
+  ratingLabel: String
+}
+
+# What confirming someone warns about. Only what that screen needs, so
+# employee management doesn't read the induction or appraisal themselves.
+type HrEmployeeConfirmationInfoType {
+  personId: String
+  openInductionItems: Int
+  probationAppraisal: HrProbationAppraisalInfoType
+}
+
 type HrEmploymentSettingsType {
   defaultProbationMonths: Int
   updatedAt: String
@@ -43,7 +67,15 @@ extend type Query {
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 
   hrEmploymentSettings: HrEmploymentSettingsType
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_VIEW_EMPLOYEES_SETUP_DATA])
+
+  # For the End Employment screen.
+  hrEmployeeExitInfo(personId: String!): HrEmployeeExitInfoType
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
+
+  # For the Confirm Employee screen.
+  hrEmployeeConfirmationInfo(personId: String!): HrEmployeeConfirmationInfoType
+    @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 }
 
 extend type Mutation {

@@ -11,6 +11,10 @@ import type {
   ChangeEmployeePayMutationVariables,
   ExitEmployeeMutation,
   ExitEmployeeMutationVariables,
+  HrEmployeeConfirmationInfoQuery,
+  HrEmployeeConfirmationInfoQueryVariables,
+  HrEmployeeExitInfoQuery,
+  HrEmployeeExitInfoQueryVariables,
   HireEmployeeMutation,
   HireEmployeeMutationVariables,
   RejoinEmployeeMutation,
@@ -181,6 +185,39 @@ export const EMPLOYMENT_EVENTS_BY_PERSON_ID: TypedDocumentNode<
 `;
 
 /** Queries to refetch after any lifecycle change. */
+/** What the End Employment screen warns about. */
+export const HR_EMPLOYEE_EXIT_INFO: TypedDocumentNode<
+  HrEmployeeExitInfoQuery,
+  HrEmployeeExitInfoQueryVariables
+> = gql`
+  query hrEmployeeExitInfo($personId: String!) {
+    hrEmployeeExitInfo(personId: $personId) {
+      personId
+      loanOutstanding
+    }
+  }
+`;
+
+/** What the Confirm Employee screen warns about. */
+export const HR_EMPLOYEE_CONFIRMATION_INFO: TypedDocumentNode<
+  HrEmployeeConfirmationInfoQuery,
+  HrEmployeeConfirmationInfoQueryVariables
+> = gql`
+  query hrEmployeeConfirmationInfo($personId: String!) {
+    hrEmployeeConfirmationInfo(personId: $personId) {
+      personId
+      openInductionItems
+      probationAppraisal {
+        periodFrom
+        periodTo
+        status
+        overallRating
+        ratingLabel
+      }
+    }
+  }
+`;
+
 export const LIFECYCLE_REFETCH_QUERIES = [
   'pagedHrEmployees',
   'hrEmployeeById',

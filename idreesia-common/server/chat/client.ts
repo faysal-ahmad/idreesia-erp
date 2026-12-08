@@ -45,6 +45,36 @@ const buildUrl = (path: string, query?: Record<string, QueryValue>) => {
   return fullUrl.toString();
 };
 
+// How long Rocket.Chat gets to start answering. Without a limit a stuck
+// Rocket.Chat (e.g. a file write its storage refused, which it never reports
+// back) holds the request until the gateway in front of the ERP gives up
+// with a 504.
+const REQUEST_TIMEOUT_MS = 20_000;
+const UPLOAD_TIMEOUT_MS = 60_000;
+
+/**
+ * fetch with a time limit on Rocket.Chat starting to answer. The limit ends
+ * once the response headers arrive, so streaming a large body is not cut off.
+ */
+const fetchWithTimeout = async (
+  url: string,
+  init: RequestInit,
+  timeoutMs = REQUEST_TIMEOUT_MS
+): Promise<Response> => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new ChatError(504, 'Chat did not respond in time.');
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
 const parseResponse = async <T>(response: Response): Promise<T> => {
   let body: any = null;
   try {
@@ -67,7 +97,7 @@ export const chatGet = async <T>(
   query?: Record<string, QueryValue>,
   credentials?: ChatCredentials
 ): Promise<T> => {
-  const response = await fetch(buildUrl(path, query), {
+  const response = await fetchWithTimeout(buildUrl(path, query), {
     headers: authHeaders(credentials),
   });
   return parseResponse<T>(response);
@@ -78,7 +108,7 @@ export const chatPost = async <T>(
   body: unknown,
   credentials?: ChatCredentials
 ): Promise<T> => {
-  const response = await fetch(buildUrl(path), {
+  const response = await fetchWithTimeout(buildUrl(path), {
     method: 'POST',
     headers: { ...authHeaders(credentials), 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -93,11 +123,11 @@ export const chatPostMultipart = async <T>(
   credentials?: ChatCredentials
 ): Promise<T> => {
   // fetch sets the multipart Content-Type (with its boundary) itself.
-  const response = await fetch(buildUrl(path), {
-    method: 'POST',
-    headers: authHeaders(credentials),
-    body: formData,
-  });
+  const response = await fetchWithTimeout(
+    buildUrl(path),
+    { method: 'POST', headers: authHeaders(credentials), body: formData },
+    UPLOAD_TIMEOUT_MS
+  );
   return parseResponse<T>(response);
 };
 
@@ -112,7 +142,7 @@ export const chatFetchRaw = async (
   // Sending the service account's headers makes Rocket.Chat check access as
   // that user, so requests made with other credentials (e.g. a visitor's
   // room token in the query string) must leave them out.
-  const response = await fetch(buildUrl(path), {
+  const response = await fetchWithTimeout(buildUrl(path), {
     headers: authenticated ? authHeaders() : {},
   });
   if (!response.ok) {

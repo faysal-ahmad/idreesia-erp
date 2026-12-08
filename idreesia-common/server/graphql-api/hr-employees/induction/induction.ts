@@ -69,10 +69,10 @@ type InductionType {
 
 extend type Query {
   allInductionTemplates: [InductionTemplateType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_TRAINING, HR_MANAGE_EMPLOYEES_SETUP_DATA])
-  # The employee's latest induction. Also read when confirming an employee.
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
+  # The employee's latest induction.
   employeeInduction(personId: String!): InductionType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -96,15 +96,15 @@ extend type Mutation {
 
   # For an existing employee; new ones get theirs when hired.
   startInduction(personId: String!, templateId: String, startedOn: String): InductionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   completeInductionItem(
     _id: String!
     itemId: String!
     completedOn: String
     remarks: String
   ): InductionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   reopenInductionItem(_id: String!, itemId: String!): InductionType
-    @checkPermissions(permissions: [HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 `;

@@ -192,19 +192,29 @@ export const HrEmployeesPermissionsData: PermissionNode = {
           title: 'Manage Employees Data',
           key: PermissionConstants.HR_MANAGE_EMPLOYEES,
         },
+      ],
+    },
+    {
+      title: 'Setup Data',
+      key: 'module-hr-employees-setup-data',
+      children: [
         {
-          title: 'Manage Employees Setup Data',
+          title: 'View Setup Data',
+          key: PermissionConstants.HR_VIEW_EMPLOYEES_SETUP_DATA,
+        },
+        {
+          title: 'Manage Setup Data',
           key: PermissionConstants.HR_MANAGE_EMPLOYEES_SETUP_DATA,
         },
       ],
     },
     {
-      title: 'Leaves',
-      key: 'module-hr-employees-leaves',
+      title: 'Time & Attendance',
+      key: 'module-hr-employees-time-attendance',
       children: [
         {
-          title: 'View Leaves',
-          key: PermissionConstants.HR_VIEW_LEAVES,
+          title: 'View Time & Attendance Data',
+          key: PermissionConstants.HR_VIEW_TIME_ATTENDANCE,
         },
         {
           title: 'Manage Leaves',
@@ -217,16 +227,16 @@ export const HrEmployeesPermissionsData: PermissionNode = {
       ],
     },
     {
-      title: 'Loans',
-      key: 'module-hr-employees-loans',
+      title: 'Payroll',
+      key: 'module-hr-employees-payroll',
       children: [
         {
-          title: 'View Loans',
-          key: PermissionConstants.HR_VIEW_LOANS,
+          title: 'View Payroll',
+          key: PermissionConstants.HR_VIEW_PAYROLL,
         },
         {
-          title: 'Manage Loans',
-          key: PermissionConstants.HR_MANAGE_LOANS,
+          title: 'Manage Payroll',
+          key: PermissionConstants.HR_MANAGE_PAYROLL,
         },
         {
           title: 'Approve Loans',
@@ -235,20 +245,6 @@ export const HrEmployeesPermissionsData: PermissionNode = {
         {
           title: 'Approve Loan Write-offs',
           key: PermissionConstants.HR_APPROVE_LOAN_WRITE_OFFS,
-        },
-      ],
-    },
-    {
-      title: 'Bonuses',
-      key: 'module-hr-employees-bonuses',
-      children: [
-        {
-          title: 'View Bonuses',
-          key: PermissionConstants.HR_VIEW_BONUSES,
-        },
-        {
-          title: 'Manage Bonuses',
-          key: PermissionConstants.HR_MANAGE_BONUSES,
         },
         {
           title: 'Approve Bonuses',
@@ -265,32 +261,16 @@ export const HrEmployeesPermissionsData: PermissionNode = {
           key: PermissionConstants.HR_VIEW_QMS,
         },
         {
-          title: 'Manage Competence',
-          key: PermissionConstants.HR_MANAGE_COMPETENCE,
-        },
-        {
-          title: 'Manage Training',
-          key: PermissionConstants.HR_MANAGE_TRAINING,
-        },
-        {
-          title: 'Manage Documents',
-          key: PermissionConstants.HR_MANAGE_DOCUMENTS,
+          title: 'Manage Quality Records',
+          key: PermissionConstants.HR_MANAGE_QMS,
         },
         {
           title: 'Approve Documents',
           key: PermissionConstants.HR_APPROVE_DOCUMENTS,
         },
         {
-          title: 'Manage Appraisals',
-          key: PermissionConstants.HR_MANAGE_APPRAISALS,
-        },
-        {
           title: 'Review Appraisals',
           key: PermissionConstants.HR_REVIEW_APPRAISALS,
-        },
-        {
-          title: 'Manage Corrective Actions and Audits',
-          key: PermissionConstants.HR_MANAGE_CAPA,
         },
         {
           title: 'View Restricted NCRs',

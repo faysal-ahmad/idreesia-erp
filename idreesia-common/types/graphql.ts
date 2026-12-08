@@ -998,6 +998,19 @@ export type HrDocumentType = {
   version?: Maybe<Scalars['Int']['output']>;
 };
 
+export type HrEmployeeConfirmationInfoType = {
+  __typename?: 'HrEmployeeConfirmationInfoType';
+  openInductionItems?: Maybe<Scalars['Int']['output']>;
+  personId?: Maybe<Scalars['String']['output']>;
+  probationAppraisal?: Maybe<HrProbationAppraisalInfoType>;
+};
+
+export type HrEmployeeExitInfoType = {
+  __typename?: 'HrEmployeeExitInfoType';
+  loanOutstanding?: Maybe<Scalars['Float']['output']>;
+  personId?: Maybe<Scalars['String']['output']>;
+};
+
 export type HrEmployeeFilter = {
   bloodGroup?: InputMaybe<Scalars['String']['input']>;
   cnicNumber?: InputMaybe<Scalars['String']['input']>;
@@ -1862,6 +1875,15 @@ export type HrPersonLoanSummaryType = {
   activeLoans?: Maybe<Scalars['Int']['output']>;
   outstanding?: Maybe<Scalars['Float']['output']>;
   personId?: Maybe<Scalars['String']['output']>;
+};
+
+export type HrProbationAppraisalInfoType = {
+  __typename?: 'HrProbationAppraisalInfoType';
+  overallRating?: Maybe<Scalars['Float']['output']>;
+  periodFrom?: Maybe<Scalars['String']['output']>;
+  periodTo?: Maybe<Scalars['String']['output']>;
+  ratingLabel?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
 };
 
 export type HrQmsSettingsType = {
@@ -7734,27 +7756,22 @@ export enum Permission {
   HrKarkunsViewAuditLogs = 'HR_KARKUNS_VIEW_AUDIT_LOGS',
   HrKarkunsViewQms = 'HR_KARKUNS_VIEW_QMS',
   HrKarkunsViewRestrictedCapa = 'HR_KARKUNS_VIEW_RESTRICTED_CAPA',
-  HrManageAppraisals = 'HR_MANAGE_APPRAISALS',
-  HrManageBonuses = 'HR_MANAGE_BONUSES',
-  HrManageCapa = 'HR_MANAGE_CAPA',
-  HrManageCompetence = 'HR_MANAGE_COMPETENCE',
   HrManageDisciplinary = 'HR_MANAGE_DISCIPLINARY',
-  HrManageDocuments = 'HR_MANAGE_DOCUMENTS',
   HrManageEmployees = 'HR_MANAGE_EMPLOYEES',
   HrManageEmployeesSetupData = 'HR_MANAGE_EMPLOYEES_SETUP_DATA',
   HrManageKarkuns = 'HR_MANAGE_KARKUNS',
   HrManageKarkunsSetupData = 'HR_MANAGE_KARKUNS_SETUP_DATA',
   HrManageLeaves = 'HR_MANAGE_LEAVES',
-  HrManageLoans = 'HR_MANAGE_LOANS',
-  HrManageTraining = 'HR_MANAGE_TRAINING',
+  HrManagePayroll = 'HR_MANAGE_PAYROLL',
+  HrManageQms = 'HR_MANAGE_QMS',
   HrReviewAppraisals = 'HR_REVIEW_APPRAISALS',
-  HrViewBonuses = 'HR_VIEW_BONUSES',
   HrViewEmployees = 'HR_VIEW_EMPLOYEES',
+  HrViewEmployeesSetupData = 'HR_VIEW_EMPLOYEES_SETUP_DATA',
   HrViewKarkuns = 'HR_VIEW_KARKUNS',
-  HrViewLeaves = 'HR_VIEW_LEAVES',
-  HrViewLoans = 'HR_VIEW_LOANS',
+  HrViewPayroll = 'HR_VIEW_PAYROLL',
   HrViewQms = 'HR_VIEW_QMS',
   HrViewRestrictedCapa = 'HR_VIEW_RESTRICTED_CAPA',
+  HrViewTimeAttendance = 'HR_VIEW_TIME_ATTENDANCE',
   InApproveIssuanceForms = 'IN_APPROVE_ISSUANCE_FORMS',
   InApprovePurchaseForms = 'IN_APPROVE_PURCHASE_FORMS',
   InApproveStockAdjustments = 'IN_APPROVE_STOCK_ADJUSTMENTS',
@@ -8773,6 +8790,8 @@ export type Query = {
   hrDocumentById?: Maybe<HrDocumentType>;
   hrDocumentsByPersonId?: Maybe<Array<Maybe<PersonHrDocumentType>>>;
   hrEmployeeById?: Maybe<HrEmployeeType>;
+  hrEmployeeConfirmationInfo?: Maybe<HrEmployeeConfirmationInfoType>;
+  hrEmployeeExitInfo?: Maybe<HrEmployeeExitInfoType>;
   hrEmployeesById?: Maybe<Array<Maybe<HrEmployeeType>>>;
   hrEmployeesPermissionAssignments?: Maybe<Array<Maybe<HrPermissionGroup>>>;
   hrEmployeesUserGroups?: Maybe<Array<Maybe<HrUserGroup>>>;
@@ -9227,6 +9246,16 @@ export type QueryHrDocumentsByPersonIdArgs = {
 
 export type QueryHrEmployeeByIdArgs = {
   _id: Scalars['String']['input'];
+};
+
+
+export type QueryHrEmployeeConfirmationInfoArgs = {
+  personId: Scalars['String']['input'];
+};
+
+
+export type QueryHrEmployeeExitInfoArgs = {
+  personId: Scalars['String']['input'];
 };
 
 

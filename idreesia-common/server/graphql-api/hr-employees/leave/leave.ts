@@ -90,9 +90,9 @@ type LeaveBalanceType {
 
 extend type Query {
   allLeaveTypes: [LeaveTypeType]
-    @checkPermissions(permissions: [HR_VIEW_LEAVES, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES, HR_VIEW_EMPLOYEES_SETUP_DATA])
   leaveTypeById(_id: String!): LeaveTypeType
-    @checkPermissions(permissions: [HR_VIEW_LEAVES, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES, HR_VIEW_EMPLOYEES_SETUP_DATA])
 
   pagedLeaveRequests(
     personId: String
@@ -103,15 +103,15 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedLeaveRequestType
-    @checkPermissions(permissions: [HR_VIEW_LEAVES, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
   leaveRequestById(_id: String!): LeaveRequestType
-    @checkPermissions(permissions: [HR_VIEW_LEAVES, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
 
   leaveAdjustmentsByPersonId(personId: String!, year: Int): [LeaveAdjustmentType]
-    @checkPermissions(permissions: [HR_VIEW_LEAVES, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
 
   leaveBalances(personId: String!, year: Int!): [LeaveBalanceType]
-    @checkPermissions(permissions: [HR_VIEW_LEAVES, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
 
   # Leave days the dates would count for the employee, for the request form.
   leaveDaysCount(personId: String!, fromDate: String!, toDate: String!, halfDay: Boolean): Float

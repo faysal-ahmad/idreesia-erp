@@ -7,6 +7,8 @@ import {
   changeEmployeeJob,
   confirmEmployee,
   exitEmployee,
+  getEmployeeConfirmationInfo,
+  getEmployeeExitInfo,
   hireEmployee,
   rejoinEmployee,
 } from 'meteor/idreesia-common/server/business-logic/hr-employees/employment-lifecycle';
@@ -27,6 +29,10 @@ const resolvers: ResolverMap = {
       ).fetchAsync(),
 
     pagedHrReportsToKarkuns: async (obj, args) => searchHrPickerKarkuns(args),
+
+    hrEmployeeExitInfo: async (obj, { personId }) => getEmployeeExitInfo(personId),
+    hrEmployeeConfirmationInfo: async (obj, { personId }) =>
+      getEmployeeConfirmationInfo(personId),
 
     hrEmploymentSettings: async () => getHrEmploymentSettings(),
   },

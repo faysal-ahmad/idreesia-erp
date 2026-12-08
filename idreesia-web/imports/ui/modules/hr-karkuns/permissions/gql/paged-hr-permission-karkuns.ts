@@ -42,7 +42,7 @@ export const hrPermissionKarkunSource: PersonSearchSource<PagedHrKarkunsPermissi
   query: PAGED_HR_PERMISSION_KARKUNS,
   select: data => data.pagedHrKarkunsPermissionKarkuns,
   description:
-    'Showing karkuns from any city who have an active, unlocked user account.',
+    'Showing karkuns from Multan who have an active, unlocked user account.',
 };
 
 export default PAGED_HR_PERMISSION_KARKUNS;

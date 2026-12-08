@@ -91,17 +91,17 @@ type HrQmsSettingsType {
 
 extend type Query {
   allCompetencies: [CompetencyType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
 
   # Every record of the person, current and superseded.
   employeeCompetencesByPersonId(personId: String!): [EmployeeCompetenceType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   # Where the person stands against each requirement of their job.
   competenceGaps(personId: String!): [CompetenceCellType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   # Empty jobIds means every job that requires something.
   skillsMatrix(jobIds: [String]): SkillsMatrixType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
   # Current records of current employees expired or expiring within the days.
   pagedExpiringCompetences(
     withinDays: Int
@@ -109,10 +109,10 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedEmployeeCompetenceType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
 
   hrQmsSettings: HrQmsSettingsType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_COMPETENCE, HR_MANAGE_TRAINING, HR_MANAGE_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
 }
 
 extend type Mutation {
@@ -145,7 +145,7 @@ extend type Mutation {
     expiresOn: String
     remarks: String
   ): EmployeeCompetenceType
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateCompetence(
     _id: String!
     level: Int!
@@ -153,11 +153,11 @@ extend type Mutation {
     expiresOn: String
     remarks: String
   ): EmployeeCompetenceType
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   verifyCompetence(_id: String!): EmployeeCompetenceType
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   removeCompetence(_id: String!): Boolean
-    @checkPermissions(permissions: [HR_MANAGE_COMPETENCE])
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
 
   updateHrQmsSettings(
     expiryWarningDays: Int!

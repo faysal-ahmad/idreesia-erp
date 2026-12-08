@@ -7,18 +7,16 @@ import { message } from '/imports/ui/antd-feedback';
 import {
   AppraisalStatus,
   AppraisalStatusNames,
-  InductionStatus,
   type AppraisalStatusValue,
 } from 'meteor/idreesia-common/constants/hr/qms';
 
-import {
-  describeOverallRating,
-  formatOverallRating,
-} from '../../appraisals/appraisal-status-tag';
-import { PROBATION_APPRAISAL } from '../../appraisals/gql';
+import { formatOverallRating } from '../../appraisals/appraisal-status-tag';
 import { formatQmsDate } from '../../common/qms/qms-display';
-import { EMPLOYEE_INDUCTION } from '../../induction/gql';
-import { CONFIRM_EMPLOYEE, LIFECYCLE_REFETCH_QUERIES } from '../gql';
+import {
+  CONFIRM_EMPLOYEE,
+  HR_EMPLOYEE_CONFIRMATION_INFO,
+  LIFECYCLE_REFETCH_QUERIES,
+} from '../gql';
 import { modalFormLayout, toDateVariable } from './shared';
 
 interface FormValues {
@@ -45,24 +43,16 @@ const ConfirmEmployeeModal = ({
   const [confirmEmployee, { loading }] = useMutation(CONFIRM_EMPLOYEE, {
     refetchQueries: LIFECYCLE_REFETCH_QUERIES,
   });
-  // An unfinished induction is worth knowing about, but doesn't block it.
-  const { data: inductionData } = useQuery(EMPLOYEE_INDUCTION, {
+  // An unfinished induction and a missing or unfinished probation appraisal
+  // are worth knowing about, but don't block it.
+  const { data: infoData, loading: infoLoading } = useQuery(HR_EMPLOYEE_CONFIRMATION_INFO, {
     variables: { personId },
     skip: !open,
     fetchPolicy: 'network-only',
   });
-  // So is the probation appraisal: missing or unfinished is only a warning.
-  const { data: appraisalData, loading: appraisalLoading } = useQuery(PROBATION_APPRAISAL, {
-    variables: { personId },
-    skip: !open,
-    fetchPolicy: 'network-only',
-  });
-  const appraisal = appraisalData?.probationAppraisal;
-  const induction = inductionData?.employeeInduction;
-  const openItems =
-    induction?.status === InductionStatus.OPEN
-      ? (induction.items ?? []).filter(item => item && !item.completedOn).length
-      : 0;
+  const info = infoData?.hrEmployeeConfirmationInfo;
+  const appraisal = info?.probationAppraisal;
+  const openItems = info?.openInductionItems ?? 0;
 
   useEffect(() => {
     if (open) {
@@ -113,23 +103,22 @@ const ConfirmEmployeeModal = ({
           message={`The induction is not finished: ${openItems} ${openItems === 1 ? 'item is' : 'items are'} still to do.`}
         />
       ) : null}
-      {!appraisalLoading && appraisalData ? (
+      {!infoLoading && info ? (
         <Alert
           type={appraisal?.status === AppraisalStatus.CLOSED ? 'info' : 'warning'}
           showIcon
           style={{ marginBottom: 16 }}
           message={
-            appraisal?._id
+            appraisal
               ? `Probation appraisal (${formatQmsDate(appraisal.periodFrom)} - ${formatQmsDate(
                   appraisal.periodTo
                 )}): ${
                   AppraisalStatusNames[appraisal.status as AppraisalStatusValue] ?? appraisal.status
                 }${
                   appraisal.overallRating != null
-                    ? `, rated ${formatOverallRating(appraisal.overallRating)} (${describeOverallRating(
-                        appraisal.overallRating,
-                        appraisal.ratingLabels
-                      )})`
+                    ? `, rated ${formatOverallRating(appraisal.overallRating)} (${
+                        appraisal.ratingLabel ?? ''
+                      })`
                     : ''
                 }.`
               : 'No probation appraisal has been recorded for this employment.'

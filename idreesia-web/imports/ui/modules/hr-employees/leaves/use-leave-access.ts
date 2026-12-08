@@ -10,9 +10,12 @@ const useLeaveAccess = () => {
   const permissions = (user?.permissions ?? []) as string[];
   const has = (permission: string) =>
     !!user?.isSuperAdmin || permissions.includes(permission);
+  const canManage = has(Permissions.HR_MANAGE_LEAVES);
+  const canApprove = has(Permissions.HR_APPROVE_LEAVES);
   return {
-    canManage: has(Permissions.HR_MANAGE_LEAVES),
-    canApprove: has(Permissions.HR_APPROVE_LEAVES),
+    canView: has(Permissions.HR_VIEW_TIME_ATTENDANCE) || canManage || canApprove,
+    canManage,
+    canApprove,
   };
 };
 

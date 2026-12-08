@@ -59,8 +59,7 @@ export const REPORT_ACCESS = {
   HrSkillsMatrix: {
     permissions: [
       Permissions.HR_VIEW_QMS,
-      Permissions.HR_MANAGE_COMPETENCE,
-      Permissions.HR_MANAGE_TRAINING,
+      Permissions.HR_MANAGE_QMS,
     ],
   },
   // HR - Employees: the quality dashboard (same permissions as qmsDashboard).

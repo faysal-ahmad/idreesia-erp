@@ -59,7 +59,13 @@ RUN meteor npm install -g yarn
 # runs the idreesia-web start script (meteor run) under
 # Meteor's managed Node/npm, matching CI's "meteor yarn <cmd>" convention, and
 # gives auto-recompile/reload on code changes.
+#
+# Meteor's linker cache (.meteor/local/bundler-cache/linker) writes a new file
+# per input hash on every rebuild and never evicts old ones; since it lives in
+# a named volume it grew to ~20 GB. Prune entries untouched for 7+ days before
+# starting - anything still needed is just regenerated on the next build.
 CMD export OPENCV_LIB_DIR="/usr/lib/$(gcc -print-multiarch)" && \
+  { find /app/idreesia-web/.meteor/local/bundler-cache/linker -type f -mtime +7 -delete 2>/dev/null || true; } && \
   meteor yarn install && \
   cd idreesia-web && \
   meteor yarn install && \

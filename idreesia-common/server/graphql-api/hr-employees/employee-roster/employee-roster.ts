@@ -52,10 +52,10 @@ type EmployeeAttendanceSheetRowType {
 
 extend type Query {
   jobRosterDays(jobId: String!, startDate: String!, dayCount: Int): EmployeeRosterDaysType
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
 
   # month is MM-yyyy; no job means every job.
   employeeAttendanceSheet(month: String!, jobId: String): [EmployeeAttendanceSheetRowType]
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES])
 }
 `;

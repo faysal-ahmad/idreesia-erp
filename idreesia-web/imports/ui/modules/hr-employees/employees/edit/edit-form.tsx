@@ -13,9 +13,11 @@ import AttachmentsList from './attachments-list';
 import EmploymentInfo from './employment-info';
 import EmploymentHistory from './employment-history';
 import { EmployeeLeaves } from '/imports/ui/modules/hr-employees/leaves';
+import useLeaveAccess from '/imports/ui/modules/hr-employees/leaves/use-leave-access';
 import { EmployeePayments } from '/imports/ui/modules/hr-employees/loans';
 import { EmployeeCompetence } from '/imports/ui/modules/hr-employees/competence';
 import { useQmsAccess } from '/imports/ui/modules/hr-employees/common/qms/qms-display';
+import { usePaymentsAccess } from '/imports/ui/modules/hr-employees/common/payments/payments-display';
 import SalarySheets from './salary-sheets';
 import { HR_EMPLOYEE_BY_ID } from '../gql';
 
@@ -65,6 +67,8 @@ const normalizeTabKey = (key: string) => {
 const EditForm = ({ match, location, history }: Props) => {
   const employeeId = match.params.employeeId;
   const { canView: canViewQms } = useQmsAccess();
+  const { canViewLoans, canViewBonuses, canViewSalaries } = usePaymentsAccess();
+  const { canView: canViewLeaves } = useLeaveAccess();
   const { queryParams, setPageParams } = useQueryParams({
     history,
     location,
@@ -72,9 +76,18 @@ const EditForm = ({ match, location, history }: Props) => {
     paramDefaultValues: { 'default-active-tab': TAB_GENERAL },
   });
 
-  const activeKey = normalizeTabKey(
+  const requestedKey = normalizeTabKey(
     String(queryParams['default-active-tab'] || TAB_GENERAL)
   );
+  // Leaves, payroll and quality tabs show only with their permissions; a link
+  // to a hidden tab opens General Info instead.
+  const hiddenTabs = new Set([
+    ...(canViewLeaves ? [] : [TAB_LEAVES]),
+    ...(canViewLoans || canViewBonuses ? [] : [TAB_LOANS]),
+    ...(canViewQms ? [] : [TAB_COMPETENCE]),
+    ...(canViewSalaries ? [] : [TAB_SALARIES]),
+  ]);
+  const activeKey = hiddenTabs.has(requestedKey) ? TAB_GENERAL : requestedKey;
 
   const { data, loading } = useQuery(HR_EMPLOYEE_BY_ID, {
     variables: { _id: employeeId },
@@ -129,17 +142,25 @@ const EditForm = ({ match, location, history }: Props) => {
           label: 'History',
           children: <EmploymentHistory employeeId={employeeId} />,
         },
-        {
-          key: TAB_LEAVES,
-          label: 'Leaves',
-          children: <EmployeeLeaves employeeId={employeeId} />,
-        },
-        {
-          key: TAB_LOANS,
-          label: 'Loans & Bonuses',
-          children: <EmployeePayments employeeId={employeeId} />,
-        },
-        ...(canViewQms
+        ...(!hiddenTabs.has(TAB_LEAVES)
+          ? [
+              {
+                key: TAB_LEAVES,
+                label: 'Leaves',
+                children: <EmployeeLeaves employeeId={employeeId} />,
+              },
+            ]
+          : []),
+        ...(!hiddenTabs.has(TAB_LOANS)
+          ? [
+              {
+                key: TAB_LOANS,
+                label: 'Loans & Bonuses',
+                children: <EmployeePayments employeeId={employeeId} />,
+              },
+            ]
+          : []),
+        ...(!hiddenTabs.has(TAB_COMPETENCE)
           ? [
               {
                 key: TAB_COMPETENCE,
@@ -154,11 +175,15 @@ const EditForm = ({ match, location, history }: Props) => {
               },
             ]
           : []),
-        {
-          key: TAB_SALARIES,
-          label: 'Salary Sheets',
-          children: <SalarySheets employeeId={employeeId} />,
-        },
+        ...(!hiddenTabs.has(TAB_SALARIES)
+          ? [
+              {
+                key: TAB_SALARIES,
+                label: 'Salary Sheets',
+                children: <SalarySheets employeeId={employeeId} />,
+              },
+            ]
+          : []),
         {
           key: TAB_ATTACHMENTS,
           label: 'File Attachments',

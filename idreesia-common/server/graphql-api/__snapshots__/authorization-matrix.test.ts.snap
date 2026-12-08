@@ -6,11 +6,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_COMPETENCE",
-          "HR_MANAGE_TRAINING",
-          "HR_MANAGE_DOCUMENTS",
-          "HR_MANAGE_APPRAISALS",
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
           "HR_MANAGE_DISCIPLINARY",
         ],
       },
@@ -49,7 +45,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_BONUSES",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -200,7 +196,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -394,7 +390,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -548,7 +544,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_APPRAISALS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -558,7 +554,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_BONUSES",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -568,7 +564,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -618,7 +614,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_LOANS",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -628,7 +624,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_LOANS",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -648,7 +644,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -689,7 +685,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -779,7 +775,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -809,7 +805,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -819,11 +815,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_COMPETENCE",
-          "HR_MANAGE_TRAINING",
-          "HR_MANAGE_DOCUMENTS",
-          "HR_MANAGE_APPRAISALS",
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
           "HR_MANAGE_DISCIPLINARY",
         ],
       },
@@ -887,7 +879,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -897,7 +889,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -922,7 +914,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -942,7 +934,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_APPRAISALS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -982,7 +974,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_BONUSES",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -1092,7 +1084,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1102,7 +1094,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1112,7 +1104,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1132,11 +1124,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_COMPETENCE",
-          "HR_MANAGE_TRAINING",
-          "HR_MANAGE_DOCUMENTS",
-          "HR_MANAGE_APPRAISALS",
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
           "HR_MANAGE_DISCIPLINARY",
         ],
       },
@@ -1383,7 +1371,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1569,7 +1557,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_EMPLOYEES",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -1733,7 +1721,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1810,11 +1798,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_COMPETENCE",
-          "HR_MANAGE_TRAINING",
-          "HR_MANAGE_DOCUMENTS",
-          "HR_MANAGE_APPRAISALS",
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
           "HR_MANAGE_DISCIPLINARY",
         ],
       },
@@ -2037,7 +2021,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_LOANS",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -2117,7 +2101,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_BONUSES",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -2127,7 +2111,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2157,7 +2141,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2198,7 +2182,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_BONUSES",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -2218,7 +2202,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2279,7 +2263,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2289,7 +2273,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2320,7 +2304,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_APPRAISALS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2330,7 +2314,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2340,7 +2324,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_COMPETENCE",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2350,7 +2334,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2360,7 +2344,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
           "HR_APPROVE_DOCUMENTS",
         ],
       },
@@ -2412,7 +2396,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_LOANS",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -2432,7 +2416,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2442,7 +2426,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_BONUSES",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -2572,7 +2556,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_BONUSES",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -2632,7 +2616,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_COMPETENCE",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2692,7 +2676,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2966,7 +2950,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3273,7 +3257,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3345,7 +3329,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3376,7 +3360,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_LOANS",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -3386,7 +3370,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_LOANS",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -3406,7 +3390,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_LOANS",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -3518,7 +3502,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3608,7 +3592,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3835,7 +3819,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3875,7 +3859,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3885,7 +3869,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3895,7 +3879,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_APPRAISALS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3905,7 +3889,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3994,7 +3978,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_APPRAISALS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4034,7 +4018,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_BONUSES",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -4044,7 +4028,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_BONUSES",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -4104,7 +4088,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_COMPETENCE",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4164,7 +4148,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4174,7 +4158,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4184,7 +4168,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4364,7 +4348,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_LOANS",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -4374,7 +4358,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_LOANS",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -4477,7 +4461,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4487,7 +4471,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4638,7 +4622,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_EMPLOYEES",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -4812,7 +4796,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4874,7 +4858,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_COMPETENCE",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4904,7 +4888,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4976,7 +4960,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -5907,9 +5891,9 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_APPRAISALS",
+          "HR_MANAGE_QMS",
           "HR_REVIEW_APPRAISALS",
-          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+          "HR_VIEW_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -5920,8 +5904,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_CAPA",
-          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_QMS",
+          "HR_VIEW_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -5933,7 +5917,9 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_VIEW_EMPLOYEES",
           "HR_MANAGE_EMPLOYEES",
-          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+          "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -5943,10 +5929,10 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_BONUSES",
-          "HR_MANAGE_BONUSES",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
           "HR_APPROVE_BONUSES",
-          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+          "HR_VIEW_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -5968,9 +5954,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_COMPETENCE",
-          "HR_MANAGE_TRAINING",
-          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_QMS",
+          "HR_VIEW_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6005,8 +5990,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_DOCUMENTS",
-          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_QMS",
+          "HR_VIEW_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6098,8 +6083,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_TRAINING",
-          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_QMS",
+          "HR_VIEW_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6121,7 +6106,12 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_VIEW_EMPLOYEES",
           "HR_MANAGE_EMPLOYEES",
-          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+          "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
+          "HR_VIEW_TIME_ATTENDANCE",
+          "HR_MANAGE_LEAVES",
+          "HR_APPROVE_LEAVES",
         ],
       },
       "directive": "checkPermissions",
@@ -6131,10 +6121,10 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_LEAVES",
+          "HR_VIEW_TIME_ATTENDANCE",
           "HR_MANAGE_LEAVES",
           "HR_APPROVE_LEAVES",
-          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+          "HR_VIEW_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6254,9 +6244,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_TRAINING",
-          "HR_MANAGE_APPRAISALS",
-          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_QMS",
+          "HR_VIEW_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6267,7 +6256,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_APPRAISALS",
+          "HR_MANAGE_QMS",
           "HR_REVIEW_APPRAISALS",
         ],
       },
@@ -6279,7 +6268,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_APPRAISALS",
+          "HR_MANAGE_QMS",
           "HR_REVIEW_APPRAISALS",
         ],
       },
@@ -6290,8 +6279,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_BONUSES",
-          "HR_MANAGE_BONUSES",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
           "HR_APPROVE_BONUSES",
         ],
       },
@@ -6302,8 +6291,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_BONUSES",
-          "HR_MANAGE_BONUSES",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
           "HR_APPROVE_BONUSES",
         ],
       },
@@ -6348,8 +6337,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_COMPETENCE",
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -6484,8 +6472,9 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_EMPLOYEES",
-          "HR_MANAGE_EMPLOYEES",
+          "HR_VIEW_TIME_ATTENDANCE",
+          "HR_MANAGE_LEAVES",
+          "HR_APPROVE_LEAVES",
         ],
       },
       "directive": "checkPermissions",
@@ -6496,8 +6485,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_COMPETENCE",
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -6508,9 +6496,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_COMPETENCE",
-          "HR_MANAGE_TRAINING",
-          "HR_MANAGE_EMPLOYEES",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -6532,7 +6518,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -6543,7 +6529,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
           "HR_APPROVE_DOCUMENTS",
         ],
       },
@@ -6555,7 +6541,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
           "HR_APPROVE_DOCUMENTS",
         ],
       },
@@ -6567,7 +6553,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
           "HR_APPROVE_DOCUMENTS",
         ],
       },
@@ -6579,6 +6565,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_EMPLOYEES",
+          "HR_MANAGE_EMPLOYEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrEmployeeConfirmationInfo": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_EMPLOYEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrEmployeeExitInfo": [
+    {
+      "args": {
+        "permissions": [
           "HR_MANAGE_EMPLOYEES",
         ],
       },
@@ -6622,7 +6628,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_VIEW_EMPLOYEES",
           "HR_MANAGE_EMPLOYEES",
-          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+          "HR_VIEW_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6633,13 +6639,9 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_COMPETENCE",
-          "HR_MANAGE_TRAINING",
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
           "HR_APPROVE_DOCUMENTS",
-          "HR_MANAGE_APPRAISALS",
           "HR_REVIEW_APPRAISALS",
-          "HR_MANAGE_CAPA",
           "HR_MANAGE_DISCIPLINARY",
         ],
       },
@@ -6651,13 +6653,9 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_COMPETENCE",
-          "HR_MANAGE_TRAINING",
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
           "HR_APPROVE_DOCUMENTS",
-          "HR_MANAGE_APPRAISALS",
           "HR_REVIEW_APPRAISALS",
-          "HR_MANAGE_CAPA",
           "HR_MANAGE_DISCIPLINARY",
         ],
       },
@@ -6959,8 +6957,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_LOANS",
-          "HR_MANAGE_LOANS",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
           "HR_APPROVE_LOANS",
           "HR_APPROVE_LOAN_WRITE_OFFS",
         ],
@@ -6972,8 +6970,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_LOANS",
-          "HR_MANAGE_LOANS",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
           "HR_APPROVE_LOANS",
           "HR_APPROVE_LOAN_WRITE_OFFS",
         ],
@@ -6985,8 +6983,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_LOANS",
-          "HR_MANAGE_LOANS",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
           "HR_APPROVE_LOANS",
           "HR_APPROVE_LOAN_WRITE_OFFS",
         ],
@@ -6998,12 +6996,10 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_LOANS",
-          "HR_MANAGE_LOANS",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
           "HR_APPROVE_LOANS",
           "HR_APPROVE_LOAN_WRITE_OFFS",
-          "HR_VIEW_EMPLOYEES",
-          "HR_MANAGE_EMPLOYEES",
         ],
       },
       "directive": "checkPermissions",
@@ -7014,9 +7010,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_COMPETENCE",
-          "HR_MANAGE_TRAINING",
-          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_QMS",
+          "HR_VIEW_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -7115,7 +7110,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_VIEW_EMPLOYEES",
           "HR_MANAGE_EMPLOYEES",
-          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+          "HR_VIEW_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -7125,8 +7120,9 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_EMPLOYEES",
-          "HR_MANAGE_EMPLOYEES",
+          "HR_VIEW_TIME_ATTENDANCE",
+          "HR_MANAGE_LEAVES",
+          "HR_APPROVE_LEAVES",
         ],
       },
       "directive": "checkPermissions",
@@ -7147,7 +7143,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_LEAVES",
+          "HR_VIEW_TIME_ATTENDANCE",
           "HR_MANAGE_LEAVES",
           "HR_APPROVE_LEAVES",
         ],
@@ -7159,7 +7155,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_LEAVES",
+          "HR_VIEW_TIME_ATTENDANCE",
           "HR_MANAGE_LEAVES",
           "HR_APPROVE_LEAVES",
         ],
@@ -7181,7 +7177,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_LEAVES",
+          "HR_VIEW_TIME_ATTENDANCE",
           "HR_MANAGE_LEAVES",
           "HR_APPROVE_LEAVES",
         ],
@@ -7193,10 +7189,10 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_LEAVES",
+          "HR_VIEW_TIME_ATTENDANCE",
           "HR_MANAGE_LEAVES",
           "HR_APPROVE_LEAVES",
-          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+          "HR_VIEW_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -7259,7 +7255,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7299,7 +7295,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_APPRAISALS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7309,7 +7305,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_APPRAISALS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7320,7 +7316,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_APPRAISALS",
+          "HR_MANAGE_QMS",
           "HR_REVIEW_APPRAISALS",
         ],
       },
@@ -7331,8 +7327,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_BONUSES",
-          "HR_MANAGE_BONUSES",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
           "HR_APPROVE_BONUSES",
         ],
       },
@@ -7354,8 +7350,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_COMPETENCE",
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7385,7 +7380,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7396,7 +7391,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7406,7 +7401,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_BONUSES",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -7416,7 +7411,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7426,7 +7421,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7437,7 +7432,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_DOCUMENTS",
+          "HR_MANAGE_QMS",
           "HR_APPROVE_DOCUMENTS",
         ],
       },
@@ -7667,7 +7662,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_LOANS",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -7677,8 +7672,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_LOANS",
-          "HR_MANAGE_LOANS",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
           "HR_APPROVE_LOANS",
           "HR_APPROVE_LOAN_WRITE_OFFS",
         ],
@@ -7690,8 +7685,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_LOANS",
-          "HR_MANAGE_LOANS",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
           "HR_APPROVE_LOANS",
           "HR_APPROVE_LOAN_WRITE_OFFS",
         ],
@@ -7724,7 +7719,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7734,7 +7729,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7778,7 +7773,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_LEAVES",
+          "HR_VIEW_TIME_ATTENDANCE",
           "HR_MANAGE_LEAVES",
           "HR_APPROVE_LEAVES",
         ],
@@ -7808,7 +7803,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7819,7 +7814,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_CAPA",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -8078,8 +8073,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "dataFieldName": "salaries",
         "permissions": [
-          "HR_VIEW_EMPLOYEES",
-          "HR_MANAGE_EMPLOYEES",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -8299,7 +8294,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -8415,9 +8410,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_APPRAISALS",
+          "HR_MANAGE_QMS",
           "HR_REVIEW_APPRAISALS",
-          "HR_MANAGE_EMPLOYEES",
         ],
       },
       "directive": "checkPermissions",
@@ -8890,8 +8884,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_EMPLOYEES",
-          "HR_MANAGE_EMPLOYEES",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -8901,8 +8895,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_EMPLOYEES",
-          "HR_MANAGE_EMPLOYEES",
+          "HR_VIEW_PAYROLL",
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -9128,8 +9122,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_COMPETENCE",
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -9281,7 +9274,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -9292,7 +9285,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -9303,8 +9296,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
-          "HR_MANAGE_COMPETENCE",
-          "HR_MANAGE_TRAINING",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",

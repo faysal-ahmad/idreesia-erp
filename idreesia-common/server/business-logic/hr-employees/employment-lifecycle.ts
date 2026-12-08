@@ -8,6 +8,7 @@ import {
   type EmploymentStatusValue,
   type ExitReasonValue,
 } from 'meteor/idreesia-common/constants/hr/employment';
+import { InductionStatus } from 'meteor/idreesia-common/constants/hr/qms';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import {
   People,
@@ -24,7 +25,9 @@ import { hrError } from '../hr-common/errors';
 import { parseHrDate, requireHrDate } from '../hr-common/internal';
 import { type BenefitLine, cleanPay } from './employee-pay';
 import { ensureEmployeeRosterIndexes, lockTodayForJobs } from './employee-roster';
-import { startInductionForNewEmployee } from './inductions';
+import { getProbationAppraisal } from './appraisals';
+import { getEmployeeInduction, startInductionForNewEmployee } from './inductions';
+import { getPersonOutstanding } from './loan-ledger';
 
 /*
  * Employment lifecycle: hiring, confirming, changing job, exiting and
@@ -385,4 +388,49 @@ export async function exitEmployee(values: ExitEmployeeValues, user: UserRef) {
     });
     return People.findOneAsync(values.personId);
   });
+}
+
+// ---------------------------------------------------------------------------
+// What the confirm and exit screens show
+// ---------------------------------------------------------------------------
+// Only what those two screens need, so employee management doesn't have to
+// read the payroll and quality records themselves.
+
+/** What ending someone's employment should warn about: what they still owe. */
+export async function getEmployeeExitInfo(personId: string) {
+  return { personId, loanOutstanding: await getPersonOutstanding(personId) };
+}
+
+/**
+ * What confirming someone should warn about: induction items still to do, and
+ * where the probation appraisal of this employment stands.
+ */
+export async function getEmployeeConfirmationInfo(personId: string) {
+  const [induction, appraisal] = await Promise.all([
+    getEmployeeInduction(personId),
+    getProbationAppraisal(personId),
+  ]);
+  const openInductionItems =
+    induction?.status === InductionStatus.OPEN
+      ? (induction.items ?? []).filter(item => !item.completedOn).length
+      : 0;
+  let probationAppraisal = null;
+  if (appraisal) {
+    const { overallRating, ratingLabels } = appraisal;
+    // The label of the whole-number rating nearest the overall one.
+    const ratingLabel =
+      overallRating != null && ratingLabels?.length
+        ? ratingLabels[
+            Math.min(ratingLabels.length, Math.max(1, Math.round(overallRating))) - 1
+          ] ?? null
+        : null;
+    probationAppraisal = {
+      periodFrom: appraisal.periodFrom,
+      periodTo: appraisal.periodTo,
+      status: appraisal.status,
+      overallRating: overallRating ?? null,
+      ratingLabel,
+    };
+  }
+  return { personId, openInductionItems, probationAppraisal };
 }

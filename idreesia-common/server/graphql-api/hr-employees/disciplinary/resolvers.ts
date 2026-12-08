@@ -20,7 +20,7 @@ const resolvers: ResolverMap = {
   DisciplinaryActionType: {
     // Only for users who may see NCRs, and restricted ones only with that permission.
     ncr: async (record, args, { user }) =>
-      record.ncrId && hasOnePermission(user, [Permissions.HR_VIEW_QMS, Permissions.HR_MANAGE_CAPA])
+      record.ncrId && hasOnePermission(user, [Permissions.HR_VIEW_QMS, Permissions.HR_MANAGE_QMS])
         ? getNcr(record.ncrId, {
             canSeeRestricted: hasOnePermission(user, [Permissions.HR_VIEW_RESTRICTED_CAPA]),
           })

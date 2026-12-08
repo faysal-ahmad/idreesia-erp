@@ -9,8 +9,7 @@ import {
   ExitReasonNames,
 } from 'meteor/idreesia-common/constants/hr/employment';
 
-import { EXIT_EMPLOYEE, LIFECYCLE_REFETCH_QUERIES } from '../gql';
-import { HR_PERSON_LOAN_SUMMARY } from '../../loans/gql';
+import { EXIT_EMPLOYEE, HR_EMPLOYEE_EXIT_INFO, LIFECYCLE_REFETCH_QUERIES } from '../gql';
 import { formatAmount } from '../../common/payments/payments-display';
 import { modalFormLayout, toDateVariable } from './shared';
 
@@ -33,12 +32,12 @@ const ExitEmployeeModal = ({ personId, personName, onClose }: Props) => {
     refetchQueries: LIFECYCLE_REFETCH_QUERIES,
   });
   // Ending employment never blocks on a loan; HR is only told what is owed.
-  const { data: loanData } = useQuery(HR_PERSON_LOAN_SUMMARY, {
+  const { data: exitInfoData } = useQuery(HR_EMPLOYEE_EXIT_INFO, {
     variables: { personId: personId ?? '' },
     skip: !personId,
     fetchPolicy: 'network-only',
   });
-  const owed = loanData?.hrPersonLoanSummary?.outstanding ?? 0;
+  const owed = exitInfoData?.hrEmployeeExitInfo?.loanOutstanding ?? 0;
 
   useEffect(() => {
     if (personId) {

@@ -60,20 +60,23 @@ export const usePaymentsAccess = () => {
   const permissions = (user?.permissions ?? []) as string[];
   const has = (permission: string) =>
     !!user?.isSuperAdmin || permissions.includes(permission);
+  // One view and one manage permission cover both loans and bonuses.
+  const canManagePayroll = has(Permissions.HR_MANAGE_PAYROLL);
+  const canViewPayroll = has(Permissions.HR_VIEW_PAYROLL) || canManagePayroll;
   return {
     canViewLoans:
-      has(Permissions.HR_VIEW_LOANS) ||
-      has(Permissions.HR_MANAGE_LOANS) ||
+      canViewPayroll ||
       has(Permissions.HR_APPROVE_LOANS) ||
       has(Permissions.HR_APPROVE_LOAN_WRITE_OFFS),
-    canManageLoans: has(Permissions.HR_MANAGE_LOANS),
+    canManageLoans: canManagePayroll,
     canApproveLoans: has(Permissions.HR_APPROVE_LOANS),
     canApproveWriteOffs: has(Permissions.HR_APPROVE_LOAN_WRITE_OFFS),
-    canViewBonuses:
-      has(Permissions.HR_VIEW_BONUSES) ||
-      has(Permissions.HR_MANAGE_BONUSES) ||
-      has(Permissions.HR_APPROVE_BONUSES),
-    canManageBonuses: has(Permissions.HR_MANAGE_BONUSES),
+    canViewBonuses: canViewPayroll || has(Permissions.HR_APPROVE_BONUSES),
+    canManageBonuses: canManagePayroll,
     canApproveBonuses: has(Permissions.HR_APPROVE_BONUSES),
+    canViewSalaries: canViewPayroll,
+    canManageSalaries: canManagePayroll,
+    // Deleting salary rows is for super admins only.
+    canDeleteSalaries: !!user?.isSuperAdmin,
   };
 };

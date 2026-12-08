@@ -37,6 +37,10 @@ import { PersonName } from '/imports/ui/modules/helpers/controls';
 import { BenefitPayment } from 'meteor/idreesia-common/constants/hr/payments';
 
 import { benefitAmount, useBenefitTypes } from '../../benefits';
+import {
+  formatAmount,
+  usePaymentsAccess,
+} from '../../common/payments/payments-display';
 import { PREV_MONTH_SALARIES, CURRENT_MONTH_SALARIES } from '../gql';
 import type { SalarySheetsPageParams } from './list-container';
 
@@ -125,6 +129,7 @@ const List = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrollY, setScrollY] = useState(360);
   const [selectedRows, setSelectedRows] = useState<SalaryListRow[]>([]);
+  const { canManageSalaries, canDeleteSalaries } = usePaymentsAccess();
 
   const previousMonth = selectedMonth.clone().subtract(1, 'month');
   const { benefitTypes } = useBenefitTypes();
@@ -293,14 +298,24 @@ const List = ({
   };
 
   const currentMonth = dayjs();
-  const showDeleteMenu = currentMonth.diff(selectedMonth, 'months') === 0;
-  const showRowActions = currentMonth.diff(selectedMonth, 'months') <= 1;
+  const showDeleteMenu =
+    canDeleteSalaries && currentMonth.diff(selectedMonth, 'months') === 0;
+  const showRowActions =
+    (canManageSalaries || canDeleteSalaries) &&
+    currentMonth.diff(selectedMonth, 'months') <= 1;
+
+  // The loan columns share one width (that of "Deduction"); the table sizes
+  // columns to their content, so a column width alone is not honoured.
+  const loanColumnTitle = (title: string) => (
+    <span style={{ display: 'inline-block', minWidth: 76, textAlign: 'right' }}>
+      {title}
+    </span>
+  );
 
   const columns: any[] = [
     {
       title: 'Name',
       key: 'name',
-      width: 300,
       render: (_text: unknown, record: SalaryListRow) => (
         <PersonName
           person={
@@ -322,23 +337,31 @@ const List = ({
       title: 'Salary',
       dataIndex: 'salary',
       key: 'salary',
+      align: 'right',
       render: (text: any, record: SalaryListRow) => {
         if (record.salary !== record.prevSalary) {
-          const tooltip = `Last month Salary value was ${record.prevSalary}`;
+          const tooltip = `Last month Salary value was ${formatAmount(record.prevSalary)}`;
           return (
             <Tooltip title={tooltip}>
               <span style={{ fontWeight: 'bold', color: 'orange' }}>
-                {text}
+                {formatAmount(text)}
               </span>
             </Tooltip>
           );
         }
-        return text;
+        return formatAmount(text);
       },
     },
     {
-      title: 'Other Benefits',
+      title: (
+        <>
+          Other
+          <br />
+          Benefits
+        </>
+      ),
       key: 'benefits',
+      align: 'right',
       render: (_text: unknown, record: SalaryListRow) => {
         const total = benefitsTotal(record.benefits);
         const prevTotal = benefitsTotal(record.prevBenefits);
@@ -349,7 +372,7 @@ const List = ({
           <>
             {given.map(type => (
               <div key={type._id}>
-                {type.name}: {benefitAmount(record.benefits, type._id)}
+                {type.name}: {formatAmount(benefitAmount(record.benefits, type._id))}
               </div>
             ))}
           </>
@@ -360,20 +383,22 @@ const List = ({
               title={
                 <>
                   {breakup}
-                  <div>Last month Other Benefits value was {prevTotal}</div>
+                  <div>Last month Other Benefits value was {formatAmount(prevTotal)}</div>
                 </>
               }
             >
-              <span style={{ fontWeight: 'bold', color: 'orange' }}>{total}</span>
+              <span style={{ fontWeight: 'bold', color: 'orange' }}>
+                {formatAmount(total)}
+              </span>
             </Tooltip>
           );
         }
         return breakup ? (
           <Tooltip title={breakup}>
-            <span>{total}</span>
+            <span>{formatAmount(total)}</span>
           </Tooltip>
         ) : (
-          total
+          formatAmount(total)
         );
       },
     },
@@ -381,67 +406,85 @@ const List = ({
       title: 'Loan',
       children: [
         {
-          title: 'Opening',
+          title: loanColumnTitle('Opening'),
           dataIndex: 'openingLoan',
           key: 'openingLoan',
+          align: 'right',
+          render: formatAmount,
         },
         {
-          title: 'Deduction',
+          title: loanColumnTitle('Deduction'),
           dataIndex: 'loanDeduction',
           key: 'loanDeduction',
+          align: 'right',
+          render: formatAmount,
         },
         {
-          title: 'New',
+          title: loanColumnTitle('New'),
           dataIndex: 'newLoan',
           key: 'newLoan',
+          align: 'right',
+          render: formatAmount,
         },
         {
-          title: 'Closing',
+          title: loanColumnTitle('Closing'),
           dataIndex: 'closingLoan',
           key: 'closingLoan',
+          align: 'right',
+          render: formatAmount,
         },
       ],
     },
     {
-      title: 'Other Deduction',
+      title: (
+        <>
+          Other
+          <br />
+          Deduction
+        </>
+      ),
       dataIndex: 'otherDeduction',
       key: 'otherDeduction',
+      align: 'right',
       render: (text: any, record: SalaryListRow) => {
         if (record.otherDeduction !== record.prevOtherDeduction) {
-          const tooltip = `Last month Other Deduction value was ${record.prevOtherDeduction}`;
+          const tooltip = `Last month Other Deduction value was ${formatAmount(record.prevOtherDeduction)}`;
           return (
             <Tooltip title={tooltip}>
               <span style={{ fontWeight: 'bold', color: 'orange' }}>
-                {text}
+                {formatAmount(text)}
               </span>
             </Tooltip>
           );
         }
-        return text;
+        return formatAmount(text);
       },
     },
     {
       title: 'Arrears',
       dataIndex: 'arrears',
       key: 'arrears',
+      align: 'right',
       render: (text: any, record: SalaryListRow) => {
         if (record.arrears !== record.prevArrears) {
-          const tooltip = `Last month Arrears value was ${record.prevArrears}`;
+          const tooltip = `Last month Arrears value was ${formatAmount(record.prevArrears)}`;
           return (
             <Tooltip title={tooltip}>
               <span style={{ fontWeight: 'bold', color: 'orange' }}>
-                {text}
+                {formatAmount(text)}
               </span>
             </Tooltip>
           );
         }
-        return text;
+        return formatAmount(text);
       },
     },
     {
       title: 'Net Payment',
       dataIndex: 'netPayment',
       key: 'netPayment',
+      align: 'right',
+      render: formatAmount,
     },
   ];
 
@@ -451,26 +494,30 @@ const List = ({
       width: 70,
       render: (_text: unknown, record: SalaryListRow) => (
         <div className="list-actions-column">
-          <Tooltip title="Edit">
-            <EditOutlined
-              className="list-actions-icon"
-              onClick={() => {
-                handleEditSalary(record);
-              }}
-            />
-          </Tooltip>
-          <Popconfirm
-            title="Are you sure you want to delete this salary record?"
-            onConfirm={() => {
-              handleDeleteSelectedSalaries([record]);
-            }}
-            okText="Yes"
-            cancelText="No"
-          >
-            <Tooltip title="Delete">
-              <DeleteOutlined className="list-actions-icon" />
+          {canManageSalaries ? (
+            <Tooltip title="Edit">
+              <EditOutlined
+                className="list-actions-icon"
+                onClick={() => {
+                  handleEditSalary(record);
+                }}
+              />
             </Tooltip>
-          </Popconfirm>
+          ) : null}
+          {canDeleteSalaries ? (
+            <Popconfirm
+              title="Are you sure you want to delete this salary record?"
+              onConfirm={() => {
+                handleDeleteSelectedSalaries([record]);
+              }}
+              okText="Yes"
+              cancelText="No"
+            >
+              <Tooltip title="Delete">
+                <DeleteOutlined className="list-actions-icon" />
+              </Tooltip>
+            </Popconfirm>
+          ) : null}
         </div>
       ),
     });
@@ -508,17 +555,21 @@ const List = ({
   );
 
   const menuItems = [
-    {
-      key: '1',
-      label: (
-        <>
-          <PlusCircleOutlined />
-          &nbsp; Create Missing Salaries
-        </>
-      ),
-      onClick: handleCreateMissingSalaries,
-    },
-    { type: 'divider' },
+    ...(canManageSalaries
+      ? [
+          {
+            key: '1',
+            label: (
+              <>
+                <PlusCircleOutlined />
+                &nbsp; Create Missing Salaries
+              </>
+            ),
+            onClick: handleCreateMissingSalaries,
+          },
+          { type: 'divider' },
+        ]
+      : []),
     {
       key: '3',
       label: (
@@ -634,7 +685,7 @@ const List = ({
   return (
     <div className="list-container" ref={containerRef}>
       <Table
-        className="list-table"
+        className="list-table salary-sheet-table"
         rowKey="_id"
         size="middle"
         title={getTableHeader}
@@ -643,7 +694,7 @@ const List = ({
         dataSource={sortedSalariesByMonth}
         pagination={false}
         bordered
-        scroll={{ y: scrollY }}
+        scroll={{ x: 'max-content', y: scrollY }}
       />
     </div>
   );

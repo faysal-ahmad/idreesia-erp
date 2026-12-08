@@ -41,29 +41,23 @@ const Permissions = {
   // ****************************************************************************************
   HR_VIEW_EMPLOYEES: 'hr-employees-view',
   HR_MANAGE_EMPLOYEES: 'hr-employees-manage',
+  HR_VIEW_EMPLOYEES_SETUP_DATA: 'hr-employees-view-setup-data',
   HR_MANAGE_EMPLOYEES_SETUP_DATA: 'hr-employees-manage-setup-data',
 
-  HR_VIEW_LEAVES: 'hr-employees-view-leaves',
+  HR_VIEW_TIME_ATTENDANCE: 'hr-employees-view-time-attendance',
   HR_MANAGE_LEAVES: 'hr-employees-manage-leaves',
   HR_APPROVE_LEAVES: 'hr-employees-approve-leaves',
 
-  HR_VIEW_LOANS: 'hr-employees-view-loans',
-  HR_MANAGE_LOANS: 'hr-employees-manage-loans',
+  HR_VIEW_PAYROLL: 'hr-employees-view-payroll',
+  HR_MANAGE_PAYROLL: 'hr-employees-manage-payroll',
   HR_APPROVE_LOANS: 'hr-employees-approve-loans',
   HR_APPROVE_LOAN_WRITE_OFFS: 'hr-employees-approve-loan-write-offs',
-
-  HR_VIEW_BONUSES: 'hr-employees-view-bonuses',
-  HR_MANAGE_BONUSES: 'hr-employees-manage-bonuses',
   HR_APPROVE_BONUSES: 'hr-employees-approve-bonuses',
 
   HR_VIEW_QMS: 'hr-employees-view-qms',
-  HR_MANAGE_COMPETENCE: 'hr-employees-manage-competence',
-  HR_MANAGE_TRAINING: 'hr-employees-manage-training',
-  HR_MANAGE_DOCUMENTS: 'hr-employees-manage-documents',
+  HR_MANAGE_QMS: 'hr-employees-manage-qms',
   HR_APPROVE_DOCUMENTS: 'hr-employees-approve-documents',
-  HR_MANAGE_APPRAISALS: 'hr-employees-manage-appraisals',
   HR_REVIEW_APPRAISALS: 'hr-employees-review-appraisals',
-  HR_MANAGE_CAPA: 'hr-employees-manage-capa',
   HR_VIEW_RESTRICTED_CAPA: 'hr-employees-view-restricted-capa',
   HR_MANAGE_DISCIPLINARY: 'hr-employees-manage-disciplinary',
 

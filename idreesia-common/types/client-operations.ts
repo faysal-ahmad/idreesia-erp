@@ -154,6 +154,16 @@ export type KarkunFilter = {
   userAccount?: string | null | undefined;
 };
 
+export type MehfilCoordinationKarkunFilter = {
+  bloodGroup?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  locationId?: string | null | undefined;
+  name?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+};
+
 export type OrgLocationMehfilDetailsInput = {
   address?: string | null | undefined;
   attendanceGeofenceMeters?: number | null | undefined;
@@ -6779,6 +6789,210 @@ export type PagedHrKarkunTrainingTrainersQueryVariables = Exact<{
 
 
 export type PagedHrKarkunTrainingTrainersQuery = { pagedHrKarkunTrainingTrainers: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
+
+export type CreateMehfilCoordinationKarkunMutationVariables = Exact<{
+  name: string;
+  parentName?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  contactNumber1?: string | null | undefined;
+  contactNumber2?: string | null | undefined;
+  emailAddress?: string | null | undefined;
+  currentAddress?: string | null | undefined;
+  permanentAddress?: string | null | undefined;
+  cityLocationId: string;
+  mehfilLocationId?: string | null | undefined;
+  bloodGroup?: string | null | undefined;
+  educationalQualification?: string | null | undefined;
+  meansOfEarning?: string | null | undefined;
+  ehadDate?: string | null | undefined;
+  birthDate?: string | null | undefined;
+  referenceName?: string | null | undefined;
+}>;
+
+
+export type CreateMehfilCoordinationKarkunMutation = { createMehfilCoordinationKarkun: { _id: string | null } | null };
+
+export type DeleteMehfilCoordinationKarkunMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type DeleteMehfilCoordinationKarkunMutation = { deleteMehfilCoordinationKarkun: number | null };
+
+export type MehfilCoordinationKarkunByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type MehfilCoordinationKarkunByIdQuery = { mehfilCoordinationKarkunById: { _id: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, imageUrl: string | null, contactNumber1: string | null, contactNumber2: string | null, emailAddress: string | null, currentAddress: string | null, permanentAddress: string | null, bloodGroup: string | null, educationalQualification: string | null, meansOfEarning: string | null, ehadDate: string | null, birthDate: string | null, deathDate: string | null, referenceName: string | null } | null, karkunData: { cityLocationId: string | null, mehfilLocationId: string | null, ehadKarkun: boolean | null, ehadPermissionDate: string | null, lastTarteebDate: string | null, mehfilRaabta: string | null, msRaabta: string | null, cityLocation: { _id: string | null, name: string | null } | null, mehfilLocation: { _id: string | null, name: string | null } | null } | null } | null };
+
+export type PagedMehfilCoordinationKarkunCandidatePeopleQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedMehfilCoordinationKarkunCandidatePeopleQuery = { pagedMehfilCoordinationKarkunCandidatePeople: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
+
+export type MehfilCoordinationPagedKarkunsQueryVariables = Exact<{
+  filter?: Types.MehfilCoordinationKarkunFilter | null | undefined;
+}>;
+
+
+export type MehfilCoordinationPagedKarkunsQuery = { pagedMehfilCoordinationKarkuns: { totalResults: number | null, data: Array<{ _id: string | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, karkunData: { cityLocation: { _id: string | null, name: string | null } | null, mehfilLocation: { _id: string | null, name: string | null } | null } | null } | null> | null } | null };
+
+export type PromoteMehfilCoordinationKarkunMutationVariables = Exact<{
+  _id: string;
+  cityLocationId: string;
+  mehfilLocationId?: string | null | undefined;
+}>;
+
+
+export type PromoteMehfilCoordinationKarkunMutation = { promoteMehfilCoordinationKarkun: { _id: string | null, isKarkun: boolean | null } | null };
+
+export type SetMehfilCoordinationKarkunProfileImageMutationVariables = Exact<{
+  _id: string;
+  imageData: string;
+}>;
+
+
+export type SetMehfilCoordinationKarkunProfileImageMutation = { setMehfilCoordinationKarkunProfileImage: { _id: string | null, sharedData: { imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null };
+
+export type UpdateMehfilCoordinationKarkunMutationVariables = Exact<{
+  _id: string;
+  name: string;
+  parentName?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  contactNumber1?: string | null | undefined;
+  contactNumber2?: string | null | undefined;
+  emailAddress?: string | null | undefined;
+  currentAddress?: string | null | undefined;
+  permanentAddress?: string | null | undefined;
+  bloodGroup?: string | null | undefined;
+  cityLocationId: string;
+  mehfilLocationId?: string | null | undefined;
+  educationalQualification?: string | null | undefined;
+  meansOfEarning?: string | null | undefined;
+  ehadDate?: string | null | undefined;
+  birthDate?: string | null | undefined;
+  deathDate?: string | null | undefined;
+  referenceName?: string | null | undefined;
+}>;
+
+
+export type UpdateMehfilCoordinationKarkunMutation = { updateMehfilCoordinationKarkun: { _id: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+
+export type AddMehfilCoordinationGroupMemberMutationVariables = Exact<{
+  groupId: string;
+  karkunId: string;
+}>;
+
+
+export type AddMehfilCoordinationGroupMemberMutation = { addMehfilCoordinationGroupMember: boolean | null };
+
+export type AddMehfilCoordinationPermissionCommitteeMutationVariables = Exact<{
+  permissionKey: string;
+  committeeId: string;
+}>;
+
+
+export type AddMehfilCoordinationPermissionCommitteeMutation = { addMehfilCoordinationPermissionCommittee: boolean | null };
+
+export type AddMehfilCoordinationPermissionGroupMutationVariables = Exact<{
+  permissionKey: string;
+  groupId: string;
+}>;
+
+
+export type AddMehfilCoordinationPermissionGroupMutation = { addMehfilCoordinationPermissionGroup: boolean | null };
+
+export type AddMehfilCoordinationPermissionUserMutationVariables = Exact<{
+  permissionKey: string;
+  karkunId: string;
+}>;
+
+
+export type AddMehfilCoordinationPermissionUserMutation = { addMehfilCoordinationPermissionUser: boolean | null };
+
+export type CreateMehfilCoordinationUserGroupMutationVariables = Exact<{
+  name: string;
+  description?: string | null | undefined;
+}>;
+
+
+export type CreateMehfilCoordinationUserGroupMutation = { createMehfilCoordinationUserGroup: { _id: string, name: string, description: string | null } | null };
+
+export type DeleteMehfilCoordinationUserGroupMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type DeleteMehfilCoordinationUserGroupMutation = { deleteMehfilCoordinationUserGroup: boolean | null };
+
+export type PagedMehfilCoordinationPermissionKarkunsQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedMehfilCoordinationPermissionKarkunsQuery = { pagedMehfilCoordinationPermissionKarkuns: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
+
+export type MehfilCoordinationPermissionAssignmentsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MehfilCoordinationPermissionAssignmentsQuery = { mehfilCoordinationPermissionAssignments: Array<{ featureKey: string, featureName: string, permissions: Array<{ key: string, name: string, description: string | null, users: Array<{ userId: string, personId: string | null, username: string | null, displayName: string | null } | null> | null, groups: Array<{ groupId: string, name: string } | null> | null, committees: Array<{ committeeId: string, name: string, locationName: string | null } | null> | null } | null> | null } | null> | null };
+
+export type RemoveMehfilCoordinationGroupMemberMutationVariables = Exact<{
+  groupId: string;
+  userId: string;
+}>;
+
+
+export type RemoveMehfilCoordinationGroupMemberMutation = { removeMehfilCoordinationGroupMember: boolean | null };
+
+export type RemoveMehfilCoordinationPermissionCommitteeMutationVariables = Exact<{
+  permissionKey: string;
+  committeeId: string;
+}>;
+
+
+export type RemoveMehfilCoordinationPermissionCommitteeMutation = { removeMehfilCoordinationPermissionCommittee: boolean | null };
+
+export type RemoveMehfilCoordinationPermissionGroupMutationVariables = Exact<{
+  permissionKey: string;
+  groupId: string;
+}>;
+
+
+export type RemoveMehfilCoordinationPermissionGroupMutation = { removeMehfilCoordinationPermissionGroup: boolean | null };
+
+export type RemoveMehfilCoordinationPermissionUserMutationVariables = Exact<{
+  permissionKey: string;
+  userId: string;
+}>;
+
+
+export type RemoveMehfilCoordinationPermissionUserMutation = { removeMehfilCoordinationPermissionUser: boolean | null };
+
+export type UpdateMehfilCoordinationUserGroupMutationVariables = Exact<{
+  _id: string;
+  name: string;
+  description?: string | null | undefined;
+}>;
+
+
+export type UpdateMehfilCoordinationUserGroupMutation = { updateMehfilCoordinationUserGroup: { _id: string, name: string, description: string | null } | null };
+
+export type MehfilCoordinationUserGroupsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MehfilCoordinationUserGroupsQuery = { mehfilCoordinationUserGroups: Array<{ _id: string, name: string, description: string | null, users: Array<{ userId: string, personId: string | null, username: string | null, displayName: string | null } | null> | null } | null> | null };
 
 export type CreatePurchasingCatalogItemMutationVariables = Exact<{
   name: string;

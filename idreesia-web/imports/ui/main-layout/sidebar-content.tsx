@@ -36,6 +36,9 @@ const sidebarsMap: Record<
   [ModuleNames.hrEmployees]: React.lazy(
     () => import('/imports/ui/modules/hr-employees/sidebar')
   ),
+  [ModuleNames.mehfilCoordination]: React.lazy(
+    () => import('/imports/ui/modules/mehfil-coordination/sidebar')
+  ),
   [ModuleNames.security]: React.lazy(
     () => import('/imports/ui/modules/security/sidebar')
   ),

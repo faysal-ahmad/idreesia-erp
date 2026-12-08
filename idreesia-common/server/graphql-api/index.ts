@@ -153,6 +153,16 @@ import PurchasingUserGroupSchema from './purchasing/user-group/user-group';
 import PurchasingUserGroupResolvers from './purchasing/user-group/resolvers';
 
 /**
+ * Schema and Resolvers for the Mehfil Coordination module
+ */
+import MehfilCoordinationKarkunSchema from './mehfil-coordination/karkun/karkun';
+import MehfilCoordinationKarkunResolvers from './mehfil-coordination/karkun/resolvers';
+import MehfilCoordinationPermissionSchema from './mehfil-coordination/permission/permission';
+import MehfilCoordinationPermissionResolvers from './mehfil-coordination/permission/resolvers';
+import MehfilCoordinationUserGroupSchema from './mehfil-coordination/user-group/user-group';
+import MehfilCoordinationUserGroupResolvers from './mehfil-coordination/user-group/resolvers';
+
+/**
  * Schema and Resolvers for the Stores module's use of Purchasing
  */
 import StoreRequisitionSchema from './stores/purchasing/store-requisition/store-requisition';
@@ -491,6 +501,9 @@ const typeDefs = [
   PurchasingPermissionSchema,
   PurchasingKarkunSchema,
   PurchasingUserGroupSchema,
+  MehfilCoordinationKarkunSchema,
+  MehfilCoordinationPermissionSchema,
+  MehfilCoordinationUserGroupSchema,
   StoreRequisitionSchema,
   StoreOrderSchema,
   StoreReceiptSchema,
@@ -630,6 +643,9 @@ const resolvers = merge(
   PurchasingPermissionResolvers,
   PurchasingKarkunResolvers,
   PurchasingUserGroupResolvers,
+  MehfilCoordinationKarkunResolvers,
+  MehfilCoordinationPermissionResolvers,
+  MehfilCoordinationUserGroupResolvers,
   StoreRequisitionResolvers,
   StoreOrderResolvers,
   StoreReceiptResolvers,

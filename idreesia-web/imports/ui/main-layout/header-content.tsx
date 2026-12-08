@@ -73,6 +73,7 @@ const modulePathsMapping: Record<string, string> = {
   // the node '381-A Operations'
   [ModuleNames.hrKarkuns]: ModulePaths.hrKarkuns,
   [ModuleNames.hrEmployees]: ModulePaths.hrEmployees,
+  [ModuleNames.mehfilCoordination]: ModulePaths.mehfilCoordination,
   [ModuleNames.stores]: ModulePaths.stores,
   [ModuleNames.security]: ModulePaths.security,
   [ModuleNames.correspondence]: ModulePaths.correspondence,

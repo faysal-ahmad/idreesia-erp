@@ -101,6 +101,10 @@ enum Permission {
   HR_KARKUNS_MANAGE_CAPA
   HR_KARKUNS_VIEW_RESTRICTED_CAPA
 
+  MEHFIL_COORDINATION_VIEW_KARKUNS
+  MEHFIL_COORDINATION_MANAGE_KARKUNS
+  MEHFIL_COORDINATION_MANAGE_PERMISSIONS
+
   HR_VIEW_EMPLOYEES
   HR_MANAGE_EMPLOYEES
   HR_VIEW_EMPLOYEES_SETUP_DATA
@@ -3493,7 +3497,7 @@ extend type Query {
   hrEmployeesPermissionAssignments: [HrPermissionGroup]
     @checkPermissions(permissions: [HR_EMPLOYEES_MANAGE_PERMISSIONS])
 
-  # Karkuns to choose from when giving a permission or adding to a group.
+  # Karkuns of Multan (with an unlocked user account) to choose from when giving a permission or adding to a group.
   pagedHrEmployeesPermissionKarkuns(
     name: String
     cnicNumber: String
@@ -5607,7 +5611,7 @@ extend type Query {
   hrKarkunsPermissionAssignments: [HrPermissionGroup]
     @checkPermissions(permissions: [HR_KARKUNS_MANAGE_PERMISSIONS])
 
-  # Karkuns to choose from when giving a permission or adding to a group.
+  # Karkuns of Multan (with an unlocked user account) to choose from when giving a permission or adding to a group.
   pagedHrKarkunsPermissionKarkuns(
     name: String
     cnicNumber: String
@@ -6393,6 +6397,205 @@ extend type Mutation {
 
   removeVendor(_id: String!, physicalStoreId: String!): Int
   @checkStoreAccess(permissions: [IN_MANAGE_SETUP_DATA], physicalStoreIdArgName: "physicalStoreId")
+}
+
+# Mehfil Coordination: the karkuns of every city. Each operation that takes a
+# karkun id reaches only current karkuns.
+input MehfilCoordinationKarkunFilter {
+  name: String
+  cnicNumber: String
+  phoneNumber: String
+  bloodGroup: String
+  # A city or mehfil: its karkuns, by their city or their mehfil.
+  locationId: String
+  pageIndex: String
+  pageSize: String
+}
+
+extend type Query {
+  mehfilCoordinationKarkunById(_id: String!): PersonType
+    @checkPermissions(
+      permissions: [MEHFIL_COORDINATION_VIEW_KARKUNS, MEHFIL_COORDINATION_MANAGE_KARKUNS]
+    )
+
+  pagedMehfilCoordinationKarkuns(filter: MehfilCoordinationKarkunFilter): PagedKarkunType
+    @checkPermissions(
+      permissions: [MEHFIL_COORDINATION_VIEW_KARKUNS, MEHFIL_COORDINATION_MANAGE_KARKUNS]
+    )
+
+  # People who are not karkuns yet, to make a karkun.
+  pagedMehfilCoordinationKarkunCandidatePeople(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_KARKUNS])
+}
+
+extend type Mutation {
+  createMehfilCoordinationKarkun(
+    name: String!
+    parentName: String
+    cnicNumber: String
+    contactNumber1: String
+    contactNumber2: String
+    emailAddress: String
+    currentAddress: String
+    cityLocationId: String!
+    mehfilLocationId: String
+    permanentAddress: String
+    bloodGroup: String
+    educationalQualification: String
+    meansOfEarning: String
+    ehadDate: String
+    birthDate: String
+    referenceName: String
+  ): PersonType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_KARKUNS])
+
+  # Makes a visitor or employee a karkun of the city and (optionally) mehfil.
+  promoteMehfilCoordinationKarkun(
+    _id: String!
+    cityLocationId: String!
+    mehfilLocationId: String
+  ): PersonType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_KARKUNS])
+
+  updateMehfilCoordinationKarkun(
+    _id: String!
+    name: String!
+    parentName: String
+    cnicNumber: String
+    contactNumber1: String
+    contactNumber2: String
+    emailAddress: String
+    currentAddress: String
+    permanentAddress: String
+    cityLocationId: String!
+    mehfilLocationId: String
+    bloodGroup: String
+    educationalQualification: String
+    meansOfEarning: String
+    ehadDate: String
+    birthDate: String
+    deathDate: String
+    referenceName: String
+  ): PersonType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_KARKUNS])
+
+  deleteMehfilCoordinationKarkun(_id: String!): Int
+    @superAdminOnly
+
+  setMehfilCoordinationKarkunProfileImage(_id: String!, imageData: String!): PersonType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_KARKUNS])
+}
+
+type MehfilCoordinationPermissionHolder {
+  userId: String!
+  personId: String
+  username: String
+  displayName: String
+}
+
+type MehfilCoordinationPermissionGroupHolder {
+  groupId: String!
+  name: String!
+}
+
+type MehfilCoordinationPermissionCommitteeHolder {
+  committeeId: String!
+  name: String!
+  locationName: String
+}
+
+type MehfilCoordinationPermissionAssignment {
+  key: String!
+  name: String!
+  description: String
+  users: [MehfilCoordinationPermissionHolder]
+  groups: [MehfilCoordinationPermissionGroupHolder]
+  # Committees whose members and coordinators hold the permission.
+  committees: [MehfilCoordinationPermissionCommitteeHolder]
+}
+
+type MehfilCoordinationPermissionGroup {
+  featureKey: String!
+  featureName: String!
+  permissions: [MehfilCoordinationPermissionAssignment]
+}
+
+extend type Query {
+  mehfilCoordinationPermissionAssignments: [MehfilCoordinationPermissionGroup]
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+
+  # Karkuns of any city with an unlocked user account, to choose from when
+  # giving a permission or adding to a group.
+  pagedMehfilCoordinationPermissionKarkuns(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+}
+
+extend type Mutation {
+  addMehfilCoordinationPermissionUser(permissionKey: String!, karkunId: String!): Boolean
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+
+  addMehfilCoordinationPermissionGroup(permissionKey: String!, groupId: String!): Boolean
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+
+  removeMehfilCoordinationPermissionGroup(permissionKey: String!, groupId: String!): Boolean
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+
+  addMehfilCoordinationPermissionCommittee(permissionKey: String!, committeeId: String!): Boolean
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+
+  removeMehfilCoordinationPermissionCommittee(permissionKey: String!, committeeId: String!): Boolean
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+
+  removeMehfilCoordinationPermissionUser(permissionKey: String!, userId: String!): Boolean
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+}
+
+type MehfilCoordinationGroupMember {
+  userId: String!
+  personId: String
+  username: String
+  displayName: String
+}
+
+type MehfilCoordinationUserGroup {
+  _id: String!
+  name: String!
+  description: String
+  users: [MehfilCoordinationGroupMember]
+}
+
+extend type Query {
+  mehfilCoordinationUserGroups: [MehfilCoordinationUserGroup]
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+}
+
+extend type Mutation {
+  createMehfilCoordinationUserGroup(name: String!, description: String): MehfilCoordinationUserGroup
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+
+  updateMehfilCoordinationUserGroup(_id: String!, name: String!, description: String): MehfilCoordinationUserGroup
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+
+  deleteMehfilCoordinationUserGroup(_id: String!): Boolean
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+
+  addMehfilCoordinationGroupMember(groupId: String!, karkunId: String!): Boolean
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+
+  removeMehfilCoordinationGroupMember(groupId: String!, userId: String!): Boolean
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
 }
 
 type CommitteeMemberType {
@@ -8052,6 +8255,8 @@ extend type Query {
         HR_EMPLOYEES_MANAGE_PERMISSIONS
         PURCHASING_MANAGE_PERMISSIONS
         SECURITY_MANAGE_PERMISSIONS
+        MEHFIL_COORDINATION_VIEW_KARKUNS
+        MEHFIL_COORDINATION_MANAGE_KARKUNS
       ]
     )
 

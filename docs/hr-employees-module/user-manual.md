@@ -58,7 +58,7 @@ How the pages work:
 
 ## 3. Setting up
 
-Setup lists need the *Manage Employees Setup Data* permission. Set them up before you start, in roughly this order.
+You need *View Setup Data* to see the Setup lists, and *Manage Setup Data* as well to add, change or remove anything in them, including Employment Settings and Quality Settings. Set them up before you start, in roughly this order.
 
 **Jobs** (Setup > Jobs). Each employee has one job.
 - Click **New Job** and enter the name, the Urdu name, the start and end time, and a description.
@@ -452,7 +452,8 @@ HR - Employees has no fixed roles. What you can do depends only on the **permiss
 |---|---|
 | View Employees | See employees and their history |
 | Manage Employees | Add and edit employees; hire, confirm, change job and pay, end employment |
-| Manage Employees Setup Data | All Setup lists, Employment Settings and Quality Settings |
+| View Setup Data | See all Setup lists, Employment Settings and Quality Settings |
+| Manage Setup Data | Add, edit and remove setup data and change Employment Settings and Quality Settings. Needs View Setup Data as well, to see them |
 | View Time & Attendance Data | See the job roster, the attendance report, and leave requests and balances |
 | Manage / Approve Leaves | Enter, check, cancel and adjust / approve and reject leave; either one also lets you see Time & Attendance data |
 | View / Manage Payroll | See loans, write-offs, bonus runs and salary sheets / request, pay out, repay and reschedule loans, request write-offs, create, edit, pay and cancel bonus runs, and create and edit salary rows |

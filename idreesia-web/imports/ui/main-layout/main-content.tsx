@@ -29,6 +29,9 @@ const routersMap: Record<
   [ModuleNames.hrEmployees]: React.lazy(
     () => import('/imports/ui/modules/hr-employees/router')
   ),
+  [ModuleNames.mehfilCoordination]: React.lazy(
+    () => import('/imports/ui/modules/mehfil-coordination/router')
+  ),
   [ModuleNames.security]: React.lazy(
     () => import('/imports/ui/modules/security/router')
   ),

@@ -192,6 +192,46 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkStoreAccess",
     },
   ],
+  "Mutation.addMehfilCoordinationGroupMember": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.addMehfilCoordinationPermissionCommittee": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.addMehfilCoordinationPermissionGroup": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.addMehfilCoordinationPermissionUser": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.addNcrAction": [
     {
       "args": {
@@ -1337,6 +1377,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkStoreAccess",
     },
   ],
+  "Mutation.createMehfilCoordinationKarkun": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_KARKUNS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createMehfilCoordinationUserGroup": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.createMehfilDuty": [
     {
       "args": {
@@ -1834,6 +1894,22 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.deleteMehfilCoordinationKarkun": [
+    {
+      "args": {},
+      "directive": "superAdminOnly",
+    },
+  ],
+  "Mutation.deleteMehfilCoordinationUserGroup": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.deleteMehfilDuty": [
     {
       "args": {
@@ -2244,6 +2320,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_KARKUNS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.promoteMehfilCoordinationKarkun": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_KARKUNS",
         ],
       },
       "directive": "checkPermissions",
@@ -2944,6 +3030,46 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "physicalStoreIdArgName": "physicalStoreId",
       },
       "directive": "checkStoreAccess",
+    },
+  ],
+  "Mutation.removeMehfilCoordinationGroupMember": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeMehfilCoordinationPermissionCommittee": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeMehfilCoordinationPermissionGroup": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeMehfilCoordinationPermissionUser": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
     },
   ],
   "Mutation.removeNcrAction": [
@@ -3663,6 +3789,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.setMehfilCoordinationKarkunProfileImage": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_KARKUNS",
         ],
       },
       "directive": "checkPermissions",
@@ -4445,6 +4581,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "physicalStoreIdArgName": "physicalStoreId",
       },
       "directive": "checkStoreAccess",
+    },
+  ],
+  "Mutation.updateMehfilCoordinationKarkun": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_KARKUNS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateMehfilCoordinationUserGroup": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
     },
   ],
   "Mutation.updateMehfilDuty": [
@@ -7250,6 +7406,37 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.mehfilCoordinationKarkunById": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_KARKUNS",
+          "MEHFIL_COORDINATION_MANAGE_KARKUNS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.mehfilCoordinationPermissionAssignments": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.mehfilCoordinationUserGroups": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.ncrById": [
     {
       "args": {
@@ -7786,6 +7973,37 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "ADMIN_MANAGE_ORG_LOCATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedMehfilCoordinationKarkunCandidatePeople": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_KARKUNS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedMehfilCoordinationKarkuns": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_KARKUNS",
+          "MEHFIL_COORDINATION_MANAGE_KARKUNS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedMehfilCoordinationPermissionKarkuns": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -8847,6 +9065,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_EMPLOYEES_MANAGE_PERMISSIONS",
           "PURCHASING_MANAGE_PERMISSIONS",
           "SECURITY_MANAGE_PERMISSIONS",
+          "MEHFIL_COORDINATION_VIEW_KARKUNS",
+          "MEHFIL_COORDINATION_MANAGE_KARKUNS",
         ],
       },
       "directive": "checkPermissions",

@@ -11,6 +11,7 @@ const ModuleNames = {
   purchasing: 'Purchasing',
   workspaces: 'Workspaces',
   myData: 'My Data',
+  myEmploymentInfo: 'My Employment Info',
 };
 
 export default ModuleNames;

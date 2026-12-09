@@ -24,6 +24,7 @@ import '../imports/ui/workspaces/location-picker.styles.css';
 import '../imports/ui/workspaces/duties-attendance/duties-attendance.styles.css';
 import '../imports/ui/workspaces/mehfil-details/mehfil-details.styles.css';
 import '../imports/ui/workspaces/mehfil-permissions/mehfil-permissions.styles.css';
+import '../imports/ui/apps/my-employment-info/my-employment-info.styles.css';
 import '../imports/ui/apps/purchasing/purchasing.styles.css';
 import '../imports/ui/apps/stores/stores.styles.css';
 import '../imports/ui/apps/security/stay-report/stay-report.styles.css';

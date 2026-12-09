@@ -80,10 +80,13 @@ export {
   regenerateBonusRun,
   removeBonusLine,
   removeBonusType,
+  returnBonusRun,
   searchBonusRuns,
+  submitBonusRun,
   updateBonusLine,
   updateBonusRun,
   updateBonusType,
+  withdrawBonusRun,
 } from './bonuses';
 export { deleteAllSalaries, deleteSalaries, updateSalary } from './salaries';
 export { computeNetPayment } from './salary-rows';
@@ -135,6 +138,7 @@ export {
 } from './training';
 export {
   approveHrDocumentRevision,
+  countPendingHrDocumentRevisions,
   createHrDocument,
   createHrDocumentRevision,
   getHrDocumentAcknowledgementStatus,
@@ -148,6 +152,7 @@ export {
   removeHrDocumentAcknowledgement,
   returnHrDocumentRevision,
   searchHrDocuments,
+  searchPendingHrDocumentRevisions,
   setHrDocumentAssignments,
   submitHrDocumentRevision,
   updateHrDocument,
@@ -165,3 +170,28 @@ export {
   updateInductionTemplate,
 } from './inductions';
 export { ensureDocumentIndexes, ensureQmsIndexes } from './qms-indexes';
+export {
+  applyForMyLeave,
+  getCurrentEmployeePerson,
+  getMyAttendanceDay,
+  getMyEmploymentDetails,
+  getMyLeave,
+  getMyLeaveRequest,
+  isCurrentEmployee,
+  listMyEmploymentEvents,
+  withdrawMyLeaveRequest,
+} from './self-service';
+export {
+  acknowledgeMyAppraisal,
+  getMyAppraisal,
+  listMyAppraisals,
+  listMyCompetences,
+  listMyTrainingSessions,
+} from './self-service-development';
+export {
+  acknowledgeMyHrDocument,
+  getMyHrDocument,
+  getMyHrDocumentFileDownload,
+  listMyHrDocuments,
+} from './self-service-documents';
+export { getMyPay, getMySalary } from './self-service-pay';

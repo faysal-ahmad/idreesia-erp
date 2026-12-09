@@ -47,6 +47,27 @@ export default new SimpleSchema({
     type: String,
     allowedValues: [...BONUS_RUN_STATUSES],
   },
+  submittedAt: {
+    type: Date,
+    optional: true,
+  },
+  submittedBy: {
+    type: String,
+    optional: true,
+  },
+  // Set when a submitted run was returned to draft.
+  returnedAt: {
+    type: Date,
+    optional: true,
+  },
+  returnedBy: {
+    type: String,
+    optional: true,
+  },
+  returnReason: {
+    type: String,
+    optional: true,
+  },
   approvedAt: {
     type: Date,
     optional: true,

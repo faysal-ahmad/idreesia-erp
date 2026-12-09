@@ -15,10 +15,13 @@ import {
   regenerateBonusRun,
   removeBonusLine,
   removeBonusType,
+  returnBonusRun,
   searchBonusRuns,
+  submitBonusRun,
   updateBonusLine,
   updateBonusRun,
   updateBonusType,
+  withdrawBonusRun,
 } from 'meteor/idreesia-common/server/business-logic/hr-employees/bonuses';
 import { searchHrCurrentEmployees } from 'meteor/idreesia-common/server/business-logic/hr-common/picker-karkuns';
 
@@ -73,6 +76,10 @@ const resolvers: ResolverMap = {
     updateBonusLine: async (obj, { _id, ...values }, { user }) =>
       updateBonusLine(_id, values, user),
     removeBonusLine: async (obj, { _id }, { user }) => removeBonusLine(_id, user),
+    submitBonusRun: async (obj, { _id }, { user }) => submitBonusRun(_id, user),
+    withdrawBonusRun: async (obj, { _id }, { user }) => withdrawBonusRun(_id, user),
+    returnBonusRun: async (obj, { _id, returnReason }, { user }) =>
+      returnBonusRun(_id, returnReason, user),
     approveBonusRun: async (obj, { _id }, { user }) => approveBonusRun(_id, user),
     markBonusRunPaid: async (obj, { _id, paidOn }, { user }) =>
       markBonusRunPaid(_id, paidOn, user),

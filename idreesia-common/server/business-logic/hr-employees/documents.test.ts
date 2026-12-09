@@ -10,6 +10,7 @@ import {
 
 import {
   approveHrDocumentRevision,
+  countPendingHrDocumentRevisions,
   createHrDocument,
   createHrDocumentRevision,
   getHrDocumentAcknowledgementStatus,
@@ -20,6 +21,7 @@ import {
   recordHrDocumentReview,
   returnHrDocumentRevision,
   searchHrDocuments,
+  searchPendingHrDocumentRevisions,
   setHrDocumentAssignments,
   submitHrDocumentRevision,
   updateHrDocument,
@@ -193,6 +195,58 @@ describe('revisions', () => {
     document = await HrDocuments.findOneAsync(documentId);
     expect(document!.currentRevisionId).toBe(second!._id);
     expect((await HrDocumentRevisions.findOneAsync(first!._id))!.status).toBe('superseded');
+  });
+});
+
+describe('revisions waiting for approval', () => {
+  const submitted = async (docId: string) => {
+    const revision = await createHrDocumentRevision(docId, 'Change', user);
+    await addFile(revision!._id);
+    await submitHrDocumentRevision(revision!._id, user);
+    return revision!._id;
+  };
+
+  it('lists and counts submitted revisions by category, oldest first', async () => {
+    const sopId = (await createHrDocument(
+      { documentNo: 'HR-SOP-001', title: 'Kitchen', category: 'sop', reviewIntervalMonths: 12 },
+      user
+    ))!._id;
+    const otherSopId = (await createHrDocument(
+      { documentNo: 'HR-SOP-002', title: 'Gate', category: 'sop', reviewIntervalMonths: 12 },
+      user
+    ))!._id;
+    const first = await submitted(sopId);
+    vi.setSystemTime(new Date('2024-06-16T10:00:00Z'));
+    const second = await submitted(documentId);
+    vi.setSystemTime(new Date('2024-06-17T10:00:00Z'));
+    const third = await submitted(otherSopId);
+    // A draft doesn't count.
+    await createHrDocumentRevision(
+      (await createHrDocument(
+        { documentNo: 'HR-POL-002', title: 'Leave', category: 'policy', reviewIntervalMonths: 12 },
+        user
+      ))!._id,
+      'Draft',
+      user
+    );
+
+    expect(await countPendingHrDocumentRevisions()).toEqual([
+      { category: 'sop', count: 2 },
+      { category: 'code-of-conduct', count: 1 },
+    ]);
+    const all = await searchPendingHrDocumentRevisions();
+    expect(all.totalResults).toBe(3);
+    expect(all.data.map(revision => revision._id)).toEqual([first, second, third]);
+
+    const sops = await searchPendingHrDocumentRevisions({ category: 'sop', pageSize: 1, pageIndex: 1 });
+    expect(sops.totalResults).toBe(2);
+    expect(sops.data.map(revision => revision._id)).toEqual([third]);
+
+    await approveHrDocumentRevision(first, day('2024-06-17'), user);
+    expect(await countPendingHrDocumentRevisions()).toEqual([
+      { category: 'sop', count: 1 },
+      { category: 'code-of-conduct', count: 1 },
+    ]);
   });
 });
 

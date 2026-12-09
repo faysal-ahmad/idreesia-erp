@@ -162,6 +162,7 @@ export type ResolversTypes = ResolversObject<{
   HrAuditType: ResolverTypeWrapper<Types.HrAuditType>;
   HrDocumentAcknowledgementType: ResolverTypeWrapper<Types.HrDocumentAcknowledgementType>;
   HrDocumentAudienceType: ResolverTypeWrapper<Types.HrDocumentAudienceType>;
+  HrDocumentPendingCountType: ResolverTypeWrapper<Types.HrDocumentPendingCountType>;
   HrDocumentRevisionType: ResolverTypeWrapper<Types.HrDocumentRevisionType>;
   HrDocumentType: ResolverTypeWrapper<Types.HrDocumentType>;
   HrEmployeeConfirmationInfoType: ResolverTypeWrapper<Types.HrEmployeeConfirmationInfoType>;
@@ -292,9 +293,26 @@ export type ResolversTypes = ResolversObject<{
   MpPermissionType: ResolverTypeWrapper<Types.MpPermissionType>;
   MpUserType: ResolverTypeWrapper<Types.MpUserType>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
+  MyAppraisalRatingType: ResolverTypeWrapper<Types.MyAppraisalRatingType>;
+  MyAppraisalType: ResolverTypeWrapper<Types.MyAppraisalType>;
+  MyAttendanceDayType: ResolverTypeWrapper<Types.MyAttendanceDayType>;
+  MyBenefitLineType: ResolverTypeWrapper<Types.MyBenefitLineType>;
+  MyCompetenceType: ResolverTypeWrapper<Types.MyCompetenceType>;
+  MyEmploymentDetailsType: ResolverTypeWrapper<Types.MyEmploymentDetailsType>;
+  MyEmploymentEventType: ResolverTypeWrapper<Types.MyEmploymentEventType>;
+  MyHrDocumentFileType: ResolverTypeWrapper<Types.MyHrDocumentFileType>;
+  MyHrDocumentType: ResolverTypeWrapper<Types.MyHrDocumentType>;
+  MyLeaveAdjustmentType: ResolverTypeWrapper<Types.MyLeaveAdjustmentType>;
+  MyLeaveRequestType: ResolverTypeWrapper<Types.MyLeaveRequestType>;
+  MyLeaveType: ResolverTypeWrapper<Types.MyLeaveType>;
+  MyLoanType: ResolverTypeWrapper<Types.MyLoanType>;
   MyMehfilDetailsLocationType: ResolverTypeWrapper<Types.MyMehfilDetailsLocationType>;
   MyMehfilKarkunsLocationType: ResolverTypeWrapper<Types.MyMehfilKarkunsLocationType>;
   MyMehfilPermissionsLocationType: ResolverTypeWrapper<Types.MyMehfilPermissionsLocationType>;
+  MyPayLineType: ResolverTypeWrapper<Types.MyPayLineType>;
+  MyPayType: ResolverTypeWrapper<Types.MyPayType>;
+  MySalaryType: ResolverTypeWrapper<Types.MySalaryType>;
+  MyTrainingSessionType: ResolverTypeWrapper<Types.MyTrainingSessionType>;
   NcrActionType: ResolverTypeWrapper<Types.NcrActionType>;
   NcrType: ResolverTypeWrapper<Types.NcrType>;
   NcrVerificationType: ResolverTypeWrapper<Types.NcrVerificationType>;
@@ -315,6 +333,7 @@ export type ResolversTypes = ResolversObject<{
   PagedFreeFormValue: ResolverTypeWrapper<Types.PagedFreeFormValue>;
   PagedHrAppraisalType: ResolverTypeWrapper<Types.PagedHrAppraisalType>;
   PagedHrAuditType: ResolverTypeWrapper<Types.PagedHrAuditType>;
+  PagedHrDocumentRevisionType: ResolverTypeWrapper<Types.PagedHrDocumentRevisionType>;
   PagedHrDocumentType: ResolverTypeWrapper<Types.PagedHrDocumentType>;
   PagedHrEmployeeType: ResolverTypeWrapper<Types.PagedHrEmployeeType>;
   PagedHrKarkunAuditType: ResolverTypeWrapper<Types.PagedHrKarkunAuditType>;
@@ -683,6 +702,7 @@ export type ResolversParentTypes = ResolversObject<{
   HrAuditType: Types.HrAuditType;
   HrDocumentAcknowledgementType: Types.HrDocumentAcknowledgementType;
   HrDocumentAudienceType: Types.HrDocumentAudienceType;
+  HrDocumentPendingCountType: Types.HrDocumentPendingCountType;
   HrDocumentRevisionType: Types.HrDocumentRevisionType;
   HrDocumentType: Types.HrDocumentType;
   HrEmployeeConfirmationInfoType: Types.HrEmployeeConfirmationInfoType;
@@ -810,9 +830,26 @@ export type ResolversParentTypes = ResolversObject<{
   MpPermissionType: Types.MpPermissionType;
   MpUserType: Types.MpUserType;
   Mutation: Record<PropertyKey, never>;
+  MyAppraisalRatingType: Types.MyAppraisalRatingType;
+  MyAppraisalType: Types.MyAppraisalType;
+  MyAttendanceDayType: Types.MyAttendanceDayType;
+  MyBenefitLineType: Types.MyBenefitLineType;
+  MyCompetenceType: Types.MyCompetenceType;
+  MyEmploymentDetailsType: Types.MyEmploymentDetailsType;
+  MyEmploymentEventType: Types.MyEmploymentEventType;
+  MyHrDocumentFileType: Types.MyHrDocumentFileType;
+  MyHrDocumentType: Types.MyHrDocumentType;
+  MyLeaveAdjustmentType: Types.MyLeaveAdjustmentType;
+  MyLeaveRequestType: Types.MyLeaveRequestType;
+  MyLeaveType: Types.MyLeaveType;
+  MyLoanType: Types.MyLoanType;
   MyMehfilDetailsLocationType: Types.MyMehfilDetailsLocationType;
   MyMehfilKarkunsLocationType: Types.MyMehfilKarkunsLocationType;
   MyMehfilPermissionsLocationType: Types.MyMehfilPermissionsLocationType;
+  MyPayLineType: Types.MyPayLineType;
+  MyPayType: Types.MyPayType;
+  MySalaryType: Types.MySalaryType;
+  MyTrainingSessionType: Types.MyTrainingSessionType;
   NcrActionType: Types.NcrActionType;
   NcrType: Types.NcrType;
   NcrVerificationType: Types.NcrVerificationType;
@@ -833,6 +870,7 @@ export type ResolversParentTypes = ResolversObject<{
   PagedFreeFormValue: Types.PagedFreeFormValue;
   PagedHrAppraisalType: Types.PagedHrAppraisalType;
   PagedHrAuditType: Types.PagedHrAuditType;
+  PagedHrDocumentRevisionType: Types.PagedHrDocumentRevisionType;
   PagedHrDocumentType: Types.PagedHrDocumentType;
   PagedHrEmployeeType: Types.PagedHrEmployeeType;
   PagedHrKarkunAuditType: Types.PagedHrKarkunAuditType;
@@ -1325,8 +1363,13 @@ export type BonusRunTypeResolvers<ContextType = any, ParentType extends Resolver
   paidOn?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   paymentMode?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   remarks?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  returnReason?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  returnedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  returnedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   salaryMonth?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  submittedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  submittedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   total?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -1984,6 +2027,11 @@ export type HrDocumentAudienceTypeResolvers<ContextType = any, ParentType extend
   personId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
+export type HrDocumentPendingCountTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrDocumentPendingCountType'] = ResolversParentTypes['HrDocumentPendingCountType']> = ResolversObject<{
+  category?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  count?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
 export type HrDocumentRevisionTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrDocumentRevisionType'] = ResolversParentTypes['HrDocumentRevisionType']> = ResolversObject<{
   _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   approvedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -1991,6 +2039,7 @@ export type HrDocumentRevisionTypeResolvers<ContextType = any, ParentType extend
   changeSummary?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  document?: Resolver<Types.Maybe<ResolversTypes['HrDocumentType']>, ParentType, ContextType>;
   documentId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   effectiveDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   fileCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
@@ -3036,6 +3085,7 @@ export type LeaveBalanceTypeResolvers<ContextType = any, ParentType extends Reso
   adjustments?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   carriedForward?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   entitlement?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  isActive?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   isPaid?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   leaveTypeId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   leaveTypeName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -3208,6 +3258,8 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   abortHrFileUpload?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAbortHrFileUploadArgs, 'uploadId'>>;
   abortHrKarkunFileUpload?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAbortHrKarkunFileUploadArgs, 'uploadId'>>;
   abortPurchasingAttachmentUpload?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAbortPurchasingAttachmentUploadArgs, 'uploadId'>>;
+  acknowledgeMyAppraisal?: Resolver<Types.Maybe<ResolversTypes['MyAppraisalType']>, ParentType, ContextType, RequireFields<Types.MutationAcknowledgeMyAppraisalArgs, '_id'>>;
+  acknowledgeMyHrDocument?: Resolver<Types.Maybe<ResolversTypes['MyHrDocumentType']>, ParentType, ContextType, RequireFields<Types.MutationAcknowledgeMyHrDocumentArgs, 'documentId'>>;
   addBonusLine?: Resolver<Types.Maybe<ResolversTypes['BonusLineType']>, ParentType, ContextType, RequireFields<Types.MutationAddBonusLineArgs, 'personId' | 'runId'>>;
   addCommitteeMember?: Resolver<Types.Maybe<ResolversTypes['CommitteeType']>, ParentType, ContextType, RequireFields<Types.MutationAddCommitteeMemberArgs, 'committeeId' | 'karkunId'>>;
   addHrEmployeeAttachment?: Resolver<Types.Maybe<ResolversTypes['HrEmployeeType']>, ParentType, ContextType, RequireFields<Types.MutationAddHrEmployeeAttachmentArgs, '_id' | 'attachmentId'>>;
@@ -3248,6 +3300,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   addTeamMember?: Resolver<Types.Maybe<ResolversTypes['TeamType']>, ParentType, ContextType, RequireFields<Types.MutationAddTeamMemberArgs, 'daysOfWeek' | 'karkunId' | 'teamId'>>;
   addTrainingAttendees?: Resolver<Types.Maybe<ResolversTypes['TrainingSessionType']>, ParentType, ContextType, RequireFields<Types.MutationAddTrainingAttendeesArgs, '_id' | 'personIds'>>;
   addWorkspaceMonitoringProfilePhoto?: Resolver<Types.Maybe<ResolversTypes['WorkspaceMonitoringProfileType']>, ParentType, ContextType, RequireFields<Types.MutationAddWorkspaceMonitoringProfilePhotoArgs, 'committeeId' | 'imageData' | 'profileId'>>;
+  applyForMyLeave?: Resolver<Types.Maybe<ResolversTypes['MyLeaveRequestType']>, ParentType, ContextType, RequireFields<Types.MutationApplyForMyLeaveArgs, 'fromDate' | 'leaveTypeId' | 'reason' | 'toDate'>>;
   approveBonusRun?: Resolver<Types.Maybe<ResolversTypes['BonusRunType']>, ParentType, ContextType, RequireFields<Types.MutationApproveBonusRunArgs, '_id'>>;
   approveHrDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationApproveHrDocumentRevisionArgs, '_id'>>;
   approveHrKarkunDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationApproveHrKarkunDocumentRevisionArgs, '_id'>>;
@@ -3564,6 +3617,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   restorePerson?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationRestorePersonArgs, '_id'>>;
   retryFailedJob?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationRetryFailedJobArgs, '_id'>>;
   returnAppraisal?: Resolver<Types.Maybe<ResolversTypes['HrAppraisalType']>, ParentType, ContextType, RequireFields<Types.MutationReturnAppraisalArgs, '_id' | 'returnReason'>>;
+  returnBonusRun?: Resolver<Types.Maybe<ResolversTypes['BonusRunType']>, ParentType, ContextType, RequireFields<Types.MutationReturnBonusRunArgs, '_id' | 'returnReason'>>;
   returnHrDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationReturnHrDocumentRevisionArgs, '_id' | 'returnReason'>>;
   returnHrKarkunDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationReturnHrKarkunDocumentRevisionArgs, '_id' | 'returnReason'>>;
   reviewAppraisal?: Resolver<Types.Maybe<ResolversTypes['HrAppraisalType']>, ParentType, ContextType, RequireFields<Types.MutationReviewAppraisalArgs, '_id'>>;
@@ -3609,6 +3663,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   startNcrInvestigation?: Resolver<Types.Maybe<ResolversTypes['NcrType']>, ParentType, ContextType, RequireFields<Types.MutationStartNcrInvestigationArgs, '_id'>>;
   startTwoFactorSetup?: Resolver<Types.Maybe<ResolversTypes['TwoFactorSetupType']>, ParentType, ContextType>;
   submitAppraisal?: Resolver<Types.Maybe<ResolversTypes['HrAppraisalType']>, ParentType, ContextType, RequireFields<Types.MutationSubmitAppraisalArgs, '_id'>>;
+  submitBonusRun?: Resolver<Types.Maybe<ResolversTypes['BonusRunType']>, ParentType, ContextType, RequireFields<Types.MutationSubmitBonusRunArgs, '_id'>>;
   submitHrDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationSubmitHrDocumentRevisionArgs, '_id'>>;
   submitHrKarkunDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationSubmitHrKarkunDocumentRevisionArgs, '_id'>>;
   submitPurchasingOrder?: Resolver<Types.Maybe<ResolversTypes['PurchasingOrder']>, ParentType, ContextType, RequireFields<Types.MutationSubmitPurchasingOrderArgs, '_id'>>;
@@ -3721,8 +3776,10 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   voidPurchasingPettyCashVoucher?: Resolver<Types.Maybe<ResolversTypes['PurchasingPettyCashVoucher']>, ParentType, ContextType, RequireFields<Types.MutationVoidPurchasingPettyCashVoucherArgs, '_id' | 'reason'>>;
   voidPurchasingReceipt?: Resolver<Types.Maybe<ResolversTypes['PurchasingReceipt']>, ParentType, ContextType, RequireFields<Types.MutationVoidPurchasingReceiptArgs, '_id' | 'reason'>>;
   voidStoreReceipt?: Resolver<Types.Maybe<ResolversTypes['StoreReceipt']>, ParentType, ContextType, RequireFields<Types.MutationVoidStoreReceiptArgs, '_id' | 'physicalStoreId' | 'reason'>>;
+  withdrawBonusRun?: Resolver<Types.Maybe<ResolversTypes['BonusRunType']>, ParentType, ContextType, RequireFields<Types.MutationWithdrawBonusRunArgs, '_id'>>;
   withdrawHrDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationWithdrawHrDocumentRevisionArgs, '_id'>>;
   withdrawHrKarkunDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationWithdrawHrKarkunDocumentRevisionArgs, '_id'>>;
+  withdrawMyLeaveRequest?: Resolver<Types.Maybe<ResolversTypes['MyLeaveRequestType']>, ParentType, ContextType, RequireFields<Types.MutationWithdrawMyLeaveRequestArgs, '_id'>>;
   workspaceAbortDocumentUpload?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationWorkspaceAbortDocumentUploadArgs, 'committeeId' | 'uploadId'>>;
   workspaceAbortMeetingAttachmentUpload?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationWorkspaceAbortMeetingAttachmentUploadArgs, 'committeeId' | 'uploadId'>>;
   workspaceAddCommitteeMember?: Resolver<Types.Maybe<ResolversTypes['WorkspaceCommitteeType']>, ParentType, ContextType, RequireFields<Types.MutationWorkspaceAddCommitteeMemberArgs, 'committeeId' | 'karkunId'>>;
@@ -3813,6 +3870,163 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   workspaceWithdrawPollVote?: Resolver<Types.Maybe<ResolversTypes['WorkspacePollType']>, ParentType, ContextType, RequireFields<Types.MutationWorkspaceWithdrawPollVoteArgs, 'committeeId' | 'pollId'>>;
 }>;
 
+export type MyAppraisalRatingTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyAppraisalRatingType'] = ResolversParentTypes['MyAppraisalRatingType']> = ResolversObject<{
+  comments?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  description?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  rating?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  ratingLabel?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  title?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  weight?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+}>;
+
+export type MyAppraisalTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyAppraisalType'] = ResolversParentTypes['MyAppraisalType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  ackMethod?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  acknowledgedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  employeeComments?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  improvements?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  overallRating?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  periodFrom?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  periodTo?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  ratings?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MyAppraisalRatingType']>>>, ParentType, ContextType>;
+  reviewedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  reviewerComments?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  reviewerName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  strengths?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  templateName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  type?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type MyAttendanceDayTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyAttendanceDayType'] = ResolversParentTypes['MyAttendanceDayType']> = ResolversObject<{
+  attendance?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  checkInAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  date?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  dayOfWeek?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  jobEndTime?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  jobName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  jobStartTime?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  leave?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  locked?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  onRoster?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+}>;
+
+export type MyBenefitLineTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyBenefitLineType'] = ResolversParentTypes['MyBenefitLineType']> = ResolversObject<{
+  amount?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  name?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  paidSeparately?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+}>;
+
+export type MyCompetenceTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyCompetenceType'] = ResolversParentTypes['MyCompetenceType']> = ResolversObject<{
+  achievedOn?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  category?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  competencyId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  competencyName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  expiresOn?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  isMandatory?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  isRequired?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  level?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  requiredLevel?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type MyEmploymentDetailsTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyEmploymentDetailsType'] = ResolversParentTypes['MyEmploymentDetailsType']> = ResolversObject<{
+  confirmationDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  employmentStartDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  employmentStatus?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  imageThumbnailUrl?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  imageUrl?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  jobEndTime?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  jobName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  jobStartTime?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  name?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  personId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  probationEndDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  reportsToName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  workingDays?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['String']>>>, ParentType, ContextType>;
+}>;
+
+export type MyEmploymentEventTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyEmploymentEventType'] = ResolversParentTypes['MyEmploymentEventType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  effectiveDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  eventType?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  exitReason?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  fromJobName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  jobName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type MyHrDocumentFileTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyHrDocumentFileType'] = ResolversParentTypes['MyHrDocumentFileType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  fileName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  mimeType?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  name?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  size?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
+export type MyHrDocumentTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyHrDocumentType'] = ResolversParentTypes['MyHrDocumentType']> = ResolversObject<{
+  acknowledgedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  acknowledgedMethod?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  category?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  changeSummary?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  description?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  documentId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  documentNo?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  effectiveDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  files?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MyHrDocumentFileType']>>>, ParentType, ContextType>;
+  revisionNo?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  title?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type MyLeaveAdjustmentTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyLeaveAdjustmentType'] = ResolversParentTypes['MyLeaveAdjustmentType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  days?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  leaveTypeName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  reason?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  year?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
+export type MyLeaveRequestTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyLeaveRequestType'] = ResolversParentTypes['MyLeaveRequestType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  approvedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  approvedByName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  cancelledAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  cancelledByName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  days?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  fromDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  halfDay?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  leaveTypeName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  reason?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  rejectedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  rejectedByName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  rejectionReason?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  toDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type MyLeaveTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyLeaveType'] = ResolversParentTypes['MyLeaveType']> = ResolversObject<{
+  adjustments?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MyLeaveAdjustmentType']>>>, ParentType, ContextType>;
+  balances?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['LeaveBalanceType']>>>, ParentType, ContextType>;
+  requests?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MyLeaveRequestType']>>>, ParentType, ContextType>;
+  year?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
+export type MyLoanTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyLoanType'] = ResolversParentTypes['MyLoanType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  amount?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  disbursedOn?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  installmentAmount?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  loanType?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  outstanding?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  reason?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  rejectionReason?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  settledOn?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  startMonth?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
 export type MyMehfilDetailsLocationTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyMehfilDetailsLocationType'] = ResolversParentTypes['MyMehfilDetailsLocationType']> = ResolversObject<{
   hasWorkspace?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   locationId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -3838,6 +4052,52 @@ export type MyMehfilPermissionsLocationTypeResolvers<ContextType = any, ParentTy
   parentId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   permissions?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   type?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+}>;
+
+export type MyPayLineTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyPayLineType'] = ResolversParentTypes['MyPayLineType']> = ResolversObject<{
+  amount?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  name?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type MyPayTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyPayType'] = ResolversParentTypes['MyPayType']> = ResolversObject<{
+  currentBenefits?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MyBenefitLineType']>>>, ParentType, ContextType>;
+  currentSalary?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  loanOutstanding?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  loans?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MyLoanType']>>>, ParentType, ContextType>;
+  salaries?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MySalaryType']>>>, ParentType, ContextType>;
+  year?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
+export type MySalaryTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MySalaryType'] = ResolversParentTypes['MySalaryType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  arrears?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  benefits?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MyBenefitLineType']>>>, ParentType, ContextType>;
+  bonuses?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MyPayLineType']>>>, ParentType, ContextType>;
+  closingLoan?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  isCurrentMonth?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  jobName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  loanDeduction?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  month?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  netPayment?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  newLoan?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  openingLoan?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  otherDeduction?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  salary?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+}>;
+
+export type MyTrainingSessionTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MyTrainingSessionType'] = ResolversParentTypes['MyTrainingSessionType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  attendance?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  courseTitle?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  endsOn?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  remarks?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  result?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  scheduledOn?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  score?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  title?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  trainerName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  venue?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
 export type NcrActionTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['NcrActionType'] = ResolversParentTypes['NcrActionType']> = ResolversObject<{
@@ -4006,6 +4266,11 @@ export type PagedHrAppraisalTypeResolvers<ContextType = any, ParentType extends 
 
 export type PagedHrAuditTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['PagedHrAuditType'] = ResolversParentTypes['PagedHrAuditType']> = ResolversObject<{
   data?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrAuditType']>>>, ParentType, ContextType>;
+  totalResults?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
+export type PagedHrDocumentRevisionTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['PagedHrDocumentRevisionType'] = ResolversParentTypes['PagedHrDocumentRevisionType']> = ResolversObject<{
+  data?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrDocumentRevisionType']>>>, ParentType, ContextType>;
   totalResults?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
 }>;
 
@@ -5174,6 +5439,8 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   hrAuditById?: Resolver<Types.Maybe<ResolversTypes['HrAuditType']>, ParentType, ContextType, RequireFields<Types.QueryHrAuditByIdArgs, '_id'>>;
   hrDocumentAcknowledgementStatus?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrDocumentAudienceType']>>>, ParentType, ContextType, RequireFields<Types.QueryHrDocumentAcknowledgementStatusArgs, 'documentId'>>;
   hrDocumentById?: Resolver<Types.Maybe<ResolversTypes['HrDocumentType']>, ParentType, ContextType, RequireFields<Types.QueryHrDocumentByIdArgs, '_id'>>;
+  hrDocumentRevisionById?: Resolver<Types.Maybe<ResolversTypes['HrDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.QueryHrDocumentRevisionByIdArgs, '_id'>>;
+  hrDocumentRevisionsPendingCounts?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrDocumentPendingCountType']>>>, ParentType, ContextType>;
   hrDocumentsByPersonId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PersonHrDocumentType']>>>, ParentType, ContextType, RequireFields<Types.QueryHrDocumentsByPersonIdArgs, 'personId'>>;
   hrEmployeeById?: Resolver<Types.Maybe<ResolversTypes['HrEmployeeType']>, ParentType, ContextType, RequireFields<Types.QueryHrEmployeeByIdArgs, '_id'>>;
   hrEmployeeConfirmationInfo?: Resolver<Types.Maybe<ResolversTypes['HrEmployeeConfirmationInfoType']>, ParentType, ContextType, RequireFields<Types.QueryHrEmployeeConfirmationInfoArgs, 'personId'>>;
@@ -5236,15 +5503,29 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   mehfilCoordinationKarkunById?: Resolver<Types.Maybe<ResolversTypes['PersonType']>, ParentType, ContextType, RequireFields<Types.QueryMehfilCoordinationKarkunByIdArgs, '_id'>>;
   mehfilCoordinationPermissionAssignments?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MehfilCoordinationPermissionGroup']>>>, ParentType, ContextType>;
   mehfilCoordinationUserGroups?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MehfilCoordinationUserGroup']>>>, ParentType, ContextType>;
+  myAppraisal?: Resolver<Types.Maybe<ResolversTypes['MyAppraisalType']>, ParentType, ContextType, RequireFields<Types.QueryMyAppraisalArgs, '_id'>>;
+  myAppraisals?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MyAppraisalType']>>>, ParentType, ContextType>;
+  myAttendanceDay?: Resolver<Types.Maybe<ResolversTypes['MyAttendanceDayType']>, ParentType, ContextType, RequireFields<Types.QueryMyAttendanceDayArgs, 'date'>>;
   myCommitteeLocations?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['WorkspaceLocationType']>>>, ParentType, ContextType>;
   myCommittees?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['WorkspaceCommitteeType']>>>, ParentType, ContextType>;
+  myCompetences?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MyCompetenceType']>>>, ParentType, ContextType>;
   myDuties?: Resolver<Array<Types.Maybe<ResolversTypes['DaMyDutyType']>>, ParentType, ContextType, RequireFields<Types.QueryMyDutiesArgs, 'date'>>;
   myDutiesAttendanceLocations?: Resolver<Array<Types.Maybe<ResolversTypes['DaMyLocationType']>>, ParentType, ContextType>;
+  myEmploymentDetails?: Resolver<Types.Maybe<ResolversTypes['MyEmploymentDetailsType']>, ParentType, ContextType>;
+  myEmploymentEvents?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MyEmploymentEventType']>>>, ParentType, ContextType>;
+  myHrDocument?: Resolver<Types.Maybe<ResolversTypes['MyHrDocumentType']>, ParentType, ContextType, RequireFields<Types.QueryMyHrDocumentArgs, 'documentId'>>;
+  myHrDocumentFileDownload?: Resolver<Types.Maybe<ResolversTypes['HrFileDownloadType']>, ParentType, ContextType, RequireFields<Types.QueryMyHrDocumentFileDownloadArgs, 'documentId' | 'fileId'>>;
+  myHrDocuments?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MyHrDocumentType']>>>, ParentType, ContextType>;
+  myLeave?: Resolver<Types.Maybe<ResolversTypes['MyLeaveType']>, ParentType, ContextType, RequireFields<Types.QueryMyLeaveArgs, 'year'>>;
+  myLeaveRequest?: Resolver<Types.Maybe<ResolversTypes['MyLeaveRequestType']>, ParentType, ContextType, RequireFields<Types.QueryMyLeaveRequestArgs, '_id'>>;
   myMehfilDetailsLocations?: Resolver<Array<Types.Maybe<ResolversTypes['MyMehfilDetailsLocationType']>>, ParentType, ContextType>;
   myMehfilKarkunsLocations?: Resolver<Array<Types.Maybe<ResolversTypes['MyMehfilKarkunsLocationType']>>, ParentType, ContextType>;
   myMehfilPermissionsLocations?: Resolver<Array<Types.Maybe<ResolversTypes['MyMehfilPermissionsLocationType']>>, ParentType, ContextType>;
   myNotificationCounts?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['NotificationCountType']>>>, ParentType, ContextType>;
   myNotifications?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['NotificationType']>>>, ParentType, ContextType, Partial<Types.QueryMyNotificationsArgs>>;
+  myPay?: Resolver<Types.Maybe<ResolversTypes['MyPayType']>, ParentType, ContextType, RequireFields<Types.QueryMyPayArgs, 'year'>>;
+  mySalary?: Resolver<Types.Maybe<ResolversTypes['MySalaryType']>, ParentType, ContextType, RequireFields<Types.QueryMySalaryArgs, '_id'>>;
+  myTrainingSessions?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MyTrainingSessionType']>>>, ParentType, ContextType>;
   myTrustedDevices?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['TrustedDeviceType']>>>, ParentType, ContextType>;
   ncrById?: Resolver<Types.Maybe<ResolversTypes['NcrType']>, ParentType, ContextType, RequireFields<Types.QueryNcrByIdArgs, '_id'>>;
   orgLocationById?: Resolver<Types.Maybe<ResolversTypes['OrgLocationType']>, ParentType, ContextType, RequireFields<Types.QueryOrgLocationByIdArgs, '_id'>>;
@@ -5307,6 +5588,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   pagedOrgLocationKarkuns?: Resolver<Types.Maybe<ResolversTypes['PagedPickerPersonType']>, ParentType, ContextType, RequireFields<Types.QueryPagedOrgLocationKarkunsArgs, 'locationId'>>;
   pagedOrgLocationObserverKarkuns?: Resolver<Types.Maybe<ResolversTypes['PagedPickerPersonType']>, ParentType, ContextType, Partial<Types.QueryPagedOrgLocationObserverKarkunsArgs>>;
   pagedOrgLocationUsers?: Resolver<Types.Maybe<ResolversTypes['PagedUserType']>, ParentType, ContextType, RequireFields<Types.QueryPagedOrgLocationUsersArgs, 'locationId'>>;
+  pagedPendingHrDocumentRevisions?: Resolver<Types.Maybe<ResolversTypes['PagedHrDocumentRevisionType']>, ParentType, ContextType, Partial<Types.QueryPagedPendingHrDocumentRevisionsArgs>>;
   pagedPurchaseForms?: Resolver<Types.Maybe<ResolversTypes['PagedPurchaseForm']>, ParentType, ContextType, RequireFields<Types.QueryPagedPurchaseFormsArgs, 'physicalStoreId'>>;
   pagedPurchasingAuditLogs?: Resolver<Types.Maybe<ResolversTypes['PagedAuditLogType']>, ParentType, ContextType, Partial<Types.QueryPagedPurchasingAuditLogsArgs>>;
   pagedPurchasingCatalogItems?: Resolver<Types.Maybe<ResolversTypes['PagedPurchasingCatalogItems']>, ParentType, ContextType, Partial<Types.QueryPagedPurchasingCatalogItemsArgs>>;
@@ -6184,6 +6466,7 @@ export type UserTypeResolvers<ContextType = any, ParentType extends ResolversPar
   groups?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['String']>>>, ParentType, ContextType>;
   hasChatAccount?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   hasStoreAccess?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  isCurrentEmployee?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   isServiceAccount?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   isSuperAdmin?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   karkun?: Resolver<Types.Maybe<ResolversTypes['PersonType']>, ParentType, ContextType>;
@@ -6817,6 +7100,7 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   HrAuditType?: HrAuditTypeResolvers<ContextType>;
   HrDocumentAcknowledgementType?: HrDocumentAcknowledgementTypeResolvers<ContextType>;
   HrDocumentAudienceType?: HrDocumentAudienceTypeResolvers<ContextType>;
+  HrDocumentPendingCountType?: HrDocumentPendingCountTypeResolvers<ContextType>;
   HrDocumentRevisionType?: HrDocumentRevisionTypeResolvers<ContextType>;
   HrDocumentType?: HrDocumentTypeResolvers<ContextType>;
   HrEmployeeConfirmationInfoType?: HrEmployeeConfirmationInfoTypeResolvers<ContextType>;
@@ -6929,9 +7213,26 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   MpPermissionType?: MpPermissionTypeResolvers<ContextType>;
   MpUserType?: MpUserTypeResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
+  MyAppraisalRatingType?: MyAppraisalRatingTypeResolvers<ContextType>;
+  MyAppraisalType?: MyAppraisalTypeResolvers<ContextType>;
+  MyAttendanceDayType?: MyAttendanceDayTypeResolvers<ContextType>;
+  MyBenefitLineType?: MyBenefitLineTypeResolvers<ContextType>;
+  MyCompetenceType?: MyCompetenceTypeResolvers<ContextType>;
+  MyEmploymentDetailsType?: MyEmploymentDetailsTypeResolvers<ContextType>;
+  MyEmploymentEventType?: MyEmploymentEventTypeResolvers<ContextType>;
+  MyHrDocumentFileType?: MyHrDocumentFileTypeResolvers<ContextType>;
+  MyHrDocumentType?: MyHrDocumentTypeResolvers<ContextType>;
+  MyLeaveAdjustmentType?: MyLeaveAdjustmentTypeResolvers<ContextType>;
+  MyLeaveRequestType?: MyLeaveRequestTypeResolvers<ContextType>;
+  MyLeaveType?: MyLeaveTypeResolvers<ContextType>;
+  MyLoanType?: MyLoanTypeResolvers<ContextType>;
   MyMehfilDetailsLocationType?: MyMehfilDetailsLocationTypeResolvers<ContextType>;
   MyMehfilKarkunsLocationType?: MyMehfilKarkunsLocationTypeResolvers<ContextType>;
   MyMehfilPermissionsLocationType?: MyMehfilPermissionsLocationTypeResolvers<ContextType>;
+  MyPayLineType?: MyPayLineTypeResolvers<ContextType>;
+  MyPayType?: MyPayTypeResolvers<ContextType>;
+  MySalaryType?: MySalaryTypeResolvers<ContextType>;
+  MyTrainingSessionType?: MyTrainingSessionTypeResolvers<ContextType>;
   NcrActionType?: NcrActionTypeResolvers<ContextType>;
   NcrType?: NcrTypeResolvers<ContextType>;
   NcrVerificationType?: NcrVerificationTypeResolvers<ContextType>;
@@ -6951,6 +7252,7 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   PagedFreeFormValue?: PagedFreeFormValueResolvers<ContextType>;
   PagedHrAppraisalType?: PagedHrAppraisalTypeResolvers<ContextType>;
   PagedHrAuditType?: PagedHrAuditTypeResolvers<ContextType>;
+  PagedHrDocumentRevisionType?: PagedHrDocumentRevisionTypeResolvers<ContextType>;
   PagedHrDocumentType?: PagedHrDocumentTypeResolvers<ContextType>;
   PagedHrEmployeeType?: PagedHrEmployeeTypeResolvers<ContextType>;
   PagedHrKarkunAuditType?: PagedHrKarkunAuditTypeResolvers<ContextType>;

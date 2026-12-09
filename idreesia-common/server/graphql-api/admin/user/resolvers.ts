@@ -27,6 +27,7 @@ import {
   startTwoFactorSetup,
   updateUser,
 } from 'meteor/idreesia-common/server/business-logic/admin';
+import { isCurrentEmployee } from 'meteor/idreesia-common/server/business-logic/hr-employees/self-service';
 import {
   hasOnePermission,
   isSuperAdmin,
@@ -92,6 +93,8 @@ export default {
       if (!userType.personId) return null;
       return People.findOneAsync(userType.personId);
     },
+
+    isCurrentEmployee: async (userType: UserType) => isCurrentEmployee(userType),
   },
 
   Query: {

@@ -3584,6 +3584,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.returnBonusRun": [
+    {
+      "args": {
+        "permissions": [
+          "HR_APPROVE_BONUSES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.returnHrDocumentRevision": [
     {
       "args": {
@@ -4016,6 +4026,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.submitBonusRun": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_PAYROLL",
         ],
       },
       "directive": "checkPermissions",
@@ -5110,6 +5130,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "physicalStoreIdArgName": "physicalStoreId",
       },
       "directive": "checkStoreAccess",
+    },
+  ],
+  "Mutation.withdrawBonusRun": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_PAYROLL",
+        ],
+      },
+      "directive": "checkPermissions",
     },
   ],
   "Mutation.withdrawHrDocumentRevision": [
@@ -6704,6 +6734,30 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.hrDocumentRevisionById": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_QMS",
+          "HR_MANAGE_QMS",
+          "HR_APPROVE_DOCUMENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrDocumentRevisionsPendingCounts": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_QMS",
+          "HR_MANAGE_QMS",
+          "HR_APPROVE_DOCUMENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.hrDocumentsByPersonId": [
     {
       "args": {
@@ -8063,6 +8117,18 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "ADMIN_VIEW_ORG_LOCATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedPendingHrDocumentRevisions": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_QMS",
+          "HR_MANAGE_QMS",
+          "HR_APPROVE_DOCUMENTS",
         ],
       },
       "directive": "checkPermissions",

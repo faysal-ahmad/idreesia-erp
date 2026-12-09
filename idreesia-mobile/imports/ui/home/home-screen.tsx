@@ -1,6 +1,7 @@
 import React from 'react';
 import { List, PullToRefresh, Tag } from 'antd-mobile';
 
+import { useHrEmployeesHome } from '../apps/hr-employees/use-hr-employees-home';
 import { MyDataPaths } from '../apps/my-data/paths';
 import { usePurchasingHome } from '../apps/purchasing/use-purchasing-home';
 import { CollapsibleSection } from '../components/collapsible-section';
@@ -51,7 +52,8 @@ export const HomeScreen = () => {
   const history = useHistory();
   const { loading, error, meetings, polls, actionItems, duties, refresh } = useHomeItems();
   const purchasing = usePurchasingHome();
-  const refreshAll = () => Promise.all([refresh(), purchasing.refresh()]);
+  const hr = useHrEmployeesHome();
+  const refreshAll = () => Promise.all([refresh(), purchasing.refresh(), hr.refresh()]);
 
   let content;
   if (loading) {
@@ -124,6 +126,27 @@ export const HomeScreen = () => {
               </List.Item>
             ) : (
               purchasing.items.map(item => (
+                <List.Item
+                  key={item.key}
+                  arrowIcon
+                  className="home-item"
+                  onClick={() => history.push(item.path)}
+                >
+                  <ItemTitle title={item.label} />
+                </List.Item>
+              ))
+            )}
+          </CollapsibleSection>
+        )}
+
+        {hr.enabled && (
+          <CollapsibleSection alert count={hr.items.length} title="HR - Employees">
+            {hr.items.length === 0 ? (
+              <List.Item className="workspaces-empty-item">
+                {hr.loading ? 'Loading…' : 'Nothing needs your approval'}
+              </List.Item>
+            ) : (
+              hr.items.map(item => (
                 <List.Item
                   key={item.key}
                   arrowIcon

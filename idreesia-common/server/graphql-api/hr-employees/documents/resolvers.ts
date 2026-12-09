@@ -7,6 +7,7 @@ import {
 import { HrDocumentStatus, HrFileOwnerType } from 'meteor/idreesia-common/constants/hr/qms';
 import {
   approveHrDocumentRevision,
+  countPendingHrDocumentRevisions,
   createHrDocument,
   createHrDocumentRevision,
   getHrDocumentAcknowledgementStatus,
@@ -20,6 +21,7 @@ import {
   removeHrDocumentAcknowledgement,
   returnHrDocumentRevision,
   searchHrDocuments,
+  searchPendingHrDocumentRevisions,
   setHrDocumentAssignments,
   submitHrDocumentRevision,
   updateHrDocument,
@@ -64,6 +66,7 @@ const resolvers: ResolverMap = {
   HrDocumentRevisionType: {
     fileCount: async revision =>
       (await countHrFiles(HrFileOwnerType.DOCUMENT_REVISION, [revision._id])).get(revision._id) ?? 0,
+    document: async (revision, args, { loaders }) => loaders.hr.hrDocuments.load(revision.documentId),
   },
 
   HrDocumentAudienceType: {
@@ -76,6 +79,9 @@ const resolvers: ResolverMap = {
 
   Query: {
     pagedHrDocuments: async (obj, filter) => searchHrDocuments(filter),
+    hrDocumentRevisionById: async (obj, { _id }) => HrDocumentRevisions.findOneAsync(_id),
+    pagedPendingHrDocumentRevisions: async (obj, filter) => searchPendingHrDocumentRevisions(filter),
+    hrDocumentRevisionsPendingCounts: async () => countPendingHrDocumentRevisions(),
     allHrDocuments: async () =>
       HrDocuments.find({ status: HrDocumentStatus.ACTIVE }, { sort: { documentNo: 1 } }).fetchAsync(),
     hrDocumentById: async (obj, { _id }) => HrDocuments.findOneAsync(_id),

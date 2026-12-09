@@ -60,6 +60,25 @@ const ALLOWED: Record<string, string> = {
     "locations of the caller's own Duties and Attendance workspaces",
   'Query.myDuties':
     "duties of the caller, in locations they can open",
+  'Query.myEmploymentDetails': "caller's own employment, if a current employee",
+  'Query.myEmploymentEvents': "caller's own employment history",
+  'Query.myAttendanceDay': "caller's own attendance",
+  'Query.myLeave': "caller's own leave",
+  'Query.myLeaveRequest': "caller's own leave request",
+  'Mutation.applyForMyLeave': "caller's own leave, if a current employee",
+  'Mutation.withdrawMyLeaveRequest': "caller's own submitted leave request",
+  'Query.myPay': "caller's own pay and loans",
+  'Query.mySalary': "caller's own salary row",
+  'Query.myHrDocuments': 'documents that apply to the caller',
+  'Query.myHrDocument': 'a document that applies to the caller',
+  'Query.myHrDocumentFileDownload':
+    "a file of the current revision of a document that applies to the caller",
+  'Mutation.acknowledgeMyHrDocument': 'a document that applies to the caller',
+  'Query.myCompetences': "caller's own competences",
+  'Query.myTrainingSessions': "caller's own training sessions",
+  'Query.myAppraisals': "caller's own reviewed appraisals",
+  'Query.myAppraisal': "caller's own reviewed appraisal",
+  'Mutation.acknowledgeMyAppraisal': "caller's own reviewed appraisal",
   'Query.myMehfilPermissionsLocations':
     "mehfils whose permissions the caller can open",
   'Query.myMehfilKarkunsLocations':

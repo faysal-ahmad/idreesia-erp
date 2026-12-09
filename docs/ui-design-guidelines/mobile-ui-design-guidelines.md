@@ -103,6 +103,7 @@ Account tab (/account)
 - **Visibility follows permissions.**
   - A feature is shown when the user has **any** of its permissions (`Permissions` from idreesia-common).
   - A feature with an empty `permissions` list is open to every signed-in user. Use it only for the user's own data (the My Data module), whose queries need no permission on the server.
+  - A module marked `employeesOnly` (My Employment Info) is shown only to current employees (`currentUser.isCurrentEmployee`), whatever its features' permissions. Its features use an empty `permissions` list, and their queries and mutations work only on the caller's own person.
   - A module is shown when the user can use at least one of its features. On the web, a module only needs one permission with the module's prefix; on mobile, a module with nothing usable in it would be a dead end.
   - `FeatureGate` blocks deep links to features the user can't use.
   - Hiding things in the UI isn't security. The server still enforces permissions on every query and mutation.

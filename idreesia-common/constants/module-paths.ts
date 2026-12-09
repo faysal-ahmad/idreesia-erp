@@ -9,6 +9,7 @@ const ModulePaths = {
   purchasing: '/purchasing',
   workspaces: '/workspaces',
   myData: '/my-data',
+  myEmploymentInfo: '/my-employment-info',
 };
 
 export default ModulePaths;

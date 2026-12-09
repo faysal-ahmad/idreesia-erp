@@ -332,6 +332,8 @@ export interface LeaveBalance {
   leaveTypeId: string;
   leaveTypeName: string;
   isPaid: boolean;
+  /** Still offered for new requests. */
+  isActive: boolean;
   year: number;
   entitlement: number;
   carriedForward: number;
@@ -412,6 +414,7 @@ async function computeBalance(
     leaveTypeId: leaveType._id,
     leaveTypeName: leaveType.name,
     isPaid: leaveType.isPaid,
+    isActive: leaveType.isActive,
     year,
     entitlement,
     carriedForward,

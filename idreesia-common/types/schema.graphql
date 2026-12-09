@@ -952,6 +952,8 @@ type UserType {
 
   person: PersonType
   karkun: PersonType
+  # A current employee (HR - Employees): opens My Employment Info on mobile.
+  isCurrentEmployee: Boolean
 }
 
 type TwoFactorSetupType {
@@ -1878,7 +1880,14 @@ type BonusRunType {
   # MM-yyyy: the salary month a with-salary run is paid in.
   salaryMonth: String
   remarks: String
+  # draft, submitted, approved, paid or cancelled
   status: String
+  submittedAt: String
+  submittedBy: String
+  # Set when a submitted run was returned to draft.
+  returnedAt: String
+  returnedBy: String
+  returnReason: String
   approvedAt: String
   approvedBy: String
   paidOn: String
@@ -1999,6 +2008,12 @@ extend type Mutation {
     @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   removeBonusLine(_id: String!): Boolean
     @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
+  submitBonusRun(_id: String!): BonusRunType
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
+  withdrawBonusRun(_id: String!): BonusRunType
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
+  returnBonusRun(_id: String!, returnReason: String!): BonusRunType
+    @checkPermissions(permissions: [HR_APPROVE_BONUSES])
   approveBonusRun(_id: String!): BonusRunType
     @checkPermissions(permissions: [HR_APPROVE_BONUSES])
   markBonusRunPaid(_id: String!, paidOn: String): BonusRunType
@@ -2247,6 +2262,7 @@ type HrDocumentRevisionType {
   version: Int
 
   fileCount: Int
+  document: HrDocumentType
 
   createdAt: String
   createdBy: String
@@ -2294,6 +2310,17 @@ type PagedHrDocumentType {
   data: [HrDocumentType]
 }
 
+type PagedHrDocumentRevisionType {
+  totalResults: Int
+  data: [HrDocumentRevisionType]
+}
+
+# How many revisions of one document category wait for approval.
+type HrDocumentPendingCountType {
+  category: String
+  count: Int
+}
+
 type HrDocumentAcknowledgementType {
   _id: String
   documentId: String
@@ -2332,6 +2359,18 @@ extend type Query {
   allHrDocuments: [HrDocumentType]
     @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
   hrDocumentById(_id: String!): HrDocumentType
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
+  hrDocumentRevisionById(_id: String!): HrDocumentRevisionType
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
+  # Revisions waiting for approval, oldest first; category narrows them to one.
+  pagedPendingHrDocumentRevisions(
+    category: String
+    pageIndex: String
+    pageSize: String
+  ): PagedHrDocumentRevisionType
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
+  # Per document category, how many revisions wait for approval.
+  hrDocumentRevisionsPendingCounts: [HrDocumentPendingCountType]
     @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
   hrDocumentAcknowledgementStatus(documentId: String!): [HrDocumentAudienceType]
     @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
@@ -3041,6 +3080,7 @@ type LeaveBalanceType {
   leaveTypeId: String
   leaveTypeName: String
   isPaid: Boolean
+  isActive: Boolean
   year: Int
   entitlement: Float
   carriedForward: Float
@@ -3707,6 +3747,266 @@ extend type Mutation {
     @superAdminOnly
   deleteAllSalaries(month: String!): Int
     @superAdminOnly
+}
+
+type MyEmploymentDetailsType {
+  personId: String
+  name: String
+  imageUrl: String
+  imageThumbnailUrl: String
+  # probation or confirmed
+  employmentStatus: String
+  jobName: String
+  # e.g. "09:00 am", Karachi time
+  jobStartTime: String
+  jobEndTime: String
+  # Calendar dates, YYYY-MM-DD
+  employmentStartDate: String
+  probationEndDate: String
+  confirmationDate: String
+  reportsToName: String
+  # Empty means every day.
+  workingDays: [String]
+}
+
+type MyEmploymentEventType {
+  _id: String
+  eventType: String
+  effectiveDate: String
+  jobName: String
+  fromJobName: String
+  exitReason: String
+}
+
+type MyAttendanceDayType {
+  date: String
+  dayOfWeek: String
+  # Today and earlier: the roster is fixed.
+  locked: Boolean
+  # On a job's roster that day (false on an off day).
+  onRoster: Boolean
+  jobName: String
+  jobStartTime: String
+  jobEndTime: String
+  # "full" or "half" when on approved leave.
+  leave: String
+  # Recorded by the attendance kiosk: present, late or absent.
+  attendance: String
+  checkInAt: String
+}
+
+type MyLeaveRequestType {
+  _id: String
+  leaveTypeName: String
+  fromDate: String
+  toDate: String
+  halfDay: Boolean
+  days: Float
+  reason: String
+  status: String
+  createdAt: String
+  approvedAt: String
+  approvedByName: String
+  rejectedAt: String
+  rejectedByName: String
+  rejectionReason: String
+  cancelledAt: String
+  cancelledByName: String
+}
+
+type MyLeaveAdjustmentType {
+  _id: String
+  leaveTypeName: String
+  year: Int
+  days: Float
+  reason: String
+  createdAt: String
+}
+
+type MyLeaveType {
+  year: Int
+  balances: [LeaveBalanceType]
+  requests: [MyLeaveRequestType]
+  adjustments: [MyLeaveAdjustmentType]
+}
+
+type MyPayLineType {
+  name: String
+  amount: Float
+}
+
+type MyBenefitLineType {
+  name: String
+  amount: Float
+  # Paid on its own receipt, not added to the net payment.
+  paidSeparately: Boolean
+}
+
+type MySalaryType {
+  _id: String
+  # MM-YYYY
+  month: String
+  # The month hasn't ended, so the row may still change.
+  isCurrentMonth: Boolean
+  jobName: String
+  salary: Float
+  benefits: [MyBenefitLineType]
+  bonuses: [MyPayLineType]
+  arrears: Float
+  otherDeduction: Float
+  loanDeduction: Float
+  netPayment: Float
+  openingLoan: Float
+  newLoan: Float
+  closingLoan: Float
+}
+
+type MyLoanType {
+  _id: String
+  loanType: String
+  amount: Float
+  installmentAmount: Float
+  # MM-YYYY
+  startMonth: String
+  status: String
+  reason: String
+  rejectionReason: String
+  # YYYY-MM-DD
+  disbursedOn: String
+  settledOn: String
+  outstanding: Float
+  createdAt: String
+}
+
+type MyPayType {
+  year: Int
+  currentSalary: Float
+  currentBenefits: [MyBenefitLineType]
+  loanOutstanding: Float
+  salaries: [MySalaryType]
+  loans: [MyLoanType]
+}
+
+type MyHrDocumentFileType {
+  _id: String
+  name: String
+  fileName: String
+  mimeType: String
+  size: Int
+}
+
+type MyHrDocumentType {
+  documentId: String
+  documentNo: String
+  title: String
+  category: String
+  description: String
+  revisionNo: Int
+  changeSummary: String
+  # YYYY-MM-DD
+  effectiveDate: String
+  acknowledgedAt: String
+  # self or hr-recorded
+  acknowledgedMethod: String
+  # The current revision's files; only on myHrDocument.
+  files: [MyHrDocumentFileType]
+}
+
+type MyCompetenceType {
+  competencyId: String
+  competencyName: String
+  category: String
+  isRequired: Boolean
+  requiredLevel: Int
+  isMandatory: Boolean
+  level: Int
+  # YYYY-MM-DD
+  achievedOn: String
+  expiresOn: String
+  status: String
+}
+
+type MyTrainingSessionType {
+  _id: String
+  title: String
+  courseTitle: String
+  # YYYY-MM-DD
+  scheduledOn: String
+  endsOn: String
+  venue: String
+  trainerName: String
+  status: String
+  attendance: String
+  result: String
+  score: Float
+  remarks: String
+}
+
+type MyAppraisalRatingType {
+  title: String
+  description: String
+  weight: Float
+  rating: Int
+  ratingLabel: String
+  comments: String
+}
+
+type MyAppraisalType {
+  _id: String
+  templateName: String
+  type: String
+  # YYYY-MM-DD
+  periodFrom: String
+  periodTo: String
+  reviewerName: String
+  status: String
+  overallRating: Float
+  ratings: [MyAppraisalRatingType]
+  strengths: String
+  improvements: String
+  reviewerComments: String
+  reviewedAt: String
+  acknowledgedAt: String
+  # self or hr-recorded
+  ackMethod: String
+  employeeComments: String
+}
+
+extend type Query {
+  myEmploymentDetails: MyEmploymentDetailsType
+  myEmploymentEvents: [MyEmploymentEventType]
+  # date is YYYY-MM-DD.
+  myAttendanceDay(date: String!): MyAttendanceDayType
+  myLeave(year: Int!): MyLeaveType
+  myLeaveRequest(_id: String!): MyLeaveRequestType
+  myPay(year: Int!): MyPayType
+  mySalary(_id: String!): MySalaryType
+  myHrDocuments: [MyHrDocumentType]
+  myHrDocument(documentId: String!): MyHrDocumentType
+  # A file of the current revision of one of the caller's documents.
+  myHrDocumentFileDownload(documentId: String!, fileId: String!): HrFileDownloadType
+  myCompetences: [MyCompetenceType]
+  myTrainingSessions: [MyTrainingSessionType]
+  # Reviewed appraisals only.
+  myAppraisals: [MyAppraisalType]
+  myAppraisal(_id: String!): MyAppraisalType
+}
+
+extend type Mutation {
+  # A submitted request, the same as HR enters; dates are YYYY-MM-DD.
+  applyForMyLeave(
+    leaveTypeId: String!
+    fromDate: String!
+    toDate: String!
+    halfDay: Boolean
+    reason: String!
+  ): MyLeaveRequestType
+  # Only while it is still submitted.
+  withdrawMyLeaveRequest(_id: String!): MyLeaveRequestType
+  # The current revision; recorded with method self.
+  acknowledgeMyHrDocument(documentId: String!): MyHrDocumentType
+  # A reviewed appraisal; recorded with method self.
+  acknowledgeMyAppraisal(_id: String!, employeeComments: String): MyAppraisalType
 }
 
 type TrainingCourseCompetencyType {

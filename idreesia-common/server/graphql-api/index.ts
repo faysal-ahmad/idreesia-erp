@@ -226,6 +226,8 @@ import EmployeeRosterSchema from './hr-employees/employee-roster/employee-roster
 import EmployeeRosterResolvers from './hr-employees/employee-roster/resolvers';
 import EmploymentSchema from './hr-employees/employment/employment';
 import EmploymentResolvers from './hr-employees/employment/resolvers';
+import HrSelfServiceSchema from './hr-employees/self-service/self-service';
+import HrSelfServiceResolvers from './hr-employees/self-service/resolvers';
 import LeaveSchema from './hr-employees/leave/leave';
 import LeaveResolvers from './hr-employees/leave/resolvers';
 import LoanSchema from './hr-employees/loan/loan';
@@ -438,6 +440,7 @@ const typeDefs = [
   JobSchema,
   EmployeeRosterSchema,
   EmploymentSchema,
+  HrSelfServiceSchema,
   LeaveSchema,
   LoanSchema,
   BonusSchema,
@@ -581,6 +584,7 @@ const resolvers = merge(
   JobResolvers,
   EmployeeRosterResolvers,
   EmploymentResolvers,
+  HrSelfServiceResolvers,
   LeaveResolvers,
   LoanResolvers,
   BonusResolvers,

@@ -65,7 +65,10 @@ import {
   PAY_BONUS_LINE_SEPARATELY,
   REGENERATE_BONUS_RUN,
   REMOVE_BONUS_LINE,
+  RETURN_BONUS_RUN,
+  SUBMIT_BONUS_RUN,
   UPDATE_BONUS_LINE,
+  WITHDRAW_BONUS_RUN,
   hrBonusEmployeesSource,
 } from './gql';
 import BonusRunModal from './run-modal';
@@ -88,10 +91,15 @@ const BonusRunView = ({ match, history }: Props) => {
   const { runId } = match.params;
   const { canManageBonuses, canApproveBonuses } = usePaymentsAccess();
   const [form] = Form.useForm();
+  const [returnForm] = Form.useForm<{ returnReason: string }>();
+  const [returnOpen, setReturnOpen] = useState(false);
   const [modal, setModal] = useState<ModalName>(null);
   const [line, setLine] = useState<LineRow | null>(null);
   const { data, loading } = useQuery(BONUS_RUN_BY_ID, { variables: { _id: runId } });
   const options = { refetchQueries: BONUS_REFETCH_QUERIES };
+  const [submitRun, { loading: submitting }] = useMutation(SUBMIT_BONUS_RUN, options);
+  const [withdraw, { loading: withdrawing }] = useMutation(WITHDRAW_BONUS_RUN, options);
+  const [returnRun, { loading: returning }] = useMutation(RETURN_BONUS_RUN, options);
   const [approve, { loading: approving }] = useMutation(APPROVE_BONUS_RUN, options);
   const [cancel, { loading: cancelling }] = useMutation(CANCEL_BONUS_RUN, options);
   const [regenerate, { loading: regenerating }] = useMutation(REGENERATE_BONUS_RUN, options);
@@ -115,6 +123,7 @@ const BonusRunView = ({ match, history }: Props) => {
 
   const status = run.status as BonusRunStatusValue;
   const isDraft = status === BonusRunStatus.DRAFT;
+  const isSubmitted = status === BonusRunStatus.SUBMITTED;
   const isApproved = status === BonusRunStatus.APPROVED;
   const withSalary = run.paymentMode === BonusPaymentMode.WITH_SALARY;
   const canEditLines = isDraft && canManageBonuses;
@@ -134,6 +143,22 @@ const BonusRunView = ({ match, history }: Props) => {
     if (name === 'line' && row) form.setFieldsValue({ amount: row.amount, remarks: row.remarks });
     if (name === 'paid' || name === 'payLine') form.setFieldsValue({ paidOn: dayjs() });
     setModal(name);
+  };
+
+  const handleReturn = async () => {
+    let values: { returnReason: string };
+    try {
+      values = await returnForm.validateFields();
+    } catch {
+      return;
+    }
+    try {
+      await returnRun({ variables: { _id: run._id as string, returnReason: values.returnReason } });
+      message.success('Run returned to draft', 2);
+      setReturnOpen(false);
+    } catch (error) {
+      message.error((error as Error).message, 5);
+    }
   };
 
   const submit = async () => {
@@ -211,7 +236,7 @@ const BonusRunView = ({ match, history }: Props) => {
       render: (_t: unknown, row: LineRow) => formatAmount(row.amount),
     },
     { title: 'Remarks', dataIndex: 'remarks', key: 'remarks' },
-    ...(isDraft ? [] : [{ title: 'Paid', key: 'paid', width: 190, render: (_t: unknown, row: LineRow) => paidColumn(row) }]),
+    ...(isDraft || isSubmitted ? [] : [{ title: 'Paid', key: 'paid', width: 190, render: (_t: unknown, row: LineRow) => paidColumn(row) }]),
     {
       key: 'action',
       width: 90,
@@ -279,6 +304,9 @@ const BonusRunView = ({ match, history }: Props) => {
                   <Tag color={BONUS_RUN_STATUS_COLORS[status]}>{BonusRunStatusNames[status] ?? run.status}</Tag>
                 ),
               },
+              run.submittedAt
+                ? { key: 'submitted', label: 'Submitted On', children: formatPaymentDate(run.submittedAt) }
+                : null,
               run.approvedAt
                 ? { key: 'approved', label: 'Approved On', children: formatPaymentDate(run.approvedAt) }
                 : null,
@@ -340,6 +368,14 @@ const BonusRunView = ({ match, history }: Props) => {
           message={`${notOnSalary.length} bonus(es) are not on a salary yet. They are added when the ${formatPayrollMonth(run.salaryMonth)} salaries are created; someone with no salary that month can be paid separately.`}
         />
       ) : null}
+      {isDraft && run.returnReason ? (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message={`Returned on ${formatPaymentDate(run.returnedAt)}: ${run.returnReason}`}
+        />
+      ) : null}
       <Collapse className="visitor-form-sections" defaultActiveKey={['run', 'lines']} items={sections} />
       <Space wrap style={{ marginTop: 16, width: '100%', justifyContent: 'flex-end' }}>
         <Button onClick={() => history.push(paths.bonusesPath)}>Back</Button>
@@ -348,7 +384,7 @@ const BonusRunView = ({ match, history }: Props) => {
             Receipts
           </Button>
         ) : null}
-        {canManageBonuses && (isDraft || isApproved) ? (
+        {canManageBonuses && (isDraft || isSubmitted || isApproved) ? (
           <Popconfirm
             title={
               withSalary && isApproved
@@ -380,17 +416,51 @@ const BonusRunView = ({ match, history }: Props) => {
             </Popconfirm>
           </>
         ) : null}
-        {isDraft && canApproveBonuses ? (
+        {canEditLines ? (
           <Popconfirm
-            title={`Approve ${lines.length} bonuses totalling ${formatAmount(run.total)}?`}
-            onConfirm={() => runAction(approve({ variables: { _id: run._id as string } }), 'Run approved')}
-            okText="Approve"
+            title="Submit this run for approval? It can't be changed while it waits."
+            onConfirm={() => runAction(submitRun({ variables: { _id: run._id as string } }), 'Run submitted')}
+            okText="Submit"
             cancelText="No"
           >
-            <Button type="primary" loading={approving}>
-              Approve
+            <Button type="primary" loading={submitting}>
+              Submit for Approval
             </Button>
           </Popconfirm>
+        ) : null}
+        {isSubmitted && canManageBonuses ? (
+          <Popconfirm
+            title="Withdraw this run back to draft?"
+            onConfirm={() => runAction(withdraw({ variables: { _id: run._id as string } }), 'Run withdrawn')}
+            okText="Withdraw"
+            cancelText="No"
+          >
+            <Button loading={withdrawing}>Withdraw</Button>
+          </Popconfirm>
+        ) : null}
+        {isSubmitted && canApproveBonuses ? (
+          <>
+            <Button
+              danger
+              loading={returning}
+              onClick={() => {
+                returnForm.resetFields();
+                setReturnOpen(true);
+              }}
+            >
+              Return
+            </Button>
+            <Popconfirm
+              title={`Approve ${lines.length} bonuses totalling ${formatAmount(run.total)}?`}
+              onConfirm={() => runAction(approve({ variables: { _id: run._id as string } }), 'Run approved')}
+              okText="Approve"
+              cancelText="No"
+            >
+              <Button type="primary" loading={approving}>
+                Approve
+              </Button>
+            </Popconfirm>
+          </>
         ) : null}
         {isApproved && !withSalary && canManageBonuses ? (
           <Button type="primary" onClick={() => openModal('paid')}>
@@ -399,6 +469,27 @@ const BonusRunView = ({ match, history }: Props) => {
         ) : null}
       </Space>
       <AuditInfo record={run} />
+
+      <Modal
+        title="Return Bonus Run"
+        open={returnOpen}
+        okText="Return to Draft"
+        okButtonProps={{ danger: true }}
+        confirmLoading={returning}
+        onOk={handleReturn}
+        onCancel={() => setReturnOpen(false)}
+        forceRender
+      >
+        <Form form={returnForm} layout="vertical" style={{ width: '100%' }}>
+          <Form.Item
+            name="returnReason"
+            label="What needs changing"
+            rules={[{ required: true, message: 'Please say what needs changing.' }]}
+          >
+            <Input.TextArea rows={3} />
+          </Form.Item>
+        </Form>
+      </Modal>
 
       <Modal
         title={modal && modal !== 'edit' ? modalTitles[modal] : ''}

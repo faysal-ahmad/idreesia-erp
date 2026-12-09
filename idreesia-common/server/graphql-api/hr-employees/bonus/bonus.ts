@@ -31,7 +31,14 @@ type BonusRunType {
   # MM-yyyy: the salary month a with-salary run is paid in.
   salaryMonth: String
   remarks: String
+  # draft, submitted, approved, paid or cancelled
   status: String
+  submittedAt: String
+  submittedBy: String
+  # Set when a submitted run was returned to draft.
+  returnedAt: String
+  returnedBy: String
+  returnReason: String
   approvedAt: String
   approvedBy: String
   paidOn: String
@@ -152,6 +159,12 @@ extend type Mutation {
     @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
   removeBonusLine(_id: String!): Boolean
     @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
+  submitBonusRun(_id: String!): BonusRunType
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
+  withdrawBonusRun(_id: String!): BonusRunType
+    @checkPermissions(permissions: [HR_MANAGE_PAYROLL])
+  returnBonusRun(_id: String!, returnReason: String!): BonusRunType
+    @checkPermissions(permissions: [HR_APPROVE_BONUSES])
   approveBonusRun(_id: String!): BonusRunType
     @checkPermissions(permissions: [HR_APPROVE_BONUSES])
   markBonusRunPaid(_id: String!, paidOn: String): BonusRunType

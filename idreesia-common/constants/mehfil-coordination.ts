@@ -1,0 +1,49 @@
+import Permissions from './permissions';
+
+export interface MehfilCoordinationPermissionInfo {
+  /** The permission string, e.g. "mehfil-coordination-view-karkuns". */
+  key: string;
+  name: string;
+  description: string;
+}
+
+export interface MehfilCoordinationPermissionGroup {
+  featureKey: string;
+  featureName: string;
+  permissions: MehfilCoordinationPermissionInfo[];
+}
+
+/*
+ * The permissions of the Mehfil Coordination module, grouped as its
+ * Permissions page shows them. Keep them in step with
+ * `MehfilCoordinationPermissionsData` in the Admin permission picker.
+ */
+export const MehfilCoordinationPermissionCatalog: MehfilCoordinationPermissionGroup[] = [
+  {
+    featureKey: 'karkuns',
+    featureName: 'Karkuns',
+    permissions: [
+      {
+        key: Permissions.MEHFIL_COORDINATION_VIEW_KARKUNS,
+        name: 'View Karkuns',
+        description: 'See the karkuns of every city',
+      },
+      {
+        key: Permissions.MEHFIL_COORDINATION_MANAGE_KARKUNS,
+        name: 'Manage Karkuns',
+        description: 'Add, edit and manage the karkuns of every city',
+      },
+    ],
+  },
+  {
+    featureKey: 'administration',
+    featureName: 'Administration',
+    permissions: [
+      {
+        key: Permissions.MEHFIL_COORDINATION_MANAGE_PERMISSIONS,
+        name: 'Manage Mehfil Coordination Permissions',
+        description: 'See who holds each Mehfil Coordination permission, and add or remove users, groups and committees',
+      },
+    ],
+  },
+];

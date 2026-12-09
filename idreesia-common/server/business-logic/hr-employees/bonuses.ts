@@ -514,19 +514,74 @@ export async function detachBonusesFromSalaries(salaryIds: string[], user: UserR
 // Status moves
 // ---------------------------------------------------------------------------
 
-/** Locks the lines. A with-salary run goes onto existing salary rows now. */
+async function assertRunHasLines(_id: string) {
+  if ((await Bonuses.find({ runId: _id }).countAsync()) === 0) {
+    throw hrError('BAD_USER_INPUT', 'This bonus run has nobody in it.');
+  }
+}
+
+/** Sends a draft for approval. It can't be changed until it comes back. */
+export async function submitBonusRun(_id: string, user: UserRef) {
+  return runInTransaction(async () => {
+    await requireRun(_id);
+    await assertRunHasLines(_id);
+    const fields = {
+      status: BonusRunStatus.SUBMITTED,
+      submittedAt: new Date(),
+      submittedBy: user._id,
+    };
+    await moveStatus(BonusRuns as never, _id, [BonusRunStatus.DRAFT], fields, user, 'This bonus run');
+    await audit(EntityType.HR_BONUS_RUN, _id, OperationType.UPDATE, user, fields);
+    return BonusRuns.findOneAsync(_id);
+  });
+}
+
+/** Takes a submitted run back to draft, to change it before it is approved. */
+export async function withdrawBonusRun(_id: string, user: UserRef) {
+  return runInTransaction(async () => {
+    await requireRun(_id);
+    const fields = { status: BonusRunStatus.DRAFT };
+    await moveStatus(BonusRuns as never, _id, [BonusRunStatus.SUBMITTED], fields, user, 'This bonus run');
+    await audit(EntityType.HR_BONUS_RUN, _id, OperationType.UPDATE, user, fields);
+    return BonusRuns.findOneAsync(_id);
+  });
+}
+
+/** Sends a submitted run back to draft, saying what needs changing. */
+export async function returnBonusRun(
+  _id: string,
+  returnReason: string | null | undefined,
+  user: UserRef
+) {
+  return runInTransaction(async () => {
+    await requireRun(_id);
+    const reason = requireText(returnReason, 'The reason');
+    const fields = {
+      status: BonusRunStatus.DRAFT,
+      returnedAt: new Date(),
+      returnedBy: user._id,
+      returnReason: reason,
+    };
+    await moveStatus(BonusRuns as never, _id, [BonusRunStatus.SUBMITTED], fields, user, 'This bonus run');
+    await audit(EntityType.HR_BONUS_RUN, _id, OperationType.UPDATE, user, fields);
+    return BonusRuns.findOneAsync(_id);
+  });
+}
+
+/**
+ * Approves a submitted run, which locks the lines. A with-salary run goes
+ * onto existing salary rows now.
+ */
 export async function approveBonusRun(_id: string, user: UserRef) {
   return runInTransaction(async () => {
     const run = await requireRun(_id);
-    if ((await Bonuses.find({ runId: _id }).countAsync()) === 0) {
-      throw hrError('BAD_USER_INPUT', 'This bonus run has nobody in it.');
-    }
+    await assertRunHasLines(_id);
     const fields = {
       status: BonusRunStatus.APPROVED,
       approvedAt: new Date(),
       approvedBy: user._id,
     };
-    await moveStatus(BonusRuns as never, _id, [BonusRunStatus.DRAFT], fields, user, 'This bonus run');
+    await moveStatus(BonusRuns as never, _id, [BonusRunStatus.SUBMITTED], fields, user, 'This bonus run');
     await audit(EntityType.HR_BONUS_RUN, _id, OperationType.UPDATE, user, fields);
     if (run.paymentMode === BonusPaymentMode.WITH_SALARY && run.salaryMonth) {
       const approved = (await BonusRuns.findOneAsync(_id))!;
@@ -604,7 +659,7 @@ export async function payBonusLineSeparately(
 }
 
 /**
- * Cancels a draft or approved run. A with-salary run's bonuses come off the
+ * Cancels a draft, submitted or approved run. A with-salary run's bonuses come off the
  * salary rows they were added to, which is only allowed while those rows can
  * still be edited (this month and last), and not once any was paid separately.
  */
@@ -633,7 +688,7 @@ export async function cancelBonusRun(_id: string, user: UserRef) {
     await moveStatus(
       BonusRuns as never,
       _id,
-      [BonusRunStatus.DRAFT, BonusRunStatus.APPROVED] as BonusRunStatusValue[],
+      [BonusRunStatus.DRAFT, BonusRunStatus.SUBMITTED, BonusRunStatus.APPROVED] as BonusRunStatusValue[],
       fields,
       user,
       'This bonus run'

@@ -17,6 +17,8 @@ export const MOBILE_CURRENT_USER: TypedDocumentNode<
       email
       twoFactorEnabled
       permissions
+      # Opens My Employment Info.
+      isCurrentEmployee
       karkun {
         _id
         sharedData {

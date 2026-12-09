@@ -30,12 +30,18 @@ import type {
   RemoveBonusLineMutationVariables,
   RemoveBonusTypeMutation,
   RemoveBonusTypeMutationVariables,
+  ReturnBonusRunMutation,
+  ReturnBonusRunMutationVariables,
+  SubmitBonusRunMutation,
+  SubmitBonusRunMutationVariables,
   UpdateBonusLineMutation,
   UpdateBonusLineMutationVariables,
   UpdateBonusRunMutation,
   UpdateBonusRunMutationVariables,
   UpdateBonusTypeMutation,
   UpdateBonusTypeMutationVariables,
+  WithdrawBonusRunMutation,
+  WithdrawBonusRunMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
 
 import {
@@ -132,6 +138,11 @@ const RUN_FIELDS = gql`
     salaryMonth
     remarks
     status
+    submittedAt
+    submittedBy
+    returnedAt
+    returnedBy
+    returnReason
     approvedAt
     approvedBy
     paidOn
@@ -325,6 +336,39 @@ export const REMOVE_BONUS_LINE: TypedDocumentNode<
 > = gql`
   mutation removeBonusLine($_id: String!) {
     removeBonusLine(_id: $_id)
+  }
+`;
+
+export const SUBMIT_BONUS_RUN: TypedDocumentNode<
+  SubmitBonusRunMutation,
+  SubmitBonusRunMutationVariables
+> = gql`
+  mutation submitBonusRun($_id: String!) {
+    submitBonusRun(_id: $_id) {
+      _id
+    }
+  }
+`;
+
+export const WITHDRAW_BONUS_RUN: TypedDocumentNode<
+  WithdrawBonusRunMutation,
+  WithdrawBonusRunMutationVariables
+> = gql`
+  mutation withdrawBonusRun($_id: String!) {
+    withdrawBonusRun(_id: $_id) {
+      _id
+    }
+  }
+`;
+
+export const RETURN_BONUS_RUN: TypedDocumentNode<
+  ReturnBonusRunMutation,
+  ReturnBonusRunMutationVariables
+> = gql`
+  mutation returnBonusRun($_id: String!, $returnReason: String!) {
+    returnBonusRun(_id: $_id, returnReason: $returnReason) {
+      _id
+    }
   }
 `;
 

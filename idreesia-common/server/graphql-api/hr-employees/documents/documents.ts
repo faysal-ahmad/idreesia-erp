@@ -22,6 +22,7 @@ type HrDocumentRevisionType {
   version: Int
 
   fileCount: Int
+  document: HrDocumentType
 
   createdAt: String
   createdBy: String
@@ -69,6 +70,17 @@ type PagedHrDocumentType {
   data: [HrDocumentType]
 }
 
+type PagedHrDocumentRevisionType {
+  totalResults: Int
+  data: [HrDocumentRevisionType]
+}
+
+# How many revisions of one document category wait for approval.
+type HrDocumentPendingCountType {
+  category: String
+  count: Int
+}
+
 type HrDocumentAcknowledgementType {
   _id: String
   documentId: String
@@ -107,6 +119,18 @@ extend type Query {
   allHrDocuments: [HrDocumentType]
     @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
   hrDocumentById(_id: String!): HrDocumentType
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
+  hrDocumentRevisionById(_id: String!): HrDocumentRevisionType
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
+  # Revisions waiting for approval, oldest first; category narrows them to one.
+  pagedPendingHrDocumentRevisions(
+    category: String
+    pageIndex: String
+    pageSize: String
+  ): PagedHrDocumentRevisionType
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
+  # Per document category, how many revisions wait for approval.
+  hrDocumentRevisionsPendingCounts: [HrDocumentPendingCountType]
     @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
   hrDocumentAcknowledgementStatus(documentId: String!): [HrDocumentAudienceType]
     @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])

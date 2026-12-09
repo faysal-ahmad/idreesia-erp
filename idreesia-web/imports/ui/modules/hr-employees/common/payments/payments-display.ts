@@ -46,6 +46,7 @@ export const WRITE_OFF_STATUS_COLORS: Record<LoanWriteOffStatusValue, string> = 
 
 export const BONUS_RUN_STATUS_COLORS: Record<BonusRunStatusValue, string> = {
   draft: 'gold',
+  submitted: 'orange',
   approved: 'blue',
   paid: 'green',
   cancelled: 'default',

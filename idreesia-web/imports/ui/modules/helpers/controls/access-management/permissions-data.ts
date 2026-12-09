@@ -168,6 +168,37 @@ export const HrKarkunsPermissionsData: PermissionNode = {
   ],
 };
 
+export const MehfilCoordinationPermissionsData: PermissionNode = {
+  title: 'Mehfil Coordination',
+  key: 'module-mehfil-coordination',
+  children: [
+    {
+      title: 'Karkuns',
+      key: 'module-mehfil-coordination-karkuns',
+      children: [
+        {
+          title: 'View Karkuns',
+          key: PermissionConstants.MEHFIL_COORDINATION_VIEW_KARKUNS,
+        },
+        {
+          title: 'Manage Karkuns',
+          key: PermissionConstants.MEHFIL_COORDINATION_MANAGE_KARKUNS,
+        },
+      ],
+    },
+    {
+      title: 'Administration',
+      key: 'module-mehfil-coordination-administration',
+      children: [
+        {
+          title: 'Manage Mehfil Coordination Permissions',
+          key: PermissionConstants.MEHFIL_COORDINATION_MANAGE_PERMISSIONS,
+        },
+      ],
+    },
+  ],
+};
+
 export const HrEmployeesPermissionsData: PermissionNode = {
   title: 'HR - Employees',
   key: 'module-hr-employees',

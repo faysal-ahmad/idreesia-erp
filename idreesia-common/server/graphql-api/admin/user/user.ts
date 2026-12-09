@@ -31,6 +31,8 @@ type UserType {
 
   person: PersonType
   karkun: PersonType
+  # A current employee (HR - Employees): opens My Employment Info on mobile.
+  isCurrentEmployee: Boolean
 }
 
 type TwoFactorSetupType {

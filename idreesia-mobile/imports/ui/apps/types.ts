@@ -31,4 +31,6 @@ export interface ModuleDefinition {
   /** ModulePaths value, e.g. ModulePaths.security. */
   path: string;
   features: FeatureDefinition[];
+  /** Only for current employees (HR - Employees); hidden from everyone else. */
+  employeesOnly?: boolean;
 }

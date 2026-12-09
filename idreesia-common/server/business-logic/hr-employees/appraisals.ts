@@ -7,6 +7,7 @@ import {
   APPRAISAL_RATING_MIN,
   APPRAISAL_TYPES,
   AcknowledgementMethod,
+  type AcknowledgementMethodValue,
   AppraisalStatus,
   AppraisalType,
   DEFAULT_APPRAISAL_RATING_LABELS,
@@ -447,12 +448,16 @@ export async function reviewAppraisal(
   });
 }
 
-/** HR records that the employee has seen the reviewed appraisal. */
+/**
+ * Records that the employee has seen the reviewed appraisal: by HR, or by the
+ * employee themselves ('self', from the mobile app).
+ */
 export async function recordAppraisalAcknowledgement(
   _id: string,
   acknowledgedOn: DateInput,
   employeeComments: string | null | undefined,
-  user: ActingUser
+  user: ActingUser,
+  method: AcknowledgementMethodValue = AcknowledgementMethod.HR_RECORDED
 ) {
   return runInTransaction(async () => {
     const appraisal = await requireAppraisal(_id);
@@ -468,7 +473,7 @@ export async function recordAppraisalAcknowledgement(
       {
         status: AppraisalStatus.ACKNOWLEDGED,
         acknowledgedAt: date,
-        ackMethod: AcknowledgementMethod.HR_RECORDED,
+        ackMethod: method,
         ackRecordedBy: user._id,
         ...(comments ? { employeeComments: comments } : {}),
       },

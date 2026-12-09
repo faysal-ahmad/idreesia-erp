@@ -4,6 +4,7 @@ export {
   AdminPermissionsData,
   HrKarkunsPermissionsData,
   HrEmployeesPermissionsData,
+  MehfilCoordinationPermissionsData,
   SecurityPermissionsData,
   CorrespondencePermissionsData,
   PurchasingPermissionsData,

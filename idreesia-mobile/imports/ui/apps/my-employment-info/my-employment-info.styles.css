@@ -1,0 +1,105 @@
+/* My Employment Info (apps/my-employment-info). Loaded from client/main.tsx.
+   A summary card, compact field rows and lists, like the visitor detail screen. */
+
+.mei-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 12px 10px;
+  padding: 16px;
+  border-radius: var(--app-radius-medium);
+  background: var(--app-color-surface);
+  text-align: center;
+}
+
+.mei-summary-compact {
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.mei-photo {
+  display: block;
+  width: 160px;
+  height: 160px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--app-radius-large);
+  background: var(--app-color-surface-muted);
+  box-shadow: var(--app-elevation);
+}
+
+.mei-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mei-no-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-color-text-weak);
+  font-size: 64px;
+  box-shadow: none;
+}
+
+.mei-name {
+  margin: 12px 0 0;
+  font-size: 1.1765rem; /* 20px */
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.mei-summary-compact .mei-name {
+  margin-top: 0;
+}
+
+.mei-subtitle {
+  margin: 2px 0 0;
+  color: var(--app-color-text-secondary);
+  font-size: 0.8824rem; /* 15px */
+}
+
+.mei-status {
+  margin-top: 8px;
+}
+
+.mei-fields {
+  margin: 0 12px;
+  padding: 2px 14px;
+  border-radius: var(--app-radius-medium);
+  background: var(--app-color-surface);
+}
+
+.mei-field {
+  display: grid;
+  grid-template-columns: 7.2em 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--app-color-border);
+  font-size: 0.8824rem; /* 15px */
+  line-height: 1.4;
+}
+
+.mei-field:last-child {
+  border-bottom: 0;
+}
+
+.mei-field dt {
+  color: var(--app-color-text-secondary);
+  font-size: 0.8235rem; /* 14px */
+}
+
+.mei-field dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.mei-list {
+  margin-top: 14px;
+}

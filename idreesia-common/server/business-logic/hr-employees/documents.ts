@@ -3,6 +3,7 @@ import { addMonths, endOfDay, startOfDay } from 'date-fns';
 import { EntityType, OperationType } from 'meteor/idreesia-common/constants/audit';
 import {
   AcknowledgementMethod,
+  type AcknowledgementMethodValue,
   HR_DOCUMENT_CATEGORIES,
   HrDocumentRevisionStatus,
   HrDocumentStatus,
@@ -320,6 +321,59 @@ export async function searchHrDocuments(filter: HrDocumentFilter = {}) {
 }
 
 // ---------------------------------------------------------------------------
+// Revisions waiting for approval
+// ---------------------------------------------------------------------------
+
+/** Submitted revisions with their documents, oldest submission first. */
+async function submittedRevisions() {
+  const revisions = (await HrDocumentRevisions.find(
+    { status: HrDocumentRevisionStatus.SUBMITTED },
+    { sort: { submittedAt: 1, _id: 1 } }
+  ).fetchAsync()) as HrDocumentRevisionDocument[];
+  const documentIds = [...new Set(revisions.map(revision => revision.documentId))];
+  const documents = documentIds.length
+    ? ((await HrDocuments.find({ _id: { $in: documentIds } }).fetchAsync()) as HrDocumentDocument[])
+    : [];
+  const byId = new Map(documents.map(document => [document._id, document]));
+  return revisions
+    .map(revision => ({ revision, document: byId.get(revision.documentId) }))
+    .filter((row): row is { revision: HrDocumentRevisionDocument; document: HrDocumentDocument } =>
+      Boolean(row.document)
+    );
+}
+
+export interface PendingHrDocumentRevisionFilter {
+  category?: string | null;
+  pageIndex?: string | number | null;
+  pageSize?: string | number | null;
+}
+
+/** Revisions waiting for approval, optionally of one document category, with paging. */
+export async function searchPendingHrDocumentRevisions(filter: PendingHrDocumentRevisionFilter = {}) {
+  const rows = (await submittedRevisions()).filter(
+    row => !filter.category || row.document.category === filter.category
+  );
+  const pageIndex = Math.max(0, Number(filter.pageIndex ?? 0) || 0);
+  const pageSize = Math.min(200, Math.max(1, Number(filter.pageSize ?? 20) || 20));
+  return {
+    totalResults: rows.length,
+    data: rows.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize).map(row => row.revision),
+  };
+}
+
+/** How many revisions wait for approval in each document category that has any. */
+export async function countPendingHrDocumentRevisions() {
+  const counts = new Map<string, number>();
+  for (const { document } of await submittedRevisions()) {
+    counts.set(document.category, (counts.get(document.category) ?? 0) + 1);
+  }
+  return HR_DOCUMENT_CATEGORIES.filter(category => counts.has(category)).map(category => ({
+    category,
+    count: counts.get(category)!,
+  }));
+}
+
+// ---------------------------------------------------------------------------
 // Revisions
 // ---------------------------------------------------------------------------
 
@@ -628,14 +682,15 @@ export async function getHrDocumentAudience(documentId: string): Promise<string[
 
 /**
  * Records that these people have acknowledged the document's current
- * revision. People who already have are skipped. Returns how many were
- * recorded.
+ * revision: by HR, or by an employee themselves ('self', from the mobile
+ * app). People who already have are skipped. Returns how many were recorded.
  */
 export async function recordHrDocumentAcknowledgements(
   documentId: string,
   personIds: string[],
   acknowledgedOn: DateInput,
-  user: ActingUser
+  user: ActingUser,
+  method: AcknowledgementMethodValue = AcknowledgementMethod.HR_RECORDED
 ) {
   return runInTransaction(async () => {
     const document = await requireDocument(documentId);
@@ -677,7 +732,7 @@ export async function recordHrDocumentAcknowledgements(
         revisionId,
         personId,
         acknowledgedAt: date,
-        method: AcknowledgementMethod.HR_RECORDED,
+        method,
         recordedBy: user._id,
         createdAt: now,
         createdBy: user._id,
@@ -690,6 +745,7 @@ export async function recordHrDocumentAcknowledgements(
         revisionId,
         personIds: added,
         acknowledgedAt: date,
+        method,
       });
     }
     return added.length;

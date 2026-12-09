@@ -19,9 +19,12 @@ import {
   regenerateBonusRun,
   removeBonusLine,
   removeBonusType,
+  returnBonusRun,
   searchBonusRuns,
+  submitBonusRun,
   updateBonusLine,
   updateBonusType,
+  withdrawBonusRun,
 } from './bonuses';
 import { createMonthlySalaries } from './create-monthly-salaries';
 import { deleteSalaries } from './salaries';
@@ -76,6 +79,12 @@ const newRun = (values: Record<string, unknown> = {}) =>
     } as any,
     user
   );
+
+/** Approval needs a submitted run. */
+const submitAndApprove = async (runId: string) => {
+  await submitBonusRun(runId, user);
+  return approveBonusRun(runId, user);
+};
 
 const linesOf = async (runId: string) =>
   (await Bonuses.find({ runId }, { sort: { personId: 1 } }).fetchAsync()).map(line => ({
@@ -154,7 +163,7 @@ describe('adjusting a draft', () => {
   it('locks the lines once approved', async () => {
     const run = await newRun();
     const line = await Bonuses.findOneAsync({ runId: run!._id });
-    await approveBonusRun(run!._id, user);
+    await submitAndApprove(run!._id);
     await expect(updateBonusLine(line!._id, { amount: 1 }, user)).rejects.toMatchObject({
       extensions: { code: 'CONFLICT' },
     });
@@ -163,12 +172,70 @@ describe('adjusting a draft', () => {
     });
   });
 
-  it('refuses approving an empty run', async () => {
+  it('refuses submitting or approving an empty run', async () => {
     const run = await newRun();
     await Bonuses.removeAsync({ runId: run!._id });
+    await expect(submitBonusRun(run!._id, user)).rejects.toMatchObject({
+      extensions: { code: 'BAD_USER_INPUT' },
+    });
     await expect(approveBonusRun(run!._id, user)).rejects.toMatchObject({
       extensions: { code: 'BAD_USER_INPUT' },
     });
+  });
+});
+
+describe('submitting for approval', () => {
+  it('approves only a submitted run', async () => {
+    const run = await newRun();
+    await expect(approveBonusRun(run!._id, user)).rejects.toMatchObject({
+      extensions: { code: 'CONFLICT' },
+    });
+    expect(await submitBonusRun(run!._id, user)).toMatchObject({
+      status: 'submitted',
+      submittedBy: 'u1',
+    });
+    expect(await approveBonusRun(run!._id, user)).toMatchObject({ status: 'approved' });
+  });
+
+  it('locks a submitted run until it comes back to draft', async () => {
+    const run = await newRun();
+    const line = await Bonuses.findOneAsync({ runId: run!._id });
+    await submitBonusRun(run!._id, user);
+    await expect(updateBonusLine(line!._id, { amount: 1 }, user)).rejects.toMatchObject({
+      extensions: { code: 'CONFLICT' },
+    });
+    await expect(submitBonusRun(run!._id, user)).rejects.toMatchObject({
+      extensions: { code: 'CONFLICT' },
+    });
+
+    expect(await withdrawBonusRun(run!._id, user)).toMatchObject({ status: 'draft' });
+    await updateBonusLine(line!._id, { amount: 1 }, user);
+    await expect(withdrawBonusRun(run!._id, user)).rejects.toMatchObject({
+      extensions: { code: 'CONFLICT' },
+    });
+  });
+
+  it('is returned to draft with a reason, then resubmitted', async () => {
+    const run = await newRun();
+    await submitBonusRun(run!._id, user);
+    await expect(returnBonusRun(run!._id, ' ', user)).rejects.toMatchObject({
+      extensions: { code: 'BAD_USER_INPUT' },
+    });
+    expect(await returnBonusRun(run!._id, 'Check the amounts', user)).toMatchObject({
+      status: 'draft',
+      returnedBy: 'u1',
+      returnReason: 'Check the amounts',
+    });
+    await expect(returnBonusRun(run!._id, 'Again', user)).rejects.toMatchObject({
+      extensions: { code: 'CONFLICT' },
+    });
+    expect(await submitAndApprove(run!._id)).toMatchObject({ status: 'approved' });
+  });
+
+  it('can be cancelled while submitted', async () => {
+    const run = await newRun();
+    await submitBonusRun(run!._id, user);
+    expect(await cancelBonusRun(run!._id, user)).toMatchObject({ status: 'cancelled' });
   });
 });
 
@@ -178,7 +245,7 @@ describe('paid separately', () => {
     await expect(markBonusRunPaid(run!._id, null, user)).rejects.toMatchObject({
       extensions: { code: 'CONFLICT' },
     });
-    await approveBonusRun(run!._id, user);
+    await submitAndApprove(run!._id);
     const paid = await markBonusRunPaid(run!._id, new Date('2024-04-08T10:00:00Z'), user);
     expect(paid).toMatchObject({ status: 'paid' });
     expect(await Bonuses.find({ runId: run!._id, paidOn: { $exists: false } }).countAsync()).toBe(0);
@@ -192,7 +259,7 @@ describe('paid separately', () => {
 describe('paid with salary', () => {
   it('goes onto existing rows at approval and new rows when they are created', async () => {
     const run = await newRun({ paymentMode: 'with-salary', salaryMonth: '03-2024' });
-    await approveBonusRun(run!._id, user);
+    await submitAndApprove(run!._id);
 
     // a already has a March row: the bonus is on it now.
     const rowA = (await Salaries.findOneAsync({ karkunId: 'a', month: '03-2024' }))!;
@@ -216,7 +283,7 @@ describe('paid with salary', () => {
 
   it('pays someone with no salary row separately', async () => {
     const run = await newRun({ paymentMode: 'with-salary', salaryMonth: '03-2024' });
-    await approveBonusRun(run!._id, user);
+    await submitAndApprove(run!._id);
     const lineB = (await Bonuses.findOneAsync({ runId: run!._id, personId: 'b' }))!;
     await payBonusLineSeparately(lineB._id, null, user);
     expect((await BonusRuns.findOneAsync(run!._id))?.status).toBe('paid');
@@ -227,7 +294,7 @@ describe('paid with salary', () => {
 
   it('cancelling takes the bonuses off the salary rows', async () => {
     const run = await newRun({ paymentMode: 'with-salary', salaryMonth: '03-2024' });
-    await approveBonusRun(run!._id, user);
+    await submitAndApprove(run!._id);
     await cancelBonusRun(run!._id, user);
     const rowA = (await Salaries.findOneAsync({ karkunId: 'a', month: '03-2024' }))!;
     expect(rowA.bonuses).toEqual([]);
@@ -237,7 +304,7 @@ describe('paid with salary', () => {
 
   it('cannot be cancelled once its salary rows can no longer be edited', async () => {
     const run = await newRun({ paymentMode: 'with-salary', salaryMonth: '03-2024' });
-    await approveBonusRun(run!._id, user);
+    await submitAndApprove(run!._id);
     vi.setSystemTime(new Date('2024-05-02T10:00:00Z'));
     await expect(cancelBonusRun(run!._id, user)).rejects.toMatchObject({
       extensions: { code: 'CONFLICT' },
@@ -246,7 +313,7 @@ describe('paid with salary', () => {
 
   it('cannot be cancelled once a bonus was paid separately', async () => {
     const run = await newRun({ paymentMode: 'with-salary', salaryMonth: '04-2024' });
-    await approveBonusRun(run!._id, user);
+    await submitAndApprove(run!._id);
     const lineB = (await Bonuses.findOneAsync({ runId: run!._id, personId: 'b' }))!;
     await payBonusLineSeparately(lineB._id, null, user);
     await expect(cancelBonusRun(run!._id, user)).rejects.toMatchObject({

@@ -153,6 +153,16 @@ import PurchasingUserGroupSchema from './purchasing/user-group/user-group';
 import PurchasingUserGroupResolvers from './purchasing/user-group/resolvers';
 
 /**
+ * Schema and Resolvers for the Mehfil Coordination module
+ */
+import MehfilCoordinationKarkunSchema from './mehfil-coordination/karkun/karkun';
+import MehfilCoordinationKarkunResolvers from './mehfil-coordination/karkun/resolvers';
+import MehfilCoordinationPermissionSchema from './mehfil-coordination/permission/permission';
+import MehfilCoordinationPermissionResolvers from './mehfil-coordination/permission/resolvers';
+import MehfilCoordinationUserGroupSchema from './mehfil-coordination/user-group/user-group';
+import MehfilCoordinationUserGroupResolvers from './mehfil-coordination/user-group/resolvers';
+
+/**
  * Schema and Resolvers for the Stores module's use of Purchasing
  */
 import StoreRequisitionSchema from './stores/purchasing/store-requisition/store-requisition';
@@ -216,6 +226,8 @@ import EmployeeRosterSchema from './hr-employees/employee-roster/employee-roster
 import EmployeeRosterResolvers from './hr-employees/employee-roster/resolvers';
 import EmploymentSchema from './hr-employees/employment/employment';
 import EmploymentResolvers from './hr-employees/employment/resolvers';
+import HrSelfServiceSchema from './hr-employees/self-service/self-service';
+import HrSelfServiceResolvers from './hr-employees/self-service/resolvers';
 import LeaveSchema from './hr-employees/leave/leave';
 import LeaveResolvers from './hr-employees/leave/resolvers';
 import LoanSchema from './hr-employees/loan/loan';
@@ -428,6 +440,7 @@ const typeDefs = [
   JobSchema,
   EmployeeRosterSchema,
   EmploymentSchema,
+  HrSelfServiceSchema,
   LeaveSchema,
   LoanSchema,
   BonusSchema,
@@ -491,6 +504,9 @@ const typeDefs = [
   PurchasingPermissionSchema,
   PurchasingKarkunSchema,
   PurchasingUserGroupSchema,
+  MehfilCoordinationKarkunSchema,
+  MehfilCoordinationPermissionSchema,
+  MehfilCoordinationUserGroupSchema,
   StoreRequisitionSchema,
   StoreOrderSchema,
   StoreReceiptSchema,
@@ -568,6 +584,7 @@ const resolvers = merge(
   JobResolvers,
   EmployeeRosterResolvers,
   EmploymentResolvers,
+  HrSelfServiceResolvers,
   LeaveResolvers,
   LoanResolvers,
   BonusResolvers,
@@ -630,6 +647,9 @@ const resolvers = merge(
   PurchasingPermissionResolvers,
   PurchasingKarkunResolvers,
   PurchasingUserGroupResolvers,
+  MehfilCoordinationKarkunResolvers,
+  MehfilCoordinationPermissionResolvers,
+  MehfilCoordinationUserGroupResolvers,
   StoreRequisitionResolvers,
   StoreOrderResolvers,
   StoreReceiptResolvers,

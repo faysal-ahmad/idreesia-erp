@@ -376,6 +376,66 @@ export async function getJobRosterDays(
   return { jobId, startDate, days };
 }
 
+export interface PersonRosterDay {
+  date: string;
+  dayOfWeek: DayOfWeek;
+  locked: boolean;
+  /** The job whose roster the person is on that day; null when not on one. */
+  jobId: string | null;
+  /** Approved leave covering the day, when on the roster. */
+  leave: LeaveKind | null;
+  attendance: EmployeeAttendanceStatus | null;
+  checkInAt: Date | null;
+}
+
+/**
+ * One person's roster day. A day up to today reads the locked roster (of
+ * whichever job they were on, locking their current job's day first, as the
+ * job roster does); a later day is composed from their current job and
+ * working days.
+ */
+export async function getPersonRosterDay(
+  person: PersonDocument,
+  date: string
+): Promise<PersonRosterDay> {
+  assertDate(date, 'date');
+  await ensureEmployeeRosterIndexes();
+  const locked = date <= todayInKarachi();
+  const currentJobId = person.employeeData?.jobId ?? null;
+
+  let jobId: string | null = null;
+  let entry: RosterEntry | null = null;
+  if (locked) {
+    if (currentJobId) await lockJobDays(currentJobId, date, date);
+    const record = (await EmployeeDayAttendances.findOneAsync({
+      date,
+      'employees.employeeId': person._id,
+    })) as unknown as DayAttendanceDocument | undefined;
+    entry = record?.employees.find(item => item.employeeId === person._id) ?? null;
+    jobId = entry ? record!.jobId : null;
+  } else if (
+    currentJobId &&
+    isEmployedOn(person, date) &&
+    worksOn(person, dayOfWeek(date))
+  ) {
+    jobId = currentJobId;
+    entry = { employeeId: person._id, name: '' };
+  }
+
+  const leaves = entry ? await approvedLeaves([person._id], date, date) : [];
+  return {
+    date,
+    dayOfWeek: dayOfWeek(date),
+    locked,
+    jobId,
+    leave: entry ? leaveOn(leaves, person._id, date) : null,
+    attendance: ATTENDANCE_STATUSES.includes(entry?.attendance as EmployeeAttendanceStatus)
+      ? (entry!.attendance as EmployeeAttendanceStatus)
+      : null,
+    checkInAt: entry?.checkInAt ?? null,
+  };
+}
+
 /** Whether a job has roster history, which keeps it from being deleted. */
 export async function jobHasRosterHistory(jobId: string) {
   const count = await EmployeeDayAttendances.find({

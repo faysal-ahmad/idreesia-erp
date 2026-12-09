@@ -29,7 +29,7 @@ services:
   # so RustFS stands in for it. Only path-style addressing is supported, so
   # S3 clients need forcePathStyle.
   rustfs:
-    image: rustfs/rustfs:1.0.3
+    image: rustfs/rustfs:1.0.7
     ports:
       # S3 API, for the public image URLs (and presigned URLs) the
       # browser opens via S3_PUBLIC_ENDPOINT=http://localhost:9000.

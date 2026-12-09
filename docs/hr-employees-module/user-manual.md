@@ -34,7 +34,12 @@ You see **HR - Employees** in the 381-A Operations menu only if you have at leas
 
 HR - Employees is for **paid employees in Multan**. Karkuns (volunteers) are managed in the separate **HR - Karkuns** module. Every employee is also a karkun, so an employee's personal details are shared between the two modules.
 
-HR - Employees works on the web only. There is no mobile app version yet.
+**In the mobile app:**
+- **My Employment Info** is for employees themselves. It shows only to current employees.
+  - They see their employment details, their attendance and their leave, and can apply for leave.
+  - They see their pay and loans, read and acknowledge their documents, and see their competences, training and reviewed appraisals.
+- **HR - Employees** is for HR staff and approvers. They approve leave, loans, write-offs, bonus runs and document revisions there, and look up employees (read-only). Their Home tab lists what is waiting for them.
+- Everything else is done on the web.
 
 ## 2. Finding your way around
 
@@ -58,7 +63,7 @@ How the pages work:
 
 ## 3. Setting up
 
-Setup lists need the *Manage Employees Setup Data* permission. Set them up before you start, in roughly this order.
+You need *View Setup Data* to see the Setup lists, and *Manage Setup Data* as well to add, change or remove anything in them, including Employment Settings and Quality Settings. Set them up before you start, in roughly this order.
 
 **Jobs** (Setup > Jobs). Each employee has one job.
 - Click **New Job** and enter the name, the Urdu name, the start and end time, and a description.
@@ -161,7 +166,9 @@ HR can't mark or change attendance by hand.
 
 ## 7. Leave
 
-Leave is entered and approved by HR. The employee's **Reports To** person is shown so HR knows whom to check with, but checking isn't required.
+HR enters leave for employees, and employees can also apply themselves in the mobile app (**My Employment Info > My leave**). Either way the request is **Submitted** and is approved here. The employee's **Reports To** person is shown so HR knows whom to check with, but checking isn't required.
+
+In the app, an employee must give a reason. They can **withdraw** their own request while it is still submitted, which cancels it. Once a request is decided, only HR can cancel it.
 
 **Entering a request**
 1. Go to **Leaves** and click **New Leave Request**.
@@ -264,11 +271,15 @@ Bonuses are given in **bonus runs**. For example, "Eid ul Fitr 2027" is one run 
 - change the run (**Edit Run**);
 - rebuild every line from current salaries (**Recalculate**, which overwrites your changes).
 
-**Approve** locks the lines.
+**Submit for Approval** sends the run to the approver. While it waits it is **Submitted** and can't be changed.
+- **Withdraw** takes it back to draft, for example to fix an amount.
+- The approver can **Return** it to draft, saying what needs changing. The reason shows at the top of the run until it is submitted again.
+
+The approver's **Approve** locks the lines. Only a submitted run can be approved.
 - **Separately paid runs:** print the receipts (**Receipts**), then click **Mark Paid**.
 - **With-salary runs:** the bonuses are added to that month's salary rows, including rows created later. The run becomes **Paid** by itself once everyone's bonus is on a salary. A person with no salary that month, for example because they left, shows **Not on salary yet**. Use **Pay separately** for them.
 
-**Cancel Run** works on draft and approved runs. You can't cancel one whose salary month is older than last month, or one where someone was already paid separately.
+**Cancel Run** works on draft, submitted and approved runs. You can't cancel one whose salary month is older than last month, or one where someone was already paid separately.
 
 ## 11. Quality: competences and the skills matrix
 
@@ -319,6 +330,7 @@ Only one revision can be open at a time. Approving a new revision replaces the p
 **Acknowledgements:**
 - The list shows everyone the document applies to, and whether they have acknowledged the current revision.
 - To record acknowledgements, tick the people who confirmed they have read it, click **Record Acknowledgement**, and choose the date.
+- Employees can also acknowledge a document themselves in the mobile app (**My Employment Info > My documents**), after opening its files. These are recorded as acknowledged by the employee, not by HR.
 - **A new revision needs everyone to acknowledge again.**
 
 **Reviews.** When a document is due for review and needs no change, click **Record Review**. This moves the next review date on. The list warns about documents due for review.
@@ -352,9 +364,11 @@ The **Confirm** window warns if the induction is not finished, but you can still
 | Submit | Appraisal staff | Every criterion must be rated. The overall rating (a weighted average) is worked out. |
 | Return to Draft | Reviewers | Sends it back with a reason. |
 | Review | Reviewers | Marks it reviewed. |
-| Record Acknowledgement | Appraisal staff | Records that the employee has seen it, the date, and their comments. |
+| Record Acknowledgement | Appraisal staff | Records that the employee has seen it, the date, and their comments. The employee can also acknowledge it themselves in the mobile app, with their own comments. |
 | Close | Reviewers | Finishes it. |
 | Cancel Appraisal | Appraisal staff | At any point before it is closed. |
+
+Employees see their appraisals in the mobile app (**My Employment Info > My development**) once they are reviewed, not while they are drafts or submitted.
 
 The **Appraisals** list opens on open appraisals. Courses recommended in a reviewed appraisal appear in the training needs (see [section 12](#12-quality-training)).
 
@@ -452,13 +466,14 @@ HR - Employees has no fixed roles. What you can do depends only on the **permiss
 |---|---|
 | View Employees | See employees and their history |
 | Manage Employees | Add and edit employees; hire, confirm, change job and pay, end employment |
-| Manage Employees Setup Data | All Setup lists, Employment Settings and Quality Settings |
+| View Setup Data | See all Setup lists, Employment Settings and Quality Settings |
+| Manage Setup Data | Add, edit and remove setup data and change Employment Settings and Quality Settings. Needs View Setup Data as well, to see them |
 | View Time & Attendance Data | See the job roster, the attendance report, and leave requests and balances |
 | Manage / Approve Leaves | Enter, check, cancel and adjust / approve and reject leave; either one also lets you see Time & Attendance data |
-| View / Manage Payroll | See loans, write-offs, bonus runs and salary sheets / request, pay out, repay and reschedule loans, request write-offs, create, edit, pay and cancel bonus runs, and create and edit salary rows |
+| View / Manage Payroll | See loans, write-offs, bonus runs and salary sheets / request, pay out, repay and reschedule loans, request write-offs, create, edit, submit, withdraw, pay and cancel bonus runs, and create and edit salary rows |
 | Approve Loans | Approve and reject loans and advances |
 | Approve Loan Write-offs | Approve and reject write-offs |
-| Approve Bonuses | Approve bonus runs |
+| Approve Bonuses | Approve or return submitted bonus runs |
 | View Quality Records | See every quality page except restricted NCRs and disciplinary records |
 | Manage Quality Records | Record, renew, verify and remove competences; plan, complete and cancel training sessions and record effectiveness; start and tick inductions; documents, revisions, who they apply to and acknowledgements; create, rate, submit, record acknowledgement and cancel appraisals; NCRs, their actions, and audits |
 | Approve Documents | Approve or return document revisions |

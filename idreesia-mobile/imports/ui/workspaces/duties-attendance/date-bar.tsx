@@ -9,10 +9,10 @@ interface Props {
   label: string;
   /** The date the picker opens on, YYYY-MM-DD. */
   value: string;
-  precision: 'day' | 'month';
+  precision: 'day' | 'month' | 'year';
   /** The latest date that can be picked or stepped to, YYYY-MM-DD. */
   max?: string;
-  stepLabel: string; // "day", "week", "month"
+  stepLabel: string; // "day", "week", "month", "year"
   onStep: (direction: -1 | 1) => void;
   onPick: (date: string) => void;
   disableNext?: boolean;

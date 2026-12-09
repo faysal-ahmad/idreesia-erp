@@ -79,6 +79,7 @@ type LeaveBalanceType {
   leaveTypeId: String
   leaveTypeName: String
   isPaid: Boolean
+  isActive: Boolean
   year: Int
   entitlement: Float
   carriedForward: Float

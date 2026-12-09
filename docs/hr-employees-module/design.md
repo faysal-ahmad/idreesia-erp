@@ -363,23 +363,24 @@ Collections:
 Logic (`bonuses.ts`):
 - **`createBonusRun`:** a draft with a line for everyone employed in the run month. The amount is that month's pay × value, or the fixed value. A with-salary run's salary month defaults to the next month.
 - **Draft edits:** `updateBonusRun` (name, payment mode, salary month, remarks), `regenerateBonusRun`, and `add/update/removeBonusLine`.
-- **`approveBonusRun`:** needs at least one line and locks the lines. A with-salary run also adds each line to the person's existing salary row for `salaryMonth`. Rows created later pick lines up through `attachBonusesToSalary`.
+- **`submitBonusRun`:** draft → submitted; needs at least one line. A submitted run can't be edited. **`withdrawBonusRun`** (payroll staff) and **`returnBonusRun`** (approver, with a required `returnReason`, kept with `returnedAt` / `returnedBy`) take it back to draft.
+- **`approveBonusRun`:** only from submitted; needs at least one line and locks the lines. A with-salary run also adds each line to the person's existing salary row for `salaryMonth`. Rows created later pick lines up through `attachBonusesToSalary`.
 - **Paid:**
   - a separate run moves through `markBonusRunPaid`;
   - a with-salary run becomes paid automatically once every line is on a salary row (`syncBonusRunPaid`);
   - `payBonusLineSeparately` handles a line whose person has no salary row.
-- **`cancelBonusRun`:** from draft or approved. It is blocked if any line was paid separately, or if a with-salary run's salary month is older than last month (`EDITABLE_SALARY_MONTHS = 2`). Otherwise it pulls the lines off the salary rows.
+- **`cancelBonusRun`:** from draft, submitted or approved. It is blocked if any line was paid separately, or if a with-salary run's salary month is older than last month (`EDITABLE_SALARY_MONTHS = 2`). Otherwise it pulls the lines off the salary rows.
 
 API (`graphql-api/hr-employees/bonus/`):
 - **Reads:** any bonus permission.
 - **Run changes:** `HR_MANAGE_PAYROLL`; **approval:** `HR_APPROVE_BONUSES`; **bonus types:** the setup permission.
 
-UI: the Bonuses list, the New Bonus Run modal, the run page with lines, Approve, Mark Paid, Pay separately and Cancel, and printed receipts for runs paid separately. With-salary bonuses print on the salary receipt.
+UI: the Bonuses list, the New Bonus Run modal, the run page with lines, Submit for Approval, Withdraw, Return, Approve, Mark Paid, Pay separately and Cancel, and printed receipts for runs paid separately. With-salary bonuses print on the salary receipt.
 
 ## Quality management (QMS)
 
 The QMS work was built in four phases, A–D; `_plan_documents/hr-qms-plan.md` describes it as built. Constants are in `constants/hr/qms.ts`. Two rules hold throughout:
-- Where an employee would act for themselves, such as acknowledging a document or an appraisal, HR records it for them with `method` / `ackMethod: 'hr-recorded'`. `'self'` is reserved for a future mobile app.
+- An employee can acknowledge a document or a reviewed appraisal for themselves in the mobile app: `method` / `ackMethod: 'self'`. When HR records it for them, it is `'hr-recorded'`. Both go through the same business-logic function (`recordHrDocumentAcknowledgements` and `recordAppraisalAcknowledgement` take the method).
 - Numbered QMS documents use `nextHrNumber(type, date)` (`numbering.ts`, `hr-counters`, one counter per prefix and year). Numbers look like `NCR-2026-0007` and `AUD-2026-0001`. No payroll document is numbered.
 
 ### Competences and the skills matrix
@@ -598,9 +599,9 @@ After adding one, run `yarn codegen` and update the authorization-matrix snapsho
 | `HR_MANAGE_EMPLOYEES_SETUP_DATA` | `hr-employees-manage-setup-data` | Add, edit and remove Setup lists and change the module settings ("Manage Setup Data"). Does not include reading them: the Setup pages also need View Setup Data |
 | `HR_VIEW_TIME_ATTENDANCE` | `…-view-time-attendance` | See the job roster, the attendance report and leave |
 | `HR_MANAGE_LEAVES` / `HR_APPROVE_LEAVES` | `…-manage-leaves` / `…-approve-leaves` | Enter, check, cancel, adjust / approve, reject; either one also sees the roster, the attendance report and leave |
-| `HR_VIEW_PAYROLL` / `HR_MANAGE_PAYROLL` | `…-view-payroll` / `…-manage-payroll` | See loans, write-offs, bonus runs and salary sheets / request, pay out, repay, reschedule loans, request write-offs, create, edit, pay, cancel bonus runs, and create and edit salary rows |
+| `HR_VIEW_PAYROLL` / `HR_MANAGE_PAYROLL` | `…-view-payroll` / `…-manage-payroll` | See loans, write-offs, bonus runs and salary sheets / request, pay out, repay, reschedule loans, request write-offs, create, edit, submit, withdraw, pay, cancel bonus runs, and create and edit salary rows |
 | `HR_APPROVE_LOANS` / `HR_APPROVE_LOAN_WRITE_OFFS` | `…-approve-loans` / `…-approve-loan-write-offs` | Approve, reject loans / write-offs |
-| `HR_APPROVE_BONUSES` | `…-approve-bonuses` | Approve bonus runs |
+| `HR_APPROVE_BONUSES` | `…-approve-bonuses` | Approve or return submitted bonus runs |
 | `HR_VIEW_QMS` | `…-view-qms` | Read every QMS feature except restricted NCRs and disciplinary records |
 | `HR_MANAGE_QMS` | `…-manage-qms` | Create and change every QMS record: competences, training sessions and inductions, the document register, appraisals, NCRs and audits ("Manage Quality Records") |
 | `HR_APPROVE_DOCUMENTS` | `…-approve-documents` | Approve or return document revisions |
@@ -704,9 +705,28 @@ Roster indexes are created at runtime (`ensureEmployeeRosterIndexes`).
 | UI | `idreesia-web/imports/ui/modules/hr-employees/` |
 | Plans | `_plan_documents/hr-module-expansion-plan.md`, `_plan_documents/hr-qms-plan.md` |
 
+## Employee self-service (mobile)
+
+The mobile app's **My Employment Info** module shows only when `User.isCurrentEmployee` is true. It works only on the signed-in user's own person.
+- **Who counts as an employee:** `getCurrentEmployeePerson(user)` in `self-service.ts`. It returns `Users.personId` → the person, when `isEmployee` is set and the person isn't deleted. Every reader and action goes through it.
+  - A user who isn't a current employee gets `null` or an empty list.
+  - Actions throw `FORBIDDEN`.
+- **API:** `graphql-api/hr-employees/self-service/`.
+  - The `my…` queries and mutations take no person id and carry no `@checkPermissions`. Each is allowlisted in `unprotected-fields.test.ts`.
+  - Their `My…Type`s expose only what the employee may see. Bank details and the card are never returned.
+- **Business logic:**
+  - `self-service.ts`: employment, attendance, leave. `applyForMyLeave` calls `createLeaveRequest` and needs a reason. `withdrawMyLeaveRequest` calls `cancelLeaveRequest`, only for the employee's own submitted request.
+  - `self-service-pay.ts`: current pay, salary rows by year, loans with what is owed. Every salary row is shown, because salary approval is unused. The current month is flagged as possibly still changing.
+  - `self-service-documents.ts`: the documents that apply to the employee, through `getPersonHrDocuments`. They can download a file only from the current revision of one of those documents. Acknowledging uses method `'self'`.
+  - `self-service-development.ts`: competences against the job (`getCompetenceGaps`) plus any others the employee holds; training sessions they attended (not cancelled ones); appraisals once reviewed. Acknowledging an appraisal uses method `'self'`.
+
 ## Known limitations
 
-- **Web only.** The mobile app has nothing for HR - Employees.
+- **Mobile is partial.** Employees use **My Employment Info**, which is read-only except for these:
+  - applying for and withdrawing leave
+  - acknowledging documents and appraisals
+
+  Approvers use **HR - Employees** for approvals and a read-only employee lookup. Everything else is web only.
 - **Attendance:** it comes only from the kiosk. HR can't mark or correct attendance, and the roster can't be edited by hand.
 - **Holidays:** there is no holiday calendar, so every working day counts for leave.
 - **The salary editable window is enforced only in the UI.** The row actions show for the current and previous month, and the delete actions for the current month only. The ERP doesn't check the month on `updateSalary` or `createSalaries`. dayjs month differences also show these actions on future months.

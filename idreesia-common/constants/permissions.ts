@@ -37,6 +37,13 @@ const Permissions = {
   HR_KARKUNS_VIEW_RESTRICTED_CAPA: 'hr-karkuns-view-restricted-capa',
 
   // ****************************************************************************************
+  // Mehfil Coordination Module
+  // ****************************************************************************************
+  MEHFIL_COORDINATION_VIEW_KARKUNS: 'mehfil-coordination-view-karkuns',
+  MEHFIL_COORDINATION_MANAGE_KARKUNS: 'mehfil-coordination-manage-karkuns',
+  MEHFIL_COORDINATION_MANAGE_PERMISSIONS: 'mehfil-coordination-manage-permissions',
+
+  // ****************************************************************************************
   // HR - Employees Module
   // ****************************************************************************************
   HR_VIEW_EMPLOYEES: 'hr-employees-view',

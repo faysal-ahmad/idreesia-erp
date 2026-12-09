@@ -100,6 +100,8 @@ export const BonusPaymentModeNames: Record<BonusPaymentModeValue, string> = {
 
 export const BonusRunStatus = {
   DRAFT: 'draft',
+  // Sent for approval; locked until it is approved or comes back to draft.
+  SUBMITTED: 'submitted',
   APPROVED: 'approved',
   PAID: 'paid',
   CANCELLED: 'cancelled',
@@ -109,6 +111,7 @@ export type BonusRunStatusValue =
 export const BONUS_RUN_STATUSES = Object.values(BonusRunStatus);
 export const BonusRunStatusNames: Record<BonusRunStatusValue, string> = {
   draft: 'Draft',
+  submitted: 'Submitted',
   approved: 'Approved',
   paid: 'Paid',
   cancelled: 'Cancelled',

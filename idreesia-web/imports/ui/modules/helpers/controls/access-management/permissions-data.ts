@@ -98,6 +98,20 @@ export const AdminPermissionsData: PermissionNode = {
         },
       ],
     },
+    {
+      title: 'AI Settings',
+      key: 'module-admin-ai-settings',
+      children: [
+        {
+          title: 'View AI Settings',
+          key: PermissionConstants.ADMIN_VIEW_AI_SETTINGS,
+        },
+        {
+          title: 'Manage AI Settings',
+          key: PermissionConstants.ADMIN_MANAGE_AI_SETTINGS,
+        },
+      ],
+    },
   ],
 };
 
@@ -310,6 +324,16 @@ export const HrEmployeesPermissionsData: PermissionNode = {
         {
           title: 'Manage Disciplinary Records',
           key: PermissionConstants.HR_MANAGE_DISCIPLINARY,
+        },
+      ],
+    },
+    {
+      title: 'AI Assistant',
+      key: 'module-hr-employees-ai',
+      children: [
+        {
+          title: 'Use AI Assistant',
+          key: PermissionConstants.HR_USE_AI_ASSISTANT,
         },
       ],
     },

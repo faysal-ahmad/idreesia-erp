@@ -407,6 +407,25 @@ const NcrView = ({ match, history }: Props) => {
                   },
                 ]
               : []),
+            ...(ncr.source === 'sop-check' && ncr.sourceRefId
+              ? [
+                  {
+                    key: 'sop-rule',
+                    label: 'Raised From',
+                    children: (
+                      <Button
+                        type="link"
+                        style={{ padding: 0, height: 'auto' }}
+                        onClick={() =>
+                          history.push(`${paths.sopFindingsPath}?ruleId=${ncr.sourceRefId}`)
+                        }
+                      >
+                        SOP rule findings
+                      </Button>
+                    ),
+                  },
+                ]
+              : []),
             {
               key: 'description',
               label: 'What Happened',

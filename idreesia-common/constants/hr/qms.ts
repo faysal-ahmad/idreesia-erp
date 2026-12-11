@@ -271,6 +271,8 @@ export const ACKNOWLEDGEMENT_METHODS = Object.values(AcknowledgementMethod);
 
 export const DEFAULT_DOCUMENT_REVIEW_MONTHS = 12;
 export const MAX_DOCUMENT_REVIEW_MONTHS = 120;
+/** Longest Markdown content of one document revision, in characters. */
+export const MAX_HR_DOCUMENT_CONTENT_LENGTH = 200_000;
 
 // ---------------------------------------------------------------------------
 // Induction: a checklist each new employee goes through.
@@ -374,6 +376,7 @@ export const NcrSource = {
   COMPLAINT: 'complaint',
   INCIDENT: 'incident',
   GRIEVANCE: 'grievance',
+  SOP_CHECK: 'sop-check',
   OTHER: 'other',
 } as const;
 export type NcrSourceValue = (typeof NcrSource)[keyof typeof NcrSource];
@@ -384,6 +387,7 @@ export const NcrSourceNames: Record<NcrSourceValue, string> = {
   complaint: 'Complaint',
   incident: 'Incident',
   grievance: 'Grievance',
+  'sop-check': 'SOP compliance check',
   other: 'Other',
 };
 

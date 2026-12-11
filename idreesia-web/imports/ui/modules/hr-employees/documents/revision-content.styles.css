@@ -1,0 +1,38 @@
+/* A document revision's Markdown content: editor and preview (revision-content-page.tsx). */
+
+.visitor-form.revision-content-page {
+  width: 1000px;
+}
+
+.revision-content-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.revision-content-editor textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.revision-content-preview {
+  min-height: 320px;
+  padding: 16px 20px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.revision-content-empty {
+  padding: 48px 0;
+}
+
+.revision-content-hint {
+  margin-top: 6px;
+  color: #667085;
+  font-size: 12px;
+}

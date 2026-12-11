@@ -22,10 +22,12 @@ body {
 }
 
 /*
- * Pages that host a full-height widget (discussions) pin the shell to the
- * viewport so only the widget's inner message list scrolls, not the page.
+ * Pages that host a full-height widget (discussions, the AI assistant) pin the
+ * shell to the viewport so only the widget's inner message list scrolls, not
+ * the page.
  */
-.app-shell.ant-layout:has(.discussion) {
+.app-shell.ant-layout:has(.discussion),
+.app-shell.ant-layout:has(.ai-chat) {
   height: 100vh;
   min-height: 0;
   overflow: hidden;

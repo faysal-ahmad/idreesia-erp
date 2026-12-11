@@ -230,6 +230,23 @@ const DocumentView = ({ match, history }: Props) => {
       render: (_t: unknown, revision: RevisionRow) => revision.changeSummary || '-',
     },
     {
+      title: 'Text',
+      key: 'hasContent',
+      width: 70,
+      render: (_t: unknown, revision: RevisionRow) =>
+        revision.hasContent ? (
+          <Button
+            type="link"
+            style={{ padding: 0, height: 'auto' }}
+            onClick={() => history.push(paths.hrDocumentRevisionPath(documentId, revision._id))}
+          >
+            Open
+          </Button>
+        ) : (
+          '-'
+        ),
+    },
+    {
       title: 'Files',
       dataIndex: 'fileCount',
       key: 'fileCount',
@@ -350,9 +367,26 @@ const DocumentView = ({ match, history }: Props) => {
             {
               key: 'current',
               label: 'Current Revision',
-              children: document.currentRevision?.revisionNo
-                ? `Rev ${document.currentRevision.revisionNo}, effective ${formatQmsDate(document.effectiveDate)}`
-                : 'None approved yet',
+              children: document.currentRevision?.revisionNo ? (
+                <Space size={8}>
+                  {`Rev ${document.currentRevision.revisionNo}, effective ${formatQmsDate(document.effectiveDate)}`}
+                  {document.currentRevision.hasContent ? (
+                    <Button
+                      type="link"
+                      style={{ padding: 0, height: 'auto' }}
+                      onClick={() =>
+                        history.push(
+                          paths.hrDocumentRevisionPath(documentId, document.currentRevision?._id as string)
+                        )
+                      }
+                    >
+                      Read
+                    </Button>
+                  ) : null}
+                </Space>
+              ) : (
+                'None approved yet'
+              ),
             },
             { key: 'interval', label: 'Review', children: describeInterval(document.reviewIntervalMonths) },
             {
@@ -538,6 +572,11 @@ const DocumentView = ({ match, history }: Props) => {
       />
       <Space style={{ marginTop: 16, width: '100%', justifyContent: 'flex-end' }}>
         <Button onClick={() => history.push(paths.hrDocumentsPath)}>Back</Button>
+        {document.currentRevisionId ? (
+          <Button onClick={() => history.push(`${paths.sopRulesPath}?documentId=${documentId}`)}>
+            Compliance Rules
+          </Button>
+        ) : null}
         {canManageDocuments && !isActive ? (
           <Popconfirm
             title="Bring this document back into use?"
@@ -622,7 +661,7 @@ const DocumentView = ({ match, history }: Props) => {
           <Form.Item
             name="changeSummary"
             label="What changes"
-            extra="Then add the document file to the revision and submit it for approval."
+            extra="It starts with the current revision's text. Change the text (or add the document file), then submit it for approval."
           >
             <Input.TextArea rows={3} />
           </Form.Item>

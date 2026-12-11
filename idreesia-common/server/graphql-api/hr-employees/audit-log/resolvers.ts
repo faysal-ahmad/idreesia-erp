@@ -36,6 +36,8 @@ const ENTITY_TYPES = [
   EntityType.HR_NCR,
   EntityType.HR_AUDIT_CHECKLIST,
   EntityType.HR_AUDIT,
+  EntityType.HR_SOP_RULE,
+  EntityType.HR_SOP_FINDING,
 ];
 
 const resolvers: ResolverMap = {

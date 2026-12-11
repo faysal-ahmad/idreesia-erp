@@ -118,6 +118,8 @@ export interface HrDocumentRevisionDocument extends Audited {
   documentId: string;
   revisionNo: number;
   changeSummary?: string | null;
+  /** The document text, in Markdown. */
+  content?: string | null;
   status: string;
   submittedAt?: Date;
   submittedBy?: string;

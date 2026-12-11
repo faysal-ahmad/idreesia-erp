@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useHistory } from 'react-router';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useMutation } from '@apollo/client/react';
 import {
@@ -23,6 +24,7 @@ import {
   type HrDocumentRevisionStatusValue,
 } from 'meteor/idreesia-common/constants/hr/qms';
 import type { HrDocumentByIdQuery } from 'meteor/idreesia-common/types/client-operations';
+import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
 
 import HrFilesPanel from '../common/qms/files-panel';
 import { formatQmsDate, toDateVariable, useQmsAccess } from '../common/qms/qms-display';
@@ -47,8 +49,9 @@ interface Props {
   onClose(): void;
 }
 
-/** One revision: its files and the actions its status allows. */
+/** One revision: its text, its files and the actions its status allows. */
 const RevisionModal = ({ revision, documentNo, isDocumentActive, onClose }: Props) => {
+  const history = useHistory();
   const { canManageDocuments, canApproveDocuments } = useQmsAccess();
   const [summary, setSummary] = useState('');
   const [returnOpen, setReturnOpen] = useState(false);
@@ -174,7 +177,7 @@ const RevisionModal = ({ revision, documentNo, isDocumentActive, onClose }: Prop
       ) : null}
       {canEditDraft ? (
         <Popconfirm
-          title="Submit this revision for approval? Its files can't change after this."
+          title="Submit this revision for approval? Its text and files can't change after this."
           okText="Submit"
           cancelText="No"
           onConfirm={() => run(submitRevision({ variables }), 'Revision submitted')}
@@ -246,6 +249,18 @@ const RevisionModal = ({ revision, documentNo, isDocumentActive, onClose }: Prop
           </Button>
         </div>
       ) : null}
+      <div style={{ margin: '16px 0 8px', fontWeight: 600 }}>Text</div>
+      <Space>
+        <span>{revision.hasContent ? 'Written' : 'None yet'}</span>
+        {canEditDraft || revision.hasContent ? (
+          <Button
+            size="small"
+            onClick={() => history.push(paths.hrDocumentRevisionPath(revision.documentId ?? '', revision._id))}
+          >
+            {canEditDraft ? 'Edit Text' : 'Read'}
+          </Button>
+        ) : null}
+      </Space>
       <div style={{ margin: '16px 0 8px', fontWeight: 600 }}>Files</div>
       <HrFilesPanel
         ownerType={HrFileOwnerType.DOCUMENT_REVISION}

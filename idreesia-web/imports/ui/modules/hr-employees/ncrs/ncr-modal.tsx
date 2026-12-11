@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useMutation } from '@apollo/client/react';
-import { DatePicker, Form, Input, Modal, Select, Switch } from 'antd';
+import { RobotOutlined } from '@ant-design/icons';
+import { Button, DatePicker, Form, Input, Modal, Select, Switch } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
 import {
@@ -16,9 +17,10 @@ import {
   type PickedPerson,
 } from '/imports/ui/modules/helpers/controls';
 
+import { useAiDrafting } from '../common/ai/use-ai-drafting';
 import { useAllJobs } from '../common/hooks';
 import { fromDateValue, toDateVariable, useQmsAccess } from '../common/qms/qms-display';
-import { CREATE_NCR, NCR_REFETCH_QUERIES, UPDATE_NCR, ncrEmployeeSource } from './gql';
+import { CREATE_NCR, DRAFT_HR_NCR, NCR_REFETCH_QUERIES, UPDATE_NCR, ncrEmployeeSource } from './gql';
 
 type Ncr = NonNullable<NcrByIdQuery['ncrById']>;
 
@@ -51,15 +53,19 @@ const formItemLayout = {
 const NcrModal = ({ open, ncr, onClose, onCreated }: Props) => {
   const [form] = Form.useForm<FormValues>();
   const { allJobs } = useAllJobs();
-  const { canSeeRestrictedCapa } = useQmsAccess();
+  const { canSeeRestrictedCapa, canManageCapa } = useQmsAccess();
+  const isNew = !ncr?._id;
+  const { aiDrafting } = useAiDrafting(isNew && canManageCapa);
+  const [account, setAccount] = useState('');
   const options = { refetchQueries: NCR_REFETCH_QUERIES };
   const [createNcr, { loading: creating }] = useMutation(CREATE_NCR, options);
   const [updateNcr, { loading: updating }] = useMutation(UPDATE_NCR, options);
-  const isNew = !ncr?._id;
+  const [draftNcr, { loading: drafting }] = useMutation(DRAFT_HR_NCR);
 
   useEffect(() => {
     if (!open) return;
     form.resetFields();
+    setAccount('');
     if (ncr?._id) {
       form.setFieldsValue({
         title: ncr.title ?? '',
@@ -78,6 +84,26 @@ const NcrModal = ({ open, ncr, onClose, onCreated }: Props) => {
       form.setFieldsValue({ raisedOn: dayjs().startOf('day'), person: null, isRestricted: false });
     }
   }, [open, ncr, form]);
+
+  // The AI fills in the form from the account; the user checks it before raising.
+  const handleDraft = async () => {
+    try {
+      const result = await draftNcr({ variables: { text: account } });
+      const draft = result.data?.draftHrNcr;
+      if (!draft) return;
+      form.setFieldsValue({
+        title: draft.title ?? undefined,
+        description: draft.description ?? undefined,
+        ...(draft.source ? { source: draft.source } : {}),
+        ...(draft.severity ? { severity: draft.severity } : {}),
+        ...(draft.jobId ? { jobId: draft.jobId } : {}),
+      });
+      message.success('Filled in. Check each field before raising the NCR.', 4);
+      if (draft.warning) message.warning(draft.warning, 6);
+    } catch (error) {
+      message.error((error as Error).message, 5);
+    }
+  };
 
   const handleSave = async () => {
     let values: FormValues;
@@ -131,6 +157,25 @@ const NcrModal = ({ open, ncr, onClose, onCreated }: Props) => {
       onCancel={onClose}
       forceRender
     >
+      {isNew && aiDrafting ? (
+        <div className="ai-draft-box">
+          <Input.TextArea
+            rows={3}
+            maxLength={4000}
+            value={account}
+            placeholder="Describe what happened in your own words, and the AI fills in the form below."
+            onChange={event => setAccount(event.target.value)}
+          />
+          <Button
+            icon={<RobotOutlined />}
+            loading={drafting}
+            disabled={!account.trim()}
+            onClick={handleDraft}
+          >
+            Fill In with AI
+          </Button>
+        </div>
+      ) : null}
       <Form form={form} layout="horizontal" style={{ width: '100%' }}>
         <Form.Item
           name="title"

@@ -22,6 +22,7 @@ import './18-create-capa-indexes';
 import './19-create-karkun-qms-indexes';
 import './20-create-karkun-document-indexes';
 import './21-create-karkun-capa-indexes';
+import './22-create-ai-indexes';
 
 Migrations.config({
   log: true,

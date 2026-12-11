@@ -10,6 +10,8 @@ import type {
   CompleteNcrActionMutation,
   CompleteNcrActionMutationVariables,
   CreateNcrMutation,
+  DraftHrNcrMutation,
+  DraftHrNcrMutationVariables,
   CreateNcrMutationVariables,
   MarkNcrImplementedMutation,
   MarkNcrImplementedMutationVariables,
@@ -143,6 +145,20 @@ export const NCR_BY_ID: TypedDocumentNode<NcrByIdQuery, NcrByIdQueryVariables> =
     }
   }
   ${NCR_FIELDS}
+`;
+
+// Fills in a new NCR's fields from an account of what happened (AI). Saves nothing.
+export const DRAFT_HR_NCR: TypedDocumentNode<DraftHrNcrMutation, DraftHrNcrMutationVariables> = gql`
+  mutation draftHrNcr($text: String!) {
+    draftHrNcr(text: $text) {
+      title
+      source
+      severity
+      description
+      jobId
+      warning
+    }
+  }
 `;
 
 export const CREATE_NCR: TypedDocumentNode<CreateNcrMutation, CreateNcrMutationVariables> = gql`

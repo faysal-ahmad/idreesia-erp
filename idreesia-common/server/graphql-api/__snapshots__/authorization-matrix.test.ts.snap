@@ -497,6 +497,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.approveHrSopRule": [
+    {
+      "args": {
+        "permissions": [
+          "HR_APPROVE_DOCUMENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.approveIssuanceForms": [
     {
       "args": {
@@ -756,6 +766,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.checkHrSopRules": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1289,6 +1309,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createHrSopRules": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1844,6 +1874,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.deleteHrAiConversation": [
+    {
+      "args": {
+        "permissions": [
+          "HR_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.deleteHrEmployeesUserGroup": [
     {
       "args": {
@@ -1889,6 +1929,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.deleteHrSopRule": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2103,6 +2153,36 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.dismissHrSopFinding": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.draftHrDocumentContent": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.draftHrNcr": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.enableCommitteeFeature": [
     {
       "args": {
@@ -2118,6 +2198,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.extractHrSopRules": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2208,6 +2298,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_MANAGE_CAPA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.markHrSopRuleReviewed": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2346,6 +2446,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     },
   ],
   "Mutation.raiseNcrFromAuditFinding": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.raiseNcrFromSopFinding": [
     {
       "args": {
         "permissions": [
@@ -3451,6 +3561,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.reopenHrSopFinding": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.reopenInductionItem": [
     {
       "args": {
@@ -3512,6 +3632,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.rerunHrAiQueryResult": [
+    {
+      "args": {
+        "permissions": [
+          "HR_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.rescheduleHrLoan": [
     {
       "args": {
@@ -3554,11 +3684,31 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "superAdminOnly",
     },
   ],
+  "Mutation.restoreHrSopRule": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.restorePerson": [
     {
       "args": {
         "permissions": [
           "ADMIN_MANAGE_DELETED_PEOPLE",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.retireHrSopRule": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3624,6 +3774,17 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.reviewHrDocumentContent": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
+          "HR_APPROVE_DOCUMENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.revokeUserTrustedDevices": [
     {
       "args": {
@@ -3659,6 +3820,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "ADMIN_MANAGE_SCHEDULED_JOBS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.saveHrDocumentRevisionContent": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4112,6 +4283,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.testHrSopRule": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.updateAdminFaceRecognitionSettings": [
     {
       "args": {},
@@ -4295,6 +4476,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_KARKUNS_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateHrAiSettings": [
+    {
+      "args": {
+        "permissions": [
+          "ADMIN_MANAGE_AI_SETTINGS",
         ],
       },
       "directive": "checkPermissions",
@@ -4525,6 +4716,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateHrSopRule": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -6699,6 +6900,70 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.hrAiConversationById": [
+    {
+      "args": {
+        "permissions": [
+          "HR_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrAiConversations": [
+    {
+      "args": {
+        "permissions": [
+          "HR_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrAiQueryResult": [
+    {
+      "args": {
+        "permissions": [
+          "HR_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrAiSettings": [
+    {
+      "args": {
+        "permissions": [
+          "ADMIN_VIEW_AI_SETTINGS",
+          "ADMIN_MANAGE_AI_SETTINGS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrAiStatus": [
+    {
+      "args": {
+        "permissions": [
+          "HR_USE_AI_ASSISTANT",
+          "HR_MANAGE_QMS",
+          "HR_APPROVE_DOCUMENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrAiUsageSummary": [
+    {
+      "args": {
+        "permissions": [
+          "ADMIN_VIEW_AI_SETTINGS",
+          "ADMIN_MANAGE_AI_SETTINGS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.hrAuditById": [
     {
       "args": {
@@ -6729,6 +6994,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_QMS",
           "HR_MANAGE_QMS",
           "HR_APPROVE_DOCUMENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrDocumentFileMarkdown": [
+    {
+      "args": {
+        "permissions": [
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7222,6 +7497,30 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_QMS",
           "HR_MANAGE_QMS",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrSopRuleById": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_QMS",
+          "HR_MANAGE_QMS",
+          "HR_APPROVE_DOCUMENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrSopRules": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_QMS",
+          "HR_MANAGE_QMS",
+          "HR_APPROVE_DOCUMENTS",
         ],
       },
       "directive": "checkPermissions",
@@ -7951,6 +8250,18 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedHrSopFindings": [
+    {
+      "args": {
+        "permissions": [
+          "HR_VIEW_QMS",
+          "HR_MANAGE_QMS",
+          "HR_APPROVE_DOCUMENTS",
         ],
       },
       "directive": "checkPermissions",

@@ -53,3 +53,8 @@ export { default as KarkunCounter } from './karkun-counter';
 export { default as KarkunNcr } from './karkun-ncr';
 export { default as KarkunAuditChecklist } from './karkun-audit-checklist';
 export { default as KarkunAudit } from './karkun-audit';
+export { default as AiConversation } from './ai-conversation';
+export { default as AiUsageLog } from './ai-usage-log';
+export { default as AiQueryResult } from './ai-query-result';
+export { default as SopRule } from './sop-rule';
+export { default as SopFinding } from './sop-finding';

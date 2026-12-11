@@ -20,6 +20,7 @@ import {
   recordHrDocumentAcknowledgements,
   recordHrDocumentReview,
   returnHrDocumentRevision,
+  saveHrDocumentRevisionContent,
   searchHrDocuments,
   searchPendingHrDocumentRevisions,
   setHrDocumentAssignments,
@@ -151,7 +152,7 @@ describe('revisions', () => {
 
   it('needs a file to submit, and locks the files once submitted', async () => {
     const revision = await createHrDocumentRevision(documentId, null, user);
-    await expect(submitHrDocumentRevision(revision!._id, user)).rejects.toThrow(/Add the document file/);
+    await expect(submitHrDocumentRevision(revision!._id, user)).rejects.toThrow(/Write the content or add the document file/);
     const fileId = await addFile(revision!._id);
     await submitHrDocumentRevision(revision!._id, user);
     await expect(
@@ -167,6 +168,41 @@ describe('revisions', () => {
       )
     ).rejects.toThrow(/only change while it is a draft/);
     await expect(deleteHrFile(fileId, user)).rejects.toThrow(/only change while it is a draft/);
+  });
+
+  it('saves Markdown content on a draft, which is enough to submit', async () => {
+    const revision = await createHrDocumentRevision(documentId, null, user);
+    const saved = await saveHrDocumentRevisionContent(
+      revision!._id,
+      revision!.version,
+      '# Purpose  \r\nKeep the kitchen clean.\r\n\r\n',
+      user
+    );
+    expect(saved!.content).toBe('# Purpose\nKeep the kitchen clean.');
+    // An old version is someone else's edit.
+    await expect(
+      saveHrDocumentRevisionContent(revision!._id, revision!.version, 'Other text', user)
+    ).rejects.toThrow(/changed by someone else/);
+    await submitHrDocumentRevision(revision!._id, user);
+    await expect(
+      saveHrDocumentRevisionContent(revision!._id, saved!.version, 'Late edit', user)
+    ).rejects.toThrow(/Only a draft/);
+  });
+
+  it('starts a new revision from the current revision\'s text', async () => {
+    const first = await createHrDocumentRevision(documentId, null, user);
+    await saveHrDocumentRevisionContent(first!._id, first!.version, 'Version one', user);
+    await submitHrDocumentRevision(first!._id, user);
+    await approveHrDocumentRevision(first!._id, day('2024-06-01'), user);
+    const second = await createHrDocumentRevision(documentId, null, user);
+    expect(second!.content).toBe('Version one');
+  });
+
+  it('clears empty content', async () => {
+    const revision = await createHrDocumentRevision(documentId, null, user);
+    const saved = await saveHrDocumentRevisionContent(revision!._id, revision!.version, 'Text', user);
+    const cleared = await saveHrDocumentRevisionContent(revision!._id, saved!.version, '  \n ', user);
+    expect(cleared!.content).toBeUndefined();
   });
 
   it('returns a submitted revision to draft with the reason', async () => {

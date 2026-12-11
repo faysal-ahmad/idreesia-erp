@@ -11,6 +11,7 @@ import {
   HrFileOwnerType,
   HrFileStatus,
   MAX_DOCUMENT_REVIEW_MONTHS,
+  MAX_HR_DOCUMENT_CONTENT_LENGTH,
   OPEN_HR_DOCUMENT_REVISION_STATUSES,
 } from 'meteor/idreesia-common/constants/hr/qms';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
@@ -40,8 +41,8 @@ import { CURRENT_EMPLOYEE_SELECTOR } from './employee-competences';
 /*
  * Controlled documents: HR's policies, SOPs, codes of conduct...
  *
- * A document's content is in its revisions. A revision is drafted (with its
- * files), submitted, then approved, which makes it the document's current
+ * A document's content is in its revisions. A revision is drafted (its
+ * Markdown text and/or files), submitted, then approved, which makes it the document's current
  * revision and supersedes the previous one. A submitted revision can be
  * returned to draft with a reason; an open one can be withdrawn. Only one
  * revision is open (draft or submitted) at a time.
@@ -392,7 +393,7 @@ async function requireRevision(_id: string) {
 const revisionLabel = (revision: HrDocumentRevisionDocument) =>
   `Revision ${revision.revisionNo}`;
 
-/** Starts the next revision of a document, as a draft. */
+/** Starts the next revision of a document, as a draft, from the current revision's text. */
 export async function createHrDocumentRevision(
   documentId: string,
   changeSummary: string | null | undefined,
@@ -412,12 +413,16 @@ export async function createHrDocumentRevision(
       { documentId },
       { sort: { revisionNo: -1 } }
     );
+    const current = document.currentRevisionId
+      ? await HrDocumentRevisions.findOneAsync(document.currentRevisionId, { fields: { content: 1 } })
+      : null;
     const date = new Date();
     const summary = cleanText(changeSummary) ?? null;
     const _id = await HrDocumentRevisions.insertAsync({
       documentId,
       revisionNo: (last?.revisionNo ?? 0) + 1,
       ...(summary ? { changeSummary: summary } : {}),
+      ...(current?.content ? { content: current.content } : {}),
       status: HrDocumentRevisionStatus.DRAFT,
       version: 1,
       createdAt: date,
@@ -462,7 +467,61 @@ export async function updateHrDocumentRevision(
   });
 }
 
-/** Sends a draft for approval. It needs at least one file. */
+/** Normalises Markdown content: Unix line ends, no trailing blank space; null when empty. */
+export function cleanDocumentContent(content: string | null | undefined): string | null {
+  const text = (content ?? '').replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').trim();
+  if (!text) return null;
+  if (text.length > MAX_HR_DOCUMENT_CONTENT_LENGTH) {
+    throw hrError(
+      'BAD_USER_INPUT',
+      `The content can be at most ${MAX_HR_DOCUMENT_CONTENT_LENGTH.toLocaleString('en')} characters.`
+    );
+  }
+  return text;
+}
+
+/**
+ * Saves a draft revision's Markdown content. The version guards against two
+ * people editing the same draft at once.
+ */
+export async function saveHrDocumentRevisionContent(
+  _id: string,
+  version: number,
+  content: string | null | undefined,
+  user: ActingUser
+) {
+  return runInTransaction(async () => {
+    const revision = await requireRevision(_id);
+    if (revision.status !== HrDocumentRevisionStatus.DRAFT) {
+      throw hrError('CONFLICT', 'Only a draft revision can be changed.');
+    }
+    const text = cleanDocumentContent(content);
+    const now = new Date();
+    const changed = await HrDocumentRevisions.updateAsync(
+      {
+        _id: { $eq: _id },
+        status: HrDocumentRevisionStatus.DRAFT,
+        version: { $eq: version },
+      },
+      {
+        ...(text
+          ? { $set: { content: text, updatedAt: now, updatedBy: user._id } }
+          : { $set: { updatedAt: now, updatedBy: user._id }, $unset: { content: '' } }),
+        $inc: { version: 1 },
+      }
+    );
+    if (!changed) {
+      throw hrError('CONFLICT', 'This revision was changed by someone else. Reload and try again.');
+    }
+    // The text itself is kept by the revision; the audit log records its size.
+    await audit(EntityType.HR_DOCUMENT_REVISION, _id, OperationType.UPDATE, user, {
+      contentLength: text?.length ?? 0,
+    });
+    return HrDocumentRevisions.findOneAsync(_id);
+  });
+}
+
+/** Sends a draft for approval. It needs its content or at least one file. */
 export async function submitHrDocumentRevision(_id: string, user: ActingUser) {
   return runInTransaction(async () => {
     const revision = await requireRevision(_id);
@@ -471,7 +530,9 @@ export async function submitHrDocumentRevision(_id: string, user: ActingUser) {
       ownerId: _id,
       status: HrFileStatus.READY,
     }).countAsync();
-    if (!files) throw hrError('BAD_USER_INPUT', 'Add the document file before submitting.');
+    if (!files && !revision.content) {
+      throw hrError('BAD_USER_INPUT', 'Write the content or add the document file before submitting.');
+    }
     await moveStatus(
       HrDocumentRevisions as never,
       _id,

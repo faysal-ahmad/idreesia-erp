@@ -6,6 +6,8 @@ type HrDocumentRevisionType {
   documentId: String
   revisionNo: Int
   changeSummary: String
+  # The document text, in Markdown.
+  content: String
   # draft, submitted, approved, superseded or withdrawn
   status: String
   submittedAt: String
@@ -22,6 +24,8 @@ type HrDocumentRevisionType {
   version: Int
 
   fileCount: Int
+  # It has Markdown content.
+  hasContent: Boolean
   document: HrDocumentType
 
   createdAt: String
@@ -81,6 +85,15 @@ type HrDocumentPendingCountType {
   count: Int
 }
 
+# A document revision's Word or PDF file as Markdown, to check before saving.
+type HrDocumentFileMarkdownType {
+  content: String
+  # The text was cut to the longest content a revision can have.
+  truncated: Boolean
+  # docx or pdf
+  format: String
+}
+
 type HrDocumentAcknowledgementType {
   _id: String
   documentId: String
@@ -132,6 +145,9 @@ extend type Query {
   # Per document category, how many revisions wait for approval.
   hrDocumentRevisionsPendingCounts: [HrDocumentPendingCountType]
     @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
+  # Converts a revision's Word (.docx) or PDF file to Markdown (text only, no AI).
+  hrDocumentFileMarkdown(fileId: String!): HrDocumentFileMarkdownType
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
   hrDocumentAcknowledgementStatus(documentId: String!): [HrDocumentAudienceType]
     @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
   # The documents that apply to an employee, with their acknowledgements.
@@ -190,6 +206,9 @@ extend type Mutation {
   createHrDocumentRevision(documentId: String!, changeSummary: String): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateHrDocumentRevision(_id: String!, changeSummary: String): HrDocumentRevisionType
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
+  # A draft's Markdown content; empty clears it.
+  saveHrDocumentRevisionContent(_id: String!, version: Int!, content: String): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_MANAGE_QMS])
   submitHrDocumentRevision(_id: String!): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_MANAGE_QMS])

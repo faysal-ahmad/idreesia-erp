@@ -45,12 +45,16 @@
     "graphql-tag": "^2.10.3",
     "leaflet": "1.9.4",
     "lodash": "^4.18.1",
+    "mammoth": "^1.13.1",
+    "markdown-it": "^15.0.3",
     "meteor-node-stubs": "^1.2.27",
     "mongodb": "^6.20.0",
     "multer": "^2.3.0",
     "newrelic": "^14.10.0",
     "numeral": "^2.0.6",
+    "openai": "^7.71.0",
     "otpauth": "^9.5.0",
+    "pdfjs-dist": "3.11.174",
     "prop-types": "^15.8.1",
     "qrcode-svg": "^1.1.0",
     "qs": "^6.16.0",
@@ -67,7 +71,8 @@
     "redux": "^4.2.0",
     "rxjs": "^7.8.2",
     "sharp": "^0.35.5",
-    "simpl-schema": "^3.2.0"
+    "simpl-schema": "^3.2.0",
+    "turndown": "^7.2.5"
   },
   "resolutions": {
     "typescript": "6.0.3",

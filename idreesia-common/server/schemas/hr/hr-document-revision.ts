@@ -1,11 +1,15 @@
 import SimpleSchema from 'simpl-schema';
 
-import { HR_DOCUMENT_REVISION_STATUSES } from 'meteor/idreesia-common/constants/hr/qms';
+import {
+  HR_DOCUMENT_REVISION_STATUSES,
+  MAX_HR_DOCUMENT_CONTENT_LENGTH,
+} from 'meteor/idreesia-common/constants/hr/qms';
 
 import { identifiable, timestamps } from '../common';
 
-// One revision of a controlled document. Its files are HR files with owner
-// type document-revision, and can only change while it is a draft.
+// One revision of a controlled document: its Markdown content, and/or its
+// files (HR files with owner type document-revision). Both can only change
+// while it is a draft.
 export default new SimpleSchema({
   documentId: {
     type: String,
@@ -17,6 +21,12 @@ export default new SimpleSchema({
   changeSummary: {
     type: String,
     optional: true,
+  },
+  // The document text, in Markdown.
+  content: {
+    type: String,
+    optional: true,
+    max: MAX_HR_DOCUMENT_CONTENT_LENGTH,
   },
   status: {
     type: String,

@@ -167,8 +167,35 @@ export async function createKarkunDocument(values: KarkunDocumentValues, user: A
       updatedBy: user._id,
     });
     await audit(EntityType.HR_KARKUN_DOCUMENT, _id, OperationType.CREATE, user, doc);
+    // A new document starts with an empty draft, ready for its first issue.
+    await insertDraftRevision(_id, 1, null, user);
     return KarkunDocuments.findOneAsync(_id);
   });
+}
+
+async function insertDraftRevision(
+  documentId: string,
+  revisionNo: number,
+  summary: string | null,
+  user: ActingUser
+) {
+  const date = new Date();
+  const _id = await KarkunDocumentRevisions.insertAsync({
+    documentId,
+    revisionNo,
+    ...(summary ? { changeSummary: summary } : {}),
+    status: KarkunDocumentRevisionStatus.DRAFT,
+    version: 1,
+    createdAt: date,
+    createdBy: user._id,
+    updatedAt: date,
+    updatedBy: user._id,
+  });
+  await audit(EntityType.HR_KARKUN_DOCUMENT_REVISION, _id, OperationType.CREATE, user, {
+    documentId,
+    changeSummary: summary,
+  });
+  return _id;
 }
 
 /**
@@ -363,23 +390,8 @@ export async function createKarkunDocumentRevision(
       { documentId },
       { sort: { revisionNo: -1 } }
     );
-    const date = new Date();
     const summary = cleanText(changeSummary) ?? null;
-    const _id = await KarkunDocumentRevisions.insertAsync({
-      documentId,
-      revisionNo: (last?.revisionNo ?? 0) + 1,
-      ...(summary ? { changeSummary: summary } : {}),
-      status: KarkunDocumentRevisionStatus.DRAFT,
-      version: 1,
-      createdAt: date,
-      createdBy: user._id,
-      updatedAt: date,
-      updatedBy: user._id,
-    });
-    await audit(EntityType.HR_KARKUN_DOCUMENT_REVISION, _id, OperationType.CREATE, user, {
-      documentId,
-      changeSummary: summary,
-    });
+    const _id = await insertDraftRevision(documentId, (last?.revisionNo ?? 0) + 1, summary, user);
     return KarkunDocumentRevisions.findOneAsync(_id);
   });
 }

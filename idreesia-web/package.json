@@ -3,7 +3,7 @@
   "version": "1.38.0",
   "private": true,
   "scripts": {
-    "postinstall": "node ../scripts/meteor-fix-rc-component-exports.js",
+    "postinstall": "node ../scripts/meteor-fix-rc-component-exports.js && node ../scripts/meteor-fix-package-exports.js",
     "start": "METEOR_PACKAGE_DIRS=../ meteor run",
     "build": "METEOR_PACKAGE_DIRS=../ meteor build --directory ../build/idreesia-web",
     "build-for-docker": "METEOR_PACKAGE_DIRS=../ meteor build --directory ./build",
@@ -19,6 +19,7 @@
     "@aws-sdk/client-s3": "3.1145.0",
     "@aws-sdk/s3-request-presigner": "3.1145.0",
     "@babel/runtime": "^7",
+    "@mdxeditor/editor": "^4.6.3",
     "@newrelic/browser-agent": "^1.324.1",
     "@rc-component/pagination": "~1.4.0",
     "@rc-component/picker": "~1.12.0",

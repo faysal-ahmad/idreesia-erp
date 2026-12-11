@@ -164,8 +164,37 @@ export async function createHrDocument(values: HrDocumentValues, user: ActingUse
       updatedBy: user._id,
     });
     await audit(EntityType.HR_DOCUMENT, _id, OperationType.CREATE, user, doc);
+    // A new document starts with an empty draft, ready for its text.
+    await insertDraftRevision(_id, 1, null, null, user);
     return HrDocuments.findOneAsync(_id);
   });
+}
+
+async function insertDraftRevision(
+  documentId: string,
+  revisionNo: number,
+  summary: string | null,
+  content: string | null | undefined,
+  user: ActingUser
+) {
+  const date = new Date();
+  const _id = await HrDocumentRevisions.insertAsync({
+    documentId,
+    revisionNo,
+    ...(summary ? { changeSummary: summary } : {}),
+    ...(content ? { content } : {}),
+    status: HrDocumentRevisionStatus.DRAFT,
+    version: 1,
+    createdAt: date,
+    createdBy: user._id,
+    updatedAt: date,
+    updatedBy: user._id,
+  });
+  await audit(EntityType.HR_DOCUMENT_REVISION, _id, OperationType.CREATE, user, {
+    documentId,
+    changeSummary: summary,
+  });
+  return _id;
 }
 
 /**
@@ -416,24 +445,14 @@ export async function createHrDocumentRevision(
     const current = document.currentRevisionId
       ? await HrDocumentRevisions.findOneAsync(document.currentRevisionId, { fields: { content: 1 } })
       : null;
-    const date = new Date();
     const summary = cleanText(changeSummary) ?? null;
-    const _id = await HrDocumentRevisions.insertAsync({
+    const _id = await insertDraftRevision(
       documentId,
-      revisionNo: (last?.revisionNo ?? 0) + 1,
-      ...(summary ? { changeSummary: summary } : {}),
-      ...(current?.content ? { content: current.content } : {}),
-      status: HrDocumentRevisionStatus.DRAFT,
-      version: 1,
-      createdAt: date,
-      createdBy: user._id,
-      updatedAt: date,
-      updatedBy: user._id,
-    });
-    await audit(EntityType.HR_DOCUMENT_REVISION, _id, OperationType.CREATE, user, {
-      documentId,
-      changeSummary: summary,
-    });
+      (last?.revisionNo ?? 0) + 1,
+      summary,
+      current?.content,
+      user
+    );
     return HrDocumentRevisions.findOneAsync(_id);
   });
 }

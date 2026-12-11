@@ -28,6 +28,21 @@ export const HrAiChatEvent = {
 } as const;
 export type HrAiChatEventValue = (typeof HrAiChatEvent)[keyof typeof HrAiChatEvent];
 
+/**
+ * Events streamed by the document drafting chat (POST /api/hr-ai/document-chat):
+ * the reply as it is written, how much of the new document text has been
+ * written so far, then the finished reply and document.
+ */
+export const HrAiDocumentChatEvent = {
+  TEXT: 'text',
+  DOCUMENT: 'document',
+  DONE: 'done',
+  ERROR: 'error',
+} as const;
+
+/** Earlier messages of a drafting chat sent with each new one. */
+export const HR_AI_DOCUMENT_CHAT_HISTORY = 20;
+
 /** How long stored AI data is kept (TTL indexes, migration 22). */
 export const HR_AI_CONVERSATION_RETENTION_DAYS = 90;
 export const HR_AI_USAGE_LOG_RETENTION_DAYS = 180;

@@ -4,7 +4,6 @@ import {
 } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
 import {
   deleteOwnConversation,
-  draftDocumentContent,
   draftNcr,
   getAiStatus,
   getAiUsageSummary,
@@ -38,8 +37,6 @@ const resolvers: ResolverMap = {
   Mutation: {
     updateHrAiSettings: async (obj, { values }, { user }) => updateHrAiSettings(values, user),
     deleteHrAiConversation: async (obj, { _id }, { user }) => deleteOwnConversation(_id, user),
-    draftHrDocumentContent: async (obj, { documentId, notes, baseContent }, { user }) =>
-      draftDocumentContent(user, { documentId, notes, baseContent }),
     reviewHrDocumentContent: async (obj, { documentId, content }, { user }) =>
       reviewDocumentContent(user, { documentId, content }),
     draftHrNcr: async (obj, { text }, { user }) => draftNcr(user, { text }),

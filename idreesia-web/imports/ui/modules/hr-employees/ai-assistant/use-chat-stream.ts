@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
-import { Accounts } from 'meteor/accounts-base';
 
 import { HrAiChatEvent } from 'meteor/idreesia-common/constants/hr/ai';
+
+import { postEventStream } from '../common/ai/post-event-stream';
 
 export interface ToolActivity {
   collection: string;
@@ -100,48 +101,16 @@ const useChatStream = () => {
     };
 
     try {
-      const response = await fetch('/api/hr-ai/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          authorization: (Accounts as any)._storedLoginToken() ?? '',
-        },
-        body: JSON.stringify({ conversationId: options.conversationId, message: options.message }),
-        signal: controller.signal,
-      });
-      if (!response.ok || !response.body) {
-        const body = await response.json().catch(() => null);
-        options.onError?.(body?.error ?? `The assistant could not answer (${response.status}).`);
-        return;
-      }
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        let boundary = buffer.indexOf('\n\n');
-        while (boundary !== -1) {
-          const chunk = buffer.slice(0, boundary);
-          buffer = buffer.slice(boundary + 2);
-          chunk
-            .split('\n')
-            .filter(line => line.startsWith('data:'))
-            .forEach(line => {
-              try {
-                handle(JSON.parse(line.slice(5).trim()));
-              } catch {
-                // Ignore a malformed event rather than lose the rest of the answer.
-              }
-            });
-          boundary = buffer.indexOf('\n\n');
+      await postEventStream(
+        '/api/hr-ai/chat',
+        { conversationId: options.conversationId, message: options.message },
+        {
+          signal: controller.signal,
+          onEvent: handle,
+          onError: options.onError,
+          failure: 'The assistant could not answer',
         }
-      }
-    } catch (error) {
-      if ((error as Error).name !== 'AbortError') {
-        options.onError?.('The connection to the assistant was lost. Please try again.');
-      }
+      );
     } finally {
       if (aborter.current === controller) {
         aborter.current = null;

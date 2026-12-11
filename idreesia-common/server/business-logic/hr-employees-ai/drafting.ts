@@ -1,5 +1,4 @@
 import {
-  HrDocumentCategoryNames,
   MAX_HR_DOCUMENT_CONTENT_LENGTH,
   NCR_SEVERITIES,
   NCR_SOURCES,
@@ -32,8 +31,7 @@ export interface DraftingUser {
   _id: string;
 }
 
-/** Room for the model's reasoning as well as a full document. */
-const DOCUMENT_MAX_TOKENS = 16_000;
+/** Room for the model's reasoning as well as its reply. */
 const REVIEW_MAX_TOKENS = 8_000;
 const NCR_MAX_TOKENS = 4_000;
 
@@ -121,7 +119,7 @@ export function parseJson<T>(text: string): T {
   }
 }
 
-function limitText(text: string | null | undefined, label: string, max: number) {
+export function limitText(text: string | null | undefined, label: string, max: number) {
   const value = (text ?? '').trim();
   if (value.length > max) {
     throw aiError(`${label} can be at most ${max.toLocaleString('en')} characters.`, 'BAD_USER_INPUT');
@@ -129,7 +127,7 @@ function limitText(text: string | null | undefined, label: string, max: number) 
   return value;
 }
 
-async function requireDocument(documentId: string) {
+export async function requireDocument(documentId: string) {
   const document = await HrDocuments.findOneAsync(documentId);
   if (!document) throw aiError('That document was not found.', 'NOT_FOUND');
   return document;
@@ -147,82 +145,12 @@ export function stripTitleHeading(markdown: string) {
   return markdown.replace(/^\s*#\s[^\n]*\n+/, '').trim();
 }
 
-const SECTIONS_BY_CATEGORY: Partial<Record<HrDocumentCategoryValue, string>> = {
+export const SECTIONS_BY_CATEGORY: Partial<Record<HrDocumentCategoryValue, string>> = {
   sop: '1. Purpose, 2. Scope, 3. Responsibilities, 4. Procedure (numbered steps), 5. Records, 6. References',
   policy: '1. Purpose, 2. Scope, 3. Policy, 4. Responsibilities, 5. Related documents',
   'code-of-conduct': '1. Purpose, 2. Scope, 3. Expected conduct, 4. Unacceptable conduct, 5. Reporting concerns, 6. Consequences',
   'job-description': '1. Job purpose, 2. Reports to, 3. Main duties, 4. Qualifications and skills, 5. Working conditions',
 };
-
-export interface DocumentDraftInput {
-  documentId: string;
-  /** What the user wants: the purpose, what to cover or what to change. */
-  notes?: string | null;
-  /** The current text in the editor, to revise; empty to write from scratch. */
-  baseContent?: string | null;
-}
-
-export interface DocumentDraft {
-  content: string;
-  changeSummary: string | null;
-  warning: string | null;
-}
-
-/** Writes a document's Markdown text, or revises the given text, following the user's notes. */
-export async function draftDocumentContent(
-  user: DraftingUser,
-  input: DocumentDraftInput
-): Promise<DocumentDraft> {
-  const document = await requireDocument(input.documentId);
-  const notes = limitText(input.notes, 'The notes', HR_AI_MAX_MESSAGE_LENGTH);
-  const base = limitText(input.baseContent, 'The current text', MAX_HR_DOCUMENT_CONTENT_LENGTH);
-  if (!notes && !base) {
-    throw aiError('Say what the document should cover.', 'BAD_USER_INPUT');
-  }
-  const category = document.category as HrDocumentCategoryValue;
-  const sections = SECTIONS_BY_CATEGORY[category];
-
-  const system = `You write controlled HR documents (policies, SOPs, codes of conduct, job descriptions) for an organisation's HR department.
-
-Write in Markdown:
-- Don't start with a title heading: the document's title is shown separately. Use "##" for sections and "###" below them.
-- ${sections ? `Use these sections, numbered: ${sections}.` : 'Use the sections that suit the document, numbered.'}
-- Short, plain sentences. "Must" for requirements, "should" for recommendations.
-- Never invent names, figures, dates or laws you weren't given: write a [placeholder in brackets] where a fact is needed.
-- ${RULES_FOR_STORED_TEXT}
-
-Reply with a JSON object: {"content": "<the whole document in Markdown>", "changeSummary": "<one sentence on what changed, or empty for a new document>"}`;
-
-  const request = `Document: ${document.documentNo} — ${document.title} (${HrDocumentCategoryNames[category] ?? document.category})${
-    document.description ? `\nDescription: ${document.description}` : ''
-  }
-
-${base ? `Revise this text. Keep what doesn't need changing word for word.\n<document>\n${base}\n</document>\n\n` : 'Write the document from scratch.\n\n'}${
-    notes ? `What the HR user wants:\n${notes}` : 'Tidy the structure and wording without changing its meaning.'
-  }`;
-
-  const reply = await runDraft({
-    user,
-    json: true,
-    maxTokens: DOCUMENT_MAX_TOKENS,
-    messages: [
-      { role: 'system', content: system },
-      { role: 'user', content: request },
-    ],
-  });
-  const parsed = parseJson<{ content?: unknown; changeSummary?: unknown }>(reply.text);
-  const content = typeof parsed.content === 'string' ? stripTitleHeading(parsed.content) : '';
-  if (!content) throw aiError('The AI did not return a document. Try again.', 'BAD_USER_INPUT');
-  const changeSummary =
-    typeof parsed.changeSummary === 'string' && parsed.changeSummary.trim()
-      ? parsed.changeSummary.trim().slice(0, 500)
-      : null;
-  return {
-    content: content.slice(0, MAX_HR_DOCUMENT_CONTENT_LENGTH),
-    changeSummary,
-    warning: reply.warning,
-  };
-}
 
 export interface DocumentReview {
   /** Suggestions, in Markdown. */

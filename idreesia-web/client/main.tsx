@@ -35,6 +35,8 @@ import '../imports/ui/modules/hr-employees/salary-sheets/list/salary-sheets.styl
 import '../imports/ui/modules/hr-employees/qms-dashboard/qms-dashboard.styles.css';
 import '../imports/ui/modules/admin/ai-settings/ai-settings.styles.css';
 import '../imports/ui/modules/hr-employees/ai-assistant/ai-assistant.styles.css';
+import '@mdxeditor/editor/dist/style.css';
+import '../imports/ui/modules/helpers/controls/markdown-editor/markdown-editor.styles.css';
 import '../imports/ui/modules/hr-employees/common/markdown/markdown-text.styles.css';
 import '../imports/ui/modules/hr-employees/common/ai/ai-drafting.styles.css';
 import '../imports/ui/modules/hr-employees/sop-rules/sop-rules.styles.css';

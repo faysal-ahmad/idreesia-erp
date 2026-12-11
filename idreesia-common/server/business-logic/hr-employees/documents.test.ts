@@ -54,9 +54,13 @@ const addFile = (revisionId: string, status = 'ready') =>
     status,
   } as any);
 
+/** The empty draft a new document starts with. */
+const firstDraft = (docId = documentId) =>
+  HrDocumentRevisions.findOneAsync({ documentId: docId, revisionNo: 1 });
+
 /** A revision taken through to approval. */
 const approvedRevision = async (effectiveDate = '2024-06-01') => {
-  const revision = await createHrDocumentRevision(documentId, 'First issue', user);
+  const revision = await firstDraft();
   await addFile(revision!._id);
   await submitHrDocumentRevision(revision!._id, user);
   return approveHrDocumentRevision(revision!._id, day(effectiveDate), user);
@@ -123,7 +127,7 @@ describe('documents', () => {
   });
 
   it('can only be made obsolete with no open revision', async () => {
-    const revision = await createHrDocumentRevision(documentId, null, user);
+    const revision = await firstDraft();
     await expect(markHrDocumentObsolete(documentId, user)).rejects.toThrow(/Withdraw the open revision/);
     await withdrawHrDocumentRevision(revision!._id, user);
     const obsolete = await markHrDocumentObsolete(documentId, user);
@@ -142,16 +146,22 @@ describe('documents', () => {
 });
 
 describe('revisions', () => {
+  it('starts a new document with an empty draft', async () => {
+    const first = await firstDraft();
+    expect(first).toMatchObject({ status: 'draft', revisionNo: 1 });
+    expect(first!.content).toBeUndefined();
+    expect(await HrDocumentRevisions.find({ documentId }).countAsync()).toBe(1);
+  });
+
   it('numbers revisions and allows only one open at a time', async () => {
-    const first = await createHrDocumentRevision(documentId, null, user);
-    expect(first!.revisionNo).toBe(1);
+    const first = await firstDraft();
     await expect(createHrDocumentRevision(documentId, null, user)).rejects.toThrow(/Revision 1 is still open/);
     await withdrawHrDocumentRevision(first!._id, user);
     expect((await createHrDocumentRevision(documentId, null, user))!.revisionNo).toBe(2);
   });
 
   it('needs a file to submit, and locks the files once submitted', async () => {
-    const revision = await createHrDocumentRevision(documentId, null, user);
+    const revision = await firstDraft();
     await expect(submitHrDocumentRevision(revision!._id, user)).rejects.toThrow(/Write the content or add the document file/);
     const fileId = await addFile(revision!._id);
     await submitHrDocumentRevision(revision!._id, user);
@@ -171,7 +181,7 @@ describe('revisions', () => {
   });
 
   it('saves Markdown content on a draft, which is enough to submit', async () => {
-    const revision = await createHrDocumentRevision(documentId, null, user);
+    const revision = await firstDraft();
     const saved = await saveHrDocumentRevisionContent(
       revision!._id,
       revision!.version,
@@ -190,7 +200,7 @@ describe('revisions', () => {
   });
 
   it('starts a new revision from the current revision\'s text', async () => {
-    const first = await createHrDocumentRevision(documentId, null, user);
+    const first = await firstDraft();
     await saveHrDocumentRevisionContent(first!._id, first!.version, 'Version one', user);
     await submitHrDocumentRevision(first!._id, user);
     await approveHrDocumentRevision(first!._id, day('2024-06-01'), user);
@@ -199,14 +209,14 @@ describe('revisions', () => {
   });
 
   it('clears empty content', async () => {
-    const revision = await createHrDocumentRevision(documentId, null, user);
+    const revision = await firstDraft();
     const saved = await saveHrDocumentRevisionContent(revision!._id, revision!.version, 'Text', user);
     const cleared = await saveHrDocumentRevisionContent(revision!._id, saved!.version, '  \n ', user);
     expect(cleared!.content).toBeUndefined();
   });
 
   it('returns a submitted revision to draft with the reason', async () => {
-    const revision = await createHrDocumentRevision(documentId, null, user);
+    const revision = await firstDraft();
     await addFile(revision!._id);
     await submitHrDocumentRevision(revision!._id, user);
     await expect(returnHrDocumentRevision(revision!._id, '', user)).rejects.toThrow(/reason/i);
@@ -236,7 +246,7 @@ describe('revisions', () => {
 
 describe('revisions waiting for approval', () => {
   const submitted = async (docId: string) => {
-    const revision = await createHrDocumentRevision(docId, 'Change', user);
+    const revision = await firstDraft(docId);
     await addFile(revision!._id);
     await submitHrDocumentRevision(revision!._id, user);
     return revision!._id;
@@ -257,12 +267,8 @@ describe('revisions waiting for approval', () => {
     vi.setSystemTime(new Date('2024-06-17T10:00:00Z'));
     const third = await submitted(otherSopId);
     // A draft doesn't count.
-    await createHrDocumentRevision(
-      (await createHrDocument(
-        { documentNo: 'HR-POL-002', title: 'Leave', category: 'policy', reviewIntervalMonths: 12 },
-        user
-      ))!._id,
-      'Draft',
+    await createHrDocument(
+      { documentNo: 'HR-POL-002', title: 'Leave', category: 'policy', reviewIntervalMonths: 12 },
       user
     );
 

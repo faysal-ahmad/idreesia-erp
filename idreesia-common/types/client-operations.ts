@@ -4670,15 +4670,6 @@ export type HrDocumentFileMarkdownQueryVariables = Exact<{
 
 export type HrDocumentFileMarkdownQuery = { hrDocumentFileMarkdown: { content: string | null, truncated: boolean | null, format: string | null } | null };
 
-export type DraftHrDocumentContentMutationVariables = Exact<{
-  documentId: string;
-  notes?: string | null | undefined;
-  baseContent?: string | null | undefined;
-}>;
-
-
-export type DraftHrDocumentContentMutation = { draftHrDocumentContent: { content: string | null, changeSummary: string | null, warning: string | null } | null };
-
 export type ReviewHrDocumentContentMutationVariables = Exact<{
   documentId: string;
   content: string;

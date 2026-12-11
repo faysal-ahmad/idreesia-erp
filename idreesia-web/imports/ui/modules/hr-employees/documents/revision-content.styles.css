@@ -1,4 +1,4 @@
-/* A document revision's Markdown content: editor and preview (revision-content-page.tsx). */
+/* A document revision's page: its Markdown content, read-only view and tools (revision-content-page.tsx), and Draft with AI beside the editor (document-ai-chat.tsx). */
 
 .visitor-form.revision-content-page {
   width: 1000px;
@@ -13,14 +13,10 @@
   margin-bottom: 12px;
 }
 
-.revision-content-editor textarea {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
-  line-height: 1.55;
-}
-
 .revision-content-preview {
-  min-height: 320px;
+  box-sizing: border-box;
+  height: 100%;
+  overflow-y: auto;
   padding: 16px 20px;
   border: 1px solid #d0d5dd;
   border-radius: 8px;
@@ -35,4 +31,164 @@
   margin-top: 6px;
   color: #667085;
   font-size: 12px;
+}
+
+/* With the AI sidebar shown, the page widens to fit it beside the text. */
+.visitor-form.revision-content-page.with-ai-chat {
+  width: 1420px;
+  max-width: 100%;
+}
+
+.revision-content-split {
+  display: flex;
+  gap: 16px;
+  /* The text and the AI sidebar keep a fixed height (the page's toolbar,
+     tabs and buttons around them still fit the window); each scrolls inside. */
+  height: calc(100vh - 340px);
+  min-height: 400px;
+}
+
+.revision-content-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.revision-content-body {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The AI sidebar (document-ai-panel.tsx): Draft with AI and Review with AI tabs,
+   each filling the panel, where only the messages or the review scroll. */
+.document-ai-panel {
+  flex-shrink: 0;
+  width: 400px;
+  overflow: hidden;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.document-ai-panel .document-ai-tabs {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.document-ai-panel .document-ai-tabs > .ant-tabs-nav {
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 8px 8px 0 0;
+  background: #f9fafb;
+}
+
+/* The tab contents are pinned to the space under the tab bar, so the
+   messages or the review scroll inside instead of growing the panel
+   (antd 6: body-holder > body > one .ant-tabs-content per tab). */
+.document-ai-panel .document-ai-tabs > .ant-tabs-body-holder {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.document-ai-panel .document-ai-tabs > .ant-tabs-body-holder > .ant-tabs-body {
+  position: absolute;
+  inset: 0;
+}
+
+.document-ai-panel .document-ai-tabs > .ant-tabs-body-holder > .ant-tabs-body > .ant-tabs-content {
+  height: 100%;
+}
+
+.document-ai-chat,
+.document-ai-review {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.document-ai-review-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.document-ai-review-alert {
+  margin-bottom: 12px;
+}
+
+.document-ai-review-footer {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.document-ai-chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.document-ai-chat-welcome {
+  color: #667085;
+  font-size: 13px;
+}
+
+.document-ai-chat-examples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.document-ai-chat-examples .ant-btn {
+  height: auto;
+  white-space: normal;
+  text-align: left;
+}
+
+.document-ai-chat-message {
+  display: flex;
+  margin-bottom: 12px;
+}
+
+.document-ai-chat-message-user {
+  justify-content: flex-end;
+}
+
+.document-ai-chat-message-user .document-ai-chat-bubble {
+  max-width: 85%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #e6f0ff;
+  white-space: pre-wrap;
+}
+
+.document-ai-chat-message-assistant .document-ai-chat-bubble {
+  flex: 1;
+  min-width: 0;
+}
+
+.document-ai-chat-muted {
+  color: #667085;
+  font-size: 13px;
+}
+
+.document-ai-chat-alert {
+  flex-shrink: 0;
+  margin: 0 12px 8px;
+}
+
+.document-ai-chat-input {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid #d0d5dd;
+  border-radius: 0 0 8px 8px;
+  background: #f9fafb;
 }

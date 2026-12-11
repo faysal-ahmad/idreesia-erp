@@ -319,9 +319,13 @@ A planned session can be cancelled with a reason.
 **Quality > Documents** is the register of HR's controlled documents: policies, SOPs, the code of conduct, job descriptions, forms and others. Files are kept securely within HR.
 
 **Adding a document**
-1. Click **New Document**. Enter the number, the title, the category, the owner and how often it must be reviewed (12 months unless changed).
-2. Under **Revisions**, add a revision, attach its file or files, and click **Submit**.
+1. Click **New Document**. Enter the number, the title, the category, the owner and how often it must be reviewed (12 months unless changed). The document starts with an empty draft, **Rev 1**.
+2. Click **Rev 1** (or **Open** on the banner) to open the revision's page. Write the text in the editor, or convert it from a Word or PDF file, or draft it with AI. You can also attach files. Click **Save**, then **Submit for Approval**.
+   - The AI sidebar beside the text has two tabs. While the revision is a draft, **Draft with AI** is a chat with the AI. Say what the document should cover or what to change, and keep going until the text is right: each reply that changes the text puts it straight into the editor (**Undo** takes back the last change). You can also ask questions about the text. Nothing is saved until you click **Save**, and the chat is not kept after you leave the page.
+   - **Review with AI** (on any revision with text) lists suggestions for improving the text: unclear steps, missing responsibilities or records, contradictions and placeholders still to fill in. It changes nothing. Approvers can use it on a submitted revision before approving or returning it.
 3. An approver opens the revision and clicks **Approve** (choosing the effective date) or **Return** (with a reason, so the author can fix and resubmit it).
+
+To change an approved document, click **New Revision**. The new draft starts with the current revision's text.
 
 Only one revision can be open at a time. Approving a new revision replaces the previous one.
 

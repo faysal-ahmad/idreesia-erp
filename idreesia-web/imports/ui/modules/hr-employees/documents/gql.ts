@@ -9,8 +9,6 @@ import type {
   CreateHrDocumentMutationVariables,
   CreateHrDocumentRevisionMutation,
   CreateHrDocumentRevisionMutationVariables,
-  DraftHrDocumentContentMutation,
-  DraftHrDocumentContentMutationVariables,
   HrDocumentAcknowledgementStatusQuery,
   HrDocumentAcknowledgementStatusQueryVariables,
   HrDocumentByIdQuery,
@@ -558,19 +556,6 @@ export const HR_DOCUMENT_FILE_MARKDOWN: TypedDocumentNode<
       content
       truncated
       format
-    }
-  }
-`;
-
-export const DRAFT_HR_DOCUMENT_CONTENT: TypedDocumentNode<
-  DraftHrDocumentContentMutation,
-  DraftHrDocumentContentMutationVariables
-> = gql`
-  mutation draftHrDocumentContent($documentId: String!, $notes: String, $baseContent: String) {
-    draftHrDocumentContent(documentId: $documentId, notes: $notes, baseContent: $baseContent) {
-      content
-      changeSummary
-      warning
     }
   }
 `;

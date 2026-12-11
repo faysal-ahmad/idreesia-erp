@@ -36,7 +36,10 @@ import {
   type HrDocumentRevisionStatusValue,
   type HrDocumentStatusValue,
 } from 'meteor/idreesia-common/constants/hr/qms';
-import type { HrDocumentAcknowledgementStatusQuery } from 'meteor/idreesia-common/types/client-operations';
+import type {
+  HrDocumentAcknowledgementStatusQuery,
+  HrDocumentByIdQuery,
+} from 'meteor/idreesia-common/types/client-operations';
 import { PersonName } from '/imports/ui/modules/helpers/controls';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
@@ -56,9 +59,11 @@ import {
   REMOVE_HR_DOCUMENT_ACKNOWLEDGEMENT,
 } from './gql';
 import { formatAcknowledged } from './list';
-import RevisionModal, { type RevisionRow } from './revision-modal';
 
 type Props = RouteComponentProps<{ documentId: string }>;
+type RevisionRow = NonNullable<
+  NonNullable<NonNullable<HrDocumentByIdQuery['hrDocumentById']>['revisions']>[number]
+> & { _id: string };
 type AudienceRow = NonNullable<
   NonNullable<HrDocumentAcknowledgementStatusQuery['hrDocumentAcknowledgementStatus']>[number]
 > & { personId: string };
@@ -74,7 +79,6 @@ const DocumentView = ({ match, history }: Props) => {
   const { documentId } = match.params;
   const { canManageDocuments, canApproveDocuments } = useQmsAccess();
   const [documentTarget, setDocumentTarget] = useState<DocumentModalTarget | null>(null);
-  const [revisionId, setRevisionId] = useState<string | null>(null);
   const [newRevisionOpen, setNewRevisionOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [assignmentsOpen, setAssignmentsOpen] = useState(false);
@@ -130,7 +134,6 @@ const DocumentView = ({ match, history }: Props) => {
   const openRevision = revisions.find(revision =>
     OPEN_HR_DOCUMENT_REVISION_STATUSES.includes(revision.status as HrDocumentRevisionStatusValue)
   );
-  const selectedRevision = revisions.find(revision => revision._id === revisionId) ?? null;
   const audience = (audienceData?.hrDocumentAcknowledgementStatus ?? []).filter(
     (row): row is AudienceRow => !!row?.personId
   );
@@ -160,7 +163,7 @@ const DocumentView = ({ match, history }: Props) => {
       message.success('Revision started', 2);
       setNewRevisionOpen(false);
       const createdId = result.data?.createHrDocumentRevision?._id;
-      if (createdId) setRevisionId(createdId);
+      if (createdId) history.push(paths.hrDocumentRevisionPath(documentId, createdId));
     } catch (error) {
       message.error((error as Error).message, 5);
     }
@@ -219,7 +222,7 @@ const DocumentView = ({ match, history }: Props) => {
       key: 'revisionNo',
       width: 100,
       render: (_t: unknown, revision: RevisionRow) => (
-        <Button type="link" style={{ padding: 0, height: 'auto' }} onClick={() => setRevisionId(revision._id)}>
+        <Button type="link" style={{ padding: 0, height: 'auto' }} onClick={() => history.push(paths.hrDocumentRevisionPath(documentId, revision._id))}>
           Rev {revision.revisionNo}
         </Button>
       ),
@@ -559,7 +562,7 @@ const DocumentView = ({ match, history }: Props) => {
             HrDocumentRevisionStatusNames[openRevision.status as HrDocumentRevisionStatusValue]
           }.`}
           action={
-            <Button size="small" onClick={() => setRevisionId(openRevision._id)}>
+            <Button size="small" onClick={() => history.push(paths.hrDocumentRevisionPath(documentId, openRevision._id))}>
               Open
             </Button>
           }
@@ -631,12 +634,6 @@ const DocumentView = ({ match, history }: Props) => {
       <AuditInfo record={document} />
 
       <DocumentModal target={documentTarget} onClose={() => setDocumentTarget(null)} />
-      <RevisionModal
-        revision={selectedRevision}
-        documentNo={document.documentNo}
-        isDocumentActive={isActive}
-        onClose={() => setRevisionId(null)}
-      />
       <AssignmentsModal
         open={assignmentsOpen}
         documentId={documentId}

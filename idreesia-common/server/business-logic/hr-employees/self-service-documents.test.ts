@@ -1,12 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { People } from 'meteor/idreesia-common/server/collections/common';
-import { HrDocumentAcknowledgements, HrFiles, Jobs } from 'meteor/idreesia-common/server/collections/hr';
+import {
+  HrDocumentAcknowledgements,
+  HrDocumentRevisions,
+  HrFiles,
+  Jobs,
+} from 'meteor/idreesia-common/server/collections/hr';
 
 import {
   approveHrDocumentRevision,
   createHrDocument,
-  createHrDocumentRevision,
   setHrDocumentAssignments,
   submitHrDocumentRevision,
 } from './documents';
@@ -44,7 +48,7 @@ const cookDocument = async (documentNo: string, fileId: string) => {
     { documentNo, title: `Title ${documentNo}`, category: 'policy', reviewIntervalMonths: 12 },
     hr
   );
-  const revision = await createHrDocumentRevision(document!._id, 'First issue', hr);
+  const revision = await HrDocumentRevisions.findOneAsync({ documentId: document!._id });
   await addFile(fileId, revision!._id);
   await submitHrDocumentRevision(revision!._id, hr);
   await approveHrDocumentRevision(revision!._id, new Date('2024-06-01T00:00:00Z'), hr);

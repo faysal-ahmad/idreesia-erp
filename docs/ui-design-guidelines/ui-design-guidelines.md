@@ -113,6 +113,8 @@ Always include **Refresh** (`SyncOutlined`) in utilities, even when the list has
 - Minimum body height ~200px; only update state when the delta is > ~2px to avoid thrash
 - Do not override `.ant-table-header` overflow; antd syncs the scrollbar gutter
 
+**Horizontal overflow:** a table wider than the page scrolls sideways inside its own body; the page never scrolls sideways. The shell (`client/main.css`) gives `.app-shell-content` / `.app-shell-main` `min-width: 0` so wide content cannot stretch the layout. Don't remove that, and don't put `overflow-x` on page wrappers to work around it.
+
 **Pagination:**
 
 - Server-paged lists: footer drives query `pageIndex` / `pageSize`

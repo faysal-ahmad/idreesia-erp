@@ -53,14 +53,6 @@ type HrAiStatusType {
   queriesConfigured: Boolean
 }
 
-# A document's text written or revised by AI, for the user to check in the editor.
-type HrAiDocumentDraftType {
-  content: String
-  changeSummary: String
-  # Set when the AI budget is nearly used up.
-  warning: String
-}
-
 type HrAiDocumentReviewType {
   # Suggestions, in Markdown.
   review: String
@@ -184,9 +176,6 @@ extend type Mutation {
   rerunHrAiQueryResult(_id: String!): HrAiQueryResultType
     @checkPermissions(permissions: [HR_USE_AI_ASSISTANT])
 
-  # Writes a document's Markdown text, or revises baseContent following the notes. Saves nothing.
-  draftHrDocumentContent(documentId: String!, notes: String, baseContent: String): HrAiDocumentDraftType
-    @checkPermissions(permissions: [HR_MANAGE_QMS])
   # Suggests improvements to a document's text. Saves nothing.
   reviewHrDocumentContent(documentId: String!, content: String!): HrAiDocumentReviewType
     @checkPermissions(permissions: [HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])

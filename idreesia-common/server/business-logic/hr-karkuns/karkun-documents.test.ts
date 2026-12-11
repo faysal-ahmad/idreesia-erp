@@ -54,9 +54,12 @@ const addFile = (revisionId: string, status = 'ready') =>
     status,
   } as any);
 
+/** The empty draft a new document starts with. */
+const firstDraft = () => KarkunDocumentRevisions.findOneAsync({ documentId, revisionNo: 1 });
+
 /** A revision taken through to approval. */
 const approvedRevision = async (effectiveDate = '2024-06-01') => {
-  const revision = await createKarkunDocumentRevision(documentId, 'First issue', user);
+  const revision = await firstDraft();
   await addFile(revision!._id);
   await submitKarkunDocumentRevision(revision!._id, user);
   return approveKarkunDocumentRevision(revision!._id, day(effectiveDate), user);
@@ -155,7 +158,7 @@ describe('karkun documents', () => {
   });
 
   it('can only be made obsolete with no open revision', async () => {
-    const revision = await createKarkunDocumentRevision(documentId, null, user);
+    const revision = await firstDraft();
     await expect(markKarkunDocumentObsolete(documentId, user)).rejects.toThrow(
       /Withdraw the open revision/
     );
@@ -178,9 +181,13 @@ describe('karkun documents', () => {
 });
 
 describe('karkun document revisions', () => {
+  it('starts a new document with an empty draft', async () => {
+    expect(await firstDraft()).toMatchObject({ status: 'draft', revisionNo: 1 });
+    expect(await KarkunDocumentRevisions.find({ documentId }).countAsync()).toBe(1);
+  });
+
   it('numbers revisions and allows only one open at a time', async () => {
-    const first = await createKarkunDocumentRevision(documentId, null, user);
-    expect(first!.revisionNo).toBe(1);
+    const first = await firstDraft();
     await expect(createKarkunDocumentRevision(documentId, null, user)).rejects.toThrow(
       /Revision 1 is still open/
     );
@@ -189,7 +196,7 @@ describe('karkun document revisions', () => {
   });
 
   it('needs a file to submit, and locks the files once submitted', async () => {
-    const revision = await createKarkunDocumentRevision(documentId, null, user);
+    const revision = await firstDraft();
     await expect(submitKarkunDocumentRevision(revision!._id, user)).rejects.toThrow(
       /Add the document file/
     );
@@ -211,7 +218,7 @@ describe('karkun document revisions', () => {
   });
 
   it('returns a submitted revision to draft with the reason, and it can be resubmitted', async () => {
-    const revision = await createKarkunDocumentRevision(documentId, null, user);
+    const revision = await firstDraft();
     await addFile(revision!._id);
     await submitKarkunDocumentRevision(revision!._id, user);
     await expect(returnKarkunDocumentRevision(revision!._id, '', user)).rejects.toThrow(/reason/i);

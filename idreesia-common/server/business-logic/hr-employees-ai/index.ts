@@ -22,16 +22,20 @@ export { runAiQuery } from './run-query';
 export { getAiStatus } from './status';
 export { assertWithinBudget, getAiUsageSummary, logAiUsage } from './usage';
 export {
-  draftDocumentContent,
   draftNcr,
   reviewDocumentContent,
   stripTitleHeading,
-  type DocumentDraft,
-  type DocumentDraftInput,
   type DocumentReview,
   type DraftingUser,
   type NcrDraft,
 } from './drafting';
+export {
+  runDocumentChatTurn,
+  type DocumentChatCallbacks,
+  type DocumentChatInput,
+  type DocumentChatMessage,
+  type DocumentChatResult,
+} from './document-chat';
 export { getSop, searchSops } from './sop-tools';
 export {
   getOwnQueryResult,

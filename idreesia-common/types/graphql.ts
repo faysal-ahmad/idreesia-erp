@@ -864,13 +864,6 @@ export type HrAiConversationType = {
   updatedAt?: Maybe<Scalars['String']['output']>;
 };
 
-export type HrAiDocumentDraftType = {
-  __typename?: 'HrAiDocumentDraftType';
-  changeSummary?: Maybe<Scalars['String']['output']>;
-  content?: Maybe<Scalars['String']['output']>;
-  warning?: Maybe<Scalars['String']['output']>;
-};
-
 export type HrAiDocumentReviewType = {
   __typename?: 'HrAiDocumentReviewType';
   review?: Maybe<Scalars['String']['output']>;
@@ -2900,7 +2893,6 @@ export type Mutation = {
   disableTwoFactor?: Maybe<UserType>;
   disburseHrLoan?: Maybe<HrLoanType>;
   dismissHrSopFinding?: Maybe<HrSopFindingType>;
-  draftHrDocumentContent?: Maybe<HrAiDocumentDraftType>;
   draftHrNcr?: Maybe<HrAiNcrDraftType>;
   enableCommitteeFeature: Scalars['Boolean']['output'];
   enableTwoFactor?: Maybe<UserType>;
@@ -4830,13 +4822,6 @@ export type MutationDisburseHrLoanArgs = {
 export type MutationDismissHrSopFindingArgs = {
   _id: Scalars['String']['input'];
   reason?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type MutationDraftHrDocumentContentArgs = {
-  baseContent?: InputMaybe<Scalars['String']['input']>;
-  documentId: Scalars['String']['input'];
-  notes?: InputMaybe<Scalars['String']['input']>;
 };
 
 

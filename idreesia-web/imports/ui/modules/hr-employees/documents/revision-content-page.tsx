@@ -1,28 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { Prompt, type RouteComponentProps } from 'react-router';
+import dayjs, { type Dayjs } from 'dayjs';
 import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
-import { DownOutlined, FileTextOutlined, RobotOutlined } from '@ant-design/icons';
+import { DownOutlined, FileTextOutlined } from '@ant-design/icons';
 import {
   Alert,
   Button,
-  Checkbox,
-  Collapse,
+  DatePicker,
   Descriptions,
-  Drawer,
   Dropdown,
   Empty,
   Form,
   Input,
   Modal,
-  Segmented,
+  Popconfirm,
   Space,
   Spin,
+  Tabs,
   Tag,
-  type CollapseProps,
+  type TabsProps,
 } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
-import { useDynamicBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
+import { useDynamicBreadcrumbs, useQueryParams } from 'meteor/idreesia-common/hooks/common';
 import {
   HrDocumentRevisionStatus,
   HrDocumentRevisionStatusColors,
@@ -31,22 +31,27 @@ import {
   HrFileOwnerType,
   type HrDocumentRevisionStatusValue,
 } from 'meteor/idreesia-common/constants/hr/qms';
+import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
 
 import { useAiDrafting } from '../common/ai/use-ai-drafting';
 import MarkdownText from '../common/markdown/markdown-text';
+import HrFilesPanel from '../common/qms/files-panel';
 import { HR_FILES } from '../common/qms/gql';
-import { formatQmsDate, useQmsAccess } from '../common/qms/qms-display';
+import { formatQmsDate, toDateVariable, useQmsAccess } from '../common/qms/qms-display';
 import {
+  APPROVE_HR_DOCUMENT_REVISION,
   DOCUMENT_REFETCH_QUERIES,
-  DRAFT_HR_DOCUMENT_CONTENT,
   HR_DOCUMENT_FILE_MARKDOWN,
   HR_DOCUMENT_REVISION_CONTENT,
-  REVIEW_HR_DOCUMENT_CONTENT,
+  RETURN_HR_DOCUMENT_REVISION,
   SAVE_HR_DOCUMENT_REVISION_CONTENT,
+  SUBMIT_HR_DOCUMENT_REVISION,
   UPDATE_HR_DOCUMENT_REVISION,
+  WITHDRAW_HR_DOCUMENT_REVISION,
 } from './gql';
+import DocumentAiPanel from './document-ai-panel';
 
 type Props = RouteComponentProps<{ documentId: string; revisionId: string }>;
 
@@ -58,30 +63,42 @@ const CONVERTIBLE_TYPES = [
 
 const UNSAVED_MESSAGE = 'The text has unsaved changes. Leave without saving?';
 
-interface DraftValues {
-  notes?: string;
-  revise?: boolean;
-}
+const TAB_REVISION = 'revision';
+const TAB_CONTENT = 'content';
+const TAB_FILES = 'files';
+const TAB_KEYS = [TAB_REVISION, TAB_CONTENT, TAB_FILES];
 
 /**
- * One revision's text, in Markdown. A draft is written here (by hand, from
- * its Word or PDF file, or with AI); other revisions are shown read-only.
+ * One revision of a document: its text (in Markdown), summary of changes,
+ * files, and the steps its status allows. A draft's text is written here (by
+ * hand, from its Word or PDF file, or with AI); other revisions are read-only.
  */
-const RevisionContentPage = ({ match, history }: Props) => {
+const RevisionContentPage = ({ match, history, location }: Props) => {
   const { documentId, revisionId } = match.params;
+  const { queryParams, setPageParams } = useQueryParams({
+    history,
+    location,
+    paramNames: ['default-active-tab'],
+    paramDefaultValues: { 'default-active-tab': TAB_CONTENT },
+  });
+  const requestedTab = String(queryParams['default-active-tab'] || TAB_CONTENT);
+  const activeTab = TAB_KEYS.includes(requestedTab) ? requestedTab : TAB_CONTENT;
   const client = useApolloClient();
   const { canManageDocuments, canApproveDocuments } = useQmsAccess();
   const { aiDrafting } = useAiDrafting(canManageDocuments || canApproveDocuments);
   const [text, setText] = useState('');
   const [savedText, setSavedText] = useState('');
-  const [mode, setMode] = useState<'write' | 'preview'>('write');
+  const [summary, setSummary] = useState('');
   // The text before an AI draft or a conversion replaced it.
   const [undoText, setUndoText] = useState<string | null>(null);
   const [suggestedSummary, setSuggestedSummary] = useState<string | null>(null);
-  const [review, setReview] = useState<string | null>(null);
-  const [draftOpen, setDraftOpen] = useState(false);
+  // Draft with AI, beside the editor. The editor is read-only while the AI replies.
+  const [aiBusy, setAiBusy] = useState(false);
+  const [returnOpen, setReturnOpen] = useState(false);
+  const [approveOpen, setApproveOpen] = useState(false);
   const [converting, setConverting] = useState(false);
-  const [draftForm] = Form.useForm<DraftValues>();
+  const [returnForm] = Form.useForm<{ returnReason: string }>();
+  const [approveForm] = Form.useForm<{ effectiveDate: Dayjs }>();
 
   const { data, loading } = useQuery(HR_DOCUMENT_REVISION_CONTENT, {
     variables: { _id: revisionId },
@@ -91,12 +108,22 @@ const RevisionContentPage = ({ match, history }: Props) => {
   const document = revision?.document;
   const options = { refetchQueries: DOCUMENT_REFETCH_QUERIES };
   const [saveContent, { loading: saving }] = useMutation(SAVE_HR_DOCUMENT_REVISION_CONTENT, options);
-  const [updateRevision] = useMutation(UPDATE_HR_DOCUMENT_REVISION, options);
-  const [draftContent, { loading: drafting }] = useMutation(DRAFT_HR_DOCUMENT_CONTENT);
-  const [reviewContent, { loading: reviewing }] = useMutation(REVIEW_HR_DOCUMENT_CONTENT);
+  const [updateRevision, { loading: savingSummary }] = useMutation(UPDATE_HR_DOCUMENT_REVISION, options);
+  const [submitRevision, { loading: submitting }] = useMutation(SUBMIT_HR_DOCUMENT_REVISION, options);
+  const [withdrawRevision, { loading: withdrawing }] = useMutation(
+    WITHDRAW_HR_DOCUMENT_REVISION,
+    options
+  );
+  const [returnRevision, { loading: returning }] = useMutation(RETURN_HR_DOCUMENT_REVISION, options);
+  const [approveRevision, { loading: approving }] = useMutation(
+    APPROVE_HR_DOCUMENT_REVISION,
+    options
+  );
 
   const isDraft = revision?.status === HrDocumentRevisionStatus.DRAFT;
-  const editable = !!revision && isDraft && canManageDocuments && document?.status === HrDocumentStatus.ACTIVE;
+  const isSubmitted = revision?.status === HrDocumentRevisionStatus.SUBMITTED;
+  const isDocumentActive = document?.status === HrDocumentStatus.ACTIVE;
+  const editable = !!revision && isDraft && canManageDocuments && isDocumentActive;
   // Files to convert: this revision's, and the current revision's.
   const currentRevisionId =
     document?.currentRevisionId && document.currentRevisionId !== revisionId
@@ -130,6 +157,10 @@ const RevisionContentPage = ({ match, history }: Props) => {
     setSavedText(revision.content ?? '');
   }, [revision?._id, revision?.version, revision?.content]);
 
+  useEffect(() => {
+    setSummary(revision?.changeSummary ?? '');
+  }, [revision?._id, revision?.changeSummary]);
+
   const dirty = editable && text !== savedText;
 
   useEffect(() => {
@@ -151,23 +182,77 @@ const RevisionContentPage = ({ match, history }: Props) => {
   }
 
   const status = revision.status as HrDocumentRevisionStatusValue;
+  const variables = { _id: revisionId };
+
+  const run = async (promise: Promise<unknown>, success: string) => {
+    try {
+      await promise;
+      message.success(success, 2);
+      return true;
+    } catch (error) {
+      message.error((error as Error).message, 5);
+      return false;
+    }
+  };
 
   /** Puts new text in the editor, keeping the old for Undo. */
   const replaceText = (next: string) => {
     setUndoText(text);
     setText(next);
-    setMode('preview');
   };
 
-  const handleSave = async () => {
+  const saveText = async () => {
+    await saveContent({
+      variables: { _id: revisionId, version: revision.version as number, content: text || null },
+    });
+    setUndoText(null);
+  };
+
+  const handleSave = () => run(saveText(), 'Saved');
+
+  // Unsaved text is saved first, so what is submitted is what is on screen.
+  const handleSubmit = () =>
+    run(
+      (async () => {
+        if (dirty) await saveText();
+        await submitRevision({ variables });
+      })(),
+      'Revision submitted'
+    );
+
+  const handleReturn = async () => {
+    let values: { returnReason: string };
     try {
-      await saveContent({
-        variables: { _id: revisionId, version: revision.version as number, content: text || null },
-      });
-      setUndoText(null);
-      message.success('Saved', 2);
-    } catch (error) {
-      message.error((error as Error).message, 5);
+      values = await returnForm.validateFields();
+    } catch {
+      return;
+    }
+    if (
+      await run(
+        returnRevision({ variables: { ...variables, returnReason: values.returnReason } }),
+        'Revision returned to draft'
+      )
+    ) {
+      setReturnOpen(false);
+    }
+  };
+
+  const handleApprove = async () => {
+    let values: { effectiveDate: Dayjs };
+    try {
+      values = await approveForm.validateFields();
+    } catch {
+      return;
+    }
+    if (
+      await run(
+        approveRevision({
+          variables: { ...variables, effectiveDate: toDateVariable(values.effectiveDate) },
+        }),
+        'Revision approved'
+      )
+    ) {
+      setApproveOpen(false);
     }
   };
 
@@ -208,59 +293,69 @@ const RevisionContentPage = ({ match, history }: Props) => {
     }
   };
 
-  const handleDraft = async () => {
-    const values = draftForm.getFieldsValue();
-    const revise = !!text.trim() && values.revise !== false;
-    if (!values.notes?.trim() && !revise) {
-      message.error('Say what the document should cover.', 4);
-      return;
-    }
-    try {
-      const result = await draftContent({
-        variables: {
-          documentId,
-          notes: values.notes || null,
-          baseContent: revise ? text : null,
-        },
-      });
-      const draft = result.data?.draftHrDocumentContent;
-      if (!draft?.content) return;
-      setDraftOpen(false);
-      replaceText(draft.content);
-      setSuggestedSummary(draft.changeSummary && !revision.changeSummary ? draft.changeSummary : null);
-      if (draft.warning) message.warning(draft.warning, 6);
-    } catch (error) {
-      message.error((error as Error).message, 5);
-    }
-  };
-
-  const handleReview = async () => {
-    try {
-      const result = await reviewContent({ variables: { documentId, content: text } });
-      const reply = result.data?.reviewHrDocumentContent;
-      if (!reply?.review) return;
-      setReview(reply.review);
-      if (reply.warning) message.warning(reply.warning, 6);
-    } catch (error) {
-      message.error((error as Error).message, 5);
-    }
+  /** A reply from Draft with AI that changed the text. */
+  const handleAiText = (next: string, changeSummary: string | null) => {
+    replaceText(next);
+    if (changeSummary && !revision.changeSummary) setSuggestedSummary(changeSummary);
   };
 
   const handleUseSummary = async () => {
-    try {
-      await updateRevision({ variables: { _id: revisionId, changeSummary: suggestedSummary } });
+    if (
+      await run(
+        updateRevision({ variables: { ...variables, changeSummary: suggestedSummary } }),
+        'Summary of changes saved'
+      )
+    ) {
       setSuggestedSummary(null);
-      message.success('Summary of changes saved', 2);
-    } catch (error) {
-      message.error((error as Error).message, 5);
     }
   };
 
-  const showEditor = editable && mode === 'write';
+  const dateItems = [
+    revision.submittedAt
+      ? { key: 'submitted', label: 'Submitted On', children: formatQmsDate(revision.submittedAt) }
+      : null,
+    revision.approvedAt
+      ? { key: 'approved', label: 'Approved On', children: formatQmsDate(revision.approvedAt) }
+      : null,
+    revision.effectiveDate
+      ? { key: 'effective', label: 'Effective From', children: formatQmsDate(revision.effectiveDate) }
+      : null,
+    revision.supersededAt
+      ? { key: 'superseded', label: 'Superseded On', children: formatQmsDate(revision.supersededAt) }
+      : null,
+    revision.withdrawnAt
+      ? { key: 'withdrawn', label: 'Withdrawn On', children: formatQmsDate(revision.withdrawnAt) }
+      : null,
+  ].filter(Boolean) as Array<{ key: string; label: string; children: React.ReactNode }>;
 
-  const sections: CollapseProps['items'] = [
+  const summaryEditor = (
+    <div style={{ width: '100%' }}>
+      <Input.TextArea
+        rows={2}
+        value={summary}
+        placeholder="What changed in this revision"
+        onChange={event => setSummary(event.target.value)}
+      />
+      <Button
+        size="small"
+        style={{ marginTop: 8 }}
+        loading={savingSummary}
+        disabled={summary === (revision.changeSummary ?? '')}
+        onClick={() =>
+          run(updateRevision({ variables: { ...variables, changeSummary: summary || null } }), 'Saved')
+        }
+      >
+        Save
+      </Button>
+    </div>
+  );
+
+  // The AI sidebar: Draft with AI on a draft the user can edit, and Review with AI on any text.
+  const showAiPanel = aiDrafting && (editable || !!text.trim());
+
+  const tabs: TabsProps['items'] = [
     {
-      key: 'revision',
+      key: TAB_REVISION,
       label: 'Revision',
       children: (
         <Descriptions
@@ -286,66 +381,37 @@ const RevisionContentPage = ({ match, history }: Props) => {
                 </Space>
               ),
             },
-            ...(revision.effectiveDate
-              ? [{ key: 'effective', label: 'Effective From', children: formatQmsDate(revision.effectiveDate) }]
-              : []),
-            { key: 'changes', label: 'Changes', children: revision.changeSummary || '-' },
-            { key: 'files', label: 'Files', children: revision.fileCount ?? 0 },
+            ...dateItems,
+            {
+              key: 'changes',
+              label: 'Changes',
+              children: editable ? summaryEditor : revision.changeSummary || '-',
+            },
           ]}
         />
       ),
     },
     {
-      key: 'content',
+      key: TAB_CONTENT,
       label: 'Content',
       children: (
-        <>
-          <div className="revision-content-toolbar">
-            {editable ? (
-              <Segmented
-                value={mode}
-                onChange={value => setMode(value as 'write' | 'preview')}
-                options={[
-                  { value: 'write', label: 'Write' },
-                  { value: 'preview', label: 'Preview' },
-                ]}
-              />
-            ) : (
-              <span />
-            )}
-            <Space wrap>
-              {editable && convertibleFiles.length ? (
-                <Dropdown
-                  trigger={['click']}
-                  menu={{
-                    items: convertibleFiles.map(({ file, label }) => ({ key: file?._id as string, label })),
-                    onClick: ({ key }) => handleConvert(key),
-                  }}
-                >
-                  <Button icon={<FileTextOutlined />} loading={converting}>
-                    Convert from File <DownOutlined />
-                  </Button>
-                </Dropdown>
-              ) : null}
-              {editable && aiDrafting ? (
-                <Button
-                  icon={<RobotOutlined />}
-                  loading={drafting}
-                  onClick={() => {
-                    draftForm.setFieldsValue({ notes: '', revise: true });
-                    setDraftOpen(true);
-                  }}
-                >
-                  Draft with AI
+        <div className="revision-content-split">
+          <div className="revision-content-main">
+          {editable && convertibleFiles.length ? (
+            <div className="revision-content-toolbar">
+              <Dropdown
+                trigger={['click']}
+                menu={{
+                  items: convertibleFiles.map(({ file, label }) => ({ key: file?._id as string, label })),
+                  onClick: ({ key }) => handleConvert(key),
+                }}
+              >
+                <Button icon={<FileTextOutlined />} loading={converting}>
+                  Convert from File <DownOutlined />
                 </Button>
-              ) : null}
-              {aiDrafting && text.trim() ? (
-                <Button icon={<RobotOutlined />} loading={reviewing} onClick={handleReview}>
-                  Review with AI
-                </Button>
-              ) : null}
-            </Space>
-          </div>
+              </Dropdown>
+            </div>
+          ) : null}
           {undoText !== null ? (
             <Alert
               type="info"
@@ -380,40 +446,64 @@ const RevisionContentPage = ({ match, history }: Props) => {
               }
             />
           ) : null}
-          {showEditor ? (
-            <>
-              <Input.TextArea
-                className="revision-content-editor"
-                value={text}
-                autoSize={{ minRows: 20, maxRows: 40 }}
-                placeholder="Write the document here, in Markdown, or convert its file or draft it with AI."
-                onChange={event => setText(event.target.value)}
-              />
-              <div className="revision-content-hint">
-                Markdown: ## Section, ### Subsection, - bullet, 1. numbered step, **bold**, | table | rows |.
-              </div>
-            </>
-          ) : null}
-          {!showEditor && text.trim() ? (
-            <div className="revision-content-preview">
-              <MarkdownText text={text} document />
+            {/* Takes the height left under the toolbar and notices; the text scrolls inside. */}
+            <div className="revision-content-body">
+              {editable ? (
+                <MarkdownEditor
+                  value={text}
+                  onChange={setText}
+                  readOnly={aiBusy}
+                  fill
+                  placeholder="Write the document here, or convert its file or draft it with AI."
+                />
+              ) : null}
+              {!editable && text.trim() ? (
+                <div className="revision-content-preview">
+                  <MarkdownText text={text} document />
+                </div>
+              ) : null}
+              {!editable && !text.trim() ? (
+                <Empty
+                  className="revision-content-empty"
+                  description={
+                    revision.fileCount ? 'This revision has no text: its content is in its files.' : 'No text yet.'
+                  }
+                />
+              ) : null}
             </div>
-          ) : null}
-          {!showEditor && !text.trim() ? (
-            <Empty
-              className="revision-content-empty"
-              description={
-                revision.fileCount ? 'This revision has no text: its content is in its files.' : 'No text yet.'
-              }
+          </div>
+          {showAiPanel ? (
+            <DocumentAiPanel
+              documentId={documentId}
+              content={text}
+              canDraft={editable}
+              onApply={handleAiText}
+              onBusyChange={setAiBusy}
             />
           ) : null}
-        </>
+        </div>
+      ),
+    },
+    {
+      key: TAB_FILES,
+      label: revision.fileCount ? `Files (${revision.fileCount})` : 'Files',
+      children: (
+        <HrFilesPanel
+          ownerType={HrFileOwnerType.DOCUMENT_REVISION}
+          ownerId={revisionId}
+          canManage={editable}
+          refetchQueries={['hrDocumentById', 'hrDocumentRevisionContent']}
+        />
       ),
     },
   ];
 
   return (
-    <div className="visitor-form revision-content-page">
+    <div
+      className={`visitor-form revision-content-page${
+        showAiPanel && activeTab === TAB_CONTENT ? ' with-ai-chat' : ''
+      }`}
+    >
       <Prompt when={dirty} message={UNSAVED_MESSAGE} />
       {isDraft && revision.returnReason ? (
         <Alert
@@ -423,60 +513,108 @@ const RevisionContentPage = ({ match, history }: Props) => {
           message={`Returned on ${formatQmsDate(revision.returnedAt)}: ${revision.returnReason}`}
         />
       ) : null}
-      <Collapse
-        className="visitor-form-sections"
-        defaultActiveKey={['revision', 'content']}
-        items={sections}
+      <Tabs
+        activeKey={activeTab}
+        onChange={key => setPageParams({ 'default-active-tab': key })}
+        items={tabs}
       />
       <Space style={{ marginTop: 16, width: '100%', justifyContent: 'flex-end' }}>
         <Button onClick={() => history.push(paths.hrDocumentPath(documentId))}>Back</Button>
+        {(isDraft || isSubmitted) && canManageDocuments ? (
+          <Popconfirm
+            title="Withdraw this revision?"
+            okText="Withdraw"
+            cancelText="No"
+            onConfirm={() => run(withdrawRevision({ variables }), 'Revision withdrawn')}
+          >
+            <Button loading={withdrawing}>Withdraw</Button>
+          </Popconfirm>
+        ) : null}
         {editable ? (
-          <Button type="primary" loading={saving} disabled={!dirty} onClick={handleSave}>
+          <Button loading={saving} disabled={!dirty} onClick={handleSave}>
             Save
           </Button>
+        ) : null}
+        {editable ? (
+          <Popconfirm
+            title="Submit this revision for approval? Its text and files can't change after this."
+            okText="Submit"
+            cancelText="No"
+            onConfirm={handleSubmit}
+          >
+            <Button type="primary" loading={submitting}>
+              Submit for Approval
+            </Button>
+          </Popconfirm>
+        ) : null}
+        {isSubmitted && canApproveDocuments && isDocumentActive ? (
+          <>
+            <Button
+              danger
+              loading={returning}
+              onClick={() => {
+                returnForm.resetFields();
+                setReturnOpen(true);
+              }}
+            >
+              Return
+            </Button>
+            <Button
+              type="primary"
+              loading={approving}
+              onClick={() => {
+                approveForm.setFieldsValue({ effectiveDate: dayjs().startOf('day') });
+                setApproveOpen(true);
+              }}
+            >
+              Approve
+            </Button>
+          </>
         ) : null}
       </Space>
       <AuditInfo record={revision} />
 
       <Modal
-        title="Draft with AI"
-        open={draftOpen}
-        okText="Draft"
-        confirmLoading={drafting}
-        onOk={handleDraft}
-        onCancel={() => setDraftOpen(false)}
+        title="Return Revision"
+        open={returnOpen}
+        okText="Return to Draft"
+        okButtonProps={{ danger: true }}
+        confirmLoading={returning}
+        onOk={handleReturn}
+        onCancel={() => setReturnOpen(false)}
         forceRender
       >
-        <Form form={draftForm} layout="vertical" style={{ width: '100%' }}>
+        <Form form={returnForm} layout="vertical" style={{ width: '100%' }}>
           <Form.Item
-            name="notes"
-            label={text.trim() ? 'What to change' : 'What the document should cover'}
-            extra="The AI writes a draft into the editor. Nothing is saved until you check it and click Save."
+            name="returnReason"
+            label="What needs changing"
+            rules={[{ required: true, message: 'Please say what needs changing.' }]}
           >
-            <Input.TextArea
-              rows={5}
-              maxLength={4000}
-              placeholder={
-                text.trim()
-                  ? 'e.g. Add a step for checking the fridge temperature twice a day.'
-                  : 'e.g. How kitchen staff clean the kitchen each day, who checks it, and what is recorded.'
-              }
-            />
+            <Input.TextArea rows={3} />
           </Form.Item>
-          {text.trim() ? (
-            <Form.Item name="revise" valuePropName="checked" style={{ marginBottom: 0 }}>
-              <Checkbox>Revise the current text (otherwise write from scratch)</Checkbox>
-            </Form.Item>
-          ) : null}
         </Form>
       </Modal>
 
-      <Drawer title="AI Review" open={review !== null} width={520} onClose={() => setReview(null)}>
-        <MarkdownText text={review ?? ''} />
-        <div className="revision-content-hint" style={{ marginTop: 16 }}>
-          Suggestions only. Nothing has been changed.
-        </div>
-      </Drawer>
+      <Modal
+        title="Approve Revision"
+        open={approveOpen}
+        okText="Approve"
+        confirmLoading={approving}
+        onOk={handleApprove}
+        onCancel={() => setApproveOpen(false)}
+        forceRender
+      >
+        <Form form={approveForm} layout="vertical" style={{ width: '100%' }}>
+          <Form.Item
+            name="effectiveDate"
+            label="Effective From"
+            extra="It becomes the current revision. Everyone it applies to will need to acknowledge it again."
+            rules={[{ required: true, message: 'Please enter the date.' }]}
+          >
+            <DatePicker format="DD MMM YYYY" style={{ width: '100%' }} />
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   );
 };

@@ -159,7 +159,6 @@ export type ResolversTypes = ResolversObject<{
   FreeFormCityType: ResolverTypeWrapper<Types.FreeFormCityType>;
   FreeFormValueType: ResolverTypeWrapper<Types.FreeFormValueType>;
   HrAiConversationType: ResolverTypeWrapper<Types.HrAiConversationType>;
-  HrAiDocumentDraftType: ResolverTypeWrapper<Types.HrAiDocumentDraftType>;
   HrAiDocumentReviewType: ResolverTypeWrapper<Types.HrAiDocumentReviewType>;
   HrAiMessageType: ResolverTypeWrapper<Types.HrAiMessageType>;
   HrAiModelInput: Types.HrAiModelInput;
@@ -726,7 +725,6 @@ export type ResolversParentTypes = ResolversObject<{
   FreeFormCityType: Types.FreeFormCityType;
   FreeFormValueType: Types.FreeFormValueType;
   HrAiConversationType: Types.HrAiConversationType;
-  HrAiDocumentDraftType: Types.HrAiDocumentDraftType;
   HrAiDocumentReviewType: Types.HrAiDocumentReviewType;
   HrAiMessageType: Types.HrAiMessageType;
   HrAiModelInput: Types.HrAiModelInput;
@@ -1999,12 +1997,6 @@ export type HrAiConversationTypeResolvers<ContextType = any, ParentType extends 
   messages?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrAiMessageType']>>>, ParentType, ContextType>;
   title?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-}>;
-
-export type HrAiDocumentDraftTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrAiDocumentDraftType'] = ResolversParentTypes['HrAiDocumentDraftType']> = ResolversObject<{
-  changeSummary?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  content?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  warning?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
 export type HrAiDocumentReviewTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrAiDocumentReviewType'] = ResolversParentTypes['HrAiDocumentReviewType']> = ResolversObject<{
@@ -3738,7 +3730,6 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   disableTwoFactor?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationDisableTwoFactorArgs, 'code'>>;
   disburseHrLoan?: Resolver<Types.Maybe<ResolversTypes['HrLoanType']>, ParentType, ContextType, RequireFields<Types.MutationDisburseHrLoanArgs, '_id' | 'disbursedOn'>>;
   dismissHrSopFinding?: Resolver<Types.Maybe<ResolversTypes['HrSopFindingType']>, ParentType, ContextType, RequireFields<Types.MutationDismissHrSopFindingArgs, '_id'>>;
-  draftHrDocumentContent?: Resolver<Types.Maybe<ResolversTypes['HrAiDocumentDraftType']>, ParentType, ContextType, RequireFields<Types.MutationDraftHrDocumentContentArgs, 'documentId'>>;
   draftHrNcr?: Resolver<Types.Maybe<ResolversTypes['HrAiNcrDraftType']>, ParentType, ContextType, RequireFields<Types.MutationDraftHrNcrArgs, 'text'>>;
   enableCommitteeFeature?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<Types.MutationEnableCommitteeFeatureArgs, 'committeeId' | 'featureKey'>>;
   enableTwoFactor?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationEnableTwoFactorArgs, 'code'>>;
@@ -7399,7 +7390,6 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   FreeFormCityType?: FreeFormCityTypeResolvers<ContextType>;
   FreeFormValueType?: FreeFormValueTypeResolvers<ContextType>;
   HrAiConversationType?: HrAiConversationTypeResolvers<ContextType>;
-  HrAiDocumentDraftType?: HrAiDocumentDraftTypeResolvers<ContextType>;
   HrAiDocumentReviewType?: HrAiDocumentReviewTypeResolvers<ContextType>;
   HrAiMessageType?: HrAiMessageTypeResolvers<ContextType>;
   HrAiModelType?: HrAiModelTypeResolvers<ContextType>;

@@ -210,7 +210,7 @@ extend type Mutation {
     inSync: Boolean
   ): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_MANAGE_QMS])
-  submitHrDocumentRevision(_id: String!): HrDocumentRevisionType
+  submitHrDocumentRevision(_id: String!, changeSummary: String): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_MANAGE_QMS])
   withdrawHrDocumentRevision(_id: String!): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_MANAGE_QMS])

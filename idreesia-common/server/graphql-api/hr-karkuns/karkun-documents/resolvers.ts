@@ -121,8 +121,8 @@ const resolvers: ResolverMap = {
       { _id, version, englishContent, urduContent, inSync },
       { user }
     ) => saveKarkunDocumentRevisionContent(_id, version, englishContent, urduContent, user, !!inSync),
-    submitHrKarkunDocumentRevision: async (obj, { _id }, { user }) =>
-      submitKarkunDocumentRevision(_id, user),
+    submitHrKarkunDocumentRevision: async (obj, { _id, changeSummary }, { user }) =>
+      submitKarkunDocumentRevision(_id, user, changeSummary),
     withdrawHrKarkunDocumentRevision: async (obj, { _id }, { user }) =>
       withdrawKarkunDocumentRevision(_id, user),
     returnHrKarkunDocumentRevision: async (obj, { _id, returnReason }, { user }) =>

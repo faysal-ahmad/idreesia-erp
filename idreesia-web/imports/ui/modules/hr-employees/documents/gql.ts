@@ -74,7 +74,6 @@ const REVISION_FIELDS = gql`
     withdrawnBy
     version
     hasContent
-    hasUrduContent
     createdAt
     createdBy
     updatedAt
@@ -359,8 +358,8 @@ export const SUBMIT_HR_DOCUMENT_REVISION: TypedDocumentNode<
   SubmitHrDocumentRevisionMutation,
   SubmitHrDocumentRevisionMutationVariables
 > = gql`
-  mutation submitHrDocumentRevision($_id: String!) {
-    submitHrDocumentRevision(_id: $_id) {
+  mutation submitHrDocumentRevision($_id: String!, $changeSummary: String) {
+    submitHrDocumentRevision(_id: $_id, changeSummary: $changeSummary) {
       ...HrDocumentRevisionFields
     }
   }

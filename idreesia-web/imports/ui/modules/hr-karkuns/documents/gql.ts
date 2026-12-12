@@ -78,7 +78,6 @@ const REVISION_FIELDS = gql`
     withdrawnBy
     version
     hasContent
-    hasUrduContent
     createdAt
     createdBy
     updatedAt
@@ -391,8 +390,8 @@ export const SUBMIT_HR_KARKUN_DOCUMENT_REVISION: TypedDocumentNode<
   SubmitHrKarkunDocumentRevisionMutation,
   SubmitHrKarkunDocumentRevisionMutationVariables
 > = gql`
-  mutation submitHrKarkunDocumentRevision($_id: String!) {
-    submitHrKarkunDocumentRevision(_id: $_id) {
+  mutation submitHrKarkunDocumentRevision($_id: String!, $changeSummary: String) {
+    submitHrKarkunDocumentRevision(_id: $_id, changeSummary: $changeSummary) {
       ...HrKarkunDocumentRevisionFields
     }
   }

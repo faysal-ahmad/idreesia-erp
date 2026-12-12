@@ -2624,7 +2624,7 @@ extend type Mutation {
     inSync: Boolean
   ): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_MANAGE_QMS])
-  submitHrDocumentRevision(_id: String!): HrDocumentRevisionType
+  submitHrDocumentRevision(_id: String!, changeSummary: String): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_MANAGE_QMS])
   withdrawHrDocumentRevision(_id: String!): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_MANAGE_QMS])
@@ -5529,7 +5529,7 @@ extend type Mutation {
     inSync: Boolean
   ): HrKarkunDocumentRevisionType
     @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
-  submitHrKarkunDocumentRevision(_id: String!): HrKarkunDocumentRevisionType
+  submitHrKarkunDocumentRevision(_id: String!, changeSummary: String): HrKarkunDocumentRevisionType
     @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   withdrawHrKarkunDocumentRevision(_id: String!): HrKarkunDocumentRevisionType
     @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])

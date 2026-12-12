@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { type RouteComponentProps } from 'react-router';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { DeleteOutlined, PlusOutlined, WarningOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  PlusOutlined,
+  SendOutlined,
+  StopOutlined,
+  WarningOutlined,
+} from '@ant-design/icons';
 import {
   Alert,
   Button,
@@ -18,14 +24,17 @@ import {
   Spin,
   Table,
   Tag,
+  Tabs,
   Tooltip,
   type CollapseProps,
+  type TabsProps,
 } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
-import { useDynamicBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
+import { useDynamicBreadcrumbs, useQueryParams } from 'meteor/idreesia-common/hooks/common';
 import {
   HrDocumentCategoryNames,
+  HrDocumentRevisionStatus,
   HrDocumentRevisionStatusColors,
   HrDocumentRevisionStatusNames,
   HrDocumentStatus,
@@ -57,6 +66,8 @@ import {
   RECORD_HR_DOCUMENT_ACKNOWLEDGEMENTS,
   RECORD_HR_DOCUMENT_REVIEW,
   REMOVE_HR_DOCUMENT_ACKNOWLEDGEMENT,
+  SUBMIT_HR_DOCUMENT_REVISION,
+  WITHDRAW_HR_DOCUMENT_REVISION,
 } from './gql';
 import { formatAcknowledged } from './list';
 
@@ -68,6 +79,11 @@ type AudienceRow = NonNullable<
   NonNullable<HrDocumentAcknowledgementStatusQuery['hrDocumentAcknowledgementStatus']>[number]
 > & { personId: string };
 
+const TAB_DOCUMENT = 'document';
+const TAB_REVISIONS = 'revisions';
+const TAB_ACKNOWLEDGEMENTS = 'acknowledgements';
+const TAB_KEYS = [TAB_DOCUMENT, TAB_REVISIONS, TAB_ACKNOWLEDGEMENTS];
+
 const describeInterval = (months?: number | null) => {
   if (!months) return '-';
   if (months % 12 === 0) return months === 12 ? 'Every year' : `Every ${months / 12} years`;
@@ -75,16 +91,24 @@ const describeInterval = (months?: number | null) => {
 };
 
 /** One controlled document: its revisions, who it applies to, and acknowledgements. */
-const DocumentView = ({ match, history }: Props) => {
+const DocumentView = ({ match, history, location }: Props) => {
   const { documentId } = match.params;
+  const { queryParams, setPageParams } = useQueryParams({
+    history,
+    location,
+    paramNames: ['default-active-tab'],
+    paramDefaultValues: { 'default-active-tab': TAB_DOCUMENT },
+  });
+  const requestedTab = String(queryParams['default-active-tab'] || TAB_DOCUMENT);
+  const activeTab = TAB_KEYS.includes(requestedTab) ? requestedTab : TAB_DOCUMENT;
   const { canManageDocuments, canApproveDocuments } = useQmsAccess();
   const [documentTarget, setDocumentTarget] = useState<DocumentModalTarget | null>(null);
-  const [newRevisionOpen, setNewRevisionOpen] = useState(false);
+  const [submitTarget, setSubmitTarget] = useState<RevisionRow | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [assignmentsOpen, setAssignmentsOpen] = useState(false);
   const [ackOpen, setAckOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [newRevisionForm] = Form.useForm<{ changeSummary?: string }>();
+  const [submitForm] = Form.useForm<{ changeSummary: string }>();
   const [reviewForm] = Form.useForm<{ reviewedOn: Dayjs; remarks?: string }>();
   const [ackForm] = Form.useForm<{ acknowledgedOn: Dayjs }>();
 
@@ -94,7 +118,7 @@ const DocumentView = ({ match, history }: Props) => {
     { variables: { documentId } }
   );
   const options = { refetchQueries: DOCUMENT_REFETCH_QUERIES };
-  const [createRevision, { loading: creatingRevision }] = useMutation(
+  const [createRevision] = useMutation(
     CREATE_HR_DOCUMENT_REVISION,
     options
   );
@@ -105,6 +129,8 @@ const DocumentView = ({ match, history }: Props) => {
     RECORD_HR_DOCUMENT_ACKNOWLEDGEMENTS,
     options
   );
+  const [submitRevision, { loading: submitting }] = useMutation(SUBMIT_HR_DOCUMENT_REVISION, options);
+  const [withdrawRevision] = useMutation(WITHDRAW_HR_DOCUMENT_REVISION, options);
   const [removeAcknowledgement] = useMutation(REMOVE_HR_DOCUMENT_ACKNOWLEDGEMENT, options);
 
   const document = data?.hrDocumentById;
@@ -155,17 +181,33 @@ const DocumentView = ({ match, history }: Props) => {
   };
 
   const handleNewRevision = async () => {
-    const { changeSummary } = newRevisionForm.getFieldsValue();
     try {
       const result = await createRevision({
-        variables: { documentId, changeSummary: changeSummary || null },
+        variables: { documentId },
       });
       message.success('Revision started', 2);
-      setNewRevisionOpen(false);
       const createdId = result.data?.createHrDocumentRevision?._id;
       if (createdId) history.push(paths.hrDocumentRevisionPath(documentId, createdId));
     } catch (error) {
       message.error((error as Error).message, 5);
+    }
+  };
+
+  const handleSubmitRevision = async () => {
+    if (!submitTarget) return;
+    let values: { changeSummary: string };
+    try {
+      values = await submitForm.validateFields();
+    } catch {
+      return;
+    }
+    if (
+      await run(
+        submitRevision({ variables: { _id: submitTarget._id, changeSummary: values.changeSummary } }),
+        'Revision submitted'
+      )
+    ) {
+      setSubmitTarget(null);
     }
   };
 
@@ -233,24 +275,6 @@ const DocumentView = ({ match, history }: Props) => {
       render: (_t: unknown, revision: RevisionRow) => revision.changeSummary || '-',
     },
     {
-      title: 'Text',
-      key: 'hasContent',
-      width: 150,
-      render: (_t: unknown, revision: RevisionRow) => (
-        <Space size={4}>
-          <Button
-            type="link"
-            style={{ padding: 0, height: 'auto' }}
-            onClick={() => history.push(paths.hrDocumentRevisionPath(documentId, revision._id))}
-          >
-            Open
-          </Button>
-          {revision.hasContent ? <Tag>English</Tag> : null}
-          {revision.hasUrduContent ? <Tag>Urdu</Tag> : null}
-        </Space>
-      ),
-    },
-    {
       title: 'Effective',
       key: 'effectiveDate',
       width: 120,
@@ -272,6 +296,46 @@ const DocumentView = ({ match, history }: Props) => {
         );
       },
     },
+    ...(canManageDocuments
+      ? [
+          {
+            key: 'action',
+            width: 80,
+            render: (_t: unknown, revision: RevisionRow) => {
+              const value = revision.status as HrDocumentRevisionStatusValue;
+              const isDraft = value === HrDocumentRevisionStatus.DRAFT;
+              const isOpen = isDraft || value === HrDocumentRevisionStatus.SUBMITTED;
+              if (!isOpen) return null;
+              const variables = { _id: revision._id };
+              return (
+                <div className="list-actions-column">
+                  {isDraft && isActive ? (
+                    <Tooltip title="Submit for Approval">
+                      <SendOutlined
+                        className="list-actions-icon"
+                        onClick={() => {
+                          submitForm.setFieldsValue({ changeSummary: revision.changeSummary ?? '' });
+                          setSubmitTarget(revision);
+                        }}
+                      />
+                    </Tooltip>
+                  ) : null}
+                  <Popconfirm
+                    title="Withdraw this revision?"
+                    okText="Withdraw"
+                    cancelText="No"
+                    onConfirm={() => run(withdrawRevision({ variables }), 'Revision withdrawn')}
+                  >
+                    <Tooltip title="Withdraw">
+                      <StopOutlined className="list-actions-icon" />
+                    </Tooltip>
+                  </Popconfirm>
+                </div>
+              );
+            },
+          },
+        ]
+      : []),
   ];
 
   const audienceColumns = [
@@ -421,35 +485,6 @@ const DocumentView = ({ match, history }: Props) => {
       ),
     },
     {
-      key: 'revisions',
-      label: 'Revisions',
-      children: (
-        <>
-          <Table
-            rowKey="_id"
-            size="small"
-            bordered
-            pagination={false}
-            dataSource={revisions}
-            columns={revisionColumns}
-            locale={{ emptyText: 'No revisions yet' }}
-          />
-          {canManageDocuments && isActive && !openRevision ? (
-            <Button
-              style={{ marginTop: 12 }}
-              icon={<PlusOutlined />}
-              onClick={() => {
-                newRevisionForm.resetFields();
-                setNewRevisionOpen(true);
-              }}
-            >
-              New Revision
-            </Button>
-          ) : null}
-        </>
-      ),
-    },
-    {
       key: 'assignments',
       label: 'Applies To',
       children: (
@@ -495,8 +530,51 @@ const DocumentView = ({ match, history }: Props) => {
         </>
       ),
     },
+  ];
+
+  const tabs: TabsProps['items'] = [
     {
-      key: 'acknowledgements',
+      key: TAB_DOCUMENT,
+      label: 'Document',
+      children: (
+        <Collapse
+          className="visitor-form-sections"
+          defaultActiveKey={['document', 'assignments']}
+          items={sections}
+        />
+      ),
+    },
+    {
+      key: TAB_REVISIONS,
+      label: 'Revisions',
+      children: (
+        <>
+          <Table
+            rowKey="_id"
+            size="small"
+            bordered
+            pagination={false}
+            dataSource={revisions}
+            columns={revisionColumns}
+            locale={{ emptyText: 'No revisions yet' }}
+          />
+          {canManageDocuments && isActive && !openRevision ? (
+            <Popconfirm
+              title="Start a new revision? It starts with the current revision's text."
+              okText="Start"
+              cancelText="No"
+              onConfirm={handleNewRevision}
+            >
+              <Button style={{ marginTop: 12 }} icon={<PlusOutlined />}>
+                New Revision
+              </Button>
+            </Popconfirm>
+          ) : null}
+        </>
+      ),
+    },
+    {
+      key: TAB_ACKNOWLEDGEMENTS,
       label: `Acknowledgements (${formatAcknowledged(document)})`,
       children: (
         <>
@@ -547,26 +625,11 @@ const DocumentView = ({ match, history }: Props) => {
   ];
 
   return (
-    <div className="visitor-form">
-      {openRevision ? (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 16 }}
-          message={`Revision ${openRevision.revisionNo} is ${
-            HrDocumentRevisionStatusNames[openRevision.status as HrDocumentRevisionStatusValue]
-          }.`}
-          action={
-            <Button size="small" onClick={() => history.push(paths.hrDocumentRevisionPath(documentId, openRevision._id))}>
-              Open
-            </Button>
-          }
-        />
-      ) : null}
-      <Collapse
-        className="visitor-form-sections"
-        defaultActiveKey={['document', 'revisions', 'assignments', 'acknowledgements']}
-        items={sections}
+    <div className={`visitor-form${activeTab === TAB_DOCUMENT ? '' : ' document-view-wide'}`}>
+      <Tabs
+        activeKey={activeTab}
+        onChange={key => setPageParams({ 'default-active-tab': key })}
+        items={tabs}
       />
       <Space style={{ marginTop: 16, width: '100%', justifyContent: 'flex-end' }}>
         <Button onClick={() => history.push(paths.hrDocumentsPath)}>Back</Button>
@@ -641,19 +704,20 @@ const DocumentView = ({ match, history }: Props) => {
       />
 
       <Modal
-        title="New Revision"
-        open={newRevisionOpen}
-        okText="Start"
-        confirmLoading={creatingRevision}
-        onOk={handleNewRevision}
-        onCancel={() => setNewRevisionOpen(false)}
+        title={`Submit Rev ${submitTarget?.revisionNo ?? ''} for Approval`}
+        open={!!submitTarget}
+        okText="Submit"
+        confirmLoading={submitting}
+        onOk={handleSubmitRevision}
+        onCancel={() => setSubmitTarget(null)}
         forceRender
       >
-        <Form form={newRevisionForm} layout="vertical" style={{ width: '100%' }}>
+        <Form form={submitForm} layout="vertical" style={{ width: '100%' }}>
           <Form.Item
             name="changeSummary"
-            label="What changes"
-            extra="It starts with the current revision's text. Change the text (or add the document file), then submit it for approval."
+            label="Changes"
+            extra="What changed in this revision. Its text can't change after it is submitted."
+            rules={[{ required: true, whitespace: true, message: 'Please describe what changed.' }]}
           >
             <Input.TextArea rows={3} />
           </Form.Item>

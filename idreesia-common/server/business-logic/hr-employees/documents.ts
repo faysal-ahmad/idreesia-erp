@@ -576,9 +576,18 @@ export async function saveHrDocumentRevisionContent(
 }
 
 /** Sends a draft for approval. It needs its English text; the Urdu text is optional. */
-export async function submitHrDocumentRevision(_id: string, user: ActingUser) {
+/**
+ * Submits a draft revision for approval, with what changed in it (kept as the
+ * revision's summary of changes when given).
+ */
+export async function submitHrDocumentRevision(
+  _id: string,
+  user: ActingUser,
+  changeSummary?: string | null
+) {
   return runInTransaction(async () => {
     const revision = await requireRevision(_id);
+    const summary = cleanText(changeSummary) ?? null;
     if (!revision.englishContent) {
       throw hrError('BAD_USER_INPUT', 'Write the English text before submitting.');
     }
@@ -586,7 +595,12 @@ export async function submitHrDocumentRevision(_id: string, user: ActingUser) {
       HrDocumentRevisions as never,
       _id,
       [HrDocumentRevisionStatus.DRAFT],
-      { status: HrDocumentRevisionStatus.SUBMITTED, submittedAt: new Date(), submittedBy: user._id },
+      {
+        status: HrDocumentRevisionStatus.SUBMITTED,
+        submittedAt: new Date(),
+        submittedBy: user._id,
+        ...(summary ? { changeSummary: summary } : {}),
+      },
       user,
       revisionLabel(revision)
     );

@@ -7,32 +7,24 @@ import {
   Alert,
   Button,
   DatePicker,
-  Descriptions,
   Empty,
   Form,
   Input,
   Modal,
-  Popconfirm,
   Segmented,
   Space,
   Spin,
-  Tabs,
-  Tag,
-  type TabsProps,
 } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
-import { useDynamicBreadcrumbs, useQueryParams } from 'meteor/idreesia-common/hooks/common';
+import { useDynamicBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 import { HrAiDocumentChatEvent } from 'meteor/idreesia-common/constants/hr/ai';
 import {
   HrDocumentLanguage,
   HrDocumentLanguageNames,
   HrDocumentRevisionStatus,
-  HrDocumentRevisionStatusColors,
-  HrDocumentRevisionStatusNames,
   HrDocumentStatus,
   type HrDocumentLanguageValue,
-  type HrDocumentRevisionStatusValue,
 } from 'meteor/idreesia-common/constants/hr/qms';
 import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
@@ -48,9 +40,6 @@ import {
   HR_DOCUMENT_REVISION_CONTENT,
   RETURN_HR_DOCUMENT_REVISION,
   SAVE_HR_DOCUMENT_REVISION_CONTENT,
-  SUBMIT_HR_DOCUMENT_REVISION,
-  UPDATE_HR_DOCUMENT_REVISION,
-  WITHDRAW_HR_DOCUMENT_REVISION,
 } from './gql';
 import DocumentAiPanel from './document-ai-panel';
 import useFillHeight from './use-fill-height';
@@ -65,10 +54,6 @@ const LANGUAGES: HrDocumentLanguageValue[] = [EN, UR];
 const otherLanguage = (language: HrDocumentLanguageValue) => (language === EN ? UR : EN);
 
 const UNSAVED_MESSAGE = 'The text has unsaved changes. Leave without saving?';
-
-const TAB_REVISION = 'revision';
-const TAB_CONTENT = 'content';
-const TAB_KEYS = [TAB_REVISION, TAB_CONTENT];
 
 const PLACEHOLDERS: ByLanguage<string> = {
   en: 'Write the document here, or draft it with AI.',
@@ -86,14 +71,6 @@ const timeOf = (value: string | null | undefined) => (value ? new Date(value).ge
  */
 const RevisionContentPage = ({ match, history, location }: Props) => {
   const { documentId, revisionId } = match.params;
-  const { queryParams, setPageParams } = useQueryParams({
-    history,
-    location,
-    paramNames: ['default-active-tab'],
-    paramDefaultValues: { 'default-active-tab': TAB_CONTENT },
-  });
-  const requestedTab = String(queryParams['default-active-tab'] || TAB_CONTENT);
-  const activeTab = TAB_KEYS.includes(requestedTab) ? requestedTab : TAB_CONTENT;
   const { canManageDocuments, canApproveDocuments } = useQmsAccess();
   const { aiDrafting } = useAiDrafting(canManageDocuments || canApproveDocuments);
   const [language, setLanguage] = useState<HrDocumentLanguageValue>(EN);
@@ -103,8 +80,6 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
   const [undoTexts, setUndoTexts] = useState<ByLanguage<string | null>>({ en: null, ur: null });
   // When each language's text last changed: saved times, then edits on this page.
   const [changedAt, setChangedAt] = useState<ByLanguage<number>>({ en: 0, ur: 0 });
-  const [summary, setSummary] = useState('');
-  const [suggestedSummary, setSuggestedSummary] = useState<string | null>(null);
   // Draft with AI, beside the editor, per language. The editor is read-only while the AI replies.
   const [aiBusyBy, setAiBusyBy] = useState<ByLanguage<boolean>>({ en: false, ur: false });
   // Updating the other language: characters written so far, or null when idle.
@@ -127,12 +102,6 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
   const document = revision?.document;
   const options = { refetchQueries: DOCUMENT_REFETCH_QUERIES };
   const [saveContent, { loading: saving }] = useMutation(SAVE_HR_DOCUMENT_REVISION_CONTENT, options);
-  const [updateRevision, { loading: savingSummary }] = useMutation(UPDATE_HR_DOCUMENT_REVISION, options);
-  const [submitRevision, { loading: submitting }] = useMutation(SUBMIT_HR_DOCUMENT_REVISION, options);
-  const [withdrawRevision, { loading: withdrawing }] = useMutation(
-    WITHDRAW_HR_DOCUMENT_REVISION,
-    options
-  );
   const [returnRevision, { loading: returning }] = useMutation(RETURN_HR_DOCUMENT_REVISION, options);
   const [approveRevision, { loading: approving }] = useMutation(
     APPROVE_HR_DOCUMENT_REVISION,
@@ -167,10 +136,6 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
     revision?.englishUpdatedAt,
     revision?.urduUpdatedAt,
   ]);
-
-  useEffect(() => {
-    setSummary(revision?.changeSummary ?? '');
-  }, [revision?._id, revision?.changeSummary]);
 
   // Leaving the page stops an update that is still being written.
   useEffect(() => () => updateAborter.current?.abort(), []);
@@ -226,7 +191,6 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
     return <Empty description="Revision not found" style={{ padding: '80px 0' }} />;
   }
 
-  const status = revision.status as HrDocumentRevisionStatusValue;
   const variables = { _id: revisionId };
   const text = texts[language];
   const other = otherLanguage(language);
@@ -259,16 +223,6 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
   };
 
   const handleSave = () => run(saveText(), 'Saved');
-
-  // Unsaved text is saved first, so what is submitted is what is on screen.
-  const handleSubmit = () =>
-    run(
-      (async () => {
-        if (dirty) await saveText();
-        await submitRevision({ variables });
-      })(),
-      'Revision submitted'
-    );
 
   const handleReturn = async () => {
     let values: { returnReason: string };
@@ -380,61 +334,9 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
   };
 
   /** A reply from Draft with AI that changed one language's text. */
-  const handleAiText = (lang: HrDocumentLanguageValue) => (next: string, changeSummary: string | null) => {
+  const handleAiText = (lang: HrDocumentLanguageValue) => (next: string) => {
     replaceText(lang, next);
-    if (changeSummary && !revision.changeSummary) setSuggestedSummary(changeSummary);
   };
-
-  const handleUseSummary = async () => {
-    if (
-      await run(
-        updateRevision({ variables: { ...variables, changeSummary: suggestedSummary } }),
-        'Summary of changes saved'
-      )
-    ) {
-      setSuggestedSummary(null);
-    }
-  };
-
-  const dateItems = [
-    revision.submittedAt
-      ? { key: 'submitted', label: 'Submitted On', children: formatQmsDate(revision.submittedAt) }
-      : null,
-    revision.approvedAt
-      ? { key: 'approved', label: 'Approved On', children: formatQmsDate(revision.approvedAt) }
-      : null,
-    revision.effectiveDate
-      ? { key: 'effective', label: 'Effective From', children: formatQmsDate(revision.effectiveDate) }
-      : null,
-    revision.supersededAt
-      ? { key: 'superseded', label: 'Superseded On', children: formatQmsDate(revision.supersededAt) }
-      : null,
-    revision.withdrawnAt
-      ? { key: 'withdrawn', label: 'Withdrawn On', children: formatQmsDate(revision.withdrawnAt) }
-      : null,
-  ].filter(Boolean) as Array<{ key: string; label: string; children: React.ReactNode }>;
-
-  const summaryEditor = (
-    <div style={{ width: '100%' }}>
-      <Input.TextArea
-        rows={2}
-        value={summary}
-        placeholder="What changed in this revision"
-        onChange={event => setSummary(event.target.value)}
-      />
-      <Button
-        size="small"
-        style={{ marginTop: 8 }}
-        loading={savingSummary}
-        disabled={summary === (revision.changeSummary ?? '')}
-        onClick={() =>
-          run(updateRevision({ variables: { ...variables, changeSummary: summary || null } }), 'Saved')
-        }
-      >
-        Save
-      </Button>
-    </div>
-  );
 
   // The AI sidebar: Draft with AI on a draft the user can edit, and Review with AI on any text.
   const showAiPanel = aiDrafting && (editable || LANGUAGES.some(lang => !!texts[lang].trim()));
@@ -478,48 +380,7 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
 
   const undoText = undoTexts[language];
 
-  const tabs: TabsProps['items'] = [
-    {
-      key: TAB_REVISION,
-      label: 'Revision',
-      children: (
-        <Descriptions
-          column={1}
-          size="small"
-          labelStyle={{ width: 180 }}
-          items={[
-            {
-              key: 'document',
-              label: 'Document',
-              children: `${document?.documentNo ?? ''} · ${document?.title ?? ''}`,
-            },
-            { key: 'revision', label: 'Revision', children: `Rev ${revision.revisionNo}` },
-            {
-              key: 'status',
-              label: 'Status',
-              children: (
-                <Space size={4}>
-                  <Tag color={HrDocumentRevisionStatusColors[status]}>
-                    {HrDocumentRevisionStatusNames[status] ?? revision.status}
-                  </Tag>
-                  {revision._id === document?.currentRevisionId ? <Tag color="green">Current</Tag> : null}
-                </Space>
-              ),
-            },
-            ...dateItems,
-            {
-              key: 'changes',
-              label: 'Changes',
-              children: editable ? summaryEditor : revision.changeSummary || '-',
-            },
-          ]}
-        />
-      ),
-    },
-    {
-      key: TAB_CONTENT,
-      label: 'Content',
-      children: (
+  const content = (
         <div className="revision-content-split" ref={splitRef} style={splitHeight ? { height: splitHeight } : undefined}>
           <div className="revision-content-main">
             <div className="revision-content-toolbar">
@@ -578,21 +439,6 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
                 }
               />
             ) : null}
-            {suggestedSummary ? (
-              <Alert
-                type="info"
-                showIcon
-                closable
-                style={{ marginBottom: 12 }}
-                message={`Suggested summary of changes: ${suggestedSummary}`}
-                onClose={() => setSuggestedSummary(null)}
-                action={
-                  <Button size="small" onClick={handleUseSummary}>
-                    Use It
-                  </Button>
-                }
-              />
-            ) : null}
             {/* Takes the height left under the toolbar and notices; the text scrolls inside. */}
             <div className="revision-content-body">{languageContent(language)}</div>
           </div>
@@ -612,15 +458,13 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
               ))
             : null}
         </div>
-      ),
-    },
-  ];
+  );
 
   return (
     <div
       ref={pageRef}
       className={`visitor-form revision-content-page${
-        showAiPanel && activeTab === TAB_CONTENT ? ' with-ai-chat' : ''
+        showAiPanel ? ' with-ai-chat' : ''
       }`}
     >
       <Prompt when={dirty} message={UNSAVED_MESSAGE} />
@@ -632,49 +476,13 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
           message={`Returned on ${formatQmsDate(revision.returnedAt)}: ${revision.returnReason}`}
         />
       ) : null}
-      <Tabs
-        activeKey={activeTab}
-        onChange={key => setPageParams({ 'default-active-tab': key })}
-        items={tabs}
-      />
+      {content}
       <Space style={{ marginTop: 16, width: '100%', justifyContent: 'flex-end' }}>
-        <Button onClick={() => history.push(paths.hrDocumentPath(documentId))}>Back</Button>
-        {(isDraft || isSubmitted) && canManageDocuments ? (
-          <Popconfirm
-            title="Withdraw this revision?"
-            okText="Withdraw"
-            cancelText="No"
-            onConfirm={() => run(withdrawRevision({ variables }), 'Revision withdrawn')}
-          >
-            <Button loading={withdrawing}>Withdraw</Button>
-          </Popconfirm>
-        ) : null}
+        <Button onClick={() => history.push(`${paths.hrDocumentPath(documentId)}?default-active-tab=revisions`)}>Back</Button>
         {editable ? (
           <Button loading={saving} disabled={!dirty || editorBusy} onClick={handleSave}>
             Save
           </Button>
-        ) : null}
-        {editable ? (
-          <Popconfirm
-            title={
-              <div style={{ maxWidth: 320 }}>
-                Submit this revision for approval? Its text can&apos;t change after this.
-                {urduBehind ? (
-                  <div style={{ marginTop: 6, color: '#b54708' }}>
-                    The Urdu text may be out of date: the English text changed after it.
-                  </div>
-                ) : null}
-              </div>
-            }
-            okText="Submit"
-            cancelText="No"
-            disabled={editorBusy}
-            onConfirm={handleSubmit}
-          >
-            <Button type="primary" loading={submitting} disabled={editorBusy}>
-              Submit for Approval
-            </Button>
-          </Popconfirm>
         ) : null}
         {isSubmitted && canApproveDocuments && isDocumentActive ? (
           <>

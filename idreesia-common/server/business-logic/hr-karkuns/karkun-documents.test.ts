@@ -197,8 +197,9 @@ describe('karkun document revisions', () => {
       /Write the English text/
     );
     await addText(revision!._id, 'Be on time.', 'وقت پر آئیں۔');
-    expect(await submitKarkunDocumentRevision(revision!._id, user)).toMatchObject({
+    expect(await submitKarkunDocumentRevision(revision!._id, user, '  First issue. ')).toMatchObject({
       status: 'submitted',
+      changeSummary: 'First issue.',
     });
   });
 

@@ -387,17 +387,17 @@ There is no effectiveness check for karkun training.
    - the category;
    - the owner;
    - **Review Every (months):** 12 unless you change it.
-2. On the document page, click **New Revision**, describe what changes, and click **Start**. The revision is a **Draft**.
-3. Click the revision's number (or **Open** on the banner) to open the revision's page. The text has two languages: **English**, which is required, and **Urdu**, which is optional. Use the switch above the editor to move between them. Write the text in the editor or draft it with AI. Click **Save** (it saves both languages), then **Submit for Approval**. The text can't change after it is submitted.
+2. The document page has three tabs: **Document** (its details and who it applies to), **Revisions** and **Acknowledgements**. On the **Revisions** tab, click **New Revision** and confirm with **Start**. The revision is a **Draft**.
+3. Click the revision's number to open the revision's page, which shows only the text. **Back** on that page returns to the **Revisions** tab. The text has two languages: **English**, which is required, and **Urdu**, which is optional. Use the switch above the editor to move between them. Write the text in the editor or draft it with AI. Click **Save** (it saves both languages). Then, back on the **Revisions** tab, click the **Submit for Approval** icon in the revision's row and enter the **Changes** (what changed in this revision). The text can't change after it is submitted.
    - When one language is right, click **Update Urdu from English** (or **Update English from Urdu**). The AI writes the other language to say the same thing, keeping the parts that already match, and shows it so you can check it. **Undo** takes it back until you save.
-   - If the English text changes after the Urdu text, the page warns that the Urdu text may be out of date. You can still submit.
+   - If the English text changes after the Urdu text, the page warns that the Urdu text may be out of date. You can still submit. Updating one language from the other with AI makes them match, so there is no warning then.
    - The AI sidebar beside the text works on the language you are looking at, and has two tabs. While the revision is a draft, **Draft with AI** is a chat with the AI. You can write to it in English or Urdu, and each language keeps its own chat. Say what the document should cover or what to change, and keep going until the text is right: each reply that changes the text puts it straight into the editor (**Undo** takes back the last change). Nothing is saved until you click **Save**, and the chat is not kept after you leave the page.
    - **Review with AI** (on any revision with text) lists suggestions for improving the text. It changes nothing. Approvers can use it on a submitted revision before approving or returning it.
 4. An approver opens the revision and clicks one of these:
    - **Approve:** choose the **Effective From** date. The revision becomes current.
    - **Return:** enter what needs changing. The revision goes back to draft so the author can fix and resubmit it.
 
-A new revision starts with the current revision's text, in both languages. Only one revision can be open (draft or submitted) at a time. **Withdraw** abandons an open revision. Approving a new revision replaces the previous one, which is marked **Superseded**.
+A new revision starts with the current revision's text, in both languages. Only one revision can be open (draft or submitted) at a time. The **Withdraw** icon in an open revision's row abandons it. Approving a new revision replaces the previous one, which is marked **Superseded**.
 
 **Applies To.** Click **Change** to choose who the document is for:
 - **Everyone on these duties:** the karkuns on the teams of those duties;

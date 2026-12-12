@@ -110,7 +110,8 @@ const resolvers: ResolverMap = {
       { _id, version, englishContent, urduContent, inSync },
       { user }
     ) => saveHrDocumentRevisionContent(_id, version, englishContent, urduContent, user, !!inSync),
-    submitHrDocumentRevision: async (obj, { _id }, { user }) => submitHrDocumentRevision(_id, user),
+    submitHrDocumentRevision: async (obj, { _id, changeSummary }, { user }) =>
+      submitHrDocumentRevision(_id, user, changeSummary),
     withdrawHrDocumentRevision: async (obj, { _id }, { user }) =>
       withdrawHrDocumentRevision(_id, user),
     returnHrDocumentRevision: async (obj, { _id, returnReason }, { user }) =>

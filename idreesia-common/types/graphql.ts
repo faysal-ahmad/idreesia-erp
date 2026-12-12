@@ -6389,11 +6389,13 @@ export type MutationSubmitBonusRunArgs = {
 
 export type MutationSubmitHrDocumentRevisionArgs = {
   _id: Scalars['String']['input'];
+  changeSummary?: InputMaybe<Scalars['String']['input']>;
 };
 
 
 export type MutationSubmitHrKarkunDocumentRevisionArgs = {
   _id: Scalars['String']['input'];
+  changeSummary?: InputMaybe<Scalars['String']['input']>;
 };
 
 

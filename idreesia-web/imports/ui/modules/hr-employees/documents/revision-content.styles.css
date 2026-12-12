@@ -192,3 +192,9 @@
   border-radius: 0 0 8px 8px;
   background: #f9fafb;
 }
+
+/* A document's page (document-view.tsx): the Revisions and Acknowledgements tables use the full width. */
+
+.visitor-form.document-view-wide {
+  width: 100%;
+}

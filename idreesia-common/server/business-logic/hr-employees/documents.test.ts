@@ -155,7 +155,10 @@ describe('revisions', () => {
     await addText(revision!._id, '', 'صفائی رکھیں۔');
     await expect(submitHrDocumentRevision(revision!._id, user)).rejects.toThrow(/Write the English text/);
     await addText(revision!._id, 'Keep it clean.', 'صفائی رکھیں۔');
-    expect(await submitHrDocumentRevision(revision!._id, user)).toMatchObject({ status: 'submitted' });
+    expect(await submitHrDocumentRevision(revision!._id, user, '  First issue. ')).toMatchObject({
+      status: 'submitted',
+      changeSummary: 'First issue.',
+    });
   });
 
   it('saves both languages on a draft, cleaned, and only while it is a draft', async () => {

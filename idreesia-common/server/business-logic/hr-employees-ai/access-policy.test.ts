@@ -38,6 +38,15 @@ describe('resolveAiAccess', () => {
     expect(resolveAiAccess({ isSuperAdmin: true, locked: true }).permissions.size).toBe(0);
     expect(resolveAiAccess({ permissions: [P.HR_VIEW_PAYROLL], locked: true }).permissions.size).toBe(0);
   });
+
+  it('gives each Manage permission its View permission', () => {
+    const access = resolveAiAccess({
+      permissions: [P.HR_MANAGE_EMPLOYEES, P.HR_MANAGE_EMPLOYEES_SETUP_DATA, P.HR_MANAGE_PAYROLL, P.HR_MANAGE_QMS],
+    });
+    expect([...access.permissions].sort()).toEqual(
+      [P.HR_VIEW_EMPLOYEES, P.HR_VIEW_EMPLOYEES_SETUP_DATA, P.HR_VIEW_PAYROLL, P.HR_VIEW_QMS].sort()
+    );
+  });
 });
 
 describe('readableCollections', () => {

@@ -139,9 +139,15 @@ export const HrKarkunsPermissionsData: PermissionNode = {
           title: 'Manage Karkuns Data',
           key: PermissionConstants.HR_MANAGE_KARKUNS,
         },
+      ],
+    },
+    {
+      title: 'Time & Attendance',
+      key: 'module-hr-karkuns-time-attendance',
+      children: [
         {
-          title: 'Manage Karkuns Setup Data',
-          key: PermissionConstants.HR_MANAGE_KARKUNS_SETUP_DATA,
+          title: 'View Time & Attendance Data',
+          key: PermissionConstants.HR_KARKUNS_VIEW_TIME_ATTENDANCE,
         },
       ],
     },
@@ -154,28 +160,30 @@ export const HrKarkunsPermissionsData: PermissionNode = {
           key: PermissionConstants.HR_KARKUNS_VIEW_QMS,
         },
         {
-          title: 'Manage Competence',
-          key: PermissionConstants.HR_KARKUNS_MANAGE_COMPETENCE,
-        },
-        {
-          title: 'Manage Training',
-          key: PermissionConstants.HR_KARKUNS_MANAGE_TRAINING,
-        },
-        {
-          title: 'Manage Documents',
-          key: PermissionConstants.HR_KARKUNS_MANAGE_DOCUMENTS,
+          title: 'Manage Quality Records',
+          key: PermissionConstants.HR_KARKUNS_MANAGE_QMS,
         },
         {
           title: 'Approve Documents',
           key: PermissionConstants.HR_KARKUNS_APPROVE_DOCUMENTS,
         },
         {
-          title: 'Manage Corrective Actions and Audits',
-          key: PermissionConstants.HR_KARKUNS_MANAGE_CAPA,
-        },
-        {
           title: 'View Restricted NCRs',
           key: PermissionConstants.HR_KARKUNS_VIEW_RESTRICTED_CAPA,
+        },
+      ],
+    },
+    {
+      title: 'Setup Data',
+      key: 'module-hr-karkuns-setup-data',
+      children: [
+        {
+          title: 'View Setup Data',
+          key: PermissionConstants.HR_VIEW_KARKUNS_SETUP_DATA,
+        },
+        {
+          title: 'Manage Setup Data',
+          key: PermissionConstants.HR_MANAGE_KARKUNS_SETUP_DATA,
         },
       ],
     },

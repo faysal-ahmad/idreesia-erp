@@ -63,7 +63,7 @@ How the pages work:
 
 ## 3. Setting up
 
-You need *View Setup Data* to see the Setup lists, and *Manage Setup Data* as well to add, change or remove anything in them, including Employment Settings and Quality Settings. Set them up before you start, in roughly this order.
+You need *View Setup Data* or *Manage Setup Data* to see the Setup lists, and *Manage Setup Data* to add, change or remove anything in them, including Employment Settings and Quality Settings. Set them up before you start, in roughly this order.
 
 **Jobs** (Setup > Jobs). Each employee has one job.
 - Click **New Job** and enter the name, the Urdu name, the start and end time, and a description.
@@ -464,14 +464,14 @@ Changes to salary and benefits appear on the employee's **History** tab as pay c
 
 ## 22. Who can do what
 
-HR - Employees has no fixed roles. What you can do depends only on the **permissions** you hold, given to you directly, through an HR - Employees user group, or through a committee.
+HR - Employees has no fixed roles. What you can do depends only on the **permissions** you hold, given to you directly, through an HR - Employees user group, or through a committee. Every *Manage* permission includes its *View* permission: for example, *Manage Quality Records* also lets you see every quality page that *View Quality Records* does, including the Dashboard.
 
 | Permission | Lets you |
 |---|---|
 | View Employees | See employees and their history |
 | Manage Employees | Add and edit employees; hire, confirm, change job and pay, end employment |
 | View Setup Data | See all Setup lists, Employment Settings and Quality Settings |
-| Manage Setup Data | Add, edit and remove setup data and change Employment Settings and Quality Settings. Needs View Setup Data as well, to see them |
+| Manage Setup Data | Everything in View Setup Data, plus add, edit and remove setup data and change Employment Settings and Quality Settings |
 | View Time & Attendance Data | See the job roster, the attendance report, and leave requests and balances |
 | Manage / Approve Leaves | Enter, check, cancel and adjust / approve and reject leave; either one also lets you see Time & Attendance data |
 | View / Manage Payroll | See loans, write-offs, bonus runs and salary sheets / request, pay out, repay and reschedule loans, request write-offs, create, edit, submit, withdraw, pay and cancel bonus runs, and create and edit salary rows |

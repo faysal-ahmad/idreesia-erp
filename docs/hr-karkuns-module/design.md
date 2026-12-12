@@ -53,7 +53,7 @@ Karkuns are people (`common-people`) with `isKarkun: true` and a `karkunData` su
 - `assertHrPersonRole(personId, 'karkun')` (`hr-common/hr-people.ts`) throws `NOT_FOUND` for a person outside the role. `updateHrPerson`, `setHrPersonImage` and `add/removeHrPersonAttachment` use it, so HR - Karkuns can't edit employee-only records, and the reverse.
 - The QMS uses `CURRENT_KARKUN_SELECTOR`: `isKarkun: true` and not deleted.
 - **Every employee is also a karkun** (hire and rejoin set `isKarkun`), so employees of Multan appear on the Karkuns list.
-- **Multan only.** The Karkuns list (`pagedHrKarkuns`) forces `cityLocationId` to the Multan city under Pakistan (`findMultanCityLocation`). The team, day-override and QMS pickers (`searchHrPickerKarkuns`) also search Multan karkuns only. The Add Karkun candidate picker and the Permissions page picker have no city filter.
+- **Multan only.** The Karkuns list (`pagedHrKarkuns`) forces `cityLocationId` to the Multan city under Pakistan (`findMultanCityLocation`). The team, day-override and QMS pickers (`searchHrPickerKarkuns`) also search Multan karkuns only. The Add Karkun candidate picker has no city filter. The Permissions page picker (`searchHrPermissionKarkuns`) searches Multan karkuns with an unlocked user account.
   - Writes enforce it: `createHrKarkun`, `updateHrKarkun` (`hr-karkun-mutations.ts`) and `promoteToKarkun` call `requireMultanKarkunLocation` (`hr-karkun-location.ts`). It refuses any city other than Multan and any mehfil that is not a mehfil under Multan (`BAD_USER_INPUT`).
   - The Add Karkun and General Info City/Mehfil pickers only let Multan and its mehfils be picked; other cities and mehfils are shown greyed out (`karkuns/common/multan-locations.ts`, the `isSelectable` prop of `LocationPickerField`).
   - Older karkuns of other cities still exist in the data. No screen of this module lists or manages them.
@@ -89,7 +89,7 @@ Sidebar (`sidebar.tsx`):
 | Administration | Audit Logs, Permissions |
 
 The sidebar shows every item to everyone who can open the module, on purpose. Pages hide the buttons the user can't use:
-- the core pages use `useKarkunsAccess` (`common/hooks/use-karkuns-access.ts`): `canManageKarkuns` (`HR_MANAGE_KARKUNS`: New Karkun, Add Karkun, roster add / remove / restore), `canManageSetup` (`HR_MANAGE_KARKUNS_SETUP_DATA`: Teams actions; Duties & Shifts reads the same permission through `useKarkunQmsAccess().canManageSetup`), `canViewAuditLogs` (the Karkuns list's Audit Log icon) and `canDeleteKarkuns` (super admin: the Karkuns list's Delete icon);
+- the core pages use `useKarkunsAccess` (`common/hooks/use-karkuns-access.ts`): `canManageKarkuns` (`HR_MANAGE_KARKUNS`: New Karkun, Add Karkun, roster add / remove / restore), `canViewTimeAttendance` (`HR_KARKUNS_VIEW_TIME_ATTENDANCE` only: the karkun page's Attendance Sheets tab), `canManageSetup` (`HR_MANAGE_KARKUNS_SETUP_DATA`: Teams actions; Duties & Shifts reads the same permission through `useKarkunQmsAccess().canManageSetup`), `canViewAuditLogs` (the Karkuns list's Audit Log icon) and `canDeleteKarkuns` (super admin: the Karkuns list's Delete icon);
 - the QMS pages use `useKarkunQmsAccess` (`common/qms/qms-display.ts`).
 
 The karkun edit page's Save button is always shown. The GraphQL directives are the real check.
@@ -118,7 +118,7 @@ GraphQL is in `graphql-api/hr-karkuns/karkun/`:
 | Tab | Key | Contents |
 |---|---|---|
 | General Info | `general` | personal, contact, city/mehfil, address, ehad and education details; picture |
-| Attendance Sheets | `attendance` | monthly duty attendance across all duties (`karkunDutyAttendanceSheet`) |
+| Attendance Sheets | `attendance` | monthly duty attendance across all duties (`karkunDutyAttendanceSheet`); shown with `canViewTimeAttendance`. If the URL names this tab or `quality` and the user can't see it, the page opens General Info |
 | Quality | `quality` | shown only with QMS or service-record access; see [Karkun page Quality tab](#karkun-page-quality-tab) |
 | File Attachments | `attachments` | the person's general attachments |
 
@@ -137,7 +137,7 @@ Collections (`collections/hr/`, schemas in `schemas/hr/`):
 
 - **Mehfil duties** (`isMehfilDuty: true`) share `hr-duties` but are not used here: `allMSDuties` lists only non-mehfil duties, the Duties & Shifts page creates `isMehfilDuty: false`, and shifts, locations, planning, teams, QMS requirements, document assignments, induction templates and audits refuse mehfil duties. `createDuty` itself still accepts `isMehfilDuty: true` (see [Known limitations](#known-limitations)).
 - Duties have no committee and no colour. Committees belong to the Admin module; they only come into this module as permission holders.
-- **API** (`graphql-api/hr-karkuns/duty/`, `duty-shift/`, `duty-location/`, `team/`): reads (`allMSDuties`, `allDutyShifts`, `allDutyLocations`, `allTeams`) need view, manage or setup; `allMSDuties` and `allTeams` also accept any karkun QMS permission (view QMS, manage competence, training, documents or CAPA, approve documents), because the QMS pages' duty and team pickers use them; every mutation needs `HR_MANAGE_KARKUNS_SETUP_DATA`.
+- **API** (`graphql-api/hr-karkuns/duty/`, `duty-shift/`, `duty-location/`, `team/`): reads (`allMSDuties`, `allDutyShifts`, `allDutyLocations`, `allTeams`) need view or manage karkuns, or view or manage setup data; `allMSDuties`, `allDutyShifts` and `allDutyLocations` also accept `HR_KARKUNS_VIEW_TIME_ATTENDANCE`, because the roster's and attendance report's pickers use them; `allMSDuties` and `allTeams` also accept the karkun QMS permissions (view QMS, manage QMS, approve documents), because the QMS pages' duty and team pickers use them; every mutation needs `HR_MANAGE_KARKUNS_SETUP_DATA`.
 - **Duty setup logic** (`business-logic/hr-karkuns/duty-setup.ts`). `createDuty` and `updateDuty` still write to the collection in the resolver; everything else goes through business logic:
   - `createDutyShift` / `createDutyLocation` need an existing non-mehfil duty ("Please select a valid duty.").
   - `updateDutyShift` / `updateDutyLocation` with a different `dutyId` need an existing non-mehfil duty, and are refused (`CONFLICT`) while anything refers to the shift or location (the uses below).
@@ -346,10 +346,10 @@ An entry that already has a mark is never overwritten (`$elemMatch` on `attendan
 
 | Operation | Permission |
 |---|---|
-| `dutyPlanWeek(dutyId, locationId)` (the team per shift) | view or manage karkuns |
-| `dutyPlanDays(dutyId, locationId, startDate)` (7 days from `startDate`) | view or manage karkuns |
-| `dutyAttendanceSheet(month, dutyId, locationId?, shiftId?)` | view or manage karkuns |
-| `karkunDutyAttendanceSheet(karkunId)` | view or manage karkuns |
+| `dutyPlanWeek(dutyId, locationId)` (the team per shift) | `HR_KARKUNS_VIEW_TIME_ATTENDANCE` or `HR_MANAGE_KARKUNS` |
+| `dutyPlanDays(dutyId, locationId, startDate)` (7 days from `startDate`) | `HR_KARKUNS_VIEW_TIME_ATTENDANCE` or `HR_MANAGE_KARKUNS` |
+| `dutyAttendanceSheet(month, dutyId, locationId?, shiftId?)` | `HR_KARKUNS_VIEW_TIME_ATTENDANCE` or `HR_MANAGE_KARKUNS` |
+| `karkunDutyAttendanceSheet(karkunId)` | `HR_KARKUNS_VIEW_TIME_ATTENDANCE` only (the karkun page's tab; roster editors don't need it) |
 | `setDutyDayOverride` | `HR_MANAGE_KARKUNS` |
 
 ### Duty Roster page
@@ -385,7 +385,7 @@ Constants are in `constants/hr/karkun-qms.ts`. Collection types are in `collecti
 - **API:** `allHrKarkunCompetencies`; the catalogue mutations and `setHrKarkunDutyRequirements` need `HR_MANAGE_KARKUNS_SETUP_DATA`. `DutyType.requirements` exposes them.
 - **UI:**
   - Setup → Competencies, with the Quality Settings button;
-  - Setup → Duties & Shifts has a Requirements column. With the setup permission it opens `ms-duties/requirements-modal.tsx`; without it, it shows the count only.
+  - Setup → Duties & Shifts has a Requirements column. With the manage setup permission it opens `ms-duties/requirements-modal.tsx`; without it, it shows the count only.
 
 ### Competence records and the skills matrix
 
@@ -411,7 +411,7 @@ Constants are in `constants/hr/karkun-qms.ts`. Collection types are in `collecti
   - `getKarkunCompetenceGaps(personId)`: one cell per merged requirement of the karkun's duties; empty when they are on no team;
   - `getKarkunSkillsMatrix({dutyIds, teamId})`: the karkuns on the teams of the given duties (none given: every non-mehfil duty with requirements; `teamId` narrows to one team) against the competencies those duties require. A cell none of the karkun's own duties require is `not-required` but still shows what they hold;
   - `searchKarkunExpiringCompetences({withinDays, dutyId})`: current records already expired or expiring within `withinDays` (default 30, at most 3650), optionally for one duty's karkuns.
-- **API:** `hrKarkunCompetencesByPersonId`, `hrKarkunCompetenceGaps`, `hrKarkunSkillsMatrix(dutyIds, teamId)`, `pagedHrKarkunExpiringCompetences`. Competence mutations need `HR_KARKUNS_MANAGE_COMPETENCE`.
+- **API:** `hrKarkunCompetencesByPersonId`, `hrKarkunCompetenceGaps`, `hrKarkunSkillsMatrix(dutyIds, teamId)`, `pagedHrKarkunExpiringCompetences`. Competence mutations need `HR_KARKUNS_MANAGE_QMS`.
 - **UI:**
   - Quality → Skills Matrix, with a duty filter, a team filter (teams of the chosen duties, from `allTeams` through the `hrKarkunQmsTeams` client query), coloured status tags and an **Excel** button (the `HrKarkunSkillsMatrix` export);
   - Quality → Expiring Competences, with a days filter and a duty filter. It opens on the Quality Settings' expiry warning days; that value is added to the choices (30, 60, 90 days, 6 months, expired only) when it isn't one of them;
@@ -421,7 +421,7 @@ Constants are in `constants/hr/karkun-qms.ts`. Collection types are in `collecti
 
 - **`getDutyCompetenceWarnings(dutyId, karkunIds)`:** for each karkun, the **duty's own** mandatory requirements they don't meet. Requirements of the karkun's other duties are not used.
 - Warned statuses (`KARKUN_ROSTER_WARNING_STATUSES`): `missing`, `below-level`, `expired`. `expiring` doesn't warn. Karkuns with nothing to warn about are left out.
-- **API:** `hrKarkunDutyCompetenceWarnings(dutyId, karkunIds)`, gated by `HR_VIEW_KARKUNS` or `HR_MANAGE_KARKUNS` (the roster's own permissions, not the QMS ones).
+- **API:** `hrKarkunDutyCompetenceWarnings(dutyId, karkunIds)`, gated by `HR_KARKUNS_VIEW_TIME_ATTENDANCE` or `HR_MANAGE_KARKUNS` (the roster's own permissions, not the QMS ones).
 - **UI:** `duty-planning/roster-view.tsx` collects every karkun shown on the roster (team karkuns and added karkuns of every slot) and runs the query once. `roster-board.tsx` shows `CompetenceWarning` (`competence-warning.tsx`): a warning icon with a tooltip listing each unmet competence, its status and the level needed.
 - Nothing on the roster checks the warnings. Planning, adding and removing karkuns work as before.
 
@@ -445,7 +445,7 @@ Constants are in `constants/hr/karkun-qms.ts`. Collection types are in `collecti
     - never lowers the level of a current record still valid on that date: the new level is the higher of the two.
   - **`getKarkunTrainingNeeds({dutyId})`:** builds the skills matrix for the duty (or every duty with requirements). For each active course, it lists karkuns with a required cell that is `missing`, `below-level`, `expired` or `expiring`, where the course gives that competency at the required level or above. A karkun can appear under several courses. Courses with the most people come first.
 - **API:** `allHrKarkunTrainingCourses`, `pagedHrKarkunTrainingSessions` (statuses, course, attendee, dates), `hrKarkunTrainingSessionById`, `hrKarkunTrainingSessionsByPersonId`, `hrKarkunTrainingNeeds(dutyId)`.
-- **Permissions:** sessions need `HR_KARKUNS_MANAGE_TRAINING`; courses need the setup permission.
+- **Permissions:** sessions need `HR_KARKUNS_MANAGE_QMS`; courses need the setup permissions.
 - **UI:** Setup → Training Courses; Quality → Training, with the Training Needs button (`training-needs-modal.tsx`); a session page with its attendees, completion and files.
 
 ### Controlled documents
@@ -473,7 +473,7 @@ Constants are in `constants/hr/karkun-qms.ts`. Collection types are in `collecti
   - `getPersonKarkunDocuments(personId)` lists the active documents with an approved revision that apply to a karkun, with their acknowledgement.
 - **API:** `pagedHrKarkunDocuments` (text, category, status, `reviewDue`), `allHrKarkunDocuments`, `hrKarkunDocumentById`, `hrKarkunDocumentAcknowledgementStatus`, `hrKarkunDocumentsByPersonId`, and the duty, team and karkun pickers.
 - **Permissions:**
-  - `HR_KARKUNS_MANAGE_DOCUMENTS`: documents, revisions, submit, withdraw, assignments, acknowledgements;
+  - `HR_KARKUNS_MANAGE_QMS`: documents, revisions, submit, withdraw, assignments, acknowledgements;
   - `HR_KARKUNS_APPROVE_DOCUMENTS`: approve or return a revision;
   - either one can record a review.
 - **UI:** Quality → Documents, a document page (revisions, assignments, acknowledgements), and the karkun's Quality tab.
@@ -494,7 +494,7 @@ Constants are in `constants/hr/karkun-qms.ts`. Collection types are in `collecti
   - an open induction can be cancelled. After a completed or cancelled one, HR can start a new one;
   - an induction open more than 30 days (`KARKUN_INDUCTION_OVERDUE_DAYS`) is overdue.
 - **API:** `allHrKarkunInductionTemplates`, `hrKarkunInduction(personId)` (latest not cancelled), `hrKarkunInductionsByPersonId`.
-- **Permissions:** starting, ticking and cancelling need `HR_KARKUNS_MANAGE_TRAINING`; templates need the setup permission.
+- **Permissions:** starting, ticking and cancelling need `HR_KARKUNS_MANAGE_QMS`; templates need the setup permissions.
 - **UI:** Setup → Induction Templates; the karkun's Quality tab (Start Induction / Start a New Induction).
 
 ### Corrective actions (NCRs)
@@ -522,7 +522,7 @@ Constants are in `constants/hr/karkun-qms.ts`. Collection types are in `collecti
   - The audit log of a restricted NCR records only `restricted: true` and the status.
   - Conduct concerns and grievances about a karkun are recorded this way (the Restricted switch's help text says so); there is no disciplinary register.
 - **Search** (`searchKarkunNcrs`): statuses, severity, source, duty, person, and `overdueActions` (unfinished NCRs with an action past its due date and not done).
-- **Permissions:** `HR_KARKUNS_MANAGE_CAPA`; `HR_KARKUNS_VIEW_QMS` can read.
+- **Permissions:** `HR_KARKUNS_MANAGE_QMS`; `HR_KARKUNS_VIEW_QMS` can read.
 - **UI:** Quality → Corrective Actions (default filter "Not closed"), an NCR page with actions, verifications and files.
 
 ### Duty readiness audits
@@ -557,7 +557,7 @@ Constants are in `constants/hr/karkun-qms.ts`. Collection types are in `collecti
   - the given severity and description, else the finding's notes;
   - the duty when the audit covers exactly one duty;
   - `isRestricted: false`.
-- **Permissions:** `HR_KARKUNS_MANAGE_CAPA`; checklists need the setup permission.
+- **Permissions:** `HR_KARKUNS_MANAGE_QMS`; checklists need the setup permissions.
 - **UI:** Setup → Audit Checklists; Quality → Audits; an audit page with findings, linked NCRs and files.
 
 ### Dashboard and alerts
@@ -596,7 +596,7 @@ Constants are in `constants/hr/karkun-qms.ts`. Collection types are in `collecti
   - the Documents-due tile and alert link open Documents with `reviewDue=true` only: the Documents page has no duty filter;
   - a per-duty table of competence and attendance.
 - **No notifications:** the alerts are worked out when the dashboard loads. Nothing is sent to anyone.
-- **API:** `hrKarkunQmsDashboard(dutyId)` and `hrKarkunQmsAlerts`, gated by `HR_KARKUNS_VIEW_QMS`.
+- **API:** `hrKarkunQmsDashboard(dutyId)` and `hrKarkunQmsAlerts`, gated by `HR_KARKUNS_VIEW_QMS` or `HR_KARKUNS_MANAGE_QMS`.
 
 ### Service record
 
@@ -611,15 +611,15 @@ Constants are in `constants/hr/karkun-qms.ts`. Collection types are in `collecti
   - `currentCompetences`: current records not expired;
   - `inductionsCompleted`;
   - **documents:** how many apply, and how many current revisions were acknowledged.
-- **API:** `hrKarkunServiceRecord(personId)`, gated by `HR_KARKUNS_VIEW_QMS` or a QMS manage permission (`HR_KARKUNS_MANAGE_COMPETENCE`, `…_MANAGE_TRAINING`, `…_MANAGE_DOCUMENTS`, `…_MANAGE_CAPA`). It includes training results, so `HR_VIEW_KARKUNS` / `HR_MANAGE_KARKUNS` alone are not enough.
+- **API:** `hrKarkunServiceRecord(personId)`, gated by `HR_KARKUNS_VIEW_QMS` or `HR_KARKUNS_MANAGE_QMS`. It includes training results, so `HR_VIEW_KARKUNS` / `HR_MANAGE_KARKUNS` alone are not enough.
 - **UI:** the Service Record section of the karkun's Quality tab (`service-record/karkun-service-record.tsx`).
 
 ### Karkun page Quality tab
 
 The karkun edit page's **Quality** tab (key `quality`, `competence/karkun-competence.tsx`) shows when the user can see any QMS area or the service record (`useKarkunQmsAccess`). Its sections are:
-- **Duty Requirements** (gaps, with a badge of unmet ones), **Competence Records** (with files, renew, edit, verify, delete), **Training** and **Induction**: shown with view QMS, manage competence or manage training;
-- **Documents** and their acknowledgement status: shown with view QMS, manage documents or approve documents;
-- **Service Record**: shown with view QMS or a QMS manage permission (competence, training, documents, CAPA).
+- **Duty Requirements** (gaps, with a badge of unmet ones), **Competence Records** (with files, renew, edit, verify, delete), **Training** and **Induction**: shown with view QMS or manage QMS;
+- **Documents** and their acknowledgement status: shown with view QMS, manage QMS or approve documents;
+- **Service Record**: shown with view QMS or manage QMS.
 
 It has no NCR or audit section.
 
@@ -636,11 +636,11 @@ Limits: 10 MB; PDF, images, plain text, CSV, Word and Excel. File names are at m
 
 | Owner type | View | Manage | When files can change |
 |---|---|---|---|
-| `competence` | view QMS, manage competence or training | manage competence | always |
-| `training-session` | view QMS, manage training | manage training | always, including completed and cancelled sessions |
-| `document-revision` | view QMS, manage or approve documents | manage documents | revision is a draft |
-| `ncr` | view QMS, manage CAPA | manage CAPA | NCR not closed or cancelled; restricted NCRs hidden without the restricted permission |
-| `audit` | view QMS, manage CAPA | manage CAPA | audit not completed or cancelled |
+| `competence` | view or manage QMS | manage QMS | always |
+| `training-session` | view or manage QMS | manage QMS | always, including completed and cancelled sessions |
+| `document-revision` | view or manage QMS, approve documents | manage QMS | revision is a draft |
+| `ncr` | view or manage QMS | manage QMS | NCR not closed or cancelled; restricted NCRs hidden without the restricted permission |
+| `audit` | view or manage QMS | manage QMS | audit not completed or cancelled |
 
 The rules are in `KARKUN_FILE_PERMISSIONS` (`karkun-file/access.ts`) and the `OWNERS` table in `karkun-files.ts`. The operations' `@checkPermissions` allow the union of the permissions; each resolver then calls `assertCanAccessKarkunFiles` (the owner type's view or manage list) and `assertCanSeeKarkunFileOwner` (restricted NCRs).
 
@@ -673,25 +673,24 @@ The module's QMS has no scheduled jobs: alerts are computed when the dashboard l
 
 ## Permissions
 
-There are 12 permissions, all prefixed `hr-karkuns-`. Each one is listed in four places:
+There are 11 permissions, all prefixed `hr-karkuns-`. Each one is listed in four places:
 - `constants/permissions.ts`;
 - the `Permission` enum in `graphql-api/_directives/permission.ts`;
-- `HrKarkunsPermissionCatalog` (`constants/hr/permission-catalog.ts`, features `karkuns`, `quality`, `administration`; used by the module's Permissions page);
-- `HrKarkunsPermissionsData` (the Admin picker, node `module-hr-karkuns` with `module-hr-karkuns-karkuns` and `module-hr-karkuns-quality`).
+- `HrKarkunsPermissionCatalog` (`constants/hr/permission-catalog.ts`, features `karkuns`, `time-attendance`, `quality`, `setupData`, `administration`; used by the module's Permissions page);
+- `HrKarkunsPermissionsData` (the Admin picker, node `module-hr-karkuns` with `module-hr-karkuns-karkuns`, `module-hr-karkuns-time-attendance`, `module-hr-karkuns-quality` and `module-hr-karkuns-setup-data`).
 
 After adding one, run `yarn codegen` and update the authorization-matrix snapshot.
 
 | Constant | Value | Allows |
 |---|---|---|
-| `HR_VIEW_KARKUNS` | `hr-karkuns-view` | See karkuns, setup lists, the roster, attendance sheets, roster warnings; the `Karkuns` export |
-| `HR_MANAGE_KARKUNS` | `hr-karkuns-manage` | All of the above, plus add, edit and promote karkuns, their picture and attachments, and day overrides on the roster (add, mark off, restore) |
-| `HR_MANAGE_KARKUNS_SETUP_DATA` | `hr-karkuns-manage-setup-data` | Duties, shifts, locations, teams and members; the QMS catalogue (competencies, duty requirements, courses, induction templates, audit checklists) and Quality Settings |
+| `HR_VIEW_KARKUNS` | `hr-karkuns-view` | See karkuns, duties and teams; the `Karkuns` export |
+| `HR_MANAGE_KARKUNS` | `hr-karkuns-manage` | All of the above, plus add, edit and promote karkuns, their picture and attachments, and day overrides on the roster (add, mark off, restore); also sees the roster and attendance report so it can plan, but not a karkun's Attendance Sheets tab |
+| `HR_KARKUNS_VIEW_TIME_ATTENDANCE` | `…-view-time-attendance` | The roster, its competence warnings, the attendance report and a karkun's attendance sheets |
+| `HR_VIEW_KARKUNS_SETUP_DATA` | `…-view-setup-data` | Read the setup lists: duties, shifts, locations, teams; the QMS catalogue (competencies, courses, induction templates, audit checklists) and Quality Settings |
+| `HR_MANAGE_KARKUNS_SETUP_DATA` | `…-manage-setup-data` | Everything in view setup data, plus change the setup lists, team members and duty requirements. Every setup read accepts it alongside `HR_VIEW_KARKUNS_SETUP_DATA` |
 | `HR_KARKUNS_VIEW_QMS` | `…-view-qms` | Read every QMS feature except restricted NCRs: records, matrix, training, documents, inductions, NCRs, audits, dashboard, service record; the `HrKarkunSkillsMatrix` and `HrKarkunQmsDashboard` exports |
-| `HR_KARKUNS_MANAGE_COMPETENCE` | `…-manage-competence` | Competence records and their files |
-| `HR_KARKUNS_MANAGE_TRAINING` | `…-manage-training` | Sessions, attendance, completion, inductions |
-| `HR_KARKUNS_MANAGE_DOCUMENTS` | `…-manage-documents` | Document register, revisions, submit, withdraw, assignments, acknowledgements, reviews |
+| `HR_KARKUNS_MANAGE_QMS` | `…-manage-qms` | Competence records, training sessions and inductions, the document register and its revisions, assignments, acknowledgements and reviews, NCRs and duty readiness audits, and all their files; also reads what it works on |
 | `HR_KARKUNS_APPROVE_DOCUMENTS` | `…-approve-documents` | Approve or return revisions, reviews |
-| `HR_KARKUNS_MANAGE_CAPA` | `…-manage-capa` | NCRs and duty readiness audits |
 | `HR_KARKUNS_VIEW_RESTRICTED_CAPA` | `…-view-restricted-capa` | See (and set) restricted NCRs |
 | `HR_KARKUNS_VIEW_AUDIT_LOGS` | `…-view-audit-logs` | The Audit Logs page |
 | `HR_KARKUNS_MANAGE_PERMISSIONS` | `…-manage-permissions` | The Permissions page |
@@ -710,7 +709,7 @@ UI hooks (`useKarkunsAccess`, `useKarkunQmsAccess`) only hide buttons and sectio
 
 `permissions/` has two tabs, Permissions and User Groups, both gated by `HR_KARKUNS_MANAGE_PERMISSIONS`. Business logic is in `business-logic/hr-common/` (`permissions.ts`, `user-groups.ts`, `hr-modules.ts` with `HR_KARKUNS_MODULE`); API is in `graphql-api/hr-karkuns/permission/` and `user-group/`.
 
-- **Holders:** a permission can be given to users (resolved from a karkun with an active user account, through `Users.personId`; `pagedHrKarkunsPermissionKarkuns` has no city filter), to the module's user groups, or to committees (their members and coordinators hold it). Locked accounts and super admins are left out and can't be added.
+- **Holders:** a permission can be given to users (resolved from a karkun with an active user account, through `Users.personId`; `pagedHrKarkunsPermissionKarkuns` searches Multan karkuns only), to the module's user groups, or to committees (their members and coordinators hold it). Locked accounts and super admins are left out and can't be added.
 - **Groups:** rows of the shared `user-groups` collection with `moduleName = 'HR - Karkuns'`. Names are unique across all groups, ignoring case. A group with members can't be deleted.
 - **Logging:** every change writes a `PERMISSIONS_CHANGED` security log.
 - **Scope:** only permissions in the module's catalog can be changed here (`assertHrPermission`).
@@ -735,8 +734,8 @@ UI hooks (`useKarkunsAccess`, `useKarkunQmsAccess`) only hide buttons and sectio
 | Export | Where | Gate |
 |---|---|---|
 | `Karkuns` | `/generate-report`, `karkuns-exporter.ts`; argument: comma-separated person ids; columns No., Name, S/O, CNIC, Mobile No., Blood Group; non-karkuns are skipped. Also used by HR - Employees | `HR_VIEW_KARKUNS` or `HR_MANAGE_KARKUNS` |
-| `HrKarkunSkillsMatrix` | `/generate-report`, `karkun-qms-exporters.ts`; argument: comma-separated duty ids (empty: every duty with requirements), optionally followed by `;<teamId>`; one row per karkun with their duties, one column per competency (level, what is needed, status, expiry) | `HR_KARKUNS_VIEW_QMS`, `HR_KARKUNS_MANAGE_COMPETENCE` or `HR_KARKUNS_MANAGE_TRAINING` |
-| `HrKarkunQmsDashboard` | `/generate-report`, `karkun-qms-exporters.ts`; argument: a duty id or empty; one row per figure, then per duty, then per alert | `HR_KARKUNS_VIEW_QMS` |
+| `HrKarkunSkillsMatrix` | `/generate-report`, `karkun-qms-exporters.ts`; argument: comma-separated duty ids (empty: every duty with requirements), optionally followed by `;<teamId>`; one row per karkun with their duties, one column per competency (level, what is needed, status, expiry) | `HR_KARKUNS_VIEW_QMS` or `HR_KARKUNS_MANAGE_QMS` |
+| `HrKarkunQmsDashboard` | `/generate-report`, `karkun-qms-exporters.ts`; argument: a duty id or empty; one row per figure, then per duty, then per alert | `HR_KARKUNS_VIEW_QMS` or `HR_KARKUNS_MANAGE_QMS` |
 | Attendance report CSV | built in the browser on Attendance Report | page access |
 | Printouts | karkun form (detailed, non-detailed), karkuns list, attendance sheet | page access |
 

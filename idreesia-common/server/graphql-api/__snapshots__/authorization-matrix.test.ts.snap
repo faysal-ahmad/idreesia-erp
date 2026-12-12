@@ -17,10 +17,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -125,7 +122,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -135,7 +132,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -624,7 +621,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -634,7 +631,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -644,7 +641,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -654,7 +651,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -825,7 +822,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -886,7 +883,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -896,10 +893,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -909,7 +903,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -919,7 +913,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -929,7 +923,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1205,7 +1199,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1235,7 +1229,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1245,7 +1239,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1255,10 +1249,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1278,7 +1269,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1298,7 +1289,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1915,10 +1906,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2267,7 +2255,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2277,7 +2265,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2348,7 +2336,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2419,7 +2407,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2459,7 +2447,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2531,7 +2519,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2541,7 +2529,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_COMPETENCE",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2551,7 +2539,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2561,7 +2549,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
           "HR_KARKUNS_APPROVE_DOCUMENTS",
         ],
       },
@@ -2932,7 +2920,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_COMPETENCE",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2952,7 +2940,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2972,7 +2960,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2982,7 +2970,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3535,7 +3523,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3789,7 +3777,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3909,7 +3897,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4126,7 +4114,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4136,7 +4124,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4146,7 +4134,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4206,7 +4194,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4545,7 +4533,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4565,7 +4553,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_COMPETENCE",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4585,7 +4573,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4595,7 +4583,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4615,7 +4603,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4625,7 +4613,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4655,7 +4643,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -5225,7 +5213,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_COMPETENCE",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -5235,7 +5223,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -5337,7 +5325,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -6261,6 +6249,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_MANAGE_QMS",
           "HR_REVIEW_APPRAISALS",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6273,6 +6262,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_QMS",
           "HR_MANAGE_QMS",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6285,6 +6275,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_EMPLOYEES",
           "HR_MANAGE_EMPLOYEES",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
           "HR_VIEW_PAYROLL",
           "HR_MANAGE_PAYROLL",
         ],
@@ -6300,6 +6291,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_MANAGE_PAYROLL",
           "HR_APPROVE_BONUSES",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6323,6 +6315,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_QMS",
           "HR_MANAGE_QMS",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6334,7 +6327,9 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_VIEW_KARKUNS",
           "HR_MANAGE_KARKUNS",
+          "HR_VIEW_KARKUNS_SETUP_DATA",
           "HR_MANAGE_KARKUNS_SETUP_DATA",
+          "HR_KARKUNS_VIEW_TIME_ATTENDANCE",
         ],
       },
       "directive": "checkPermissions",
@@ -6346,7 +6341,9 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_VIEW_KARKUNS",
           "HR_MANAGE_KARKUNS",
+          "HR_VIEW_KARKUNS_SETUP_DATA",
           "HR_MANAGE_KARKUNS_SETUP_DATA",
+          "HR_KARKUNS_VIEW_TIME_ATTENDANCE",
         ],
       },
       "directive": "checkPermissions",
@@ -6359,6 +6356,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_QMS",
           "HR_MANAGE_QMS",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6369,7 +6367,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
+          "HR_VIEW_KARKUNS_SETUP_DATA",
           "HR_MANAGE_KARKUNS_SETUP_DATA",
         ],
       },
@@ -6381,8 +6380,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
+          "HR_VIEW_KARKUNS_SETUP_DATA",
           "HR_MANAGE_KARKUNS_SETUP_DATA",
         ],
       },
@@ -6393,7 +6392,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -6403,7 +6402,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -6414,7 +6413,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
+          "HR_VIEW_KARKUNS_SETUP_DATA",
           "HR_MANAGE_KARKUNS_SETUP_DATA",
         ],
       },
@@ -6426,7 +6426,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
+          "HR_VIEW_KARKUNS_SETUP_DATA",
           "HR_MANAGE_KARKUNS_SETUP_DATA",
         ],
       },
@@ -6438,7 +6439,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
+          "HR_VIEW_KARKUNS_SETUP_DATA",
           "HR_MANAGE_KARKUNS_SETUP_DATA",
         ],
       },
@@ -6452,6 +6454,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_QMS",
           "HR_MANAGE_QMS",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6474,6 +6477,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_EMPLOYEES",
           "HR_MANAGE_EMPLOYEES",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
           "HR_VIEW_PAYROLL",
           "HR_MANAGE_PAYROLL",
           "HR_VIEW_TIME_ATTENDANCE",
@@ -6492,6 +6496,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_MANAGE_LEAVES",
           "HR_APPROVE_LEAVES",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6503,13 +6508,12 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_VIEW_KARKUNS",
           "HR_MANAGE_KARKUNS",
+          "HR_VIEW_KARKUNS_SETUP_DATA",
           "HR_MANAGE_KARKUNS_SETUP_DATA",
+          "HR_KARKUNS_VIEW_TIME_ATTENDANCE",
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
           "HR_KARKUNS_APPROVE_DOCUMENTS",
-          "HR_KARKUNS_MANAGE_CAPA",
         ],
       },
       "directive": "checkPermissions",
@@ -6594,13 +6598,11 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_VIEW_KARKUNS",
           "HR_MANAGE_KARKUNS",
+          "HR_VIEW_KARKUNS_SETUP_DATA",
           "HR_MANAGE_KARKUNS_SETUP_DATA",
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
           "HR_KARKUNS_APPROVE_DOCUMENTS",
-          "HR_KARKUNS_MANAGE_CAPA",
         ],
       },
       "directive": "checkPermissions",
@@ -6613,6 +6615,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_QMS",
           "HR_MANAGE_QMS",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6806,7 +6809,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_KARKUNS",
+          "HR_KARKUNS_VIEW_TIME_ATTENDANCE",
           "HR_MANAGE_KARKUNS",
         ],
       },
@@ -6817,7 +6820,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_KARKUNS",
+          "HR_KARKUNS_VIEW_TIME_ATTENDANCE",
           "HR_MANAGE_KARKUNS",
         ],
       },
@@ -6828,7 +6831,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_KARKUNS",
+          "HR_KARKUNS_VIEW_TIME_ATTENDANCE",
           "HR_MANAGE_KARKUNS",
         ],
       },
@@ -7094,6 +7097,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_EMPLOYEES",
           "HR_MANAGE_EMPLOYEES",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -7143,7 +7147,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7165,8 +7169,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7177,8 +7180,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7189,7 +7191,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
           "HR_KARKUNS_APPROVE_DOCUMENTS",
         ],
       },
@@ -7201,7 +7203,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
           "HR_KARKUNS_APPROVE_DOCUMENTS",
         ],
       },
@@ -7213,7 +7215,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
           "HR_KARKUNS_APPROVE_DOCUMENTS",
         ],
       },
@@ -7224,7 +7226,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_KARKUNS",
+          "HR_KARKUNS_VIEW_TIME_ATTENDANCE",
           "HR_MANAGE_KARKUNS",
         ],
       },
@@ -7236,11 +7238,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
           "HR_KARKUNS_APPROVE_DOCUMENTS",
-          "HR_KARKUNS_MANAGE_CAPA",
         ],
       },
       "directive": "checkPermissions",
@@ -7251,11 +7250,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
           "HR_KARKUNS_APPROVE_DOCUMENTS",
-          "HR_KARKUNS_MANAGE_CAPA",
         ],
       },
       "directive": "checkPermissions",
@@ -7266,7 +7262,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7277,7 +7273,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7288,7 +7284,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7299,6 +7295,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7309,6 +7306,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7319,8 +7317,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
+          "HR_VIEW_KARKUNS_SETUP_DATA",
           "HR_MANAGE_KARKUNS_SETUP_DATA",
         ],
       },
@@ -7332,10 +7330,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7346,8 +7341,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7358,7 +7352,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7369,7 +7363,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7380,8 +7374,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7477,6 +7470,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_QMS",
           "HR_MANAGE_QMS",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -7600,6 +7594,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_EMPLOYEES",
           "HR_MANAGE_EMPLOYEES",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -7621,8 +7616,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_VIEW_KARKUNS",
-          "HR_MANAGE_KARKUNS",
+          "HR_KARKUNS_VIEW_TIME_ATTENDANCE",
         ],
       },
       "directive": "checkPermissions",
@@ -7682,6 +7676,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_MANAGE_LEAVES",
           "HR_APPROVE_LEAVES",
           "HR_VIEW_EMPLOYEES_SETUP_DATA",
+          "HR_MANAGE_EMPLOYEES_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -8004,7 +7999,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -8015,7 +8010,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -8035,7 +8030,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -8045,7 +8040,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -8056,7 +8051,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_DOCUMENTS",
+          "HR_KARKUNS_MANAGE_QMS",
           "HR_KARKUNS_APPROVE_DOCUMENTS",
         ],
       },
@@ -8068,8 +8063,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_COMPETENCE",
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -8079,7 +8073,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -8090,7 +8084,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_CAPA",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -8100,7 +8094,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -8111,7 +8105,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -8121,7 +8115,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "HR_KARKUNS_MANAGE_TRAINING",
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -9342,6 +9336,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_VIEW_QMS",
+          "HR_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",

@@ -229,7 +229,7 @@ Logic (`leaves.ts`):
 API (`graphql-api/hr-employees/leave/`):
 - **Reads:** need any leave permission. Leave types can also be read with the setup permission.
 - `leaveDaysCount` and the pickers need `HR_MANAGE_LEAVES`.
-- Create, record check, cancel and adjustments need `HR_MANAGE_LEAVES`. Approve and reject need `HR_APPROVE_LEAVES`. Reading leave types needs a leave permission or `HR_VIEW_EMPLOYEES_SETUP_DATA`; changing them needs `HR_MANAGE_EMPLOYEES_SETUP_DATA`.
+- Create, record check, cancel and adjustments need `HR_MANAGE_LEAVES`. Approve and reject need `HR_APPROVE_LEAVES`. Reading leave types needs a leave permission or view or manage setup data; changing them needs `HR_MANAGE_EMPLOYEES_SETUP_DATA`.
 
 UI:
 - the Leaves list (defaults to Submitted), a New Leave Request modal with a live working-day count, and a request page with Record Check, Approve, Reject and Cancel Leave;
@@ -596,7 +596,7 @@ After adding one, run `yarn codegen` and update the authorization-matrix snapsho
 | `HR_VIEW_EMPLOYEES` | `hr-employees-view` | See employees and their history |
 | `HR_MANAGE_EMPLOYEES` | `hr-employees-manage` | Edit employees, lifecycle and pay |
 | `HR_VIEW_EMPLOYEES_SETUP_DATA` | `hr-employees-view-setup-data` | See all Setup lists and the module settings ("View Setup Data") |
-| `HR_MANAGE_EMPLOYEES_SETUP_DATA` | `hr-employees-manage-setup-data` | Add, edit and remove Setup lists and change the module settings ("Manage Setup Data"). Does not include reading them: the Setup pages also need View Setup Data |
+| `HR_MANAGE_EMPLOYEES_SETUP_DATA` | `hr-employees-manage-setup-data` | Everything in View Setup Data, plus add, edit and remove Setup lists and change the module settings ("Manage Setup Data"). Every setup read accepts it |
 | `HR_VIEW_TIME_ATTENDANCE` | `…-view-time-attendance` | See the job roster, the attendance report and leave |
 | `HR_MANAGE_LEAVES` / `HR_APPROVE_LEAVES` | `…-manage-leaves` / `…-approve-leaves` | Enter, check, cancel, adjust / approve, reject; either one also sees the roster, the attendance report and leave |
 | `HR_VIEW_PAYROLL` / `HR_MANAGE_PAYROLL` | `…-view-payroll` / `…-manage-payroll` | See loans, write-offs, bonus runs and salary sheets / request, pay out, repay, reschedule loans, request write-offs, create, edit, submit, withdraw, pay, cancel bonus runs, and create and edit salary rows |
@@ -650,7 +650,7 @@ UI hooks only hide buttons. Super admins hold every permission.
 | Export | Where | Gate |
 |---|---|---|
 | `HrSkillsMatrix` | `/generate-report`, `qms-exporters.ts`; argument: comma-separated job ids | `HR_VIEW_QMS` or `HR_MANAGE_QMS` |
-| `HrQmsDashboard` | `/generate-report`, `qms-exporters.ts`; argument: a job id or empty; one row per figure, then per job, then per alert | `HR_VIEW_QMS` |
+| `HrQmsDashboard` | `/generate-report`, `qms-exporters.ts`; argument: a job id or empty; one row per figure, then per job, then per alert | `HR_VIEW_QMS` or `HR_MANAGE_QMS` |
 | Salary sheet CSV | built in the browser on Salary Sheets | page access |
 | Selected employees | `Karkuns` report (shared with HR - Karkuns) | `HR_VIEW_KARKUNS` |
 | Printouts | employee form and list, attendance sheet, salary, benefit and bonus receipts | page access |

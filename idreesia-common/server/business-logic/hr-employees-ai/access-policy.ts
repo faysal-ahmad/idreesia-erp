@@ -41,10 +41,22 @@ const DATA_PERMISSIONS = [
   Permissions.HR_MANAGE_DISCIPLINARY,
 ];
 
+/** A Manage permission includes its View permission. */
+const VIEW_INCLUDED_IN_MANAGE: Record<string, string> = {
+  [Permissions.HR_MANAGE_EMPLOYEES]: Permissions.HR_VIEW_EMPLOYEES,
+  [Permissions.HR_MANAGE_EMPLOYEES_SETUP_DATA]: Permissions.HR_VIEW_EMPLOYEES_SETUP_DATA,
+  [Permissions.HR_MANAGE_PAYROLL]: Permissions.HR_VIEW_PAYROLL,
+  [Permissions.HR_MANAGE_QMS]: Permissions.HR_VIEW_QMS,
+};
+
 export function resolveAiAccess(user: AiUser): AiAccess {
   if (user.locked === true) return { permissions: new Set() };
   if (isSuperAdmin(user)) return { permissions: new Set(DATA_PERMISSIONS) };
   const held = new Set(user.permissions ?? []);
+  for (const permission of user.permissions ?? []) {
+    const view = VIEW_INCLUDED_IN_MANAGE[permission];
+    if (view) held.add(view);
+  }
   return { permissions: new Set(DATA_PERMISSIONS.filter(p => held.has(p))) };
 }
 

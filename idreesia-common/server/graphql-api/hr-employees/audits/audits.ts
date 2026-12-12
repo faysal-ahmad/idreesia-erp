@@ -87,7 +87,7 @@ type PagedHrAuditType {
 
 extend type Query {
   allAuditChecklists: [AuditChecklistType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_MANAGE_EMPLOYEES_SETUP_DATA])
   pagedHrAudits(
     statuses: [String]
     checklistId: String

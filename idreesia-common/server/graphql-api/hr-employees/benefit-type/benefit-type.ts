@@ -30,7 +30,7 @@ input BenefitLineInput {
 
 extend type Query {
   allBenefitTypes: [BenefitTypeType]
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL])
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_MANAGE_EMPLOYEES_SETUP_DATA, HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL])
 }
 
 extend type Mutation {

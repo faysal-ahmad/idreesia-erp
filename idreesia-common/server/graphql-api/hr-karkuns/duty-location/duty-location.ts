@@ -17,7 +17,7 @@ type DutyLocationType {
 
 extend type Query {
   allDutyLocations: [DutyLocationType]
-    @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS, HR_MANAGE_KARKUNS_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS, HR_VIEW_KARKUNS_SETUP_DATA, HR_MANAGE_KARKUNS_SETUP_DATA, HR_KARKUNS_VIEW_TIME_ATTENDANCE])
 }
 
 extend type Mutation {

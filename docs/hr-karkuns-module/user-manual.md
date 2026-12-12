@@ -60,7 +60,7 @@ How the pages work:
 
 ## 3. Setting up
 
-The Setup lists need the *Manage Karkuns Setup Data* permission to make changes. Without it, you see the lists but not the New, edit and delete buttons. Set them up in roughly this order: duties, then teams, then the quality lists.
+You need *View Setup Data* or *Manage Setup Data* to see the Setup lists, and *Manage Setup Data* to make changes. With only *View Setup Data*, you see the lists but not the New, edit and delete buttons. Set them up in roughly this order: duties, then teams, then the quality lists.
 
 **Duties & Shifts** (Setup > Duties & Shifts). A duty is a kind of service karkuns do, for example security or langar. Mehfil duties are not listed here: only ordinary duties can be planned.
 - Click **New Duty** and enter the **Duty Name**, the **Urdu Name** and a **Description**. Click a duty's name to edit it.
@@ -144,7 +144,7 @@ Name, S/O, Ehad Duration and R/O are required. You must also enter **either the 
 | Tab | What it shows |
 |---|---|
 | **General Info** | The same fields as the New Karkun form, plus **City/Mehfil**, and the photo. Click **Save** after changing anything. Who created and last changed the record is shown at the bottom. |
-| **Attendance Sheets** | Monthly duty attendance across all duties, one row per month and duty location and shift: days, present, late, absent, not marked and the percentage |
+| **Attendance Sheets** | Monthly duty attendance across all duties, one row per month and duty location and shift: days, present, late, absent, not marked and the percentage. You see it only if you have *View Time & Attendance Data*. |
 | **Quality** | Competences, training, induction, documents and the service record (see the Quality sections). You see it only if you have a quality permission. |
 | **File Attachments** | General attachments for the karkun |
 
@@ -165,7 +165,7 @@ The karkun's page no longer opens. If a deleted karkun is restored later (Admin 
 
 A **team** is a group of karkuns who serve together on one duty. Teams decide who is on the duty roster: the team that covers a shift at a duty location is on duty for that shift, on each member's available days.
 
-Setup > Teams lists every team with its **Coordinators**, its **Duty**, the **Location / Shift** it covers and the number of **Members**. Changes need *Manage Karkuns Setup Data*; without it, the buttons and member icons are hidden.
+Setup > Teams lists every team with its **Coordinators**, its **Duty**, the **Location / Shift** it covers and the number of **Members**. Changes need *Manage Setup Data*; without it, the buttons and member icons are hidden.
 
 **Creating a team**
 1. Click **New Team**.
@@ -199,7 +199,7 @@ Click the arrow at the start of a team's row to see its members, with their avai
 
 ## 6. Duty roster
 
-**Duty Roster** shows who is on duty at one duty location, shift by shift and day by day, with the attendance the kiosk recorded. You need *View Karkuns* or *Manage Karkuns* to see it, and *Manage Karkuns* to change it. Without *Manage Karkuns*, the planning buttons are hidden.
+**Duty Roster** shows who is on duty at one duty location, shift by shift and day by day, with the attendance the kiosk recorded. You need *View Time & Attendance Data* or *Manage Karkuns* to see it, and *Manage Karkuns* to change it. Without *Manage Karkuns*, the planning buttons are hidden.
 
 **Choosing what to see**
 - **Duty:** choose the duty, then the location. Only duties that have locations are offered.
@@ -576,7 +576,7 @@ It shows:
 - **Attendance**, for **All time** and the **Last 12 months**: days on duty, shifts, present, late, absent and unmarked. **Reliability** is the share of marked shifts where they were present or late.
 - **Completed training sessions**, with the date, attendance and result.
 
-You need *View Quality Records*, or one of *Manage Competence*, *Manage Training*, *Manage Documents* or *Manage Corrective Actions and Audits*, to see the service record. *View Karkuns* or *Manage Karkuns* alone is not enough, because it includes training results.
+You need *View Quality Records* or *Manage Quality Records* to see the service record. *View Karkuns* or *Manage Karkuns* alone is not enough, because it includes training results.
 
 ## 16. Files
 
@@ -621,31 +621,36 @@ HR - Karkuns has no fixed roles. What you can do depends only on the **permissio
 
 | Permission | Lets you |
 |---|---|
-| View Karkuns | See karkuns, their pages and attendance sheets, the duty roster, the attendance report, duties and teams; print and download karkun lists; see the roster's competence warnings |
-| Manage Karkuns | Everything in View Karkuns, plus add, edit and promote karkuns, change photos and attachments, and change a day's roster (add a karkun for a day, take a member off for a day, put them back) |
-| Manage Karkuns Setup Data | Setup lists: duties, shifts, locations, teams (members, days, coordinators, which shift they cover), competencies, duty requirements, training courses, induction templates, audit checklists, and Quality Settings |
+| **Karkuns** | |
+| View Karkuns | See karkuns and their pages, duties and teams; print and download karkun lists |
+| Manage Karkuns | Everything in View Karkuns, plus add, edit and promote karkuns, change photos and attachments, and see and change the duty roster (add a karkun for a day, take a member off for a day, put them back) |
+| **Time & Attendance** | |
+| View Time & Attendance Data | See the duty roster and its competence warnings, the attendance report, and the Attendance Sheets tab on a karkun's page (only this permission shows that tab) |
+| **Quality** | |
 | View Quality Records | See every quality page, including the Dashboard and the service record, except restricted NCRs; download the Skills Matrix and Dashboard spreadsheets |
-| Manage Competence | Record, renew, edit, verify and delete competence records and their files |
-| Manage Training | Plan, change, complete and cancel training sessions; start, tick and cancel inductions |
-| Manage Documents | Create documents and revisions, submit and withdraw revisions, set who documents apply to, record acknowledgements and reviews, mark documents obsolete |
+| Manage Quality Records | Record, renew, edit, verify and delete competence records; plan, change, complete and cancel training sessions; start, tick and cancel inductions; create documents and revisions, submit and withdraw them, set who documents apply to, record acknowledgements and reviews, mark documents obsolete; raise and work NCRs and their actions; plan and carry out audits; add and remove their files |
 | Approve Documents | Approve or return submitted revisions, and record reviews |
-| Manage Corrective Actions and Audits | Raise and work NCRs and their actions, and plan and carry out audits |
 | View Restricted NCRs | See restricted NCRs and their files, and mark an NCR restricted |
+| **Setup Data** | |
+| View Setup Data | See the Setup lists: duties, shifts, locations, teams, competencies, training courses, induction templates, audit checklists, and Quality Settings |
+| Manage Setup Data | Everything in View Setup Data, plus change the Setup lists, including team members, days, coordinators and which shift they cover, and duty requirements |
+| **Administration** | |
 | View Audit Logs | The Audit Logs page |
 | Manage Permissions | The Permissions page |
 
 Only a **super admin** can delete a karkun.
 
 **Things to know:**
-- **Seeing without View Quality Records.** The quality manage permissions also let you see the pages they work on. For example, *Manage Training* lets you see training and inductions. The **Dashboard** needs *View Quality Records*.
+- **Manage includes View.** Every *Manage* permission includes its *View* permission. For example, *Manage Quality Records* lets you see every quality page, including the Dashboard, and *Manage Setup Data* lets you see the Setup lists.
+- **Seeing without a setup permission.** Other pages need some setup lists for their pickers, so some setup lists show without it: duties and teams with *View Karkuns* or *Manage Karkuns*, duties, shifts and locations with *View Time & Attendance Data*, and the quality lists (competencies, courses, templates, checklists) with *View Quality Records* or *Manage Quality Records*.
 - **Buttons you can't use** are hidden: for example **New Karkun**, **Add Karkun**, the roster's planning buttons, and the Duties & Shifts and Teams buttons. The karkun page's **Save** button is the exception: it is always shown, and saving is refused with a message if you don't hold *Manage Karkuns*.
 - **The menu** still lists every page to everyone who can open HR - Karkuns.
-- **Separating duties.** The ERP does **not** stop someone who holds both *Manage Documents* and *Approve Documents* from approving their own revision. If you want separation, give these permissions to different people.
+- **Separating duties.** The ERP does **not** stop someone who holds both *Manage Quality Records* and *Approve Documents* from approving their own revision. If you want separation, give these permissions to different people.
 
 **Giving people access.** People with *Manage Permissions* see **Administration > Permissions**. It has two tabs.
 
-The **Permissions** tab lists every HR - Karkuns permission, grouped under **Karkuns**, **Quality** and **Administration**, with the users, groups and committees that hold it. Hover over a permission's name to see what it allows.
-- **Give a permission:** click the icons at the end of its row: **Add user** (search karkuns from any city who have an active user account), **Add group** (an HR - Karkuns user group) or **Add committee**.
+The **Permissions** tab lists every HR - Karkuns permission, grouped under **Karkuns**, **Time & Attendance**, **Quality**, **Setup Data** and **Administration**, with the users, groups and committees that hold it. Hover over a permission's name to see what it allows.
+- **Give a permission:** click the icons at the end of its row: **Add user** (search karkuns of Multan who have an active user account), **Add group** (an HR - Karkuns user group) or **Add committee**.
 - **Take it away:** click the **x** on a tag and confirm.
 
 The **User Groups** tab lets you create groups, such as "Roster planners", and add people to them:
@@ -705,7 +710,7 @@ The **User Groups** tab lets you create groups, such as "Roster planners", and a
 
 **I can't submit a document revision.** Add the document file to it first.
 
-**I can't see the Dashboard.** It needs *View Quality Records*.
+**I can't see the Dashboard.** It needs *View Quality Records* or *Manage Quality Records*.
 
 **Why can't I see an NCR?** It is restricted, and you need *View Restricted NCRs* to see it.
 

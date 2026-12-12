@@ -25,22 +25,33 @@ export const HrKarkunsPermissionCatalog: HrPermissionGroup[] = [
     featureKey: 'karkuns',
     featureName: 'Karkuns',
     permissions: [
-      { key: Permissions.HR_VIEW_KARKUNS, name: 'View Karkuns', description: 'See karkuns, their duties and attendance' },
-      { key: Permissions.HR_MANAGE_KARKUNS, name: 'Manage Karkuns', description: 'Add, edit and manage karkuns' },
-      { key: Permissions.HR_MANAGE_KARKUNS_SETUP_DATA, name: 'Manage Karkuns Setup Data', description: 'Manage duties, shifts, teams and other karkun setup data' },
+      { key: Permissions.HR_VIEW_KARKUNS, name: 'View Karkuns', description: 'See karkuns' },
+      { key: Permissions.HR_MANAGE_KARKUNS, name: 'Manage Karkuns', description: 'Add, edit and manage karkuns, and change a day on the duty roster' },
+    ],
+  },
+  {
+    featureKey: 'time-attendance',
+    featureName: 'Time & Attendance',
+    permissions: [
+      { key: Permissions.HR_KARKUNS_VIEW_TIME_ATTENDANCE, name: 'View Time & Attendance Data', description: "See the duty roster, the attendance report and karkuns' attendance" },
     ],
   },
   {
     featureKey: 'quality',
     featureName: 'Quality',
     permissions: [
-      { key: Permissions.HR_KARKUNS_VIEW_QMS, name: 'View Quality Records', description: "See karkuns' competence records, the skills matrix, expiring competences, training, documents and their acknowledgements, inductions, corrective actions (NCRs), duty readiness audits, the quality dashboard and service records" },
-      { key: Permissions.HR_KARKUNS_MANAGE_COMPETENCE, name: 'Manage Competence', description: "Record, renew, verify and remove karkuns' competences and their evidence" },
-      { key: Permissions.HR_KARKUNS_MANAGE_TRAINING, name: 'Manage Training', description: 'Plan, complete and cancel karkun training sessions, record attendance and results, and start, complete and cancel karkun inductions' },
-      { key: Permissions.HR_KARKUNS_MANAGE_DOCUMENTS, name: 'Manage Documents', description: 'Create karkun documents and their revisions, submit revisions, set who they apply to and record acknowledgements' },
+      { key: Permissions.HR_KARKUNS_VIEW_QMS, name: 'View Quality Records', description: "See karkuns' competence records, the skills matrix, expiring competences, training, documents and their acknowledgements, inductions, corrective actions (NCRs, except restricted ones), duty readiness audits, the quality dashboard and service records" },
+      { key: Permissions.HR_KARKUNS_MANAGE_QMS, name: 'Manage Quality Records', description: "Record and verify karkuns' competences, run training sessions and inductions, maintain documents and their revisions and record acknowledgements, work NCRs and their corrective actions, and run duty readiness audits" },
       { key: Permissions.HR_KARKUNS_APPROVE_DOCUMENTS, name: 'Approve Documents', description: 'Approve or return submitted karkun document revisions' },
-      { key: Permissions.HR_KARKUNS_MANAGE_CAPA, name: 'Manage Corrective Actions and Audits', description: 'Raise and work karkun NCRs and their corrective actions, and plan and carry out duty readiness audits' },
       { key: Permissions.HR_KARKUNS_VIEW_RESTRICTED_CAPA, name: 'View Restricted NCRs', description: 'See karkun NCRs marked restricted, such as conduct concerns, and restrict one. Without it they are hidden everywhere' },
+    ],
+  },
+  {
+    featureKey: 'setupData',
+    featureName: 'Setup Data',
+    permissions: [
+      { key: Permissions.HR_VIEW_KARKUNS_SETUP_DATA, name: 'View Setup Data', description: 'See duties, their shifts and locations, teams, competencies, training courses, induction templates, audit checklists and the module settings' },
+      { key: Permissions.HR_MANAGE_KARKUNS_SETUP_DATA, name: 'Manage Setup Data', description: 'Everything in View Setup Data, plus add, edit and remove setup data and change the module settings' },
     ],
   },
   {
@@ -106,7 +117,7 @@ export const HrEmployeesPermissionCatalog: HrPermissionGroup[] = [
     featureName: 'Setup Data',
     permissions: [
       { key: Permissions.HR_VIEW_EMPLOYEES_SETUP_DATA, name: 'View Setup Data', description: 'See jobs, leave, bonus and benefit types, competencies, training courses, induction and appraisal templates, audit checklists and the module settings' },
-      { key: Permissions.HR_MANAGE_EMPLOYEES_SETUP_DATA, name: 'Manage Setup Data', description: 'Add, edit and remove setup data and change the module settings. Needs View Setup Data to see them' },
+      { key: Permissions.HR_MANAGE_EMPLOYEES_SETUP_DATA, name: 'Manage Setup Data', description: 'Everything in View Setup Data, plus add, edit and remove setup data and change the module settings' },
     ],
   },
   {

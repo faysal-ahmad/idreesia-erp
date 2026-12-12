@@ -33,9 +33,9 @@ type HrKarkunFileDownloadType {
 extend type Query {
   # The permission of the kind of record is checked in the resolver.
   hrKarkunFiles(ownerType: String!, ownerId: String!): [HrKarkunFileType]
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_APPROVE_DOCUMENTS, HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
   hrKarkunFileDownload(_id: String!, inline: Boolean): HrKarkunFileDownloadType
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_APPROVE_DOCUMENTS, HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
 }
 
 extend type Mutation {
@@ -48,12 +48,12 @@ extend type Mutation {
     size: Int!
     name: String
   ): HrKarkunFileUploadType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   completeHrKarkunFileUpload(uploadId: String!): HrKarkunFileType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   abortHrKarkunFileUpload(uploadId: String!): Boolean
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   deleteHrKarkunFile(_id: String!): Boolean
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
 }
 `;

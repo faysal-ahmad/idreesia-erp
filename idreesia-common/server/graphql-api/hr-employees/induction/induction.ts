@@ -69,7 +69,7 @@ type InductionType {
 
 extend type Query {
   allInductionTemplates: [InductionTemplateType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_MANAGE_EMPLOYEES_SETUP_DATA])
   # The employee's latest induction.
   employeeInduction(personId: String!): InductionType
     @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])

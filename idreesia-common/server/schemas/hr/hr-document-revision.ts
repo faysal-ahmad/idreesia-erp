@@ -7,9 +7,9 @@ import {
 
 import { identifiable, timestamps } from '../common';
 
-// One revision of a controlled document: its Markdown content, and/or its
-// files (HR files with owner type document-revision). Both can only change
-// while it is a draft.
+// One revision of a controlled document: its Markdown text in English
+// (required to submit) and Urdu (optional). The text can only change while it
+// is a draft.
 export default new SimpleSchema({
   documentId: {
     type: String,
@@ -22,11 +22,27 @@ export default new SimpleSchema({
     type: String,
     optional: true,
   },
-  // The document text, in Markdown.
-  content: {
+  // The document text in English, in Markdown. The English text is the
+  // reference version (and the one used by AI search).
+  englishContent: {
     type: String,
     optional: true,
     max: MAX_HR_DOCUMENT_CONTENT_LENGTH,
+  },
+  // The document text in Urdu, in Markdown.
+  urduContent: {
+    type: String,
+    optional: true,
+    max: MAX_HR_DOCUMENT_CONTENT_LENGTH,
+  },
+  // When each language's text last changed, to tell when Urdu is behind English.
+  englishUpdatedAt: {
+    type: Date,
+    optional: true,
+  },
+  urduUpdatedAt: {
+    type: Date,
+    optional: true,
   },
   status: {
     type: String,

@@ -8,8 +8,6 @@ import {
   HrDocumentRevisionStatus,
   HrDocumentStatus,
   HrDocumentTargetType,
-  HrFileOwnerType,
-  HrFileStatus,
   MAX_DOCUMENT_REVIEW_MONTHS,
   MAX_HR_DOCUMENT_CONTENT_LENGTH,
   OPEN_HR_DOCUMENT_REVISION_STATUSES,
@@ -21,7 +19,6 @@ import {
   HrDocumentAssignments,
   HrDocumentRevisions,
   HrDocuments,
-  HrFiles,
   Jobs,
   type HrDocumentDocument,
   type HrDocumentRevisionDocument,
@@ -42,8 +39,9 @@ import { CURRENT_EMPLOYEE_SELECTOR } from './employee-competences';
  * Controlled documents: HR's policies, SOPs, codes of conduct...
  *
  * A document's content is in its revisions. A revision is drafted (its
- * Markdown text and/or files), submitted, then approved, which makes it the document's current
- * revision and supersedes the previous one. A submitted revision can be
+ * Markdown text, in English and optionally in Urdu), submitted, then
+ * approved, which makes it the document's current revision and supersedes
+ * the previous one. A submitted revision can be
  * returned to draft with a reason; an open one can be withdrawn. Only one
  * revision is open (draft or submitted) at a time.
  *
@@ -170,11 +168,17 @@ export async function createHrDocument(values: HrDocumentValues, user: ActingUse
   });
 }
 
+/** The text a new revision starts from: the current revision's, in both languages. */
+type RevisionText = Pick<
+  HrDocumentRevisionDocument,
+  'englishContent' | 'urduContent' | 'englishUpdatedAt' | 'urduUpdatedAt'
+>;
+
 async function insertDraftRevision(
   documentId: string,
   revisionNo: number,
   summary: string | null,
-  content: string | null | undefined,
+  from: RevisionText | null | undefined,
   user: ActingUser
 ) {
   const date = new Date();
@@ -182,7 +186,12 @@ async function insertDraftRevision(
     documentId,
     revisionNo,
     ...(summary ? { changeSummary: summary } : {}),
-    ...(content ? { content } : {}),
+    ...(from?.englishContent
+      ? { englishContent: from.englishContent, englishUpdatedAt: from.englishUpdatedAt ?? date }
+      : {}),
+    ...(from?.urduContent
+      ? { urduContent: from.urduContent, urduUpdatedAt: from.urduUpdatedAt ?? date }
+      : {}),
     status: HrDocumentRevisionStatus.DRAFT,
     version: 1,
     createdAt: date,
@@ -422,7 +431,7 @@ async function requireRevision(_id: string) {
 const revisionLabel = (revision: HrDocumentRevisionDocument) =>
   `Revision ${revision.revisionNo}`;
 
-/** Starts the next revision of a document, as a draft, from the current revision's text. */
+/** Starts the next revision of a document, as a draft, from the current revision's text (both languages). */
 export async function createHrDocumentRevision(
   documentId: string,
   changeSummary: string | null | undefined,
@@ -443,14 +452,16 @@ export async function createHrDocumentRevision(
       { sort: { revisionNo: -1 } }
     );
     const current = document.currentRevisionId
-      ? await HrDocumentRevisions.findOneAsync(document.currentRevisionId, { fields: { content: 1 } })
+      ? await HrDocumentRevisions.findOneAsync(document.currentRevisionId, {
+          fields: { englishContent: 1, urduContent: 1, englishUpdatedAt: 1, urduUpdatedAt: 1 },
+        })
       : null;
     const summary = cleanText(changeSummary) ?? null;
     const _id = await insertDraftRevision(
       documentId,
       (last?.revisionNo ?? 0) + 1,
       summary,
-      current?.content,
+      current,
       user
     );
     return HrDocumentRevisions.findOneAsync(_id);
@@ -500,13 +511,16 @@ export function cleanDocumentContent(content: string | null | undefined): string
 }
 
 /**
- * Saves a draft revision's Markdown content. The version guards against two
- * people editing the same draft at once.
+ * Saves a draft revision's Markdown text in both languages. A language whose
+ * text changed gets a new updated time, which tells when the Urdu text is
+ * behind the English. The version guards against two people editing the same
+ * draft at once.
  */
 export async function saveHrDocumentRevisionContent(
   _id: string,
   version: number,
-  content: string | null | undefined,
+  englishContent: string | null | undefined,
+  urduContent: string | null | undefined,
   user: ActingUser
 ) {
   return runInTransaction(async () => {
@@ -514,8 +528,23 @@ export async function saveHrDocumentRevisionContent(
     if (revision.status !== HrDocumentRevisionStatus.DRAFT) {
       throw hrError('CONFLICT', 'Only a draft revision can be changed.');
     }
-    const text = cleanDocumentContent(content);
+    const english = cleanDocumentContent(englishContent);
+    const urdu = cleanDocumentContent(urduContent);
     const now = new Date();
+    const set: Record<string, unknown> = { updatedAt: now, updatedBy: user._id };
+    const unset: Record<string, ''> = {};
+    const apply = (field: 'englishContent' | 'urduContent', stamp: string, text: string | null) => {
+      if (text === (revision[field] ?? null)) return;
+      if (text) {
+        set[field] = text;
+        set[stamp] = now;
+      } else {
+        unset[field] = '';
+        unset[stamp] = '';
+      }
+    };
+    apply('englishContent', 'englishUpdatedAt', english);
+    apply('urduContent', 'urduUpdatedAt', urdu);
     const changed = await HrDocumentRevisions.updateAsync(
       {
         _id: { $eq: _id },
@@ -523,9 +552,8 @@ export async function saveHrDocumentRevisionContent(
         version: { $eq: version },
       },
       {
-        ...(text
-          ? { $set: { content: text, updatedAt: now, updatedBy: user._id } }
-          : { $set: { updatedAt: now, updatedBy: user._id }, $unset: { content: '' } }),
+        $set: set,
+        ...(Object.keys(unset).length ? { $unset: unset } : {}),
         $inc: { version: 1 },
       }
     );
@@ -534,23 +562,19 @@ export async function saveHrDocumentRevisionContent(
     }
     // The text itself is kept by the revision; the audit log records its size.
     await audit(EntityType.HR_DOCUMENT_REVISION, _id, OperationType.UPDATE, user, {
-      contentLength: text?.length ?? 0,
+      englishContentLength: english?.length ?? 0,
+      urduContentLength: urdu?.length ?? 0,
     });
     return HrDocumentRevisions.findOneAsync(_id);
   });
 }
 
-/** Sends a draft for approval. It needs its content or at least one file. */
+/** Sends a draft for approval. It needs its English text; the Urdu text is optional. */
 export async function submitHrDocumentRevision(_id: string, user: ActingUser) {
   return runInTransaction(async () => {
     const revision = await requireRevision(_id);
-    const files = await HrFiles.find({
-      ownerType: HrFileOwnerType.DOCUMENT_REVISION,
-      ownerId: _id,
-      status: HrFileStatus.READY,
-    }).countAsync();
-    if (!files && !revision.content) {
-      throw hrError('BAD_USER_INPUT', 'Write the content or add the document file before submitting.');
+    if (!revision.englishContent) {
+      throw hrError('BAD_USER_INPUT', 'Write the English text before submitting.');
     }
     await moveStatus(
       HrDocumentRevisions as never,
@@ -597,7 +621,7 @@ export async function returnHrDocumentRevision(
   });
 }
 
-/** Abandons an open revision. Its files stay with it, as history. */
+/** Abandons an open revision. Its text stays with it, as history. */
 export async function withdrawHrDocumentRevision(_id: string, user: ActingUser) {
   return runInTransaction(async () => {
     const revision = await requireRevision(_id);

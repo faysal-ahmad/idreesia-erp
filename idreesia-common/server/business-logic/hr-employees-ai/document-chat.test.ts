@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AiUsageLogs, HrDocuments } from 'meteor/idreesia-common/server/collections/hr';
 
-import { createReplyStream, parseDocumentChatReply, runDocumentChatTurn } from './document-chat';
+import {
+  createReplyStream,
+  parseDocumentChatReply,
+  runDocumentChatTurn,
+  runDocumentTranslation,
+} from './document-chat';
 
 const llm = vi.hoisted(() => ({ runToolLoop: vi.fn() }));
 
@@ -136,5 +141,52 @@ describe('runDocumentChatTurn', () => {
   it('needs a message and a document', async () => {
     await expect(runDocumentChatTurn(user, { documentId: 'd1', message: ' ' })).rejects.toThrow('Type a message');
     await expect(runDocumentChatTurn(user, { documentId: 'nope', message: 'Hi' })).rejects.toThrow('not found');
+  });
+
+  it('drafts in English unless asked for Urdu, and refuses another language', async () => {
+    replyWith('OK.');
+    await runDocumentChatTurn(user, { documentId: 'd1', content: '', message: 'Hi' });
+    expect(sentMessages()[0].content).toContain('Write the document in English');
+    await runDocumentChatTurn(user, { documentId: 'd1', language: 'ur', content: '', message: 'Hi' });
+    expect(sentMessages()[0].content).toContain('Write the document in Urdu');
+    await expect(
+      runDocumentChatTurn(user, { documentId: 'd1', language: 'fr' as any, content: '', message: 'Hi' })
+    ).rejects.toThrow('English or Urdu');
+  });
+});
+
+describe('runDocumentTranslation', () => {
+  it('brings the other language in line, sending the source and the current target', async () => {
+    replyWith('<document>\n## 1. مقصد\nصاف رکھیں۔\n</document>');
+    const result = await runDocumentTranslation(user, {
+      documentId: 'd1',
+      from: 'en',
+      source: '## 1. Purpose\nKeep it clean.',
+      target: '## 1. مقصد\nپرانا متن',
+    });
+    expect(result.content).toBe('## 1. مقصد\nصاف رکھیں۔');
+    const messages = sentMessages();
+    expect(messages[0].content).toContain('The English text is final');
+    expect(messages[0].content).toContain('Write the document in Urdu');
+    expect(messages[1].content).toContain('<source>\n## 1. Purpose\nKeep it clean.\n</source>');
+    expect(messages[1].content).toContain('<target>\n## 1. مقصد\nپرانا متن\n</target>');
+    expect(await AiUsageLogs.findOneAsync({ userId: 'u1' })).toMatchObject({ succeeded: true, feature: 'drafting' });
+  });
+
+  it('translates Urdu to English too', async () => {
+    replyWith('<document>\nKeep it clean.\n</document>');
+    const result = await runDocumentTranslation(user, { documentId: 'd1', from: 'ur', source: 'صاف رکھیں۔' });
+    expect(result.content).toBe('Keep it clean.');
+    expect(sentMessages()[0].content).toContain('Write the document in English');
+  });
+
+  it('needs source text, and a reply with the document', async () => {
+    await expect(
+      runDocumentTranslation(user, { documentId: 'd1', from: 'en', source: '  ' })
+    ).rejects.toThrow('Write the English text first');
+    replyWith('Sorry, I can not.');
+    await expect(
+      runDocumentTranslation(user, { documentId: 'd1', from: 'en', source: 'Keep it clean.' })
+    ).rejects.toThrow('no text');
   });
 });

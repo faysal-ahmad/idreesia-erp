@@ -167,7 +167,8 @@ extend type Mutation {
     @checkPermissions(permissions: [HR_USE_AI_ASSISTANT])
 
   # Suggests improvements to a document's text. Saves nothing.
-  reviewHrDocumentContent(documentId: String!, content: String!): HrAiDocumentReviewType
+  # language: en (the default) or ur.
+  reviewHrDocumentContent(documentId: String!, content: String!, language: String): HrAiDocumentReviewType
     @checkPermissions(permissions: [HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
 }
 `;

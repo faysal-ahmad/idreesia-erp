@@ -320,12 +320,14 @@ A planned session can be cancelled with a reason.
 
 **Adding a document**
 1. Click **New Document**. Enter the number, the title, the category, the owner and how often it must be reviewed (12 months unless changed). The document starts with an empty draft, **Rev 1**.
-2. Click **Rev 1** (or **Open** on the banner) to open the revision's page. Write the text in the editor, or convert it from a Word or PDF file, or draft it with AI. You can also attach files. Click **Save**, then **Submit for Approval**.
-   - The AI sidebar beside the text has two tabs. While the revision is a draft, **Draft with AI** is a chat with the AI. Say what the document should cover or what to change, and keep going until the text is right: each reply that changes the text puts it straight into the editor (**Undo** takes back the last change). You can also ask questions about the text. Nothing is saved until you click **Save**, and the chat is not kept after you leave the page.
-   - **Review with AI** (on any revision with text) lists suggestions for improving the text: unclear steps, missing responsibilities or records, contradictions and placeholders still to fill in. It changes nothing. Approvers can use it on a submitted revision before approving or returning it.
+2. Click **Rev 1** (or **Open** on the banner) to open the revision's page. The text has two languages: **English**, which is required, and **Urdu**, which is optional. Use the switch above the editor to move between them. Write the text in the editor or draft it with AI. Click **Save** (it saves both languages), then **Submit for Approval**.
+   - When one language is right, click **Update Urdu from English** (or **Update English from Urdu**). The AI writes the other language to say the same thing, keeping the parts that already match, and shows it so you can check it. **Undo** takes it back until you save.
+   - If the English text changes after the Urdu text, the page warns that the Urdu text may be out of date. You can still submit.
+   - The AI sidebar beside the text works on the language you are looking at, and has two tabs. While the revision is a draft, **Draft with AI** is a chat with the AI. You can write to it in English or Urdu, and each language keeps its own chat. Say what the document should cover or what to change, and keep going until the text is right: each reply that changes the text puts it straight into the editor (**Undo** takes back the last change). You can also ask questions about the text. Nothing is saved until you click **Save**, and the chat is not kept after you leave the page.
+   - **Review with AI** (on any revision with text) lists suggestions for improving the text: unclear steps, missing responsibilities or records, contradictions and placeholders still to fill in. On the Urdu text it also points out Urdu that reads badly. It changes nothing. Approvers can use it on a submitted revision before approving or returning it.
 3. An approver opens the revision and clicks **Approve** (choosing the effective date) or **Return** (with a reason, so the author can fix and resubmit it).
 
-To change an approved document, click **New Revision**. The new draft starts with the current revision's text.
+To change an approved document, click **New Revision**. The new draft starts with the current revision's text, in both languages.
 
 Only one revision can be open at a time. Approving a new revision replaces the previous one.
 
@@ -334,7 +336,7 @@ Only one revision can be open at a time. Approving a new revision replaces the p
 **Acknowledgements:**
 - The list shows everyone the document applies to, and whether they have acknowledged the current revision.
 - To record acknowledgements, tick the people who confirmed they have read it, click **Record Acknowledgement**, and choose the date.
-- Employees can also acknowledge a document themselves in the mobile app (**My Employment Info > My documents**), after opening its files. These are recorded as acknowledged by the employee, not by HR.
+- Employees can also acknowledge a document themselves in the mobile app (**My Employment Info > My documents**), after reading it there in English or Urdu. These are recorded as acknowledged by the employee, not by HR.
 - **A new revision needs everyone to acknowledge again.**
 
 **Reviews.** When a document is due for review and needs no change, click **Record Review**. This moves the next review date on. The list warns about documents due for review.
@@ -450,7 +452,7 @@ Internal HR audits check that the quality records are in order.
 
 ## 20. Files
 
-Competence records, training sessions, document revisions, appraisals, NCRs, audits and disciplinary records can carry files. Open the **Files** section or click the paperclip icon.
+Competence records, training sessions, appraisals, NCRs, audits and disciplinary records can carry files. Open the **Files** section or click the paperclip icon.
 
 - **Allowed files:** PDF, images, Word, Excel, text and CSV, up to **10 MB** each. Click a file to open or download it.
 - **Locked files:** some files can no longer be changed once a record is finished. Examples: an approved document revision, a closed appraisal, a completed audit, a closed NCR.

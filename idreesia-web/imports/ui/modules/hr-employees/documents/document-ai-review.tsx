@@ -3,11 +3,15 @@ import { useMutation } from '@apollo/client/react';
 import { RobotOutlined } from '@ant-design/icons';
 import { Alert, Button } from 'antd';
 
+import type { HrDocumentLanguageValue } from 'meteor/idreesia-common/constants/hr/qms';
+
 import MarkdownText from '../common/markdown/markdown-text';
 import { REVIEW_HR_DOCUMENT_CONTENT } from './gql';
 
 interface Props {
   documentId: string;
+  /** The language of the text. Suggestions are in English either way. */
+  language: HrDocumentLanguageValue;
   /** The text to review: the editor's text on a draft, the revision's text otherwise. */
   content: string;
 }
@@ -17,7 +21,7 @@ interface Props {
  * responsibilities or records, placeholders left...). It changes nothing. Like
  * the drafting chat, the review is not stored.
  */
-const DocumentAiReview = ({ documentId, content }: Props) => {
+const DocumentAiReview = ({ documentId, language, content }: Props) => {
   const [reviewContent, { loading }] = useMutation(REVIEW_HR_DOCUMENT_CONTENT);
   const [review, setReview] = useState<string | null>(null);
   const [reviewedText, setReviewedText] = useState<string | null>(null);
@@ -29,7 +33,7 @@ const DocumentAiReview = ({ documentId, content }: Props) => {
     setError(null);
     const text = content;
     try {
-      const result = await reviewContent({ variables: { documentId, content: text } });
+      const result = await reviewContent({ variables: { documentId, content: text, language } });
       const reply = result.data?.reviewHrDocumentContent;
       if (!reply?.review) return;
       setReview(reply.review);

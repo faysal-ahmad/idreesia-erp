@@ -4,7 +4,7 @@ import {
   HrDocumentRevisions,
   HrDocuments,
 } from 'meteor/idreesia-common/server/collections/hr';
-import { HrDocumentStatus, HrFileOwnerType } from 'meteor/idreesia-common/constants/hr/qms';
+import { HrDocumentStatus } from 'meteor/idreesia-common/constants/hr/qms';
 import {
   approveHrDocumentRevision,
   countPendingHrDocumentRevisions,
@@ -29,8 +29,6 @@ import {
   updateHrDocumentRevision,
   withdrawHrDocumentRevision,
 } from 'meteor/idreesia-common/server/business-logic/hr-employees/documents';
-import { convertHrDocumentFile } from 'meteor/idreesia-common/server/business-logic/hr-employees/document-conversion';
-import { countHrFiles } from 'meteor/idreesia-common/server/business-logic/hr-employees/hr-files';
 import {
   searchHrCurrentEmployees,
   searchHrPickerKarkuns,
@@ -66,9 +64,8 @@ const resolvers: ResolverMap = {
   },
 
   HrDocumentRevisionType: {
-    fileCount: async revision =>
-      (await countHrFiles(HrFileOwnerType.DOCUMENT_REVISION, [revision._id])).get(revision._id) ?? 0,
-    hasContent: async revision => !!revision.content,
+    hasContent: async revision => !!revision.englishContent,
+    hasUrduContent: async revision => !!revision.urduContent,
     document: async (revision, args, { loaders }) => loaders.hr.hrDocuments.load(revision.documentId),
   },
 
@@ -88,7 +85,6 @@ const resolvers: ResolverMap = {
     allHrDocuments: async () =>
       HrDocuments.find({ status: HrDocumentStatus.ACTIVE }, { sort: { documentNo: 1 } }).fetchAsync(),
     hrDocumentById: async (obj, { _id }) => HrDocuments.findOneAsync(_id),
-    hrDocumentFileMarkdown: async (obj, { fileId }) => convertHrDocumentFile(fileId),
     hrDocumentAcknowledgementStatus: async (obj, { documentId }) =>
       getHrDocumentAcknowledgementStatus(documentId),
     hrDocumentsByPersonId: async (obj, { personId }) => getPersonHrDocuments(personId),
@@ -109,8 +105,11 @@ const resolvers: ResolverMap = {
       createHrDocumentRevision(documentId, changeSummary, user),
     updateHrDocumentRevision: async (obj, { _id, changeSummary }, { user }) =>
       updateHrDocumentRevision(_id, changeSummary, user),
-    saveHrDocumentRevisionContent: async (obj, { _id, version, content }, { user }) =>
-      saveHrDocumentRevisionContent(_id, version, content, user),
+    saveHrDocumentRevisionContent: async (
+      obj,
+      { _id, version, englishContent, urduContent },
+      { user }
+    ) => saveHrDocumentRevisionContent(_id, version, englishContent, urduContent, user),
     submitHrDocumentRevision: async (obj, { _id }, { user }) => submitHrDocumentRevision(_id, user),
     withdrawHrDocumentRevision: async (obj, { _id }, { user }) =>
       withdrawHrDocumentRevision(_id, user),

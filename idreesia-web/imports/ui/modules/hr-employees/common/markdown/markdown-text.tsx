@@ -18,14 +18,20 @@ interface Props {
   text: string;
   // A whole document (SOP, policy...) rather than a short answer.
   document?: boolean;
+  // Right-to-left text (Urdu), in an Urdu font.
+  rtl?: boolean;
 }
 
 /** Markdown (AI answers, controlled documents), rendered safely. */
-const MarkdownText = ({ text, document = false }: Props) => {
+const MarkdownText = ({ text, document = false, rtl = false }: Props) => {
   const html = useMemo(() => markdown.render(text ?? ''), [text]);
+  const classes = ['hr-markdown'];
+  if (document) classes.push('hr-markdown-document');
+  if (rtl) classes.push('hr-markdown-rtl');
   return (
     <div
-      className={document ? 'hr-markdown hr-markdown-document' : 'hr-markdown'}
+      dir={rtl ? 'rtl' : undefined}
+      className={classes.join(' ')}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

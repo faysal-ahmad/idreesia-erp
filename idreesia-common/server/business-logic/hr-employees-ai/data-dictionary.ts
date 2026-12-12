@@ -117,7 +117,7 @@ Controlled documents (policies, SOPs, job descriptions, forms).
 
   'hr-document-revisions': `## hr-document-revisions
 - documentId → hr-documents._id, revisionNo, changeSummary.
-- content: the document text in Markdown (long). Don't return it from run_query: use search_sops and get_sop to read documents.
+- englishContent, urduContent: the document text in Markdown, in English (the reference version) and Urdu (optional translation). Long: don't return them from run_query; use search_sops and get_sop to read documents.
 - status: draft | submitted | approved | superseded | withdrawn. submittedAt, approvedAt, effectiveDate, supersededAt (dates).`,
 
   'hr-document-assignments': `## hr-document-assignments

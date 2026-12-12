@@ -118,8 +118,13 @@ export interface HrDocumentRevisionDocument extends Audited {
   documentId: string;
   revisionNo: number;
   changeSummary?: string | null;
-  /** The document text, in Markdown. */
-  content?: string | null;
+  /** The document text in English, in Markdown: the reference version. */
+  englishContent?: string | null;
+  /** The document text in Urdu, in Markdown. */
+  urduContent?: string | null;
+  /** When each language's text last changed. */
+  englishUpdatedAt?: Date | null;
+  urduUpdatedAt?: Date | null;
   status: string;
   submittedAt?: Date;
   submittedBy?: string;

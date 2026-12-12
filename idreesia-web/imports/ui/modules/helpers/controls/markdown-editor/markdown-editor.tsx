@@ -28,6 +28,8 @@ export interface MarkdownEditorProps {
   toolbarExtra?: React.ReactNode;
   autoFocus?: boolean;
   className?: string;
+  /** Right-to-left text (Urdu): the writing area runs right to left in an Urdu font. */
+  rtl?: boolean;
 }
 
 // The editor is large, so it is only downloaded when a page shows one.

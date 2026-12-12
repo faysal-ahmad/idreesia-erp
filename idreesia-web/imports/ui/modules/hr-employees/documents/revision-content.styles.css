@@ -42,8 +42,8 @@
 .revision-content-split {
   display: flex;
   gap: 16px;
-  /* The text and the AI sidebar keep a fixed height (the page's toolbar,
-     tabs and buttons around them still fit the window); each scrolls inside. */
+  /* The text and the AI sidebar fill the height left in the window (measured
+     by use-fill-height.ts; this is only the first guess); each scrolls inside. */
   height: calc(100vh - 340px);
   min-height: 400px;
 }

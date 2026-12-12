@@ -6982,16 +6982,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Query.hrDocumentFileMarkdown": [
-    {
-      "args": {
-        "permissions": [
-          "HR_MANAGE_QMS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
   "Query.hrDocumentRevisionById": [
     {
       "args": {
@@ -7109,7 +7099,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_VIEW_QMS",
           "HR_MANAGE_QMS",
-          "HR_APPROVE_DOCUMENTS",
           "HR_REVIEW_APPRAISALS",
           "HR_MANAGE_DISCIPLINARY",
         ],
@@ -7123,7 +7112,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_VIEW_QMS",
           "HR_MANAGE_QMS",
-          "HR_APPROVE_DOCUMENTS",
           "HR_REVIEW_APPRAISALS",
           "HR_MANAGE_DISCIPLINARY",
         ],

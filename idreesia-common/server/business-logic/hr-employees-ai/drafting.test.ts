@@ -65,6 +65,16 @@ describe('reviewDocumentContent', () => {
     expect(log.costUsd).toBeGreaterThan(0);
   });
 
+  it('reviews Urdu text with Urdu-specific checks, and refuses another language', async () => {
+    llm.completeChat.mockResolvedValue(reply('Clear.'));
+    await reviewDocumentContent(user, { documentId: 'd1', content: 'روزانہ صفائی۔', language: 'ur' });
+    const system = llm.completeChat.mock.calls[0][0].messages[0].content as string;
+    expect(system).toContain('This is the Urdu version of the document');
+    await expect(
+      reviewDocumentContent(user, { documentId: 'd1', content: 'x', language: 'fr' })
+    ).rejects.toThrow('English or Urdu');
+  });
+
   it('logs a failed call', async () => {
     llm.completeChat.mockResolvedValue(reply('Mostly', 'length'));
     await expect(reviewDocumentContent(user, { documentId: 'd1', content: 'x' })).rejects.toThrow(/too long/);

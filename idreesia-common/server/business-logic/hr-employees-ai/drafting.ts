@@ -1,6 +1,9 @@
 import {
+  HR_DOCUMENT_LANGUAGES,
+  HrDocumentLanguage,
   MAX_HR_DOCUMENT_CONTENT_LENGTH,
   type HrDocumentCategoryValue,
+  type HrDocumentLanguageValue,
 } from 'meteor/idreesia-common/constants/hr/qms';
 import { HrAiFeature } from 'meteor/idreesia-common/constants/hr/ai';
 import { getHrAiSettings } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
@@ -153,18 +156,30 @@ export interface DocumentReview {
   warning: string | null;
 }
 
-/** Reviews a document's text and suggests specific improvements. Changes nothing. */
+/**
+ * Reviews a document's text, in English or Urdu, and suggests specific
+ * improvements. Changes nothing.
+ */
 export async function reviewDocumentContent(
   user: DraftingUser,
-  input: { documentId: string; content: string }
+  input: { documentId: string; content: string; language?: string | null }
 ): Promise<DocumentReview> {
+  const language = (input.language || HrDocumentLanguage.ENGLISH) as HrDocumentLanguageValue;
+  if (!HR_DOCUMENT_LANGUAGES.includes(language)) {
+    throw aiError('The language must be English or Urdu.', 'BAD_USER_INPUT');
+  }
   const document = await requireDocument(input.documentId);
   const content = limitText(input.content, 'The text', MAX_HR_DOCUMENT_CONTENT_LENGTH);
   if (!content) throw aiError('There is no text to review.', 'BAD_USER_INPUT');
+  const urdu = language === HrDocumentLanguage.URDU;
 
   const system = `You review controlled HR documents (policies, SOPs) before they are approved.
 
-Look for: unclear or ambiguous steps, missing responsibilities, steps that can't be checked, missing records, contradictions, placeholders still to fill in, and wording that is hard to follow.
+Look for: unclear or ambiguous steps, missing responsibilities, steps that can't be checked, missing records, contradictions, placeholders still to fill in, and wording that is hard to follow.${
+    urdu
+      ? '\n\nThis is the Urdu version of the document. Also look for Urdu that is unnatural, too literal or hard to read. Write your suggestions in English, quoting the Urdu words they are about.'
+      : ''
+  }
 
 Reply in Markdown: a one-line overall verdict, then a numbered list of specific suggestions, most important first. Quote the words each suggestion is about. At most 10 suggestions; if the document is good, say so and list only what is worth changing. Don't rewrite the whole document.
 ${RULES_FOR_STORED_TEXT}`;

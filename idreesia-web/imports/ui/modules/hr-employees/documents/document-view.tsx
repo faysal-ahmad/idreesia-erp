@@ -235,9 +235,9 @@ const DocumentView = ({ match, history }: Props) => {
     {
       title: 'Text',
       key: 'hasContent',
-      width: 70,
-      render: (_t: unknown, revision: RevisionRow) =>
-        revision.hasContent ? (
+      width: 150,
+      render: (_t: unknown, revision: RevisionRow) => (
+        <Space size={4}>
           <Button
             type="link"
             style={{ padding: 0, height: 'auto' }}
@@ -245,15 +245,10 @@ const DocumentView = ({ match, history }: Props) => {
           >
             Open
           </Button>
-        ) : (
-          '-'
-        ),
-    },
-    {
-      title: 'Files',
-      dataIndex: 'fileCount',
-      key: 'fileCount',
-      width: 70,
+          {revision.hasContent ? <Tag>English</Tag> : null}
+          {revision.hasUrduContent ? <Tag>Urdu</Tag> : null}
+        </Space>
+      ),
     },
     {
       title: 'Effective',

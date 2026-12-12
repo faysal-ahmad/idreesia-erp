@@ -36,8 +36,8 @@ const resolvers: ResolverMap = {
   Mutation: {
     updateHrAiSettings: async (obj, { values }, { user }) => updateHrAiSettings(values, user),
     deleteHrAiConversation: async (obj, { _id }, { user }) => deleteOwnConversation(_id, user),
-    reviewHrDocumentContent: async (obj, { documentId, content }, { user }) =>
-      reviewDocumentContent(user, { documentId, content }),
+    reviewHrDocumentContent: async (obj, { documentId, content, language }, { user }) =>
+      reviewDocumentContent(user, { documentId, content, language }),
     rerunHrAiQueryResult: async (obj, { _id }, { user }) => rerunQueryResult(_id, user),
   },
 };

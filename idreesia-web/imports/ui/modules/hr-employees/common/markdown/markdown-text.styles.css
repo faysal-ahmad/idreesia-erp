@@ -85,3 +85,11 @@
 .hr-markdown-document ol {
   margin-bottom: 10px;
 }
+
+/* Right-to-left text (Urdu documents). */
+.hr-markdown.hr-markdown-rtl {
+  text-align: right;
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Naskh Arabic', serif;
+  font-size: 16px;
+  line-height: 2.1;
+}

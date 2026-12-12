@@ -23,7 +23,7 @@ const revision = (_id: string, documentId: string, status: string, content?: str
     revisionNo: 1,
     status,
     version: 1,
-    ...(content ? { content } : {}),
+    ...(content ? { englishContent: content } : {}),
   } as any);
 
 beforeEach(async () => {

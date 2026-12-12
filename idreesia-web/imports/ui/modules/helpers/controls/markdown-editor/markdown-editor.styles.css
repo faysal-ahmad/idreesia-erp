@@ -131,3 +131,12 @@
   color: #344054;
   font-weight: 600;
 }
+
+/* Right-to-left text (Urdu): only the writing area turns; the toolbar stays as it is. */
+.md-editor.md-editor-rtl .md-editor-content {
+  direction: rtl;
+  text-align: right;
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Naskh Arabic', serif;
+  font-size: 16px;
+  line-height: 2.1;
+}

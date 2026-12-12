@@ -666,21 +666,7 @@ export type MobileHrDocumentRevisionQueryVariables = Exact<{
 }>;
 
 
-export type MobileHrDocumentRevisionQuery = { hrDocumentRevisionById: { _id: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, document: { _id: string | null, documentNo: string | null, title: string | null, category: string | null, description: string | null, status: string | null } | null } | null };
-
-export type MobileHrRevisionFilesQueryVariables = Exact<{
-  ownerId: string;
-}>;
-
-
-export type MobileHrRevisionFilesQuery = { hrFiles: Array<{ _id: string | null, name: string | null, fileName: string | null, mimeType: string | null, size: number | null, createdAt: string | null } | null> | null };
-
-export type MobileHrFileDownloadQueryVariables = Exact<{
-  _id: string;
-}>;
-
-
-export type MobileHrFileDownloadQuery = { hrFileDownload: { url: string | null, fileName: string | null, mimeType: string | null } | null };
+export type MobileHrDocumentRevisionQuery = { hrDocumentRevisionById: { _id: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, englishContent: string | null, urduContent: string | null, document: { _id: string | null, documentNo: string | null, title: string | null, category: string | null, description: string | null, status: string | null } | null } | null };
 
 export type MobileHrApproveDocumentRevisionMutationVariables = Exact<{
   _id: string;
@@ -785,15 +771,7 @@ export type MobileMyHrDocumentQueryVariables = Exact<{
 }>;
 
 
-export type MobileMyHrDocumentQuery = { myHrDocument: { documentId: string | null, documentNo: string | null, title: string | null, category: string | null, description: string | null, revisionNo: number | null, changeSummary: string | null, effectiveDate: string | null, acknowledgedAt: string | null, acknowledgedMethod: string | null, files: Array<{ _id: string | null, name: string | null, fileName: string | null, mimeType: string | null, size: number | null } | null> | null } | null };
-
-export type MobileMyHrDocumentFileDownloadQueryVariables = Exact<{
-  documentId: string;
-  fileId: string;
-}>;
-
-
-export type MobileMyHrDocumentFileDownloadQuery = { myHrDocumentFileDownload: { url: string | null, fileName: string | null, mimeType: string | null } | null };
+export type MobileMyHrDocumentQuery = { myHrDocument: { englishContent: string | null, urduContent: string | null, documentId: string | null, documentNo: string | null, title: string | null, category: string | null, description: string | null, revisionNo: number | null, changeSummary: string | null, effectiveDate: string | null, acknowledgedAt: string | null, acknowledgedMethod: string | null } | null };
 
 export type MobileMyAcknowledgeHrDocumentMutationVariables = Exact<{
   documentId: string;
@@ -4463,7 +4441,7 @@ export type RemoveDisciplinaryActionMutationVariables = Exact<{
 
 export type RemoveDisciplinaryActionMutation = { removeDisciplinaryAction: number | null };
 
-export type HrDocumentRevisionFieldsFragment = { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, hasContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null };
+export type HrDocumentRevisionFieldsFragment = { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, hasContent: boolean | null, hasUrduContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null };
 
 export type HrDocumentSummaryFieldsFragment = { _id: string | null, documentNo: string | null, title: string | null, category: string | null, description: string | null, ownerPersonId: string | null, reviewIntervalMonths: number | null, currentRevisionId: string | null, effectiveDate: string | null, reviewDueDate: string | null, lastReviewedAt: string | null, status: string | null, version: number | null, isReviewDue: boolean | null, audienceCount: number | null, acknowledgedCount: number | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null, currentRevision: { _id: string | null, revisionNo: number | null, hasContent: boolean | null } | null };
 
@@ -4489,7 +4467,7 @@ export type HrDocumentByIdQueryVariables = Exact<{
 }>;
 
 
-export type HrDocumentByIdQuery = { hrDocumentById: { lastReviewedBy: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, documentNo: string | null, title: string | null, category: string | null, description: string | null, ownerPersonId: string | null, reviewIntervalMonths: number | null, currentRevisionId: string | null, effectiveDate: string | null, reviewDueDate: string | null, lastReviewedAt: string | null, status: string | null, version: number | null, isReviewDue: boolean | null, audienceCount: number | null, acknowledgedCount: number | null, revisions: Array<{ _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, hasContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null> | null, assignedJobs: Array<{ _id: string | null, name: string | null } | null> | null, assignedPeople: Array<{ _id: string | null, sharedData: { name: string | null } | null } | null> | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null, currentRevision: { _id: string | null, revisionNo: number | null, hasContent: boolean | null } | null } | null };
+export type HrDocumentByIdQuery = { hrDocumentById: { lastReviewedBy: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, documentNo: string | null, title: string | null, category: string | null, description: string | null, ownerPersonId: string | null, reviewIntervalMonths: number | null, currentRevisionId: string | null, effectiveDate: string | null, reviewDueDate: string | null, lastReviewedAt: string | null, status: string | null, version: number | null, isReviewDue: boolean | null, audienceCount: number | null, acknowledgedCount: number | null, revisions: Array<{ _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, hasContent: boolean | null, hasUrduContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null> | null, assignedJobs: Array<{ _id: string | null, name: string | null } | null> | null, assignedPeople: Array<{ _id: string | null, sharedData: { name: string | null } | null } | null> | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null, currentRevision: { _id: string | null, revisionNo: number | null, hasContent: boolean | null } | null } | null };
 
 export type HrDocumentAcknowledgementStatusQueryVariables = Exact<{
   documentId: string;
@@ -4560,7 +4538,7 @@ export type CreateHrDocumentRevisionMutationVariables = Exact<{
 }>;
 
 
-export type CreateHrDocumentRevisionMutation = { createHrDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, hasContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+export type CreateHrDocumentRevisionMutation = { createHrDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, hasContent: boolean | null, hasUrduContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
 
 export type UpdateHrDocumentRevisionMutationVariables = Exact<{
   _id: string;
@@ -4568,21 +4546,21 @@ export type UpdateHrDocumentRevisionMutationVariables = Exact<{
 }>;
 
 
-export type UpdateHrDocumentRevisionMutation = { updateHrDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, hasContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+export type UpdateHrDocumentRevisionMutation = { updateHrDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, hasContent: boolean | null, hasUrduContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
 
 export type SubmitHrDocumentRevisionMutationVariables = Exact<{
   _id: string;
 }>;
 
 
-export type SubmitHrDocumentRevisionMutation = { submitHrDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, hasContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+export type SubmitHrDocumentRevisionMutation = { submitHrDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, hasContent: boolean | null, hasUrduContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
 
 export type WithdrawHrDocumentRevisionMutationVariables = Exact<{
   _id: string;
 }>;
 
 
-export type WithdrawHrDocumentRevisionMutation = { withdrawHrDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, hasContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+export type WithdrawHrDocumentRevisionMutation = { withdrawHrDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, hasContent: boolean | null, hasUrduContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
 
 export type ReturnHrDocumentRevisionMutationVariables = Exact<{
   _id: string;
@@ -4590,7 +4568,7 @@ export type ReturnHrDocumentRevisionMutationVariables = Exact<{
 }>;
 
 
-export type ReturnHrDocumentRevisionMutation = { returnHrDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, hasContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+export type ReturnHrDocumentRevisionMutation = { returnHrDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, hasContent: boolean | null, hasUrduContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
 
 export type ApproveHrDocumentRevisionMutationVariables = Exact<{
   _id: string;
@@ -4598,7 +4576,7 @@ export type ApproveHrDocumentRevisionMutationVariables = Exact<{
 }>;
 
 
-export type ApproveHrDocumentRevisionMutation = { approveHrDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, hasContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+export type ApproveHrDocumentRevisionMutation = { approveHrDocumentRevision: { _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, hasContent: boolean | null, hasUrduContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
 
 export type SetHrDocumentAssignmentsMutationVariables = Exact<{
   documentId: string;
@@ -4652,27 +4630,22 @@ export type HrDocumentRevisionContentQueryVariables = Exact<{
 }>;
 
 
-export type HrDocumentRevisionContentQuery = { hrDocumentRevisionById: { content: string | null, _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, hasContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, document: { _id: string | null, documentNo: string | null, title: string | null, category: string | null, status: string | null, currentRevisionId: string | null } | null } | null };
+export type HrDocumentRevisionContentQuery = { hrDocumentRevisionById: { englishContent: string | null, urduContent: string | null, englishUpdatedAt: string | null, urduUpdatedAt: string | null, _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, hasContent: boolean | null, hasUrduContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, document: { _id: string | null, documentNo: string | null, title: string | null, category: string | null, status: string | null, currentRevisionId: string | null } | null } | null };
 
 export type SaveHrDocumentRevisionContentMutationVariables = Exact<{
   _id: string;
   version: number;
-  content?: string | null | undefined;
+  englishContent?: string | null | undefined;
+  urduContent?: string | null | undefined;
 }>;
 
 
-export type SaveHrDocumentRevisionContentMutation = { saveHrDocumentRevisionContent: { content: string | null, _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, fileCount: number | null, hasContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
-
-export type HrDocumentFileMarkdownQueryVariables = Exact<{
-  fileId: string;
-}>;
-
-
-export type HrDocumentFileMarkdownQuery = { hrDocumentFileMarkdown: { content: string | null, truncated: boolean | null, format: string | null } | null };
+export type SaveHrDocumentRevisionContentMutation = { saveHrDocumentRevisionContent: { englishContent: string | null, urduContent: string | null, englishUpdatedAt: string | null, urduUpdatedAt: string | null, _id: string | null, documentId: string | null, revisionNo: number | null, changeSummary: string | null, status: string | null, submittedAt: string | null, submittedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnReason: string | null, approvedAt: string | null, approvedBy: string | null, effectiveDate: string | null, supersededAt: string | null, withdrawnAt: string | null, withdrawnBy: string | null, version: number | null, hasContent: boolean | null, hasUrduContent: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
 
 export type ReviewHrDocumentContentMutationVariables = Exact<{
   documentId: string;
   content: string;
+  language?: string | null | undefined;
 }>;
 
 

@@ -103,6 +103,7 @@ const MarkdownEditorImpl = ({
   toolbarExtra,
   autoFocus,
   className,
+  rtl = false,
 }: MarkdownEditorProps) => {
   const editorRef = useRef<MDXEditorMethods>(null);
   // The text the editor holds, so a new value from outside can be told apart
@@ -128,6 +129,7 @@ const MarkdownEditorImpl = ({
   const classes = ['md-editor'];
   if (readOnly) classes.push('md-editor-readonly');
   if (fill) classes.push('md-editor-fill');
+  if (rtl) classes.push('md-editor-rtl');
   if (className) classes.push(className);
 
   return (

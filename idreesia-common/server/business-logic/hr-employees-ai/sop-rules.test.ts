@@ -90,7 +90,7 @@ beforeEach(async () => {
     documentId: 'd1',
     revisionNo: 1,
     status: 'approved',
-    content: '## Procedure\nEvery NCR is closed within 30 days.\nCooks attend food safety training every 12 months.',
+    englishContent: '## Procedure\nEvery NCR is closed within 30 days.\nCooks attend food safety training every 12 months.',
   });
   await raw(Jobs).insertOne({ _id: 'j1', name: 'Cook' });
   await raw(Ncrs).insertMany([
@@ -344,8 +344,8 @@ describe('extractSopRules', () => {
   });
 
   it('needs approved text', async () => {
-    await raw(HrDocumentRevisions).updateOne({ _id: 'r1' }, { $unset: { content: '' } });
-    await expect(extractSopRules('d1', user)).rejects.toThrow(/no text/);
+    await raw(HrDocumentRevisions).updateOne({ _id: 'r1' }, { $unset: { englishContent: '' } });
+    await expect(extractSopRules('d1', user)).rejects.toThrow(/no English text/);
     expect(ai.completeChat).not.toHaveBeenCalled();
   });
 });

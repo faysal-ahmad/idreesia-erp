@@ -1,19 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Prompt, type RouteComponentProps } from 'react-router';
 import dayjs, { type Dayjs } from 'dayjs';
-import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
-import { DownOutlined, FileTextOutlined } from '@ant-design/icons';
+import { useMutation, useQuery } from '@apollo/client/react';
+import { TranslationOutlined } from '@ant-design/icons';
 import {
   Alert,
   Button,
   DatePicker,
   Descriptions,
-  Dropdown,
   Empty,
   Form,
   Input,
   Modal,
   Popconfirm,
+  Segmented,
   Space,
   Spin,
   Tabs,
@@ -23,27 +23,28 @@ import {
 import { message } from '/imports/ui/antd-feedback';
 
 import { useDynamicBreadcrumbs, useQueryParams } from 'meteor/idreesia-common/hooks/common';
+import { HrAiDocumentChatEvent } from 'meteor/idreesia-common/constants/hr/ai';
 import {
+  HrDocumentLanguage,
+  HrDocumentLanguageNames,
   HrDocumentRevisionStatus,
   HrDocumentRevisionStatusColors,
   HrDocumentRevisionStatusNames,
   HrDocumentStatus,
-  HrFileOwnerType,
+  type HrDocumentLanguageValue,
   type HrDocumentRevisionStatusValue,
 } from 'meteor/idreesia-common/constants/hr/qms';
 import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
 
+import { postEventStream } from '../common/ai/post-event-stream';
 import { useAiDrafting } from '../common/ai/use-ai-drafting';
 import MarkdownText from '../common/markdown/markdown-text';
-import HrFilesPanel from '../common/qms/files-panel';
-import { HR_FILES } from '../common/qms/gql';
 import { formatQmsDate, toDateVariable, useQmsAccess } from '../common/qms/qms-display';
 import {
   APPROVE_HR_DOCUMENT_REVISION,
   DOCUMENT_REFETCH_QUERIES,
-  HR_DOCUMENT_FILE_MARKDOWN,
   HR_DOCUMENT_REVISION_CONTENT,
   RETURN_HR_DOCUMENT_REVISION,
   SAVE_HR_DOCUMENT_REVISION_CONTENT,
@@ -52,26 +53,36 @@ import {
   WITHDRAW_HR_DOCUMENT_REVISION,
 } from './gql';
 import DocumentAiPanel from './document-ai-panel';
+import useFillHeight from './use-fill-height';
 
 type Props = RouteComponentProps<{ documentId: string; revisionId: string }>;
 
-// Word and PDF files can be converted to Markdown.
-const CONVERTIBLE_TYPES = [
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'application/pdf',
-];
+type ByLanguage<T> = Record<HrDocumentLanguageValue, T>;
+
+const EN = HrDocumentLanguage.ENGLISH;
+const UR = HrDocumentLanguage.URDU;
+const LANGUAGES: HrDocumentLanguageValue[] = [EN, UR];
+const otherLanguage = (language: HrDocumentLanguageValue) => (language === EN ? UR : EN);
 
 const UNSAVED_MESSAGE = 'The text has unsaved changes. Leave without saving?';
 
 const TAB_REVISION = 'revision';
 const TAB_CONTENT = 'content';
-const TAB_FILES = 'files';
-const TAB_KEYS = [TAB_REVISION, TAB_CONTENT, TAB_FILES];
+const TAB_KEYS = [TAB_REVISION, TAB_CONTENT];
+
+const PLACEHOLDERS: ByLanguage<string> = {
+  en: 'Write the document here, or draft it with AI.',
+  ur: 'Write the Urdu text here, update it from the English text, or draft it with AI.',
+};
+
+const timeOf = (value: string | null | undefined) => (value ? new Date(value).getTime() || 0 : 0);
 
 /**
- * One revision of a document: its text (in Markdown), summary of changes,
- * files, and the steps its status allows. A draft's text is written here (by
- * hand, from its Word or PDF file, or with AI); other revisions are read-only.
+ * One revision of a document: its text in Markdown, in English (required) and
+ * Urdu (optional), its summary of changes, and the steps its status allows. A
+ * draft's text is written here, by hand or with AI, one language at a time;
+ * once one language is right, the AI can bring the other in line with it.
+ * Other revisions are read-only.
  */
 const RevisionContentPage = ({ match, history, location }: Props) => {
   const { documentId, revisionId } = match.params;
@@ -83,20 +94,28 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
   });
   const requestedTab = String(queryParams['default-active-tab'] || TAB_CONTENT);
   const activeTab = TAB_KEYS.includes(requestedTab) ? requestedTab : TAB_CONTENT;
-  const client = useApolloClient();
   const { canManageDocuments, canApproveDocuments } = useQmsAccess();
   const { aiDrafting } = useAiDrafting(canManageDocuments || canApproveDocuments);
-  const [text, setText] = useState('');
-  const [savedText, setSavedText] = useState('');
+  const [language, setLanguage] = useState<HrDocumentLanguageValue>(EN);
+  const [texts, setTexts] = useState<ByLanguage<string>>({ en: '', ur: '' });
+  const [savedTexts, setSavedTexts] = useState<ByLanguage<string>>({ en: '', ur: '' });
+  // The text before an AI change replaced it, per language.
+  const [undoTexts, setUndoTexts] = useState<ByLanguage<string | null>>({ en: null, ur: null });
+  // When each language's text last changed: saved times, then edits on this page.
+  const [changedAt, setChangedAt] = useState<ByLanguage<number>>({ en: 0, ur: 0 });
   const [summary, setSummary] = useState('');
-  // The text before an AI draft or a conversion replaced it.
-  const [undoText, setUndoText] = useState<string | null>(null);
   const [suggestedSummary, setSuggestedSummary] = useState<string | null>(null);
-  // Draft with AI, beside the editor. The editor is read-only while the AI replies.
-  const [aiBusy, setAiBusy] = useState(false);
+  // Draft with AI, beside the editor, per language. The editor is read-only while the AI replies.
+  const [aiBusyBy, setAiBusyBy] = useState<ByLanguage<boolean>>({ en: false, ur: false });
+  // Updating the other language: characters written so far, or null when idle.
+  const [updating, setUpdating] = useState<number | null>(null);
+  const updateAborter = useRef<AbortController | null>(null);
+  // The text and the AI sidebar take the height left in the window.
+  const pageRef = useRef<HTMLDivElement>(null);
+  const splitRef = useRef<HTMLDivElement>(null);
+  const splitHeight = useFillHeight(pageRef, splitRef);
   const [returnOpen, setReturnOpen] = useState(false);
   const [approveOpen, setApproveOpen] = useState(false);
-  const [converting, setConverting] = useState(false);
   const [returnForm] = Form.useForm<{ returnReason: string }>();
   const [approveForm] = Form.useForm<{ effectiveDate: Dayjs }>();
 
@@ -124,23 +143,6 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
   const isSubmitted = revision?.status === HrDocumentRevisionStatus.SUBMITTED;
   const isDocumentActive = document?.status === HrDocumentStatus.ACTIVE;
   const editable = !!revision && isDraft && canManageDocuments && isDocumentActive;
-  // Files to convert: this revision's, and the current revision's.
-  const currentRevisionId =
-    document?.currentRevisionId && document.currentRevisionId !== revisionId
-      ? document.currentRevisionId
-      : null;
-  const { data: ownFiles } = useQuery(HR_FILES, {
-    variables: { ownerType: HrFileOwnerType.DOCUMENT_REVISION, ownerId: revisionId },
-    skip: !editable,
-  });
-  const { data: currentFiles } = useQuery(HR_FILES, {
-    variables: { ownerType: HrFileOwnerType.DOCUMENT_REVISION, ownerId: currentRevisionId ?? '' },
-    skip: !editable || !currentRevisionId,
-  });
-  const convertibleFiles = [
-    ...(ownFiles?.hrFiles ?? []).map(file => ({ file, label: file?.name })),
-    ...(currentFiles?.hrFiles ?? []).map(file => ({ file, label: `${file?.name} (current revision)` })),
-  ].filter(({ file }) => file?._id && CONVERTIBLE_TYPES.includes(file.mimeType ?? ''));
 
   useDynamicBreadcrumbs([
     'HR - Employees',
@@ -153,15 +155,27 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
   // Load the saved text, and again after each save.
   useEffect(() => {
     if (!revision?._id) return;
-    setText(revision.content ?? '');
-    setSavedText(revision.content ?? '');
-  }, [revision?._id, revision?.version, revision?.content]);
+    const saved = { en: revision.englishContent ?? '', ur: revision.urduContent ?? '' };
+    setTexts(saved);
+    setSavedTexts(saved);
+    setChangedAt({ en: timeOf(revision.englishUpdatedAt), ur: timeOf(revision.urduUpdatedAt) });
+  }, [
+    revision?._id,
+    revision?.version,
+    revision?.englishContent,
+    revision?.urduContent,
+    revision?.englishUpdatedAt,
+    revision?.urduUpdatedAt,
+  ]);
 
   useEffect(() => {
     setSummary(revision?.changeSummary ?? '');
   }, [revision?._id, revision?.changeSummary]);
 
-  const dirty = editable && text !== savedText;
+  // Leaving the page stops an update that is still being written.
+  useEffect(() => () => updateAborter.current?.abort(), []);
+
+  const dirty = editable && LANGUAGES.some(lang => texts[lang] !== savedTexts[lang]);
 
   useEffect(() => {
     if (!dirty) return undefined;
@@ -169,6 +183,37 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
+
+  // The texts as of this render, so an edit that changes nothing is not counted as a change.
+  const textsRef = useRef(texts);
+  textsRef.current = texts;
+
+  /** Changes one language's text (typed, or from the AI). */
+  const setText = useCallback((lang: HrDocumentLanguageValue, next: string) => {
+    if (textsRef.current[lang] === next) return;
+    textsRef.current = { ...textsRef.current, [lang]: next };
+    setTexts(previous => ({ ...previous, [lang]: next }));
+    setChangedAt(previous => ({ ...previous, [lang]: Date.now() }));
+  }, []);
+
+  /** Puts new text in one language's editor, keeping the old for Undo. */
+  const replaceText = useCallback(
+    (lang: HrDocumentLanguageValue, next: string) => {
+      setUndoTexts(previous => ({ ...previous, [lang]: texts[lang] }));
+      setText(lang, next);
+    },
+    [setText, texts]
+  );
+
+  const onEnglishChange = useCallback((next: string) => setText(EN, next), [setText]);
+  const onUrduChange = useCallback((next: string) => setText(UR, next), [setText]);
+  const setBusy = useCallback(
+    (lang: HrDocumentLanguageValue, busy: boolean) =>
+      setAiBusyBy(previous => (previous[lang] === busy ? previous : { ...previous, [lang]: busy })),
+    []
+  );
+  const onEnglishBusy = useCallback((busy: boolean) => setBusy(EN, busy), [setBusy]);
+  const onUrduBusy = useCallback((busy: boolean) => setBusy(UR, busy), [setBusy]);
 
   if (loading && !revision) {
     return (
@@ -183,6 +228,10 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
 
   const status = revision.status as HrDocumentRevisionStatusValue;
   const variables = { _id: revisionId };
+  const text = texts[language];
+  const other = otherLanguage(language);
+  // The Urdu text was last changed before the English: it may no longer match.
+  const urduBehind = !!texts.ur.trim() && !!texts.en.trim() && changedAt.en > changedAt.ur;
 
   const run = async (promise: Promise<unknown>, success: string) => {
     try {
@@ -195,17 +244,16 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
     }
   };
 
-  /** Puts new text in the editor, keeping the old for Undo. */
-  const replaceText = (next: string) => {
-    setUndoText(text);
-    setText(next);
-  };
-
   const saveText = async () => {
     await saveContent({
-      variables: { _id: revisionId, version: revision.version as number, content: text || null },
+      variables: {
+        _id: revisionId,
+        version: revision.version as number,
+        englishContent: texts.en || null,
+        urduContent: texts.ur || null,
+      },
     });
-    setUndoText(null);
+    setUndoTexts({ en: null, ur: null });
   };
 
   const handleSave = () => run(saveText(), 'Saved');
@@ -256,46 +304,79 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
     }
   };
 
-  const handleConvert = (fileId: string) => {
-    const convert = async () => {
-      setConverting(true);
-      try {
-        const result = await client.query({
-          query: HR_DOCUMENT_FILE_MARKDOWN,
-          variables: { fileId },
-          fetchPolicy: 'network-only',
-        });
-        const converted = result.data?.hrDocumentFileMarkdown;
-        if (!converted?.content) return;
-        replaceText(converted.content);
-        if (converted.truncated) {
-          message.warning('The file was longer than a revision can hold, so the end was cut.', 6);
-        } else {
-          message.success('Converted. Check the text and fix any formatting before saving.', 4);
-        }
-      } catch (error) {
-        message.error((error as Error).message, 5);
-      } finally {
-        setConverting(false);
-      }
-    };
-    if (text.trim()) {
-      Modal.confirm({
-        title: 'Replace the text?',
-        content: 'The text from the file replaces what is in the editor. You can undo it until you save.',
-        okText: 'Replace',
-        onOk: () => {
-          convert();
+  /** The AI brings the other language in line with this one; the result goes into its editor. */
+  const updateOtherLanguage = async () => {
+    const from = language;
+    const to = other;
+    const controller = new AbortController();
+    updateAborter.current = controller;
+    setUpdating(0);
+    let result: { content?: string; warning?: string | null } | null = null;
+    let failed: string | null = null;
+    await postEventStream(
+      '/api/hr-ai/document-translate',
+      { documentId, from, source: texts[from], target: texts[to] },
+      {
+        signal: controller.signal,
+        failure: 'The AI could not update the text',
+        onError: reason => {
+          failed = reason;
         },
-      });
+        onEvent: event => {
+          switch (event.type) {
+            case HrAiDocumentChatEvent.DOCUMENT:
+              setUpdating(event.characters ?? 0);
+              break;
+            case HrAiDocumentChatEvent.DONE:
+              result = event;
+              break;
+            case HrAiDocumentChatEvent.ERROR:
+              failed = event.error;
+              break;
+            default:
+              break;
+          }
+        },
+      }
+    );
+    if (updateAborter.current !== controller) return; // Stopped.
+    updateAborter.current = null;
+    setUpdating(null);
+    const done = result as { content?: string; warning?: string | null } | null;
+    if (done?.content) {
+      replaceText(to, done.content);
+      setLanguage(to);
+      message.success(`The ${HrDocumentLanguageNames[to]} text was updated. Check it before saving.`, 4);
+      if (done.warning) message.warning(done.warning, 6);
     } else {
-      convert();
+      message.error(failed ?? 'The AI could not update the text. Please try again.', 5);
     }
   };
 
-  /** A reply from Draft with AI that changed the text. */
-  const handleAiText = (next: string, changeSummary: string | null) => {
-    replaceText(next);
+  const stopUpdating = () => {
+    updateAborter.current?.abort();
+    updateAborter.current = null;
+    setUpdating(null);
+  };
+
+  const handleUpdateOther = () => {
+    if (!texts[other].trim()) {
+      updateOtherLanguage();
+      return;
+    }
+    Modal.confirm({
+      title: `Update the ${HrDocumentLanguageNames[other]} text?`,
+      content: `The AI changes the ${HrDocumentLanguageNames[other]} text to say what the ${HrDocumentLanguageNames[language]} text says, keeping what already matches. You can undo it until you save.`,
+      okText: 'Update',
+      onOk: () => {
+        updateOtherLanguage();
+      },
+    });
+  };
+
+  /** A reply from Draft with AI that changed one language's text. */
+  const handleAiText = (lang: HrDocumentLanguageValue) => (next: string, changeSummary: string | null) => {
+    replaceText(lang, next);
     if (changeSummary && !revision.changeSummary) setSuggestedSummary(changeSummary);
   };
 
@@ -351,7 +432,46 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
   );
 
   // The AI sidebar: Draft with AI on a draft the user can edit, and Review with AI on any text.
-  const showAiPanel = aiDrafting && (editable || !!text.trim());
+  const showAiPanel = aiDrafting && (editable || LANGUAGES.some(lang => !!texts[lang].trim()));
+  const aiBusy = aiBusyBy.en || aiBusyBy.ur;
+  const editorBusy = aiBusy || updating !== null;
+
+  const languageLabel = (lang: HrDocumentLanguageValue) => {
+    const unsaved = editable && texts[lang] !== savedTexts[lang];
+    const name = lang === UR ? 'Urdu (optional)' : HrDocumentLanguageNames[lang];
+    return unsaved ? `${name} •` : name;
+  };
+
+  const languageContent = (lang: HrDocumentLanguageValue) => {
+    if (editable) {
+      return (
+        <MarkdownEditor
+          key={lang}
+          value={texts[lang]}
+          onChange={lang === EN ? onEnglishChange : onUrduChange}
+          readOnly={editorBusy}
+          fill
+          rtl={lang === UR}
+          placeholder={PLACEHOLDERS[lang]}
+        />
+      );
+    }
+    if (texts[lang].trim()) {
+      return (
+        <div className="revision-content-preview">
+          <MarkdownText text={texts[lang]} document rtl={lang === UR} />
+        </div>
+      );
+    }
+    return (
+      <Empty
+        className="revision-content-empty"
+        description={lang === UR ? 'This revision has no Urdu text.' : 'No text yet.'}
+      />
+    );
+  };
+
+  const undoText = undoTexts[language];
 
   const tabs: TabsProps['items'] = [
     {
@@ -395,111 +515,105 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
       key: TAB_CONTENT,
       label: 'Content',
       children: (
-        <div className="revision-content-split">
+        <div className="revision-content-split" ref={splitRef} style={splitHeight ? { height: splitHeight } : undefined}>
           <div className="revision-content-main">
-          {editable && convertibleFiles.length ? (
             <div className="revision-content-toolbar">
-              <Dropdown
-                trigger={['click']}
-                menu={{
-                  items: convertibleFiles.map(({ file, label }) => ({ key: file?._id as string, label })),
-                  onClick: ({ key }) => handleConvert(key),
-                }}
-              >
-                <Button icon={<FileTextOutlined />} loading={converting}>
-                  Convert from File <DownOutlined />
-                </Button>
-              </Dropdown>
+              <Segmented
+                value={language}
+                onChange={value => setLanguage(value as HrDocumentLanguageValue)}
+                disabled={editorBusy}
+                options={LANGUAGES.map(lang => ({ value: lang, label: languageLabel(lang) }))}
+              />
+              {editable && aiDrafting ? (
+                <Space size={8}>
+                  {updating !== null ? (
+                    <>
+                      <span className="revision-content-hint" style={{ marginTop: 0 }}>
+                        Writing the {HrDocumentLanguageNames[other]} text…{' '}
+                        {updating ? `${updating.toLocaleString('en')} characters` : ''}
+                      </span>
+                      <Button onClick={stopUpdating}>Stop</Button>
+                    </>
+                  ) : null}
+                  <Button
+                    icon={<TranslationOutlined />}
+                    loading={updating !== null}
+                    disabled={!text.trim() || aiBusy}
+                    onClick={handleUpdateOther}
+                  >
+                    Update {HrDocumentLanguageNames[other]} from {HrDocumentLanguageNames[language]}
+                  </Button>
+                </Space>
+              ) : null}
             </div>
-          ) : null}
-          {undoText !== null ? (
-            <Alert
-              type="info"
-              showIcon
-              style={{ marginBottom: 12 }}
-              message="The text was replaced. Check it before saving."
-              action={
-                <Button
-                  size="small"
-                  onClick={() => {
-                    setText(undoText);
-                    setUndoText(null);
-                  }}
-                >
-                  Undo
-                </Button>
-              }
-            />
-          ) : null}
-          {suggestedSummary ? (
-            <Alert
-              type="info"
-              showIcon
-              closable
-              style={{ marginBottom: 12 }}
-              message={`Suggested summary of changes: ${suggestedSummary}`}
-              onClose={() => setSuggestedSummary(null)}
-              action={
-                <Button size="small" onClick={handleUseSummary}>
-                  Use It
-                </Button>
-              }
-            />
-          ) : null}
+            {editable && urduBehind ? (
+              <Alert
+                type="warning"
+                showIcon
+                style={{ marginBottom: 12 }}
+                message="The English text changed after the Urdu text, so the Urdu text may be out of date."
+              />
+            ) : null}
+            {undoText !== null ? (
+              <Alert
+                type="info"
+                showIcon
+                style={{ marginBottom: 12 }}
+                message={`The ${HrDocumentLanguageNames[language]} text was replaced. Check it before saving.`}
+                action={
+                  <Button
+                    size="small"
+                    onClick={() => {
+                      setText(language, undoText);
+                      setUndoTexts(previous => ({ ...previous, [language]: null }));
+                    }}
+                  >
+                    Undo
+                  </Button>
+                }
+              />
+            ) : null}
+            {suggestedSummary ? (
+              <Alert
+                type="info"
+                showIcon
+                closable
+                style={{ marginBottom: 12 }}
+                message={`Suggested summary of changes: ${suggestedSummary}`}
+                onClose={() => setSuggestedSummary(null)}
+                action={
+                  <Button size="small" onClick={handleUseSummary}>
+                    Use It
+                  </Button>
+                }
+              />
+            ) : null}
             {/* Takes the height left under the toolbar and notices; the text scrolls inside. */}
-            <div className="revision-content-body">
-              {editable ? (
-                <MarkdownEditor
-                  value={text}
-                  onChange={setText}
-                  readOnly={aiBusy}
-                  fill
-                  placeholder="Write the document here, or convert its file or draft it with AI."
-                />
-              ) : null}
-              {!editable && text.trim() ? (
-                <div className="revision-content-preview">
-                  <MarkdownText text={text} document />
-                </div>
-              ) : null}
-              {!editable && !text.trim() ? (
-                <Empty
-                  className="revision-content-empty"
-                  description={
-                    revision.fileCount ? 'This revision has no text: its content is in its files.' : 'No text yet.'
-                  }
-                />
-              ) : null}
-            </div>
+            <div className="revision-content-body">{languageContent(language)}</div>
           </div>
-          {showAiPanel ? (
-            <DocumentAiPanel
-              documentId={documentId}
-              content={text}
-              canDraft={editable}
-              onApply={handleAiText}
-              onBusyChange={setAiBusy}
-            />
-          ) : null}
+          {/* One AI sidebar per language, both kept mounted so each keeps its conversation. */}
+          {showAiPanel
+            ? LANGUAGES.map(lang => (
+                <DocumentAiPanel
+                  key={lang}
+                  documentId={documentId}
+                  language={lang}
+                  content={texts[lang]}
+                  canDraft={editable}
+                  hidden={lang !== language}
+                  onApply={handleAiText(lang)}
+                  onBusyChange={lang === EN ? onEnglishBusy : onUrduBusy}
+                />
+              ))
+            : null}
         </div>
-      ),
-    },
-    {
-      key: TAB_FILES,
-      label: revision.fileCount ? `Files (${revision.fileCount})` : 'Files',
-      children: (
-        <HrFilesPanel
-          ownerType={HrFileOwnerType.DOCUMENT_REVISION}
-          ownerId={revisionId}
-          canManage={editable}
-          refetchQueries={['hrDocumentById', 'hrDocumentRevisionContent']}
-        />
       ),
     },
   ];
 
   return (
     <div
+      ref={pageRef}
       className={`visitor-form revision-content-page${
         showAiPanel && activeTab === TAB_CONTENT ? ' with-ai-chat' : ''
       }`}
@@ -531,18 +645,28 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
           </Popconfirm>
         ) : null}
         {editable ? (
-          <Button loading={saving} disabled={!dirty} onClick={handleSave}>
+          <Button loading={saving} disabled={!dirty || editorBusy} onClick={handleSave}>
             Save
           </Button>
         ) : null}
         {editable ? (
           <Popconfirm
-            title="Submit this revision for approval? Its text and files can't change after this."
+            title={
+              <div style={{ maxWidth: 320 }}>
+                Submit this revision for approval? Its text can&apos;t change after this.
+                {urduBehind ? (
+                  <div style={{ marginTop: 6, color: '#b54708' }}>
+                    The Urdu text may be out of date: the English text changed after it.
+                  </div>
+                ) : null}
+              </div>
+            }
             okText="Submit"
             cancelText="No"
+            disabled={editorBusy}
             onConfirm={handleSubmit}
           >
-            <Button type="primary" loading={submitting}>
+            <Button type="primary" loading={submitting} disabled={editorBusy}>
               Submit for Approval
             </Button>
           </Popconfirm>

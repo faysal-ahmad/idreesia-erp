@@ -68,12 +68,13 @@ async function documentsInForce(): Promise<InForce[]> {
   ).fetchAsync()) as HrDocumentDocument[];
   const revisions = await HrDocumentRevisions.find(
     { _id: { $in: documents.map(document => document.currentRevisionId as string) } },
-    { fields: { _id: 1, revisionNo: 1, content: 1 } }
+    // The English text is the reference version; the Urdu text is a translation of it.
+    { fields: { _id: 1, revisionNo: 1, englishContent: 1 } }
   ).fetchAsync();
   const byId = new Map(revisions.map(revision => [revision._id, revision]));
   return documents.map(document => {
     const revision = byId.get(document.currentRevisionId as string);
-    return { document, revisionNo: revision?.revisionNo ?? 0, content: revision?.content ?? '' };
+    return { document, revisionNo: revision?.revisionNo ?? 0, content: revision?.englishContent ?? '' };
   });
 }
 

@@ -13,8 +13,6 @@ import type {
   HrDocumentAcknowledgementStatusQueryVariables,
   HrDocumentByIdQuery,
   HrDocumentByIdQueryVariables,
-  HrDocumentFileMarkdownQuery,
-  HrDocumentFileMarkdownQueryVariables,
   HrDocumentRevisionContentQuery,
   HrDocumentRevisionContentQueryVariables,
   HrDocumentsByPersonIdQuery,
@@ -75,8 +73,8 @@ const REVISION_FIELDS = gql`
     withdrawnAt
     withdrawnBy
     version
-    fileCount
     hasContent
+    hasUrduContent
     createdAt
     createdBy
     updatedAt
@@ -510,7 +508,7 @@ export const hrDocumentOwnerSource: PersonSearchSource<PagedHrDocumentOwnersQuer
 
 /** Queries to refetch after a document changes. */
 // ---------------------------------------------------------------------------
-// A revision's Markdown content
+// A revision's Markdown text, in English and Urdu
 // ---------------------------------------------------------------------------
 
 export const HR_DOCUMENT_REVISION_CONTENT: TypedDocumentNode<
@@ -520,7 +518,10 @@ export const HR_DOCUMENT_REVISION_CONTENT: TypedDocumentNode<
   query hrDocumentRevisionContent($_id: String!) {
     hrDocumentRevisionById(_id: $_id) {
       ...HrDocumentRevisionFields
-      content
+      englishContent
+      urduContent
+      englishUpdatedAt
+      urduUpdatedAt
       document {
         _id
         documentNo
@@ -538,34 +539,34 @@ export const SAVE_HR_DOCUMENT_REVISION_CONTENT: TypedDocumentNode<
   SaveHrDocumentRevisionContentMutation,
   SaveHrDocumentRevisionContentMutationVariables
 > = gql`
-  mutation saveHrDocumentRevisionContent($_id: String!, $version: Int!, $content: String) {
-    saveHrDocumentRevisionContent(_id: $_id, version: $version, content: $content) {
+  mutation saveHrDocumentRevisionContent(
+    $_id: String!
+    $version: Int!
+    $englishContent: String
+    $urduContent: String
+  ) {
+    saveHrDocumentRevisionContent(
+      _id: $_id
+      version: $version
+      englishContent: $englishContent
+      urduContent: $urduContent
+    ) {
       ...HrDocumentRevisionFields
-      content
+      englishContent
+      urduContent
+      englishUpdatedAt
+      urduUpdatedAt
     }
   }
   ${REVISION_FIELDS}
-`;
-
-export const HR_DOCUMENT_FILE_MARKDOWN: TypedDocumentNode<
-  HrDocumentFileMarkdownQuery,
-  HrDocumentFileMarkdownQueryVariables
-> = gql`
-  query hrDocumentFileMarkdown($fileId: String!) {
-    hrDocumentFileMarkdown(fileId: $fileId) {
-      content
-      truncated
-      format
-    }
-  }
 `;
 
 export const REVIEW_HR_DOCUMENT_CONTENT: TypedDocumentNode<
   ReviewHrDocumentContentMutation,
   ReviewHrDocumentContentMutationVariables
 > = gql`
-  mutation reviewHrDocumentContent($documentId: String!, $content: String!) {
-    reviewHrDocumentContent(documentId: $documentId, content: $content) {
+  mutation reviewHrDocumentContent($documentId: String!, $content: String!, $language: String) {
+    reviewHrDocumentContent(documentId: $documentId, content: $content, language: $language) {
       review
       warning
     }

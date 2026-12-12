@@ -6,8 +6,10 @@ import { Permissions } from 'meteor/idreesia-common/constants';
 import { HrAiChatEvent, HrAiDocumentChatEvent } from 'meteor/idreesia-common/constants/hr/ai';
 import {
   aiErrorCode,
+  documentLanguage,
   runAssistantTurn,
   runDocumentChatTurn,
+  runDocumentTranslation,
   type DocumentChatMessage,
 } from 'meteor/idreesia-common/server/business-logic/hr-employees-ai';
 
@@ -20,9 +22,12 @@ import { requirePermission, type RequestWithUser } from './rest-guards';
  *
  * - POST /api/hr-ai/chat with { conversationId?, message }: the AI assistant
  *   (HrAiChatEvent: conversation, text, tool, view, done or error).
- * - POST /api/hr-ai/document-chat with { documentId, content, history, message }:
- *   drafting a document's text in a conversation (HrAiDocumentChatEvent: text,
- *   document, done or error).
+ * - POST /api/hr-ai/document-chat with { documentId, language, content, history, message }:
+ *   drafting a document's text, in English or Urdu, in a conversation
+ *   (HrAiDocumentChatEvent: text, document, done or error).
+ * - POST /api/hr-ai/document-translate with { documentId, from, source, target }:
+ *   brings the document's other language in line with the finished one
+ *   (HrAiDocumentChatEvent: document, done or error).
  *
  * GraphQL serves everything else about the assistant (settings, usage,
  * conversations). Errors found before the stream starts (turned off, over
@@ -32,6 +37,18 @@ import { requirePermission, type RequestWithUser } from './rest-guards';
 const CHAT_BODY_LIMIT = '32kb';
 // A whole document (up to 200,000 characters) and the conversation so far.
 const DOCUMENT_CHAT_BODY_LIMIT = '1mb';
+// Both languages of a document, each up to 200,000 characters (Urdu is 2 bytes a character).
+const DOCUMENT_TRANSLATE_BODY_LIMIT = '2mb';
+
+/** A language sent by the page, or a 400 answer. */
+const readLanguage = (res: Response, value: unknown, name: string) => {
+  try {
+    return documentLanguage(value);
+  } catch {
+    res.status(400).json({ error: `${name} must be "en" or "ur".` });
+    return null;
+  }
+};
 
 /** Opens the event stream on the first event, and stops the work if the caller goes away. */
 const eventStream = (res: Response) => {
@@ -122,8 +139,9 @@ const chat = async (req: Request, res: Response) => {
 
 const documentChat = async (req: Request, res: Response) => {
   const { user } = req as RequestWithUser;
-  const { documentId, content, history, message } = (req.body ?? {}) as {
+  const { documentId, language, content, history, message } = (req.body ?? {}) as {
     documentId?: unknown;
+    language?: unknown;
     content?: unknown;
     history?: unknown;
     message?: unknown;
@@ -140,6 +158,8 @@ const documentChat = async (req: Request, res: Response) => {
     res.status(400).json({ error: 'history must be a list.' });
     return;
   }
+  const chatLanguage = readLanguage(res, language, 'language');
+  if (!chatLanguage) return;
 
   const { send, fail, signal } = eventStream(res);
   try {
@@ -147,6 +167,7 @@ const documentChat = async (req: Request, res: Response) => {
       user,
       {
         documentId,
+        language: chatLanguage,
         content: content ?? null,
         history: (history ?? null) as DocumentChatMessage[] | null,
         message,
@@ -164,6 +185,40 @@ const documentChat = async (req: Request, res: Response) => {
   }
 };
 
+const documentTranslate = async (req: Request, res: Response) => {
+  const { user } = req as RequestWithUser;
+  const { documentId, from, source, target } = (req.body ?? {}) as {
+    documentId?: unknown;
+    from?: unknown;
+    source?: unknown;
+    target?: unknown;
+  };
+  if (typeof documentId !== 'string' || typeof source !== 'string') {
+    res.status(400).json({ error: 'documentId and source are required.' });
+    return;
+  }
+  if (target != null && typeof target !== 'string') {
+    res.status(400).json({ error: 'target must be a string.' });
+    return;
+  }
+  const fromLanguage = readLanguage(res, from, 'from');
+  if (!fromLanguage) return;
+
+  const { send, fail, signal } = eventStream(res);
+  try {
+    const result = await runDocumentTranslation(
+      user,
+      { documentId, from: fromLanguage, source, target: target ?? null },
+      { onDocument: characters => send({ type: HrAiDocumentChatEvent.DOCUMENT, characters }) },
+      signal
+    );
+    send({ type: HrAiDocumentChatEvent.DONE, ...result });
+    res.end();
+  } catch (error) {
+    fail(req, error, 'hr-ai-document-translate', 'The AI could not update the text. Please try again.');
+  }
+};
+
 export const createHrAiRouter = () => {
   const router = express.Router();
   router.post(
@@ -177,6 +232,12 @@ export const createHrAiRouter = () => {
     requirePermission(Permissions.HR_MANAGE_QMS),
     bodyParser.json({ limit: DOCUMENT_CHAT_BODY_LIMIT }),
     documentChat
+  );
+  router.post(
+    '/document-translate',
+    requirePermission(Permissions.HR_MANAGE_QMS),
+    bodyParser.json({ limit: DOCUMENT_TRANSLATE_BODY_LIMIT }),
+    documentTranslate
   );
   return router;
 };

@@ -1078,13 +1078,6 @@ export type HrDocumentAudienceType = {
   personId?: Maybe<Scalars['String']['output']>;
 };
 
-export type HrDocumentFileMarkdownType = {
-  __typename?: 'HrDocumentFileMarkdownType';
-  content?: Maybe<Scalars['String']['output']>;
-  format?: Maybe<Scalars['String']['output']>;
-  truncated?: Maybe<Scalars['Boolean']['output']>;
-};
-
 export type HrDocumentPendingCountType = {
   __typename?: 'HrDocumentPendingCountType';
   category?: Maybe<Scalars['String']['output']>;
@@ -1097,14 +1090,15 @@ export type HrDocumentRevisionType = {
   approvedAt?: Maybe<Scalars['String']['output']>;
   approvedBy?: Maybe<Scalars['String']['output']>;
   changeSummary?: Maybe<Scalars['String']['output']>;
-  content?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['String']['output']>;
   createdBy?: Maybe<Scalars['String']['output']>;
   document?: Maybe<HrDocumentType>;
   documentId?: Maybe<Scalars['String']['output']>;
   effectiveDate?: Maybe<Scalars['String']['output']>;
-  fileCount?: Maybe<Scalars['Int']['output']>;
+  englishContent?: Maybe<Scalars['String']['output']>;
+  englishUpdatedAt?: Maybe<Scalars['String']['output']>;
   hasContent?: Maybe<Scalars['Boolean']['output']>;
+  hasUrduContent?: Maybe<Scalars['Boolean']['output']>;
   returnReason?: Maybe<Scalars['String']['output']>;
   returnedAt?: Maybe<Scalars['String']['output']>;
   returnedBy?: Maybe<Scalars['String']['output']>;
@@ -1115,6 +1109,8 @@ export type HrDocumentRevisionType = {
   supersededAt?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['String']['output']>;
   updatedBy?: Maybe<Scalars['String']['output']>;
+  urduContent?: Maybe<Scalars['String']['output']>;
+  urduUpdatedAt?: Maybe<Scalars['String']['output']>;
   version?: Maybe<Scalars['Int']['output']>;
   withdrawnAt?: Maybe<Scalars['String']['output']>;
   withdrawnBy?: Maybe<Scalars['String']['output']>;
@@ -5819,6 +5815,7 @@ export type MutationReviewAppraisalArgs = {
 export type MutationReviewHrDocumentContentArgs = {
   content: Scalars['String']['input'];
   documentId: Scalars['String']['input'];
+  language?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -5844,7 +5841,8 @@ export type MutationRunScheduledJobNowArgs = {
 
 export type MutationSaveHrDocumentRevisionContentArgs = {
   _id: Scalars['String']['input'];
-  content?: InputMaybe<Scalars['String']['input']>;
+  englishContent?: InputMaybe<Scalars['String']['input']>;
+  urduContent?: InputMaybe<Scalars['String']['input']>;
   version: Scalars['Int']['input'];
 };
 
@@ -7843,15 +7841,6 @@ export type MyEmploymentEventType = {
   jobName?: Maybe<Scalars['String']['output']>;
 };
 
-export type MyHrDocumentFileType = {
-  __typename?: 'MyHrDocumentFileType';
-  _id?: Maybe<Scalars['String']['output']>;
-  fileName?: Maybe<Scalars['String']['output']>;
-  mimeType?: Maybe<Scalars['String']['output']>;
-  name?: Maybe<Scalars['String']['output']>;
-  size?: Maybe<Scalars['Int']['output']>;
-};
-
 export type MyHrDocumentType = {
   __typename?: 'MyHrDocumentType';
   acknowledgedAt?: Maybe<Scalars['String']['output']>;
@@ -7862,9 +7851,10 @@ export type MyHrDocumentType = {
   documentId?: Maybe<Scalars['String']['output']>;
   documentNo?: Maybe<Scalars['String']['output']>;
   effectiveDate?: Maybe<Scalars['String']['output']>;
-  files?: Maybe<Array<Maybe<MyHrDocumentFileType>>>;
+  englishContent?: Maybe<Scalars['String']['output']>;
   revisionNo?: Maybe<Scalars['Int']['output']>;
   title?: Maybe<Scalars['String']['output']>;
+  urduContent?: Maybe<Scalars['String']['output']>;
 };
 
 export type MyLeaveAdjustmentType = {
@@ -9681,7 +9671,6 @@ export type Query = {
   hrAuditById?: Maybe<HrAuditType>;
   hrDocumentAcknowledgementStatus?: Maybe<Array<Maybe<HrDocumentAudienceType>>>;
   hrDocumentById?: Maybe<HrDocumentType>;
-  hrDocumentFileMarkdown?: Maybe<HrDocumentFileMarkdownType>;
   hrDocumentRevisionById?: Maybe<HrDocumentRevisionType>;
   hrDocumentRevisionsPendingCounts?: Maybe<Array<Maybe<HrDocumentPendingCountType>>>;
   hrDocumentsByPersonId?: Maybe<Array<Maybe<PersonHrDocumentType>>>;
@@ -9759,7 +9748,6 @@ export type Query = {
   myEmploymentDetails?: Maybe<MyEmploymentDetailsType>;
   myEmploymentEvents?: Maybe<Array<Maybe<MyEmploymentEventType>>>;
   myHrDocument?: Maybe<MyHrDocumentType>;
-  myHrDocumentFileDownload?: Maybe<HrFileDownloadType>;
   myHrDocuments?: Maybe<Array<Maybe<MyHrDocumentType>>>;
   myLeave?: Maybe<MyLeaveType>;
   myLeaveRequest?: Maybe<MyLeaveRequestType>;
@@ -10174,11 +10162,6 @@ export type QueryHrDocumentByIdArgs = {
 };
 
 
-export type QueryHrDocumentFileMarkdownArgs = {
-  fileId: Scalars['String']['input'];
-};
-
-
 export type QueryHrDocumentRevisionByIdArgs = {
   _id: Scalars['String']['input'];
 };
@@ -10480,12 +10463,6 @@ export type QueryMyDutiesArgs = {
 
 export type QueryMyHrDocumentArgs = {
   documentId: Scalars['String']['input'];
-};
-
-
-export type QueryMyHrDocumentFileDownloadArgs = {
-  documentId: Scalars['String']['input'];
-  fileId: Scalars['String']['input'];
 };
 
 

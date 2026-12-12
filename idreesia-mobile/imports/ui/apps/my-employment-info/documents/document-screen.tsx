@@ -1,31 +1,26 @@
 import React, { type ReactNode, useState } from 'react';
-import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
-import { Button, Dialog, List, Tag } from 'antd-mobile';
+import { useMutation, useQuery } from '@apollo/client/react';
+import { Button, Dialog, Tag } from 'antd-mobile';
 import { FileOutline } from 'antd-mobile-icons';
 
 import { useOnlineStatus } from '../../../hooks';
 import { Page, PageEmpty, PageError, PageLoading, showError, showSuccess } from '../../../layout';
 import { useParams } from '../../../router';
-import { formatDate, formatSize } from '../../../workspaces/meetings/format';
+import { formatDate } from '../../../workspaces/meetings/format';
 import { DetailFields } from '../detail-fields';
 import { acknowledgementMethodLabel, documentCategoryLabel, formatCalendarDate } from '../format';
-import {
-  MOBILE_MY_ACKNOWLEDGE_HR_DOCUMENT,
-  MOBILE_MY_HR_DOCUMENT,
-  MOBILE_MY_HR_DOCUMENT_FILE_DOWNLOAD,
-} from '../gql';
+import { MOBILE_MY_ACKNOWLEDGE_HR_DOCUMENT, MOBILE_MY_HR_DOCUMENT } from '../gql';
 import { MyEmploymentInfoPaths } from '../paths';
-import { useFilePreview } from '../use-file-preview';
+import { DocumentText } from './document-text';
 
 /**
  * My Employment Info → My documents → one document: its current revision and
- * files. The employee acknowledges it once they have read it.
+ * its text, in English and (when there is one) Urdu. The employee
+ * acknowledges it once they have read it.
  */
 export const DocumentScreen = () => {
   const { documentId } = useParams<{ documentId: string }>();
-  const client = useApolloClient();
   const online = useOnlineStatus();
-  const { openFile, preview } = useFilePreview();
   const [acknowledging, setAcknowledging] = useState(false);
   const { data, loading, error, refetch } = useQuery(MOBILE_MY_HR_DOCUMENT, {
     variables: { documentId },
@@ -35,17 +30,6 @@ export const DocumentScreen = () => {
     refetchQueries: ['mobileMyHrDocuments', 'mobileMyHrDocument'],
   });
   const hrDocument = data?.myHrDocument;
-  const files = (hrDocument?.files ?? []).filter(file => file != null);
-
-  const open = (file: (typeof files)[number]) =>
-    openFile(file, async () => {
-      const { data: link } = await client.query({
-        query: MOBILE_MY_HR_DOCUMENT_FILE_DOWNLOAD,
-        variables: { documentId, fileId: file._id ?? '' },
-        fetchPolicy: 'network-only',
-      });
-      return link?.myHrDocumentFileDownload?.url;
-    });
 
   const confirmAcknowledge = async () => {
     const confirmed = await Dialog.confirm({
@@ -109,28 +93,7 @@ export const DocumentScreen = () => {
         ]}
       />
 
-      <List className="mei-list" header="Files" mode="card">
-        {files.length === 0 ? (
-          <List.Item className="workspaces-empty-item">No files</List.Item>
-        ) : (
-          files.map(file => (
-            <List.Item
-              key={file._id}
-              arrowIcon
-              description={formatSize(file.size)}
-              prefix={
-                <span className="list-icon">
-                  <FileOutline />
-                </span>
-              }
-              onClick={() => open(file)}
-            >
-              {file.name ?? file.fileName}
-            </List.Item>
-          ))
-        )}
-      </List>
-      {preview}
+      <DocumentText englishContent={hrDocument.englishContent} urduContent={hrDocument.urduContent} />
     </>
   );
 };

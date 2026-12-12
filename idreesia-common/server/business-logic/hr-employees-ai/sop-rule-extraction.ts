@@ -128,12 +128,13 @@ export async function extractSopRules(documentId: string, user: RuleUser): Promi
     throw aiError('This document has no approved revision yet.', 'BAD_USER_INPUT');
   }
   const revision = await HrDocumentRevisions.findOneAsync(document.currentRevisionId, {
-    fields: { content: 1, revisionNo: 1 },
+    fields: { englishContent: 1, revisionNo: 1 },
   });
-  const content = revision?.content?.trim();
+  // Rules come from the English text, the reference version.
+  const content = revision?.englishContent?.trim();
   if (!content) {
     throw aiError(
-      'The approved revision has no text. Write or convert its text in a new revision first.',
+      'The approved revision has no English text. Write it in a new revision first.',
       'BAD_USER_INPUT'
     );
   }

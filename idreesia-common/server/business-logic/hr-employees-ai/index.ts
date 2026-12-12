@@ -28,11 +28,15 @@ export {
   type DraftingUser,
 } from './drafting';
 export {
+  documentLanguage,
   runDocumentChatTurn,
+  runDocumentTranslation,
   type DocumentChatCallbacks,
   type DocumentChatInput,
   type DocumentChatMessage,
   type DocumentChatResult,
+  type DocumentTranslationInput,
+  type DocumentTranslationResult,
 } from './document-chat';
 export { getSop, searchSops } from './sop-tools';
 export {

@@ -13,6 +13,10 @@ import {
   HR_AI_MAX_MESSAGE_LENGTH,
   HrAiDocumentChatEvent,
 } from 'meteor/idreesia-common/constants/hr/ai';
+import {
+  HrDocumentLanguageNames,
+  type HrDocumentLanguageValue,
+} from 'meteor/idreesia-common/constants/hr/qms';
 
 import { postEventStream } from '../common/ai/post-event-stream';
 import MarkdownText from '../common/markdown/markdown-text';
@@ -33,6 +37,8 @@ interface DoneEvent {
 
 interface Props {
   documentId: string;
+  /** The language of the text this chat drafts. */
+  language: HrDocumentLanguageValue;
   /** The text in the editor now: sent with each message. */
   content: string;
   /** Puts the AI's new text in the editor. */
@@ -56,10 +62,10 @@ const EXISTING_DOCUMENT_EXAMPLES = [
  * Draft with AI: a conversation beside the editor. Each message goes to the AI
  * with the editor's current text; when the reply changes the text, the new
  * text goes into the editor (the page offers Undo, and nothing is saved until
- * the user clicks Save). There is one conversation, and it is not stored: it
- * is gone when the user leaves the page.
+ * the user clicks Save). There is one conversation per language, and it is
+ * not stored: it is gone when the user leaves the page.
  */
-const DocumentAiChat = ({ documentId, content, onApply, onBusyChange }: Props) => {
+const DocumentAiChat = ({ documentId, language, content, onApply, onBusyChange }: Props) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [pending, setPending] = useState<string | null>(null);
@@ -111,7 +117,7 @@ const DocumentAiChat = ({ documentId, content, onApply, onBusyChange }: Props) =
 
     await postEventStream(
       '/api/hr-ai/document-chat',
-      { documentId, content, history, message },
+      { documentId, language, content, history, message },
       {
         signal: controller.signal,
         failure: 'The AI could not reply',
@@ -171,8 +177,9 @@ const DocumentAiChat = ({ documentId, content, onApply, onBusyChange }: Props) =
         {!messages.length && !pending ? (
           <div className="document-ai-chat-welcome">
             <p>
-              Tell the AI what to write or change, and keep going until the text is right. Its changes go
-              into the editor; nothing is saved until you click Save.
+              Tell the AI what to write or change in the {HrDocumentLanguageNames[language]} text, and keep
+              going until it is right. Its changes go into the editor; nothing is saved until you click Save.
+              You can write to it in English or Urdu.
             </p>
             <div className="document-ai-chat-examples">
               {examples.map(example => (

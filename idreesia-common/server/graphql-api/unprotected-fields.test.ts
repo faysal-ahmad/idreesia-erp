@@ -71,8 +71,6 @@ const ALLOWED: Record<string, string> = {
   'Query.mySalary': "caller's own salary row",
   'Query.myHrDocuments': 'documents that apply to the caller',
   'Query.myHrDocument': 'a document that applies to the caller',
-  'Query.myHrDocumentFileDownload':
-    "a file of the current revision of a document that applies to the caller",
   'Mutation.acknowledgeMyHrDocument': 'a document that applies to the caller',
   'Query.myCompetences': "caller's own competences",
   'Query.myTrainingSessions': "caller's own training sessions",

@@ -3,7 +3,7 @@ import gql from 'graphql-tag';
 export default gql`
 type HrFileType {
   _id: String
-  # competence, training-session, document-revision, appraisal, ncr, disciplinary or audit
+  # competence, training-session, appraisal, ncr, disciplinary or audit
   ownerType: String
   ownerId: String
   name: String
@@ -33,9 +33,9 @@ type HrFileDownloadType {
 extend type Query {
   # The permission of the kind of record is checked in the resolver.
   hrFiles(ownerType: String!, ownerId: String!): [HrFileType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS, HR_REVIEW_APPRAISALS, HR_MANAGE_DISCIPLINARY])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_REVIEW_APPRAISALS, HR_MANAGE_DISCIPLINARY])
   hrFileDownload(_id: String!, inline: Boolean): HrFileDownloadType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS, HR_REVIEW_APPRAISALS, HR_MANAGE_DISCIPLINARY])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_REVIEW_APPRAISALS, HR_MANAGE_DISCIPLINARY])
 }
 
 extend type Mutation {

@@ -96,9 +96,6 @@ export const LoginScreen = () => {
             </Button>
           )}
           <Link to="/forgot-password">Forgot password?</Link>
-          <span>
-            Don&apos;t have an account? <Link to="/register">Register</Link>
-          </span>
         </>
       }
     >

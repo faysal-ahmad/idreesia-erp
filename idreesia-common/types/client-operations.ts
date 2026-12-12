@@ -1250,14 +1250,6 @@ export type MobileCurrentUserQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type MobileCurrentUserQuery = { currentUser: { _id: string | null, username: string | null, displayName: string | null, email: string | null, twoFactorEnabled: boolean | null, permissions: Array<string | null> | null, isCurrentEmployee: boolean | null, karkun: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null } | null } | null } | null, allAccessiblePhysicalStores: Array<{ _id: string | null, name: string | null, permissions: Array<string | null> | null } | null> | null };
 
-export type MobileRegisterUserMutationVariables = Exact<{
-  displayName: string;
-  email: string;
-}>;
-
-
-export type MobileRegisterUserMutation = { registerUser: number | null };
-
 export type MobileMyTrustedDevicesQueryVariables = Exact<{ [key: string]: never; }>;
 
 

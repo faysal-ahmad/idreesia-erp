@@ -21,6 +21,7 @@ import {
 } from 'meteor/idreesia-common/server/collections/hr';
 
 import { addCalendarDays, todayInKarachi } from '../hr-common/duty-planning-dates';
+import { countOpenSopFindings } from '../hr-karkuns-ai/sop-rules';
 import { getKarkunSkillsMatrix } from './karkun-competences';
 import { findKarkunDocumentIdsForDuties, getKarkunDocumentAudience } from './karkun-documents';
 import {
@@ -78,7 +79,7 @@ export async function getKarkunQmsAlerts(
   const dutyIds = dutyId ? [dutyId] : null;
   const scope = dutyIds ? await getKarkunScopePersonIds(dutyIds) : null;
   const documentSelector = await documentSelectorFor(dutyId, scope ?? []);
-  const [matrix, reviewDue, ncrs, inductions, withoutCoordinator, notCovered] = await Promise.all([
+  const [matrix, reviewDue, ncrs, inductions, withoutCoordinator, notCovered, sopFindings] = await Promise.all([
     getKarkunSkillsMatrix({ dutyIds }),
     KarkunDocuments.find({
       ...documentSelector,
@@ -96,6 +97,8 @@ export async function getKarkunQmsAlerts(
     findKarkunsWithOverdueInductions(scope),
     findKarkunShiftsWithoutCoordinator(dutyIds),
     findKarkunShiftsNotCovered(dutyIds),
+    // SOP findings are not kept per duty: counted across every duty only.
+    dutyId ? 0 : countOpenSopFindings(),
   ]);
   const karkunsWith = (status: string) =>
     matrix.rows.filter(row => row.cells.some(cell => cell.isRequired && cell.status === status))
@@ -139,6 +142,11 @@ export async function getKarkunQmsAlerts(
       key: 'shifts-not-covered',
       count: notCovered.length,
       message: `${notCovered.length} ${plural(notCovered.length, 'shift has', 'shifts have')} no team.`,
+    },
+    {
+      key: 'sop-findings',
+      count: sopFindings,
+      message: `${sopFindings} open SOP compliance ${plural(sopFindings, 'finding', 'findings')}.`,
     },
   ];
   return alerts.filter(alert => alert.count > 0);

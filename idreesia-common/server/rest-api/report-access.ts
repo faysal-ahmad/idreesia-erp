@@ -64,20 +64,19 @@ export const REPORT_ACCESS = {
   },
   // HR - Employees: the quality dashboard (same permissions as qmsDashboard).
   HrQmsDashboard: {
-    permissions: [Permissions.HR_VIEW_QMS],
+    permissions: [Permissions.HR_VIEW_QMS, Permissions.HR_MANAGE_QMS],
   },
   // HR - Karkuns: the skills matrix (same permissions as hrKarkunSkillsMatrix).
   HrKarkunSkillsMatrix: {
     permissions: [
       Permissions.HR_KARKUNS_VIEW_QMS,
-      Permissions.HR_KARKUNS_MANAGE_COMPETENCE,
-      Permissions.HR_KARKUNS_MANAGE_TRAINING,
+      Permissions.HR_KARKUNS_MANAGE_QMS,
     ],
   },
   // HR - Karkuns: the quality dashboard (same permissions as hrKarkunQmsDashboard).
   // Restricted NCRs count only for users with HR_KARKUNS_VIEW_RESTRICTED_CAPA.
   HrKarkunQmsDashboard: {
-    permissions: [Permissions.HR_KARKUNS_VIEW_QMS],
+    permissions: [Permissions.HR_KARKUNS_VIEW_QMS, Permissions.HR_KARKUNS_MANAGE_QMS],
   },
   PurchasingSpendingByVendor: {
     permissions: [Permissions.PURCHASING_VIEW_REPORTS],

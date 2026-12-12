@@ -66,6 +66,8 @@ export default class SubModulePaths {
   static hrDocumentsPath = `${base}/documents`;
   static hrDocumentPath = (documentId = ':documentId') =>
     `${SubModulePaths.hrDocumentsPath}/${documentId}`;
+  static hrDocumentRevisionPath = (documentId = ':documentId', revisionId = ':revisionId') =>
+    `${SubModulePaths.hrDocumentsPath}/${documentId}/revisions/${revisionId}`;
   static appraisalsPath = `${base}/appraisals`;
   static appraisalPath = (appraisalId = ':appraisalId') =>
     `${SubModulePaths.appraisalsPath}/${appraisalId}`;
@@ -74,6 +76,13 @@ export default class SubModulePaths {
   static ncrPath = (ncrId = ':ncrId') => `${SubModulePaths.ncrsPath}/${ncrId}`;
   static hrAuditsPath = `${base}/audits`;
   static hrAuditPath = (auditId = ':auditId') => `${SubModulePaths.hrAuditsPath}/${auditId}`;
+  static sopRulesPath = `${base}/sop-rules`;
+  static sopFindingsPath = `${base}/sop-findings`;
+
+  // ******************************************************************************
+  // AI assistant
+  // ******************************************************************************
+  static aiAssistantPath = `${base}/ai-assistant`;
 
   // ******************************************************************************
   // Setup

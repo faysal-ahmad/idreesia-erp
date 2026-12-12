@@ -17,7 +17,7 @@ import {
 type UploadRequest = Parameters<NonNullable<UploadProps['customRequest']>>[0];
 
 interface Props {
-  // competence, training-session, document-revision, ncr or audit
+  // competence, training-session, ncr or audit
   ownerType: string;
   ownerId: string;
   // May the user add and remove files?

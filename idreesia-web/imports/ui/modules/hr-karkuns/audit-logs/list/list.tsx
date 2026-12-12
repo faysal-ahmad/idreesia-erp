@@ -38,6 +38,8 @@ const EntityTypeDisplayNames: Record<string, string> = {
   [EntityType.HR_KARKUN_NCR]: 'NCR',
   [EntityType.HR_KARKUN_AUDIT_CHECKLIST]: 'Audit Checklist',
   [EntityType.HR_KARKUN_AUDIT]: 'Audit',
+  [EntityType.HR_KARKUN_SOP_RULE]: 'SOP Rule',
+  [EntityType.HR_KARKUN_SOP_FINDING]: 'SOP Finding',
 };
 
 // Where an entry's entity can be opened, when it has a page of its own.
@@ -66,6 +68,10 @@ const entityPath = (entityType: string, entityId: string) => {
       return paths.auditChecklistsPath;
     case EntityType.HR_KARKUN_AUDIT:
       return paths.auditPath(entityId);
+    case EntityType.HR_KARKUN_SOP_RULE:
+      return paths.sopRulesPath;
+    case EntityType.HR_KARKUN_SOP_FINDING:
+      return paths.sopFindingsPath;
     default:
       return null;
   }

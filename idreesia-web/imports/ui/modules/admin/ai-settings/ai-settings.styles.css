@@ -1,0 +1,42 @@
+/* Setup → AI Settings */
+.ai-settings {
+  max-width: 960px;
+}
+
+.ai-settings-form {
+  width: 100%;
+}
+
+.ai-settings-spin {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.ai-settings-alert {
+  margin-bottom: 16px;
+}
+
+.ai-settings-model-row {
+  display: flex;
+  margin-bottom: 0;
+}
+
+.ai-settings-hint {
+  color: #667085;
+  font-size: 12px;
+  margin: -8px 0 12px;
+}
+
+.ai-settings-model-picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 16px;
+  margin-top: 16px;
+}
+
+.ai-settings-usage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

@@ -32,45 +32,6 @@ const IconStyle: CSSProperties = {
 
 const menuItems = [
   {
-    key: 'event-management',
-    icon: <FlagOutlined style={IconStyle} />,
-    label: 'Event Management',
-    children: [
-      {
-        key: 'events',
-        icon: <BarsOutlined style={IconStyle} />,
-        label: 'Events',
-      },
-      {
-        key: 'event-card-verification',
-        icon: <BarcodeOutlined style={IconStyle} />,
-        label: 'Scan Karkun Card',
-      },
-      {
-        key: 'setup',
-        icon: <LaptopOutlined style={IconStyle} />,
-        label: 'Setup',
-        children: [
-          {
-            key: 'event-duties',
-            icon: <TagsOutlined style={IconStyle} />,
-            label: 'Event Duties',
-          },
-          {
-            key: 'event-langar-dishes',
-            icon: <TagsOutlined style={IconStyle} />,
-            label: 'Langar Dishes',
-          },
-          {
-            key: 'event-langar-locations',
-            icon: <TagsOutlined style={IconStyle} />,
-            label: 'Langar Locations',
-          },
-        ],
-      },
-    ],
-  },
-  {
     key: 'visitors',
     icon: <TeamOutlined style={IconStyle} />,
     label: 'Visitors',
@@ -111,6 +72,45 @@ const menuItems = [
         key: 'security-cards-employees',
         icon: <UserOutlined style={IconStyle} />,
         label: 'Employees',
+      },
+    ],
+  },
+  {
+    key: 'event-management',
+    icon: <FlagOutlined style={IconStyle} />,
+    label: 'Event Management',
+    children: [
+      {
+        key: 'events',
+        icon: <BarsOutlined style={IconStyle} />,
+        label: 'Events',
+      },
+      {
+        key: 'event-card-verification',
+        icon: <BarcodeOutlined style={IconStyle} />,
+        label: 'Scan Karkun Card',
+      },
+      {
+        key: 'setup',
+        icon: <LaptopOutlined style={IconStyle} />,
+        label: 'Setup',
+        children: [
+          {
+            key: 'event-duties',
+            icon: <TagsOutlined style={IconStyle} />,
+            label: 'Event Duties',
+          },
+          {
+            key: 'event-langar-dishes',
+            icon: <TagsOutlined style={IconStyle} />,
+            label: 'Langar Dishes',
+          },
+          {
+            key: 'event-langar-locations',
+            icon: <TagsOutlined style={IconStyle} />,
+            label: 'Langar Locations',
+          },
+        ],
       },
     ],
   },

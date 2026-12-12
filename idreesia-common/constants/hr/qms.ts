@@ -145,7 +145,6 @@ export const TrainingResultNames: Record<TrainingResultValue, string> = {
 export const HrFileOwnerType = {
   COMPETENCE: 'competence',
   TRAINING_SESSION: 'training-session',
-  DOCUMENT_REVISION: 'document-revision',
   APPRAISAL: 'appraisal',
   NCR: 'ncr',
   DISCIPLINARY: 'disciplinary',
@@ -177,8 +176,8 @@ export const HR_FILE_UPLOAD_URL_EXPIRY_SECONDS = 15 * 60;
 export const HR_FILE_DOWNLOAD_URL_EXPIRY_SECONDS = 5 * 60;
 
 // ---------------------------------------------------------------------------
-// Controlled documents (policies, SOPs...). Kept in the HR module; their
-// files are HR files of the revision (owner type document-revision).
+// Controlled documents (policies, SOPs...). Kept in the HR module; each
+// revision's text is Markdown, in English (required) and Urdu (optional).
 // ---------------------------------------------------------------------------
 
 export const HrDocumentCategory = {
@@ -271,6 +270,21 @@ export const ACKNOWLEDGEMENT_METHODS = Object.values(AcknowledgementMethod);
 
 export const DEFAULT_DOCUMENT_REVIEW_MONTHS = 12;
 export const MAX_DOCUMENT_REVIEW_MONTHS = 120;
+/** The languages a document revision's text is kept in. English is required, Urdu optional. */
+export const HrDocumentLanguage = {
+  ENGLISH: 'en',
+  URDU: 'ur',
+} as const;
+export type HrDocumentLanguageValue =
+  (typeof HrDocumentLanguage)[keyof typeof HrDocumentLanguage];
+export const HR_DOCUMENT_LANGUAGES = Object.values(HrDocumentLanguage);
+export const HrDocumentLanguageNames: Record<HrDocumentLanguageValue, string> = {
+  en: 'English',
+  ur: 'Urdu',
+};
+
+/** Longest Markdown content of one document revision, per language, in characters. */
+export const MAX_HR_DOCUMENT_CONTENT_LENGTH = 200_000;
 
 // ---------------------------------------------------------------------------
 // Induction: a checklist each new employee goes through.
@@ -374,6 +388,7 @@ export const NcrSource = {
   COMPLAINT: 'complaint',
   INCIDENT: 'incident',
   GRIEVANCE: 'grievance',
+  SOP_CHECK: 'sop-check',
   OTHER: 'other',
 } as const;
 export type NcrSourceValue = (typeof NcrSource)[keyof typeof NcrSource];
@@ -384,6 +399,7 @@ export const NcrSourceNames: Record<NcrSourceValue, string> = {
   complaint: 'Complaint',
   incident: 'Incident',
   grievance: 'Grievance',
+  'sop-check': 'SOP compliance check',
   other: 'Other',
 };
 

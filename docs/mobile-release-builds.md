@@ -3,14 +3,21 @@
 When a PR is merged into `master`, `.github/workflows/release.yml` builds the
 mobile app (`idreesia-mobile`) after the ERP release job succeeds:
 
-- `mobile-android` (ubuntu): signed `.aab` (Google Play) and `.apk` (direct install).
-- `mobile-ios` (macOS): signed App Store `.ipa`.
+- `mobile-android` (ubuntu): signed `.aab`, uploaded to the Google Play
+  internal testing track, and `.apk` (direct install).
+- `mobile-ios` (macOS): signed App Store `.ipa`, uploaded to App Store Connect
+  so it appears in TestFlight.
 
 Both check out the release tag (`v<version>`), use the release version as the
 app version, and use the workflow run number as the store build number (see
-`mobile-config.js`). The files are attached to the workflow run as artifacts, and
-the `github-release` job also attaches them to a GitHub Release for the tag.
-Uploading to Google Play / App Store Connect is still manual.
+`mobile-config.js`). iOS adds the run attempt (`<run>.<attempt>`), because App
+Store Connect rejects a build number it has already received and a re-run keeps
+the same run number. The files are attached to the workflow run as artifacts,
+and the `github-release` job also attaches them to a GitHub Release for the tag.
+
+To publish, submit the TestFlight build for review in App Store Connect, and
+promote the internal testing release to Production in Play Console (see
+[mobile-signing-setup.md](mobile-signing-setup.md#publishing-to-the-app-store)).
 
 ## Production URLs
 
@@ -23,11 +30,14 @@ Set in the `env:` block at the top of `release.yml`: `MOBILE_SERVER_URL`
 How to create each one: [mobile-signing-setup.md](mobile-signing-setup.md).
 
 Android: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
-`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`; for the Google Play upload,
+`GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` (service account key).
 
 iOS: `IOS_CERTIFICATE_P12_BASE64` (Apple Distribution certificate),
 `IOS_CERTIFICATE_PASSWORD`, `IOS_PROVISIONING_PROFILE_BASE64` (App Store
-profile for `com.easternbreeze.erp`), `IOS_TEAM_ID`.
+profile for `com.easternbreeze.erp`), `IOS_TEAM_ID`; for the TestFlight
+upload, `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_ISSUER_ID` and
+`APP_STORE_CONNECT_API_KEY_P8_BASE64` (App Store Connect API key).
 
 Encode files with `base64 -i file | pbcopy`.
 

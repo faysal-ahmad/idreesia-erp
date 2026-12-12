@@ -24,6 +24,8 @@ const ENTITY_TYPES = [
   EntityType.HR_KARKUN_NCR,
   EntityType.HR_KARKUN_AUDIT_CHECKLIST,
   EntityType.HR_KARKUN_AUDIT,
+  EntityType.HR_KARKUN_SOP_RULE,
+  EntityType.HR_KARKUN_SOP_FINDING,
 ];
 
 const resolvers: ResolverMap = {

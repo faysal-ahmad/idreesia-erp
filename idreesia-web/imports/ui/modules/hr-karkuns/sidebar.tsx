@@ -16,9 +16,11 @@ import {
   FileProtectOutlined,
   FileSearchOutlined,
   HourglassOutlined,
+  IssuesCloseOutlined,
   LaptopOutlined,
   OrderedListOutlined,
   ReadOutlined,
+  RobotOutlined,
   SafetyCertificateOutlined,
   SolutionOutlined,
   TagsOutlined,
@@ -43,6 +45,11 @@ const menuItems = [
     key: 'karkuns',
     icon: <TeamOutlined style={IconStyle} />,
     label: 'Karkuns',
+  },
+  {
+    key: 'ai-assistant',
+    icon: <RobotOutlined style={IconStyle} />,
+    label: 'AI Assistant',
   },
   {
     key: 'duty-roster',
@@ -93,6 +100,16 @@ const menuItems = [
         key: 'audits',
         icon: <FileSearchOutlined style={IconStyle} />,
         label: 'Audits',
+      },
+      {
+        key: 'sop-rules',
+        icon: <SafetyCertificateOutlined style={IconStyle} />,
+        label: 'SOP Rules',
+      },
+      {
+        key: 'sop-findings',
+        icon: <IssuesCloseOutlined style={IconStyle} />,
+        label: 'SOP Findings',
       },
     ],
   },
@@ -178,6 +195,12 @@ const menuRouteMatches: MenuRouteMatch[] = [
     matches: pathname => isPath(pathname, paths.karkunsPath),
   },
   {
+    key: 'ai-assistant',
+    openKeys: [],
+    subModuleName: SubModuleNames.aiAssistant,
+    matches: pathname => isPath(pathname, paths.aiAssistantPath),
+  },
+  {
     key: 'attendance-report',
     openKeys: [],
     subModuleName: SubModuleNames.attendanceReport,
@@ -230,6 +253,18 @@ const menuRouteMatches: MenuRouteMatch[] = [
     openKeys: ['quality'],
     subModuleName: SubModuleNames.audits,
     matches: pathname => isPath(pathname, paths.auditsPath),
+  },
+  {
+    key: 'sop-rules',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.sopRules,
+    matches: pathname => isPath(pathname, paths.sopRulesPath),
+  },
+  {
+    key: 'sop-findings',
+    openKeys: ['quality'],
+    subModuleName: SubModuleNames.sopFindings,
+    matches: pathname => isPath(pathname, paths.sopFindingsPath),
   },
   {
     key: 'ms-duties',
@@ -362,6 +397,14 @@ const Sidebar = ({ history }: SidebarProps) => {
         history.push(paths.auditsPath);
         break;
 
+      case 'sop-rules':
+        history.push(paths.sopRulesPath);
+        break;
+
+      case 'sop-findings':
+        history.push(paths.sopFindingsPath);
+        break;
+
       case 'audit-checklists':
         history.push(paths.auditChecklistsPath);
         break;
@@ -388,6 +431,10 @@ const Sidebar = ({ history }: SidebarProps) => {
 
       case 'karkuns':
         history.push(paths.karkunsPath);
+        break;
+
+      case 'ai-assistant':
+        history.push(paths.aiAssistantPath);
         break;
 
       case 'audit-logs':

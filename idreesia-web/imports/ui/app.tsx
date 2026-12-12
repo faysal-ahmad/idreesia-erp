@@ -29,6 +29,7 @@ import {
   AttendancePage,
   LoggedInRoute,
   LoginRegisterForm,
+  PrivacyPage,
   ResetForgottenPasswordForm,
   SetInitialPasswordForm,
 } from './main-layout';
@@ -45,6 +46,7 @@ const App = ({ userId }: Props) => {
     return (
       <Switch>
         <Route path="/attendance" component={AttendancePage} />
+        <Route path="/privacy" component={PrivacyPage} />
         <Route path="/" component={LoggedInRoute} />
       </Switch>
     );
@@ -53,6 +55,7 @@ const App = ({ userId }: Props) => {
   return (
     <Switch>
       <Route path="/attendance" component={AttendancePage} />
+      <Route path="/privacy" component={PrivacyPage} />
       <Route path="/set-initial-password/:token" component={SetInitialPasswordForm} />
       <Route path="/reset-forgotten-password/:token" component={ResetForgottenPasswordForm} />
       <Route path="/" component={LoginRegisterForm} />

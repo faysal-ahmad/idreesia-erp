@@ -47,6 +47,7 @@ const ALERT_LINKS: Record<string, string> = {
   'ncr-actions-overdue': `${paths.ncrsPath}?overdue=true`,
   'training-effectiveness-due': `${paths.trainingPath}?effectivenessDue=true`,
   'probation-without-appraisal': `${paths.employeesPath}?status=probation-ending-without-appraisal`,
+  'sop-findings': paths.sopFindingsPath,
 };
 
 const formatPercent = (value?: number | null) =>

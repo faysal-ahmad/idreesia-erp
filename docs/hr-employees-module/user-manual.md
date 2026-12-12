@@ -63,7 +63,7 @@ How the pages work:
 
 ## 3. Setting up
 
-You need *View Setup Data* to see the Setup lists, and *Manage Setup Data* as well to add, change or remove anything in them, including Employment Settings and Quality Settings. Set them up before you start, in roughly this order.
+You need *View Setup Data* or *Manage Setup Data* to see the Setup lists, and *Manage Setup Data* to add, change or remove anything in them, including Employment Settings and Quality Settings. Set them up before you start, in roughly this order.
 
 **Jobs** (Setup > Jobs). Each employee has one job.
 - Click **New Job** and enter the name, the Urdu name, the start and end time, and a description.
@@ -319,18 +319,26 @@ A planned session can be cancelled with a reason.
 **Quality > Documents** is the register of HR's controlled documents: policies, SOPs, the code of conduct, job descriptions, forms and others. Files are kept securely within HR.
 
 **Adding a document**
-1. Click **New Document**. Enter the number, the title, the category, the owner and how often it must be reviewed (12 months unless changed).
-2. Under **Revisions**, add a revision, attach its file or files, and click **Submit**.
+1. Click **New Document**. Enter the number, the title, the category, the owner and how often it must be reviewed (12 months unless changed). The document starts with an empty draft, **Rev 1**.
+2. On the document's **Revisions** tab, click **Rev 1** to open the revision's page, which shows only the text. The text has two languages: **English**, which is required, and **Urdu**, which is optional. Use the switch above the editor to move between them. Write the text in the editor or draft it with AI. Click **Save** (it saves both languages). Then, back on the **Revisions** tab, click the **Submit for Approval** icon in the revision's row and enter the **Changes** (what changed in this revision). The text can't change after it is submitted.
+   - When one language is right, click **Update Urdu from English** (or **Update English from Urdu**). The AI writes the other language to say the same thing, keeping the parts that already match, and shows it so you can check it. **Undo** takes it back until you save.
+   - If the English text changes after the Urdu text, the page warns that the Urdu text may be out of date. You can still submit. Updating one language from the other with AI makes them match, so there is no warning then.
+   - The AI sidebar beside the text works on the language you are looking at, and has two tabs. While the revision is a draft, **Draft with AI** is a chat with the AI. You can write to it in English or Urdu, and each language keeps its own chat. Say what the document should cover or what to change, and keep going until the text is right: each reply that changes the text puts it straight into the editor (**Undo** takes back the last change). You can also ask questions about the text. Nothing is saved until you click **Save**, and the chat is not kept after you leave the page.
+   - **Review with AI** (on any revision with text) lists suggestions for improving the text: unclear steps, missing responsibilities or records, contradictions and placeholders still to fill in. On the Urdu text it also points out Urdu that reads badly. It changes nothing. Approvers can use it on a submitted revision before approving or returning it.
 3. An approver opens the revision and clicks **Approve** (choosing the effective date) or **Return** (with a reason, so the author can fix and resubmit it).
 
-Only one revision can be open at a time. Approving a new revision replaces the previous one.
+The document page has three tabs: **Document** (its details and who it applies to), **Revisions** and **Acknowledgements**. **Back** on a revision's page returns to the **Revisions** tab.
+
+To change an approved document, click **New Revision** on the **Revisions** tab and confirm. The new draft starts with the current revision's text, in both languages.
+
+Only one revision can be open at a time. The **Withdraw** icon in an open revision's row abandons it. Approving a new revision replaces the previous one.
 
 **Applies To:** choose the jobs and individual employees the document is for. It applies to everyone currently in those jobs.
 
-**Acknowledgements:**
+**Acknowledgements** (a tab of its own):
 - The list shows everyone the document applies to, and whether they have acknowledged the current revision.
 - To record acknowledgements, tick the people who confirmed they have read it, click **Record Acknowledgement**, and choose the date.
-- Employees can also acknowledge a document themselves in the mobile app (**My Employment Info > My documents**), after opening its files. These are recorded as acknowledged by the employee, not by HR.
+- Employees can also acknowledge a document themselves in the mobile app (**My Employment Info > My documents**), after reading it there in English or Urdu. These are recorded as acknowledged by the employee, not by HR.
 - **A new revision needs everyone to acknowledge again.**
 
 **Reviews.** When a document is due for review and needs no change, click **Record Review**. This moves the next review date on. The list warns about documents due for review.
@@ -446,7 +454,7 @@ Internal HR audits check that the quality records are in order.
 
 ## 20. Files
 
-Competence records, training sessions, document revisions, appraisals, NCRs, audits and disciplinary records can carry files. Open the **Files** section or click the paperclip icon.
+Competence records, training sessions, appraisals, NCRs, audits and disciplinary records can carry files. Open the **Files** section or click the paperclip icon.
 
 - **Allowed files:** PDF, images, Word, Excel, text and CSV, up to **10 MB** each. Click a file to open or download it.
 - **Locked files:** some files can no longer be changed once a record is finished. Examples: an approved document revision, a closed appraisal, a completed audit, a closed NCR.
@@ -460,14 +468,14 @@ Changes to salary and benefits appear on the employee's **History** tab as pay c
 
 ## 22. Who can do what
 
-HR - Employees has no fixed roles. What you can do depends only on the **permissions** you hold, given to you directly, through an HR - Employees user group, or through a committee.
+HR - Employees has no fixed roles. What you can do depends only on the **permissions** you hold, given to you directly, through an HR - Employees user group, or through a committee. Every *Manage* permission includes its *View* permission: for example, *Manage Quality Records* also lets you see every quality page that *View Quality Records* does, including the Dashboard.
 
 | Permission | Lets you |
 |---|---|
 | View Employees | See employees and their history |
 | Manage Employees | Add and edit employees; hire, confirm, change job and pay, end employment |
 | View Setup Data | See all Setup lists, Employment Settings and Quality Settings |
-| Manage Setup Data | Add, edit and remove setup data and change Employment Settings and Quality Settings. Needs View Setup Data as well, to see them |
+| Manage Setup Data | Everything in View Setup Data, plus add, edit and remove setup data and change Employment Settings and Quality Settings |
 | View Time & Attendance Data | See the job roster, the attendance report, and leave requests and balances |
 | Manage / Approve Leaves | Enter, check, cancel and adjust / approve and reject leave; either one also lets you see Time & Attendance data |
 | View / Manage Payroll | See loans, write-offs, bonus runs and salary sheets / request, pay out, repay and reschedule loans, request write-offs, create, edit, submit, withdraw, pay and cancel bonus runs, and create and edit salary rows |

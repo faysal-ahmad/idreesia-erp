@@ -23,6 +23,7 @@
     "graphql": "^16.14.2",
     "graphql-tag": "^2.10.3",
     "leaflet": "1.9.4",
+    "markdown-it": "^15.0.3",
     "meteor-node-stubs": "^1.2.27",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

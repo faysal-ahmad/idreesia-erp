@@ -143,14 +143,6 @@ type MyPayType {
   loans: [MyLoanType]
 }
 
-type MyHrDocumentFileType {
-  _id: String
-  name: String
-  fileName: String
-  mimeType: String
-  size: Int
-}
-
 type MyHrDocumentType {
   documentId: String
   documentNo: String
@@ -164,8 +156,10 @@ type MyHrDocumentType {
   acknowledgedAt: String
   # self or hr-recorded
   acknowledgedMethod: String
-  # The current revision's files; only on myHrDocument.
-  files: [MyHrDocumentFileType]
+  # The current revision's text in Markdown, in English and (when there is one)
+  # Urdu; only on myHrDocument.
+  englishContent: String
+  urduContent: String
 }
 
 type MyCompetenceType {
@@ -239,8 +233,6 @@ extend type Query {
   mySalary(_id: String!): MySalaryType
   myHrDocuments: [MyHrDocumentType]
   myHrDocument(documentId: String!): MyHrDocumentType
-  # A file of the current revision of one of the caller's documents.
-  myHrDocumentFileDownload(documentId: String!, fileId: String!): HrFileDownloadType
   myCompetences: [MyCompetenceType]
   myTrainingSessions: [MyTrainingSessionType]
   # Reviewed appraisals only.

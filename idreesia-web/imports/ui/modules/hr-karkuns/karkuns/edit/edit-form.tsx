@@ -14,6 +14,7 @@ import AttachmentsList from './attachments-list';
 import { HR_KARKUN_BY_ID } from '../gql';
 import { KarkunCompetence } from '../../competence';
 import { useKarkunQmsAccess } from '../../common/qms/qms-display';
+import { useKarkunsAccess } from '../../common/hooks';
 
 type Props = RouteComponentProps<{ karkunId: string }>;
 
@@ -53,6 +54,7 @@ const normalizeTabKey = (key: string) => {
 const EditForm = ({ match, location, history }: Props) => {
   const karkunId = match.params.karkunId;
   const { canView, canViewServiceRecord } = useKarkunQmsAccess();
+  const { canViewTimeAttendance } = useKarkunsAccess();
   // The Quality tab also carries the service record.
   const canViewQms = canView || canViewServiceRecord;
   const { queryParams, setPageParams } = useQueryParams({
@@ -62,9 +64,15 @@ const EditForm = ({ match, location, history }: Props) => {
     paramDefaultValues: { 'default-active-tab': TAB_GENERAL },
   });
 
-  const activeKey = normalizeTabKey(
+  const requestedKey = normalizeTabKey(
     String(queryParams['default-active-tab'] || TAB_GENERAL)
   );
+  // A tab the user may not see opens General Info instead.
+  const activeKey =
+    (requestedKey === TAB_ATTENDANCE && !canViewTimeAttendance) ||
+    (requestedKey === TAB_QUALITY && !canViewQms)
+      ? TAB_GENERAL
+      : requestedKey;
 
   const { data, loading } = useQuery(HR_KARKUN_BY_ID, {
     variables: { _id: karkunId },
@@ -107,11 +115,15 @@ const EditForm = ({ match, location, history }: Props) => {
             />
           ),
         },
-        {
-          key: TAB_ATTENDANCE,
-          label: 'Attendance Sheets',
-          children: <AttendanceSheets karkunId={karkunId} />,
-        },
+        ...(canViewTimeAttendance
+          ? [
+              {
+                key: TAB_ATTENDANCE,
+                label: 'Attendance Sheets',
+                children: <AttendanceSheets karkunId={karkunId} />,
+              },
+            ]
+          : []),
         ...(canViewQms
           ? [
               {

@@ -103,3 +103,68 @@
 .mei-list {
   margin-top: 14px;
 }
+
+/* A controlled document's text (documents/document-text.tsx): My documents and HR approvals. */
+.mei-document {
+  margin: 14px 12px 10px;
+  padding: 4px 16px 12px;
+  border-radius: var(--app-radius-medium);
+  background: var(--app-color-surface);
+}
+
+.mei-document-tabs {
+  margin: 0 -16px 4px;
+}
+
+.mei-document-text {
+  font-size: 0.8824rem; /* 15px */
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.mei-document-text h2 {
+  margin: 16px 0 6px;
+  font-size: 1rem; /* 17px */
+}
+
+.mei-document-text h3 {
+  margin: 12px 0 4px;
+  font-size: 0.9412rem; /* 16px */
+}
+
+.mei-document-text p,
+.mei-document-text ul,
+.mei-document-text ol {
+  margin: 6px 0;
+}
+
+.mei-document-text ul,
+.mei-document-text ol {
+  padding-inline-start: 1.4em;
+}
+
+.mei-document-text table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.mei-document-text th,
+.mei-document-text td {
+  padding: 4px 8px;
+  border: 1px solid var(--app-color-border);
+}
+
+/* Urdu runs right to left, in an Urdu font where the phone has one. */
+.mei-document-text-urdu {
+  text-align: right;
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Naskh Arabic', serif;
+  font-size: 1rem; /* 17px */
+  line-height: 2.1;
+}
+
+.mei-document-empty {
+  margin: 14px 12px;
+  color: var(--app-color-text-secondary);
+  font-size: 0.8824rem; /* 15px */
+}

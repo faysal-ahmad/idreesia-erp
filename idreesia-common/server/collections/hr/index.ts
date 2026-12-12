@@ -34,6 +34,15 @@ export { default as AppraisalTemplates } from './appraisal-templates';
 export { default as Appraisals } from './appraisals';
 export { default as HrCounters } from './hr-counters';
 export { default as Ncrs } from './ncrs';
+export { default as AiConversations } from './ai-conversations';
+export { default as AiUsageLogs } from './ai-usage-logs';
+export { default as AiQueryResults } from './ai-query-results';
+export { default as SopRules } from './hr-sop-rules';
+export { default as SopFindings } from './hr-sop-findings';
+export { default as KarkunAiConversations } from './karkun-ai-conversations';
+export { default as KarkunAiQueryResults } from './karkun-ai-query-results';
+export { default as KarkunSopRules } from './karkun-sop-rules';
+export { default as KarkunSopFindings } from './karkun-sop-findings';
 export { default as DisciplinaryActions } from './disciplinary-actions';
 export { default as AuditChecklists } from './audit-checklists';
 export { default as HrAudits } from './hr-audits';
@@ -119,3 +128,26 @@ export type {
   KarkunTrainingCourseDocument,
   KarkunTrainingSessionDocument,
 } from './karkun-qms-types';
+export type {
+  AiConversationDocument,
+  AiConversationMessage,
+  AiQueryLogEntry,
+  AiQueryResultDocument,
+  AiUsageLogDocument,
+  AiView,
+  AiViewField,
+} from './ai-types';
+export type { SopFindingDocument, SopRuleDocument, SopRuleParams } from './sop-rule-types';
+export type {
+  KarkunSopFindingDocument,
+  KarkunSopRuleDocument,
+  KarkunSopRuleParams,
+} from './karkun-sop-rule-types';
+export type {
+  KarkunAiConversationDocument,
+  KarkunAiConversationMessage,
+  KarkunAiQueryLogEntry,
+  KarkunAiQueryResultDocument,
+  KarkunAiView,
+  KarkunAiViewField,
+} from './karkun-ai-types';

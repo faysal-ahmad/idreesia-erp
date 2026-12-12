@@ -13,12 +13,15 @@ export const useKarkunQmsAccess = () => {
   const permissions = (user?.permissions ?? []) as string[];
   const has = (permission: string) =>
     !!user?.isSuperAdmin || permissions.includes(permission);
-  const canManageCompetence = has(Permissions.HR_KARKUNS_MANAGE_COMPETENCE);
-  const canManageTraining = has(Permissions.HR_KARKUNS_MANAGE_TRAINING);
-  const canManageDocuments = has(Permissions.HR_KARKUNS_MANAGE_DOCUMENTS);
+  // One permission covers creating and changing every kind of quality record.
+  const canManageQms = has(Permissions.HR_KARKUNS_MANAGE_QMS);
+  const canManageCompetence = canManageQms;
+  const canManageTraining = canManageQms;
+  const canManageDocuments = canManageQms;
   const canApproveDocuments = has(Permissions.HR_KARKUNS_APPROVE_DOCUMENTS);
-  const canManageCapa = has(Permissions.HR_KARKUNS_MANAGE_CAPA);
-  const canViewAll = has(Permissions.HR_KARKUNS_VIEW_QMS);
+  const canManageCapa = canManageQms;
+  // Manage Quality Records includes View Quality Records.
+  const canViewAll = has(Permissions.HR_KARKUNS_VIEW_QMS) || canManageQms;
   // Competence records, gaps, training and inductions.
   const canViewCompetence = canViewAll || canManageCompetence || canManageTraining;
   const canViewDocuments = canViewAll || canManageDocuments || canApproveDocuments;
@@ -37,8 +40,7 @@ export const useKarkunQmsAccess = () => {
     canManageCapa,
     canViewRestrictedCapa: has(Permissions.HR_KARKUNS_VIEW_RESTRICTED_CAPA),
     // The service record on the karkun's Quality tab (it includes training results).
-    canViewServiceRecord:
-      canViewAll || canManageCompetence || canManageTraining || canManageDocuments || canManageCapa,
+    canViewServiceRecord: canViewAll || canManageQms,
     canManageSetup: has(Permissions.HR_MANAGE_KARKUNS_SETUP_DATA),
   };
 };

@@ -17,8 +17,6 @@ import type {
   MobileHrDocumentRevisionQueryVariables,
   MobileHrEmployeeQuery,
   MobileHrEmployeeQueryVariables,
-  MobileHrFileDownloadQuery,
-  MobileHrFileDownloadQueryVariables,
   MobileHrLeaveRequestQuery,
   MobileHrLeaveRequestQueryVariables,
   MobileHrLoanQuery,
@@ -47,8 +45,6 @@ import type {
   MobileHrReturnBonusRunMutationVariables,
   MobileHrReturnDocumentRevisionMutation,
   MobileHrReturnDocumentRevisionMutationVariables,
-  MobileHrRevisionFilesQuery,
-  MobileHrRevisionFilesQueryVariables,
   MobileHrWriteOffQuery,
   MobileHrWriteOffQueryVariables,
 } from 'meteor/idreesia-common/types/client-operations';
@@ -446,6 +442,8 @@ export const MOBILE_HR_DOCUMENT_REVISION: TypedDocumentNode<
       changeSummary
       status
       submittedAt
+      englishContent
+      urduContent
       document {
         _id
         documentNo
@@ -454,35 +452,6 @@ export const MOBILE_HR_DOCUMENT_REVISION: TypedDocumentNode<
         description
         status
       }
-    }
-  }
-`;
-
-export const MOBILE_HR_REVISION_FILES: TypedDocumentNode<
-  MobileHrRevisionFilesQuery,
-  MobileHrRevisionFilesQueryVariables
-> = gql`
-  query mobileHrRevisionFiles($ownerId: String!) {
-    hrFiles(ownerType: "document-revision", ownerId: $ownerId) {
-      _id
-      name
-      fileName
-      mimeType
-      size
-      createdAt
-    }
-  }
-`;
-
-export const MOBILE_HR_FILE_DOWNLOAD: TypedDocumentNode<
-  MobileHrFileDownloadQuery,
-  MobileHrFileDownloadQueryVariables
-> = gql`
-  query mobileHrFileDownload($_id: String!) {
-    hrFileDownload(_id: $_id, inline: true) {
-      url
-      fileName
-      mimeType
     }
   }
 `;

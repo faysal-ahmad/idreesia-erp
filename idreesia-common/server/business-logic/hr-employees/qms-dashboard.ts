@@ -23,6 +23,7 @@ import { getHrDocumentAcknowledgementSummary } from './documents';
 import { getSkillsMatrix } from './employee-competences';
 import { countOverdueActions } from './ncrs';
 import { findOverdueInductions, findProbationWithoutAppraisal, getScopePersonIds } from './quality-checks';
+import { countOpenSopFindings } from '../hr-employees-ai/sop-rules';
 import { searchTrainingSessions } from './training';
 
 /*
@@ -42,7 +43,7 @@ export interface QmsAlert {
 /** What needs attention now. Only alerts with something to report are returned. */
 export async function getQmsAlerts(): Promise<QmsAlert[]> {
   const today = startOfDay(new Date());
-  const [matrix, reviewDue, ncrs, effectiveness, inductions, probation] = await Promise.all([
+  const [matrix, reviewDue, ncrs, effectiveness, inductions, probation, sopFindings] = await Promise.all([
     getSkillsMatrix(),
     HrDocuments.find({
       status: HrDocumentStatus.ACTIVE,
@@ -52,6 +53,7 @@ export async function getQmsAlerts(): Promise<QmsAlert[]> {
     searchTrainingSessions({ effectivenessDue: true, pageSize: 1 }),
     findOverdueInductions(),
     findProbationWithoutAppraisal(30),
+    countOpenSopFindings(),
   ]);
   const peopleWith = (status: string) =>
     matrix.rows.filter(row => row.cells.some(cell => cell.isRequired && cell.status === status)).length;
@@ -95,6 +97,11 @@ export async function getQmsAlerts(): Promise<QmsAlert[]> {
       key: 'probation-without-appraisal',
       count: probation.length,
       message: `${probation.length} ${plural(probation.length, 'employee', 'employees')} on probation ending within 30 days ${plural(probation.length, 'has', 'have')} no probation appraisal.`,
+    },
+    {
+      key: 'sop-findings',
+      count: sopFindings,
+      message: `${sopFindings} open SOP compliance ${plural(sopFindings, 'finding', 'findings')}.`,
     },
   ];
   return alerts.filter(alert => alert.count > 0);

@@ -77,6 +77,7 @@ export default class SubModulePaths {
   // Configuration Routes
   // *************************************************************************************
   static facialRecognitionPath = `${ModulePaths.admin}/facial-recognition`;
+  static aiSettingsPath = `${ModulePaths.admin}/ai-settings`;
 
   // *************************************************************************************
   // Deleted Data Routes

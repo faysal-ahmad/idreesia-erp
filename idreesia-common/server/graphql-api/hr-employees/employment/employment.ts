@@ -67,7 +67,7 @@ extend type Query {
     @checkPermissions(permissions: [HR_MANAGE_EMPLOYEES])
 
   hrEmploymentSettings: HrEmploymentSettingsType
-    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_VIEW_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_EMPLOYEES, HR_MANAGE_EMPLOYEES, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_MANAGE_EMPLOYEES_SETUP_DATA])
 
   # For the End Employment screen.
   hrEmployeeExitInfo(personId: String!): HrEmployeeExitInfoType

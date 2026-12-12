@@ -21,7 +21,8 @@ export const useQmsAccess = () => {
   const canManageAppraisals = canManageQms;
   const canReviewAppraisals = has(Permissions.HR_REVIEW_APPRAISALS);
   const canManageCapa = canManageQms;
-  const canViewAll = has(Permissions.HR_VIEW_QMS);
+  // Manage Quality Records includes View Quality Records.
+  const canViewAll = has(Permissions.HR_VIEW_QMS) || canManageQms;
   // Competence records, gaps, training and inductions.
   const canViewCompetence = canViewAll || canManageCompetence || canManageTraining;
   const canViewDocuments = canViewAll || canManageDocuments || canApproveDocuments;

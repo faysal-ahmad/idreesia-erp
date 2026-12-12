@@ -1,8 +1,9 @@
 # Mobile signing setup (one-time)
 
 The release workflow (`.github/workflows/release.yml`) builds a signed Android
-`.apk` and a signed iOS `.ipa` when a PR is merged into `master`. It can only do
-that once the signing credentials below are stored as GitHub secrets. This
+`.aab`/`.apk` and a signed iOS `.ipa` when a PR is merged into `master`, and
+uploads them to Google Play (internal testing) and TestFlight. It can only do
+that once the credentials below are stored as GitHub secrets. This
 document covers creating them. For what the workflow does afterwards, see
 [mobile-release-builds.md](mobile-release-builds.md).
 
@@ -61,6 +62,31 @@ repository secret):
 | `ANDROID_KEY_PASSWORD`      | The key password                          |
 
 Then delete the local keystore copy outside the password manager.
+
+### 1.3 Set up the Google Play upload (for the internal testing track)
+
+The workflow uploads the `.aab` to Google Play with a Google Cloud service
+account.
+
+1. <https://play.google.com/console> → **Create app** with the name **Eastern
+   Breeze ERP**. Use Play App Signing (the default): Google holds the app
+   signing key, and the keystore from 1.1 is the upload key.
+2. **Upload the first `.aab` by hand.** Google's API cannot make an app's first
+   upload. Take the `.aab` from a workflow run's artifacts, then Testing →
+   **Internal testing** → **Create new release** → upload → save and roll out.
+3. <https://console.cloud.google.com> → choose or create a project → **APIs &
+   Services** → enable **Google Play Android Developer API**.
+4. **IAM & Admin** → **Service accounts** → **Create service account** (e.g.
+   `github-play-upload`; no project roles needed) → open it → **Keys** → **Add
+   key** → **JSON**. A `.json` file downloads; store it in the password manager.
+5. Play Console → **Users and permissions** → **Invite new users** → the service
+   account's email → **App permissions** → add Eastern Breeze ERP with **View
+   app information** and **Release apps to testing tracks** → Invite. It can
+   take up to a day before the permissions apply.
+6. Add the secret `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` with the full contents of
+   the `.json` file (plain text, not base64).
+7. Testing → **Internal testing** → **Testers**: create an email list of the
+   testers and share the opt-in link with them.
 
 ---
 
@@ -148,20 +174,46 @@ The build does not need this, but you cannot upload the `.ipa` without it.
 2. Platform **iOS**, name **Eastern Breeze ERP**, a primary language, bundle ID
    `com.easternbreeze.erp`, and any SKU (e.g. `eastern-breeze-erp`).
 
+### 2.8 Create the App Store Connect API key (for the TestFlight upload)
+
+The workflow uploads the `.ipa` to App Store Connect with an API key, not an
+Apple ID login.
+
+1. <https://appstoreconnect.apple.com> → **Users and Access** →
+   **Integrations** → **App Store Connect API** → **Team Keys** → **+**.
+2. Name: e.g. `GitHub CI`. Access: **App Manager** → Generate.
+3. Note the **Key ID** (next to the key) and the **Issuer ID** (above the
+   list).
+4. **Download** the `AuthKey_<KeyID>.p8` file. Apple allows this only once,
+   so store it in the password manager.
+5. Encode it:
+
+   ```bash
+   base64 -i AuthKey_XXXXXXXXXX.p8 | pbcopy
+   ```
+
+Add the secrets `APP_STORE_CONNECT_API_KEY_ID` (Key ID),
+`APP_STORE_CONNECT_API_ISSUER_ID` (Issuer ID) and
+`APP_STORE_CONNECT_API_KEY_P8_BASE64` (clipboard contents).
+
 ---
 
 ## Part 3: Checklist of GitHub secrets
 
-All eight are required:
+All twelve are required:
 
 - `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
+- `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`
 - `IOS_CERTIFICATE_P12_BASE64`
 - `IOS_CERTIFICATE_PASSWORD`
 - `IOS_PROVISIONING_PROFILE_BASE64`
 - `IOS_TEAM_ID`
+- `APP_STORE_CONNECT_API_KEY_ID`
+- `APP_STORE_CONNECT_API_ISSUER_ID`
+- `APP_STORE_CONNECT_API_KEY_P8_BASE64`
 
 Production URLs are not secrets. They are in the `env:` block at the top of
 `release.yml`.
@@ -176,13 +228,43 @@ Production URLs are not secrets. They are in the `env:` block at the top of
 3. Download the files from the run's **Artifacts** section or from the GitHub
    Release for the `v<version>` tag.
 
-### Uploading to the stores (manual)
+### Uploading to the stores
 
-- **Android**: the workflow builds a signed `.aab` and a signed `.apk`. Upload
-  the `.aab` in Google Play Console → your app → Release (Play requires bundles
-  for new apps). Use the `.apk` to install directly on a phone for testing.
-- **iOS**: upload the `.ipa` with the **Transporter** app (Mac App Store), using
-  the Apple Developer login. It then appears in App Store Connect → TestFlight.
+- **Android** (automatic): the `mobile-android` job uploads the `.aab` to the
+  Google Play **Internal testing** track, where testers on the list from 1.3
+  get it within minutes, without review. The signed `.apk` is for installing
+  directly on a phone.
+- **iOS** (automatic): the `mobile-ios` job uploads the `.ipa` to App Store
+  Connect. It appears in **TestFlight** once Apple has processed it (usually
+  5–30 minutes). Internal testers can install it then. External testers need
+  a Beta App Review first, and every release is a new version, so each build
+  sent to external testers is reviewed.
+
+### Publishing to the App Store
+
+1. App Store Connect → the app → **Distribution** → **+ Version**, with the
+   number of the release to publish (e.g. `1.4.0` for tag `v1.4.0`).
+2. Under **Build**, select the TestFlight build of that version.
+3. Fill in the store listing (first time: see the checklist in
+   [mobile-release-builds.md](mobile-release-builds.md#store-listing-checklist);
+   later versions need only "What's New").
+4. **Add for Review** → submit. After approval, release it now, on a date, or
+   as a phased release.
+
+TestFlight builds expire after 90 days, and App Store versions can only go up.
+
+### Publishing to Google Play
+
+1. Play Console → the app → Testing → **Internal testing** → **Releases**.
+2. On the release to publish, **Promote release** → **Production** (or a
+   closed/open testing track first).
+3. Fill in the store listing the first time (see the checklist in
+   [mobile-release-builds.md](mobile-release-builds.md#store-listing-checklist)),
+   then send the release for review.
+
+A new **personal** developer account must first run a closed test with at least
+12 testers for 14 days before it can publish to Production. Organization
+accounts are exempt.
 
 ### Verify the first build on a device before submitting
 
@@ -203,6 +285,12 @@ setting, so check the app starts even if that server is not reachable.
 | Android: `keystore was tampered with` / bad password | `ANDROID_KEYSTORE_PASSWORD` is wrong.                                                                     |
 | Android: `Cannot recover key`                        | `ANDROID_KEY_PASSWORD` or `ANDROID_KEY_ALIAS` is wrong.                                                   |
 | Upload rejected: build number already used           | Build numbers come from the run number and only go up; a manual rebuild with a lower number was uploaded. |
+| TestFlight upload: `401` / authentication failed     | A wrong `APP_STORE_CONNECT_API_*` secret, or the key was revoked (redo 2.8).                              |
+| TestFlight upload: no app with this bundle ID        | The app record does not exist in App Store Connect yet (2.7).                                             |
+| Play upload: `Only releases with status draft may be created on draft app` | The app has not finished its first Play setup. Set `status: draft` on the upload step in `release.yml` and roll each release out by hand until it has, then set it back to `completed`. |
+| Play upload: `The caller does not have permission`   | The service account was not invited, lacks the testing-track permission, or the invite has not applied yet (1.3 step 5). |
+| Play upload: `Package not found`                     | The app does not exist in Play Console, or no `.aab` was uploaded by hand yet (1.3 steps 1–2).            |
+| Play upload: `Version code N has already been used`  | A build with this run number was already uploaded (e.g. by hand). Merge again to get a new run number.    |
 
 ## Part 6: Renewals
 

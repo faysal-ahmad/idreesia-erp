@@ -38,7 +38,6 @@ import '../imports/ui/modules/hr-employees/ai-assistant/ai-assistant.styles.css'
 import '@mdxeditor/editor/dist/style.css';
 import '../imports/ui/modules/helpers/controls/markdown-editor/markdown-editor.styles.css';
 import '../imports/ui/modules/hr-employees/common/markdown/markdown-text.styles.css';
-import '../imports/ui/modules/hr-employees/common/ai/ai-drafting.styles.css';
 import '../imports/ui/modules/hr-employees/sop-rules/sop-rules.styles.css';
 import '../imports/ui/modules/hr-employees/documents/revision-content.styles.css';
 import '../imports/ui/modules/hr-karkuns/qms-dashboard/karkun-qms-dashboard.styles.css';

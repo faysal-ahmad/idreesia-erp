@@ -22,12 +22,10 @@ export { runAiQuery } from './run-query';
 export { getAiStatus } from './status';
 export { assertWithinBudget, getAiUsageSummary, logAiUsage } from './usage';
 export {
-  draftNcr,
   reviewDocumentContent,
   stripTitleHeading,
   type DocumentReview,
   type DraftingUser,
-  type NcrDraft,
 } from './drafting';
 export {
   runDocumentChatTurn,

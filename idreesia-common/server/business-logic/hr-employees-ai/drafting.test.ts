@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AiUsageLogs, HrDocuments, Jobs } from 'meteor/idreesia-common/server/collections/hr';
+import { AiUsageLogs, HrDocuments } from 'meteor/idreesia-common/server/collections/hr';
 import { HR_AI_DEFAULTS } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
 
-import { draftNcr, reviewDocumentContent, stripTitleHeading } from './drafting';
+import { reviewDocumentContent, stripTitleHeading } from './drafting';
 
 const llm = vi.hoisted(() => ({
   completeChat: vi.fn(),
@@ -75,35 +75,5 @@ describe('reviewDocumentContent', () => {
     await expect(reviewDocumentContent(user, { documentId: 'd1', content: ' ' })).rejects.toThrow(/no text/);
     await expect(reviewDocumentContent(user, { documentId: 'nope', content: 'x' })).rejects.toThrow(/not found/);
     expect(llm.completeChat).not.toHaveBeenCalled();
-  });
-});
-
-describe('draftNcr', () => {
-  beforeEach(async () => {
-    await Jobs.insertAsync({ _id: 'cook', name: 'Cook' } as any);
-  });
-
-  it('keeps only valid choices and matches the job by name', async () => {
-    llm.completeChat.mockResolvedValue(
-      reply(
-        JSON.stringify({
-          title: 'Food left uncovered',
-          source: 'incident',
-          severity: 'serious',
-          description: 'Cooked food was left uncovered overnight.',
-          job: 'cook',
-        })
-      )
-    );
-    const draft = await draftNcr(user, { text: 'The cook left food out overnight' });
-    expect(draft).toEqual({
-      title: 'Food left uncovered',
-      source: 'incident',
-      severity: null,
-      description: 'Cooked food was left uncovered overnight.',
-      jobId: 'cook',
-      warning: null,
-    });
-    expect(sentPrompt()).toContain('Jobs: Cook');
   });
 });

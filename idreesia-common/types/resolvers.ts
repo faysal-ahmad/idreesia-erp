@@ -163,7 +163,6 @@ export type ResolversTypes = ResolversObject<{
   HrAiMessageType: ResolverTypeWrapper<Types.HrAiMessageType>;
   HrAiModelInput: Types.HrAiModelInput;
   HrAiModelType: ResolverTypeWrapper<Types.HrAiModelType>;
-  HrAiNcrDraftType: ResolverTypeWrapper<Types.HrAiNcrDraftType>;
   HrAiQueryLogType: ResolverTypeWrapper<Types.HrAiQueryLogType>;
   HrAiQueryResultType: ResolverTypeWrapper<Types.HrAiQueryResultType>;
   HrAiSettingsInput: Types.HrAiSettingsInput;
@@ -729,7 +728,6 @@ export type ResolversParentTypes = ResolversObject<{
   HrAiMessageType: Types.HrAiMessageType;
   HrAiModelInput: Types.HrAiModelInput;
   HrAiModelType: Types.HrAiModelType;
-  HrAiNcrDraftType: Types.HrAiNcrDraftType;
   HrAiQueryLogType: Types.HrAiQueryLogType;
   HrAiQueryResultType: Types.HrAiQueryResultType;
   HrAiSettingsInput: Types.HrAiSettingsInput;
@@ -2017,15 +2015,6 @@ export type HrAiModelTypeResolvers<ContextType = any, ParentType extends Resolve
   inputPricePerMillion?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   name?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   outputPricePerMillion?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-}>;
-
-export type HrAiNcrDraftTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrAiNcrDraftType'] = ResolversParentTypes['HrAiNcrDraftType']> = ResolversObject<{
-  description?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  jobId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  severity?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  source?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  title?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  warning?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
 export type HrAiQueryLogTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrAiQueryLogType'] = ResolversParentTypes['HrAiQueryLogType']> = ResolversObject<{
@@ -3730,7 +3719,6 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   disableTwoFactor?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationDisableTwoFactorArgs, 'code'>>;
   disburseHrLoan?: Resolver<Types.Maybe<ResolversTypes['HrLoanType']>, ParentType, ContextType, RequireFields<Types.MutationDisburseHrLoanArgs, '_id' | 'disbursedOn'>>;
   dismissHrSopFinding?: Resolver<Types.Maybe<ResolversTypes['HrSopFindingType']>, ParentType, ContextType, RequireFields<Types.MutationDismissHrSopFindingArgs, '_id'>>;
-  draftHrNcr?: Resolver<Types.Maybe<ResolversTypes['HrAiNcrDraftType']>, ParentType, ContextType, RequireFields<Types.MutationDraftHrNcrArgs, 'text'>>;
   enableCommitteeFeature?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<Types.MutationEnableCommitteeFeatureArgs, 'committeeId' | 'featureKey'>>;
   enableTwoFactor?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationEnableTwoFactorArgs, 'code'>>;
   enrollTrustedDevice?: Resolver<Types.Maybe<ResolversTypes['EnrolledTrustedDeviceType']>, ParentType, ContextType, RequireFields<Types.MutationEnrollTrustedDeviceArgs, 'pin'>>;
@@ -7393,7 +7381,6 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   HrAiDocumentReviewType?: HrAiDocumentReviewTypeResolvers<ContextType>;
   HrAiMessageType?: HrAiMessageTypeResolvers<ContextType>;
   HrAiModelType?: HrAiModelTypeResolvers<ContextType>;
-  HrAiNcrDraftType?: HrAiNcrDraftTypeResolvers<ContextType>;
   HrAiQueryLogType?: HrAiQueryLogTypeResolvers<ContextType>;
   HrAiQueryResultType?: HrAiQueryResultTypeResolvers<ContextType>;
   HrAiSettingsType?: HrAiSettingsTypeResolvers<ContextType>;

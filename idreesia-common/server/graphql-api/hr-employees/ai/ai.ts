@@ -59,16 +59,6 @@ type HrAiDocumentReviewType {
   warning: String
 }
 
-# The fields of a new NCR, filled in by AI from a free-text account.
-type HrAiNcrDraftType {
-  title: String
-  source: String
-  severity: String
-  description: String
-  jobId: String
-  warning: String
-}
-
 type HrAiUsageRowType {
   key: String
   requests: Int
@@ -179,8 +169,5 @@ extend type Mutation {
   # Suggests improvements to a document's text. Saves nothing.
   reviewHrDocumentContent(documentId: String!, content: String!): HrAiDocumentReviewType
     @checkPermissions(permissions: [HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
-  # Fills in a new NCR's fields from an account of what happened. Saves nothing.
-  draftHrNcr(text: String!): HrAiNcrDraftType
-    @checkPermissions(permissions: [HR_MANAGE_QMS])
 }
 `;

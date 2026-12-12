@@ -5380,13 +5380,6 @@ export type NcrByIdQueryVariables = Exact<{
 
 export type NcrByIdQuery = { ncrById: { description: string | null, rootCause: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, ncrNo: string | null, title: string | null, raisedOn: string | null, personId: string | null, jobId: string | null, source: string | null, sourceRefId: string | null, severity: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, actions: Array<{ _id: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, person: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null, job: { _id: string | null, name: string | null } | null } | null };
 
-export type DraftHrNcrMutationVariables = Exact<{
-  text: string;
-}>;
-
-
-export type DraftHrNcrMutation = { draftHrNcr: { title: string | null, source: string | null, severity: string | null, description: string | null, jobId: string | null, warning: string | null } | null };
-
 export type CreateNcrMutationVariables = Exact<{
   title: string;
   raisedOn?: string | null | undefined;

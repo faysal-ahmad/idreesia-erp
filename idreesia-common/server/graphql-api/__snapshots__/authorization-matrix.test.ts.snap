@@ -2163,16 +2163,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.draftHrNcr": [
-    {
-      "args": {
-        "permissions": [
-          "HR_MANAGE_QMS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
   "Mutation.enableCommitteeFeature": [
     {
       "args": {

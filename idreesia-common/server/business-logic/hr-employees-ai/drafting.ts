@@ -1,12 +1,8 @@
 import {
   MAX_HR_DOCUMENT_CONTENT_LENGTH,
-  NCR_SEVERITIES,
-  NCR_SOURCES,
-  NcrSeverityNames,
-  NcrSourceNames,
   type HrDocumentCategoryValue,
 } from 'meteor/idreesia-common/constants/hr/qms';
-import { HR_AI_MAX_MESSAGE_LENGTH, HrAiFeature } from 'meteor/idreesia-common/constants/hr/ai';
+import { HrAiFeature } from 'meteor/idreesia-common/constants/hr/ai';
 import { getHrAiSettings } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
 import {
   completeChat,
@@ -15,14 +11,14 @@ import {
   type LlmMessage,
   type LlmUsage,
 } from 'meteor/idreesia-common/server/ai/llm-client';
-import { HrDocuments, Jobs } from 'meteor/idreesia-common/server/collections/hr';
+import { HrDocuments } from 'meteor/idreesia-common/server/collections/hr';
 
 import { aiError, aiErrorCode } from './errors';
 import { assertWithinBudget, costOf, findModel, logAiUsage } from './usage';
 
 /*
  * AI drafting: the model proposes text and a person decides. Nothing here
- * saves anything: drafts go into the SOP editor or the NCR form, and are
+ * saves anything: drafts go into the SOP editor, and are
  * saved through the normal mutations (with their numbering, versioning and
  * audit logs). Each call is metered and budgeted as the 'drafting' feature.
  */
@@ -33,7 +29,6 @@ export interface DraftingUser {
 
 /** Room for the model's reasoning as well as its reply. */
 const REVIEW_MAX_TOKENS = 8_000;
-const NCR_MAX_TOKENS = 4_000;
 
 /** One user's drafts run one at a time. */
 const busyUsers = new Set<string>();
@@ -186,67 +181,4 @@ ${RULES_FOR_STORED_TEXT}`;
     ],
   });
   return { review: reply.text.trim(), warning: reply.warning };
-}
-
-// ---------------------------------------------------------------------------
-// NCRs
-// ---------------------------------------------------------------------------
-
-export interface NcrDraft {
-  title: string;
-  source: string | null;
-  severity: string | null;
-  description: string;
-  jobId: string | null;
-  warning: string | null;
-}
-
-/** Turns a free-text account of an incident into the fields of a new NCR. */
-export async function draftNcr(user: DraftingUser, input: { text: string }): Promise<NcrDraft> {
-  const text = limitText(input.text, 'The description', HR_AI_MAX_MESSAGE_LENGTH);
-  if (!text) throw aiError('Describe what happened.', 'BAD_USER_INPUT');
-  const jobs = (await Jobs.find({}, { fields: { _id: 1, name: 1 }, sort: { name: 1 } }).fetchAsync()) as Array<{
-    _id: string;
-    name: string;
-  }>;
-
-  const system = `You help HR raise a nonconformance report (NCR) from a short account of what happened.
-
-Reply with a JSON object:
-{"title": "<short title, at most 10 words>",
- "source": one of ${NCR_SOURCES.map(value => `"${value}" (${NcrSourceNames[value]})`).join(', ')},
- "severity": one of ${NCR_SEVERITIES.map(value => `"${value}" (${NcrSeverityNames[value]})`).join(', ')},
- "description": "<a factual description: what happened, where and when, and which requirement was not met>",
- "job": "<the job it concerns, exactly as named in the list, or null>"}
-
-Severity: minor = an isolated lapse with little effect; major = a requirement repeatedly or seriously not met; critical = harm to people, legal exposure or a breakdown of a whole process.
-Use only facts in the account: never invent names, dates or numbers. Don't name the employee in the title.
-${RULES_FOR_STORED_TEXT}
-
-Jobs: ${jobs.map(job => job.name).join('; ') || '(none)'}`;
-
-  const reply = await runDraft({
-    user,
-    json: true,
-    maxTokens: NCR_MAX_TOKENS,
-    messages: [
-      { role: 'system', content: system },
-      { role: 'user', content: `<incident>\n${text}\n</incident>` },
-    ],
-  });
-  const parsed = parseJson<Record<string, unknown>>(reply.text);
-  const pick = (value: unknown, allowed: readonly string[]) =>
-    typeof value === 'string' && allowed.includes(value) ? value : null;
-  const jobName = typeof parsed.job === 'string' ? parsed.job.trim().toLowerCase() : '';
-  const title = typeof parsed.title === 'string' ? parsed.title.trim().slice(0, 200) : '';
-  const description = typeof parsed.description === 'string' ? parsed.description.trim() : '';
-  if (!title || !description) throw aiError('The AI did not return an NCR. Try again.', 'BAD_USER_INPUT');
-  return {
-    title,
-    source: pick(parsed.source, NCR_SOURCES),
-    severity: pick(parsed.severity, NCR_SEVERITIES),
-    description,
-    jobId: jobs.find(job => job.name.toLowerCase() === jobName)?._id ?? null,
-    warning: reply.warning,
-  };
 }

@@ -12,7 +12,7 @@ export const HR_AI_FEATURES = Object.values(HrAiFeature);
 
 export const HrAiFeatureNames: Record<HrAiFeatureValue, string> = {
   assistant: 'Assistant chat',
-  drafting: 'Drafting (SOPs, NCRs)',
+  drafting: 'Drafting (SOPs)',
   queries: 'Data queries',
   'sop-rules': 'SOP compliance rules',
 };

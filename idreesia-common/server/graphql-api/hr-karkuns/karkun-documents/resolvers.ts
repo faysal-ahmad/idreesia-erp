@@ -1,9 +1,6 @@
 import { endOfDay } from 'date-fns';
 
-import {
-  KarkunDocumentStatus,
-  KarkunFileOwnerType,
-} from 'meteor/idreesia-common/constants/hr/karkun-qms';
+import { KarkunDocumentStatus } from 'meteor/idreesia-common/constants/hr/karkun-qms';
 import {
   Duties,
   KarkunDocumentRevisions,
@@ -24,6 +21,7 @@ import {
   recordKarkunDocumentReview,
   removeKarkunDocumentAcknowledgement,
   returnKarkunDocumentRevision,
+  saveKarkunDocumentRevisionContent,
   searchKarkunDocuments,
   setKarkunDocumentAssignments,
   submitKarkunDocumentRevision,
@@ -31,7 +29,6 @@ import {
   updateKarkunDocumentRevision,
   withdrawKarkunDocumentRevision,
 } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/karkun-documents';
-import { countKarkunFiles } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/karkun-files';
 import { searchHrPickerKarkuns } from 'meteor/idreesia-common/server/business-logic/hr-common/picker-karkuns';
 
 type ResolverField = ((...args: any[]) => any) | ResolverMap;
@@ -62,10 +59,9 @@ const resolvers: ResolverMap = {
   },
 
   HrKarkunDocumentRevisionType: {
-    fileCount: async revision =>
-      (await countKarkunFiles(KarkunFileOwnerType.DOCUMENT_REVISION, [revision._id])).get(
-        revision._id
-      ) ?? 0,
+    hasContent: async revision => !!revision.englishContent,
+    hasUrduContent: async revision => !!revision.urduContent,
+    document: async revision => KarkunDocuments.findOneAsync(revision.documentId),
   },
 
   HrKarkunDocumentAssignmentType: {
@@ -94,6 +90,7 @@ const resolvers: ResolverMap = {
         { sort: { documentNo: 1 } }
       ).fetchAsync(),
     hrKarkunDocumentById: async (obj, { _id }) => KarkunDocuments.findOneAsync(_id),
+    hrKarkunDocumentRevisionById: async (obj, { _id }) => KarkunDocumentRevisions.findOneAsync(_id),
     hrKarkunDocumentAcknowledgementStatus: async (obj, { documentId }) =>
       getKarkunDocumentAcknowledgementStatus(documentId),
     hrKarkunDocumentsByPersonId: async (obj, { personId }) => getPersonKarkunDocuments(personId),
@@ -119,8 +116,13 @@ const resolvers: ResolverMap = {
       createKarkunDocumentRevision(documentId, changeSummary, user),
     updateHrKarkunDocumentRevision: async (obj, { _id, changeSummary }, { user }) =>
       updateKarkunDocumentRevision(_id, changeSummary, user),
-    submitHrKarkunDocumentRevision: async (obj, { _id }, { user }) =>
-      submitKarkunDocumentRevision(_id, user),
+    saveHrKarkunDocumentRevisionContent: async (
+      obj,
+      { _id, version, englishContent, urduContent, inSync },
+      { user }
+    ) => saveKarkunDocumentRevisionContent(_id, version, englishContent, urduContent, user, !!inSync),
+    submitHrKarkunDocumentRevision: async (obj, { _id, changeSummary }, { user }) =>
+      submitKarkunDocumentRevision(_id, user, changeSummary),
     withdrawHrKarkunDocumentRevision: async (obj, { _id }, { user }) =>
       withdrawKarkunDocumentRevision(_id, user),
     returnHrKarkunDocumentRevision: async (obj, { _id, returnReason }, { user }) =>

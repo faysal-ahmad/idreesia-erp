@@ -13,8 +13,6 @@ import type {
   MobileMyHrDocumentsQueryVariables,
   MobileMyHrDocumentQuery,
   MobileMyHrDocumentQueryVariables,
-  MobileMyHrDocumentFileDownloadQuery,
-  MobileMyHrDocumentFileDownloadQueryVariables,
   MobileMyAcknowledgeHrDocumentMutation,
   MobileMyAcknowledgeHrDocumentMutationVariables,
   MobileMyCompetencesQuery,
@@ -298,29 +296,11 @@ export const MOBILE_MY_HR_DOCUMENT: TypedDocumentNode<
   query mobileMyHrDocument($documentId: String!) {
     myHrDocument(documentId: $documentId) {
       ...MobileMyHrDocumentFields
-      files {
-        _id
-        name
-        fileName
-        mimeType
-        size
-      }
+      englishContent
+      urduContent
     }
   }
   ${MOBILE_MY_HR_DOCUMENT_FIELDS}
-`;
-
-export const MOBILE_MY_HR_DOCUMENT_FILE_DOWNLOAD: TypedDocumentNode<
-  MobileMyHrDocumentFileDownloadQuery,
-  MobileMyHrDocumentFileDownloadQueryVariables
-> = gql`
-  query mobileMyHrDocumentFileDownload($documentId: String!, $fileId: String!) {
-    myHrDocumentFileDownload(documentId: $documentId, fileId: $fileId) {
-      url
-      fileName
-      mimeType
-    }
-  }
 `;
 
 export const MOBILE_MY_ACKNOWLEDGE_HR_DOCUMENT: TypedDocumentNode<

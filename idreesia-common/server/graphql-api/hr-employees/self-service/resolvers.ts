@@ -18,7 +18,6 @@ import {
 import {
   acknowledgeMyHrDocument,
   getMyHrDocument,
-  getMyHrDocumentFileDownload,
   listMyHrDocuments,
 } from 'meteor/idreesia-common/server/business-logic/hr-employees/self-service-documents';
 import {
@@ -51,11 +50,6 @@ const resolvers = {
       listMyHrDocuments(user),
     myHrDocument: async (obj: unknown, { documentId }: { documentId: string }, { user }: Context) =>
       getMyHrDocument(user, documentId),
-    myHrDocumentFileDownload: async (
-      obj: unknown,
-      { documentId, fileId }: { documentId: string; fileId: string },
-      { user }: Context
-    ) => getMyHrDocumentFileDownload(user, documentId, fileId),
     myCompetences: async (obj: unknown, args: unknown, { user }: Context) =>
       listMyCompetences(user),
     myTrainingSessions: async (obj: unknown, args: unknown, { user }: Context) =>

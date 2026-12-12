@@ -13,7 +13,7 @@ import {
 } from 'meteor/idreesia-common/constants/hr/qms';
 
 export { formatMoney } from '../purchasing/format';
-export { formatDate, formatDateTime, formatSize } from '../../workspaces/meetings/format';
+export { formatDate, formatDateTime } from '../../workspaces/meetings/format';
 export {
   documentCategoryLabel,
   formatCalendarDate,

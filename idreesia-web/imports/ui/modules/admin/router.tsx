@@ -23,6 +23,7 @@ import {
 } from './org-locations';
 import { MehfilTemplatesList } from './mehfil-templates';
 import { FacialRecognitionSettings } from './facial-recognition';
+import { AiSettingsPage } from './ai-settings';
 
 const Router = () => (
   <Switch>
@@ -70,6 +71,7 @@ const Router = () => (
       path={paths.facialRecognitionPath}
       component={FacialRecognitionSettings}
     />
+    <Route path={paths.aiSettingsPath} component={AiSettingsPage} />
 
     <Route
       path={paths.deletedPersonEditFormPath()}

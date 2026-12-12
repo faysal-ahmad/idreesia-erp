@@ -191,7 +191,6 @@ export {
 export {
   acknowledgeMyHrDocument,
   getMyHrDocument,
-  getMyHrDocumentFileDownload,
   listMyHrDocuments,
 } from './self-service-documents';
 export { getMyPay, getMySalary } from './self-service-pay';

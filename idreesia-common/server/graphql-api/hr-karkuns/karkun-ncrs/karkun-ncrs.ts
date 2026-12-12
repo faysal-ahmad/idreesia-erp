@@ -79,9 +79,9 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedHrKarkunNcrType
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
   hrKarkunNcrById(_id: String!): HrKarkunNcrType
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
 
   # Karkuns of Multan, to say who an NCR is about or who owns an action.
   pagedHrKarkunNcrKarkuns(
@@ -91,7 +91,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -107,7 +107,7 @@ extend type Mutation {
     rootCause: String
     isRestricted: Boolean
   ): HrKarkunNcrType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   updateHrKarkunNcr(
     _id: String!
     version: Int!
@@ -122,7 +122,7 @@ extend type Mutation {
     rootCause: String
     isRestricted: Boolean
   ): HrKarkunNcrType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
 
   addHrKarkunNcrAction(
     ncrId: String!
@@ -130,7 +130,7 @@ extend type Mutation {
     ownerPersonId: String
     dueDate: String!
   ): HrKarkunNcrType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   updateHrKarkunNcrAction(
     ncrId: String!
     actionId: String!
@@ -138,33 +138,33 @@ extend type Mutation {
     ownerPersonId: String
     dueDate: String!
   ): HrKarkunNcrType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   removeHrKarkunNcrAction(ncrId: String!, actionId: String!): HrKarkunNcrType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   completeHrKarkunNcrAction(
     ncrId: String!
     actionId: String!
     completedOn: String
     remarks: String
   ): HrKarkunNcrType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
 
   startHrKarkunNcrInvestigation(_id: String!): HrKarkunNcrType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   planHrKarkunNcrActions(_id: String!): HrKarkunNcrType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   markHrKarkunNcrImplemented(_id: String!): HrKarkunNcrType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   verifyHrKarkunNcr(
     _id: String!
     effective: Boolean!
     verifiedOn: String
     remarks: String
   ): HrKarkunNcrType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   closeHrKarkunNcr(_id: String!): HrKarkunNcrType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   cancelHrKarkunNcr(_id: String!, cancellationReason: String): HrKarkunNcrType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
 }
 `;

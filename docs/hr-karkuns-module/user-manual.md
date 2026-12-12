@@ -21,14 +21,15 @@ This manual explains how to use **HR - Karkuns**, found under **381-A Operations
 13. [Quality: duty readiness audits](#13-quality-duty-readiness-audits)
 14. [Quality: dashboard](#14-quality-dashboard)
 15. [Quality: service record](#15-quality-service-record)
-16. [Files](#16-files)
-17. [Audit logs](#17-audit-logs)
-18. [Who can do what](#18-who-can-do-what)
-19. [Common questions](#19-common-questions)
+16. [AI features](#16-ai-features)
+17. [Files](#17-files)
+18. [Audit logs](#18-audit-logs)
+19. [Who can do what](#19-who-can-do-what)
+20. [Common questions](#20-common-questions)
 
 ## 1. Before you start
 
-You see **HR - Karkuns** in the 381-A Operations menu only if you have at least one HR - Karkuns permission. Inside the module, the menu lists every page, but you can use only the pages your permissions allow. If something is missing or refused, ask whoever manages HR - Karkuns permissions (see [Who can do what](#18-who-can-do-what)).
+You see **HR - Karkuns** in the 381-A Operations menu only if you have at least one HR - Karkuns permission. Inside the module, the menu lists every page, but you can use only the pages your permissions allow. If something is missing or refused, ask whoever manages HR - Karkuns permissions (see [Who can do what](#19-who-can-do-what)).
 
 HR - Karkuns is for **karkuns of Multan**. The karkun list shows only karkuns whose city is Multan (or a mehfil in Multan), and a karkun's City/Mehfil can only be Multan or one of its mehfils. A karkun's personal details are shared with the other parts of the ERP that hold the same person, such as HR - Employees.
 
@@ -43,9 +44,10 @@ The menu on the left has these pages and groups:
 | Group | Pages |
 |---|---|
 | **Karkuns** | The karkun list |
+| **AI Assistant** | Ask questions about karkun data in plain language |
 | **Duty Roster** | Who is on duty, shift by shift and day by day, for one duty location |
 | **Attendance Report** | Monthly duty attendance |
-| **Quality** | Dashboard, Skills Matrix, Expiring Competences, Training, Documents, Corrective Actions, Audits |
+| **Quality** | Dashboard, Skills Matrix, Expiring Competences, Training, Documents, Corrective Actions, Audits, SOP Rules, SOP Findings |
 | **Setup** | Duties & Shifts, Teams, Competencies, Training Courses, Induction Templates, Audit Checklists |
 | **Administration** | Audit Logs, Permissions |
 
@@ -60,7 +62,7 @@ How the pages work:
 
 ## 3. Setting up
 
-The Setup lists need the *Manage Karkuns Setup Data* permission to make changes. Without it, you see the lists but not the New, edit and delete buttons. Set them up in roughly this order: duties, then teams, then the quality lists.
+You need *View Setup Data* or *Manage Setup Data* to see the Setup lists, and *Manage Setup Data* to make changes. With only *View Setup Data*, you see the lists but not the New, edit and delete buttons. Set them up in roughly this order: duties, then teams, then the quality lists.
 
 **Duties & Shifts** (Setup > Duties & Shifts). A duty is a kind of service karkuns do, for example security or langar. Mehfil duties are not listed here: only ordinary duties can be planned.
 - Click **New Duty** and enter the **Duty Name**, the **Urdu Name** and a **Description**. Click a duty's name to edit it.
@@ -144,7 +146,7 @@ Name, S/O, Ehad Duration and R/O are required. You must also enter **either the 
 | Tab | What it shows |
 |---|---|
 | **General Info** | The same fields as the New Karkun form, plus **City/Mehfil**, and the photo. Click **Save** after changing anything. Who created and last changed the record is shown at the bottom. |
-| **Attendance Sheets** | Monthly duty attendance across all duties, one row per month and duty location and shift: days, present, late, absent, not marked and the percentage |
+| **Attendance Sheets** | Monthly duty attendance across all duties, one row per month and duty location and shift: days, present, late, absent, not marked and the percentage. You see it only if you have *View Time & Attendance Data*. |
 | **Quality** | Competences, training, induction, documents and the service record (see the Quality sections). You see it only if you have a quality permission. |
 | **File Attachments** | General attachments for the karkun |
 
@@ -165,7 +167,7 @@ The karkun's page no longer opens. If a deleted karkun is restored later (Admin 
 
 A **team** is a group of karkuns who serve together on one duty. Teams decide who is on the duty roster: the team that covers a shift at a duty location is on duty for that shift, on each member's available days.
 
-Setup > Teams lists every team with its **Coordinators**, its **Duty**, the **Location / Shift** it covers and the number of **Members**. Changes need *Manage Karkuns Setup Data*; without it, the buttons and member icons are hidden.
+Setup > Teams lists every team with its **Coordinators**, its **Duty**, the **Location / Shift** it covers and the number of **Members**. Changes need *Manage Setup Data*; without it, the buttons and member icons are hidden.
 
 **Creating a team**
 1. Click **New Team**.
@@ -199,7 +201,7 @@ Click the arrow at the start of a team's row to see its members, with their avai
 
 ## 6. Duty roster
 
-**Duty Roster** shows who is on duty at one duty location, shift by shift and day by day, with the attendance the kiosk recorded. You need *View Karkuns* or *Manage Karkuns* to see it, and *Manage Karkuns* to change it. Without *Manage Karkuns*, the planning buttons are hidden.
+**Duty Roster** shows who is on duty at one duty location, shift by shift and day by day, with the attendance the kiosk recorded. You need *View Time & Attendance Data* or *Manage Karkuns* to see it, and *Manage Karkuns* to change it. Without *Manage Karkuns*, the planning buttons are hidden.
 
 **Choosing what to see**
 - **Duty:** choose the duty, then the location. Only duties that have locations are offered.
@@ -376,7 +378,7 @@ There is no effectiveness check for karkun training.
 
 ## 10. Quality: documents
 
-**Quality > Documents** is the register of controlled documents for karkuns. Categories are Policy, SOP, Code of Conduct, Duty Briefing, Form and Other. Files are kept securely within HR.
+**Quality > Documents** is the register of controlled documents for karkuns. Categories are Policy, SOP, Code of Conduct, Duty Briefing, Form and Other. The text of each document is written in the ERP, in English and Urdu.
 
 **Adding a document**
 1. Click **New Document**. Enter:
@@ -385,13 +387,17 @@ There is no effectiveness check for karkun training.
    - the category;
    - the owner;
    - **Review Every (months):** 12 unless you change it.
-2. On the document page, click **New Revision**, describe what changes, and click **Start**. The revision is a **Draft**.
-3. Open the revision, add the document file with **Add a File**, and click **Submit for Approval**. A revision needs at least one file. Its files can't change after it is submitted.
+2. The document page has three tabs: **Document** (its details and who it applies to), **Revisions** and **Acknowledgements**. On the **Revisions** tab, click **New Revision** and confirm with **Start**. The revision is a **Draft**.
+3. Click the revision's number to open the revision's page, which shows only the text. **Back** on that page returns to the **Revisions** tab. The text has two languages: **English**, which is required, and **Urdu**, which is optional. Use the switch above the editor to move between them. Write the text in the editor or draft it with AI. Click **Save** (it saves both languages). Then, back on the **Revisions** tab, click the **Submit for Approval** icon in the revision's row and enter the **Changes** (what changed in this revision). The text can't change after it is submitted.
+   - When one language is right, click **Update Urdu from English** (or **Update English from Urdu**). The AI writes the other language to say the same thing, keeping the parts that already match, and shows it so you can check it. **Undo** takes it back until you save.
+   - If the English text changes after the Urdu text, the page warns that the Urdu text may be out of date. You can still submit. Updating one language from the other with AI makes them match, so there is no warning then.
+   - The AI sidebar beside the text works on the language you are looking at, and has two tabs. While the revision is a draft, **Draft with AI** is a chat with the AI. You can write to it in English or Urdu, and each language keeps its own chat. Say what the document should cover or what to change, and keep going until the text is right: each reply that changes the text puts it straight into the editor (**Undo** takes back the last change). Nothing is saved until you click **Save**, and the chat is not kept after you leave the page.
+   - **Review with AI** (on any revision with text) lists suggestions for improving the text. It changes nothing. Approvers can use it on a submitted revision before approving or returning it.
 4. An approver opens the revision and clicks one of these:
    - **Approve:** choose the **Effective From** date. The revision becomes current.
    - **Return:** enter what needs changing. The revision goes back to draft so the author can fix and resubmit it.
 
-Only one revision can be open (draft or submitted) at a time. **Withdraw** abandons an open revision. Approving a new revision replaces the previous one, which is marked **Superseded**.
+A new revision starts with the current revision's text, in both languages. Only one revision can be open (draft or submitted) at a time. The **Withdraw** icon in an open revision's row abandons it. Approving a new revision replaces the previous one, which is marked **Superseded**.
 
 **Applies To.** Click **Change** to choose who the document is for:
 - **Everyone on these duties:** the karkuns on the teams of those duties;
@@ -531,7 +537,8 @@ Click **Plan**. Audits are numbered like `KAUD-2026-0001`.
 - corrective actions past their due date;
 - inductions still open after 30 days (no View link: find them on each karkun's Quality tab);
 - shifts covered by a team with no coordinator;
-- shifts with no team covering them today.
+- shifts with no team covering them today;
+- open SOP compliance findings (only when **Every duty** is chosen).
 
 If there is nothing to deal with, it says **Nothing needs attention**.
 
@@ -576,16 +583,34 @@ It shows:
 - **Attendance**, for **All time** and the **Last 12 months**: days on duty, shifts, present, late, absent and unmarked. **Reliability** is the share of marked shifts where they were present or late.
 - **Completed training sessions**, with the date, attendance and result.
 
-You need *View Quality Records*, or one of *Manage Competence*, *Manage Training*, *Manage Documents* or *Manage Corrective Actions and Audits*, to see the service record. *View Karkuns* or *Manage Karkuns* alone is not enough, because it includes training results.
+You need *View Quality Records* or *Manage Quality Records* to see the service record. *View Karkuns* or *Manage Karkuns* alone is not enough, because it includes training results.
 
-## 16. Files
+## 16. AI features
+
+The AI features are the same as in HR - Employees, but they work only on karkun data. Spending on AI is shared with HR - Employees and set in Admin > AI Settings. If the AI is not set up on the server, the pages say so.
+
+**AI Assistant** (top of the menu). Ask questions about karkuns in plain language, for example "How many karkuns are there in each team?" or "Which karkuns were absent most often this month?". You need the *Use AI Assistant* permission.
+- The assistant looks the answer up itself, and sees only what your other HR - Karkuns permissions let you see. Without *View Time & Attendance Data*, for example, it can't answer questions about attendance. It never sees CNIC numbers, phone numbers, addresses or any employment or pay details.
+- It sees karkuns of Multan only, as the Karkuns list does.
+- It can show a table or figures below its answer, and cards for up to six karkuns with a link to each karkun's page. **Download** saves a table as a CSV file. Tables are kept for 24 hours; after that, **Run Again** looks the figures up again.
+- It can search the approved karkun documents (their English text) and quote them.
+- **Conversations** lists your earlier conversations. They are private to you and kept for 90 days after the last message. **New** starts another one.
+- Check important figures before acting on them.
+
+**SOP compliance rules.** Turn what an SOP says into checks the ERP runs every night.
+- On an approved document, click **Compliance Rules**. **Propose Rules with AI** reads the document's English text and suggests rules, with how many cases each finds today. Tick the ones you want and add them. You can also add a rule by hand: choose a standard check, or write a data query.
+- The standard checks are: mandatory competence missing, required competence expired, document not acknowledged, induction overdue, training refresher overdue, and NCR open too long. Checks about karkuns can be limited to some duties; otherwise they cover every duty.
+- New rules are **Drafts**. Someone with *Approve Documents* approves them; only approved rules are checked. Changing an approved rule sends it back to draft.
+- Every night (and when you click **Check** on a rule, or **Check All Now**), each approved rule lists what it finds on **Quality > SOP Findings**. A finding stays until the problem is fixed. You can **Dismiss** it with a reason (for an agreed exception), or **Raise NCR** to open a corrective action, which links back to the rule.
+- When a new revision of the SOP is approved, its rules show **Needs Review**. Check that each still holds and click **Reviewed**, or change or retire it.
+
+## 17. Files
 
 **General attachments** for a karkun go on the karkun page's **File Attachments** tab.
 
 **Quality files.** These records can carry files:
 - competence records (the paperclip icon);
 - training sessions;
-- document revisions;
 - NCRs;
 - audits.
 
@@ -593,12 +618,11 @@ Open the **Files** section and click **Add a File**. Click the download icon to 
 
 - **Allowed files:** PDF, images, Word, Excel, text and CSV, up to **10 MB** each.
 - **Locked files:** some files can no longer be changed:
-  - a document revision's files, once it has been submitted;
   - files on a closed or cancelled NCR;
   - files on a completed or cancelled audit.
 - **Who can see files:** you need permission for the kind of record to see or add its files. Files on restricted NCRs are only visible to people who can see restricted NCRs.
 
-## 17. Audit logs
+## 18. Audit logs
 
 **Administration > Audit Logs** lists every change made in HR - Karkuns, newest first: what was changed, when, by whom, and the values. You need the *View Audit Logs* permission. It includes changes to:
 - karkuns and their personal details;
@@ -609,43 +633,51 @@ Open the **Files** section and click **Add a File**. Click the download icon to 
 - inductions and their templates;
 - NCRs;
 - audit checklists and audits;
+- SOP rules and findings;
 - quality files.
 
 Click an entry to open the record, where it has a page. The **Audit Log** icon on the karkun list opens the log for that karkun only. Use the **Filter** to look up one record by its **Entity ID**.
 
 Changes to a restricted NCR are listed without their details.
 
-## 18. Who can do what
+## 19. Who can do what
 
 HR - Karkuns has no fixed roles. What you can do depends only on the **permissions** you hold. You can be given them directly, through an HR - Karkuns user group, or through a committee. They are separate from the HR - Employees permissions.
 
 | Permission | Lets you |
 |---|---|
-| View Karkuns | See karkuns, their pages and attendance sheets, the duty roster, the attendance report, duties and teams; print and download karkun lists; see the roster's competence warnings |
-| Manage Karkuns | Everything in View Karkuns, plus add, edit and promote karkuns, change photos and attachments, and change a day's roster (add a karkun for a day, take a member off for a day, put them back) |
-| Manage Karkuns Setup Data | Setup lists: duties, shifts, locations, teams (members, days, coordinators, which shift they cover), competencies, duty requirements, training courses, induction templates, audit checklists, and Quality Settings |
+| **Karkuns** | |
+| View Karkuns | See karkuns and their pages, duties and teams; print and download karkun lists |
+| Manage Karkuns | Everything in View Karkuns, plus add, edit and promote karkuns, change photos and attachments, and see and change the duty roster (add a karkun for a day, take a member off for a day, put them back) |
+| **Time & Attendance** | |
+| View Time & Attendance Data | See the duty roster and its competence warnings, the attendance report, and the Attendance Sheets tab on a karkun's page (only this permission shows that tab) |
+| **Quality** | |
 | View Quality Records | See every quality page, including the Dashboard and the service record, except restricted NCRs; download the Skills Matrix and Dashboard spreadsheets |
-| Manage Competence | Record, renew, edit, verify and delete competence records and their files |
-| Manage Training | Plan, change, complete and cancel training sessions; start, tick and cancel inductions |
-| Manage Documents | Create documents and revisions, submit and withdraw revisions, set who documents apply to, record acknowledgements and reviews, mark documents obsolete |
-| Approve Documents | Approve or return submitted revisions, and record reviews |
-| Manage Corrective Actions and Audits | Raise and work NCRs and their actions, and plan and carry out audits |
+| Manage Quality Records | Record, renew, edit, verify and delete competence records; plan, change, complete and cancel training sessions; start, tick and cancel inductions; create documents and revisions, write their text (with Draft with AI), submit and withdraw them, set who documents apply to, record acknowledgements and reviews, mark documents obsolete; raise and work NCRs and their actions; plan and carry out audits; add and remove their files; propose, add, change, retire and check SOP rules, and dismiss findings or raise NCRs from them |
+| Approve Documents | Approve or return submitted revisions, record reviews, use Review with AI, and approve SOP rules |
 | View Restricted NCRs | See restricted NCRs and their files, and mark an NCR restricted |
+| **AI Assistant** | |
+| Use AI Assistant | The AI Assistant page. It sees only what your other permissions let you see |
+| **Setup Data** | |
+| View Setup Data | See the Setup lists: duties, shifts, locations, teams, competencies, training courses, induction templates, audit checklists, and Quality Settings |
+| Manage Setup Data | Everything in View Setup Data, plus change the Setup lists, including team members, days, coordinators and which shift they cover, and duty requirements |
+| **Administration** | |
 | View Audit Logs | The Audit Logs page |
 | Manage Permissions | The Permissions page |
 
 Only a **super admin** can delete a karkun.
 
 **Things to know:**
-- **Seeing without View Quality Records.** The quality manage permissions also let you see the pages they work on. For example, *Manage Training* lets you see training and inductions. The **Dashboard** needs *View Quality Records*.
+- **Manage includes View.** Every *Manage* permission includes its *View* permission. For example, *Manage Quality Records* lets you see every quality page, including the Dashboard, and *Manage Setup Data* lets you see the Setup lists.
+- **Seeing without a setup permission.** Other pages need some setup lists for their pickers, so some setup lists show without it: duties and teams with *View Karkuns* or *Manage Karkuns*, duties, shifts and locations with *View Time & Attendance Data*, and the quality lists (competencies, courses, templates, checklists) with *View Quality Records* or *Manage Quality Records*.
 - **Buttons you can't use** are hidden: for example **New Karkun**, **Add Karkun**, the roster's planning buttons, and the Duties & Shifts and Teams buttons. The karkun page's **Save** button is the exception: it is always shown, and saving is refused with a message if you don't hold *Manage Karkuns*.
 - **The menu** still lists every page to everyone who can open HR - Karkuns.
-- **Separating duties.** The ERP does **not** stop someone who holds both *Manage Documents* and *Approve Documents* from approving their own revision. If you want separation, give these permissions to different people.
+- **Separating duties.** The ERP does **not** stop someone who holds both *Manage Quality Records* and *Approve Documents* from approving their own revision. If you want separation, give these permissions to different people.
 
 **Giving people access.** People with *Manage Permissions* see **Administration > Permissions**. It has two tabs.
 
-The **Permissions** tab lists every HR - Karkuns permission, grouped under **Karkuns**, **Quality** and **Administration**, with the users, groups and committees that hold it. Hover over a permission's name to see what it allows.
-- **Give a permission:** click the icons at the end of its row: **Add user** (search karkuns from any city who have an active user account), **Add group** (an HR - Karkuns user group) or **Add committee**.
+The **Permissions** tab lists every HR - Karkuns permission, grouped under **Karkuns**, **Time & Attendance**, **Quality**, **AI Assistant**, **Setup Data** and **Administration**, with the users, groups and committees that hold it. Hover over a permission's name to see what it allows.
+- **Give a permission:** click the icons at the end of its row: **Add user** (search karkuns of Multan who have an active user account), **Add group** (an HR - Karkuns user group) or **Add committee**.
 - **Take it away:** click the **x** on a tag and confirm.
 
 The **User Groups** tab lets you create groups, such as "Roster planners", and add people to them:
@@ -654,7 +686,7 @@ The **User Groups** tab lets you create groups, such as "Roster planners", and a
 - Give a group its permissions on the **Permissions** tab, with **Add group**. Everyone in the group has the group's permissions.
 - A group with users can't be deleted. Remove its users first.
 
-## 19. Common questions
+## 20. Common questions
 
 **I can't see HR - Karkuns in the menu.** You have no HR - Karkuns permission. Ask whoever manages HR - Karkuns permissions.
 
@@ -703,9 +735,11 @@ The **User Groups** tab lets you create groups, such as "Roster planners", and a
 
 **The induction says there is no active template.** No active template is linked to the karkun's duties, and there is no default template. Create one under Setup > Induction Templates.
 
-**I can't submit a document revision.** Add the document file to it first.
+**I can't submit a document revision.** Write and save its English text first.
 
-**I can't see the Dashboard.** It needs *View Quality Records*.
+**The AI Assistant can't answer my question.** It sees only what your permissions let you see, and karkuns of Multan only. It never sees personal identifiers or employment details.
+
+**I can't see the Dashboard.** It needs *View Quality Records* or *Manage Quality Records*.
 
 **Why can't I see an NCR?** It is restricted, and you need *View Restricted NCRs* to see it.
 

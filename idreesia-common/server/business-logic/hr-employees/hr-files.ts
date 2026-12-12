@@ -7,7 +7,6 @@ import {
   HR_FILE_UPLOAD_URL_EXPIRY_SECONDS,
   AppraisalStatus,
   HrAuditStatus,
-  HrDocumentRevisionStatus,
   OPEN_NCR_STATUSES,
   HrFileOwnerType,
   HrFileStatus,
@@ -23,7 +22,6 @@ import {
   DisciplinaryActions,
   EmployeeCompetences,
   HrAudits,
-  HrDocumentRevisions,
   HrFiles,
   Ncrs,
   TrainingSessions,
@@ -62,15 +60,6 @@ interface OwnerRule {
 const OWNERS: Record<HrFileOwnerTypeValue, OwnerRule> = {
   [HrFileOwnerType.COMPETENCE]: { collection: EmployeeCompetences },
   [HrFileOwnerType.TRAINING_SESSION]: { collection: TrainingSessions },
-  // A revision's files are what gets approved: they are fixed once submitted.
-  [HrFileOwnerType.DOCUMENT_REVISION]: {
-    collection: HrDocumentRevisions,
-    assertWritable: owner => {
-      if ((owner as { status?: string }).status !== HrDocumentRevisionStatus.DRAFT) {
-        throw hrError('CONFLICT', "A revision's files can only change while it is a draft.");
-      }
-    },
-  },
   [HrFileOwnerType.APPRAISAL]: {
     collection: Appraisals,
     assertWritable: owner => {

@@ -91,9 +91,9 @@ type LeaveBalanceType {
 
 extend type Query {
   allLeaveTypes: [LeaveTypeType]
-    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES, HR_VIEW_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_MANAGE_EMPLOYEES_SETUP_DATA])
   leaveTypeById(_id: String!): LeaveTypeType
-    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES, HR_VIEW_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_TIME_ATTENDANCE, HR_MANAGE_LEAVES, HR_APPROVE_LEAVES, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_MANAGE_EMPLOYEES_SETUP_DATA])
 
   pagedLeaveRequests(
     personId: String

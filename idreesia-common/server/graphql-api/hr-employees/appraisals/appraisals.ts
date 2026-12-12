@@ -105,7 +105,7 @@ type PagedHrAppraisalType {
 
 extend type Query {
   allAppraisalTemplates: [AppraisalTemplateType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_REVIEW_APPRAISALS, HR_VIEW_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_REVIEW_APPRAISALS, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_MANAGE_EMPLOYEES_SETUP_DATA])
   pagedAppraisals(
     statuses: [String]
     type: String

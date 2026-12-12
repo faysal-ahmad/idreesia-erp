@@ -1,12 +1,8 @@
-import {
-  AcknowledgementMethod,
-  HrFileOwnerType,
-} from 'meteor/idreesia-common/constants/hr/qms';
-import { HrDocumentRevisions, HrFiles } from 'meteor/idreesia-common/server/collections/hr';
+import { AcknowledgementMethod } from 'meteor/idreesia-common/constants/hr/qms';
+import { HrDocumentRevisions } from 'meteor/idreesia-common/server/collections/hr';
 
 import { hrError } from '../hr-common/errors';
 import { getPersonHrDocuments, recordHrDocumentAcknowledgements } from './documents';
-import { getHrFileDownload, listHrFiles, type HrFileDownload } from './hr-files';
 import {
   getCurrentEmployeePerson,
   karachiDate,
@@ -17,17 +13,10 @@ import {
 /*
  * Employee self-service: the controlled documents that apply to the
  * signed-in employee (through their job or by name). They read the current
- * revision's files and acknowledge it themselves ('self'), the same record HR
- * makes when it records an acknowledgement for them.
+ * revision's text (English, and Urdu when there is one) and acknowledge it
+ * themselves ('self'), the same record HR makes when it records an
+ * acknowledgement for them.
  */
-
-export interface MyHrDocumentFile {
-  _id: string;
-  name: string;
-  fileName: string;
-  mimeType: string;
-  size: number;
-}
 
 export interface MyHrDocument {
   documentId: string;
@@ -45,7 +34,9 @@ export interface MyHrDocument {
 }
 
 export interface MyHrDocumentDetail extends MyHrDocument {
-  files: MyHrDocumentFile[];
+  /** The current revision's text in Markdown: English, and Urdu when there is one. */
+  englishContent: string | null;
+  urduContent: string | null;
 }
 
 type PersonDocumentEntry = Awaited<ReturnType<typeof getPersonHrDocuments>>[number];
@@ -96,7 +87,7 @@ async function findMyDocument(personId: string, documentId: string) {
   return entries.find(entry => entry.documentId === documentId) ?? null;
 }
 
-/** One of the employee's documents, with its current revision's files. */
+/** One of the employee's documents, with its current revision's text in both languages. */
 export async function getMyHrDocument(
   user: SelfServiceUser | null | undefined,
   documentId: string
@@ -106,19 +97,13 @@ export async function getMyHrDocument(
   const entry = await findMyDocument(person._id, documentId);
   if (!entry) return null;
   const [document] = await toMyHrDocuments([entry]);
-  const files = await listHrFiles(
-    HrFileOwnerType.DOCUMENT_REVISION,
-    entry.document.currentRevisionId as string
-  );
+  const revision = await HrDocumentRevisions.findOneAsync(entry.document.currentRevisionId as string, {
+    fields: { englishContent: 1, urduContent: 1 },
+  });
   return {
     ...document,
-    files: files.map(file => ({
-      _id: file._id,
-      name: file.name,
-      fileName: file.fileName,
-      mimeType: file.mimeType,
-      size: file.size,
-    })),
+    englishContent: revision?.englishContent ?? null,
+    urduContent: revision?.urduContent ?? null,
   };
 }
 
@@ -140,23 +125,4 @@ export async function acknowledgeMyHrDocument(
     );
   }
   return getMyHrDocument(user, documentId);
-}
-
-/** A link to a file of the current revision of one of the employee's documents. */
-export async function getMyHrDocumentFileDownload(
-  user: SelfServiceUser | null | undefined,
-  documentId: string,
-  fileId: string
-): Promise<HrFileDownload | null> {
-  const person = await getCurrentEmployeePerson(user);
-  if (!person) return null;
-  const entry = await findMyDocument(person._id, documentId);
-  if (!entry) return null;
-  const file = await HrFiles.findOneAsync({
-    _id: { $eq: fileId },
-    ownerType: HrFileOwnerType.DOCUMENT_REVISION,
-    ownerId: entry.document.currentRevisionId as string,
-  });
-  if (!file) return null;
-  return getHrFileDownload(fileId, { inline: true });
 }

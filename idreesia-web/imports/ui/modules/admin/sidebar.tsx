@@ -36,7 +36,10 @@ const menuItems = [
   {
     key: 'configuration',
     label: 'Configuration',
-    children: [{ key: 'facial-recognition', label: 'Facial Recognition' }],
+    children: [
+      { key: 'facial-recognition', label: 'Facial Recognition' },
+      { key: 'ai-settings', label: 'AI Settings' },
+    ],
   },
   {
     key: 'deleted-data',
@@ -135,6 +138,12 @@ const menuRouteMatches: MenuRouteMatch[] = [
     openKeys: ['configuration'],
     subModuleName: SubModuleNames.facialRecognition,
     matches: (pathname) => isPath(pathname, paths.facialRecognitionPath),
+  },
+  {
+    key: 'ai-settings',
+    openKeys: ['configuration'],
+    subModuleName: SubModuleNames.aiSettings,
+    matches: (pathname) => isPath(pathname, paths.aiSettingsPath),
   },
   {
     key: 'deleted-people',
@@ -267,6 +276,10 @@ const Sidebar = ({ history }: SidebarProps) => {
 
       case 'facial-recognition':
         history.push(paths.facialRecognitionPath);
+        break;
+
+      case 'ai-settings':
+        history.push(paths.aiSettingsPath);
         break;
 
       case 'job-definitions':

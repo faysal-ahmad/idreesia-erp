@@ -52,10 +52,10 @@ const NcrModal = ({ open, ncr, onClose, onCreated }: Props) => {
   const [form] = Form.useForm<FormValues>();
   const { allJobs } = useAllJobs();
   const { canSeeRestrictedCapa } = useQmsAccess();
+  const isNew = !ncr?._id;
   const options = { refetchQueries: NCR_REFETCH_QUERIES };
   const [createNcr, { loading: creating }] = useMutation(CREATE_NCR, options);
   const [updateNcr, { loading: updating }] = useMutation(UPDATE_NCR, options);
-  const isNew = !ncr?._id;
 
   useEffect(() => {
     if (!open) return;

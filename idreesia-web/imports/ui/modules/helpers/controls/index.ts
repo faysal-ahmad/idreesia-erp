@@ -34,3 +34,6 @@ export {
 } from './sortable-column-header/header';
 export * from './location-picker';
 export * from './committee-picker';
+
+export { default as MarkdownEditor } from './markdown-editor/markdown-editor';
+export type { MarkdownEditorProps } from './markdown-editor/markdown-editor';

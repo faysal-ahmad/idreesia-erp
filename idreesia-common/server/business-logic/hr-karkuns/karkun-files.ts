@@ -6,7 +6,6 @@ import {
   KARKUN_FILE_DOWNLOAD_URL_EXPIRY_SECONDS,
   KARKUN_FILE_UPLOAD_URL_EXPIRY_SECONDS,
   KarkunAuditStatus,
-  KarkunDocumentRevisionStatus,
   KarkunFileOwnerType,
   KarkunFileStatus,
   MAX_KARKUN_FILE_SIZE,
@@ -20,7 +19,6 @@ import {
 import {
   KarkunAudits,
   KarkunCompetences,
-  KarkunDocumentRevisions,
   KarkunFiles,
   KarkunNcrs,
   KarkunTrainingSessions,
@@ -61,15 +59,6 @@ interface OwnerRule {
 const OWNERS: Record<KarkunFileOwnerTypeValue, OwnerRule> = {
   [KarkunFileOwnerType.COMPETENCE]: { collection: KarkunCompetences },
   [KarkunFileOwnerType.TRAINING_SESSION]: { collection: KarkunTrainingSessions },
-  // A revision's files are what gets approved: they are fixed once submitted.
-  [KarkunFileOwnerType.DOCUMENT_REVISION]: {
-    collection: KarkunDocumentRevisions,
-    assertWritable: owner => {
-      if ((owner as { status?: string }).status !== KarkunDocumentRevisionStatus.DRAFT) {
-        throw hrError('CONFLICT', "A revision's files can only change while it is a draft.");
-      }
-    },
-  },
   [KarkunFileOwnerType.NCR]: {
     collection: KarkunNcrs,
     assertWritable: owner => {

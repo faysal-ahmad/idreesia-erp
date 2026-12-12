@@ -106,7 +106,7 @@ type HrKarkunTrainingNeedType {
 
 extend type Query {
   allHrKarkunTrainingCourses: [HrKarkunTrainingCourseType]
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_TRAINING, HR_MANAGE_KARKUNS_SETUP_DATA])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_VIEW_KARKUNS_SETUP_DATA, HR_MANAGE_KARKUNS_SETUP_DATA])
 
   pagedHrKarkunTrainingSessions(
     statuses: [String]
@@ -116,15 +116,15 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedHrKarkunTrainingSessionType
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
   hrKarkunTrainingSessionById(_id: String!): HrKarkunTrainingSessionType
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
   # Every session the karkun was on, newest first.
   hrKarkunTrainingSessionsByPersonId(personId: String!): [HrKarkunTrainingSessionType]
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
   # Empty dutyId means every duty that requires something.
   hrKarkunTrainingNeeds(dutyId: String): [HrKarkunTrainingNeedType]
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
 
   # Karkuns of Multan, to add to a training session.
   pagedHrKarkunTrainingKarkuns(
@@ -134,7 +134,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   # Karkuns of Multan, to pick an internal trainer.
   pagedHrKarkunTrainingTrainers(
     name: String
@@ -143,7 +143,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -180,7 +180,7 @@ extend type Mutation {
     remarks: String
     attendeePersonIds: [String]
   ): HrKarkunTrainingSessionType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   updateHrKarkunTrainingSession(
     _id: String!
     version: Int!
@@ -192,11 +192,11 @@ extend type Mutation {
     venue: String
     remarks: String
   ): HrKarkunTrainingSessionType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   addHrKarkunTrainingAttendees(_id: String!, personIds: [String]!): HrKarkunTrainingSessionType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   removeHrKarkunTrainingAttendee(_id: String!, personId: String!): HrKarkunTrainingSessionType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   # Records every attendee's attendance and result; those who passed get the
   # course's competencies.
   completeHrKarkunTrainingSession(
@@ -204,8 +204,8 @@ extend type Mutation {
     version: Int!
     results: [HrKarkunTrainingAttendeeResultInput]!
   ): HrKarkunTrainingSessionType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   cancelHrKarkunTrainingSession(_id: String!, cancellationReason: String): HrKarkunTrainingSessionType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
 }
 `;

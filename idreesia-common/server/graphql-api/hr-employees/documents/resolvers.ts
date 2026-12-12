@@ -4,7 +4,7 @@ import {
   HrDocumentRevisions,
   HrDocuments,
 } from 'meteor/idreesia-common/server/collections/hr';
-import { HrDocumentStatus, HrFileOwnerType } from 'meteor/idreesia-common/constants/hr/qms';
+import { HrDocumentStatus } from 'meteor/idreesia-common/constants/hr/qms';
 import {
   approveHrDocumentRevision,
   countPendingHrDocumentRevisions,
@@ -20,6 +20,7 @@ import {
   recordHrDocumentReview,
   removeHrDocumentAcknowledgement,
   returnHrDocumentRevision,
+  saveHrDocumentRevisionContent,
   searchHrDocuments,
   searchPendingHrDocumentRevisions,
   setHrDocumentAssignments,
@@ -28,7 +29,6 @@ import {
   updateHrDocumentRevision,
   withdrawHrDocumentRevision,
 } from 'meteor/idreesia-common/server/business-logic/hr-employees/documents';
-import { countHrFiles } from 'meteor/idreesia-common/server/business-logic/hr-employees/hr-files';
 import {
   searchHrCurrentEmployees,
   searchHrPickerKarkuns,
@@ -64,8 +64,8 @@ const resolvers: ResolverMap = {
   },
 
   HrDocumentRevisionType: {
-    fileCount: async revision =>
-      (await countHrFiles(HrFileOwnerType.DOCUMENT_REVISION, [revision._id])).get(revision._id) ?? 0,
+    hasContent: async revision => !!revision.englishContent,
+    hasUrduContent: async revision => !!revision.urduContent,
     document: async (revision, args, { loaders }) => loaders.hr.hrDocuments.load(revision.documentId),
   },
 
@@ -105,7 +105,13 @@ const resolvers: ResolverMap = {
       createHrDocumentRevision(documentId, changeSummary, user),
     updateHrDocumentRevision: async (obj, { _id, changeSummary }, { user }) =>
       updateHrDocumentRevision(_id, changeSummary, user),
-    submitHrDocumentRevision: async (obj, { _id }, { user }) => submitHrDocumentRevision(_id, user),
+    saveHrDocumentRevisionContent: async (
+      obj,
+      { _id, version, englishContent, urduContent, inSync },
+      { user }
+    ) => saveHrDocumentRevisionContent(_id, version, englishContent, urduContent, user, !!inSync),
+    submitHrDocumentRevision: async (obj, { _id, changeSummary }, { user }) =>
+      submitHrDocumentRevision(_id, user, changeSummary),
     withdrawHrDocumentRevision: async (obj, { _id }, { user }) =>
       withdrawHrDocumentRevision(_id, user),
     returnHrDocumentRevision: async (obj, { _id, returnReason }, { user }) =>

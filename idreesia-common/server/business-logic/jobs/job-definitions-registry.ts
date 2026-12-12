@@ -4,6 +4,8 @@ import { format, startOfMonth } from 'date-fns';
 import { createMonthlySalaries } from 'meteor/idreesia-common/server/business-logic/hr-employees/create-monthly-salaries';
 import { createTodayEmployeeDayAttendances } from 'meteor/idreesia-common/server/business-logic/hr-employees/employee-roster';
 import { markEmployeeAbsences } from 'meteor/idreesia-common/server/business-logic/hr-employees/employee-absences';
+import { runNightlySopRuleCheck } from 'meteor/idreesia-common/server/business-logic/hr-employees-ai/sop-rules';
+import { runNightlySopRuleCheck as runNightlyKarkunSopRuleCheck } from 'meteor/idreesia-common/server/business-logic/hr-karkuns-ai/sop-rules';
 import { backfillImageVectorData } from 'meteor/idreesia-common/server/business-logic/common/backfill-image-vector-data';
 import { publishExpiringLockNotifications } from 'meteor/idreesia-common/server/business-logic/dms';
 import { purgeNotifications } from 'meteor/idreesia-common/server/headless';
@@ -88,6 +90,28 @@ const JOB_DEFINITIONS_REGISTRY: JobDefinitionSeed[] = [
         undefined,
         createProgressReporter(agendaJob)
       );
+    },
+  },
+  {
+    name: 'check-sop-rules',
+    displayName: 'Check SOP Compliance Rules',
+    // After the night's attendance jobs: checks the approved SOP rules (no AI)
+    // and updates their findings. Does nothing while SOP rules are turned off.
+    defaultSchedule: '30 4 * * *',
+    handler: async () => {
+      const systemUser = await getSystemUser();
+      await runNightlySopRuleCheck(systemUser);
+    },
+  },
+  {
+    name: 'check-karkun-sop-rules',
+    displayName: 'Check Karkun SOP Compliance Rules',
+    // After the employee SOP rules: checks the approved karkun SOP rules (no
+    // AI) and updates their findings.
+    defaultSchedule: '45 4 * * *',
+    handler: async () => {
+      const systemUser = await getSystemUser();
+      await runNightlyKarkunSopRuleCheck(systemUser);
     },
   },
   {

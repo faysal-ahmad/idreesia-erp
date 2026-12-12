@@ -67,22 +67,23 @@ type DutyAttendanceSheetRowType {
 
 extend type Query {
   dutyPlanWeek(dutyId: String!, locationId: String!): DutyPlanWeekType
-    @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_TIME_ATTENDANCE, HR_MANAGE_KARKUNS])
   dutyPlanDays(
     dutyId: String!
     locationId: String!
     startDate: String!
   ): DutyPlanDaysType
-    @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_TIME_ATTENDANCE, HR_MANAGE_KARKUNS])
   dutyAttendanceSheet(
     month: String!
     dutyId: String!
     locationId: String
     shiftId: String
   ): [DutyAttendanceSheetRowType]
-    @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_TIME_ATTENDANCE, HR_MANAGE_KARKUNS])
+  # The karkun page's Attendance Sheets tab: attendance permission only.
   karkunDutyAttendanceSheet(karkunId: String!): [DutyAttendanceSheetRowType]
-    @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_TIME_ATTENDANCE])
 }
 
 extend type Mutation {

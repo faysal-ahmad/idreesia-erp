@@ -1,0 +1,95 @@
+/* Markdown rendered by MarkdownText: AI answers and controlled documents. */
+
+.hr-markdown {
+  overflow-wrap: anywhere;
+}
+
+.hr-markdown > :first-child {
+  margin-top: 0;
+}
+
+.hr-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.hr-markdown p {
+  margin: 0 0 8px;
+}
+
+.hr-markdown ul,
+.hr-markdown ol {
+  margin: 0 0 8px;
+  padding-left: 24px;
+}
+
+.hr-markdown table {
+  margin: 8px 0;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.hr-markdown th,
+.hr-markdown td {
+  padding: 4px 10px;
+  border: 1px solid #cfd4dc;
+  text-align: left;
+  vertical-align: top;
+}
+
+.hr-markdown th {
+  background: #f3f4f6;
+  color: #344054;
+  font-weight: 600;
+}
+
+.hr-markdown code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #f3f4f6;
+  font-size: 12px;
+}
+
+.hr-markdown blockquote {
+  margin: 0 0 8px;
+  padding: 2px 12px;
+  border-left: 3px solid #d0d5dd;
+  color: #475467;
+}
+
+/* A whole document (SOP, policy...): roomier, with section headings. */
+.hr-markdown-document {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.hr-markdown-document h1,
+.hr-markdown-document h2 {
+  margin: 20px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #eaecf0;
+  color: #101828;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.hr-markdown-document h3,
+.hr-markdown-document h4 {
+  margin: 16px 0 6px;
+  color: #101828;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hr-markdown-document p,
+.hr-markdown-document ul,
+.hr-markdown-document ol {
+  margin-bottom: 10px;
+}
+
+/* Right-to-left text (Urdu documents). */
+.hr-markdown.hr-markdown-rtl {
+  text-align: right;
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Naskh Arabic', serif;
+  font-size: 16px;
+  line-height: 2.1;
+}

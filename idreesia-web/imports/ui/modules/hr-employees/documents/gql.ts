@@ -13,6 +13,8 @@ import type {
   HrDocumentAcknowledgementStatusQueryVariables,
   HrDocumentByIdQuery,
   HrDocumentByIdQueryVariables,
+  HrDocumentRevisionContentQuery,
+  HrDocumentRevisionContentQueryVariables,
   HrDocumentsByPersonIdQuery,
   HrDocumentsByPersonIdQueryVariables,
   MarkHrDocumentObsoleteMutation,
@@ -31,6 +33,10 @@ import type {
   RemoveHrDocumentAcknowledgementMutationVariables,
   ReturnHrDocumentRevisionMutation,
   ReturnHrDocumentRevisionMutationVariables,
+  ReviewHrDocumentContentMutation,
+  ReviewHrDocumentContentMutationVariables,
+  SaveHrDocumentRevisionContentMutation,
+  SaveHrDocumentRevisionContentMutationVariables,
   SetHrDocumentAssignmentsMutation,
   SetHrDocumentAssignmentsMutationVariables,
   SubmitHrDocumentRevisionMutation,
@@ -67,7 +73,7 @@ const REVISION_FIELDS = gql`
     withdrawnAt
     withdrawnBy
     version
-    fileCount
+    hasContent
     createdAt
     createdBy
     updatedAt
@@ -102,6 +108,7 @@ const DOCUMENT_SUMMARY_FIELDS = gql`
     currentRevision {
       _id
       revisionNo
+      hasContent
     }
   }
 `;
@@ -351,8 +358,8 @@ export const SUBMIT_HR_DOCUMENT_REVISION: TypedDocumentNode<
   SubmitHrDocumentRevisionMutation,
   SubmitHrDocumentRevisionMutationVariables
 > = gql`
-  mutation submitHrDocumentRevision($_id: String!) {
-    submitHrDocumentRevision(_id: $_id) {
+  mutation submitHrDocumentRevision($_id: String!, $changeSummary: String) {
+    submitHrDocumentRevision(_id: $_id, changeSummary: $changeSummary) {
       ...HrDocumentRevisionFields
     }
   }
@@ -499,8 +506,77 @@ export const hrDocumentOwnerSource: PersonSearchSource<PagedHrDocumentOwnersQuer
 };
 
 /** Queries to refetch after a document changes. */
+// ---------------------------------------------------------------------------
+// A revision's Markdown text, in English and Urdu
+// ---------------------------------------------------------------------------
+
+export const HR_DOCUMENT_REVISION_CONTENT: TypedDocumentNode<
+  HrDocumentRevisionContentQuery,
+  HrDocumentRevisionContentQueryVariables
+> = gql`
+  query hrDocumentRevisionContent($_id: String!) {
+    hrDocumentRevisionById(_id: $_id) {
+      ...HrDocumentRevisionFields
+      englishContent
+      urduContent
+      englishUpdatedAt
+      urduUpdatedAt
+      document {
+        _id
+        documentNo
+        title
+        category
+        status
+        currentRevisionId
+      }
+    }
+  }
+  ${REVISION_FIELDS}
+`;
+
+export const SAVE_HR_DOCUMENT_REVISION_CONTENT: TypedDocumentNode<
+  SaveHrDocumentRevisionContentMutation,
+  SaveHrDocumentRevisionContentMutationVariables
+> = gql`
+  mutation saveHrDocumentRevisionContent(
+    $_id: String!
+    $version: Int!
+    $englishContent: String
+    $urduContent: String
+    $inSync: Boolean
+  ) {
+    saveHrDocumentRevisionContent(
+      _id: $_id
+      version: $version
+      englishContent: $englishContent
+      urduContent: $urduContent
+      inSync: $inSync
+    ) {
+      ...HrDocumentRevisionFields
+      englishContent
+      urduContent
+      englishUpdatedAt
+      urduUpdatedAt
+    }
+  }
+  ${REVISION_FIELDS}
+`;
+
+export const REVIEW_HR_DOCUMENT_CONTENT: TypedDocumentNode<
+  ReviewHrDocumentContentMutation,
+  ReviewHrDocumentContentMutationVariables
+> = gql`
+  mutation reviewHrDocumentContent($documentId: String!, $content: String!, $language: String) {
+    reviewHrDocumentContent(documentId: $documentId, content: $content, language: $language) {
+      review
+      warning
+    }
+  }
+`;
+
 export const DOCUMENT_REFETCH_QUERIES = [
   'pagedHrDocuments',
+  'hrDocumentRevisionContent',
   'allHrDocuments',
   'hrDocumentById',
   'hrDocumentAcknowledgementStatus',

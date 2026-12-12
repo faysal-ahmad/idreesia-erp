@@ -127,17 +127,17 @@ type HrKarkunQmsSettingsType {
 
 extend type Query {
   allHrKarkunCompetencies: [HrKarkunCompetencyType]
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_MANAGE_KARKUNS_SETUP_DATA])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_VIEW_KARKUNS_SETUP_DATA, HR_MANAGE_KARKUNS_SETUP_DATA])
 
   # Every record of the karkun, current and superseded.
   hrKarkunCompetencesByPersonId(personId: String!): [HrKarkunCompetenceType]
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
   # Where the karkun stands against each requirement of their duties.
   hrKarkunCompetenceGaps(personId: String!): [HrKarkunCompetenceCellType]
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
   # Empty dutyIds means every duty that requires something.
   hrKarkunSkillsMatrix(dutyIds: [String], teamId: String): HrKarkunSkillsMatrixType
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
   # Current records of karkuns expired or expiring within the days.
   pagedHrKarkunExpiringCompetences(
     withinDays: Int
@@ -145,13 +145,13 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedHrKarkunCompetenceType
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
   # The duty roster's warnings for the karkuns shown on it.
   hrKarkunDutyCompetenceWarnings(dutyId: String!, karkunIds: [String]!): [HrKarkunDutyCompetenceWarningType]
-    @checkPermissions(permissions: [HR_VIEW_KARKUNS, HR_MANAGE_KARKUNS])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_TIME_ATTENDANCE, HR_MANAGE_KARKUNS])
 
   hrKarkunQmsSettings: HrKarkunQmsSettingsType
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_MANAGE_KARKUNS_SETUP_DATA])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_VIEW_KARKUNS_SETUP_DATA, HR_MANAGE_KARKUNS_SETUP_DATA])
 }
 
 extend type Mutation {
@@ -191,7 +191,7 @@ extend type Mutation {
     expiresOn: String
     remarks: String
   ): HrKarkunCompetenceType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   updateHrKarkunCompetence(
     _id: String!
     level: Int!
@@ -199,11 +199,11 @@ extend type Mutation {
     expiresOn: String
     remarks: String
   ): HrKarkunCompetenceType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   verifyHrKarkunCompetence(_id: String!): HrKarkunCompetenceType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   removeHrKarkunCompetence(_id: String!): Boolean
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_COMPETENCE])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
 
   updateHrKarkunQmsSettings(expiryWarningDays: Int!): HrKarkunQmsSettingsType
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])

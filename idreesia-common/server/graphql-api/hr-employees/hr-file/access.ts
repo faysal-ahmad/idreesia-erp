@@ -27,10 +27,6 @@ export const HR_FILE_PERMISSIONS: Record<
     view: [P.HR_VIEW_QMS, P.HR_MANAGE_QMS],
     manage: [P.HR_MANAGE_QMS],
   },
-  [HrFileOwnerType.DOCUMENT_REVISION]: {
-    view: [P.HR_VIEW_QMS, P.HR_MANAGE_QMS, P.HR_APPROVE_DOCUMENTS],
-    manage: [P.HR_MANAGE_QMS],
-  },
   [HrFileOwnerType.APPRAISAL]: {
     view: [P.HR_VIEW_QMS, P.HR_MANAGE_QMS, P.HR_REVIEW_APPRAISALS],
     manage: [P.HR_MANAGE_QMS],

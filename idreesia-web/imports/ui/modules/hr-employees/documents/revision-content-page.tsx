@@ -251,6 +251,8 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
         version: revision.version as number,
         englishContent: texts.en || null,
         urduContent: texts.ur || null,
+        // Neither language changed since one was made to match the other.
+        inSync: !!changedAt.en && changedAt.en === changedAt.ur,
       },
     });
     setUndoTexts({ en: null, ur: null });
@@ -345,6 +347,9 @@ const RevisionContentPage = ({ match, history, location }: Props) => {
     const done = result as { content?: string; warning?: string | null } | null;
     if (done?.content) {
       replaceText(to, done.content);
+      // The two languages now match, so neither is behind the other.
+      const matchedAt = Date.now();
+      setChangedAt({ en: matchedAt, ur: matchedAt });
       setLanguage(to);
       message.success(`The ${HrDocumentLanguageNames[to]} text was updated. Check it before saving.`, 4);
       if (done.warning) message.warning(done.warning, 6);

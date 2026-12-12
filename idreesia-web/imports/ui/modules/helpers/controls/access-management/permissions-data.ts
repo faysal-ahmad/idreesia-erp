@@ -174,6 +174,16 @@ export const HrKarkunsPermissionsData: PermissionNode = {
       ],
     },
     {
+      title: 'AI Assistant',
+      key: 'module-hr-karkuns-ai',
+      children: [
+        {
+          title: 'Use AI Assistant',
+          key: PermissionConstants.HR_KARKUNS_USE_AI_ASSISTANT,
+        },
+      ],
+    },
+    {
       title: 'Setup Data',
       key: 'module-hr-karkuns-setup-data',
       children: [

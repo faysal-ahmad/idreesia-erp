@@ -188,6 +188,14 @@ export type ResolversTypes = ResolversObject<{
   HrFileType: ResolverTypeWrapper<Types.HrFileType>;
   HrFileUploadType: ResolverTypeWrapper<Types.HrFileUploadType>;
   HrGroupMember: ResolverTypeWrapper<Types.HrGroupMember>;
+  HrKarkunAiConversationType: ResolverTypeWrapper<Types.HrKarkunAiConversationType>;
+  HrKarkunAiDocumentReviewType: ResolverTypeWrapper<Types.HrKarkunAiDocumentReviewType>;
+  HrKarkunAiMessageType: ResolverTypeWrapper<Types.HrKarkunAiMessageType>;
+  HrKarkunAiQueryLogType: ResolverTypeWrapper<Types.HrKarkunAiQueryLogType>;
+  HrKarkunAiQueryResultType: ResolverTypeWrapper<Types.HrKarkunAiQueryResultType>;
+  HrKarkunAiStatusType: ResolverTypeWrapper<Types.HrKarkunAiStatusType>;
+  HrKarkunAiViewFieldType: ResolverTypeWrapper<Types.HrKarkunAiViewFieldType>;
+  HrKarkunAiViewType: ResolverTypeWrapper<Types.HrKarkunAiViewType>;
   HrKarkunAuditChecklistItemInput: Types.HrKarkunAuditChecklistItemInput;
   HrKarkunAuditChecklistItemType: ResolverTypeWrapper<Types.HrKarkunAuditChecklistItemType>;
   HrKarkunAuditChecklistType: ResolverTypeWrapper<Types.HrKarkunAuditChecklistType>;
@@ -236,6 +244,15 @@ export type ResolversTypes = ResolversObject<{
   HrKarkunServiceTrainingType: ResolverTypeWrapper<Types.HrKarkunServiceTrainingType>;
   HrKarkunSkillsMatrixRowType: ResolverTypeWrapper<Types.HrKarkunSkillsMatrixRowType>;
   HrKarkunSkillsMatrixType: ResolverTypeWrapper<Types.HrKarkunSkillsMatrixType>;
+  HrKarkunSopFindingType: ResolverTypeWrapper<Types.HrKarkunSopFindingType>;
+  HrKarkunSopRuleCheckRunType: ResolverTypeWrapper<Types.HrKarkunSopRuleCheckRunType>;
+  HrKarkunSopRuleExtractionType: ResolverTypeWrapper<Types.HrKarkunSopRuleExtractionType>;
+  HrKarkunSopRuleInput: Types.HrKarkunSopRuleInput;
+  HrKarkunSopRuleParamsInput: Types.HrKarkunSopRuleParamsInput;
+  HrKarkunSopRuleParamsType: ResolverTypeWrapper<Types.HrKarkunSopRuleParamsType>;
+  HrKarkunSopRuleProposalType: ResolverTypeWrapper<Types.HrKarkunSopRuleProposalType>;
+  HrKarkunSopRuleTestType: ResolverTypeWrapper<Types.HrKarkunSopRuleTestType>;
+  HrKarkunSopRuleType: ResolverTypeWrapper<Types.HrKarkunSopRuleType>;
   HrKarkunTrainingAttendeeResultInput: Types.HrKarkunTrainingAttendeeResultInput;
   HrKarkunTrainingAttendeeType: ResolverTypeWrapper<Types.HrKarkunTrainingAttendeeType>;
   HrKarkunTrainingCourseCompetencyInput: Types.HrKarkunTrainingCourseCompetencyInput;
@@ -362,6 +379,7 @@ export type ResolversTypes = ResolversObject<{
   PagedHrKarkunCompetenceType: ResolverTypeWrapper<Types.PagedHrKarkunCompetenceType>;
   PagedHrKarkunDocumentType: ResolverTypeWrapper<Types.PagedHrKarkunDocumentType>;
   PagedHrKarkunNcrType: ResolverTypeWrapper<Types.PagedHrKarkunNcrType>;
+  PagedHrKarkunSopFindingType: ResolverTypeWrapper<Types.PagedHrKarkunSopFindingType>;
   PagedHrKarkunTrainingSessionType: ResolverTypeWrapper<Types.PagedHrKarkunTrainingSessionType>;
   PagedHrLoanType: ResolverTypeWrapper<Types.PagedHrLoanType>;
   PagedHrLoanWriteOffType: ResolverTypeWrapper<Types.PagedHrLoanWriteOffType>;
@@ -751,6 +769,14 @@ export type ResolversParentTypes = ResolversObject<{
   HrFileType: Types.HrFileType;
   HrFileUploadType: Types.HrFileUploadType;
   HrGroupMember: Types.HrGroupMember;
+  HrKarkunAiConversationType: Types.HrKarkunAiConversationType;
+  HrKarkunAiDocumentReviewType: Types.HrKarkunAiDocumentReviewType;
+  HrKarkunAiMessageType: Types.HrKarkunAiMessageType;
+  HrKarkunAiQueryLogType: Types.HrKarkunAiQueryLogType;
+  HrKarkunAiQueryResultType: Types.HrKarkunAiQueryResultType;
+  HrKarkunAiStatusType: Types.HrKarkunAiStatusType;
+  HrKarkunAiViewFieldType: Types.HrKarkunAiViewFieldType;
+  HrKarkunAiViewType: Types.HrKarkunAiViewType;
   HrKarkunAuditChecklistItemInput: Types.HrKarkunAuditChecklistItemInput;
   HrKarkunAuditChecklistItemType: Types.HrKarkunAuditChecklistItemType;
   HrKarkunAuditChecklistType: Types.HrKarkunAuditChecklistType;
@@ -799,6 +825,15 @@ export type ResolversParentTypes = ResolversObject<{
   HrKarkunServiceTrainingType: Types.HrKarkunServiceTrainingType;
   HrKarkunSkillsMatrixRowType: Types.HrKarkunSkillsMatrixRowType;
   HrKarkunSkillsMatrixType: Types.HrKarkunSkillsMatrixType;
+  HrKarkunSopFindingType: Types.HrKarkunSopFindingType;
+  HrKarkunSopRuleCheckRunType: Types.HrKarkunSopRuleCheckRunType;
+  HrKarkunSopRuleExtractionType: Types.HrKarkunSopRuleExtractionType;
+  HrKarkunSopRuleInput: Types.HrKarkunSopRuleInput;
+  HrKarkunSopRuleParamsInput: Types.HrKarkunSopRuleParamsInput;
+  HrKarkunSopRuleParamsType: Types.HrKarkunSopRuleParamsType;
+  HrKarkunSopRuleProposalType: Types.HrKarkunSopRuleProposalType;
+  HrKarkunSopRuleTestType: Types.HrKarkunSopRuleTestType;
+  HrKarkunSopRuleType: Types.HrKarkunSopRuleType;
   HrKarkunTrainingAttendeeResultInput: Types.HrKarkunTrainingAttendeeResultInput;
   HrKarkunTrainingAttendeeType: Types.HrKarkunTrainingAttendeeType;
   HrKarkunTrainingCourseCompetencyInput: Types.HrKarkunTrainingCourseCompetencyInput;
@@ -922,6 +957,7 @@ export type ResolversParentTypes = ResolversObject<{
   PagedHrKarkunCompetenceType: Types.PagedHrKarkunCompetenceType;
   PagedHrKarkunDocumentType: Types.PagedHrKarkunDocumentType;
   PagedHrKarkunNcrType: Types.PagedHrKarkunNcrType;
+  PagedHrKarkunSopFindingType: Types.PagedHrKarkunSopFindingType;
   PagedHrKarkunTrainingSessionType: Types.PagedHrKarkunTrainingSessionType;
   PagedHrLoanType: Types.PagedHrLoanType;
   PagedHrLoanWriteOffType: Types.PagedHrLoanWriteOffType;
@@ -2301,6 +2337,65 @@ export type HrGroupMemberResolvers<ContextType = any, ParentType extends Resolve
   username?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
+export type HrKarkunAiConversationTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunAiConversationType'] = ResolversParentTypes['HrKarkunAiConversationType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  messages?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunAiMessageType']>>>, ParentType, ContextType>;
+  title?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type HrKarkunAiDocumentReviewTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunAiDocumentReviewType'] = ResolversParentTypes['HrKarkunAiDocumentReviewType']> = ResolversObject<{
+  review?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  warning?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type HrKarkunAiMessageTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunAiMessageType'] = ResolversParentTypes['HrKarkunAiMessageType']> = ResolversObject<{
+  content?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  queries?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunAiQueryLogType']>>>, ParentType, ContextType>;
+  role?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  views?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunAiViewType']>>>, ParentType, ContextType>;
+}>;
+
+export type HrKarkunAiQueryLogTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunAiQueryLogType'] = ResolversParentTypes['HrKarkunAiQueryLogType']> = ResolversObject<{
+  collection?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  error?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  ms?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  pipeline?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  resultId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  rowCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
+export type HrKarkunAiQueryResultTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunAiQueryResultType'] = ResolversParentTypes['HrKarkunAiQueryResultType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  collection?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  expiresAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  rowCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  rows?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  truncated?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+}>;
+
+export type HrKarkunAiStatusTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunAiStatusType'] = ResolversParentTypes['HrKarkunAiStatusType']> = ResolversObject<{
+  configured?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  queriesConfigured?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+}>;
+
+export type HrKarkunAiViewFieldTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunAiViewFieldType'] = ResolversParentTypes['HrKarkunAiViewFieldType']> = ResolversObject<{
+  field?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  label?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type HrKarkunAiViewTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunAiViewType'] = ResolversParentTypes['HrKarkunAiViewType']> = ResolversObject<{
+  columns?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunAiViewFieldType']>>>, ParentType, ContextType>;
+  personIds?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['String']>>>, ParentType, ContextType>;
+  resultId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  stats?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunAiViewFieldType']>>>, ParentType, ContextType>;
+  title?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  type?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
 export type HrKarkunAuditChecklistItemTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunAuditChecklistItemType'] = ResolversParentTypes['HrKarkunAuditChecklistItemType']> = ResolversObject<{
   _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   autoCheck?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -2447,9 +2542,13 @@ export type HrKarkunDocumentRevisionTypeResolvers<ContextType = any, ParentType 
   changeSummary?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  document?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentType']>, ParentType, ContextType>;
   documentId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   effectiveDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  fileCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  englishContent?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  englishUpdatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  hasContent?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  hasUrduContent?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   returnReason?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   returnedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   returnedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -2460,6 +2559,8 @@ export type HrKarkunDocumentRevisionTypeResolvers<ContextType = any, ParentType 
   supersededAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  urduContent?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  urduUpdatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   version?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   withdrawnAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   withdrawnBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -2813,6 +2914,97 @@ export type HrKarkunSkillsMatrixRowTypeResolvers<ContextType = any, ParentType e
 export type HrKarkunSkillsMatrixTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunSkillsMatrixType'] = ResolversParentTypes['HrKarkunSkillsMatrixType']> = ResolversObject<{
   competencies?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunCompetencyType']>>>, ParentType, ContextType>;
   rows?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunSkillsMatrixRowType']>>>, ParentType, ContextType>;
+}>;
+
+export type HrKarkunSopFindingTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunSopFindingType'] = ResolversParentTypes['HrKarkunSopFindingType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  details?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  dismissReason?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  dismissedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  dismissedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  document?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentType']>, ParentType, ContextType>;
+  documentId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  firstFoundAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  label?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  lastFoundAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  ncr?: Resolver<Types.Maybe<ResolversTypes['HrKarkunNcrType']>, ParentType, ContextType>;
+  ncrId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  refId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  refType?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  ruleId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  ruleTitle?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type HrKarkunSopRuleCheckRunTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunSopRuleCheckRunType'] = ResolversParentTypes['HrKarkunSopRuleCheckRunType']> = ResolversObject<{
+  failed?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  findings?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  rules?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
+export type HrKarkunSopRuleExtractionTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunSopRuleExtractionType'] = ResolversParentTypes['HrKarkunSopRuleExtractionType']> = ResolversObject<{
+  proposals?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunSopRuleProposalType']>>>, ParentType, ContextType>;
+  warning?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type HrKarkunSopRuleParamsTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunSopRuleParamsType'] = ResolversParentTypes['HrKarkunSopRuleParamsType']> = ResolversObject<{
+  courseId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  days?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  documentId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  dutyIds?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['String']>>>, ParentType, ContextType>;
+  months?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  severity?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type HrKarkunSopRuleProposalTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunSopRuleProposalType'] = ResolversParentTypes['HrKarkunSopRuleProposalType']> = ResolversObject<{
+  checkType?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  clause?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  collection?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  description?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  error?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  kind?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  params?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopRuleParamsType']>, ParentType, ContextType>;
+  pipeline?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  testCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  title?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type HrKarkunSopRuleTestTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunSopRuleTestType'] = ResolversParentTypes['HrKarkunSopRuleTestType']> = ResolversObject<{
+  count?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  sample?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['String']>>>, ParentType, ContextType>;
+}>;
+
+export type HrKarkunSopRuleTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunSopRuleType'] = ResolversParentTypes['HrKarkunSopRuleType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  approvedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  approvedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  checkType?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  clause?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  collection?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  description?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  document?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentType']>, ParentType, ContextType>;
+  documentId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  fromAi?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  kind?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  lastError?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  lastFindingCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  lastRunAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  needsReview?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  openFindingCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  params?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopRuleParamsType']>, ParentType, ContextType>;
+  pipeline?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  retiredAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  retiredBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  revisionId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  title?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  version?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
 }>;
 
 export type HrKarkunTrainingAttendeeTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrKarkunTrainingAttendeeType'] = ResolversParentTypes['HrKarkunTrainingAttendeeType']> = ResolversObject<{
@@ -3545,6 +3737,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   approveBonusRun?: Resolver<Types.Maybe<ResolversTypes['BonusRunType']>, ParentType, ContextType, RequireFields<Types.MutationApproveBonusRunArgs, '_id'>>;
   approveHrDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationApproveHrDocumentRevisionArgs, '_id'>>;
   approveHrKarkunDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationApproveHrKarkunDocumentRevisionArgs, '_id'>>;
+  approveHrKarkunSopRule?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopRuleType']>, ParentType, ContextType, RequireFields<Types.MutationApproveHrKarkunSopRuleArgs, '_id' | 'version'>>;
   approveHrLoan?: Resolver<Types.Maybe<ResolversTypes['HrLoanType']>, ParentType, ContextType, RequireFields<Types.MutationApproveHrLoanArgs, '_id'>>;
   approveHrLoanWriteOff?: Resolver<Types.Maybe<ResolversTypes['HrLoanWriteOffType']>, ParentType, ContextType, RequireFields<Types.MutationApproveHrLoanWriteOffArgs, '_id'>>;
   approveHrSopRule?: Resolver<Types.Maybe<ResolversTypes['HrSopRuleType']>, ParentType, ContextType, RequireFields<Types.MutationApproveHrSopRuleArgs, '_id' | 'version'>>;
@@ -3574,6 +3767,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   cancelVisitorStay?: Resolver<Types.Maybe<ResolversTypes['VisitorStayType']>, ParentType, ContextType, RequireFields<Types.MutationCancelVisitorStayArgs, '_id'>>;
   changeEmployeeJob?: Resolver<Types.Maybe<ResolversTypes['HrEmployeeType']>, ParentType, ContextType, RequireFields<Types.MutationChangeEmployeeJobArgs, 'effectiveDate' | 'jobId' | 'personId'>>;
   changeEmployeePay?: Resolver<Types.Maybe<ResolversTypes['HrPayChangeResultType']>, ParentType, ContextType, RequireFields<Types.MutationChangeEmployeePayArgs, 'effectiveMonth' | 'personId' | 'salary'>>;
+  checkHrKarkunSopRules?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopRuleCheckRunType']>, ParentType, ContextType, Partial<Types.MutationCheckHrKarkunSopRulesArgs>>;
   checkHrSopRules?: Resolver<Types.Maybe<ResolversTypes['HrSopRuleCheckRunType']>, ParentType, ContextType, Partial<Types.MutationCheckHrSopRulesArgs>>;
   clearJobDefinitionSchedule?: Resolver<Types.Maybe<ResolversTypes['JobDefinitionType']>, ParentType, ContextType, RequireFields<Types.MutationClearJobDefinitionScheduleArgs, '_id'>>;
   clearLoginBlocks?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationClearLoginBlocksArgs, 'userId'>>;
@@ -3624,6 +3818,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   createHrKarkunFileUpload?: Resolver<Types.Maybe<ResolversTypes['HrKarkunFileUploadType']>, ParentType, ContextType, RequireFields<Types.MutationCreateHrKarkunFileUploadArgs, 'fileName' | 'mimeType' | 'ownerId' | 'ownerType' | 'size'>>;
   createHrKarkunInductionTemplate?: Resolver<Types.Maybe<ResolversTypes['HrKarkunInductionTemplateType']>, ParentType, ContextType, RequireFields<Types.MutationCreateHrKarkunInductionTemplateArgs, 'isActive' | 'items' | 'name'>>;
   createHrKarkunNcr?: Resolver<Types.Maybe<ResolversTypes['HrKarkunNcrType']>, ParentType, ContextType, RequireFields<Types.MutationCreateHrKarkunNcrArgs, 'description' | 'severity' | 'source' | 'title'>>;
+  createHrKarkunSopRules?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunSopRuleType']>>>, ParentType, ContextType, RequireFields<Types.MutationCreateHrKarkunSopRulesArgs, 'documentId' | 'rules'>>;
   createHrKarkunTrainingCourse?: Resolver<Types.Maybe<ResolversTypes['HrKarkunTrainingCourseType']>, ParentType, ContextType, RequireFields<Types.MutationCreateHrKarkunTrainingCourseArgs, 'competencies' | 'deliveryType' | 'isActive' | 'title'>>;
   createHrKarkunTrainingSession?: Resolver<Types.Maybe<ResolversTypes['HrKarkunTrainingSessionType']>, ParentType, ContextType, RequireFields<Types.MutationCreateHrKarkunTrainingSessionArgs, 'courseId' | 'scheduledOn'>>;
   createHrKarkunsUserGroup?: Resolver<Types.Maybe<ResolversTypes['HrUserGroup']>, ParentType, ContextType, RequireFields<Types.MutationCreateHrKarkunsUserGroupArgs, 'name'>>;
@@ -3686,7 +3881,9 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   deleteHrEmployeesUserGroup?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeleteHrEmployeesUserGroupArgs, '_id'>>;
   deleteHrFile?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeleteHrFileArgs, '_id'>>;
   deleteHrKarkun?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationDeleteHrKarkunArgs, '_id'>>;
+  deleteHrKarkunAiConversation?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeleteHrKarkunAiConversationArgs, '_id'>>;
   deleteHrKarkunFile?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeleteHrKarkunFileArgs, '_id'>>;
+  deleteHrKarkunSopRule?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeleteHrKarkunSopRuleArgs, '_id'>>;
   deleteHrKarkunsUserGroup?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeleteHrKarkunsUserGroupArgs, '_id'>>;
   deleteHrSopRule?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeleteHrSopRuleArgs, '_id'>>;
   deleteMehfilCoordinationKarkun?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationDeleteMehfilCoordinationKarkunArgs, '_id'>>;
@@ -3711,11 +3908,13 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   disableCommitteeFeature?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<Types.MutationDisableCommitteeFeatureArgs, 'committeeId' | 'featureKey'>>;
   disableTwoFactor?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationDisableTwoFactorArgs, 'code'>>;
   disburseHrLoan?: Resolver<Types.Maybe<ResolversTypes['HrLoanType']>, ParentType, ContextType, RequireFields<Types.MutationDisburseHrLoanArgs, '_id' | 'disbursedOn'>>;
+  dismissHrKarkunSopFinding?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopFindingType']>, ParentType, ContextType, RequireFields<Types.MutationDismissHrKarkunSopFindingArgs, '_id'>>;
   dismissHrSopFinding?: Resolver<Types.Maybe<ResolversTypes['HrSopFindingType']>, ParentType, ContextType, RequireFields<Types.MutationDismissHrSopFindingArgs, '_id'>>;
   enableCommitteeFeature?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<Types.MutationEnableCommitteeFeatureArgs, 'committeeId' | 'featureKey'>>;
   enableTwoFactor?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationEnableTwoFactorArgs, 'code'>>;
   enrollTrustedDevice?: Resolver<Types.Maybe<ResolversTypes['EnrolledTrustedDeviceType']>, ParentType, ContextType, RequireFields<Types.MutationEnrollTrustedDeviceArgs, 'pin'>>;
   exitEmployee?: Resolver<Types.Maybe<ResolversTypes['HrEmployeeType']>, ParentType, ContextType, RequireFields<Types.MutationExitEmployeeArgs, 'endDate' | 'exitReason' | 'personId'>>;
+  extractHrKarkunSopRules?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopRuleExtractionType']>, ParentType, ContextType, RequireFields<Types.MutationExtractHrKarkunSopRulesArgs, 'documentId'>>;
   extractHrSopRules?: Resolver<Types.Maybe<ResolversTypes['HrSopRuleExtractionType']>, ParentType, ContextType, RequireFields<Types.MutationExtractHrSopRulesArgs, 'documentId'>>;
   fixNameSpelling?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationFixNameSpellingArgs, 'existingSpelling' | 'newSpelling'>>;
   generateSecurityCards?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SecurityCardPersonType']>>>, ParentType, ContextType, RequireFields<Types.MutationGenerateSecurityCardsArgs, 'kind' | 'personIds'>>;
@@ -3726,6 +3925,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   markHrDocumentObsolete?: Resolver<Types.Maybe<ResolversTypes['HrDocumentType']>, ParentType, ContextType, RequireFields<Types.MutationMarkHrDocumentObsoleteArgs, '_id'>>;
   markHrKarkunDocumentObsolete?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentType']>, ParentType, ContextType, RequireFields<Types.MutationMarkHrKarkunDocumentObsoleteArgs, '_id'>>;
   markHrKarkunNcrImplemented?: Resolver<Types.Maybe<ResolversTypes['HrKarkunNcrType']>, ParentType, ContextType, RequireFields<Types.MutationMarkHrKarkunNcrImplementedArgs, '_id'>>;
+  markHrKarkunSopRuleReviewed?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopRuleType']>, ParentType, ContextType, RequireFields<Types.MutationMarkHrKarkunSopRuleReviewedArgs, '_id' | 'version'>>;
   markHrSopRuleReviewed?: Resolver<Types.Maybe<ResolversTypes['HrSopRuleType']>, ParentType, ContextType, RequireFields<Types.MutationMarkHrSopRuleReviewedArgs, '_id' | 'version'>>;
   markNcrImplemented?: Resolver<Types.Maybe<ResolversTypes['NcrType']>, ParentType, ContextType, RequireFields<Types.MutationMarkNcrImplementedArgs, '_id'>>;
   markNotificationsRead?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<Types.MutationMarkNotificationsReadArgs, 'ids'>>;
@@ -3741,6 +3941,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   promoteHrKarkun?: Resolver<Types.Maybe<ResolversTypes['PersonType']>, ParentType, ContextType, RequireFields<Types.MutationPromoteHrKarkunArgs, '_id' | 'cityLocationId'>>;
   promoteMehfilCoordinationKarkun?: Resolver<Types.Maybe<ResolversTypes['PersonType']>, ParentType, ContextType, RequireFields<Types.MutationPromoteMehfilCoordinationKarkunArgs, '_id' | 'cityLocationId'>>;
   raiseHrKarkunNcrFromAuditFinding?: Resolver<Types.Maybe<ResolversTypes['HrKarkunNcrType']>, ParentType, ContextType, RequireFields<Types.MutationRaiseHrKarkunNcrFromAuditFindingArgs, 'auditId' | 'findingId' | 'severity'>>;
+  raiseKarkunNcrFromSopFinding?: Resolver<Types.Maybe<ResolversTypes['HrKarkunNcrType']>, ParentType, ContextType, RequireFields<Types.MutationRaiseKarkunNcrFromSopFindingArgs, '_id' | 'severity'>>;
   raiseNcrFromAuditFinding?: Resolver<Types.Maybe<ResolversTypes['NcrType']>, ParentType, ContextType, RequireFields<Types.MutationRaiseNcrFromAuditFindingArgs, 'auditId' | 'findingId' | 'severity'>>;
   raiseNcrFromSopFinding?: Resolver<Types.Maybe<ResolversTypes['NcrType']>, ParentType, ContextType, RequireFields<Types.MutationRaiseNcrFromSopFindingArgs, '_id' | 'severity'>>;
   reactivateHrDocument?: Resolver<Types.Maybe<ResolversTypes['HrDocumentType']>, ParentType, ContextType, RequireFields<Types.MutationReactivateHrDocumentArgs, '_id'>>;
@@ -3853,6 +4054,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   renameFreeFormCity?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationRenameFreeFormCityArgs, 'existingSpelling' | 'newSpelling'>>;
   renameFreeFormCountry?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationRenameFreeFormCountryArgs, 'existingSpelling' | 'newSpelling'>>;
   reopenHrKarkunInductionItem?: Resolver<Types.Maybe<ResolversTypes['HrKarkunInductionType']>, ParentType, ContextType, RequireFields<Types.MutationReopenHrKarkunInductionItemArgs, '_id' | 'itemId' | 'version'>>;
+  reopenHrKarkunSopFinding?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopFindingType']>, ParentType, ContextType, RequireFields<Types.MutationReopenHrKarkunSopFindingArgs, '_id'>>;
   reopenHrSopFinding?: Resolver<Types.Maybe<ResolversTypes['HrSopFindingType']>, ParentType, ContextType, RequireFields<Types.MutationReopenHrSopFindingArgs, '_id'>>;
   reopenInductionItem?: Resolver<Types.Maybe<ResolversTypes['InductionType']>, ParentType, ContextType, RequireFields<Types.MutationReopenInductionItemArgs, '_id' | 'itemId'>>;
   reopenPurchasingRequisition?: Resolver<Types.Maybe<ResolversTypes['PurchasingRequisition']>, ParentType, ContextType, RequireFields<Types.MutationReopenPurchasingRequisitionArgs, '_id'>>;
@@ -3861,13 +4063,16 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   requestHrLoanWriteOff?: Resolver<Types.Maybe<ResolversTypes['HrLoanWriteOffType']>, ParentType, ContextType, RequireFields<Types.MutationRequestHrLoanWriteOffArgs, 'amount' | 'loanId' | 'reason'>>;
   requestPurchasingPettyCashReplenishment?: Resolver<Types.Maybe<ResolversTypes['PurchasingPettyCashReplenishment']>, ParentType, ContextType, RequireFields<Types.MutationRequestPurchasingPettyCashReplenishmentArgs, 'fundId'>>;
   rerunHrAiQueryResult?: Resolver<Types.Maybe<ResolversTypes['HrAiQueryResultType']>, ParentType, ContextType, RequireFields<Types.MutationRerunHrAiQueryResultArgs, '_id'>>;
+  rerunHrKarkunAiQueryResult?: Resolver<Types.Maybe<ResolversTypes['HrKarkunAiQueryResultType']>, ParentType, ContextType, RequireFields<Types.MutationRerunHrKarkunAiQueryResultArgs, '_id'>>;
   rescheduleHrLoan?: Resolver<Types.Maybe<ResolversTypes['HrLoanType']>, ParentType, ContextType, RequireFields<Types.MutationRescheduleHrLoanArgs, '_id' | 'installmentAmount' | 'startMonth' | 'version'>>;
   resetJobDefinitionSchedule?: Resolver<Types.Maybe<ResolversTypes['JobDefinitionType']>, ParentType, ContextType, RequireFields<Types.MutationResetJobDefinitionScheduleArgs, '_id'>>;
   resetOrgLocationUserPassword?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationResetOrgLocationUserPasswordArgs, 'locationId' | 'password' | 'userId'>>;
   resetTwoFactor?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationResetTwoFactorArgs, 'userId'>>;
   resetUserPassword?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationResetUserPasswordArgs, 'password' | 'userId'>>;
+  restoreHrKarkunSopRule?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopRuleType']>, ParentType, ContextType, RequireFields<Types.MutationRestoreHrKarkunSopRuleArgs, '_id' | 'version'>>;
   restoreHrSopRule?: Resolver<Types.Maybe<ResolversTypes['HrSopRuleType']>, ParentType, ContextType, RequireFields<Types.MutationRestoreHrSopRuleArgs, '_id' | 'version'>>;
   restorePerson?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationRestorePersonArgs, '_id'>>;
+  retireHrKarkunSopRule?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopRuleType']>, ParentType, ContextType, RequireFields<Types.MutationRetireHrKarkunSopRuleArgs, '_id' | 'version'>>;
   retireHrSopRule?: Resolver<Types.Maybe<ResolversTypes['HrSopRuleType']>, ParentType, ContextType, RequireFields<Types.MutationRetireHrSopRuleArgs, '_id' | 'version'>>;
   retryFailedJob?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationRetryFailedJobArgs, '_id'>>;
   returnAppraisal?: Resolver<Types.Maybe<ResolversTypes['HrAppraisalType']>, ParentType, ContextType, RequireFields<Types.MutationReturnAppraisalArgs, '_id' | 'returnReason'>>;
@@ -3876,11 +4081,13 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   returnHrKarkunDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationReturnHrKarkunDocumentRevisionArgs, '_id' | 'returnReason'>>;
   reviewAppraisal?: Resolver<Types.Maybe<ResolversTypes['HrAppraisalType']>, ParentType, ContextType, RequireFields<Types.MutationReviewAppraisalArgs, '_id'>>;
   reviewHrDocumentContent?: Resolver<Types.Maybe<ResolversTypes['HrAiDocumentReviewType']>, ParentType, ContextType, RequireFields<Types.MutationReviewHrDocumentContentArgs, 'content' | 'documentId'>>;
+  reviewHrKarkunDocumentContent?: Resolver<Types.Maybe<ResolversTypes['HrKarkunAiDocumentReviewType']>, ParentType, ContextType, RequireFields<Types.MutationReviewHrKarkunDocumentContentArgs, 'content' | 'documentId'>>;
   revokeUserTrustedDevices?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationRevokeUserTrustedDevicesArgs, 'userId'>>;
   runAuditAutoChecks?: Resolver<Types.Maybe<ResolversTypes['HrAuditType']>, ParentType, ContextType, RequireFields<Types.MutationRunAuditAutoChecksArgs, '_id'>>;
   runHrKarkunAuditAutoChecks?: Resolver<Types.Maybe<ResolversTypes['HrKarkunAuditType']>, ParentType, ContextType, RequireFields<Types.MutationRunHrKarkunAuditAutoChecksArgs, '_id'>>;
   runScheduledJobNow?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationRunScheduledJobNowArgs, 'name'>>;
   saveHrDocumentRevisionContent?: Resolver<Types.Maybe<ResolversTypes['HrDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationSaveHrDocumentRevisionContentArgs, '_id' | 'version'>>;
+  saveHrKarkunDocumentRevisionContent?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationSaveHrKarkunDocumentRevisionContentArgs, '_id' | 'version'>>;
   selectPurchasingQuote?: Resolver<Types.Maybe<ResolversTypes['PurchasingQuote']>, ParentType, ContextType, RequireFields<Types.MutationSelectPurchasingQuoteArgs, '_id'>>;
   sendInboxMessage?: Resolver<Types.Maybe<ResolversTypes['InboxMessageType']>, ParentType, ContextType, RequireFields<Types.MutationSendInboxMessageArgs, 'roomId' | 'text'>>;
   setCommitteeMemberDiscussionAccess?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationSetCommitteeMemberDiscussionAccessArgs, 'committeeId' | 'hasAccess' | 'karkunId'>>;
@@ -3927,6 +4134,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   submitPurchasingRequisition?: Resolver<Types.Maybe<ResolversTypes['PurchasingRequisition']>, ParentType, ContextType, RequireFields<Types.MutationSubmitPurchasingRequisitionArgs, '_id'>>;
   submitStoreRequisition?: Resolver<Types.Maybe<ResolversTypes['PurchasingRequisition']>, ParentType, ContextType, RequireFields<Types.MutationSubmitStoreRequisitionArgs, '_id' | 'physicalStoreId'>>;
   syncOrgLocationObservers?: Resolver<Types.Maybe<ResolversTypes['SyncOrgLocationObserversResult']>, ParentType, ContextType, RequireFields<Types.MutationSyncOrgLocationObserversArgs, 'locationId'>>;
+  testHrKarkunSopRule?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopRuleTestType']>, ParentType, ContextType, RequireFields<Types.MutationTestHrKarkunSopRuleArgs, 'documentId' | 'values'>>;
   testHrSopRule?: Resolver<Types.Maybe<ResolversTypes['HrSopRuleTestType']>, ParentType, ContextType, RequireFields<Types.MutationTestHrSopRuleArgs, 'documentId' | 'values'>>;
   updateAdminFaceRecognitionSettings?: Resolver<Types.Maybe<ResolversTypes['FaceRecognitionSettingsType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateAdminFaceRecognitionSettingsArgs, 'matchThreshold' | 'minDetectionScore' | 'minFacePixels' | 'minFacePose' | 'minMatchMargin' | 'minSharpness'>>;
   updateAdminPeopleRegistrationImageSettings?: Resolver<Types.Maybe<ResolversTypes['PeopleRegistrationImageSettingsType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateAdminPeopleRegistrationImageSettingsArgs, 'minDetectionScore' | 'minFacePixels' | 'minFacePose' | 'minSharpness'>>;
@@ -3967,6 +4175,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   updateHrKarkunNcr?: Resolver<Types.Maybe<ResolversTypes['HrKarkunNcrType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateHrKarkunNcrArgs, '_id' | 'description' | 'severity' | 'source' | 'title' | 'version'>>;
   updateHrKarkunNcrAction?: Resolver<Types.Maybe<ResolversTypes['HrKarkunNcrType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateHrKarkunNcrActionArgs, 'actionId' | 'description' | 'dueDate' | 'ncrId'>>;
   updateHrKarkunQmsSettings?: Resolver<Types.Maybe<ResolversTypes['HrKarkunQmsSettingsType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateHrKarkunQmsSettingsArgs, 'expiryWarningDays'>>;
+  updateHrKarkunSopRule?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopRuleType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateHrKarkunSopRuleArgs, '_id' | 'values' | 'version'>>;
   updateHrKarkunTrainingCourse?: Resolver<Types.Maybe<ResolversTypes['HrKarkunTrainingCourseType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateHrKarkunTrainingCourseArgs, '_id' | 'competencies' | 'deliveryType' | 'isActive' | 'title'>>;
   updateHrKarkunTrainingSession?: Resolver<Types.Maybe<ResolversTypes['HrKarkunTrainingSessionType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateHrKarkunTrainingSessionArgs, '_id' | 'scheduledOn' | 'version'>>;
   updateHrKarkunsUserGroup?: Resolver<Types.Maybe<ResolversTypes['HrUserGroup']>, ParentType, ContextType, RequireFields<Types.MutationUpdateHrKarkunsUserGroupArgs, '_id' | 'name'>>;
@@ -4553,6 +4762,11 @@ export type PagedHrKarkunDocumentTypeResolvers<ContextType = any, ParentType ext
 
 export type PagedHrKarkunNcrTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['PagedHrKarkunNcrType'] = ResolversParentTypes['PagedHrKarkunNcrType']> = ResolversObject<{
   data?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunNcrType']>>>, ParentType, ContextType>;
+  totalResults?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
+export type PagedHrKarkunSopFindingTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['PagedHrKarkunSopFindingType'] = ResolversParentTypes['PagedHrKarkunSopFindingType']> = ResolversObject<{
+  data?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunSopFindingType']>>>, ParentType, ContextType>;
   totalResults?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
 }>;
 
@@ -5715,12 +5929,17 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   hrFileDownload?: Resolver<Types.Maybe<ResolversTypes['HrFileDownloadType']>, ParentType, ContextType, RequireFields<Types.QueryHrFileDownloadArgs, '_id'>>;
   hrFiles?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrFileType']>>>, ParentType, ContextType, RequireFields<Types.QueryHrFilesArgs, 'ownerId' | 'ownerType'>>;
   hrJobEmployees?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrEmployeeType']>>>, ParentType, ContextType, RequireFields<Types.QueryHrJobEmployeesArgs, 'jobId'>>;
+  hrKarkunAiConversationById?: Resolver<Types.Maybe<ResolversTypes['HrKarkunAiConversationType']>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunAiConversationByIdArgs, '_id'>>;
+  hrKarkunAiConversations?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunAiConversationType']>>>, ParentType, ContextType>;
+  hrKarkunAiQueryResult?: Resolver<Types.Maybe<ResolversTypes['HrKarkunAiQueryResultType']>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunAiQueryResultArgs, '_id'>>;
+  hrKarkunAiStatus?: Resolver<Types.Maybe<ResolversTypes['HrKarkunAiStatusType']>, ParentType, ContextType>;
   hrKarkunAuditById?: Resolver<Types.Maybe<ResolversTypes['HrKarkunAuditType']>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunAuditByIdArgs, '_id'>>;
   hrKarkunById?: Resolver<Types.Maybe<ResolversTypes['PersonType']>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunByIdArgs, '_id'>>;
   hrKarkunCompetenceGaps?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunCompetenceCellType']>>>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunCompetenceGapsArgs, 'personId'>>;
   hrKarkunCompetencesByPersonId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunCompetenceType']>>>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunCompetencesByPersonIdArgs, 'personId'>>;
   hrKarkunDocumentAcknowledgementStatus?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunDocumentAudienceType']>>>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunDocumentAcknowledgementStatusArgs, 'documentId'>>;
   hrKarkunDocumentById?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentType']>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunDocumentByIdArgs, '_id'>>;
+  hrKarkunDocumentRevisionById?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunDocumentRevisionByIdArgs, '_id'>>;
   hrKarkunDocumentsByPersonId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PersonHrKarkunDocumentType']>>>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunDocumentsByPersonIdArgs, 'personId'>>;
   hrKarkunDutyCompetenceWarnings?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunDutyCompetenceWarningType']>>>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunDutyCompetenceWarningsArgs, 'dutyId' | 'karkunIds'>>;
   hrKarkunFileDownload?: Resolver<Types.Maybe<ResolversTypes['HrKarkunFileDownloadType']>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunFileDownloadArgs, '_id'>>;
@@ -5733,6 +5952,8 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   hrKarkunQmsSettings?: Resolver<Types.Maybe<ResolversTypes['HrKarkunQmsSettingsType']>, ParentType, ContextType>;
   hrKarkunServiceRecord?: Resolver<Types.Maybe<ResolversTypes['HrKarkunServiceRecordType']>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunServiceRecordArgs, 'personId'>>;
   hrKarkunSkillsMatrix?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSkillsMatrixType']>, ParentType, ContextType, Partial<Types.QueryHrKarkunSkillsMatrixArgs>>;
+  hrKarkunSopRuleById?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopRuleType']>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunSopRuleByIdArgs, '_id'>>;
+  hrKarkunSopRules?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunSopRuleType']>>>, ParentType, ContextType, Partial<Types.QueryHrKarkunSopRulesArgs>>;
   hrKarkunTrainingNeeds?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunTrainingNeedType']>>>, ParentType, ContextType, Partial<Types.QueryHrKarkunTrainingNeedsArgs>>;
   hrKarkunTrainingSessionById?: Resolver<Types.Maybe<ResolversTypes['HrKarkunTrainingSessionType']>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunTrainingSessionByIdArgs, '_id'>>;
   hrKarkunTrainingSessionsByPersonId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrKarkunTrainingSessionType']>>>, ParentType, ContextType, RequireFields<Types.QueryHrKarkunTrainingSessionsByPersonIdArgs, 'personId'>>;
@@ -5823,6 +6044,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   pagedHrKarkunExpiringCompetences?: Resolver<Types.Maybe<ResolversTypes['PagedHrKarkunCompetenceType']>, ParentType, ContextType, Partial<Types.QueryPagedHrKarkunExpiringCompetencesArgs>>;
   pagedHrKarkunNcrKarkuns?: Resolver<Types.Maybe<ResolversTypes['PagedPickerPersonType']>, ParentType, ContextType, Partial<Types.QueryPagedHrKarkunNcrKarkunsArgs>>;
   pagedHrKarkunNcrs?: Resolver<Types.Maybe<ResolversTypes['PagedHrKarkunNcrType']>, ParentType, ContextType, Partial<Types.QueryPagedHrKarkunNcrsArgs>>;
+  pagedHrKarkunSopFindings?: Resolver<Types.Maybe<ResolversTypes['PagedHrKarkunSopFindingType']>, ParentType, ContextType, Partial<Types.QueryPagedHrKarkunSopFindingsArgs>>;
   pagedHrKarkunTrainingKarkuns?: Resolver<Types.Maybe<ResolversTypes['PagedPickerPersonType']>, ParentType, ContextType, Partial<Types.QueryPagedHrKarkunTrainingKarkunsArgs>>;
   pagedHrKarkunTrainingSessions?: Resolver<Types.Maybe<ResolversTypes['PagedHrKarkunTrainingSessionType']>, ParentType, ContextType, Partial<Types.QueryPagedHrKarkunTrainingSessionsArgs>>;
   pagedHrKarkunTrainingTrainers?: Resolver<Types.Maybe<ResolversTypes['PagedPickerPersonType']>, ParentType, ContextType, Partial<Types.QueryPagedHrKarkunTrainingTrainersArgs>>;
@@ -7388,6 +7610,14 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   HrFileType?: HrFileTypeResolvers<ContextType>;
   HrFileUploadType?: HrFileUploadTypeResolvers<ContextType>;
   HrGroupMember?: HrGroupMemberResolvers<ContextType>;
+  HrKarkunAiConversationType?: HrKarkunAiConversationTypeResolvers<ContextType>;
+  HrKarkunAiDocumentReviewType?: HrKarkunAiDocumentReviewTypeResolvers<ContextType>;
+  HrKarkunAiMessageType?: HrKarkunAiMessageTypeResolvers<ContextType>;
+  HrKarkunAiQueryLogType?: HrKarkunAiQueryLogTypeResolvers<ContextType>;
+  HrKarkunAiQueryResultType?: HrKarkunAiQueryResultTypeResolvers<ContextType>;
+  HrKarkunAiStatusType?: HrKarkunAiStatusTypeResolvers<ContextType>;
+  HrKarkunAiViewFieldType?: HrKarkunAiViewFieldTypeResolvers<ContextType>;
+  HrKarkunAiViewType?: HrKarkunAiViewTypeResolvers<ContextType>;
   HrKarkunAuditChecklistItemType?: HrKarkunAuditChecklistItemTypeResolvers<ContextType>;
   HrKarkunAuditChecklistType?: HrKarkunAuditChecklistTypeResolvers<ContextType>;
   HrKarkunAuditFindingType?: HrKarkunAuditFindingTypeResolvers<ContextType>;
@@ -7433,6 +7663,13 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   HrKarkunServiceTrainingType?: HrKarkunServiceTrainingTypeResolvers<ContextType>;
   HrKarkunSkillsMatrixRowType?: HrKarkunSkillsMatrixRowTypeResolvers<ContextType>;
   HrKarkunSkillsMatrixType?: HrKarkunSkillsMatrixTypeResolvers<ContextType>;
+  HrKarkunSopFindingType?: HrKarkunSopFindingTypeResolvers<ContextType>;
+  HrKarkunSopRuleCheckRunType?: HrKarkunSopRuleCheckRunTypeResolvers<ContextType>;
+  HrKarkunSopRuleExtractionType?: HrKarkunSopRuleExtractionTypeResolvers<ContextType>;
+  HrKarkunSopRuleParamsType?: HrKarkunSopRuleParamsTypeResolvers<ContextType>;
+  HrKarkunSopRuleProposalType?: HrKarkunSopRuleProposalTypeResolvers<ContextType>;
+  HrKarkunSopRuleTestType?: HrKarkunSopRuleTestTypeResolvers<ContextType>;
+  HrKarkunSopRuleType?: HrKarkunSopRuleTypeResolvers<ContextType>;
   HrKarkunTrainingAttendeeType?: HrKarkunTrainingAttendeeTypeResolvers<ContextType>;
   HrKarkunTrainingCourseCompetencyType?: HrKarkunTrainingCourseCompetencyTypeResolvers<ContextType>;
   HrKarkunTrainingCourseType?: HrKarkunTrainingCourseTypeResolvers<ContextType>;
@@ -7542,6 +7779,7 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   PagedHrKarkunCompetenceType?: PagedHrKarkunCompetenceTypeResolvers<ContextType>;
   PagedHrKarkunDocumentType?: PagedHrKarkunDocumentTypeResolvers<ContextType>;
   PagedHrKarkunNcrType?: PagedHrKarkunNcrTypeResolvers<ContextType>;
+  PagedHrKarkunSopFindingType?: PagedHrKarkunSopFindingTypeResolvers<ContextType>;
   PagedHrKarkunTrainingSessionType?: PagedHrKarkunTrainingSessionTypeResolvers<ContextType>;
   PagedHrLoanType?: PagedHrLoanTypeResolvers<ContextType>;
   PagedHrLoanWriteOffType?: PagedHrLoanWriteOffTypeResolvers<ContextType>;

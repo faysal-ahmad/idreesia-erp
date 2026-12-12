@@ -5,7 +5,6 @@ import {
   Duties,
   KarkunDocumentRevisions,
   KarkunDocuments,
-  KarkunFiles,
   Teams,
 } from 'meteor/idreesia-common/server/collections/hr';
 
@@ -22,17 +21,13 @@ import {
   recordKarkunDocumentReview,
   removeKarkunDocumentAcknowledgement,
   returnKarkunDocumentRevision,
+  saveKarkunDocumentRevisionContent,
   searchKarkunDocuments,
   setKarkunDocumentAssignments,
   submitKarkunDocumentRevision,
   updateKarkunDocument,
   withdrawKarkunDocumentRevision,
 } from './karkun-documents';
-import { createKarkunFileUpload, deleteKarkunFile } from './karkun-files';
-
-vi.mock('meteor/idreesia-common/server/file-storage', async () =>
-  import('meteor/idreesia-common/server/test-utils/file-storage-mock')
-);
 
 const user = { _id: 'u1' };
 const day = (text: string) => new Date(`${text}T00:00:00Z`);
@@ -42,17 +37,11 @@ let documentId: string;
 const karkun = (id: string, isKarkun = true) =>
   People.insertAsync({ _id: id, isKarkun, sharedData: { name: id } } as any);
 
-const addFile = (revisionId: string, status = 'ready') =>
-  KarkunFiles.insertAsync({
-    ownerType: 'document-revision',
-    ownerId: revisionId,
-    name: 'policy.pdf',
-    fileName: 'policy.pdf',
-    mimeType: 'application/pdf',
-    size: 5,
-    fileKey: `hr-karkun-files/document-revision/${revisionId}/f.pdf`,
-    status,
-  } as any);
+/** Writes a draft's English text, which is what submitting needs. */
+const addText = async (revisionId: string, english = 'Be on time.', urdu: string | null = null) => {
+  const revision = await KarkunDocumentRevisions.findOneAsync(revisionId);
+  return saveKarkunDocumentRevisionContent(revisionId, revision!.version, english, urdu, user);
+};
 
 /** The empty draft a new document starts with. */
 const firstDraft = () => KarkunDocumentRevisions.findOneAsync({ documentId, revisionNo: 1 });
@@ -60,7 +49,7 @@ const firstDraft = () => KarkunDocumentRevisions.findOneAsync({ documentId, revi
 /** A revision taken through to approval. */
 const approvedRevision = async (effectiveDate = '2024-06-01') => {
   const revision = await firstDraft();
-  await addFile(revision!._id);
+  await addText(revision!._id);
   await submitKarkunDocumentRevision(revision!._id, user);
   return approveKarkunDocumentRevision(revision!._id, day(effectiveDate), user);
 };
@@ -182,7 +171,10 @@ describe('karkun documents', () => {
 
 describe('karkun document revisions', () => {
   it('starts a new document with an empty draft', async () => {
-    expect(await firstDraft()).toMatchObject({ status: 'draft', revisionNo: 1 });
+    const first = await firstDraft();
+    expect(first).toMatchObject({ status: 'draft', revisionNo: 1 });
+    expect(first!.englishContent).toBeUndefined();
+    expect(first!.urduContent).toBeUndefined();
     expect(await KarkunDocumentRevisions.find({ documentId }).countAsync()).toBe(1);
   });
 
@@ -195,31 +187,108 @@ describe('karkun document revisions', () => {
     expect((await createKarkunDocumentRevision(documentId, null, user))!.revisionNo).toBe(2);
   });
 
-  it('needs a file to submit, and locks the files once submitted', async () => {
+  it('needs the English text to submit; the Urdu text alone is not enough', async () => {
     const revision = await firstDraft();
     await expect(submitKarkunDocumentRevision(revision!._id, user)).rejects.toThrow(
-      /Add the document file/
+      /Write the English text/
     );
-    const fileId = await addFile(revision!._id);
+    await addText(revision!._id, '', 'وقت پر آئیں۔');
+    await expect(submitKarkunDocumentRevision(revision!._id, user)).rejects.toThrow(
+      /Write the English text/
+    );
+    await addText(revision!._id, 'Be on time.', 'وقت پر آئیں۔');
+    expect(await submitKarkunDocumentRevision(revision!._id, user)).toMatchObject({
+      status: 'submitted',
+    });
+  });
+
+  it('saves both languages on a draft, cleaned, and only while it is a draft', async () => {
+    const revision = await firstDraft();
+    const saved = await saveKarkunDocumentRevisionContent(
+      revision!._id,
+      revision!.version,
+      '# Purpose  \r\nBe on time.\r\n\r\n',
+      '## مقصد  \r\nوقت پر آئیں۔',
+      user
+    );
+    expect(saved!.englishContent).toBe('# Purpose\nBe on time.');
+    expect(saved!.urduContent).toBe('## مقصد\nوقت پر آئیں۔');
+    expect(saved!.englishUpdatedAt).toEqual(new Date('2024-06-15T10:00:00Z'));
+    expect(saved!.urduUpdatedAt).toEqual(new Date('2024-06-15T10:00:00Z'));
+    // An old version is someone else's edit.
+    await expect(
+      saveKarkunDocumentRevisionContent(revision!._id, revision!.version, 'Other text', null, user)
+    ).rejects.toThrow(/changed by someone else/);
     await submitKarkunDocumentRevision(revision!._id, user);
     await expect(
-      createKarkunFileUpload(
-        {
-          ownerType: 'document-revision',
-          ownerId: revision!._id,
-          fileName: 'v2.pdf',
-          mimeType: 'application/pdf',
-          size: 5,
-        } as any,
-        user
-      )
-    ).rejects.toThrow(/only change while it is a draft/);
-    await expect(deleteKarkunFile(fileId, user)).rejects.toThrow(/only change while it is a draft/);
+      saveKarkunDocumentRevisionContent(revision!._id, saved!.version, 'Late edit', null, user)
+    ).rejects.toThrow(/Only a draft/);
+  });
+
+  it("moves a language's updated time only when its text changes", async () => {
+    const revision = await firstDraft();
+    const first = await addText(revision!._id, 'English', 'اردو');
+    vi.setSystemTime(new Date('2024-06-16T10:00:00Z'));
+    const second = await saveKarkunDocumentRevisionContent(
+      revision!._id,
+      first!.version,
+      'English, changed',
+      'اردو',
+      user
+    );
+    expect(second!.englishUpdatedAt).toEqual(new Date('2024-06-16T10:00:00Z'));
+    expect(second!.urduUpdatedAt).toEqual(new Date('2024-06-15T10:00:00Z'));
+  });
+
+  it('gives both languages the same updated time when they were made to match', async () => {
+    const revision = await firstDraft();
+    const first = await addText(revision!._id, 'English', 'اردو');
+    vi.setSystemTime(new Date('2024-06-16T10:00:00Z'));
+    // The English was updated from the Urdu: only the English text changed.
+    const second = await saveKarkunDocumentRevisionContent(
+      revision!._id,
+      first!.version,
+      'English, from the Urdu',
+      'اردو',
+      user,
+      true
+    );
+    expect(second!.englishUpdatedAt).toEqual(new Date('2024-06-16T10:00:00Z'));
+    expect(second!.urduUpdatedAt).toEqual(new Date('2024-06-16T10:00:00Z'));
+  });
+
+  it("starts a new revision from the current revision's text in both languages", async () => {
+    const first = await firstDraft();
+    await addText(first!._id, 'Version one', 'پہلا نسخہ');
+    await submitKarkunDocumentRevision(first!._id, user);
+    await approveKarkunDocumentRevision(first!._id, day('2024-06-01'), user);
+    const second = await createKarkunDocumentRevision(documentId, null, user);
+    expect(second).toMatchObject({
+      englishContent: 'Version one',
+      urduContent: 'پہلا نسخہ',
+      englishUpdatedAt: new Date('2024-06-15T10:00:00Z'),
+      urduUpdatedAt: new Date('2024-06-15T10:00:00Z'),
+    });
+  });
+
+  it('clears an empty language', async () => {
+    const revision = await firstDraft();
+    const saved = await addText(revision!._id, 'Text', 'متن');
+    const cleared = await saveKarkunDocumentRevisionContent(
+      revision!._id,
+      saved!.version,
+      'Text',
+      '  \n ',
+      user
+    );
+    expect(cleared!.englishContent).toBe('Text');
+    expect(cleared!.urduContent).toBeUndefined();
+    expect(cleared!.urduUpdatedAt).toBeUndefined();
   });
 
   it('returns a submitted revision to draft with the reason, and it can be resubmitted', async () => {
     const revision = await firstDraft();
-    await addFile(revision!._id);
+    await addText(revision!._id);
     await submitKarkunDocumentRevision(revision!._id, user);
     await expect(returnKarkunDocumentRevision(revision!._id, '', user)).rejects.toThrow(/reason/i);
     const returned = await returnKarkunDocumentRevision(revision!._id, 'Wrong logo', user);
@@ -243,7 +312,7 @@ describe('karkun document revisions', () => {
     });
 
     const second = await createKarkunDocumentRevision(documentId, 'New dress code', user);
-    await addFile(second!._id);
+    await addText(second!._id);
     await submitKarkunDocumentRevision(second!._id, user);
     await approveKarkunDocumentRevision(second!._id, day('2024-06-15'), user);
     document = await KarkunDocuments.findOneAsync(documentId);
@@ -334,7 +403,7 @@ describe('karkun document acknowledgements', () => {
     expect((await getKarkunDocumentAcknowledgementSummary(document!)).acknowledgedCount).toBe(2);
 
     const next = await createKarkunDocumentRevision(documentId, null, user);
-    await addFile(next!._id);
+    await addText(next!._id);
     await submitKarkunDocumentRevision(next!._id, user);
     await approveKarkunDocumentRevision(next!._id, null, user);
     document = await KarkunDocuments.findOneAsync(documentId);

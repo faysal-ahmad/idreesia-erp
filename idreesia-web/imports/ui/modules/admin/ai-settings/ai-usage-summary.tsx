@@ -3,13 +3,14 @@ import dayjs, { type Dayjs } from 'dayjs';
 import { useQuery } from '@apollo/client/react';
 import { DatePicker, Space, Spin, Statistic, Table } from 'antd';
 
-import {
-  HrAiFeatureNames,
-  type HrAiFeatureValue,
-} from 'meteor/idreesia-common/constants/hr/ai';
+import { HrAiFeatureNames } from 'meteor/idreesia-common/constants/hr/ai';
+import { HrKarkunAiFeatureNames } from 'meteor/idreesia-common/constants/hr/karkun-ai';
 import type { HrAiUsageSummaryQuery } from 'meteor/idreesia-common/types/client-operations';
 
 import { HR_AI_USAGE_SUMMARY, HR_AI_USAGE_USER_NAMES } from './gql';
+
+// HR - Employees and HR - Karkuns share one usage log, budget and spend.
+const FEATURE_NAMES: Record<string, string> = { ...HrAiFeatureNames, ...HrKarkunAiFeatureNames };
 
 type Summary = NonNullable<HrAiUsageSummaryQuery['hrAiUsageSummary']>;
 type Row = NonNullable<NonNullable<Summary['byUser']>[number]>;
@@ -80,7 +81,7 @@ const AiUsageSummary = () => {
             rowKey="key"
             pagination={false}
             dataSource={byFeature}
-            columns={columns('Feature', key => HrAiFeatureNames[key as HrAiFeatureValue] ?? key)}
+            columns={columns('Feature', key => FEATURE_NAMES[key] ?? key)}
             locale={{ emptyText: 'No AI requests this month' }}
           />
           <Table

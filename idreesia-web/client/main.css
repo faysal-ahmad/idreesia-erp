@@ -27,7 +27,8 @@ body {
  * the page.
  */
 .app-shell.ant-layout:has(.discussion),
-.app-shell.ant-layout:has(.ai-chat) {
+.app-shell.ant-layout:has(.ai-chat),
+.app-shell.ant-layout:has(.karkun-ai-chat) {
   height: 100vh;
   min-height: 0;
   overflow: hidden;

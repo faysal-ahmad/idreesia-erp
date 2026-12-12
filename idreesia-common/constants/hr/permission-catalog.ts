@@ -47,6 +47,13 @@ export const HrKarkunsPermissionCatalog: HrPermissionGroup[] = [
     ],
   },
   {
+    featureKey: 'ai',
+    featureName: 'AI Assistant',
+    permissions: [
+      { key: Permissions.HR_KARKUNS_USE_AI_ASSISTANT, name: 'Use AI Assistant', description: 'Ask the AI assistant questions about karkun data. It only sees the data the user\'s other HR - Karkuns permissions allow' },
+    ],
+  },
+  {
     featureKey: 'setupData',
     featureName: 'Setup Data',
     permissions: [

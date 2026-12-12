@@ -544,12 +544,14 @@ export const SAVE_HR_DOCUMENT_REVISION_CONTENT: TypedDocumentNode<
     $version: Int!
     $englishContent: String
     $urduContent: String
+    $inSync: Boolean
   ) {
     saveHrDocumentRevisionContent(
       _id: $_id
       version: $version
       englishContent: $englishContent
       urduContent: $urduContent
+      inSync: $inSync
     ) {
       ...HrDocumentRevisionFields
       englishContent

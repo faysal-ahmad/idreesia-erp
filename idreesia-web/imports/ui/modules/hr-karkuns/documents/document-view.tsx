@@ -65,13 +65,15 @@ import {
   REMOVE_HR_KARKUN_DOCUMENT_ACKNOWLEDGEMENT,
 } from './gql';
 import { formatAcknowledged } from './list';
-import KarkunRevisionModal, { type RevisionRow } from './revision-modal';
 
 type Props = RouteComponentProps<{ documentId: string }>;
 type AudienceRow = NonNullable<
   NonNullable<HrKarkunDocumentAcknowledgementStatusQuery['hrKarkunDocumentAcknowledgementStatus']>[number]
 > & { personId: string };
 
+type RevisionRow = NonNullable<
+  NonNullable<NonNullable<HrKarkunDocumentByIdQuery['hrKarkunDocumentById']>['revisions']>[number]
+> & { _id: string };
 type AssignmentRow = NonNullable<
   NonNullable<NonNullable<HrKarkunDocumentByIdQuery['hrKarkunDocumentById']>['assignments']>[number]
 > & { targetId: string };
@@ -98,7 +100,6 @@ const KarkunDocumentView = ({ match, history }: Props) => {
   const { documentId } = match.params;
   const { canManageDocuments, canApproveDocuments } = useKarkunQmsAccess();
   const [documentTarget, setDocumentTarget] = useState<KarkunDocumentModalTarget | null>(null);
-  const [revisionId, setRevisionId] = useState<string | null>(null);
   const [newRevisionOpen, setNewRevisionOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [assignmentsOpen, setAssignmentsOpen] = useState(false);
@@ -154,7 +155,6 @@ const KarkunDocumentView = ({ match, history }: Props) => {
   const openRevision = revisions.find(revision =>
     OPEN_KARKUN_DOCUMENT_REVISION_STATUSES.includes(revision.status as KarkunDocumentRevisionStatusValue)
   );
-  const selectedRevision = revisions.find(revision => revision._id === revisionId) ?? null;
   const audience = (audienceData?.hrKarkunDocumentAcknowledgementStatus ?? []).filter(
     (row): row is AudienceRow => !!row?.personId
   );
@@ -194,7 +194,7 @@ const KarkunDocumentView = ({ match, history }: Props) => {
       message.success('Revision started', 2);
       setNewRevisionOpen(false);
       const createdId = result.data?.createHrKarkunDocumentRevision?._id;
-      if (createdId) setRevisionId(createdId);
+      if (createdId) history.push(paths.documentRevisionPath(documentId, createdId));
     } catch (error) {
       message.error((error as Error).message, 5);
     }
@@ -253,7 +253,11 @@ const KarkunDocumentView = ({ match, history }: Props) => {
       key: 'revisionNo',
       width: 100,
       render: (_t: unknown, revision: RevisionRow) => (
-        <Button type="link" style={{ padding: 0, height: 'auto' }} onClick={() => setRevisionId(revision._id)}>
+        <Button
+          type="link"
+          style={{ padding: 0, height: 'auto' }}
+          onClick={() => history.push(paths.documentRevisionPath(documentId, revision._id))}
+        >
           Rev {revision.revisionNo}
         </Button>
       ),
@@ -264,10 +268,22 @@ const KarkunDocumentView = ({ match, history }: Props) => {
       render: (_t: unknown, revision: RevisionRow) => revision.changeSummary || '-',
     },
     {
-      title: 'Files',
-      dataIndex: 'fileCount',
-      key: 'fileCount',
-      width: 70,
+      title: 'Text',
+      key: 'hasContent',
+      width: 150,
+      render: (_t: unknown, revision: RevisionRow) => (
+        <Space size={4}>
+          <Button
+            type="link"
+            style={{ padding: 0, height: 'auto' }}
+            onClick={() => history.push(paths.documentRevisionPath(documentId, revision._id))}
+          >
+            Open
+          </Button>
+          {revision.hasContent ? <Tag>English</Tag> : null}
+          {revision.hasUrduContent ? <Tag>Urdu</Tag> : null}
+        </Space>
+      ),
     },
     {
       title: 'Effective',
@@ -384,9 +400,26 @@ const KarkunDocumentView = ({ match, history }: Props) => {
             {
               key: 'current',
               label: 'Current Revision',
-              children: document.currentRevision?.revisionNo
-                ? `Rev ${document.currentRevision.revisionNo}, effective ${formatQmsDate(document.effectiveDate)}`
-                : 'None approved yet',
+              children: document.currentRevision?.revisionNo ? (
+                <Space size={8}>
+                  {`Rev ${document.currentRevision.revisionNo}, effective ${formatQmsDate(document.effectiveDate)}`}
+                  {document.currentRevision.hasContent ? (
+                    <Button
+                      type="link"
+                      style={{ padding: 0, height: 'auto' }}
+                      onClick={() =>
+                        history.push(
+                          paths.documentRevisionPath(documentId, document.currentRevision?._id as string)
+                        )
+                      }
+                    >
+                      Read
+                    </Button>
+                  ) : null}
+                </Space>
+              ) : (
+                'None approved yet'
+              ),
             },
             { key: 'interval', label: 'Review', children: describeInterval(document.reviewIntervalMonths) },
             {
@@ -548,7 +581,10 @@ const KarkunDocumentView = ({ match, history }: Props) => {
             KarkunDocumentRevisionStatusNames[openRevision.status as KarkunDocumentRevisionStatusValue]
           }.`}
           action={
-            <Button size="small" onClick={() => setRevisionId(openRevision._id)}>
+            <Button
+              size="small"
+              onClick={() => history.push(paths.documentRevisionPath(documentId, openRevision._id))}
+            >
               Open
             </Button>
           }
@@ -561,6 +597,11 @@ const KarkunDocumentView = ({ match, history }: Props) => {
       />
       <Space style={{ marginTop: 16, width: '100%', justifyContent: 'flex-end' }}>
         <Button onClick={() => history.push(paths.documentsPath)}>Back</Button>
+        {document.currentRevisionId ? (
+          <Button onClick={() => history.push(`${paths.sopRulesPath}?documentId=${documentId}`)}>
+            Compliance Rules
+          </Button>
+        ) : null}
         {canManageDocuments && !isActive ? (
           <Popconfirm
             title="Bring this document back into use?"
@@ -615,12 +656,6 @@ const KarkunDocumentView = ({ match, history }: Props) => {
       <AuditInfo record={document} />
 
       <KarkunDocumentModal target={documentTarget} onClose={() => setDocumentTarget(null)} />
-      <KarkunRevisionModal
-        revision={selectedRevision}
-        documentNo={document.documentNo}
-        isDocumentActive={isActive}
-        onClose={() => setRevisionId(null)}
-      />
       <KarkunAssignmentsModal
         open={assignmentsOpen}
         documentId={documentId}
@@ -646,7 +681,7 @@ const KarkunDocumentView = ({ match, history }: Props) => {
           <Form.Item
             name="changeSummary"
             label="What changes"
-            extra="Then add the document file to the revision and submit it for approval."
+            extra="It starts with the current revision's text. Change the text, then submit it for approval."
           >
             <Input.TextArea rows={3} />
           </Form.Item>

@@ -101,6 +101,7 @@ enum Permission {
   HR_KARKUNS_MANAGE_QMS
   HR_KARKUNS_APPROVE_DOCUMENTS
   HR_KARKUNS_VIEW_RESTRICTED_CAPA
+  HR_KARKUNS_USE_AI_ASSISTANT
 
   MEHFIL_COORDINATION_VIEW_KARKUNS
   MEHFIL_COORDINATION_MANAGE_KARKUNS
@@ -2620,6 +2621,7 @@ extend type Mutation {
     version: Int!
     englishContent: String
     urduContent: String
+    inSync: Boolean
   ): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_MANAGE_QMS])
   submitHrDocumentRevision(_id: String!): HrDocumentRevisionType
@@ -4619,6 +4621,107 @@ extend type Mutation {
     @checkPermissions(permissions: [HR_EMPLOYEES_MANAGE_PERMISSIONS])
 }
 
+# Whether this server can run the karkun AI features.
+type HrKarkunAiStatusType {
+  # The server has the DO model access key.
+  configured: Boolean
+  # The server also has the read-only database connection for data queries.
+  queriesConfigured: Boolean
+}
+
+type HrKarkunAiDocumentReviewType {
+  # Suggestions, in Markdown.
+  review: String
+  warning: String
+}
+
+type HrKarkunAiQueryLogType {
+  collection: String
+  pipeline: String
+  rowCount: Int
+  ms: Int
+  error: String
+  # The stored rows, while they are kept (24 hours).
+  resultId: String
+}
+
+type HrKarkunAiViewFieldType {
+  field: String
+  label: String
+}
+
+# Shown below an answer: a query result, or karkun cards.
+type HrKarkunAiViewType {
+  # table, stats or karkun
+  type: String
+  resultId: String
+  # karkun: the people to show.
+  personIds: [String]
+  title: String
+  columns: [HrKarkunAiViewFieldType]
+  stats: [HrKarkunAiViewFieldType]
+}
+
+type HrKarkunAiMessageType {
+  role: String
+  content: String
+  createdAt: String
+  queries: [HrKarkunAiQueryLogType]
+  views: [HrKarkunAiViewType]
+}
+
+# The rows one query returned, after the access policy.
+type HrKarkunAiQueryResultType {
+  _id: String
+  collection: String
+  # The rows, as relaxed Extended JSON text.
+  rows: String
+  rowCount: Int
+  # Not every row was kept: they were too large to store.
+  truncated: Boolean
+  createdAt: String
+  expiresAt: String
+}
+
+type HrKarkunAiConversationType {
+  _id: String
+  title: String
+  createdAt: String
+  updatedAt: String
+  messages: [HrKarkunAiMessageType]
+}
+
+extend type Query {
+  hrKarkunAiStatus: HrKarkunAiStatusType
+    @checkPermissions(permissions: [HR_KARKUNS_USE_AI_ASSISTANT, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
+
+  # The caller's own karkun assistant conversations, newest first, without messages.
+  hrKarkunAiConversations: [HrKarkunAiConversationType]
+    @checkPermissions(permissions: [HR_KARKUNS_USE_AI_ASSISTANT])
+
+  # One of the caller's own conversations.
+  hrKarkunAiConversationById(_id: String!): HrKarkunAiConversationType
+    @checkPermissions(permissions: [HR_KARKUNS_USE_AI_ASSISTANT])
+
+  # One of the caller's query results; null once it has expired.
+  hrKarkunAiQueryResult(_id: String!): HrKarkunAiQueryResultType
+    @checkPermissions(permissions: [HR_KARKUNS_USE_AI_ASSISTANT])
+}
+
+extend type Mutation {
+  deleteHrKarkunAiConversation(_id: String!): Boolean
+    @checkPermissions(permissions: [HR_KARKUNS_USE_AI_ASSISTANT])
+
+  # Runs the query behind an expired result again (no AI), keeping its id.
+  rerunHrKarkunAiQueryResult(_id: String!): HrKarkunAiQueryResultType
+    @checkPermissions(permissions: [HR_KARKUNS_USE_AI_ASSISTANT])
+
+  # Suggests improvements to a karkun document's text. Saves nothing.
+  # language: en (the default) or ur.
+  reviewHrKarkunDocumentContent(documentId: String!, content: String!, language: String): HrKarkunAiDocumentReviewType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
+}
+
 extend type Query {
   pagedHrKarkunsAuditLogs(filter: AuditLogFilter): PagedAuditLogType
     @checkPermissions(permissions: [HR_KARKUNS_VIEW_AUDIT_LOGS])
@@ -5222,6 +5325,13 @@ type HrKarkunDocumentRevisionType {
   documentId: String
   revisionNo: Int
   changeSummary: String
+  # The document text in English, in Markdown (required to submit).
+  englishContent: String
+  # The document text in Urdu, in Markdown (optional).
+  urduContent: String
+  # When each language's text last changed.
+  englishUpdatedAt: String
+  urduUpdatedAt: String
   # draft, submitted, approved, superseded or withdrawn
   status: String
   submittedAt: String
@@ -5237,8 +5347,11 @@ type HrKarkunDocumentRevisionType {
   withdrawnBy: String
   version: Int
 
-  # Karkun files with owner type document-revision.
-  fileCount: Int
+  # It has English text.
+  hasContent: Boolean
+  # It has Urdu text.
+  hasUrduContent: Boolean
+  document: HrKarkunDocumentType
 
   createdAt: String
   createdBy: String
@@ -5341,6 +5454,8 @@ extend type Query {
     @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_VIEW_KARKUNS_SETUP_DATA, HR_MANAGE_KARKUNS_SETUP_DATA])
   hrKarkunDocumentById(_id: String!): HrKarkunDocumentType
     @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
+  hrKarkunDocumentRevisionById(_id: String!): HrKarkunDocumentRevisionType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
   hrKarkunDocumentAcknowledgementStatus(documentId: String!): [HrKarkunDocumentAudienceType]
     @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
   # The documents that apply to a karkun, with their acknowledgements.
@@ -5405,6 +5520,15 @@ extend type Mutation {
     @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   updateHrKarkunDocumentRevision(_id: String!, changeSummary: String): HrKarkunDocumentRevisionType
     @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  # A draft's Markdown text in both languages; empty clears that language.
+  saveHrKarkunDocumentRevisionContent(
+    _id: String!
+    version: Int!
+    englishContent: String
+    urduContent: String
+    inSync: Boolean
+  ): HrKarkunDocumentRevisionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   submitHrKarkunDocumentRevision(_id: String!): HrKarkunDocumentRevisionType
     @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   withdrawHrKarkunDocumentRevision(_id: String!): HrKarkunDocumentRevisionType
@@ -5435,7 +5559,7 @@ extend type Mutation {
 
 type HrKarkunFileType {
   _id: String
-  # competence, training-session, document-revision, ncr or audit
+  # competence, training-session, ncr or audit
   ownerType: String
   ownerId: String
   name: String
@@ -5465,9 +5589,9 @@ type HrKarkunFileDownloadType {
 extend type Query {
   # The permission of the kind of record is checked in the resolver.
   hrKarkunFiles(ownerType: String!, ownerId: String!): [HrKarkunFileType]
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
   hrKarkunFileDownload(_id: String!, inline: Boolean): HrKarkunFileDownloadType
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -5959,6 +6083,177 @@ type HrKarkunServiceRecordType {
 extend type Query {
   hrKarkunServiceRecord(personId: String!): HrKarkunServiceRecordType
     @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
+}
+
+type HrKarkunSopRuleParamsType {
+  dutyIds: [String]
+  documentId: String
+  courseId: String
+  months: Int
+  days: Int
+  severity: String
+}
+
+input HrKarkunSopRuleParamsInput {
+  dutyIds: [String]
+  documentId: String
+  courseId: String
+  months: Int
+  days: Int
+  severity: String
+}
+
+input HrKarkunSopRuleInput {
+  title: String!
+  clause: String
+  description: String
+  kind: String!
+  checkType: String
+  params: HrKarkunSopRuleParamsInput
+  collection: String
+  pipeline: String
+}
+
+type HrKarkunSopRuleType {
+  _id: String
+  documentId: String
+  document: HrKarkunDocumentType
+  revisionId: String
+  # The SOP has a newer approved revision than the one the rule was checked against.
+  needsReview: Boolean
+  title: String
+  clause: String
+  description: String
+  kind: String
+  checkType: String
+  params: HrKarkunSopRuleParamsType
+  collection: String
+  pipeline: String
+  status: String
+  fromAi: Boolean
+  approvedAt: String
+  approvedBy: String
+  retiredAt: String
+  retiredBy: String
+  lastRunAt: String
+  lastFindingCount: Int
+  lastError: String
+  openFindingCount: Int
+  version: Int
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+# A rule the AI proposed; nothing is saved until it is added.
+type HrKarkunSopRuleProposalType {
+  title: String
+  clause: String
+  description: String
+  kind: String
+  checkType: String
+  params: HrKarkunSopRuleParamsType
+  collection: String
+  pipeline: String
+  # Why it can't be added as it is.
+  error: String
+  # How many it finds today, when it could be tried.
+  testCount: Int
+}
+
+type HrKarkunSopRuleExtractionType {
+  proposals: [HrKarkunSopRuleProposalType]
+  warning: String
+}
+
+type HrKarkunSopRuleTestType {
+  count: Int
+  sample: [String]
+}
+
+type HrKarkunSopRuleCheckRunType {
+  rules: Int
+  findings: Int
+  failed: Int
+}
+
+type HrKarkunSopFindingType {
+  _id: String
+  ruleId: String
+  ruleTitle: String
+  documentId: String
+  document: HrKarkunDocumentType
+  refType: String
+  refId: String
+  label: String
+  details: String
+  status: String
+  firstFoundAt: String
+  lastFoundAt: String
+  dismissedAt: String
+  dismissedBy: String
+  dismissReason: String
+  ncrId: String
+  ncr: HrKarkunNcrType
+  createdAt: String
+  updatedAt: String
+}
+
+type PagedHrKarkunSopFindingType {
+  totalResults: Int
+  data: [HrKarkunSopFindingType]
+}
+
+extend type Query {
+  # Rules of one document (or of all), without retired ones unless that status is asked for.
+  hrKarkunSopRules(documentId: String, status: String): [HrKarkunSopRuleType]
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
+  hrKarkunSopRuleById(_id: String!): HrKarkunSopRuleType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
+  pagedHrKarkunSopFindings(
+    documentId: String
+    ruleId: String
+    status: String
+    pageIndex: String
+    pageSize: String
+  ): PagedHrKarkunSopFindingType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
+}
+
+extend type Mutation {
+  # The AI proposes rules from the document's approved text. Saves nothing.
+  extractHrKarkunSopRules(documentId: String!): HrKarkunSopRuleExtractionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  # Adds rules to an SOP as drafts.
+  createHrKarkunSopRules(documentId: String!, rules: [HrKarkunSopRuleInput!]!, fromAi: Boolean): [HrKarkunSopRuleType]
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  # An approved rule goes back to draft.
+  updateHrKarkunSopRule(_id: String!, version: Int!, values: HrKarkunSopRuleInput!): HrKarkunSopRuleType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  # Tries a rule without saving it.
+  testHrKarkunSopRule(documentId: String!, values: HrKarkunSopRuleInput!): HrKarkunSopRuleTestType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  approveHrKarkunSopRule(_id: String!, version: Int!): HrKarkunSopRuleType
+    @checkPermissions(permissions: [HR_KARKUNS_APPROVE_DOCUMENTS])
+  retireHrKarkunSopRule(_id: String!, version: Int!): HrKarkunSopRuleType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  restoreHrKarkunSopRule(_id: String!, version: Int!): HrKarkunSopRuleType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  deleteHrKarkunSopRule(_id: String!): Boolean
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  markHrKarkunSopRuleReviewed(_id: String!, version: Int!): HrKarkunSopRuleType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  # Checks the approved rules (or one) now, as the nightly job does.
+  checkHrKarkunSopRules(ruleId: String): HrKarkunSopRuleCheckRunType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  dismissHrKarkunSopFinding(_id: String!, reason: String): HrKarkunSopFindingType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  reopenHrKarkunSopFinding(_id: String!): HrKarkunSopFindingType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  # Returns the new NCR.
+  raiseKarkunNcrFromSopFinding(_id: String!, severity: String!, description: String): HrKarkunNcrType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
 }
 
 type HrKarkunTrainingCourseCompetencyType {

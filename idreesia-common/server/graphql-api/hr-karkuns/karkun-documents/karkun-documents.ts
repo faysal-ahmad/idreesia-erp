@@ -6,6 +6,13 @@ type HrKarkunDocumentRevisionType {
   documentId: String
   revisionNo: Int
   changeSummary: String
+  # The document text in English, in Markdown (required to submit).
+  englishContent: String
+  # The document text in Urdu, in Markdown (optional).
+  urduContent: String
+  # When each language's text last changed.
+  englishUpdatedAt: String
+  urduUpdatedAt: String
   # draft, submitted, approved, superseded or withdrawn
   status: String
   submittedAt: String
@@ -21,8 +28,11 @@ type HrKarkunDocumentRevisionType {
   withdrawnBy: String
   version: Int
 
-  # Karkun files with owner type document-revision.
-  fileCount: Int
+  # It has English text.
+  hasContent: Boolean
+  # It has Urdu text.
+  hasUrduContent: Boolean
+  document: HrKarkunDocumentType
 
   createdAt: String
   createdBy: String
@@ -125,6 +135,8 @@ extend type Query {
     @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_VIEW_KARKUNS_SETUP_DATA, HR_MANAGE_KARKUNS_SETUP_DATA])
   hrKarkunDocumentById(_id: String!): HrKarkunDocumentType
     @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
+  hrKarkunDocumentRevisionById(_id: String!): HrKarkunDocumentRevisionType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
   hrKarkunDocumentAcknowledgementStatus(documentId: String!): [HrKarkunDocumentAudienceType]
     @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
   # The documents that apply to a karkun, with their acknowledgements.
@@ -188,6 +200,15 @@ extend type Mutation {
   createHrKarkunDocumentRevision(documentId: String!, changeSummary: String): HrKarkunDocumentRevisionType
     @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   updateHrKarkunDocumentRevision(_id: String!, changeSummary: String): HrKarkunDocumentRevisionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  # A draft's Markdown text in both languages; empty clears that language.
+  saveHrKarkunDocumentRevisionContent(
+    _id: String!
+    version: Int!
+    englishContent: String
+    urduContent: String
+    inSync: Boolean
+  ): HrKarkunDocumentRevisionType
     @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   submitHrKarkunDocumentRevision(_id: String!): HrKarkunDocumentRevisionType
     @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])

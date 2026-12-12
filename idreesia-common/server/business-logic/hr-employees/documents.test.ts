@@ -196,6 +196,23 @@ describe('revisions', () => {
     expect(second!.urduUpdatedAt).toEqual(new Date('2024-06-15T10:00:00Z'));
   });
 
+  it('gives both languages the same updated time when they were made to match', async () => {
+    const revision = await firstDraft();
+    const first = await addText(revision!._id, 'English', 'اردو');
+    vi.setSystemTime(new Date('2024-06-16T10:00:00Z'));
+    // The English was updated from the Urdu: only the English text changed.
+    const second = await saveHrDocumentRevisionContent(
+      revision!._id,
+      first!.version,
+      'English, from the Urdu',
+      'اردو',
+      user,
+      true
+    );
+    expect(second!.englishUpdatedAt).toEqual(new Date('2024-06-16T10:00:00Z'));
+    expect(second!.urduUpdatedAt).toEqual(new Date('2024-06-16T10:00:00Z'));
+  });
+
   it('starts a new revision from the current revision\'s text in both languages', async () => {
     const first = await firstDraft();
     await addText(first!._id, 'Version one', 'پہلا نسخہ');

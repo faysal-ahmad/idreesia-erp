@@ -207,6 +207,7 @@ extend type Mutation {
     version: Int!
     englishContent: String
     urduContent: String
+    inSync: Boolean
   ): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_MANAGE_QMS])
   submitHrDocumentRevision(_id: String!): HrDocumentRevisionType

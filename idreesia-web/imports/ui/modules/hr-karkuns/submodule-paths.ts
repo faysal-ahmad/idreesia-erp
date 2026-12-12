@@ -15,6 +15,11 @@ export default class SubModulePaths {
     `${SubModulePaths.karkunsPath}/${karkunId}`;
 
   // ******************************************************************************
+  // AI assistant
+  // ******************************************************************************
+  static aiAssistantPath = `${base}/ai-assistant`;
+
+  // ******************************************************************************
   // Duty Roster
   // ******************************************************************************
   static dutyRosterPath = `${base}/duty-roster`;
@@ -37,10 +42,14 @@ export default class SubModulePaths {
   static documentsPath = `${base}/documents`;
   static documentPath = (documentId = ':documentId') =>
     `${SubModulePaths.documentsPath}/${documentId}`;
+  static documentRevisionPath = (documentId = ':documentId', revisionId = ':revisionId') =>
+    `${SubModulePaths.documentsPath}/${documentId}/revisions/${revisionId}`;
   static ncrsPath = `${base}/corrective-actions`;
   static ncrPath = (ncrId = ':ncrId') => `${SubModulePaths.ncrsPath}/${ncrId}`;
   static auditsPath = `${base}/audits`;
   static auditPath = (auditId = ':auditId') => `${SubModulePaths.auditsPath}/${auditId}`;
+  static sopRulesPath = `${base}/sop-rules`;
+  static sopFindingsPath = `${base}/sop-findings`;
 
   // ******************************************************************************
   // Setup

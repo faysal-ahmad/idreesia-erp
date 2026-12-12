@@ -7,8 +7,7 @@ import {
   KarkunDocumentRevisionStatus,
   KarkunDocumentStatus,
   KarkunDocumentTargetType,
-  KarkunFileOwnerType,
-  KarkunFileStatus,
+  MAX_KARKUN_DOCUMENT_CONTENT_LENGTH,
   MAX_KARKUN_DOCUMENT_REVIEW_MONTHS,
   OPEN_KARKUN_DOCUMENT_REVISION_STATUSES,
 } from 'meteor/idreesia-common/constants/hr/karkun-qms';
@@ -20,7 +19,6 @@ import {
   KarkunDocumentAssignments,
   KarkunDocumentRevisions,
   KarkunDocuments,
-  KarkunFiles,
   Teams,
   type KarkunDocumentAcknowledgementDocument,
   type KarkunDocumentAssignmentDocument,
@@ -43,9 +41,10 @@ import { CURRENT_KARKUN_SELECTOR } from './karkun-competences';
  * Controlled documents for karkuns: policies, SOPs, codes of conduct, duty
  * briefings... Kept apart from the HR - Employees documents.
  *
- * A document's content is in its revisions. A revision is drafted (with its
- * files), submitted, then approved, which makes it the document's current
- * revision and supersedes the previous one. A submitted revision can be
+ * A document's content is in its revisions. A revision is drafted (its
+ * Markdown text, in English and optionally in Urdu), submitted, then
+ * approved, which makes it the document's current revision and supersedes
+ * the previous one. A submitted revision can be
  * returned to draft with a reason; an open one can be withdrawn. Only one
  * revision is open (draft or submitted) at a time.
  *
@@ -168,15 +167,22 @@ export async function createKarkunDocument(values: KarkunDocumentValues, user: A
     });
     await audit(EntityType.HR_KARKUN_DOCUMENT, _id, OperationType.CREATE, user, doc);
     // A new document starts with an empty draft, ready for its first issue.
-    await insertDraftRevision(_id, 1, null, user);
+    await insertDraftRevision(_id, 1, null, null, user);
     return KarkunDocuments.findOneAsync(_id);
   });
 }
+
+/** The text a new revision starts from: the current revision's, in both languages. */
+type RevisionText = Pick<
+  KarkunDocumentRevisionDocument,
+  'englishContent' | 'urduContent' | 'englishUpdatedAt' | 'urduUpdatedAt'
+>;
 
 async function insertDraftRevision(
   documentId: string,
   revisionNo: number,
   summary: string | null,
+  from: RevisionText | null | undefined,
   user: ActingUser
 ) {
   const date = new Date();
@@ -184,6 +190,12 @@ async function insertDraftRevision(
     documentId,
     revisionNo,
     ...(summary ? { changeSummary: summary } : {}),
+    ...(from?.englishContent
+      ? { englishContent: from.englishContent, englishUpdatedAt: from.englishUpdatedAt ?? date }
+      : {}),
+    ...(from?.urduContent
+      ? { urduContent: from.urduContent, urduUpdatedAt: from.urduUpdatedAt ?? date }
+      : {}),
     status: KarkunDocumentRevisionStatus.DRAFT,
     version: 1,
     createdAt: date,
@@ -370,7 +382,7 @@ async function requireRevision(_id: string) {
 const revisionLabel = (revision: KarkunDocumentRevisionDocument) =>
   `Revision ${revision.revisionNo}`;
 
-/** Starts the next revision of a document, as a draft. */
+/** Starts the next revision of a document, as a draft, from the current revision's text (both languages). */
 export async function createKarkunDocumentRevision(
   documentId: string,
   changeSummary: string | null | undefined,
@@ -390,8 +402,19 @@ export async function createKarkunDocumentRevision(
       { documentId },
       { sort: { revisionNo: -1 } }
     );
+    const current = document.currentRevisionId
+      ? await KarkunDocumentRevisions.findOneAsync(document.currentRevisionId, {
+          fields: { englishContent: 1, urduContent: 1, englishUpdatedAt: 1, urduUpdatedAt: 1 },
+        })
+      : null;
     const summary = cleanText(changeSummary) ?? null;
-    const _id = await insertDraftRevision(documentId, (last?.revisionNo ?? 0) + 1, summary, user);
+    const _id = await insertDraftRevision(
+      documentId,
+      (last?.revisionNo ?? 0) + 1,
+      summary,
+      current,
+      user
+    );
     return KarkunDocumentRevisions.findOneAsync(_id);
   });
 }
@@ -425,16 +448,91 @@ export async function updateKarkunDocumentRevision(
   });
 }
 
-/** Sends a draft for approval. It needs at least one file. */
+/** Normalises Markdown content: Unix line ends, no trailing blank space; null when empty. */
+export function cleanKarkunDocumentContent(content: string | null | undefined): string | null {
+  const text = (content ?? '').replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').trim();
+  if (!text) return null;
+  if (text.length > MAX_KARKUN_DOCUMENT_CONTENT_LENGTH) {
+    throw hrError(
+      'BAD_USER_INPUT',
+      `The content can be at most ${MAX_KARKUN_DOCUMENT_CONTENT_LENGTH.toLocaleString('en')} characters.`
+    );
+  }
+  return text;
+}
+
+/**
+ * Saves a draft revision's Markdown text in both languages. A language whose
+ * text changed gets a new updated time, which tells when the Urdu text is
+ * behind the English. With `inSync` (one language was just made to match the
+ * other), both languages get the same updated time, so neither is shown as
+ * behind. The version guards against two people editing the same draft at once.
+ */
+export async function saveKarkunDocumentRevisionContent(
+  _id: string,
+  version: number,
+  englishContent: string | null | undefined,
+  urduContent: string | null | undefined,
+  user: ActingUser,
+  inSync = false
+) {
+  return runInTransaction(async () => {
+    const revision = await requireRevision(_id);
+    if (revision.status !== KarkunDocumentRevisionStatus.DRAFT) {
+      throw hrError('CONFLICT', 'Only a draft revision can be changed.');
+    }
+    const english = cleanKarkunDocumentContent(englishContent);
+    const urdu = cleanKarkunDocumentContent(urduContent);
+    const now = new Date();
+    const set: Record<string, unknown> = { updatedAt: now, updatedBy: user._id };
+    const unset: Record<string, ''> = {};
+    const apply = (field: 'englishContent' | 'urduContent', stamp: string, text: string | null) => {
+      if (text === (revision[field] ?? null)) return;
+      if (text) {
+        set[field] = text;
+        set[stamp] = now;
+      } else {
+        unset[field] = '';
+        unset[stamp] = '';
+      }
+    };
+    apply('englishContent', 'englishUpdatedAt', english);
+    apply('urduContent', 'urduUpdatedAt', urdu);
+    if (inSync && english && urdu) {
+      set.englishUpdatedAt = now;
+      set.urduUpdatedAt = now;
+    }
+    const changed = await KarkunDocumentRevisions.updateAsync(
+      {
+        _id: { $eq: _id },
+        status: KarkunDocumentRevisionStatus.DRAFT,
+        version: { $eq: version },
+      },
+      {
+        $set: set,
+        ...(Object.keys(unset).length ? { $unset: unset } : {}),
+        $inc: { version: 1 },
+      }
+    );
+    if (!changed) {
+      throw hrError('CONFLICT', 'This revision was changed by someone else. Reload and try again.');
+    }
+    // The text itself is kept by the revision; the audit log records its size.
+    await audit(EntityType.HR_KARKUN_DOCUMENT_REVISION, _id, OperationType.UPDATE, user, {
+      englishContentLength: english?.length ?? 0,
+      urduContentLength: urdu?.length ?? 0,
+    });
+    return KarkunDocumentRevisions.findOneAsync(_id);
+  });
+}
+
+/** Sends a draft for approval. It needs its English text; the Urdu text is optional. */
 export async function submitKarkunDocumentRevision(_id: string, user: ActingUser) {
   return runInTransaction(async () => {
     const revision = await requireRevision(_id);
-    const files = await KarkunFiles.find({
-      ownerType: KarkunFileOwnerType.DOCUMENT_REVISION,
-      ownerId: _id,
-      status: KarkunFileStatus.READY,
-    }).countAsync();
-    if (!files) throw hrError('BAD_USER_INPUT', 'Add the document file before submitting.');
+    if (!revision.englishContent) {
+      throw hrError('BAD_USER_INPUT', 'Write the English text before submitting.');
+    }
     await moveStatus(
       KarkunDocumentRevisions as never,
       _id,
@@ -480,7 +578,7 @@ export async function returnKarkunDocumentRevision(
   });
 }
 
-/** Abandons an open revision. Its files stay with it, as history. */
+/** Abandons an open revision. Its text stays with it, as history. */
 export async function withdrawKarkunDocumentRevision(_id: string, user: ActingUser) {
   return runInTransaction(async () => {
     const revision = await requireRevision(_id);

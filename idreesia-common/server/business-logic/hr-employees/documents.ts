@@ -513,15 +513,17 @@ export function cleanDocumentContent(content: string | null | undefined): string
 /**
  * Saves a draft revision's Markdown text in both languages. A language whose
  * text changed gets a new updated time, which tells when the Urdu text is
- * behind the English. The version guards against two people editing the same
- * draft at once.
+ * behind the English. With `inSync` (one language was just made to match the
+ * other), both languages get the same updated time, so neither is shown as
+ * behind. The version guards against two people editing the same draft at once.
  */
 export async function saveHrDocumentRevisionContent(
   _id: string,
   version: number,
   englishContent: string | null | undefined,
   urduContent: string | null | undefined,
-  user: ActingUser
+  user: ActingUser,
+  inSync = false
 ) {
   return runInTransaction(async () => {
     const revision = await requireRevision(_id);
@@ -545,6 +547,10 @@ export async function saveHrDocumentRevisionContent(
     };
     apply('englishContent', 'englishUpdatedAt', english);
     apply('urduContent', 'urduUpdatedAt', urdu);
+    if (inSync && english && urdu) {
+      set.englishUpdatedAt = now;
+      set.urduUpdatedAt = now;
+    }
     const changed = await HrDocumentRevisions.updateAsync(
       {
         _id: { $eq: _id },

@@ -37,6 +37,7 @@ const Permissions = {
   HR_KARKUNS_MANAGE_QMS: 'hr-karkuns-manage-qms',
   HR_KARKUNS_APPROVE_DOCUMENTS: 'hr-karkuns-approve-documents',
   HR_KARKUNS_VIEW_RESTRICTED_CAPA: 'hr-karkuns-view-restricted-capa',
+  HR_KARKUNS_USE_AI_ASSISTANT: 'hr-karkuns-use-ai-assistant',
 
   // ****************************************************************************************
   // Mehfil Coordination Module

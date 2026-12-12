@@ -39,6 +39,10 @@ export { default as AiUsageLogs } from './ai-usage-logs';
 export { default as AiQueryResults } from './ai-query-results';
 export { default as SopRules } from './hr-sop-rules';
 export { default as SopFindings } from './hr-sop-findings';
+export { default as KarkunAiConversations } from './karkun-ai-conversations';
+export { default as KarkunAiQueryResults } from './karkun-ai-query-results';
+export { default as KarkunSopRules } from './karkun-sop-rules';
+export { default as KarkunSopFindings } from './karkun-sop-findings';
 export { default as DisciplinaryActions } from './disciplinary-actions';
 export { default as AuditChecklists } from './audit-checklists';
 export { default as HrAudits } from './hr-audits';
@@ -134,3 +138,16 @@ export type {
   AiViewField,
 } from './ai-types';
 export type { SopFindingDocument, SopRuleDocument, SopRuleParams } from './sop-rule-types';
+export type {
+  KarkunSopFindingDocument,
+  KarkunSopRuleDocument,
+  KarkunSopRuleParams,
+} from './karkun-sop-rule-types';
+export type {
+  KarkunAiConversationDocument,
+  KarkunAiConversationMessage,
+  KarkunAiQueryLogEntry,
+  KarkunAiQueryResultDocument,
+  KarkunAiView,
+  KarkunAiViewField,
+} from './karkun-ai-types';

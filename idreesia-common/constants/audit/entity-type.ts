@@ -64,6 +64,8 @@ const EntityType = {
   HR_AUDIT: 'hr-audit',
   HR_SOP_RULE: 'hr-sop-rule',
   HR_SOP_FINDING: 'hr-sop-finding',
+  HR_KARKUN_SOP_RULE: 'hr-karkun-sop-rule',
+  HR_KARKUN_SOP_FINDING: 'hr-karkun-sop-finding',
 };
 
 export default EntityType;

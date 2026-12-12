@@ -58,3 +58,7 @@ export { default as AiUsageLog } from './ai-usage-log';
 export { default as AiQueryResult } from './ai-query-result';
 export { default as SopRule } from './sop-rule';
 export { default as SopFinding } from './sop-finding';
+export { default as KarkunSopRule } from './karkun-sop-rule';
+export { default as KarkunSopFinding } from './karkun-sop-finding';
+export { default as KarkunAiConversation } from './karkun-ai-conversation';
+export { default as KarkunAiQueryResult } from './karkun-ai-query-result';

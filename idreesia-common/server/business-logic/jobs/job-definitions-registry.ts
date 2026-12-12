@@ -5,6 +5,7 @@ import { createMonthlySalaries } from 'meteor/idreesia-common/server/business-lo
 import { createTodayEmployeeDayAttendances } from 'meteor/idreesia-common/server/business-logic/hr-employees/employee-roster';
 import { markEmployeeAbsences } from 'meteor/idreesia-common/server/business-logic/hr-employees/employee-absences';
 import { runNightlySopRuleCheck } from 'meteor/idreesia-common/server/business-logic/hr-employees-ai/sop-rules';
+import { runNightlySopRuleCheck as runNightlyKarkunSopRuleCheck } from 'meteor/idreesia-common/server/business-logic/hr-karkuns-ai/sop-rules';
 import { backfillImageVectorData } from 'meteor/idreesia-common/server/business-logic/common/backfill-image-vector-data';
 import { publishExpiringLockNotifications } from 'meteor/idreesia-common/server/business-logic/dms';
 import { purgeNotifications } from 'meteor/idreesia-common/server/headless';
@@ -100,6 +101,17 @@ const JOB_DEFINITIONS_REGISTRY: JobDefinitionSeed[] = [
     handler: async () => {
       const systemUser = await getSystemUser();
       await runNightlySopRuleCheck(systemUser);
+    },
+  },
+  {
+    name: 'check-karkun-sop-rules',
+    displayName: 'Check Karkun SOP Compliance Rules',
+    // After the employee SOP rules: checks the approved karkun SOP rules (no
+    // AI) and updates their findings.
+    defaultSchedule: '45 4 * * *',
+    handler: async () => {
+      const systemUser = await getSystemUser();
+      await runNightlyKarkunSopRuleCheck(systemUser);
     },
   },
   {

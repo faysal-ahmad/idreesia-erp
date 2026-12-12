@@ -474,6 +474,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.approveHrKarkunSopRule": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_APPROVE_DOCUMENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.approveHrLoan": [
     {
       "args": {
@@ -763,6 +773,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.checkHrKarkunSopRules": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -1266,6 +1286,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     },
   ],
   "Mutation.createHrKarkunNcr": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createHrKarkunSopRules": [
     {
       "args": {
         "permissions": [
@@ -1902,7 +1932,27 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "superAdminOnly",
     },
   ],
+  "Mutation.deleteHrKarkunAiConversation": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.deleteHrKarkunFile": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.deleteHrKarkunSopRule": [
     {
       "args": {
         "permissions": [
@@ -2141,6 +2191,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.dismissHrKarkunSopFinding": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.dismissHrSopFinding": [
     {
       "args": {
@@ -2166,6 +2226,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.extractHrKarkunSopRules": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -2262,6 +2332,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     },
   ],
   "Mutation.markHrKarkunNcrImplemented": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.markHrKarkunSopRuleReviewed": [
     {
       "args": {
         "permissions": [
@@ -2404,6 +2484,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     },
   ],
   "Mutation.raiseHrKarkunNcrFromAuditFinding": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.raiseKarkunNcrFromSopFinding": [
     {
       "args": {
         "permissions": [
@@ -3529,6 +3619,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.reopenHrKarkunSopFinding": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.reopenHrSopFinding": [
     {
       "args": {
@@ -3610,6 +3710,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.rerunHrKarkunAiQueryResult": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.rescheduleHrLoan": [
     {
       "args": {
@@ -3652,6 +3762,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "superAdminOnly",
     },
   ],
+  "Mutation.restoreHrKarkunSopRule": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.restoreHrSopRule": [
     {
       "args": {
@@ -3667,6 +3787,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "ADMIN_MANAGE_DELETED_PEOPLE",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.retireHrKarkunSopRule": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -3753,6 +3883,17 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.reviewHrKarkunDocumentContent": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_MANAGE_QMS",
+          "HR_KARKUNS_APPROVE_DOCUMENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.revokeUserTrustedDevices": [
     {
       "args": {
@@ -3798,6 +3939,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.saveHrKarkunDocumentRevisionContent": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -4251,6 +4402,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.testHrKarkunSopRule": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.testHrSopRule": [
     {
       "args": {
@@ -4624,6 +4785,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_KARKUNS_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateHrKarkunSopRule": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_MANAGE_QMS",
         ],
       },
       "directive": "checkPermissions",
@@ -7130,6 +7301,48 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.hrKarkunAiConversationById": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrKarkunAiConversations": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrKarkunAiQueryResult": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrKarkunAiStatus": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_USE_AI_ASSISTANT",
+          "HR_KARKUNS_MANAGE_QMS",
+          "HR_KARKUNS_APPROVE_DOCUMENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.hrKarkunAuditById": [
     {
       "args": {
@@ -7198,6 +7411,18 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.hrKarkunDocumentRevisionById": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_VIEW_QMS",
+          "HR_KARKUNS_MANAGE_QMS",
+          "HR_KARKUNS_APPROVE_DOCUMENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.hrKarkunDocumentsByPersonId": [
     {
       "args": {
@@ -7227,7 +7452,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
           "HR_KARKUNS_MANAGE_QMS",
-          "HR_KARKUNS_APPROVE_DOCUMENTS",
         ],
       },
       "directive": "checkPermissions",
@@ -7239,7 +7463,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
           "HR_KARKUNS_MANAGE_QMS",
-          "HR_KARKUNS_APPROVE_DOCUMENTS",
         ],
       },
       "directive": "checkPermissions",
@@ -7330,6 +7553,30 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
           "HR_KARKUNS_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrKarkunSopRuleById": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_VIEW_QMS",
+          "HR_KARKUNS_MANAGE_QMS",
+          "HR_KARKUNS_APPROVE_DOCUMENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.hrKarkunSopRules": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_VIEW_QMS",
+          "HR_KARKUNS_MANAGE_QMS",
+          "HR_KARKUNS_APPROVE_DOCUMENTS",
         ],
       },
       "directive": "checkPermissions",
@@ -8073,6 +8320,18 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_KARKUNS_VIEW_QMS",
           "HR_KARKUNS_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedHrKarkunSopFindings": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_VIEW_QMS",
+          "HR_KARKUNS_MANAGE_QMS",
+          "HR_KARKUNS_APPROVE_DOCUMENTS",
         ],
       },
       "directive": "checkPermissions",

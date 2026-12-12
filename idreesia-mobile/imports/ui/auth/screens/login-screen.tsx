@@ -5,7 +5,6 @@ import { TwoFactorErrorCode } from 'meteor/idreesia-common/constants';
 import { showError } from '../../layout';
 import { Link } from '../../router';
 
-import { ChatPaths } from '../../chat';
 import { AuthLayout, PasswordInput } from '../../components';
 import { MOBILE_UPDATE_LOGIN_TIME } from '../../gql';
 import { getErrorCode, loginWithPassword } from '../accounts';
@@ -99,9 +98,6 @@ export const LoginScreen = () => {
           <Link to="/forgot-password">Forgot password?</Link>
           <span>
             Don&apos;t have an account? <Link to="/register">Register</Link>
-          </span>
-          <span>
-            Need help? <Link to={ChatPaths.chat}>Message us</Link>
           </span>
         </>
       }

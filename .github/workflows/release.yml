@@ -406,13 +406,32 @@ jobs:
             build/artifacts/*.aab
           if-no-files-found: error
 
+      # Sends the .aab to the Google Play internal testing track. Runs after
+      # "Upload Android Builds" so the files are kept on the run (and the
+      # GitHub Release) even if this upload fails. While the app is still a
+      # draft in Play Console, Play only accepts status "draft"; see
+      # docs/mobile-signing-setup.md.
+      - name: Upload To Google Play (Internal Testing)
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.easternbreeze.erp
+          releaseFiles: build/artifacts/idreesia-mobile-${{ env.MOBILE_VERSION }}.aab
+          releaseName: ${{ env.MOBILE_VERSION }}
+          track: internal
+          status: completed
+
   mobile-ios:
     needs: release
     if: ${{ github.ref_name == 'master' }}
     runs-on: macos-latest
     env:
       MOBILE_VERSION: ${{ needs.release.outputs.version }}
-      MOBILE_BUILD_NUMBER: ${{ github.run_number }}
+      # App Store Connect rejects a build number it has already seen, so a
+      # re-run of this job adds the attempt (123.1, 123.2, ...). iOS accepts
+      # dotted build numbers; Android's versionCode does not, so the Android
+      # job keeps the plain run number.
+      MOBILE_BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
       MOBILE_RELEASE: 'true'
     steps:
       - name: Checkout Release Tag
@@ -538,6 +557,29 @@ jobs:
           name: idreesia-mobile-ios-${{ needs.release.outputs.version }}
           path: build/artifacts/*.ipa
           if-no-files-found: error
+
+      # Sends the IPA to App Store Connect, where it appears in TestFlight once
+      # Apple has processed it. Runs after "Upload IPA" so the file is kept on
+      # the run (and the GitHub Release) even if this upload fails.
+      - name: Upload To TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
+        run: |
+          set -euo pipefail
+          # altool looks for the key as AuthKey_<id>.p8 in this folder.
+          key_dir="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$key_dir"
+          echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$key_dir/AuthKey_${ASC_KEY_ID}.p8"
+          xcrun altool --upload-app --type ios \
+            --file "build/artifacts/idreesia-mobile-${MOBILE_VERSION}.ipa" \
+            --apiKey "$ASC_KEY_ID" \
+            --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Remove App Store Connect Key
+        if: always()
+        run: rm -rf "$HOME/.appstoreconnect/private_keys"
 
   # Publishes a GitHub Release for the tag with the signed mobile builds
   # attached. Re-runs of the same release replace the files.

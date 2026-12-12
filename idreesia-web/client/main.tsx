@@ -46,6 +46,7 @@ import '../imports/ui/modules/hr-karkuns/qms-dashboard/karkun-qms-dashboard.styl
 import '../imports/ui/modules/hr-karkuns/common/markdown/markdown-text.styles.css';
 import '../imports/ui/modules/hr-karkuns/documents/revision-content.styles.css';
 import '../imports/ui/modules/security/security-cards/print/security-cards.styles.css';
+import '../imports/ui/main-layout/privacy-page.styles.css';
 import '../imports/ui/modules/workspaces/duties-attendance/duties-attendance.styles.css';
 import '../imports/ui/modules/workspaces/mehfil-details/mehfil-details.styles.css';
 import 'leaflet/dist/leaflet.css';

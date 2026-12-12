@@ -27,18 +27,21 @@ import {
 } from './salary-sheets';
 import { CompetenciesList, ExpiringCompetencesList, SkillsMatrix } from './competence';
 import { TrainingCoursesList, TrainingSessionView, TrainingSessionsList } from './training';
-import { HrDocumentView, HrDocumentsList } from './documents';
+import { HrDocumentRevisionContent, HrDocumentView, HrDocumentsList } from './documents';
 import { InductionTemplatesList } from './induction';
 import { AppraisalTemplatesList, AppraisalView, AppraisalsList } from './appraisals';
 import { NcrView, NcrsList } from './ncrs';
 import { AuditChecklistsList, HrAuditView, HrAuditsList } from './audits';
 import { QmsDashboard } from './qms-dashboard';
+import { SopFindingsList, SopRulesList } from './sop-rules';
 import { AuditLogsList } from './audit-logs';
 import { PermissionsPage } from './permissions';
+import { AiAssistantPage } from './ai-assistant';
 
 const Router = () => (
   <Switch>
     <Route path={paths.jobsPath} component={JobsList} />
+    <Route path={paths.aiAssistantPath} component={AiAssistantPage} />
     <Route path={paths.rosterPath} component={RosterList} />
     <Route
       path={paths.attendanceReportPrintSheetPath}
@@ -82,6 +85,7 @@ const Router = () => (
     <Route path={paths.expiringCompetencesPath} component={ExpiringCompetencesList} />
     <Route path={paths.trainingSessionPath()} component={TrainingSessionView} />
     <Route path={paths.trainingPath} component={TrainingSessionsList} />
+    <Route path={paths.hrDocumentRevisionPath()} component={HrDocumentRevisionContent} />
     <Route path={paths.hrDocumentPath()} component={HrDocumentView} />
     <Route path={paths.hrDocumentsPath} component={HrDocumentsList} />
     <Route path={paths.inductionTemplatesPath} component={InductionTemplatesList} />
@@ -89,6 +93,8 @@ const Router = () => (
     <Route path={paths.appraisalsPath} component={AppraisalsList} />
     <Route path={paths.appraisalTemplatesPath} component={AppraisalTemplatesList} />
     <Route path={paths.qmsDashboardPath} component={QmsDashboard} />
+    <Route path={paths.sopRulesPath} component={SopRulesList} />
+    <Route path={paths.sopFindingsPath} component={SopFindingsList} />
     <Route path={paths.ncrPath()} component={NcrView} />
     <Route path={paths.ncrsPath} component={NcrsList} />
     <Route path={paths.hrAuditPath()} component={HrAuditView} />

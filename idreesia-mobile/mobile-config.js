@@ -8,7 +8,8 @@ App.info({
   // Overwritten by the CI release workflow (.github/workflows/release.yml),
   // which sets MOBILE_VERSION to the release version and MOBILE_BUILD_NUMBER to
   // the run number (iOS CFBundleVersion / Android versionCode; the stores need
-  // it to increase on every upload). The fallbacks below are only used for local
+  // it to increase on every upload). iOS gets "<run>.<attempt>" so a re-run can
+  // still upload to TestFlight. The fallbacks below are only used for local
   // builds, so there is no need to bump them for a release.
   version: process.env.MOBILE_VERSION || '1.0.1',
   buildNumber: process.env.MOBILE_BUILD_NUMBER || '1',

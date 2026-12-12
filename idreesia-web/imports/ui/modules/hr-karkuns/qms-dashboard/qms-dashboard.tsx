@@ -53,6 +53,7 @@ const alertLinks = (dutyId: string): Record<string, string> => {
     'ncr-actions-overdue': `${paths.ncrsPath}?overdue=true${dutyId ? `&dutyId=${dutyId}` : ''}`,
     'shifts-without-coordinator': paths.dutyRosterPath,
     'shifts-not-covered': paths.msDutiesPath,
+    'sop-findings': paths.sopFindingsPath,
   };
 };
 

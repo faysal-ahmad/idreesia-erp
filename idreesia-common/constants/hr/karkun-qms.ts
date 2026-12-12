@@ -157,7 +157,6 @@ export const KarkunTrainingResultNames: Record<KarkunTrainingResultValue, string
 export const KarkunFileOwnerType = {
   COMPETENCE: 'competence',
   TRAINING_SESSION: 'training-session',
-  DOCUMENT_REVISION: 'document-revision',
   NCR: 'ncr',
   AUDIT: 'audit',
 } as const;
@@ -187,8 +186,8 @@ export const KARKUN_FILE_UPLOAD_URL_EXPIRY_SECONDS = 15 * 60;
 export const KARKUN_FILE_DOWNLOAD_URL_EXPIRY_SECONDS = 5 * 60;
 
 // ---------------------------------------------------------------------------
-// Controlled documents for karkuns (policies, SOPs, duty briefings...). Their
-// files are karkun files of the revision (owner type document-revision).
+// Controlled documents for karkuns (policies, SOPs, duty briefings...). Each
+// revision's text is Markdown, in English (required) and Urdu (optional).
 // ---------------------------------------------------------------------------
 
 export const KarkunDocumentCategory = {
@@ -286,6 +285,21 @@ export const KARKUN_ACKNOWLEDGEMENT_METHODS = Object.values(KarkunAcknowledgemen
 
 export const DEFAULT_KARKUN_DOCUMENT_REVIEW_MONTHS = 12;
 export const MAX_KARKUN_DOCUMENT_REVIEW_MONTHS = 120;
+/** The languages a karkun document revision's text is kept in. English is required, Urdu optional. */
+export const KarkunDocumentLanguage = {
+  ENGLISH: 'en',
+  URDU: 'ur',
+} as const;
+export type KarkunDocumentLanguageValue =
+  (typeof KarkunDocumentLanguage)[keyof typeof KarkunDocumentLanguage];
+export const KARKUN_DOCUMENT_LANGUAGES = Object.values(KarkunDocumentLanguage);
+export const KarkunDocumentLanguageNames: Record<KarkunDocumentLanguageValue, string> = {
+  en: 'English',
+  ur: 'Urdu',
+};
+
+/** Longest Markdown content of one karkun document revision, per language, in characters. */
+export const MAX_KARKUN_DOCUMENT_CONTENT_LENGTH = 200_000;
 
 // ---------------------------------------------------------------------------
 // Induction: a checklist HR takes a karkun through.
@@ -322,6 +336,7 @@ export const KarkunNcrSource = {
   INCIDENT: 'incident',
   COMPLAINT: 'complaint',
   GRIEVANCE: 'grievance',
+  SOP_CHECK: 'sop-check',
   OTHER: 'other',
 } as const;
 export type KarkunNcrSourceValue = (typeof KarkunNcrSource)[keyof typeof KarkunNcrSource];
@@ -331,6 +346,7 @@ export const KarkunNcrSourceNames: Record<KarkunNcrSourceValue, string> = {
   incident: 'Incident',
   complaint: 'Complaint',
   grievance: 'Grievance',
+  'sop-check': 'SOP compliance check',
   other: 'Other',
 };
 

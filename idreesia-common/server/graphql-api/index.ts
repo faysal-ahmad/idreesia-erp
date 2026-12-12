@@ -226,6 +226,14 @@ import EmployeeRosterSchema from './hr-employees/employee-roster/employee-roster
 import EmployeeRosterResolvers from './hr-employees/employee-roster/resolvers';
 import EmploymentSchema from './hr-employees/employment/employment';
 import EmploymentResolvers from './hr-employees/employment/resolvers';
+import HrAiSchema from './hr-employees/ai/ai';
+import HrAiResolvers from './hr-employees/ai/resolvers';
+import HrSopRulesSchema from './hr-employees/sop-rules/sop-rules';
+import HrSopRulesResolvers from './hr-employees/sop-rules/resolvers';
+import HrKarkunAiSchema from './hr-karkuns/ai/ai';
+import HrKarkunAiResolvers from './hr-karkuns/ai/resolvers';
+import HrKarkunSopRulesSchema from './hr-karkuns/karkun-sop-rules/karkun-sop-rules';
+import HrKarkunSopRulesResolvers from './hr-karkuns/karkun-sop-rules/resolvers';
 import HrSelfServiceSchema from './hr-employees/self-service/self-service';
 import HrSelfServiceResolvers from './hr-employees/self-service/resolvers';
 import LeaveSchema from './hr-employees/leave/leave';
@@ -440,6 +448,10 @@ const typeDefs = [
   JobSchema,
   EmployeeRosterSchema,
   EmploymentSchema,
+  HrAiSchema,
+  HrSopRulesSchema,
+  HrKarkunAiSchema,
+  HrKarkunSopRulesSchema,
   HrSelfServiceSchema,
   LeaveSchema,
   LoanSchema,
@@ -584,6 +596,10 @@ const resolvers = merge(
   JobResolvers,
   EmployeeRosterResolvers,
   EmploymentResolvers,
+  HrAiResolvers,
+  HrSopRulesResolvers,
+  HrKarkunAiResolvers,
+  HrKarkunSopRulesResolvers,
   HrSelfServiceResolvers,
   LeaveResolvers,
   LoanResolvers,

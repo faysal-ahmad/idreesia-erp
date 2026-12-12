@@ -154,7 +154,7 @@ The shell handles the themed nav bar, sticky positioning and safe areas (notch a
 
 Signed-out screens use `AuthLayout` (`components/auth-layout.tsx`) instead.
 
-**Exception: the public chat** (`imports/ui/chat`, `/chat`). It needs no login, so it isn't a module or feature, and it is linked from the sign-in screen's footer ("Need help? Message us"). Because it's a full conversation screen, it uses `Page` (with `backTo="/login"`) rather than `AuthLayout`. It talks to Rocket.Chat's Livechat visitor API directly (`public.rocketChatUrl`), not the ERP backend. Other signed-out pages that need a full screen should follow the same pattern.
+**Exception: the public chat** (`imports/ui/chat`, `/chat`). It needs no login, so it isn't a module or feature. It is not linked from anywhere in the app: the app is only for the organisation's employees and members, so the sign-in screen no longer offers it. Because it's a full conversation screen, it uses `Page` (with `backTo="/login"`) rather than `AuthLayout`. It talks to Rocket.Chat's Livechat visitor API directly (`public.rocketChatUrl`), not the ERP backend. Other signed-out pages that need a full screen should follow the same pattern.
 
 ---
 

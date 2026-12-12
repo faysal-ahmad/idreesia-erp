@@ -1,5 +1,6 @@
 const SubModuleNames = {
   karkuns: 'Karkuns',
+  aiAssistant: 'AI Assistant',
   dutyRoster: 'Duty Roster',
   attendanceReport: 'Attendance Report',
   qmsDashboard: 'Quality Dashboard',
@@ -9,6 +10,8 @@ const SubModuleNames = {
   documents: 'Documents',
   ncrs: 'Corrective Actions',
   audits: 'Audits',
+  sopRules: 'SOP Rules',
+  sopFindings: 'SOP Findings',
   msDuties: 'Duties & Shifts',
   teams: 'Teams',
   competencies: 'Competencies',

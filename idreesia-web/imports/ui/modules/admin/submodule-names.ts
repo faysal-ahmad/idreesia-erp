@@ -14,6 +14,7 @@ const SubModuleNames = {
   orgLocations: 'Locations',
   mehfilTemplates: 'Mehfil Templates',
   facialRecognition: 'Facial Recognition',
+  aiSettings: 'AI Settings',
 };
 
 export default SubModuleNames;

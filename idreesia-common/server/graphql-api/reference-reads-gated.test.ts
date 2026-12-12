@@ -17,10 +17,12 @@ const HR_EMPLOYEES = [
   'HR_VIEW_EMPLOYEES',
   'HR_MANAGE_EMPLOYEES',
   'HR_VIEW_EMPLOYEES_SETUP_DATA',
+  'HR_MANAGE_EMPLOYEES_SETUP_DATA',
 ];
 const HR_KARKUNS = [
   'HR_VIEW_KARKUNS',
   'HR_MANAGE_KARKUNS',
+  'HR_VIEW_KARKUNS_SETUP_DATA',
   'HR_MANAGE_KARKUNS_SETUP_DATA',
 ];
 const EVENT_DUTIES = [
@@ -39,7 +41,8 @@ const expected: Array<[DocumentNode, string, string[]]> = [
   // The salary sheet's job filter also needs it.
   [JobSchema, 'allJobs', [...HR_EMPLOYEES, 'HR_VIEW_PAYROLL', 'HR_MANAGE_PAYROLL', 'HR_VIEW_TIME_ATTENDANCE', 'HR_MANAGE_LEAVES', 'HR_APPROVE_LEAVES']],
   [JobSchema, 'jobById', HR_EMPLOYEES],
-  [DutyLocationSchema, 'allDutyLocations', HR_KARKUNS],
+  // The duty roster's and attendance report's location filter also needs it.
+  [DutyLocationSchema, 'allDutyLocations', [...HR_KARKUNS, 'HR_KARKUNS_VIEW_TIME_ATTENDANCE']],
   [EventDutySchema, 'allSecurityEventDuties', EVENT_DUTIES],
   [EventDutySchema, 'securityEventDutyById', EVENT_DUTIES],
   [EventLangarDishSchema, 'allSecurityEventLangarDishes', SETUP],

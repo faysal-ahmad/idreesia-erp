@@ -22,10 +22,13 @@ body {
 }
 
 /*
- * Pages that host a full-height widget (discussions) pin the shell to the
- * viewport so only the widget's inner message list scrolls, not the page.
+ * Pages that host a full-height widget (discussions, the AI assistant) pin the
+ * shell to the viewport so only the widget's inner message list scrolls, not
+ * the page.
  */
-.app-shell.ant-layout:has(.discussion) {
+.app-shell.ant-layout:has(.discussion),
+.app-shell.ant-layout:has(.ai-chat),
+.app-shell.ant-layout:has(.karkun-ai-chat) {
   height: 100vh;
   min-height: 0;
   overflow: hidden;
@@ -40,6 +43,10 @@ body {
 .app-shell-content.ant-layout {
   flex: 1 1 auto;
   min-height: 0;
+  /* Flex items default to min-width: auto, so a wide table would stretch the
+     content column and scroll the whole page sideways. Let it shrink so only
+     the table's own body scrolls horizontally. */
+  min-width: 0;
 }
 
 .app-shell-sidebar.ant-layout-sider {
@@ -81,6 +88,7 @@ body {
 .app-shell-main.ant-layout-content {
   flex: 1 1 auto;
   min-height: 0;
+  min-width: 0;
 }
 
 /*

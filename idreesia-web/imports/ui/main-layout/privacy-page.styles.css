@@ -1,0 +1,51 @@
+/* Public privacy policy page (main-layout/privacy-page.tsx). */
+.privacy-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 48px 24px;
+  background: #f9fafb;
+}
+
+.privacy-page-content {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 48px;
+  background: #fff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+}
+
+.privacy-page-content h1.ant-typography {
+  margin-bottom: 4px;
+}
+
+.privacy-page-content h2.ant-typography {
+  margin-top: 32px;
+  font-size: 20px;
+}
+
+.privacy-page-intro {
+  margin-top: 24px;
+}
+
+.privacy-page-content ul {
+  padding-left: 20px;
+  margin-bottom: 1em;
+}
+
+.privacy-page-content li {
+  margin-bottom: 6px;
+}
+
+@media (max-width: 600px) {
+  .privacy-page {
+    padding: 0;
+    background: #fff;
+  }
+
+  .privacy-page-content {
+    padding: 24px 20px;
+    border: none;
+    border-radius: 0;
+  }
+}

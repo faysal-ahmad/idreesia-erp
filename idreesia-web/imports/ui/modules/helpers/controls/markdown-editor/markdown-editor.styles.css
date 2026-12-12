@@ -1,0 +1,142 @@
+/* Shared Markdown editor (helpers/controls/markdown-editor). Sits on top of
+   @mdxeditor/editor/style.css, which client/main.tsx loads first. */
+
+.md-editor {
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.md-editor:focus-within {
+  border-color: #4096ff;
+  box-shadow: 0 0 0 2px rgba(5, 145, 255, 0.1);
+}
+
+.md-editor-readonly,
+.md-editor-readonly:focus-within {
+  border-color: #eaecf0;
+  box-shadow: none;
+}
+
+/* fill: the editor takes its container's height and the text scrolls inside it,
+   under the (sticky) toolbar. */
+.md-editor.md-editor-fill {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.md-editor.md-editor-fill > .mdxeditor {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.md-editor.md-editor-fill .md-editor-content,
+.md-editor.md-editor-fill .mdxeditor-source-editor .cm-editor {
+  min-height: 0;
+}
+
+.md-editor-alert {
+  margin: 8px;
+}
+
+.md-editor .md-editor-toolbar {
+  border-radius: 0;
+  border-bottom: 1px solid #eaecf0;
+  background: #f9fafb;
+}
+
+/* Antd modals and drawers sit at z-index 1000+; the editor's dialogs and
+   menus (links, tables, heading select) must open above them. */
+.mdxeditor-popup-container {
+  z-index: 1100;
+}
+
+.md-editor .md-editor-content,
+.md-editor .mdxeditor-source-editor .cm-editor {
+  min-height: var(--md-editor-min-height, 320px);
+}
+
+/* The text itself: same look as a document shown by MarkdownText. */
+.md-editor .md-editor-content {
+  padding: 16px 20px;
+  color: #101828;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.md-editor .md-editor-content > :first-child {
+  margin-top: 0;
+}
+
+.md-editor .md-editor-content p {
+  margin: 0 0 10px;
+}
+
+.md-editor .md-editor-content h1,
+.md-editor .md-editor-content h2 {
+  margin: 20px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #eaecf0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.md-editor .md-editor-content h3,
+.md-editor .md-editor-content h4 {
+  margin: 16px 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.md-editor .md-editor-content ul,
+.md-editor .md-editor-content ol {
+  margin: 0 0 10px;
+  padding-left: 24px;
+}
+
+.md-editor .md-editor-content blockquote {
+  margin: 0 0 10px;
+  padding: 2px 12px;
+  border-left: 3px solid #d0d5dd;
+  color: #475467;
+}
+
+.md-editor .md-editor-content code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #f3f4f6;
+  font-size: 12px;
+}
+
+.md-editor .md-editor-content table {
+  margin: 8px 0;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.md-editor .md-editor-content th,
+.md-editor .md-editor-content td {
+  padding: 4px 10px;
+  border: 1px solid #cfd4dc;
+  text-align: left;
+  vertical-align: top;
+}
+
+.md-editor .md-editor-content th {
+  background: #f3f4f6;
+  color: #344054;
+  font-weight: 600;
+}
+
+/* Right-to-left text (Urdu): only the writing area turns; the toolbar stays as it is. */
+.md-editor.md-editor-rtl .md-editor-content {
+  direction: rtl;
+  text-align: right;
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Naskh Arabic', serif;
+  font-size: 16px;
+  line-height: 2.1;
+}

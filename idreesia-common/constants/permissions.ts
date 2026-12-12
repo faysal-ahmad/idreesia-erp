@@ -20,21 +20,24 @@ const Permissions = {
   ADMIN_VIEW_ORG_LOCATIONS: 'admin-view-org-locations',
   ADMIN_MANAGE_ORG_LOCATIONS: 'admin-manage-org-locations',
 
+  ADMIN_VIEW_AI_SETTINGS: 'admin-view-ai-settings',
+  ADMIN_MANAGE_AI_SETTINGS: 'admin-manage-ai-settings',
+
   // ****************************************************************************************
   // HR - Karkuns Module
   // ****************************************************************************************
   HR_VIEW_KARKUNS: 'hr-karkuns-view',
   HR_MANAGE_KARKUNS: 'hr-karkuns-manage',
+  HR_VIEW_KARKUNS_SETUP_DATA: 'hr-karkuns-view-setup-data',
   HR_MANAGE_KARKUNS_SETUP_DATA: 'hr-karkuns-manage-setup-data',
+  HR_KARKUNS_VIEW_TIME_ATTENDANCE: 'hr-karkuns-view-time-attendance',
   HR_KARKUNS_VIEW_AUDIT_LOGS: 'hr-karkuns-view-audit-logs',
   HR_KARKUNS_MANAGE_PERMISSIONS: 'hr-karkuns-manage-permissions',
   HR_KARKUNS_VIEW_QMS: 'hr-karkuns-view-qms',
-  HR_KARKUNS_MANAGE_COMPETENCE: 'hr-karkuns-manage-competence',
-  HR_KARKUNS_MANAGE_TRAINING: 'hr-karkuns-manage-training',
-  HR_KARKUNS_MANAGE_DOCUMENTS: 'hr-karkuns-manage-documents',
+  HR_KARKUNS_MANAGE_QMS: 'hr-karkuns-manage-qms',
   HR_KARKUNS_APPROVE_DOCUMENTS: 'hr-karkuns-approve-documents',
-  HR_KARKUNS_MANAGE_CAPA: 'hr-karkuns-manage-capa',
   HR_KARKUNS_VIEW_RESTRICTED_CAPA: 'hr-karkuns-view-restricted-capa',
+  HR_KARKUNS_USE_AI_ASSISTANT: 'hr-karkuns-use-ai-assistant',
 
   // ****************************************************************************************
   // Mehfil Coordination Module
@@ -67,6 +70,8 @@ const Permissions = {
   HR_REVIEW_APPRAISALS: 'hr-employees-review-appraisals',
   HR_VIEW_RESTRICTED_CAPA: 'hr-employees-view-restricted-capa',
   HR_MANAGE_DISCIPLINARY: 'hr-employees-manage-disciplinary',
+
+  HR_USE_AI_ASSISTANT: 'hr-employees-use-ai-assistant',
 
   HR_EMPLOYEES_VIEW_AUDIT_LOGS: 'hr-employees-view-audit-logs',
   HR_EMPLOYEES_MANAGE_PERMISSIONS: 'hr-employees-manage-permissions',

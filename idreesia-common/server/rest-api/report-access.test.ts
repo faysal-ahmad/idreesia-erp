@@ -108,15 +108,16 @@ describe('canDownloadReport', () => {
     expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_MANAGE_EMPLOYEES] }), 'Karkuns', '')).toBe(false);
   });
 
-  it('the quality dashboard needs the quality view permission', async () => {
+  it('the quality dashboard needs the quality view or manage permission', async () => {
     expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_QMS] }), 'HrQmsDashboard', '')).toBe(true);
-    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_MANAGE_QMS] }), 'HrQmsDashboard', '')).toBe(false);
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_MANAGE_QMS] }), 'HrQmsDashboard', '')).toBe(true);
     expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_KARKUNS_VIEW_QMS] }), 'HrKarkunQmsDashboard', '')).toBe(true);
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_KARKUNS_MANAGE_QMS] }), 'HrKarkunQmsDashboard', '')).toBe(true);
     expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_QMS] }), 'HrKarkunQmsDashboard', '')).toBe(false);
   });
 
   it('the karkun skills matrix needs a karkun quality permission, not an employee one', async () => {
-    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_KARKUNS_MANAGE_TRAINING] }), 'HrKarkunSkillsMatrix', '')).toBe(true);
+    expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_KARKUNS_MANAGE_QMS] }), 'HrKarkunSkillsMatrix', '')).toBe(true);
     expect(await canDownloadReport(makeUser({ permissions: [Permissions.HR_VIEW_QMS] }), 'HrKarkunSkillsMatrix', '')).toBe(false);
   });
 });

@@ -11,7 +11,7 @@ import {
   QuickLoginScreen,
   TwoFactorScreen,
 } from './account';
-import { ForgotPasswordScreen, LoginScreen, RegisterScreen } from './auth/screens';
+import { ForgotPasswordScreen, LoginScreen } from './auth/screens';
 import { ChatPaths, ChatScreen } from './chat';
 import { HomePaths, HomeScreen } from './home';
 import { useAuthState } from './hooks';
@@ -24,7 +24,6 @@ import { WorkspacesPaths, WorkspacesStack } from './workspaces';
 const SignedOutRoutes = () => (
   <Switch>
     <Route exact path="/login" component={LoginScreen} />
-    <Route exact path="/register" component={RegisterScreen} />
     <Route exact path="/forgot-password" component={ForgotPasswordScreen} />
     {/* Public chat with the team; needs no account (imports/ui/chat). */}
     <Route exact path={ChatPaths.chat} component={ChatScreen} />

@@ -17,6 +17,8 @@ import type {
   HrKarkunDocumentAcknowledgementStatusQueryVariables,
   HrKarkunDocumentByIdQuery,
   HrKarkunDocumentByIdQueryVariables,
+  HrKarkunDocumentRevisionContentQuery,
+  HrKarkunDocumentRevisionContentQueryVariables,
   HrKarkunDocumentsByPersonIdQuery,
   HrKarkunDocumentsByPersonIdQueryVariables,
   MarkHrKarkunDocumentObsoleteMutation,
@@ -35,6 +37,10 @@ import type {
   RemoveHrKarkunDocumentAcknowledgementMutationVariables,
   ReturnHrKarkunDocumentRevisionMutation,
   ReturnHrKarkunDocumentRevisionMutationVariables,
+  ReviewHrKarkunDocumentContentMutation,
+  ReviewHrKarkunDocumentContentMutationVariables,
+  SaveHrKarkunDocumentRevisionContentMutation,
+  SaveHrKarkunDocumentRevisionContentMutationVariables,
   SetHrKarkunDocumentAssignmentsMutation,
   SetHrKarkunDocumentAssignmentsMutationVariables,
   SubmitHrKarkunDocumentRevisionMutation,
@@ -71,7 +77,7 @@ const REVISION_FIELDS = gql`
     withdrawnAt
     withdrawnBy
     version
-    fileCount
+    hasContent
     createdAt
     createdBy
     updatedAt
@@ -106,6 +112,7 @@ const DOCUMENT_SUMMARY_FIELDS = gql`
     currentRevision {
       _id
       revisionNo
+      hasContent
     }
   }
 `;
@@ -383,8 +390,8 @@ export const SUBMIT_HR_KARKUN_DOCUMENT_REVISION: TypedDocumentNode<
   SubmitHrKarkunDocumentRevisionMutation,
   SubmitHrKarkunDocumentRevisionMutationVariables
 > = gql`
-  mutation submitHrKarkunDocumentRevision($_id: String!) {
-    submitHrKarkunDocumentRevision(_id: $_id) {
+  mutation submitHrKarkunDocumentRevision($_id: String!, $changeSummary: String) {
+    submitHrKarkunDocumentRevision(_id: $_id, changeSummary: $changeSummary) {
       ...HrKarkunDocumentRevisionFields
     }
   }
@@ -536,9 +543,78 @@ export const hrKarkunDocumentOwnerSource: PersonSearchSource<PagedHrKarkunDocume
   description: 'Showing karkuns of Multan.',
 };
 
+// ---------------------------------------------------------------------------
+// A revision's Markdown text, in English and Urdu
+// ---------------------------------------------------------------------------
+
+export const HR_KARKUN_DOCUMENT_REVISION_CONTENT: TypedDocumentNode<
+  HrKarkunDocumentRevisionContentQuery,
+  HrKarkunDocumentRevisionContentQueryVariables
+> = gql`
+  query hrKarkunDocumentRevisionContent($_id: String!) {
+    hrKarkunDocumentRevisionById(_id: $_id) {
+      ...HrKarkunDocumentRevisionFields
+      englishContent
+      urduContent
+      englishUpdatedAt
+      urduUpdatedAt
+      document {
+        _id
+        documentNo
+        title
+        category
+        status
+        currentRevisionId
+      }
+    }
+  }
+  ${REVISION_FIELDS}
+`;
+
+export const SAVE_HR_KARKUN_DOCUMENT_REVISION_CONTENT: TypedDocumentNode<
+  SaveHrKarkunDocumentRevisionContentMutation,
+  SaveHrKarkunDocumentRevisionContentMutationVariables
+> = gql`
+  mutation saveHrKarkunDocumentRevisionContent(
+    $_id: String!
+    $version: Int!
+    $englishContent: String
+    $urduContent: String
+    $inSync: Boolean
+  ) {
+    saveHrKarkunDocumentRevisionContent(
+      _id: $_id
+      version: $version
+      englishContent: $englishContent
+      urduContent: $urduContent
+      inSync: $inSync
+    ) {
+      ...HrKarkunDocumentRevisionFields
+      englishContent
+      urduContent
+      englishUpdatedAt
+      urduUpdatedAt
+    }
+  }
+  ${REVISION_FIELDS}
+`;
+
+export const REVIEW_HR_KARKUN_DOCUMENT_CONTENT: TypedDocumentNode<
+  ReviewHrKarkunDocumentContentMutation,
+  ReviewHrKarkunDocumentContentMutationVariables
+> = gql`
+  mutation reviewHrKarkunDocumentContent($documentId: String!, $content: String!, $language: String) {
+    reviewHrKarkunDocumentContent(documentId: $documentId, content: $content, language: $language) {
+      review
+      warning
+    }
+  }
+`;
+
 /** Queries to refetch after a document changes. */
 export const KARKUN_DOCUMENT_REFETCH_QUERIES = [
   'pagedHrKarkunDocuments',
+  'hrKarkunDocumentRevisionContent',
   'allHrKarkunDocuments',
   'hrKarkunDocumentById',
   'hrKarkunDocumentAcknowledgementStatus',

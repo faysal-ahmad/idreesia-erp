@@ -88,7 +88,7 @@ type BonusLineType {
 
 extend type Query {
   allBonusTypes: [BonusTypeType]
-    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_BONUSES, HR_VIEW_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_PAYROLL, HR_MANAGE_PAYROLL, HR_APPROVE_BONUSES, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_MANAGE_EMPLOYEES_SETUP_DATA])
 
   pagedBonusRuns(
     bonusTypeId: String

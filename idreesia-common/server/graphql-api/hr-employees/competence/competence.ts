@@ -91,7 +91,7 @@ type HrQmsSettingsType {
 
 extend type Query {
   allCompetencies: [CompetencyType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_MANAGE_EMPLOYEES_SETUP_DATA])
 
   # Every record of the person, current and superseded.
   employeeCompetencesByPersonId(personId: String!): [EmployeeCompetenceType]
@@ -112,7 +112,7 @@ extend type Query {
     @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
 
   hrQmsSettings: HrQmsSettingsType
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_MANAGE_EMPLOYEES_SETUP_DATA])
 }
 
 extend type Mutation {

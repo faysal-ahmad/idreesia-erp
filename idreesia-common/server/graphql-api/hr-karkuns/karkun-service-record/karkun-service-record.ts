@@ -76,6 +76,6 @@ type HrKarkunServiceRecordType {
 
 extend type Query {
   hrKarkunServiceRecord(personId: String!): HrKarkunServiceRecordType
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_COMPETENCE, HR_KARKUNS_MANAGE_TRAINING, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_MANAGE_CAPA])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
 }
 `;

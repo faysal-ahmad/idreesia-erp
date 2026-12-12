@@ -6,6 +6,13 @@ type HrKarkunDocumentRevisionType {
   documentId: String
   revisionNo: Int
   changeSummary: String
+  # The document text in English, in Markdown (required to submit).
+  englishContent: String
+  # The document text in Urdu, in Markdown (optional).
+  urduContent: String
+  # When each language's text last changed.
+  englishUpdatedAt: String
+  urduUpdatedAt: String
   # draft, submitted, approved, superseded or withdrawn
   status: String
   submittedAt: String
@@ -21,8 +28,11 @@ type HrKarkunDocumentRevisionType {
   withdrawnBy: String
   version: Int
 
-  # Karkun files with owner type document-revision.
-  fileCount: Int
+  # It has English text.
+  hasContent: Boolean
+  # It has Urdu text.
+  hasUrduContent: Boolean
+  document: HrKarkunDocumentType
 
   createdAt: String
   createdBy: String
@@ -119,23 +129,25 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedHrKarkunDocumentType
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
   # Active documents, to pick from (induction templates).
   allHrKarkunDocuments: [HrKarkunDocumentType]
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_DOCUMENTS, HR_MANAGE_KARKUNS_SETUP_DATA])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_VIEW_KARKUNS_SETUP_DATA, HR_MANAGE_KARKUNS_SETUP_DATA])
   hrKarkunDocumentById(_id: String!): HrKarkunDocumentType
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
+  hrKarkunDocumentRevisionById(_id: String!): HrKarkunDocumentRevisionType
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
   hrKarkunDocumentAcknowledgementStatus(documentId: String!): [HrKarkunDocumentAudienceType]
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
   # The documents that apply to a karkun, with their acknowledgements.
   hrKarkunDocumentsByPersonId(personId: String!): [PersonHrKarkunDocumentType]
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
 
   # Duties (not mehfil duties) and teams, to assign a document to.
   allHrKarkunDocumentDuties: [DutyType]
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   allHrKarkunDocumentTeams: [TeamType]
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   # Karkuns of Multan, to assign a document to.
   pagedHrKarkunDocumentKarkuns(
     name: String
@@ -144,7 +156,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   # Karkuns of Multan, to pick a document's owner.
   pagedHrKarkunDocumentOwners(
     name: String
@@ -153,7 +165,7 @@ extend type Query {
     pageIndex: String
     pageSize: String
   ): PagedPickerPersonType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -165,7 +177,7 @@ extend type Mutation {
     ownerPersonId: String
     reviewIntervalMonths: Int!
   ): HrKarkunDocumentType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   updateHrKarkunDocument(
     _id: String!
     version: Int!
@@ -176,23 +188,32 @@ extend type Mutation {
     ownerPersonId: String
     reviewIntervalMonths: Int!
   ): HrKarkunDocumentType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   markHrKarkunDocumentObsolete(_id: String!): HrKarkunDocumentType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   reactivateHrKarkunDocument(_id: String!): HrKarkunDocumentType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   # Reviewed and still right: the next review is one interval later.
   recordHrKarkunDocumentReview(_id: String!, reviewedOn: String, remarks: String): HrKarkunDocumentType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS, HR_KARKUNS_APPROVE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
 
   createHrKarkunDocumentRevision(documentId: String!, changeSummary: String): HrKarkunDocumentRevisionType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   updateHrKarkunDocumentRevision(_id: String!, changeSummary: String): HrKarkunDocumentRevisionType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
-  submitHrKarkunDocumentRevision(_id: String!): HrKarkunDocumentRevisionType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  # A draft's Markdown text in both languages; empty clears that language.
+  saveHrKarkunDocumentRevisionContent(
+    _id: String!
+    version: Int!
+    englishContent: String
+    urduContent: String
+    inSync: Boolean
+  ): HrKarkunDocumentRevisionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
+  submitHrKarkunDocumentRevision(_id: String!, changeSummary: String): HrKarkunDocumentRevisionType
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   withdrawHrKarkunDocumentRevision(_id: String!): HrKarkunDocumentRevisionType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   returnHrKarkunDocumentRevision(_id: String!, returnReason: String!): HrKarkunDocumentRevisionType
     @checkPermissions(permissions: [HR_KARKUNS_APPROVE_DOCUMENTS])
   approveHrKarkunDocumentRevision(_id: String!, effectiveDate: String): HrKarkunDocumentRevisionType
@@ -205,15 +226,15 @@ extend type Mutation {
     teamIds: [String]!
     personIds: [String]!
   ): HrKarkunDocumentType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   # Returns how many acknowledgements were recorded.
   recordHrKarkunDocumentAcknowledgements(
     documentId: String!
     personIds: [String]!
     acknowledgedOn: String
   ): Int
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   removeHrKarkunDocumentAcknowledgement(_id: String!): Int
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_DOCUMENTS])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
 }
 `;

@@ -6,6 +6,13 @@ type HrDocumentRevisionType {
   documentId: String
   revisionNo: Int
   changeSummary: String
+  # The document text in English, in Markdown (required to submit).
+  englishContent: String
+  # The document text in Urdu, in Markdown (optional).
+  urduContent: String
+  # When each language's text last changed.
+  englishUpdatedAt: String
+  urduUpdatedAt: String
   # draft, submitted, approved, superseded or withdrawn
   status: String
   submittedAt: String
@@ -21,7 +28,10 @@ type HrDocumentRevisionType {
   withdrawnBy: String
   version: Int
 
-  fileCount: Int
+  # It has English text.
+  hasContent: Boolean
+  # It has Urdu text.
+  hasUrduContent: Boolean
   document: HrDocumentType
 
   createdAt: String
@@ -117,7 +127,7 @@ extend type Query {
     @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
   # Active documents, to pick from (induction templates).
   allHrDocuments: [HrDocumentType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_MANAGE_EMPLOYEES_SETUP_DATA])
   hrDocumentById(_id: String!): HrDocumentType
     @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
   hrDocumentRevisionById(_id: String!): HrDocumentRevisionType
@@ -191,7 +201,16 @@ extend type Mutation {
     @checkPermissions(permissions: [HR_MANAGE_QMS])
   updateHrDocumentRevision(_id: String!, changeSummary: String): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_MANAGE_QMS])
-  submitHrDocumentRevision(_id: String!): HrDocumentRevisionType
+  # A draft's Markdown text in both languages; empty clears that language.
+  saveHrDocumentRevisionContent(
+    _id: String!
+    version: Int!
+    englishContent: String
+    urduContent: String
+    inSync: Boolean
+  ): HrDocumentRevisionType
+    @checkPermissions(permissions: [HR_MANAGE_QMS])
+  submitHrDocumentRevision(_id: String!, changeSummary: String): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_MANAGE_QMS])
   withdrawHrDocumentRevision(_id: String!): HrDocumentRevisionType
     @checkPermissions(permissions: [HR_MANAGE_QMS])

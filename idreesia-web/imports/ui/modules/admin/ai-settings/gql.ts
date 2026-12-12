@@ -1,0 +1,101 @@
+import gql from 'graphql-tag';
+import type { TypedDocumentNode } from '@apollo/client';
+import type {
+  HrAiSettingsQuery,
+  HrAiSettingsQueryVariables,
+  HrAiUsageSummaryQuery,
+  HrAiUsageSummaryQueryVariables,
+  HrAiUsageUserNamesQuery,
+  HrAiUsageUserNamesQueryVariables,
+  UpdateHrAiSettingsMutation,
+  UpdateHrAiSettingsMutationVariables,
+} from 'meteor/idreesia-common/types/client-operations';
+
+export const HR_AI_SETTINGS: TypedDocumentNode<HrAiSettingsQuery, HrAiSettingsQueryVariables> = gql`
+  query hrAiSettings {
+    hrAiSettings {
+      models {
+        id
+        name
+        inputPricePerMillion
+        outputPricePerMillion
+      }
+      assistantModel
+      draftingModel
+      sopRulesModel
+      monthlyBudgetUsd
+      userMonthlyBudgetUsd
+      budgetWarningPercent
+      maxToolCallsPerTurn
+      queryTimeoutMs
+      queryRowLimit
+      maxConcurrentQueries
+      updatedAt
+      updatedBy
+    }
+  }
+`;
+
+export const UPDATE_HR_AI_SETTINGS: TypedDocumentNode<
+  UpdateHrAiSettingsMutation,
+  UpdateHrAiSettingsMutationVariables
+> = gql`
+  mutation updateHrAiSettings($values: HrAiSettingsInput!) {
+    updateHrAiSettings(values: $values) {
+      models {
+        id
+        name
+        inputPricePerMillion
+        outputPricePerMillion
+      }
+      assistantModel
+      draftingModel
+      sopRulesModel
+      monthlyBudgetUsd
+      userMonthlyBudgetUsd
+      budgetWarningPercent
+      maxToolCallsPerTurn
+      queryTimeoutMs
+      queryRowLimit
+      maxConcurrentQueries
+      updatedAt
+      updatedBy
+    }
+  }
+`;
+
+export const HR_AI_USAGE_SUMMARY: TypedDocumentNode<
+  HrAiUsageSummaryQuery,
+  HrAiUsageSummaryQueryVariables
+> = gql`
+  query hrAiUsageSummary($month: String!) {
+    hrAiUsageSummary(month: $month) {
+      month
+      totalCostUsd
+      totalRequests
+      byUser {
+        key
+        requests
+        inputTokens
+        outputTokens
+        costUsd
+      }
+      byFeature {
+        key
+        requests
+        inputTokens
+        outputTokens
+        costUsd
+      }
+    }
+  }
+`;
+
+export const HR_AI_USAGE_USER_NAMES: TypedDocumentNode<
+  HrAiUsageUserNamesQuery,
+  HrAiUsageUserNamesQueryVariables
+> = gql`
+  query hrAiUsageUserNames($ids: [String]) {
+    userNames(ids: $ids)
+  }
+`;

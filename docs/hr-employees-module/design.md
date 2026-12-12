@@ -229,7 +229,7 @@ Logic (`leaves.ts`):
 API (`graphql-api/hr-employees/leave/`):
 - **Reads:** need any leave permission. Leave types can also be read with the setup permission.
 - `leaveDaysCount` and the pickers need `HR_MANAGE_LEAVES`.
-- Create, record check, cancel and adjustments need `HR_MANAGE_LEAVES`. Approve and reject need `HR_APPROVE_LEAVES`. Reading leave types needs a leave permission or `HR_VIEW_EMPLOYEES_SETUP_DATA`; changing them needs `HR_MANAGE_EMPLOYEES_SETUP_DATA`.
+- Create, record check, cancel and adjustments need `HR_MANAGE_LEAVES`. Approve and reject need `HR_APPROVE_LEAVES`. Reading leave types needs a leave permission or view or manage setup data; changing them needs `HR_MANAGE_EMPLOYEES_SETUP_DATA`.
 
 UI:
 - the Leaves list (defaults to Submitted), a New Leave Request modal with a live working-day count, and a request page with Record Check, Approve, Reject and Cancel Leave;
@@ -426,7 +426,10 @@ The QMS work was built in four phases, A–D; `_plan_documents/hr-qms-plan.md` d
   - `revisionNo`, `changeSummary`;
   - `status`: `draft → submitted → approved`, then `superseded`; or `withdrawn`;
   - a submitted revision can be **returned** to draft with `returnReason`;
-  - its files are HR files with owner `document-revision`. They can change only while the revision is a draft, and submitting needs at least one.
+  - its text is Markdown only (no files): `englishContent` (required to submit) and `urduContent` (optional), each up to `MAX_HR_DOCUMENT_CONTENT_LENGTH`. `englishUpdatedAt` and `urduUpdatedAt` move only when that language's text changes, so the page can warn when the Urdu text is older than the English;
+  - the text can change only while the revision is a draft. `saveHrDocumentRevisionContent` saves both languages under one version check;
+  - a new revision starts from the current revision's text in both languages, with their updated times;
+  - English is the reference version: the AI assistant's `search_sops` / `get_sop` tools and SOP rule extraction read only `englishContent`. A future RAG index should also use the English text only.
 - **`hr-document-assignments`:** `targetType` (`job | person`) and `targetId`. The whole set is replaced on save. A document applies to current employees in the assigned jobs and to each assigned person.
 - **`hr-document-acknowledgements`:** `revisionId`, `personId`, `acknowledgedAt`, `method`, `recordedBy`, unique per revision and person.
 - **Logic** (`documents.ts`):
@@ -439,6 +442,10 @@ The QMS work was built in four phases, A–D; `_plan_documents/hr-qms-plan.md` d
   - `HR_MANAGE_QMS`: documents, revisions, assignments, acknowledgements;
   - `HR_APPROVE_DOCUMENTS`: approve or return a revision;
   - either one can record a review.
+- **AI on the revision page** (`hr-employees-ai/document-chat.ts`, `drafting.ts`; REST in `setup-hr-ai-endpoints.ts`), all metered as the `drafting` feature:
+  - **Draft with AI:** `POST /api/hr-ai/document-chat` with a `language` (`en` or `ur`). The prompt writes the document in that language. The page keeps one chat per language;
+  - **Update the other language:** `POST /api/hr-ai/document-translate` with `from`, `source` and the other language's current `target`. The model rewrites the whole target to say exactly what the source says, keeping target wording that still matches. The result goes into the other language's editor (with Undo); nothing is saved;
+  - **Review with AI:** `reviewHrDocumentContent(documentId, content, language)`. Urdu text also gets checks on its Urdu; the suggestions are in English.
 
 ### Induction checklists
 
@@ -553,7 +560,6 @@ Limits: 10 MB; PDF, images, plain text, CSV, Word and Excel. File names are at m
 |---|---|---|---|
 | `competence` | view QMS, manage competence or training | manage competence | always |
 | `training-session` | view QMS, manage training | manage training | always |
-| `document-revision` | view QMS, manage or approve documents | manage documents | revision is a draft |
 | `appraisal` | view QMS, manage or review appraisals | manage appraisals | not closed or cancelled |
 | `ncr` | view QMS, manage CAPA | manage CAPA | NCR not closed or cancelled; restricted NCRs hidden without the restricted permission |
 | `disciplinary` | manage disciplinary only | manage disciplinary | always |
@@ -596,7 +602,7 @@ After adding one, run `yarn codegen` and update the authorization-matrix snapsho
 | `HR_VIEW_EMPLOYEES` | `hr-employees-view` | See employees and their history |
 | `HR_MANAGE_EMPLOYEES` | `hr-employees-manage` | Edit employees, lifecycle and pay |
 | `HR_VIEW_EMPLOYEES_SETUP_DATA` | `hr-employees-view-setup-data` | See all Setup lists and the module settings ("View Setup Data") |
-| `HR_MANAGE_EMPLOYEES_SETUP_DATA` | `hr-employees-manage-setup-data` | Add, edit and remove Setup lists and change the module settings ("Manage Setup Data"). Does not include reading them: the Setup pages also need View Setup Data |
+| `HR_MANAGE_EMPLOYEES_SETUP_DATA` | `hr-employees-manage-setup-data` | Everything in View Setup Data, plus add, edit and remove Setup lists and change the module settings ("Manage Setup Data"). Every setup read accepts it |
 | `HR_VIEW_TIME_ATTENDANCE` | `…-view-time-attendance` | See the job roster, the attendance report and leave |
 | `HR_MANAGE_LEAVES` / `HR_APPROVE_LEAVES` | `…-manage-leaves` / `…-approve-leaves` | Enter, check, cancel, adjust / approve, reject; either one also sees the roster, the attendance report and leave |
 | `HR_VIEW_PAYROLL` / `HR_MANAGE_PAYROLL` | `…-view-payroll` / `…-manage-payroll` | See loans, write-offs, bonus runs and salary sheets / request, pay out, repay, reschedule loans, request write-offs, create, edit, submit, withdraw, pay, cancel bonus runs, and create and edit salary rows |
@@ -650,7 +656,7 @@ UI hooks only hide buttons. Super admins hold every permission.
 | Export | Where | Gate |
 |---|---|---|
 | `HrSkillsMatrix` | `/generate-report`, `qms-exporters.ts`; argument: comma-separated job ids | `HR_VIEW_QMS` or `HR_MANAGE_QMS` |
-| `HrQmsDashboard` | `/generate-report`, `qms-exporters.ts`; argument: a job id or empty; one row per figure, then per job, then per alert | `HR_VIEW_QMS` |
+| `HrQmsDashboard` | `/generate-report`, `qms-exporters.ts`; argument: a job id or empty; one row per figure, then per job, then per alert | `HR_VIEW_QMS` or `HR_MANAGE_QMS` |
 | Salary sheet CSV | built in the browser on Salary Sheets | page access |
 | Selected employees | `Karkuns` report (shared with HR - Karkuns) | `HR_VIEW_KARKUNS` |
 | Printouts | employee form and list, attendance sheet, salary, benefit and bonus receipts | page access |
@@ -717,7 +723,7 @@ The mobile app's **My Employment Info** module shows only when `User.isCurrentEm
 - **Business logic:**
   - `self-service.ts`: employment, attendance, leave. `applyForMyLeave` calls `createLeaveRequest` and needs a reason. `withdrawMyLeaveRequest` calls `cancelLeaveRequest`, only for the employee's own submitted request.
   - `self-service-pay.ts`: current pay, salary rows by year, loans with what is owed. Every salary row is shown, because salary approval is unused. The current month is flagged as possibly still changing.
-  - `self-service-documents.ts`: the documents that apply to the employee, through `getPersonHrDocuments`. They can download a file only from the current revision of one of those documents. Acknowledging uses method `'self'`.
+  - `self-service-documents.ts`: the documents that apply to the employee, through `getPersonHrDocuments`. `myHrDocument` returns the current revision's `englishContent` and `urduContent`, which the app shows with an English / Urdu switch. Acknowledging uses method `'self'`.
   - `self-service-development.ts`: competences against the job (`getCompetenceGaps`) plus any others the employee holds; training sessions they attended (not cancelled ones); appraisals once reviewed. Acknowledging an appraisal uses method `'self'`.
 
 ## Known limitations

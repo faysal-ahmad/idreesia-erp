@@ -74,13 +74,13 @@ type HrKarkunInductionType {
 
 extend type Query {
   allHrKarkunInductionTemplates: [HrKarkunInductionTemplateType]
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_TRAINING, HR_MANAGE_KARKUNS_SETUP_DATA])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS, HR_VIEW_KARKUNS_SETUP_DATA, HR_MANAGE_KARKUNS_SETUP_DATA])
   # The karkun's latest induction that wasn't cancelled.
   hrKarkunInduction(personId: String!): HrKarkunInductionType
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
   # Every induction of the karkun, cancelled ones included, newest first.
   hrKarkunInductionsByPersonId(personId: String!): [HrKarkunInductionType]
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
 }
 
 extend type Mutation {
@@ -104,7 +104,7 @@ extend type Mutation {
 
   # Empty templateId: the template of one of the karkun's duties, else the default.
   startHrKarkunInduction(personId: String!, templateId: String, startedOn: String): HrKarkunInductionType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   completeHrKarkunInductionItem(
     _id: String!
     version: Int!
@@ -112,10 +112,10 @@ extend type Mutation {
     completedOn: String
     remarks: String
   ): HrKarkunInductionType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   reopenHrKarkunInductionItem(_id: String!, version: Int!, itemId: String!): HrKarkunInductionType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
   cancelHrKarkunInduction(_id: String!): HrKarkunInductionType
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_TRAINING])
+    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS])
 }
 `;

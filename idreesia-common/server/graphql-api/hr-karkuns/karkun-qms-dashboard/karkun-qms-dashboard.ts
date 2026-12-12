@@ -105,8 +105,8 @@ type HrKarkunQmsDashboardType {
 # Restricted NCRs only count for users with HR_KARKUNS_VIEW_RESTRICTED_CAPA.
 extend type Query {
   hrKarkunQmsDashboard(dutyId: String): HrKarkunQmsDashboardType
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
   hrKarkunQmsAlerts: [HrKarkunQmsAlertType]
-    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_QMS, HR_KARKUNS_MANAGE_QMS])
 }
 `;

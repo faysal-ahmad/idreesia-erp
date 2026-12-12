@@ -119,7 +119,7 @@ type TrainingNeedType {
 
 extend type Query {
   allTrainingCourses: [TrainingCourseType]
-    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS, HR_VIEW_EMPLOYEES_SETUP_DATA, HR_MANAGE_EMPLOYEES_SETUP_DATA])
 
   pagedTrainingSessions(
     statuses: [String]

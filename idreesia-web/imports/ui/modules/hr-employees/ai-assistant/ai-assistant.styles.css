@@ -1,0 +1,265 @@
+/* HR - Employees → AI Assistant. The page fits the viewport; only the message list scrolls. */
+.ai-chat {
+  display: flex;
+  /* Fill Layout.Content exactly (the shell is pinned to the viewport in
+     main.css), so only the message list scrolls. */
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 360px;
+}
+
+.ai-chat-spin {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.ai-chat-empty-icon {
+  font-size: 40px;
+  color: #98a2b3;
+}
+
+.ai-chat-muted {
+  color: #667085;
+  font-size: 13px;
+}
+
+/* Conversations (in the popover from the chat header) */
+.ai-chat-conversation-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 320px;
+}
+
+.ai-chat-conversations {
+  max-height: 400px;
+  overflow-y: auto;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ai-chat-conversations > .ai-chat-muted {
+  padding: 12px;
+}
+
+.ai-chat-conversation {
+  position: relative;
+  padding: 10px 36px 10px 12px;
+  border-bottom: 1px solid #f3f4f6;
+  cursor: pointer;
+}
+
+.ai-chat-conversation:hover {
+  background: #f5f9ff;
+}
+
+.ai-chat-conversation.active {
+  background: #e6f0ff;
+}
+
+.ai-chat-conversation-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #344054;
+}
+
+.ai-chat-conversation-date {
+  color: #98a2b3;
+  font-size: 12px;
+}
+
+.ai-chat-conversation-delete {
+  position: absolute;
+  top: 10px;
+  right: 6px;
+  visibility: hidden;
+}
+
+.ai-chat-conversation:hover .ai-chat-conversation-delete {
+  visibility: visible;
+}
+
+.ai-chat-retention {
+  font-size: 12px;
+}
+
+/* Chat */
+.ai-chat-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #d0d5dd;
+  border-radius: 8px 8px 0 0;
+  background: #f9fafb;
+}
+
+.ai-chat-header-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #344054;
+  font-weight: 600;
+}
+
+.ai-chat-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ai-chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+.ai-chat-welcome {
+  max-width: 560px;
+  margin: 48px auto;
+  text-align: center;
+}
+
+.ai-chat-welcome h3 {
+  margin: 12px 0 4px;
+  color: #344054;
+}
+
+.ai-chat-examples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.ai-chat-message {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.ai-chat-message-user {
+  justify-content: flex-end;
+}
+
+.ai-chat-message-user .ai-chat-bubble {
+  max-width: 75%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #e6f0ff;
+  white-space: pre-wrap;
+}
+
+.ai-chat-message-assistant .ai-chat-bubble {
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-chat-avatar {
+  font-size: 20px;
+  color: #667085;
+  margin-top: 2px;
+}
+
+.ai-chat-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.ai-chat-alert {
+  flex-shrink: 0;
+  margin: 0 16px 8px;
+}
+
+.ai-chat-input {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #d0d5dd;
+  border-radius: 0 0 8px 8px;
+  background: #f9fafb;
+}
+
+/* Query results below an answer (query-result-view.tsx) */
+.ai-result {
+  margin-top: 12px;
+}
+
+.ai-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.ai-result-title {
+  color: #101828;
+  font-weight: 600;
+}
+
+.ai-result-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.ai-result-stats .ant-statistic {
+  min-width: 140px;
+  padding: 10px 14px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* Employee cards below an answer (employee-cards.tsx) */
+.ai-employee-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ai-employee-card {
+  display: flex;
+  gap: 12px;
+  min-width: 280px;
+  max-width: 380px;
+  padding: 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ai-employee-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ai-employee-card-name {
+  font-weight: 600;
+}
+
+.ai-employee-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}

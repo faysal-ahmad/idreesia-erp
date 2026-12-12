@@ -81,6 +81,6 @@ type QmsDashboardType {
 
 extend type Query {
   qmsDashboard(jobId: String): QmsDashboardType
-    @checkPermissions(permissions: [HR_VIEW_QMS])
+    @checkPermissions(permissions: [HR_VIEW_QMS, HR_MANAGE_QMS])
 }
 `;

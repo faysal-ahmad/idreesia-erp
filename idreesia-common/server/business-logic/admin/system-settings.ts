@@ -336,3 +336,153 @@ export async function updateHrKarkunQmsSettings(values: HrKarkunQmsSettings, use
   await setSettingsGroup(HR_KARKUN_QMS_GROUP, numbers, user);
   return getHrKarkunQmsSettings();
 }
+
+// ---------------------------------------------------------------------------------------------
+// HR - Employees: the AI assistant (DigitalOcean Serverless Inference). Models, prices, budgets,
+// feature switches and query limits. DO doesn't return a cost, so the price table here is what
+// the usage log uses to cost each call.
+// ---------------------------------------------------------------------------------------------
+const HR_AI_GROUP = 'hr-ai';
+
+export interface HrAiModel {
+  /** DO model id, e.g. 'deepseek-v4-flash-0731'. Must be enabled on the model access key. */
+  id: string;
+  name: string;
+  /** US dollars per million input tokens. */
+  inputPricePerMillion: number;
+  /** US dollars per million output tokens (reasoning tokens are billed as output). */
+  outputPricePerMillion: number;
+}
+
+export interface HrAiSettings {
+  models: HrAiModel[];
+  assistantModel: string;
+  draftingModel: string;
+  sopRulesModel: string;
+  /** Spend for everyone in a calendar month, in US dollars. Calls are refused above it. */
+  monthlyBudgetUsd: number;
+  /** Spend for one user in a calendar month, in US dollars. */
+  userMonthlyBudgetUsd: number;
+  /** Percentage of a budget at which the assistant warns that it is running out. */
+  budgetWarningPercent: number;
+  /** Most tool calls (queries) the model may make while answering one question. */
+  maxToolCallsPerTurn: number;
+  /** Time limit for one query, in milliseconds. */
+  queryTimeoutMs: number;
+  /** Most rows one query returns. */
+  queryRowLimit: number;
+  /** Most AI queries running at once on this server. */
+  maxConcurrentQueries: number;
+}
+
+const DEFAULT_HR_AI_MODEL = 'deepseek-v4-flash-0731';
+
+export const HR_AI_DEFAULTS: HrAiSettings = {
+  models: [
+    {
+      id: DEFAULT_HR_AI_MODEL,
+      name: 'DeepSeek V4 Flash',
+      inputPricePerMillion: 0.14,
+      outputPricePerMillion: 0.28,
+    },
+  ],
+  assistantModel: DEFAULT_HR_AI_MODEL,
+  draftingModel: DEFAULT_HR_AI_MODEL,
+  sopRulesModel: DEFAULT_HR_AI_MODEL,
+  monthlyBudgetUsd: 20,
+  userMonthlyBudgetUsd: 5,
+  budgetWarningPercent: 80,
+  maxToolCallsPerTurn: 8,
+  queryTimeoutMs: 8000,
+  queryRowLimit: 200,
+  maxConcurrentQueries: 2,
+};
+
+type HrAiNumbers = Pick<
+  HrAiSettings,
+  | 'monthlyBudgetUsd'
+  | 'userMonthlyBudgetUsd'
+  | 'budgetWarningPercent'
+  | 'maxToolCallsPerTurn'
+  | 'queryTimeoutMs'
+  | 'queryRowLimit'
+  | 'maxConcurrentQueries'
+>;
+
+const HR_AI_RANGES: Record<keyof HrAiNumbers, Range> = {
+  monthlyBudgetUsd: { min: 0, max: 10000 },
+  userMonthlyBudgetUsd: { min: 0, max: 10000 },
+  budgetWarningPercent: { min: 1, max: 100, integer: true },
+  maxToolCallsPerTurn: { min: 1, max: 20, integer: true },
+  queryTimeoutMs: { min: 1000, max: 30000, integer: true },
+  queryRowLimit: { min: 10, max: 1000, integer: true },
+  maxConcurrentQueries: { min: 1, max: 10, integer: true },
+};
+
+const MODEL_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/;
+
+function validateHrAiModels(models: HrAiModel[]): HrAiModel[] {
+  if (!Array.isArray(models) || models.length === 0) {
+    throw adminError('Add at least one model.', 'BAD_USER_INPUT');
+  }
+  const seen = new Set<string>();
+  return models.map(model => {
+    const id = String(model.id ?? '').trim();
+    const name = String(model.name ?? '').trim();
+    if (!MODEL_ID_PATTERN.test(id)) {
+      throw adminError(`"${id}" is not a valid model id.`, 'BAD_USER_INPUT');
+    }
+    if (seen.has(id)) throw adminError(`Model ${id} is listed twice.`, 'BAD_USER_INPUT');
+    seen.add(id);
+    if (!name) throw adminError(`Model ${id} needs a name.`, 'BAD_USER_INPUT');
+    const prices = validateRanges(
+      {
+        inputPricePerMillion: model.inputPricePerMillion,
+        outputPricePerMillion: model.outputPricePerMillion,
+      },
+      {
+        inputPricePerMillion: { min: 0, max: 1000 },
+        outputPricePerMillion: { min: 0, max: 1000 },
+      }
+    );
+    return { id, name, ...prices };
+  });
+}
+
+export async function getHrAiSettings() {
+  return getSettingsGroup(HR_AI_GROUP, HR_AI_DEFAULTS);
+}
+
+export async function updateHrAiSettings(values: HrAiSettings, user: UserRef) {
+  const models = validateHrAiModels(values.models);
+  const modelIds = new Set(models.map(model => model.id));
+  const picked = {
+    assistantModel: values.assistantModel,
+    draftingModel: values.draftingModel,
+    sopRulesModel: values.sopRulesModel,
+  };
+  Object.entries(picked).forEach(([key, id]) => {
+    if (!modelIds.has(id)) {
+      throw adminError(`${key} must be one of the listed models.`, 'BAD_USER_INPUT');
+    }
+  });
+  const numbers = validateRanges<HrAiNumbers>(
+    {
+      monthlyBudgetUsd: values.monthlyBudgetUsd,
+      userMonthlyBudgetUsd: values.userMonthlyBudgetUsd,
+      budgetWarningPercent: values.budgetWarningPercent,
+      maxToolCallsPerTurn: values.maxToolCallsPerTurn,
+      queryTimeoutMs: values.queryTimeoutMs,
+      queryRowLimit: values.queryRowLimit,
+      maxConcurrentQueries: values.maxConcurrentQueries,
+    },
+    HR_AI_RANGES
+  );
+  const clean: HrAiSettings = {
+    models,
+    ...picked,
+    ...numbers,
+  };
+  await setSettingsGroup(HR_AI_GROUP, clean, user);
+  return getHrAiSettings();
+}

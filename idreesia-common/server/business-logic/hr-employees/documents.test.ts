@@ -4,7 +4,6 @@ import { People } from 'meteor/idreesia-common/server/collections/common';
 import {
   HrDocumentRevisions,
   HrDocuments,
-  HrFiles,
   Jobs,
 } from 'meteor/idreesia-common/server/collections/hr';
 
@@ -20,6 +19,7 @@ import {
   recordHrDocumentAcknowledgements,
   recordHrDocumentReview,
   returnHrDocumentRevision,
+  saveHrDocumentRevisionContent,
   searchHrDocuments,
   searchPendingHrDocumentRevisions,
   setHrDocumentAssignments,
@@ -27,11 +27,6 @@ import {
   updateHrDocument,
   withdrawHrDocumentRevision,
 } from './documents';
-import { createHrFileUpload, deleteHrFile } from './hr-files';
-
-vi.mock('meteor/idreesia-common/server/file-storage', async () =>
-  import('meteor/idreesia-common/server/test-utils/file-storage-mock')
-);
 
 const user = { _id: 'u1' };
 const day = (text: string) => new Date(`${text}T00:00:00Z`);
@@ -41,22 +36,20 @@ let documentId: string;
 const person = (id: string, jobId: string, isEmployee = true) =>
   People.insertAsync({ _id: id, isEmployee, sharedData: { name: id }, employeeData: { jobId } } as any);
 
-const addFile = (revisionId: string, status = 'ready') =>
-  HrFiles.insertAsync({
-    ownerType: 'document-revision',
-    ownerId: revisionId,
-    name: 'policy.pdf',
-    fileName: 'policy.pdf',
-    mimeType: 'application/pdf',
-    size: 5,
-    fileKey: `hr-files/document-revision/${revisionId}/f.pdf`,
-    status,
-  } as any);
+/** Writes a draft's English text, which is what submitting needs. */
+const addText = async (revisionId: string, english = 'Keep it clean.', urdu: string | null = null) => {
+  const revision = await HrDocumentRevisions.findOneAsync(revisionId);
+  return saveHrDocumentRevisionContent(revisionId, revision!.version, english, urdu, user);
+};
+
+/** The empty draft a new document starts with. */
+const firstDraft = (docId = documentId) =>
+  HrDocumentRevisions.findOneAsync({ documentId: docId, revisionNo: 1 });
 
 /** A revision taken through to approval. */
 const approvedRevision = async (effectiveDate = '2024-06-01') => {
-  const revision = await createHrDocumentRevision(documentId, 'First issue', user);
-  await addFile(revision!._id);
+  const revision = await firstDraft();
+  await addText(revision!._id);
   await submitHrDocumentRevision(revision!._id, user);
   return approveHrDocumentRevision(revision!._id, day(effectiveDate), user);
 };
@@ -122,7 +115,7 @@ describe('documents', () => {
   });
 
   it('can only be made obsolete with no open revision', async () => {
-    const revision = await createHrDocumentRevision(documentId, null, user);
+    const revision = await firstDraft();
     await expect(markHrDocumentObsolete(documentId, user)).rejects.toThrow(/Withdraw the open revision/);
     await withdrawHrDocumentRevision(revision!._id, user);
     const obsolete = await markHrDocumentObsolete(documentId, user);
@@ -141,37 +134,114 @@ describe('documents', () => {
 });
 
 describe('revisions', () => {
+  it('starts a new document with an empty draft', async () => {
+    const first = await firstDraft();
+    expect(first).toMatchObject({ status: 'draft', revisionNo: 1 });
+    expect(first!.englishContent).toBeUndefined();
+    expect(first!.urduContent).toBeUndefined();
+    expect(await HrDocumentRevisions.find({ documentId }).countAsync()).toBe(1);
+  });
+
   it('numbers revisions and allows only one open at a time', async () => {
-    const first = await createHrDocumentRevision(documentId, null, user);
-    expect(first!.revisionNo).toBe(1);
+    const first = await firstDraft();
     await expect(createHrDocumentRevision(documentId, null, user)).rejects.toThrow(/Revision 1 is still open/);
     await withdrawHrDocumentRevision(first!._id, user);
     expect((await createHrDocumentRevision(documentId, null, user))!.revisionNo).toBe(2);
   });
 
-  it('needs a file to submit, and locks the files once submitted', async () => {
-    const revision = await createHrDocumentRevision(documentId, null, user);
-    await expect(submitHrDocumentRevision(revision!._id, user)).rejects.toThrow(/Add the document file/);
-    const fileId = await addFile(revision!._id);
+  it('needs the English text to submit; the Urdu text alone is not enough', async () => {
+    const revision = await firstDraft();
+    await expect(submitHrDocumentRevision(revision!._id, user)).rejects.toThrow(/Write the English text/);
+    await addText(revision!._id, '', 'صفائی رکھیں۔');
+    await expect(submitHrDocumentRevision(revision!._id, user)).rejects.toThrow(/Write the English text/);
+    await addText(revision!._id, 'Keep it clean.', 'صفائی رکھیں۔');
+    expect(await submitHrDocumentRevision(revision!._id, user, '  First issue. ')).toMatchObject({
+      status: 'submitted',
+      changeSummary: 'First issue.',
+    });
+  });
+
+  it('saves both languages on a draft, cleaned, and only while it is a draft', async () => {
+    const revision = await firstDraft();
+    const saved = await saveHrDocumentRevisionContent(
+      revision!._id,
+      revision!.version,
+      '# Purpose  \r\nKeep the kitchen clean.\r\n\r\n',
+      '## مقصد  \r\nباورچی خانہ صاف رکھیں۔',
+      user
+    );
+    expect(saved!.englishContent).toBe('# Purpose\nKeep the kitchen clean.');
+    expect(saved!.urduContent).toBe('## مقصد\nباورچی خانہ صاف رکھیں۔');
+    expect(saved!.englishUpdatedAt).toEqual(new Date('2024-06-15T10:00:00Z'));
+    expect(saved!.urduUpdatedAt).toEqual(new Date('2024-06-15T10:00:00Z'));
+    // An old version is someone else's edit.
+    await expect(
+      saveHrDocumentRevisionContent(revision!._id, revision!.version, 'Other text', null, user)
+    ).rejects.toThrow(/changed by someone else/);
     await submitHrDocumentRevision(revision!._id, user);
     await expect(
-      createHrFileUpload(
-        {
-          ownerType: 'document-revision',
-          ownerId: revision!._id,
-          fileName: 'v2.pdf',
-          mimeType: 'application/pdf',
-          size: 5,
-        } as any,
-        user
-      )
-    ).rejects.toThrow(/only change while it is a draft/);
-    await expect(deleteHrFile(fileId, user)).rejects.toThrow(/only change while it is a draft/);
+      saveHrDocumentRevisionContent(revision!._id, saved!.version, 'Late edit', null, user)
+    ).rejects.toThrow(/Only a draft/);
+  });
+
+  it('moves a language\'s updated time only when its text changes', async () => {
+    const revision = await firstDraft();
+    const first = await addText(revision!._id, 'English', 'اردو');
+    vi.setSystemTime(new Date('2024-06-16T10:00:00Z'));
+    const second = await saveHrDocumentRevisionContent(
+      revision!._id,
+      first!.version,
+      'English, changed',
+      'اردو',
+      user
+    );
+    expect(second!.englishUpdatedAt).toEqual(new Date('2024-06-16T10:00:00Z'));
+    expect(second!.urduUpdatedAt).toEqual(new Date('2024-06-15T10:00:00Z'));
+  });
+
+  it('gives both languages the same updated time when they were made to match', async () => {
+    const revision = await firstDraft();
+    const first = await addText(revision!._id, 'English', 'اردو');
+    vi.setSystemTime(new Date('2024-06-16T10:00:00Z'));
+    // The English was updated from the Urdu: only the English text changed.
+    const second = await saveHrDocumentRevisionContent(
+      revision!._id,
+      first!.version,
+      'English, from the Urdu',
+      'اردو',
+      user,
+      true
+    );
+    expect(second!.englishUpdatedAt).toEqual(new Date('2024-06-16T10:00:00Z'));
+    expect(second!.urduUpdatedAt).toEqual(new Date('2024-06-16T10:00:00Z'));
+  });
+
+  it('starts a new revision from the current revision\'s text in both languages', async () => {
+    const first = await firstDraft();
+    await addText(first!._id, 'Version one', 'پہلا نسخہ');
+    await submitHrDocumentRevision(first!._id, user);
+    await approveHrDocumentRevision(first!._id, day('2024-06-01'), user);
+    const second = await createHrDocumentRevision(documentId, null, user);
+    expect(second).toMatchObject({
+      englishContent: 'Version one',
+      urduContent: 'پہلا نسخہ',
+      englishUpdatedAt: new Date('2024-06-15T10:00:00Z'),
+      urduUpdatedAt: new Date('2024-06-15T10:00:00Z'),
+    });
+  });
+
+  it('clears an empty language', async () => {
+    const revision = await firstDraft();
+    const saved = await addText(revision!._id, 'Text', 'متن');
+    const cleared = await saveHrDocumentRevisionContent(revision!._id, saved!.version, 'Text', '  \n ', user);
+    expect(cleared!.englishContent).toBe('Text');
+    expect(cleared!.urduContent).toBeUndefined();
+    expect(cleared!.urduUpdatedAt).toBeUndefined();
   });
 
   it('returns a submitted revision to draft with the reason', async () => {
-    const revision = await createHrDocumentRevision(documentId, null, user);
-    await addFile(revision!._id);
+    const revision = await firstDraft();
+    await addText(revision!._id);
     await submitHrDocumentRevision(revision!._id, user);
     await expect(returnHrDocumentRevision(revision!._id, '', user)).rejects.toThrow(/reason/i);
     const returned = await returnHrDocumentRevision(revision!._id, 'Wrong logo', user);
@@ -189,7 +259,7 @@ describe('revisions', () => {
     });
 
     const second = await createHrDocumentRevision(documentId, 'New dress code', user);
-    await addFile(second!._id);
+    await addText(second!._id);
     await submitHrDocumentRevision(second!._id, user);
     await approveHrDocumentRevision(second!._id, day('2024-06-15'), user);
     document = await HrDocuments.findOneAsync(documentId);
@@ -200,8 +270,8 @@ describe('revisions', () => {
 
 describe('revisions waiting for approval', () => {
   const submitted = async (docId: string) => {
-    const revision = await createHrDocumentRevision(docId, 'Change', user);
-    await addFile(revision!._id);
+    const revision = await firstDraft(docId);
+    await addText(revision!._id);
     await submitHrDocumentRevision(revision!._id, user);
     return revision!._id;
   };
@@ -221,12 +291,8 @@ describe('revisions waiting for approval', () => {
     vi.setSystemTime(new Date('2024-06-17T10:00:00Z'));
     const third = await submitted(otherSopId);
     // A draft doesn't count.
-    await createHrDocumentRevision(
-      (await createHrDocument(
-        { documentNo: 'HR-POL-002', title: 'Leave', category: 'policy', reviewIntervalMonths: 12 },
-        user
-      ))!._id,
-      'Draft',
+    await createHrDocument(
+      { documentNo: 'HR-POL-002', title: 'Leave', category: 'policy', reviewIntervalMonths: 12 },
       user
     );
 
@@ -285,7 +351,7 @@ describe('acknowledgements', () => {
     expect((await getPersonHrDocuments('ali'))[0].acknowledgement).not.toBeNull();
 
     const next = await createHrDocumentRevision(documentId, null, user);
-    await addFile(next!._id);
+    await addText(next!._id);
     await submitHrDocumentRevision(next!._id, user);
     await approveHrDocumentRevision(next!._id, null, user);
     document = await HrDocuments.findOneAsync(documentId);

@@ -11,7 +11,7 @@ import {
 } from 'meteor/idreesia-common/hooks/common';
 import { toSafeInteger } from 'meteor/idreesia-common/utilities/lodash';
 
-import FixSpelling from '/imports/ui/modules/security/visitor-stay-report/fix-spelling';
+import FixSpelling from '/imports/ui/modules/security/visitor-report/fix-spelling';
 import {
   PAGED_FREE_FORM_CITIES,
   PAGED_FREE_FORM_COUNTRIES,

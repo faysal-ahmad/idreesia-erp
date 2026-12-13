@@ -1,4 +1,5 @@
 import React from 'react';
+import dayjs from 'dayjs';
 import { type RouteComponentProps } from 'react-router';
 import { toSafeInteger } from 'meteor/idreesia-common/utilities/lodash';
 
@@ -8,9 +9,10 @@ import {
   DEFAULT_PAGE_INDEX_INT,
   DEFAULT_PAGE_SIZE_INT,
 } from 'meteor/idreesia-common/constants/list-options';
+import { Formats } from 'meteor/idreesia-common/constants';
 import {
-  DEFAULT_SORT_ORDER,
-  DEFAULT_SORT_BY,
+  VISITOR_REPORT_DEFAULT_SORT_ORDER as DEFAULT_SORT_ORDER,
+  VISITOR_REPORT_DEFAULT_SORT_BY as DEFAULT_SORT_BY,
 } from 'meteor/idreesia-common/constants/security/list-options';
 import {
   useBreadcrumbs,
@@ -28,6 +30,7 @@ export interface PageParams {
   city?: string | null;
   stayReason?: string | null;
   additionalInfo?: string | null;
+  activities?: string | null;
   sortBy?: string | null;
   sortOrder?: string | null;
   pageIndex?: string | number | null;
@@ -37,8 +40,10 @@ export interface PageParams {
 type Props = RouteComponentProps;
 
 const ListContainer = ({ history, location }: Props) => {
-  useBreadcrumbs(['Security', "Visitor's Stay Report"]);
+  useBreadcrumbs(['Security', 'Visitor Report']);
 
+  // The report opens on activity from today onwards.
+  const today = dayjs().format(Formats.DATE_FORMAT);
   const { queryString, queryParams, setPageParams } = useQueryParams({
     history,
     location,
@@ -49,12 +54,14 @@ const ListContainer = ({ history, location }: Props) => {
       'city',
       'stayReason',
       'additionalInfo',
+      'activities',
       'sortBy',
       'sortOrder',
       'pageIndex',
       'pageSize',
     ],
     paramDefaultValues: {
+      startDate: today,
       sortBy: DEFAULT_SORT_BY,
       sortOrder: DEFAULT_SORT_ORDER,
       // Must be strings — numeric 0 is falsy and used to become pageIndex=
@@ -97,6 +104,9 @@ const ListContainer = ({ history, location }: Props) => {
       additionalInfo: Object.prototype.hasOwnProperty.call(newParams, 'additionalInfo')
         ? newParams.additionalInfo ?? ''
         : String(queryParams.additionalInfo ?? ''),
+      activities: Object.prototype.hasOwnProperty.call(newParams, 'activities')
+        ? newParams.activities ?? ''
+        : String(queryParams.activities ?? ''),
       sortBy: Object.prototype.hasOwnProperty.call(newParams, 'sortBy')
         ? newParams.sortBy ?? DEFAULT_SORT_BY
         : String(queryParams.sortBy ?? DEFAULT_SORT_BY),

@@ -24,7 +24,7 @@ const SearchResult = ({ cnicNumbers }: SearchResultProps) => {
     <ResultGrid
       loading={loading}
       people={securityVisitorByCnic ? [securityVisitorByCnic] : []}
-      emptyMessage="No records found against scanned CNIC."
+      emptyMessage="No records found against this CNIC."
     />
   );
 };

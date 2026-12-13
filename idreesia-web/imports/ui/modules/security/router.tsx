@@ -1,5 +1,5 @@
 import React from 'react';
-import { Switch, Route } from 'react-router-dom';
+import { Switch, Route, Redirect } from 'react-router-dom';
 
 import { default as paths } from './submodule-paths';
 import { EventCardVerificationForm } from './event-card-verification';
@@ -37,7 +37,8 @@ import {
 } from './security-cards';
 import { PermissionsPage } from './permissions';
 import { AuditLogsList } from './audit-logs';
-import { VisitorStayReport } from './visitor-stay-report';
+import { VisitorReport } from './visitor-report';
+import { BaggageReport, ParkingReport } from './token-reports';
 import {
   SecurityServerAlertsList,
   SecurityServerChannelsList,
@@ -86,7 +87,10 @@ const Router = () => (
       path={paths.visitorCardVerificationPath}
       component={VisitorCardVerificationForm}
     />
-    <Route path={paths.visitorStayReportPath} component={VisitorStayReport} />
+    <Route path={paths.visitorReportPath} component={VisitorReport} />
+    <Redirect from={paths.visitorStayReportPath} to={paths.visitorReportPath} />
+    <Route path={paths.baggageReportPath} component={BaggageReport} />
+    <Route path={paths.parkingReportPath} component={ParkingReport} />
 
     <Route
       path={paths.securityCardsKarkunsMeetingCardsPath}

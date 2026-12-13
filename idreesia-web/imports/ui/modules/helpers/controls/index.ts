@@ -21,7 +21,6 @@ export { default as InputFile } from './file/input-file';
 
 export * from './person-picker';
 
-export { default as ScanCnic } from './cnic/scan-cnic';
 export { default as ScanBarcode } from './barcode/scan-barcode';
 export { default as DisplayBarcode } from './barcode/display-barcode';
 export { default as DisplayItem } from './display-item/display-item';

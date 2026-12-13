@@ -401,12 +401,12 @@ export const SecurityPermissionsData: PermissionNode = {
           key: PermissionConstants.SECURITY_ADD_NIGHT_STAY,
         },
         {
-          title: 'Add Parking Token',
-          key: PermissionConstants.SECURITY_ADD_PARKING_TOKEN,
+          title: 'Issue Parking Token',
+          key: PermissionConstants.SECURITY_ISSUE_PARKING_TOKEN,
         },
         {
-          title: 'Add Baggage Token',
-          key: PermissionConstants.SECURITY_ADD_BAGGAGE_TOKEN,
+          title: 'Issue Baggage Token',
+          key: PermissionConstants.SECURITY_ISSUE_BAGGAGE_TOKEN,
         },
       ],
     },

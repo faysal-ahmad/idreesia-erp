@@ -14,6 +14,7 @@ import { FilterOutlined, SyncOutlined } from '@ant-design/icons';
 
 import { Formats } from 'meteor/idreesia-common/constants';
 import { StayReasons } from 'meteor/idreesia-common/constants/security';
+import { VisitorReportActivities } from 'meteor/idreesia-common/constants/security/list-options';
 import { useDistinctCities } from 'meteor/idreesia-common/hooks/security';
 import {
   AutoCompleteField,
@@ -51,6 +52,7 @@ interface FilterValues {
   city?: string;
   stayReason?: string;
   additionalInfo?: string;
+  activities?: string[];
 }
 
 interface QueryParams {
@@ -60,6 +62,8 @@ interface QueryParams {
   city?: string;
   stayReason?: string;
   additionalInfo?: string;
+  // Comma separated, as it is kept in the URL.
+  activities?: string;
 }
 
 interface Props {
@@ -74,7 +78,8 @@ type FilterChipKey =
   | 'name'
   | 'city'
   | 'stayReason'
-  | 'additionalInfo';
+  | 'additionalInfo'
+  | 'activities';
 
 interface FilterChip {
   key: FilterChipKey;
@@ -94,6 +99,20 @@ const additionalInfoOptions: LabelValue[] = [
   { label: 'Has Notes or Criminal Record', value: 'has-notes-or-criminal-record' },
 ];
 
+const activityOptions: LabelValue[] = [
+  { label: 'Night Stay', value: VisitorReportActivities.NIGHT_STAY },
+  { label: 'Baggage', value: VisitorReportActivities.BAGGAGE },
+  { label: 'Parking', value: VisitorReportActivities.PARKING },
+];
+
+const ACTIVITY_LABELS = activityOptions.reduce<Record<string, string>>((acc, option) => {
+  acc[option.value] = option.label;
+  return acc;
+}, {});
+
+const splitActivities = (activities?: string | null) =>
+  activities ? activities.split(',').filter(Boolean) : [];
+
 const STAY_REASON_LABELS = StayReasons.reduce<Record<string, string>>(
   (acc, reason) => {
     acc[reason._id] = reason.name;
@@ -105,8 +124,8 @@ const STAY_REASON_LABELS = StayReasons.reduce<Record<string, string>>(
 const hasFilterValue = (value?: string | null) =>
   value != null && String(value).trim() !== '';
 
-const getStayReportFilterChips = (queryParams: QueryParams): FilterChip[] => {
-  const { startDate, endDate, name, city, stayReason, additionalInfo } =
+const getVisitorReportFilterChips = (queryParams: QueryParams): FilterChip[] => {
+  const { startDate, endDate, name, city, stayReason, additionalInfo, activities } =
     queryParams;
   const chips: FilterChip[] = [];
 
@@ -138,16 +157,25 @@ const getStayReportFilterChips = (queryParams: QueryParams): FilterChip[] => {
         String(additionalInfo),
     });
   }
+  if (hasFilterValue(activities)) {
+    chips.push({
+      key: 'activities',
+      label: 'Activity',
+      value: splitActivities(activities)
+        .map(activity => ACTIVITY_LABELS[activity] || activity)
+        .join(', '),
+    });
+  }
 
   return chips;
 };
 
-export const StayReportFilterChips = ({
+export const VisitorReportFilterChips = ({
   setPageParams,
   queryParams = {},
 }: Props) => {
   const chips = useMemo(
-    () => getStayReportFilterChips(queryParams),
+    () => getVisitorReportFilterChips(queryParams),
     [queryParams]
   );
 
@@ -168,6 +196,7 @@ export const StayReportFilterChips = ({
       city: null,
       stayReason: null,
       additionalInfo: null,
+      activities: null,
       pageIndex: 0,
     });
   };
@@ -217,12 +246,13 @@ const ListFilter = ({
     city,
     stayReason,
     additionalInfo,
+    activities,
   } = queryParams;
 
   const mStartDate = startDate ? dayjs(startDate, Formats.DATE_FORMAT) : null;
   const mEndDate = endDate ? dayjs(endDate, Formats.DATE_FORMAT) : null;
 
-  const activeFilterCount = getStayReportFilterChips(queryParams).length;
+  const activeFilterCount = getVisitorReportFilterChips(queryParams).length;
 
   const syncFormValues = () => {
     form.setFieldsValue({
@@ -232,6 +262,7 @@ const ListFilter = ({
       city: city || undefined,
       stayReason: stayReason || undefined,
       additionalInfo: additionalInfo || undefined,
+      activities: splitActivities(activities),
     });
   };
 
@@ -242,6 +273,7 @@ const ListFilter = ({
     city: cityVal,
     stayReason: stayReasonVal,
     additionalInfo: additionalInfoVal,
+    activities: activitiesVal,
   }: FilterValues) => {
     setPageParams({
       startDate: start ? dayjs(start).format(Formats.DATE_FORMAT) : null,
@@ -250,6 +282,7 @@ const ListFilter = ({
       city: cityVal || null,
       stayReason: stayReasonVal || null,
       additionalInfo: additionalInfoVal || null,
+      activities: activitiesVal && activitiesVal.length > 0 ? activitiesVal.join(',') : null,
       pageIndex: 0,
     });
     setOpen(false);
@@ -300,6 +333,17 @@ const ListFilter = ({
           options={distinctCities ?? undefined}
           initialValue={city}
           required={false}
+        />
+        <SelectField<LabelValue>
+          fieldName="activities"
+          fieldLabel="Activity"
+          mode="multiple"
+          required={false}
+          data={activityOptions}
+          getDataValue={({ value }) => value}
+          getDataText={({ label }) => label}
+          initialValue={splitActivities(activities)}
+          fieldLayout={formItemLayout}
         />
         <SelectField
           data={StayReasons}

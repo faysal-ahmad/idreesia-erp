@@ -3,7 +3,7 @@ import { type RouteComponentProps } from 'react-router';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { Button, Drawer, Space } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
-import { PlusCircleOutlined, ScanOutlined } from '@ant-design/icons';
+import { PlusCircleOutlined } from '@ant-design/icons';
 
 import {
   useBreadcrumbs,
@@ -125,10 +125,6 @@ const List = ({ history, location }: Props) => {
     history.push(paths.visitorRegistrationNewFormPath);
   };
 
-  const handleScanClicked = () => {
-    history.push(paths.visitorRegistrationPath);
-  };
-
   const handleAuditLogsAction = (visitor: VisitorRecord) => {
     history.push(`${paths.auditLogsPath}?entityId=${visitor._id}`);
   };
@@ -171,9 +167,6 @@ const List = ({ history, location }: Props) => {
             New Visitor
           </Button>
         ) : null}
-        <Button icon={<ScanOutlined />} onClick={handleScanClicked}>
-          Scan CNIC
-        </Button>
       </Space>
       <div className="list-table-header-utilities">
         <Space size={8}>

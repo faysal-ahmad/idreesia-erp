@@ -1,22 +1,29 @@
 import React from 'react';
 import { type RouteComponentProps } from 'react-router';
 import { useQuery } from '@apollo/client/react';
+import dayjs from 'dayjs';
 import { Empty, Spin, Tabs } from 'antd';
 
 import {
   useDynamicBreadcrumbs,
   useQueryParams,
 } from 'meteor/idreesia-common/hooks/common';
+import { Formats } from 'meteor/idreesia-common/constants';
+import { VisitorTokenTypes } from 'meteor/idreesia-common/constants/security';
 import { VisitorStaysList } from '/imports/ui/modules/security/visitor-stays';
+import { PAGED_VISITOR_STAYS } from '/imports/ui/modules/security/visitor-stays/gql';
 
 import GeneralInfo from './general-info';
-import { SECURITY_VISITOR_BY_ID } from '../gql';
+import { ISSUED_VISITOR_TOKENS_BY_VISITOR_ID, SECURITY_VISITOR_BY_ID } from '../gql';
+import VisitorTokensTab from '../scan/visitor-tokens-tab';
 
 type Props = RouteComponentProps<{ visitorId: string }>;
 
 const TAB_GENERAL = 'general';
 const TAB_STAYS = 'stays';
-const VALID_TAB_KEYS = new Set([TAB_GENERAL, TAB_STAYS]);
+const TAB_BAG = 'bag';
+const TAB_PARKING = 'parking';
+const VALID_TAB_KEYS = new Set([TAB_GENERAL, TAB_STAYS, TAB_BAG, TAB_PARKING]);
 
 const normalizeTabKey = (key: string) => {
   // Current keys, plus legacy numeric URLs from earlier tab layouts
@@ -43,6 +50,28 @@ const EditForm = ({ history, location, match }: Props) => {
   const { data, loading } = useQuery(SECURITY_VISITOR_BY_ID, {
     variables: { _id: visitorId },
   });
+
+  // The counts on the tabs: stays that haven't ended yet, and tokens not yet returned.
+  const { data: activeStaysData } = useQuery(PAGED_VISITOR_STAYS, {
+    variables: {
+      queryString: new URLSearchParams({
+        visitorId,
+        excludeCancelled: 'true',
+        startDate: dayjs().format(Formats.DATE_FORMAT),
+        pageIndex: '0',
+        pageSize: '1',
+      }).toString(),
+    },
+  });
+  const activeStays = activeStaysData?.pagedVisitorStays?.totalResults ?? 0;
+  const { data: tokensData } = useQuery(ISSUED_VISITOR_TOKENS_BY_VISITOR_ID, {
+    variables: { visitorId },
+  });
+  const issuedTokens = tokensData?.issuedVisitorTokensByVisitorId ?? [];
+  const bagTokens = issuedTokens.filter(t => t?.tokenType === VisitorTokenTypes.BAG).length;
+  const parkingTokens = issuedTokens.filter(
+    t => t?.tokenType === VisitorTokenTypes.PARKING
+  ).length;
 
   const securityVisitorById = data?.securityVisitorById;
   const visitorName = securityVisitorById?.sharedData?.name?.trim();
@@ -102,7 +131,7 @@ const EditForm = ({ history, location, match }: Props) => {
         },
         {
           key: TAB_STAYS,
-          label: 'Stay History',
+          label: `Stay History (${activeStays})`,
           children: (
             <VisitorStaysList
               visitorId={visitorId}
@@ -110,6 +139,28 @@ const EditForm = ({ history, location, match }: Props) => {
               showDutyColumn
               showActionsColumn
               visitor={cardVisitor}
+            />
+          ),
+        },
+        {
+          key: TAB_BAG,
+          label: `Baggage Tokens (${bagTokens})`,
+          children: (
+            <VisitorTokensTab
+              visitorId={visitorId}
+              visitorName={visitorName}
+              tokenType={VisitorTokenTypes.BAG}
+            />
+          ),
+        },
+        {
+          key: TAB_PARKING,
+          label: `Parking Tokens (${parkingTokens})`,
+          children: (
+            <VisitorTokensTab
+              visitorId={visitorId}
+              visitorName={visitorName}
+              tokenType={VisitorTokenTypes.PARKING}
             />
           ),
         },

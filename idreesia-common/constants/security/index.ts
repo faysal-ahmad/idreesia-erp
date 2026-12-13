@@ -5,3 +5,16 @@ export type {
   SecurityPermissionGroup,
   SecurityPermissionInfo,
 } from './permission-catalog';
+export {
+  VisitorTokenTypes,
+  VisitorTokenStatus,
+  VehicleTypes,
+  VehicleTypeNames,
+  RegisteredVehicleTypes,
+  normalizeTokenNumber,
+} from './visitor-tokens';
+export type {
+  VisitorTokenTypeValue,
+  VisitorTokenStatusValue,
+  VehicleTypeValue,
+} from './visitor-tokens';

@@ -6,6 +6,7 @@ import {
   BarcodeOutlined,
   BarsOutlined,
   BookOutlined,
+  CarOutlined,
   CreditCardOutlined,
   DashboardOutlined,
   FlagOutlined,
@@ -15,6 +16,7 @@ import {
   TeamOutlined,
   ToolOutlined,
   SafetyCertificateOutlined,
+  ShoppingOutlined,
   UnorderedListOutlined,
   UserOutlined,
   VideoCameraOutlined,
@@ -52,9 +54,19 @@ const menuItems = [
         label: 'Card Verification',
       },
       {
-        key: 'visitor-stay-report',
+        key: 'visitor-report',
         icon: <BookOutlined style={IconStyle} />,
-        label: 'Visitor Stay Report',
+        label: 'Visitor Report',
+      },
+      {
+        key: 'baggage-report',
+        icon: <ShoppingOutlined style={IconStyle} />,
+        label: 'Baggage Report',
+      },
+      {
+        key: 'parking-report',
+        icon: <CarOutlined style={IconStyle} />,
+        label: 'Parking Report',
       },
     ],
   },
@@ -214,10 +226,22 @@ const menuRouteMatches: MenuRouteMatch[] = [
     matches: (pathname) => isPath(pathname, paths.visitorCardVerificationPath),
   },
   {
-    key: 'visitor-stay-report',
+    key: 'visitor-report',
     openKeys: ['visitors'],
-    subModuleName: SubModuleNames.visitorStayReport,
-    matches: (pathname) => isPath(pathname, paths.visitorStayReportPath),
+    subModuleName: SubModuleNames.visitorReport,
+    matches: (pathname) => isPath(pathname, paths.visitorReportPath),
+  },
+  {
+    key: 'baggage-report',
+    openKeys: ['visitors'],
+    subModuleName: SubModuleNames.baggageReport,
+    matches: (pathname) => isPath(pathname, paths.baggageReportPath),
+  },
+  {
+    key: 'parking-report',
+    openKeys: ['visitors'],
+    subModuleName: SubModuleNames.parkingReport,
+    matches: (pathname) => isPath(pathname, paths.parkingReportPath),
   },
   {
     key: 'event-duties',
@@ -396,8 +420,16 @@ const Sidebar = ({ history }: SidebarProps) => {
         history.push(paths.auditLogsPath);
         break;
 
-      case 'visitor-stay-report':
-        history.push(paths.visitorStayReportPath);
+      case 'visitor-report':
+        history.push(paths.visitorReportPath);
+        break;
+
+      case 'baggage-report':
+        history.push(paths.baggageReportPath);
+        break;
+
+      case 'parking-report':
+        history.push(paths.parkingReportPath);
         break;
 
       default:

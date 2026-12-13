@@ -15,6 +15,7 @@ import { DutyDayAttendances, Salaries, Teams } from 'meteor/idreesia-common/serv
 import {
   SecurityEventKarkuns,
   VisitorStays,
+  VisitorTokens,
 } from 'meteor/idreesia-common/server/collections/security';
 
 import { getPersonRelationCounts, hasNonOwnedRelations } from './get-person-relation-counts';
@@ -124,6 +125,8 @@ describe('hardDeletePerson', () => {
     await raw(Committees, { _id: 'c1', members: [{ karkunId: 'p1' }, { karkunId: 'p2' }] });
     await raw(VisitorStays, { _id: 'v1', visitorId: 'p1' });
     await raw(VisitorStays, { _id: 'v2', visitorId: 'p2' });
+    await raw(VisitorTokens, { _id: 'k1', visitorId: 'p1' });
+    await raw(VisitorTokens, { _id: 'k2', visitorId: 'p2' });
     await raw(SecurityEventKarkuns, { _id: 'm1', karkunId: 'p1' });
     await raw(AuditLogs, { _id: 'old', entityId: 'p1' });
 
@@ -138,6 +141,8 @@ describe('hardDeletePerson', () => {
     expect((await Committees.findOneAsync('c1'))?.members).toEqual([{ karkunId: 'p2' }]);
     expect(await VisitorStays.findOneAsync('v1')).toBeUndefined();
     expect(await VisitorStays.findOneAsync('v2')).toBeDefined();
+    expect(await VisitorTokens.findOneAsync('k1')).toBeUndefined();
+    expect(await VisitorTokens.findOneAsync('k2')).toBeDefined();
     expect(await SecurityEventKarkuns.findOneAsync('m1')).toBeUndefined();
 
     // Earlier audit logs go; the delete itself is the one left.

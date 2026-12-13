@@ -1,0 +1,40 @@
+/*
+ * Visitor Report - the stay and token entries inside each visitor's row.
+ * Loaded from client/main.tsx (do not import from this folder's .tsx).
+ */
+
+.visitor-report-entry + .visitor-report-entry {
+  margin-top: 6px;
+}
+
+.visitor-report-entry-meta {
+  font-size: 12px;
+  color: #667085;
+}
+
+.visitor-report-token {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.visitor-report-token-number {
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* Long details are cut short here; the tooltip has them in full. */
+.visitor-report-token-details {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #667085;
+}
+
+.visitor-report-token .ant-tag {
+  margin-inline-end: 0;
+  flex-shrink: 0;
+}

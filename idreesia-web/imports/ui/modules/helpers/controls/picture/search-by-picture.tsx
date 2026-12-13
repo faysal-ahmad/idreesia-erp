@@ -10,7 +10,7 @@ import SearchByPictureForm from './search-by-picture-form';
 
 // Every non-'computed' status is a reason to retake rather than an error to swallow, so each one
 // tells the operator what to change about the next photo.
-const StatusMessages: Record<string, string> = {
+export const StatusMessages: Record<string, string> = {
   [ImageVectorStatus.NO_FACE]: 'No face was detected in this photo.',
   [ImageVectorStatus.MULTIPLE_FACES]:
     'More than one face in this photo — retake with only the visitor in frame.',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Col, Row, Spin } from 'antd';
+import { Spin } from 'antd';
 import { ExclamationCircleTwoTone } from '@ant-design/icons';
 
 import VisitorCard, { type CardPerson } from './visitor-card';
@@ -21,28 +21,25 @@ const ResultGrid = ({ people, loading = false, emptyMessage }: Props) => {
 
   if (people.length === 0) {
     return (
-      <Row justify="start" align="middle" gutter={16}>
-        <Col>
-          <ExclamationCircleTwoTone
-            className="visitor-result-empty-icon"
-            twoToneColor={NoRecordFoundColor}
-          />
-        </Col>
-        <Col>
-          <div className="visitor-result-empty-text">{emptyMessage}</div>
-        </Col>
-      </Row>
+      <div className="visitor-result-empty">
+        <ExclamationCircleTwoTone
+          className="visitor-result-empty-icon"
+          twoToneColor={NoRecordFoundColor}
+        />
+        <div className="visitor-result-empty-text">{emptyMessage}</div>
+      </div>
     );
   }
 
   return (
-    <Row gutter={[16, 16]}>
+    // Fixed-width tiles that wrap into as many columns as the results area has room for.
+    <div className="visitor-result-tiles">
       {people.map(person => (
-        <Col key={person._id} xs={24} sm={12} md={8} lg={6} xl={5}>
+        <div key={person._id} className="visitor-result-tile">
           <VisitorCard person={person} />
-        </Col>
+        </div>
       ))}
-    </Row>
+    </div>
   );
 };
 

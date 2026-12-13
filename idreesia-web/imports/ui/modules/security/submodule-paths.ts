@@ -45,6 +45,10 @@ export default class SubModulePaths {
   // *************************************************************************************
   // Visitor Routes
   // *************************************************************************************
+  static visitorReportPath = `${ModulePaths.security}/visitor-report`;
+  static baggageReportPath = `${ModulePaths.security}/baggage-report`;
+  static parkingReportPath = `${ModulePaths.security}/parking-report`;
+  // The report's old address, kept so bookmarks land on the Visitor Report.
   static visitorStayReportPath = `${ModulePaths.security}/visitor-stay-report`;
   static visitorRegistrationPath = `${ModulePaths.security}/visitor-registration`;
   static visitorRegistrationListPath = `${SubModulePaths.visitorRegistrationPath}/list`;

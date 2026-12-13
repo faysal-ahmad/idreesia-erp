@@ -4,11 +4,27 @@
  */
 
 .visitor-result-grid {
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.visitor-result-card {
-  height: 100%;
+.visitor-result-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  /* Each card keeps its own height rather than stretching to the tallest in its row. */
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.visitor-result-tile {
+  flex: 0 0 220px;
+  width: 220px;
+}
+
+.visitor-result-empty {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .visitor-result-card .ant-card-body {
@@ -101,4 +117,40 @@
 .visitor-result-empty-text {
   font-size: 24px;
   color: orange;
+}
+
+/* The tokens the visitor holds right now, under their details. */
+.visitor-result-card-tokens {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.visitor-result-card-token {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  color: #344054;
+}
+
+.visitor-result-card-token-number {
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* Long baggage details are cut short here; the tooltip has them in full. */
+.visitor-result-card-token-details {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #667085;
+}
+
+/* The issue-token dialog's form: overrides the global `form { width: 600px }`. */
+.visitor-token-form {
+  width: 100%;
+  margin-top: 16px;
 }

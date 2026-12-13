@@ -5,6 +5,7 @@ export { default as SecurityEventLangarDetail } from './event-langar-detail';
 export { default as SecurityEventLangarDish } from './event-langar-dish';
 export { default as SecurityEventLangarLocation } from './event-langar-location';
 export { default as VisitorStay } from './visitor-stay';
+export { default as VisitorToken } from './visitor-token';
 export { default as SecurityServerChannel } from './security-server-channel';
 export { default as SecurityServerProfile } from './security-server-profile';
 export { default as SecurityServerAlert } from './security-server-alert';

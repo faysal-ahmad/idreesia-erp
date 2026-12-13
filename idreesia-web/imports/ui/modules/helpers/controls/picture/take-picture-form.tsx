@@ -34,6 +34,11 @@ const CameraContainerStyle: CSSProperties = {
   justifyContent: 'flex-start',
 };
 
+interface Props {
+  /** Called whenever a photo is captured or discarded (null), so the dialog can gate Save. */
+  onCaptureChange?(imageSrc: string | null): void;
+}
+
 interface State {
   imageSrc: string | null;
   currentZoomLevel: number;
@@ -42,7 +47,7 @@ interface State {
   cropLeft: number;
 }
 
-export default class TakePictureForm extends Component<object, State> {
+export default class TakePictureForm extends Component<Props, State> {
   state: State = {
     imageSrc: null,
     currentZoomLevel: 0,
@@ -58,10 +63,12 @@ export default class TakePictureForm extends Component<object, State> {
     this.setState({
       imageSrc: imageSrc ?? null,
     });
+    this.props.onCaptureChange?.(imageSrc ?? null);
   };
 
   captureAnother = () => {
     this.setState({ imageSrc: null });
+    this.props.onCaptureChange?.(null);
   };
 
   handleZoomLevelChange = (value: number) => {

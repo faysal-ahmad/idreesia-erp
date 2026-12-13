@@ -3,20 +3,29 @@ import { useQuery, useMutation } from '@apollo/client/react';
 import dayjs from 'dayjs';
 
 import { find } from 'meteor/idreesia-common/utilities/lodash';
-import { SORT_BY } from 'meteor/idreesia-common/constants/security/list-options';
-import { StayReasons } from 'meteor/idreesia-common/constants/security';
+import { VISITOR_REPORT_SORT_BY as SORT_BY } from 'meteor/idreesia-common/constants/security/list-options';
+import {
+  StayReasons,
+  VehicleTypeNames,
+  VisitorTokenStatus,
+  type VehicleTypeValue,
+} from 'meteor/idreesia-common/constants/security';
+import { Formats } from 'meteor/idreesia-common/constants';
 import {
   Button,
   Pagination,
   Modal,
   Spin,
   Table,
+  Tag,
+  Tooltip,
 } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 import { VisitorName } from '/imports/ui/modules/security/common/controls';
+import { useUserNameMap } from '/imports/ui/modules/security/common/hooks';
 import { SortableColumnHeader } from '/imports/ui/modules/helpers/controls';
 
-import ListFilter, { StayReportFilterChips } from './list-filter';
+import ListFilter, { VisitorReportFilterChips } from './list-filter';
 import FixSpelling from './fix-spelling';
 import useCanEditVisitors from '../visitor-registeration/use-can-edit-visitors';
 import ViewForm from '../visitor-stays/view-form';
@@ -24,7 +33,7 @@ import type { PageParams } from './list-container';
 
 import {
   FIX_NAME_SPELLING,
-  PAGED_VISITOR_STAYS,
+  PAGED_VISITOR_REPORT,
 } from './gql';
 
 const LinkStyle: CSSProperties = {
@@ -63,13 +72,39 @@ interface VisitorStay {
   numOfDays?: number | null;
   stayReason?: string | null;
   stayAllowedBy?: string | null;
-  refVisitor: VisitorRecord;
 }
 
-interface PagedVisitorStays {
-  totalResults: number;
-  data: VisitorStay[];
+interface VisitorToken {
+  _id: string;
+  tokenNumber?: string | null;
+  baggageDetails?: string | null;
+  vehicleType?: string | null;
+  registrationNumber?: string | null;
+  status?: string | null;
+  issuedAt?: string | null;
+  issuedBy?: string | null;
+  returnedAt?: string | null;
 }
+
+/** One visitor on the report, with their stays and tokens in the date range. */
+interface VisitorRow {
+  _id: string;
+  latestActivityDate?: string | null;
+  visitor: VisitorRecord;
+  stays: VisitorStay[];
+  bagTokens: VisitorToken[];
+  parkingTokens: VisitorToken[];
+}
+
+interface PagedVisitorRows {
+  totalResults: number;
+  data: VisitorRow[];
+}
+
+const formatDate = (value?: string | null) =>
+  value ? dayjs(Number(value)).format('DD MMM, YYYY') : '';
+const formatDateTime = (value?: string | null) =>
+  value ? dayjs(Number(value)).format(Formats.DATE_TIME_FORMAT) : '';
 
 interface ListProps {
   pageIndex?: number;
@@ -85,7 +120,9 @@ interface ListProps {
   }): Promise<unknown>;
   refreshData?: () => Promise<unknown>;
   loading?: boolean;
-  pagedVisitorStays?: PagedVisitorStays;
+  pagedVisitorRows?: PagedVisitorRows;
+  // Who issued each token, by user id, for the token tooltips.
+  issuerNames: Record<string, string>;
   // Fixing a name's spelling needs the Edit Visitors permission.
   canEditVisitors: boolean;
 }
@@ -106,9 +143,10 @@ interface ListFilterQueryParams {
   city?: string;
   stayReason?: string;
   additionalInfo?: string;
+  activities?: string;
 }
 
-const emptyPagedVisitorStays: PagedVisitorStays = {
+const emptyPagedVisitorRows: PagedVisitorRows = {
   data: [],
   totalResults: 0,
 };
@@ -203,14 +241,13 @@ class List extends Component<ListProps, ListState> {
           handleSortChange={this.handleSortChange}
         />
       ),
-      dataIndex: ['refVisitor', 'name'],
-      key: 'refVisitor.name',
-      render: (_text: unknown, record: VisitorStay) => (
+      key: 'name',
+      render: (_text: unknown, record: VisitorRow) => (
         <VisitorName
           visitor={{
-            _id: record.refVisitor._id,
-            name: record.refVisitor.name,
-            imageUrl: record.refVisitor.imageUrl ?? undefined,
+            _id: record.visitor._id,
+            name: record.visitor.name,
+            imageUrl: record.visitor.imageUrl ?? undefined,
           }}
           onVisitorNameClicked={(visitor) => this.props.handleItemSelected(visitor)}
         />
@@ -232,103 +269,157 @@ class List extends Component<ListProps, ListState> {
         />
       ),
       key: 'cityCountry',
-      width: 220,
-      render: (_text: unknown, record: VisitorStay) => {
-        const { refVisitor } = record;
-        if (refVisitor.city) {
-          return `${refVisitor.city}, ${refVisitor.country}`;
-        }
-        return refVisitor.country;
+      width: 180,
+      render: (_text: unknown, record: VisitorRow) => {
+        const { visitor } = record;
+        return [visitor.city, visitor.country].filter(Boolean).join(', ');
       },
     };
   };
 
-  getStayDetailsColumn = () => {
+  // One line per stay: the dates (opening the stay), then its reason and who allowed it.
+  getNightStayColumn = () => ({
+    title: 'Night Stay',
+    key: 'nightStay',
+    width: 300,
+    render: (_text: unknown, record: VisitorRow) => {
+      if (record.stays.length === 0) return '—';
+      return record.stays.map(stay => {
+        const days = stay.numOfDays;
+        const detail =
+          days === 1
+            ? `1 day - [${formatDate(stay.fromDate)}]`
+            : `${days} days - [${formatDate(stay.fromDate)} - ${formatDate(stay.toDate)}]`;
+        const reason = stay.stayReason
+          ? find(StayReasons, ({ _id }) => _id === stay.stayReason)?.name
+          : null;
+
+        return (
+          <div key={stay._id} className="visitor-report-entry">
+            <div
+              style={StayDetailDivStyle}
+              onClick={() => {
+                this.handleStayDetailClicked(stay._id);
+              }}
+            >
+              {detail}
+            </div>
+            {reason || stay.stayAllowedBy ? (
+              <div className="visitor-report-entry-meta">
+                {reason}
+                {reason && stay.stayAllowedBy ? ' · ' : null}
+                {stay.stayAllowedBy ? this.renderAllowedBy(stay.stayAllowedBy) : null}
+              </div>
+            ) : null}
+          </div>
+        );
+      });
+    },
+  });
+
+  renderAllowedBy = (text: string) =>
+    this.props.canEditVisitors ? (
+      <span
+        style={LinkStyle}
+        onClick={() => {
+          this.handleFixSpellingShow(SPELLING_TYPE.NAME, text);
+        }}
+      >
+        {text}
+      </span>
+    ) : (
+      text
+    );
+
+  renderToken = (token: VisitorToken, details: string | null | undefined) => {
+    const { issuerNames } = this.props;
+    const isOut = token.status === VisitorTokenStatus.ISSUED;
+    const issuedBy = token.issuedBy ? issuerNames[token.issuedBy] : null;
+
+    return (
+      <Tooltip
+        key={token._id}
+        title={
+          <>
+            {details ? <div>{details}</div> : null}
+            <div>
+              Issued {formatDateTime(token.issuedAt)}
+              {issuedBy ? ` by ${issuedBy}` : ''}
+            </div>
+            {token.returnedAt ? <div>Returned {formatDateTime(token.returnedAt)}</div> : null}
+          </>
+        }
+      >
+        <div className="visitor-report-entry visitor-report-token">
+          <span className="visitor-report-token-number">{token.tokenNumber}</span>
+          {details ? <span className="visitor-report-token-details">{details}</span> : null}
+          <Tag color={isOut ? 'orange' : 'default'}>{isOut ? 'Outstanding' : 'Returned'}</Tag>
+        </div>
+      </Tooltip>
+    );
+  };
+
+  getBaggageColumn = () => ({
+    title: 'Baggage',
+    key: 'baggage',
+    width: 240,
+    render: (_text: unknown, record: VisitorRow) =>
+      record.bagTokens.length === 0
+        ? '—'
+        : record.bagTokens.map(token => this.renderToken(token, token.baggageDetails)),
+  });
+
+  getParkingColumn = () => ({
+    title: 'Parking',
+    key: 'parking',
+    width: 240,
+    render: (_text: unknown, record: VisitorRow) =>
+      record.parkingTokens.length === 0
+        ? '—'
+        : record.parkingTokens.map(token =>
+            this.renderToken(
+              token,
+              [
+                VehicleTypeNames[token.vehicleType as VehicleTypeValue],
+                token.registrationNumber,
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            )
+          ),
+  });
+
+  getLatestActivityColumn = () => {
     const { sortBy, sortOrder } = this.props;
 
     return {
       title: () => (
         <SortableColumnHeader
-          headerKey={SORT_BY.STAY_DATE}
-          title="Stay Details"
+          headerKey={SORT_BY.ACTIVITY_DATE}
+          title="Last Activity"
           sortBy={sortBy}
           sortOrder={sortOrder as 'asc' | 'desc' | undefined}
           handleSortChange={this.handleSortChange}
         />
       ),
-      key: 'stayDetails',
-      width: 280,
-      render: (_text: unknown, record: VisitorStay) => {
-        const fromDate = dayjs(Number(record.fromDate));
-        const toDate = dayjs(Number(record.toDate));
-        const days = record.numOfDays;
-
-        let detail;
-        if (days === 1) {
-          detail = `1 day - [${fromDate.format('DD MMM, YYYY')}]`;
-        } else {
-          detail = `${days} days - [${fromDate.format(
-            'DD MMM, YYYY'
-          )} - ${toDate.format('DD MMM, YYYY')}]`;
-        }
-
-        return (
-          <div
-            style={StayDetailDivStyle}
-            onClick={() => {
-              this.handleStayDetailClicked(record._id);
-            }}
-          >
-            {detail}
-          </div>
-        );
-      },
+      key: 'latestActivityDate',
+      width: 150,
+      render: (_text: unknown, record: VisitorRow) => formatDate(record.latestActivityDate),
     };
-  };
-
-  stayReasonColumn = {
-    title: 'Stay Reason',
-    key: 'stayReason',
-    dataIndex: 'stayReason',
-    width: 160,
-    render: (text: string) => {
-      if (!text) return null;
-      const reason = find(StayReasons, ({ _id }) => _id === text);
-      return reason?.name ?? '';
-    },
-  };
-
-  stayAllowedByColumn = {
-    title: 'Allowed By',
-    key: 'stayAllowedBy',
-    dataIndex: 'stayAllowedBy',
-    width: 160,
-    render: (text: string) =>
-      this.props.canEditVisitors ? (
-        <div
-          style={LinkStyle}
-          onClick={() => {
-            this.handleFixSpellingShow(SPELLING_TYPE.NAME, text);
-          }}
-        >
-          {text}
-        </div>
-      ) : (
-        text
-      ),
   };
 
   getColumns = () => [
     this.getNameColumn(),
     this.getCityCountryColumn(),
-    this.getStayDetailsColumn(),
-    this.stayReasonColumn,
-    this.stayAllowedByColumn,
+    this.getNightStayColumn(),
+    this.getBaggageColumn(),
+    this.getParkingColumn(),
+    this.getLatestActivityColumn(),
   ];
 
-  getRowClassName = (record: VisitorStay) => {
-    if (record.refVisitor.criminalRecord) return 'visitors-list-row-alert';
-    if (record.refVisitor.otherNotes) return 'visitors-list-row-warning';
+  getRowClassName = (record: VisitorRow) => {
+    if (record.visitor.criminalRecord) return 'visitors-list-row-alert';
+    if (record.visitor.otherNotes) return 'visitors-list-row-warning';
     return '';
   };
 
@@ -423,7 +514,7 @@ class List extends Component<ListProps, ListState> {
         <div />
         <div className="list-table-header-utilities">
           <ListFilter {...filterProps} />
-          <StayReportFilterChips {...filterProps} />
+          <VisitorReportFilterChips {...filterProps} />
         </div>
       </div>
     );
@@ -450,9 +541,9 @@ class List extends Component<ListProps, ListState> {
     const {
       pageIndex,
       pageSize,
-      pagedVisitorStays = emptyPagedVisitorStays,
+      pagedVisitorRows = emptyPagedVisitorRows,
     } = this.props;
-    const { totalResults, data } = pagedVisitorStays;
+    const { totalResults, data } = pagedVisitorRows;
 
     const numPageIndex = pageIndex ? pageIndex + 1 : 1;
     const numPageSize = pageSize || 20;
@@ -536,7 +627,8 @@ class List extends Component<ListProps, ListState> {
 interface ListWithDataProps extends Omit<
   ListProps,
   | 'fixNameSpelling'
-  | 'pagedVisitorStays'
+  | 'pagedVisitorRows'
+  | 'issuerNames'
   | 'loading'
   | 'refreshData'
   | 'canEditVisitors'
@@ -544,59 +636,56 @@ interface ListWithDataProps extends Omit<
 
 const ListWithData = (props: ListWithDataProps) => {
   const { queryString = '' } = props;
-  // Cancelled stays aren't part of the report.
-  const reportQueryString = queryString
-    ? `${queryString}&excludeCancelled=true`
-    : 'excludeCancelled=true';
-  const { data, loading, refetch } = useQuery(PAGED_VISITOR_STAYS, {
-    variables: {
-      queryString: reportQueryString,
-    },
+  const { data, loading, refetch } = useQuery(PAGED_VISITOR_REPORT, {
+    variables: { queryString },
   });
   const canEditVisitors = useCanEditVisitors();
   const [fixNameSpelling] = useMutation(FIX_NAME_SPELLING, {
-    refetchQueries: ['pagedSecurityVisitors', 'reportPagedVisitorStays'],
+    refetchQueries: ['pagedSecurityVisitors', 'pagedVisitorReport'],
   });
 
-  const pagedData = data?.pagedVisitorStays;
-  const rows = (pagedData?.data ?? []).flatMap((row): VisitorStay[] => {
-    if (row == null || row._id == null) return [];
-    const { refVisitor } = row;
-    const name = refVisitor?.sharedData?.name;
-    if (refVisitor == null || refVisitor._id == null || name == null) {
-      return [];
-    }
+  const pagedData = data?.pagedVisitorReport;
+  const rows = (pagedData?.data ?? []).flatMap((row): VisitorRow[] => {
+    const visitor = row?.visitor;
+    const name = visitor?.sharedData?.name;
+    if (row?._id == null || visitor?._id == null || name == null) return [];
+
+    const present = <T,>(items: (T | null | undefined)[] | null | undefined) =>
+      (items ?? []).flatMap(item => (item ? [item] : []));
 
     return [
       {
         _id: row._id,
-        fromDate: row.fromDate,
-        toDate: row.toDate,
-        numOfDays: row.numOfDays,
-        stayReason: row.stayReason,
-        stayAllowedBy: row.stayAllowedBy,
-        refVisitor: {
-          _id: refVisitor._id,
+        latestActivityDate: row.latestActivityDate,
+        visitor: {
+          _id: visitor._id,
           name,
-          imageUrl: refVisitor.sharedData?.imageUrl,
-          city: refVisitor.visitorData?.city,
-          country: refVisitor.visitorData?.country,
-          criminalRecord: refVisitor.visitorData?.criminalRecord,
-          otherNotes: refVisitor.visitorData?.otherNotes,
+          imageUrl: visitor.sharedData?.imageUrl,
+          city: visitor.visitorData?.city,
+          country: visitor.visitorData?.country,
+          criminalRecord: visitor.visitorData?.criminalRecord,
+          otherNotes: visitor.visitorData?.otherNotes,
         },
+        stays: present(row.stays).flatMap(stay => (stay._id ? [{ ...stay, _id: stay._id }] : [])),
+        bagTokens: present(row.bagTokens).flatMap(token =>
+          token._id ? [{ ...token, _id: token._id }] : []
+        ),
+        parkingTokens: present(row.parkingTokens).flatMap(token =>
+          token._id ? [{ ...token, _id: token._id }] : []
+        ),
       },
     ];
   });
-  const pagedVisitorStays: PagedVisitorStays = {
-    totalResults: pagedData?.totalResults ?? 0,
-    data: rows,
-  };
+  const issuerNames = useUserNameMap(
+    rows.flatMap(row => [...row.bagTokens, ...row.parkingTokens].map(token => token.issuedBy))
+  );
 
   return (
     <List
       {...props}
       loading={loading}
-      pagedVisitorStays={pagedVisitorStays}
+      pagedVisitorRows={{ totalResults: pagedData?.totalResults ?? 0, data: rows }}
+      issuerNames={issuerNames}
       fixNameSpelling={fixNameSpelling}
       canEditVisitors={canEditVisitors}
       refreshData={refetch}

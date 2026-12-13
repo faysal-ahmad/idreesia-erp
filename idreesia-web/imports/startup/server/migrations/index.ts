@@ -24,6 +24,7 @@ import './20-create-karkun-document-indexes';
 import './21-create-karkun-capa-indexes';
 import './22-create-ai-indexes';
 import './23-create-karkun-ai-indexes';
+import './24-rename-token-permissions-and-indexes';
 
 Migrations.config({
   log: true,

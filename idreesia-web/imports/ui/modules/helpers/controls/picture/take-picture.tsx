@@ -1,4 +1,4 @@
-import React, { Component, Fragment } from 'react';
+import React, { Component, Fragment, type ReactNode } from 'react';
 import dayjs from 'dayjs';
 import { InstagramOutlined } from '@ant-design/icons';
 
@@ -21,10 +21,17 @@ interface Props {
    * stored in object storage).
    */
   onPictureCaptured?(imageData: string): void;
+  /**
+   * Replaces the default button, for callers that open the dialog from their
+   * own control (e.g. a photo placeholder). Receives the function that opens
+   * the dialog.
+   */
+  renderTrigger?(open: () => void): ReactNode;
 }
 
 interface State {
   showForm: boolean;
+  hasCapture: boolean;
 }
 
 interface UploadPayload {
@@ -36,16 +43,21 @@ interface UploadPayload {
 export default class TakePicture extends Component<Props, State> {
   state = {
     showForm: false,
+    hasCapture: false,
   };
 
   pictureForm: TakePictureForm | null = null;
 
   updatePicture = () => {
-    this.setState({ showForm: true });
+    this.setState({ showForm: true, hasCapture: false });
   };
 
   handlePictureFormCancelled = () => {
-    this.setState({ showForm: false });
+    this.setState({ showForm: false, hasCapture: false });
+  };
+
+  handleCaptureChange = (imageSrc: string | null) => {
+    this.setState({ hasCapture: Boolean(imageSrc) });
   };
 
   uploadAttachment = ({ name, mimeType, data }: UploadPayload) =>
@@ -65,7 +77,7 @@ export default class TakePicture extends Component<Props, State> {
 
   handlePictureFormSaved = () => {
     const { onPictureTaken, onPictureCaptured } = this.props;
-    this.setState({ showForm: false });
+    this.setState({ showForm: false, hasCapture: false });
     let data = this.pictureForm?.state.imageSrc;
     if (!data) return;
 
@@ -94,21 +106,26 @@ export default class TakePicture extends Component<Props, State> {
   };
 
   render() {
-    const { disabled = false, buttonText = 'Take Picture' } = this.props;
-    const { showForm } = this.state;
+    const { disabled = false, buttonText = 'Take Picture', renderTrigger } = this.props;
+    const { showForm, hasCapture } = this.state;
 
     return (
       <Fragment>
-        <Button type="default" disabled={disabled} onClick={this.updatePicture}>
-          <InstagramOutlined />
-          {buttonText}
-        </Button>
+        {renderTrigger ? (
+          renderTrigger(this.updatePicture)
+        ) : (
+          <Button type="default" disabled={disabled} onClick={this.updatePicture}>
+            <InstagramOutlined />
+            {buttonText}
+          </Button>
+        )}
 
         <Modal
           open={showForm}
           title={buttonText}
           width={750}
           okText="Save"
+          okButtonProps={{ disabled: !hasCapture }}
           destroyOnHidden
           onOk={this.handlePictureFormSaved}
           onCancel={this.handlePictureFormCancelled}
@@ -117,6 +134,7 @@ export default class TakePicture extends Component<Props, State> {
             ref={(form) => {
               this.pictureForm = form;
             }}
+            onCaptureChange={this.handleCaptureChange}
           />
         </Modal>
       </Fragment>

@@ -1,5 +1,5 @@
 import {
-  getHrAiSettings,
+  getHrAiSettingsForm,
   updateHrAiSettings,
 } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
 import {
@@ -25,7 +25,7 @@ const resolvers: ResolverMap = {
   },
 
   Query: {
-    hrAiSettings: async () => getHrAiSettings(),
+    hrAiSettings: async () => getHrAiSettingsForm(),
     hrAiUsageSummary: async (obj, { month }) => getAiUsageSummary(month),
     hrAiStatus: async () => getAiStatus(),
     hrAiConversations: async (obj, args, { user }) => listOwnConversations(user),

@@ -4,7 +4,7 @@ import {
   HR_KARKUN_AI_MAX_MESSAGE_LENGTH,
   HrKarkunAiFeature,
 } from 'meteor/idreesia-common/constants/hr/karkun-ai';
-import { getHrAiSettings } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
+import { getHrKarkunAiSettings } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
 import { isAiDbConfigured } from 'meteor/idreesia-common/server/ai/ai-db';
 import {
   emptyLlmUsage,
@@ -168,7 +168,7 @@ export async function runAssistantTurn(
     throw aiError(`Questions can be at most ${HR_KARKUN_AI_MAX_MESSAGE_LENGTH} characters.`, 'BAD_USER_INPUT');
   }
 
-  const settings = await getHrAiSettings();
+  const settings = await getHrKarkunAiSettings();
   if (!isLlmConfigured()) throw aiError('The AI assistant is not configured on this server.', 'NOT_CONFIGURED');
   if (busyUsers.has(user._id)) {
     throw aiError('Wait for the current answer to finish.', 'TOO_MANY_REQUESTS');
@@ -285,6 +285,7 @@ export async function runAssistantTurn(
         executeTool,
         onText: callbacks.onText,
         signal,
+        maxTokens: settings.assistantMaxTokens,
         usage,
       });
       const text = result.truncated

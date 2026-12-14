@@ -6,7 +6,7 @@ import {
   type KarkunDocumentLanguageValue,
 } from 'meteor/idreesia-common/constants/hr/karkun-qms';
 import { HrKarkunAiFeature } from 'meteor/idreesia-common/constants/hr/karkun-ai';
-import { getHrAiSettings } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
+import { getHrKarkunAiSettings } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
 import {
   completeChat,
   emptyLlmUsage,
@@ -31,9 +31,6 @@ export interface DraftingUser {
   _id: string;
 }
 
-/** Room for the model's reasoning as well as its reply. */
-const REVIEW_MAX_TOKENS = 8_000;
-
 /** One user's drafts run one at a time. */
 const busyUsers = new Set<string>();
 
@@ -41,9 +38,10 @@ interface DraftCall {
   user: DraftingUser;
   messages: LlmMessage[];
   json?: boolean;
-  maxTokens: number;
   /** Drafting, or SOP rule extraction: each has its own model. */
   feature?: typeof HrKarkunAiFeature.DRAFTING | typeof HrKarkunAiFeature.SOP_RULES;
+  /** Shown when the model runs out of tokens before it finishes. */
+  tooLongMessage?: string;
 }
 
 interface DraftReply {
@@ -57,10 +55,10 @@ export async function runDraft({
   user,
   messages,
   json,
-  maxTokens,
   feature = HrKarkunAiFeature.DRAFTING,
+  tooLongMessage = 'The draft was too long to finish. Ask for something shorter.',
 }: DraftCall): Promise<DraftReply> {
-  const settings = await getHrAiSettings();
+  const settings = await getHrKarkunAiSettings();
   const isRules = feature === HrKarkunAiFeature.SOP_RULES;
   if (!isLlmConfigured()) throw aiError('AI is not configured on this server.', 'NOT_CONFIGURED');
   if (busyUsers.has(user._id)) {
@@ -68,6 +66,7 @@ export async function runDraft({
   }
   busyUsers.add(user._id);
   const model = isRules ? settings.sopRulesModel : settings.draftingModel;
+  const maxTokens = isRules ? settings.sopRulesMaxTokens : settings.draftingMaxTokens;
   const started = Date.now();
   let usage: LlmUsage = emptyLlmUsage();
   try {
@@ -75,7 +74,7 @@ export async function runDraft({
     const reply = await completeChat({ model, messages, json, maxTokens });
     usage = reply.usage;
     if (reply.finishReason === 'length') {
-      throw aiError('The draft was too long to finish. Ask for something shorter.', 'BAD_USER_INPUT');
+      throw aiError(tooLongMessage, 'BAD_USER_INPUT');
     }
     if (!reply.text.trim()) throw aiError('The AI returned nothing. Try again.', 'BAD_USER_INPUT');
     await logAiUsage({
@@ -187,7 +186,7 @@ ${RULES_FOR_STORED_TEXT}`;
 
   const reply = await runDraft({
     user,
-    maxTokens: REVIEW_MAX_TOKENS,
+    tooLongMessage: 'The review could not finish. Try again, or review a shorter part of the document.',
     messages: [
       { role: 'system', content: system },
       {

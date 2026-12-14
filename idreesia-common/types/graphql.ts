@@ -894,6 +894,33 @@ export type HrAiModelType = {
   outputPricePerMillion?: Maybe<Scalars['Float']['output']>;
 };
 
+export type HrAiModuleSettingsInput = {
+  assistantMaxTokens: Scalars['Int']['input'];
+  assistantModel: Scalars['String']['input'];
+  draftingMaxTokens: Scalars['Int']['input'];
+  draftingModel: Scalars['String']['input'];
+  maxConcurrentQueries: Scalars['Int']['input'];
+  maxToolCallsPerTurn: Scalars['Int']['input'];
+  queryRowLimit: Scalars['Int']['input'];
+  queryTimeoutMs: Scalars['Int']['input'];
+  sopRulesMaxTokens: Scalars['Int']['input'];
+  sopRulesModel: Scalars['String']['input'];
+};
+
+export type HrAiModuleSettingsType = {
+  __typename?: 'HrAiModuleSettingsType';
+  assistantMaxTokens?: Maybe<Scalars['Int']['output']>;
+  assistantModel?: Maybe<Scalars['String']['output']>;
+  draftingMaxTokens?: Maybe<Scalars['Int']['output']>;
+  draftingModel?: Maybe<Scalars['String']['output']>;
+  maxConcurrentQueries?: Maybe<Scalars['Int']['output']>;
+  maxToolCallsPerTurn?: Maybe<Scalars['Int']['output']>;
+  queryRowLimit?: Maybe<Scalars['Int']['output']>;
+  queryTimeoutMs?: Maybe<Scalars['Int']['output']>;
+  sopRulesMaxTokens?: Maybe<Scalars['Int']['output']>;
+  sopRulesModel?: Maybe<Scalars['String']['output']>;
+};
+
 export type HrAiQueryLogType = {
   __typename?: 'HrAiQueryLogType';
   collection?: Maybe<Scalars['String']['output']>;
@@ -916,31 +943,21 @@ export type HrAiQueryResultType = {
 };
 
 export type HrAiSettingsInput = {
-  assistantModel: Scalars['String']['input'];
   budgetWarningPercent: Scalars['Int']['input'];
-  draftingModel: Scalars['String']['input'];
-  maxConcurrentQueries: Scalars['Int']['input'];
-  maxToolCallsPerTurn: Scalars['Int']['input'];
+  employees: HrAiModuleSettingsInput;
+  karkuns: HrAiModuleSettingsInput;
   models: Array<HrAiModelInput>;
   monthlyBudgetUsd: Scalars['Float']['input'];
-  queryRowLimit: Scalars['Int']['input'];
-  queryTimeoutMs: Scalars['Int']['input'];
-  sopRulesModel: Scalars['String']['input'];
   userMonthlyBudgetUsd: Scalars['Float']['input'];
 };
 
 export type HrAiSettingsType = {
   __typename?: 'HrAiSettingsType';
-  assistantModel?: Maybe<Scalars['String']['output']>;
   budgetWarningPercent?: Maybe<Scalars['Int']['output']>;
-  draftingModel?: Maybe<Scalars['String']['output']>;
-  maxConcurrentQueries?: Maybe<Scalars['Int']['output']>;
-  maxToolCallsPerTurn?: Maybe<Scalars['Int']['output']>;
+  employees?: Maybe<HrAiModuleSettingsType>;
+  karkuns?: Maybe<HrAiModuleSettingsType>;
   models?: Maybe<Array<Maybe<HrAiModelType>>>;
   monthlyBudgetUsd?: Maybe<Scalars['Float']['output']>;
-  queryRowLimit?: Maybe<Scalars['Int']['output']>;
-  queryTimeoutMs?: Maybe<Scalars['Int']['output']>;
-  sopRulesModel?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['String']['output']>;
   updatedBy?: Maybe<Scalars['String']['output']>;
   userMonthlyBudgetUsd?: Maybe<Scalars['Float']['output']>;

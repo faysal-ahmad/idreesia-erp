@@ -12,7 +12,7 @@ import {
   HR_KARKUN_AI_MAX_MESSAGE_LENGTH,
   HrKarkunAiFeature,
 } from 'meteor/idreesia-common/constants/hr/karkun-ai';
-import { getHrAiSettings } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
+import { getHrKarkunAiSettings } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
 import {
   emptyLlmUsage,
   isLlmConfigured,
@@ -44,8 +44,6 @@ import { assertWithinBudget, costOf, findModel, logAiUsage } from './usage';
  * works on one language at a time. Once that text is right, the user can have
  * the other language brought in line with it (runDocumentTranslation).
  */
-
-const MAX_TOKENS = 16_000;
 
 const DOCUMENT_OPEN = '<document>';
 const DOCUMENT_CLOSE = '</document>';
@@ -242,7 +240,7 @@ async function streamDocumentReply(
   callbacks: DocumentChatCallbacks,
   signal: AbortSignal | undefined
 ): Promise<StreamedDocumentReply> {
-  const settings = await getHrAiSettings();
+  const settings = await getHrKarkunAiSettings();
   if (!isLlmConfigured()) throw aiError('AI is not configured on this server.', 'NOT_CONFIGURED');
   if (busyUsers.has(user._id)) {
     throw aiError('Wait for the current reply to finish.', 'TOO_MANY_REQUESTS');
@@ -264,7 +262,7 @@ async function streamDocumentReply(
       executeTool: async () => 'Error: no tools are available.',
       onText: delta => stream.push(delta),
       signal,
-      maxTokens: MAX_TOKENS,
+      maxTokens: settings.draftingMaxTokens,
       usage,
     });
 

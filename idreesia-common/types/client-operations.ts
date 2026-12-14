@@ -56,17 +56,25 @@ export type HrAiModelInput = {
   outputPricePerMillion: number;
 };
 
-export type HrAiSettingsInput = {
+export type HrAiModuleSettingsInput = {
+  assistantMaxTokens: number;
   assistantModel: string;
-  budgetWarningPercent: number;
+  draftingMaxTokens: number;
   draftingModel: string;
   maxConcurrentQueries: number;
   maxToolCallsPerTurn: number;
-  models: Array<HrAiModelInput>;
-  monthlyBudgetUsd: number;
   queryRowLimit: number;
   queryTimeoutMs: number;
+  sopRulesMaxTokens: number;
   sopRulesModel: string;
+};
+
+export type HrAiSettingsInput = {
+  budgetWarningPercent: number;
+  employees: HrAiModuleSettingsInput;
+  karkuns: HrAiModuleSettingsInput;
+  models: Array<HrAiModelInput>;
+  monthlyBudgetUsd: number;
   userMonthlyBudgetUsd: number;
 };
 
@@ -2688,17 +2696,19 @@ export type UpdateLoginTimeMutationVariables = Exact<{ [key: string]: never; }>;
 
 export type UpdateLoginTimeMutation = { updateLoginTime: number | null };
 
+export type HrAiModuleSettingsFieldsFragment = { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null, draftingMaxTokens: number | null, sopRulesMaxTokens: number | null };
+
 export type HrAiSettingsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type HrAiSettingsQuery = { hrAiSettings: { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, monthlyBudgetUsd: number | null, userMonthlyBudgetUsd: number | null, budgetWarningPercent: number | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, updatedAt: string | null, updatedBy: string | null, models: Array<{ id: string | null, name: string | null, inputPricePerMillion: number | null, outputPricePerMillion: number | null } | null> | null } | null };
+export type HrAiSettingsQuery = { hrAiSettings: { monthlyBudgetUsd: number | null, userMonthlyBudgetUsd: number | null, budgetWarningPercent: number | null, updatedAt: string | null, updatedBy: string | null, models: Array<{ id: string | null, name: string | null, inputPricePerMillion: number | null, outputPricePerMillion: number | null } | null> | null, employees: { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null, draftingMaxTokens: number | null, sopRulesMaxTokens: number | null } | null, karkuns: { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null, draftingMaxTokens: number | null, sopRulesMaxTokens: number | null } | null } | null };
 
 export type UpdateHrAiSettingsMutationVariables = Exact<{
   values: Types.HrAiSettingsInput;
 }>;
 
 
-export type UpdateHrAiSettingsMutation = { updateHrAiSettings: { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, monthlyBudgetUsd: number | null, userMonthlyBudgetUsd: number | null, budgetWarningPercent: number | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, updatedAt: string | null, updatedBy: string | null, models: Array<{ id: string | null, name: string | null, inputPricePerMillion: number | null, outputPricePerMillion: number | null } | null> | null } | null };
+export type UpdateHrAiSettingsMutation = { updateHrAiSettings: { monthlyBudgetUsd: number | null, userMonthlyBudgetUsd: number | null, budgetWarningPercent: number | null, updatedAt: string | null, updatedBy: string | null, models: Array<{ id: string | null, name: string | null, inputPricePerMillion: number | null, outputPricePerMillion: number | null } | null> | null, employees: { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null, draftingMaxTokens: number | null, sopRulesMaxTokens: number | null } | null, karkuns: { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null, draftingMaxTokens: number | null, sopRulesMaxTokens: number | null } | null } | null };
 
 export type HrAiUsageSummaryQueryVariables = Exact<{
   month: string;

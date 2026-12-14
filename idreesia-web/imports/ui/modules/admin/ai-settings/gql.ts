@@ -11,6 +11,21 @@ import type {
   UpdateHrAiSettingsMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
 
+const HR_AI_MODULE_SETTINGS_FRAGMENT = gql`
+  fragment HrAiModuleSettingsFields on HrAiModuleSettingsType {
+    assistantModel
+    draftingModel
+    sopRulesModel
+    maxToolCallsPerTurn
+    queryTimeoutMs
+    queryRowLimit
+    maxConcurrentQueries
+    assistantMaxTokens
+    draftingMaxTokens
+    sopRulesMaxTokens
+  }
+`;
+
 export const HR_AI_SETTINGS: TypedDocumentNode<HrAiSettingsQuery, HrAiSettingsQueryVariables> = gql`
   query hrAiSettings {
     hrAiSettings {
@@ -20,20 +35,20 @@ export const HR_AI_SETTINGS: TypedDocumentNode<HrAiSettingsQuery, HrAiSettingsQu
         inputPricePerMillion
         outputPricePerMillion
       }
-      assistantModel
-      draftingModel
-      sopRulesModel
       monthlyBudgetUsd
       userMonthlyBudgetUsd
       budgetWarningPercent
-      maxToolCallsPerTurn
-      queryTimeoutMs
-      queryRowLimit
-      maxConcurrentQueries
+      employees {
+        ...HrAiModuleSettingsFields
+      }
+      karkuns {
+        ...HrAiModuleSettingsFields
+      }
       updatedAt
       updatedBy
     }
   }
+  ${HR_AI_MODULE_SETTINGS_FRAGMENT}
 `;
 
 export const UPDATE_HR_AI_SETTINGS: TypedDocumentNode<
@@ -48,20 +63,20 @@ export const UPDATE_HR_AI_SETTINGS: TypedDocumentNode<
         inputPricePerMillion
         outputPricePerMillion
       }
-      assistantModel
-      draftingModel
-      sopRulesModel
       monthlyBudgetUsd
       userMonthlyBudgetUsd
       budgetWarningPercent
-      maxToolCallsPerTurn
-      queryTimeoutMs
-      queryRowLimit
-      maxConcurrentQueries
+      employees {
+        ...HrAiModuleSettingsFields
+      }
+      karkuns {
+        ...HrAiModuleSettingsFields
+      }
       updatedAt
       updatedBy
     }
   }
+  ${HR_AI_MODULE_SETTINGS_FRAGMENT}
 `;
 
 export const HR_AI_USAGE_SUMMARY: TypedDocumentNode<

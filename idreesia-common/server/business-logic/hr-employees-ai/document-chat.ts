@@ -44,8 +44,6 @@ import { assertWithinBudget, costOf, findModel, logAiUsage } from './usage';
  * the other language brought in line with it (runDocumentTranslation).
  */
 
-const MAX_TOKENS = 16_000;
-
 const DOCUMENT_OPEN = '<document>';
 const DOCUMENT_CLOSE = '</document>';
 const SUMMARY_PATTERN = /<summary>([\s\S]*?)(?:<\/summary>|$)/;
@@ -263,7 +261,7 @@ async function streamDocumentReply(
       executeTool: async () => 'Error: no tools are available.',
       onText: delta => stream.push(delta),
       signal,
-      maxTokens: MAX_TOKENS,
+      maxTokens: settings.draftingMaxTokens,
       usage,
     });
 

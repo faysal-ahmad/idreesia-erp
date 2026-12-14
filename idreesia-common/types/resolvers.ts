@@ -163,6 +163,8 @@ export type ResolversTypes = ResolversObject<{
   HrAiMessageType: ResolverTypeWrapper<Types.HrAiMessageType>;
   HrAiModelInput: Types.HrAiModelInput;
   HrAiModelType: ResolverTypeWrapper<Types.HrAiModelType>;
+  HrAiModuleSettingsInput: Types.HrAiModuleSettingsInput;
+  HrAiModuleSettingsType: ResolverTypeWrapper<Types.HrAiModuleSettingsType>;
   HrAiQueryLogType: ResolverTypeWrapper<Types.HrAiQueryLogType>;
   HrAiQueryResultType: ResolverTypeWrapper<Types.HrAiQueryResultType>;
   HrAiSettingsInput: Types.HrAiSettingsInput;
@@ -747,6 +749,8 @@ export type ResolversParentTypes = ResolversObject<{
   HrAiMessageType: Types.HrAiMessageType;
   HrAiModelInput: Types.HrAiModelInput;
   HrAiModelType: Types.HrAiModelType;
+  HrAiModuleSettingsInput: Types.HrAiModuleSettingsInput;
+  HrAiModuleSettingsType: Types.HrAiModuleSettingsType;
   HrAiQueryLogType: Types.HrAiQueryLogType;
   HrAiQueryResultType: Types.HrAiQueryResultType;
   HrAiSettingsInput: Types.HrAiSettingsInput;
@@ -2055,6 +2059,19 @@ export type HrAiModelTypeResolvers<ContextType = any, ParentType extends Resolve
   outputPricePerMillion?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
 }>;
 
+export type HrAiModuleSettingsTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrAiModuleSettingsType'] = ResolversParentTypes['HrAiModuleSettingsType']> = ResolversObject<{
+  assistantMaxTokens?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  assistantModel?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  draftingMaxTokens?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  draftingModel?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  maxConcurrentQueries?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  maxToolCallsPerTurn?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  queryRowLimit?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  queryTimeoutMs?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  sopRulesMaxTokens?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  sopRulesModel?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
 export type HrAiQueryLogTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrAiQueryLogType'] = ResolversParentTypes['HrAiQueryLogType']> = ResolversObject<{
   collection?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   error?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -2075,16 +2092,11 @@ export type HrAiQueryResultTypeResolvers<ContextType = any, ParentType extends R
 }>;
 
 export type HrAiSettingsTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrAiSettingsType'] = ResolversParentTypes['HrAiSettingsType']> = ResolversObject<{
-  assistantModel?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   budgetWarningPercent?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  draftingModel?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  maxConcurrentQueries?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  maxToolCallsPerTurn?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  employees?: Resolver<Types.Maybe<ResolversTypes['HrAiModuleSettingsType']>, ParentType, ContextType>;
+  karkuns?: Resolver<Types.Maybe<ResolversTypes['HrAiModuleSettingsType']>, ParentType, ContextType>;
   models?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrAiModelType']>>>, ParentType, ContextType>;
   monthlyBudgetUsd?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  queryRowLimit?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  queryTimeoutMs?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  sopRulesModel?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   userMonthlyBudgetUsd?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
@@ -7640,6 +7652,7 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   HrAiDocumentReviewType?: HrAiDocumentReviewTypeResolvers<ContextType>;
   HrAiMessageType?: HrAiMessageTypeResolvers<ContextType>;
   HrAiModelType?: HrAiModelTypeResolvers<ContextType>;
+  HrAiModuleSettingsType?: HrAiModuleSettingsTypeResolvers<ContextType>;
   HrAiQueryLogType?: HrAiQueryLogTypeResolvers<ContextType>;
   HrAiQueryResultType?: HrAiQueryResultTypeResolvers<ContextType>;
   HrAiSettingsType?: HrAiSettingsTypeResolvers<ContextType>;

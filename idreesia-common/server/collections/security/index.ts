@@ -19,3 +19,5 @@ export type {
   SecurityServerUsageChannelStatsDocument,
 } from './security-server-usage-stats';
 
+export { default as SecurityBooths } from './booths';
+export type { SecurityBoothDocument } from './booths';

@@ -1,28 +1,32 @@
 import React, { type ReactNode, useCallback, useState } from 'react';
 import { InputMask } from '@react-input/mask';
-import { Button, Collapse, Form, Space } from 'antd';
+import { useQuery } from '@apollo/client/react';
+import { type match } from 'react-router';
+import { Button, Collapse, Empty, Form, Modal, Space, Spin } from 'antd';
 import { CameraOutlined, SearchOutlined, UserAddOutlined } from '@ant-design/icons';
 
 import { useBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 import {
+  SecurityBoothTypes,
   VisitorTokenTypes,
   type VisitorTokenTypeValue,
 } from 'meteor/idreesia-common/constants/security';
+import { SECURITY_BOOTH_BY_ID } from '/imports/ui/modules/security/setup/security-booths/gql';
 import TakePicture from '/imports/ui/modules/helpers/controls/picture/take-picture';
 import SearchResult from './search-result';
 import PhoneSearchResult from './phone-search-result';
 import ImageSearchResult from './image-search-result';
 import TokenSearchResult from './token-search-result';
+import IdCardScan from './id-card-scan';
 import SelectVisitorContext from './select-visitor-context';
 import VisitorQuickEdit, { type RegistrationPrefill } from './visitor-quick-edit';
-import useCanCreateVisitors from '../use-can-create-visitors';
+import useCanCreateVisitors from '/imports/ui/modules/security/visitor-registeration/use-can-create-visitors';
 import type { CardPerson } from './visitor-card';
 
 interface FormValues {
   cnicNumber?: string;
   phoneNumber?: string;
   bagToken?: string;
-  parkingToken?: string;
   /** Base64 JPEG data (no data: prefix), as TakePicture hands it back. */
   imageData?: string;
 }
@@ -43,18 +47,11 @@ type Search = SearchInput & { id: number };
 // One field is searched with: the first one, top to bottom, that holds a usable value (a
 // complete CNIC or phone number, a token number, a photo).
 const pickSearch = (values: FormValues | undefined): SearchInput | null => {
-  const { imageData, cnicNumber, phoneNumber, bagToken, parkingToken } = values ?? {};
+  const { imageData, cnicNumber, phoneNumber, bagToken } = values ?? {};
   if (cnicNumber && CompleteCnic.test(cnicNumber)) return { kind: 'cnic', cnicNumber };
   if (phoneNumber && CompletePhone.test(phoneNumber)) return { kind: 'phone', phoneNumber };
   if (bagToken?.trim()) {
     return { kind: 'token', tokenType: VisitorTokenTypes.BAG, tokenNumber: bagToken.trim() };
-  }
-  if (parkingToken?.trim()) {
-    return {
-      kind: 'token',
-      tokenType: VisitorTokenTypes.PARKING,
-      tokenNumber: parkingToken.trim(),
-    };
   }
   if (imageData) return { kind: 'image', imageData };
   return null;
@@ -112,8 +109,12 @@ type Editor =
   | { kind: 'visitor'; person: CardPerson }
   | { kind: 'new'; prefill: RegistrationPrefill };
 
-const ScanForm = () => {
-  useBreadcrumbs(['Security', 'Visitor Registration']);
+interface ScanFormProps {
+  boothName: string;
+}
+
+const ScanForm = ({ boothName }: ScanFormProps) => {
+  useBreadcrumbs(['Security', boothName]);
 
   const [form] = Form.useForm<FormValues>();
   const values = Form.useWatch([], form);
@@ -146,6 +147,14 @@ const ScanForm = () => {
     setSearch({ ...searchInput, id: (search?.id ?? 0) + 1 });
   };
 
+  // A CNIC read off a scanned ID card: put in the search form, so New Registration starts from
+  // it too, and searched for straight away.
+  const handleSearchByScannedCnic = (cnicNumber: string) => {
+    form.setFieldsValue({ cnicNumber });
+    setEditor(null);
+    setSearch({ kind: 'cnic', cnicNumber, id: (search?.id ?? 0) + 1 });
+  };
+
   // Empties every field and the results, ready for the next visitor.
   const handleClear = () => {
     form.resetFields();
@@ -170,7 +179,7 @@ const ScanForm = () => {
     );
   }
 
-  // Form on the left, results filling the rest of the page width on the right.
+  // Search and scan sections side by side; results open in a dialog over them.
   return (
     <div className="visitor-registration-page">
       <Form
@@ -214,11 +223,6 @@ const ScanForm = () => {
                       <input type="text" />
                     </Form.Item>
                   </SearchField>
-                  <SearchField label="Parking Token">
-                    <Form.Item name="parkingToken" noStyle>
-                      <input type="text" />
-                    </Form.Item>
-                  </SearchField>
                   <SearchField label="Image">
                     <Form.Item name="imageData" noStyle>
                       <ImageInput />
@@ -248,13 +252,26 @@ const ScanForm = () => {
           ]}
         />
       </Form>
+      {/* Hidden, not unmounted, like the search form, so the scan is still there on the way back. */}
+      <div className="id-card-scan-column" hidden={editor != null}>
+        <IdCardScan onSearch={handleSearchByScannedCnic} />
+      </div>
+      {/* Only hidden while a visitor is open, so going back to the results doesn't search again. */}
+      <Modal
+        title="Search Results"
+        open={search != null && editor == null}
+        onCancel={() => setSearch(null)}
+        footer={null}
+        centered
+        width={760}
+        // A fixed size: more results than fit scroll sideways in one row.
+        className="visitor-result-modal"
+      >
+        <SelectVisitorContext.Provider value={selectVisitor}>
+          {searchResults}
+        </SelectVisitorContext.Provider>
+      </Modal>
       <div className="visitor-result-grid">
-        {/* Kept mounted while a visitor is open, so going back doesn't search again. */}
-        <div hidden={editor != null}>
-          <SelectVisitorContext.Provider value={selectVisitor}>
-            {searchResults}
-          </SelectVisitorContext.Provider>
-        </div>
         {editor ? (
           <VisitorQuickEdit
             key={editor.kind === 'visitor' ? editor.person._id : 'new'}
@@ -275,4 +292,32 @@ const ScanForm = () => {
   );
 };
 
-export default ScanForm;
+interface Props {
+  match: match<{ boothId: string }>;
+}
+
+// The registration page of a baggage token booth. Every booth of this type shares the page; the
+// booth comes from the route.
+const BoothRegistration = ({ match }: Props) => {
+  const { boothId } = match.params;
+  const { data, loading } = useQuery(SECURITY_BOOTH_BY_ID, { variables: { _id: boothId } });
+  const booth = data?.securityBoothById;
+
+  if (loading) {
+    return (
+      <div style={{ textAlign: 'center', padding: '80px 0' }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  // A booth of another type has its own page.
+  if (!booth?.name || booth.boothType !== SecurityBoothTypes.BAGGAGE_TOKEN) {
+    return <Empty description="Booth not found" />;
+  }
+
+  // Keyed by booth, so moving to another booth of the same type starts afresh.
+  return <ScanForm key={boothId} boothName={booth.name} />;
+};
+
+export default BoothRegistration;

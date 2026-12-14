@@ -29,3 +29,4 @@ export { default as RETURN_BAG_TOKEN } from './return-bag-token';
 export { default as RETURN_PARKING_TOKEN } from './return-parking-token';
 export { default as CANCEL_BAG_TOKEN } from './cancel-bag-token';
 export { default as CANCEL_PARKING_TOKEN } from './cancel-parking-token';
+export { default as SECURITY_READ_ID_CARD } from './security-read-id-card';

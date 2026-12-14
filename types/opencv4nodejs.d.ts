@@ -10,7 +10,16 @@ declare module '@u4/opencv4nodejs' {
   }
 
   export class Size {
+    width: number;
+    height: number;
     constructor(width: number, height: number);
+  }
+
+  export class RotatedRect {
+    center: Point2;
+    size: Size;
+    // Degrees.
+    angle: number;
   }
 
   export class Rect {
@@ -32,6 +41,8 @@ declare module '@u4/opencv4nodejs' {
     arcLength(closed?: boolean): number;
     approxPolyDP(epsilon: number, closed: boolean): Point2[];
     boundingRect(): Rect;
+    getPoints(): Point2[];
+    minAreaRect(): RotatedRect;
   }
 
   export class Mat {
@@ -40,6 +51,8 @@ declare module '@u4/opencv4nodejs' {
     // Every dimension's size, e.g. [1, 3, H, W] for a DNN blob.
     sizes: number[];
     constructor(data: number[][], type: number);
+    // A rows x cols Mat of the given type with every element set to fillValue.
+    constructor(rows: number, cols: number, type: number, fillValue?: number);
     // Merges single-channel Mats into one multi-channel Mat, in the order given.
     constructor(channels: Mat[]);
     copyMakeBorder(
@@ -50,14 +63,27 @@ declare module '@u4/opencv4nodejs' {
       borderType: number,
       value?: Vec3
     ): Mat;
-    warpAffine(transform: Mat, size: Size, interpolation: number): Mat;
+    warpAffine(
+      transform: Mat,
+      size: Size,
+      interpolation: number,
+      borderMode?: number,
+      borderValue?: Vec3
+    ): Mat;
     resize(rows: number, cols: number): Mat;
     resizeToMax(maxRowsOrCols: number): Mat;
     getDataAsArray(): number[][];
     bgrToGray(): Mat;
     laplacian(ddepth: number): Mat;
     // Per-channel mean and standard deviation; read a channel with at(0, 0).
-    meanStdDev(): { mean: Mat; stddev: Mat };
+    meanStdDev(mask?: Mat): { mean: Mat; stddev: Mat };
+    // Draws (thickness -1: fills) the given contours onto this Mat, in place.
+    drawContours(
+      contours: Point2[][],
+      contourIdx: number,
+      color: Vec3,
+      thickness?: number
+    ): void;
     at(row: number, col: number): number;
     gaussianBlur(kSize: Size, sigmaX: number): Mat;
     canny(threshold1: number, threshold2: number): Mat;
@@ -103,9 +129,12 @@ declare module '@u4/opencv4nodejs' {
   ): number[];
 
   export function getPerspectiveTransform(srcPoints: Point2[], dstPoints: Point2[]): Mat;
+  // Rotates counter-clockwise (as the image is shown) by a positive angle, in degrees.
+  export function getRotationMatrix2D(center: Point2, angle: number, scale?: number): Mat;
   export function getStructuringElement(shape: number, kernelSize: Size): Mat;
 
   export const BORDER_CONSTANT: number;
+  export const BORDER_REPLICATE: number;
   export const MORPH_RECT: number;
   export const RETR_EXTERNAL: number;
   export const RETR_LIST: number;

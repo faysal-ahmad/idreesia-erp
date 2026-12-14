@@ -6,7 +6,7 @@ import { StatusMessages } from '/imports/ui/modules/helpers/controls/picture/sea
 
 import ResultGrid from './result-grid';
 import FaceSearchResult from './face-search-result';
-import { SECURITY_FACE_VECTOR_FROM_IMAGE } from '../gql';
+import { SECURITY_FACE_VECTOR_FROM_IMAGE } from '/imports/ui/modules/security/visitor-registeration/gql';
 
 interface Props {
   /** Base64 JPEG data, as TakePicture hands it back. */

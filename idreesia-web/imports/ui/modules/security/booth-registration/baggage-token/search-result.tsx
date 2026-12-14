@@ -2,7 +2,7 @@ import React from 'react';
 import { useQuery } from '@apollo/client/react';
 
 import ResultGrid from './result-grid';
-import { SECURITY_VISITOR_BY_CNIC } from '../gql';
+import { SECURITY_VISITOR_BY_CNIC } from '/imports/ui/modules/security/visitor-registeration/gql';
 
 interface SearchResultProps {
   cnicNumbers: string[];

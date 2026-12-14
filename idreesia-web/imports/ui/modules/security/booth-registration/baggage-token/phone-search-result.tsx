@@ -2,7 +2,7 @@ import React from 'react';
 import { useQuery } from '@apollo/client/react';
 
 import ResultGrid from './result-grid';
-import { PAGED_SECURITY_VISITORS } from '../gql';
+import { PAGED_SECURITY_VISITORS } from '/imports/ui/modules/security/visitor-registeration/gql';
 
 // A phone number can be shared (e.g. a family phone), so this can match more than one visitor.
 const MATCH_LIMIT = '10';

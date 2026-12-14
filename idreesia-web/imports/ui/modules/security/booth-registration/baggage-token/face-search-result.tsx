@@ -2,7 +2,7 @@ import React from 'react';
 import { useQuery } from '@apollo/client/react';
 
 import ResultGrid from './result-grid';
-import { SECURITY_VISITORS_BY_FACE_VECTOR } from '../gql';
+import { SECURITY_VISITORS_BY_FACE_VECTOR } from '/imports/ui/modules/security/visitor-registeration/gql';
 
 const MATCH_LIMIT = 5;
 

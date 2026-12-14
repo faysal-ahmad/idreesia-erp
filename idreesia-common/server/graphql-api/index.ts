@@ -99,6 +99,8 @@ import SecurityEventLangarDishResolvers from './security/event-langar-dish/resol
 
 import SecurityEventLangarLocationSchema from './security/event-langar-location/event-langar-location';
 import SecurityEventLangarLocationResolvers from './security/event-langar-location/resolvers';
+import SecurityBoothSchema from './security/booth/booth';
+import SecurityBoothResolvers from './security/booth/resolvers';
 
 import SecurityVisitorSchema from './security/visitor/visitor';
 import SecurityVisitorResolvers from './security/visitor/resolvers';
@@ -421,6 +423,7 @@ const typeDefs = [
   SecurityCardSchema,
   SecurityEventLangarDishSchema,
   SecurityEventLangarLocationSchema,
+  SecurityBoothSchema,
   SecurityPermissionSchema,
   SecurityUserGroupSchema,
   SecurityVisitorSchema,
@@ -571,6 +574,7 @@ const resolvers = merge(
   SecurityCardResolvers,
   SecurityEventLangarDishResolvers,
   SecurityEventLangarLocationResolvers,
+  SecurityBoothResolvers,
   SecurityPermissionResolvers,
   SecurityUserGroupResolvers,
   SecurityVisitorResolvers,

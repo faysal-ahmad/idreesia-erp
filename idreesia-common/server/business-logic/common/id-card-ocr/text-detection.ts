@@ -9,6 +9,8 @@ export interface TextBox {
   height: number;
   // Mean text probability inside the box, 0-1.
   score: number;
+  // The line's slope in degrees, -45 to 45; positive when it rises to the right as shown.
+  angle: number;
 }
 
 // The image is scaled so its long side is at most this, then to multiples of 32 (DBNet's stride).
@@ -75,11 +77,7 @@ export function detectTextBoxes(image: cv.Mat): TextBox[] {
     contours.forEach(contour => {
       const rect = contour.boundingRect();
       if (rect.width < MIN_BOX_SIDE || rect.height < MIN_BOX_SIDE) return;
-      const region = probability.getRegion(rect);
-      const { mean, stddev } = region.meanStdDev();
-      const score = mean.at(0, 0);
-      mean.release();
-      stddev.release();
+      const score = contourScore(probability, contour, rect);
       if (score < BOX_THRESHOLD) return;
 
       // Grow the box by area * ratio / perimeter on every side, as PaddleOCR's unclip does.
@@ -89,11 +87,53 @@ export function detectTextBoxes(image: cv.Mat): TextBox[] {
       const y1 = Math.max(0, (rect.y - grow) * scaleY);
       const x2 = Math.min(image.cols, (rect.x + rect.width + grow) * scaleX);
       const y2 = Math.min(image.rows, (rect.y + rect.height + grow) * scaleY);
-      boxes.push({ x: x1, y: y1, width: x2 - x1, height: y2 - y1, score });
+      boxes.push({
+        x: x1,
+        y: y1,
+        width: x2 - x1,
+        height: y2 - y1,
+        score,
+        angle: lineAngle(contour),
+      });
     });
     return boxes;
   } finally {
     mats.forEach(mat => mat.release());
+  }
+}
+
+// minAreaRect() reports its angle against whichever side OpenCV picks; this turns it into the
+// slope of the rectangle's long side, as the image is shown.
+function lineAngle(contour: cv.Contour): number {
+  const { size, angle } = contour.minAreaRect();
+  // The angle is that of the rectangle's width side; when the width is the short side, the
+  // line runs along the other one.
+  let slope = size.width >= size.height ? angle : angle - 90;
+  while (slope > 45) slope -= 90;
+  while (slope <= -45) slope += 90;
+  // Image rows run downwards, so a line rising to the right has a negative angle; flip it.
+  return -slope;
+}
+
+// The box's score is the mean text probability inside the contour, as PaddleOCR's
+// box_score_fast does, not over its whole bounding rectangle: a slanted line, or one printed
+// beside a ruled line, leaves much of its rectangle empty, and a rectangle's mean drops such
+// lines (a photographed card's identity number scored 0.51 by rectangle, 0.99 by contour).
+function contourScore(probability: cv.Mat, contour: cv.Contour, rect: cv.Rect): number {
+  const region = probability.getRegion(rect);
+  const mask = new cv.Mat(rect.height, rect.width, cv.CV_8U, 0);
+  try {
+    const points = contour
+      .getPoints()
+      .map(point => new cv.Point2(point.x - rect.x, point.y - rect.y));
+    mask.drawContours([points], -1, new cv.Vec3(255, 255, 255), -1);
+    const { mean, stddev } = region.meanStdDev(mask);
+    const score = mean.at(0, 0);
+    mean.release();
+    stddev.release();
+    return score;
+  } finally {
+    mask.release();
   }
 }
 

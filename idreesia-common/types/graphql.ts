@@ -2378,6 +2378,20 @@ export type HrUserGroup = {
   users?: Maybe<Array<Maybe<HrGroupMember>>>;
 };
 
+export type IdCardReadResultType = {
+  __typename?: 'IdCardReadResultType';
+  dateOfBirth?: Maybe<Scalars['String']['output']>;
+  dateOfExpiry?: Maybe<Scalars['String']['output']>;
+  dateOfIssue?: Maybe<Scalars['String']['output']>;
+  fatherName?: Maybe<Scalars['String']['output']>;
+  gender?: Maybe<Scalars['String']['output']>;
+  husbandName?: Maybe<Scalars['String']['output']>;
+  identityNumber?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  textLines?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+};
+
 export type InboxAttachmentType = {
   __typename?: 'InboxAttachmentType';
   kind?: Maybe<Scalars['String']['output']>;
@@ -3040,6 +3054,7 @@ export type Mutation = {
   createPurchasingUserGroup?: Maybe<PurchasingUserGroup>;
   createPurchasingVendor?: Maybe<PurchasingVendor>;
   createSalaries?: Maybe<Scalars['Int']['output']>;
+  createSecurityBooth?: Maybe<SecurityBoothType>;
   createSecurityEvent?: Maybe<SecurityEventType>;
   createSecurityEventDuty?: Maybe<SecurityEventDutyType>;
   createSecurityEventLangarDish?: Maybe<SecurityEventLangarDishType>;
@@ -3217,6 +3232,7 @@ export type Mutation = {
   removePurchasingPermissionGroup?: Maybe<Scalars['Boolean']['output']>;
   removePurchasingPermissionUser?: Maybe<Scalars['Boolean']['output']>;
   removePurchasingVendor?: Maybe<Scalars['Boolean']['output']>;
+  removeSecurityBooth?: Maybe<Scalars['Int']['output']>;
   removeSecurityEvent?: Maybe<Scalars['Int']['output']>;
   removeSecurityEventDuty?: Maybe<Scalars['Int']['output']>;
   removeSecurityEventKarkun?: Maybe<Scalars['Int']['output']>;
@@ -3401,6 +3417,8 @@ export type Mutation = {
   updatePurchasingUserGroup?: Maybe<PurchasingUserGroup>;
   updatePurchasingVendor?: Maybe<PurchasingVendor>;
   updateSalary?: Maybe<SalaryType>;
+  /** Renames a booth. A booth's type can't be changed. */
+  updateSecurityBooth?: Maybe<SecurityBoothType>;
   updateSecurityEvent?: Maybe<SecurityEventType>;
   updateSecurityEventDuty?: Maybe<SecurityEventDutyType>;
   updateSecurityEventLangarDish?: Maybe<SecurityEventLangarDishType>;
@@ -4723,6 +4741,12 @@ export type MutationCreateSalariesArgs = {
 };
 
 
+export type MutationCreateSecurityBoothArgs = {
+  boothType: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+};
+
+
 export type MutationCreateSecurityEventArgs = {
   eventDate: Scalars['String']['input'];
   name: Scalars['String']['input'];
@@ -5843,6 +5867,11 @@ export type MutationRemovePurchasingPermissionUserArgs = {
 
 
 export type MutationRemovePurchasingVendorArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveSecurityBoothArgs = {
   _id: Scalars['String']['input'];
 };
 
@@ -7210,6 +7239,12 @@ export type MutationUpdateSalaryArgs = {
   loanDeductions?: InputMaybe<Array<InputMaybe<SalaryLoanDeductionInput>>>;
   otherDeduction?: InputMaybe<Scalars['Int']['input']>;
   salary?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type MutationUpdateSecurityBoothArgs = {
+  _id: Scalars['String']['input'];
+  name: Scalars['String']['input'];
 };
 
 
@@ -10010,6 +10045,7 @@ export type Query = {
   allMehfilDuties?: Maybe<Array<Maybe<MehfilDutyType>>>;
   allOrgLocations?: Maybe<Array<Maybe<OrgLocationType>>>;
   allPeopleTags?: Maybe<Array<Maybe<PeopleTagType>>>;
+  allSecurityBooths?: Maybe<Array<Maybe<SecurityBoothType>>>;
   allSecurityEventDuties?: Maybe<Array<Maybe<SecurityEventDutyType>>>;
   allSecurityEventLangarDishes?: Maybe<Array<Maybe<SecurityEventLangarDishType>>>;
   allSecurityEventLangarLocations?: Maybe<Array<Maybe<SecurityEventLangarLocationType>>>;
@@ -10302,6 +10338,7 @@ export type Query = {
   referenceStockItems?: Maybe<Array<Maybe<ReferenceStockItemType>>>;
   salariesByIds?: Maybe<Array<Maybe<SalaryType>>>;
   salariesByMonth?: Maybe<Array<Maybe<SalaryType>>>;
+  securityBoothById?: Maybe<SecurityBoothType>;
   securityCards?: Maybe<SecurityCardsType>;
   securityEventById?: Maybe<SecurityEventType>;
   securityEventDutyById?: Maybe<SecurityEventDutyType>;
@@ -10313,6 +10350,7 @@ export type Query = {
   securityFaceVectorFromImage?: Maybe<FaceVectorResultType>;
   securityLogUsers: Array<SecurityLogUserOption>;
   securityPermissionAssignments?: Maybe<Array<Maybe<SecurityPermissionGroup>>>;
+  securityReadIdCard?: Maybe<IdCardReadResultType>;
   securityServerAlertById?: Maybe<SecurityServerAlertType>;
   securityServerAlertSyncStatus?: Maybe<SecurityServerAlertSyncStatusType>;
   securityServerChannelById?: Maybe<SecurityServerChannelType>;
@@ -11970,6 +12008,11 @@ export type QuerySalariesByMonthArgs = {
 };
 
 
+export type QuerySecurityBoothByIdArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
 export type QuerySecurityCardsArgs = {
   cardType: Scalars['String']['input'];
   dutyId?: InputMaybe<Scalars['String']['input']>;
@@ -12023,6 +12066,11 @@ export type QuerySecurityFaceVectorFromImageArgs = {
 export type QuerySecurityLogUsersArgs = {
   ids?: InputMaybe<Array<Scalars['String']['input']>>;
   search?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QuerySecurityReadIdCardArgs = {
+  imageData: Scalars['String']['input'];
 };
 
 
@@ -12647,6 +12695,17 @@ export type ScheduledJobsFilterType = {
   pageIndex?: InputMaybe<Scalars['String']['input']>;
   pageSize?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type SecurityBoothType = {
+  __typename?: 'SecurityBoothType';
+  _id?: Maybe<Scalars['String']['output']>;
+  boothType?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
 };
 
 export type SecurityCardPeopleFilter = {

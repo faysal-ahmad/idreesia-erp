@@ -18,3 +18,5 @@ export type {
   VisitorTokenStatusValue,
   VehicleTypeValue,
 } from './visitor-tokens';
+export { SecurityBoothTypes, SecurityBoothTypeNames } from './booth-types';
+export type { SecurityBoothTypeValue } from './booth-types';

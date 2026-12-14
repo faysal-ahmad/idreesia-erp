@@ -21,6 +21,26 @@ type PagedVisitorType {
   data: [PersonType]
 }
 
+# What was read from a photo or scan of the front of a CNIC. OCR makes mistakes, so these are
+# suggestions for the operator to check.
+type IdCardReadResultType {
+  # One of the IdCardReadStatus values: read | no_text | invalid_image | error
+  status: String
+  # Every line read, top to bottom.
+  textLines: [String]
+  # As printed: 12345-1234567-1.
+  identityNumber: String
+  name: String
+  fatherName: String
+  husbandName: String
+  # M, F or X.
+  gender: String
+  # ISO dates, YYYY-MM-DD.
+  dateOfBirth: String
+  dateOfIssue: String
+  dateOfExpiry: String
+}
+
 type FaceVectorResultType {
   # One of the ImageVectorStatus values: computed | no_face | multiple_faces | too_small | error
   status: String
@@ -48,6 +68,10 @@ extend type Query {
   # Deliberately does not search, so the capture dialog can report a bad photo and let the
   # operator retake without leaving the dialog.
   securityFaceVectorFromImage(imageData: String!): FaceVectorResultType
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+
+  # Reads the fields off a visitor's CNIC, so the operator can search by its identity number.
+  securityReadIdCard(imageData: String!): IdCardReadResultType
   @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
   # Step two - matches an already-computed vector against everyone who has one.

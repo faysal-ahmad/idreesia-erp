@@ -7,7 +7,7 @@ import {
 } from 'meteor/idreesia-common/constants/security';
 
 import ResultGrid from './result-grid';
-import { SECURITY_VISITOR_BY_TOKEN } from '../gql';
+import { SECURITY_VISITOR_BY_TOKEN } from '/imports/ui/modules/security/visitor-registeration/gql';
 
 interface Props {
   tokenType: VisitorTokenTypeValue;

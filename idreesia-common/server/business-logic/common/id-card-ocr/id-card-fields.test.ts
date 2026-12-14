@@ -119,6 +119,46 @@ describe('extractIdCardFields', () => {
     });
   });
 
+  // As read off a photo of a card on a phone, tilted, before levelling: the boxes are tall, so a
+  // value's box starts above its label's middle, and some labels are misread.
+  it('reads a tilted photo with tall boxes and misread labels', () => {
+    const fields = extractIdCardFields([
+      line('Name', 386, 335, 80, 44),
+      line('Abdul areem', 382, 352, 222, 89),
+      line('Father Name', 360, 461, 168, 61),
+      line('Faal Ahmad', 363, 483, 211, 82),
+      line('Gender', 346, 597, 94, 42),
+      line('Country f Stay', 446, 605, 192, 68),
+      line('M', 353, 634, 40, 39),
+      line('Pakistan', 454, 642, 122, 59),
+      line('identity Number', 325, 674, 209, 72),
+      line('36302-0592680-5', 331, 705, 242, 83),
+      line('Date of fissue', 315, 751, 170, 68),
+      line('09.08.2023', 325, 786, 157, 64),
+    ]);
+    expect(fields.name).toBe('Abdul areem');
+    expect(fields.fatherName).toBe('Faal Ahmad');
+    expect(fields.gender).toBe('M');
+    expect(fields.identityNumber).toBe('36302-0592680-5');
+    expect(fields.dateOfIssue).toBe('2023-08-09');
+  });
+
+  it('does not take a misread label as a value', () => {
+    const fields = extractIdCardFields([
+      line('Gender', 271, 380, 85, 26),
+      line('Country f Stay', 280, 400, 165, 26),
+    ]);
+    expect(fields.gender).toBeNull();
+  });
+
+  it('only matches short labels exactly', () => {
+    // "Nane" is one letter from "Name", but a short value could pass for it too.
+    expect(
+      extractIdCardFields([line('Nane', 277, 130, 65, 22), line('Ali Khan', 287, 152, 180, 34)])
+        .name
+    ).toBeNull();
+  });
+
   it('drops OCR noise around a name', () => {
     const fields = extractIdCardFields([
       line('Name', 277, 130, 65, 22),

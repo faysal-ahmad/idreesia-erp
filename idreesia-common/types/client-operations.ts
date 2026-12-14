@@ -9336,6 +9336,41 @@ export type UpdateSecurityEventLangarLocationMutationVariables = Exact<{
 
 export type UpdateSecurityEventLangarLocationMutation = { updateSecurityEventLangarLocation: { _id: string | null, name: string | null, urduName: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
 
+export type AllSecurityBoothsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllSecurityBoothsQuery = { allSecurityBooths: Array<{ _id: string | null, name: string | null, boothType: string | null } | null> | null };
+
+export type CreateSecurityBoothMutationVariables = Exact<{
+  name: string;
+  boothType: string;
+}>;
+
+
+export type CreateSecurityBoothMutation = { createSecurityBooth: { _id: string | null, name: string | null, boothType: string | null } | null };
+
+export type RemoveSecurityBoothMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveSecurityBoothMutation = { removeSecurityBooth: number | null };
+
+export type SecurityBoothByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type SecurityBoothByIdQuery = { securityBoothById: { _id: string | null, name: string | null, boothType: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+
+export type UpdateSecurityBoothMutationVariables = Exact<{
+  _id: string;
+  name: string;
+}>;
+
+
+export type UpdateSecurityBoothMutation = { updateSecurityBooth: { _id: string | null, name: string | null, boothType: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+
 export type OutstandingVisitorTokensQueryVariables = Exact<{
   tokenType: string;
 }>;
@@ -9438,6 +9473,13 @@ export type SecurityFaceVectorFromImageQueryVariables = Exact<{
 
 
 export type SecurityFaceVectorFromImageQuery = { securityFaceVectorFromImage: { status: string | null, vector: Array<number> | null } | null };
+
+export type SecurityReadIdCardQueryVariables = Exact<{
+  imageData: string;
+}>;
+
+
+export type SecurityReadIdCardQuery = { securityReadIdCard: { status: string | null, textLines: Array<string | null> | null, identityNumber: string | null, name: string | null, fatherName: string | null, husbandName: string | null, gender: string | null, dateOfBirth: string | null, dateOfIssue: string | null, dateOfExpiry: string | null } | null };
 
 export type SecurityVisitorByCnicQueryVariables = Exact<{
   cnicNumbers: Array<string | null | undefined> | string;

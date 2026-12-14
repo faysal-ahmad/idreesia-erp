@@ -10,7 +10,6 @@ import {
 } from '@ant-design/icons';
 
 import { message } from '/imports/ui/antd-feedback';
-import { Formats } from 'meteor/idreesia-common/constants';
 import { VisitorTokenTypes } from 'meteor/idreesia-common/constants/security';
 import {
   useDistinctCities,
@@ -25,8 +24,6 @@ import {
   InputTextField,
 } from '/imports/ui/modules/helpers/fields';
 import TakePicture from '/imports/ui/modules/helpers/controls/picture/take-picture';
-import { VisitorStaysList } from '/imports/ui/modules/security/visitor-stays';
-import { PAGED_VISITOR_STAYS } from '/imports/ui/modules/security/visitor-stays/gql';
 
 import {
   CREATE_SECURITY_VISITOR,
@@ -34,9 +31,9 @@ import {
   SECURITY_VISITOR_BY_ID,
   SET_SECURITY_VISITOR_IMAGE,
   UPDATE_SECURITY_VISITOR,
-} from '../gql';
-import useCanCreateVisitors from '../use-can-create-visitors';
-import useCanEditVisitors from '../use-can-edit-visitors';
+} from '/imports/ui/modules/security/visitor-registeration/gql';
+import useCanCreateVisitors from '/imports/ui/modules/security/visitor-registeration/use-can-create-visitors';
+import useCanEditVisitors from '/imports/ui/modules/security/visitor-registeration/use-can-edit-visitors';
 import type { CardPerson } from './visitor-card';
 import VisitorTokensTab from './visitor-tokens-tab';
 
@@ -89,8 +86,8 @@ interface Props {
 }
 
 // The Visitor Registration page's editor for one visitor: their details in a compact form,
-// with their stays and tokens on tabs. Shown in place of the search results. A new
-// registration only has the details tab until it is saved.
+// with their parking tokens on a tab - the only thing a parking booth issues. Shown in place
+// of the search results. A new registration only has the details tab until it is saved.
 const VisitorQuickEdit = ({ person, prefill, backLabel, onBack, onCreated }: Props) => {
   const isNew = person == null;
   const visitorId = person?._id ?? '';
@@ -120,26 +117,12 @@ const VisitorQuickEdit = ({ person, prefill, backLabel, onBack, onCreated }: Pro
 
   const visitor = data?.securityVisitorById;
 
-  // The counts on the tabs: stays that haven't ended yet, and tokens not yet returned.
-  const { data: activeStaysData } = useQuery(PAGED_VISITOR_STAYS, {
-    variables: {
-      queryString: new URLSearchParams({
-        visitorId,
-        excludeCancelled: 'true',
-        startDate: dayjs().format(Formats.DATE_FORMAT),
-        pageIndex: '0',
-        pageSize: '1',
-      }).toString(),
-    },
-    skip: !visitorId,
-  });
+  // The count on the Parking Tokens tab: tokens not yet returned.
   const { data: tokensData } = useQuery(ISSUED_VISITOR_TOKENS_BY_VISITOR_ID, {
     variables: { visitorId },
     skip: !visitorId,
   });
-  const activeStays = activeStaysData?.pagedVisitorStays?.totalResults ?? 0;
   const issuedTokens = tokensData?.issuedVisitorTokensByVisitorId ?? [];
-  const bagTokens = issuedTokens.filter(t => t?.tokenType === VisitorTokenTypes.BAG).length;
   const parkingTokens = issuedTokens.filter(
     t => t?.tokenType === VisitorTokenTypes.PARKING
   ).length;
@@ -170,19 +153,6 @@ const VisitorQuickEdit = ({ person, prefill, backLabel, onBack, onCreated }: Pro
   const sharedData = visitor?.sharedData;
   const visitorData = visitor?.visitorData;
   const name = sharedData?.name ?? '';
-
-  // What the stays list's printable cards show.
-  const cardVisitor = {
-    name: sharedData?.name,
-    parentName: sharedData?.parentName,
-    cnicNumber: sharedData?.cnicNumber,
-    referenceName: sharedData?.referenceName,
-    contactNumber1: sharedData?.contactNumber1,
-    imageUrl: sharedData?.imageUrl,
-    city: visitorData?.city,
-    country: visitorData?.country,
-    criminalRecord: visitorData?.criminalRecord,
-  };
 
   const hasCriminalRecord = hasText(visitorData?.criminalRecord);
   const hasOtherNotes = hasText(visitorData?.otherNotes);
@@ -463,38 +433,10 @@ const VisitorQuickEdit = ({ person, prefill, backLabel, onBack, onCreated }: Pro
               </div>
             ),
           },
-          // Stays and tokens need a saved visitor.
+          // Tokens need a saved visitor.
           ...(isNew
             ? []
             : [
-              {
-                key: 'stays',
-                label: `Stay History (${activeStays})`,
-                children: (
-                  <div className="visitor-quick-edit-tab-pane">
-                    <VisitorStaysList
-                      visitorId={visitorId}
-                      showNewButton
-                      showDutyColumn
-                      showActionsColumn
-                      visitor={cardVisitor}
-                    />
-                  </div>
-                ),
-              },
-              {
-                key: 'bag',
-                label: `Baggage Tokens (${bagTokens})`,
-                children: (
-                  <div className="visitor-quick-edit-tab-pane">
-                    <VisitorTokensTab
-                      visitorId={visitorId}
-                      visitorName={name}
-                      tokenType={VisitorTokenTypes.BAG}
-                    />
-                  </div>
-                ),
-              },
               {
                 key: 'parking',
                 label: `Parking Tokens (${parkingTokens})`,

@@ -1,4 +1,8 @@
 import { ModulePaths } from 'meteor/idreesia-common/constants';
+import {
+  SecurityBoothTypes,
+  type SecurityBoothTypeValue,
+} from 'meteor/idreesia-common/constants/security';
 
 export default class SubModulePaths {
   // *************************************************************************************
@@ -58,6 +62,34 @@ export default class SubModulePaths {
   }
 
   // *************************************************************************************
+  // Booth Registration Routes - one page per booth type, shared by booths of that type
+  // *************************************************************************************
+  static boothsPath = `${ModulePaths.security}/booths`;
+  static nightStayBoothPath(boothId = ':boothId') {
+    return `${SubModulePaths.boothsPath}/night-stay-card/${boothId}`;
+  }
+
+  static baggageBoothPath(boothId = ':boothId') {
+    return `${SubModulePaths.boothsPath}/baggage-token/${boothId}`;
+  }
+
+  static parkingBoothPath(boothId = ':boothId') {
+    return `${SubModulePaths.boothsPath}/parking-token/${boothId}`;
+  }
+
+  /** The registration page of a booth, which depends on what the booth issues. */
+  static boothRegistrationPath(booth: { _id: string; boothType: SecurityBoothTypeValue | string }) {
+    switch (booth.boothType) {
+      case SecurityBoothTypes.BAGGAGE_TOKEN:
+        return SubModulePaths.baggageBoothPath(booth._id);
+      case SecurityBoothTypes.PARKING_TOKEN:
+        return SubModulePaths.parkingBoothPath(booth._id);
+      default:
+        return SubModulePaths.nightStayBoothPath(booth._id);
+    }
+  }
+
+  // *************************************************************************************
   // Security Cards Routes
   // *************************************************************************************
   static securityCardsPath = `${ModulePaths.security}/security-cards`;
@@ -72,6 +104,14 @@ export default class SubModulePaths {
   // Permissions Routes
   // *************************************************************************************
   static permissionsPath = `${ModulePaths.security}/permissions`;
+
+  // *************************************************************************************
+  // Security Booths Routes
+  // *************************************************************************************
+  static securityBoothsPath = `${ModulePaths.security}/security-booths`;
+  static securityBoothsEditFormPath(securityBoothId = ':securityBoothId') {
+    return `${SubModulePaths.securityBoothsPath}/${securityBoothId}`;
+  }
 
   // *************************************************************************************
   // Security Server Routes

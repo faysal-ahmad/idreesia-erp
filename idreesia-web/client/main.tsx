@@ -60,6 +60,8 @@ import '../imports/ui/modules/common/people/picture.styles.css';
 import '../imports/ui/modules/security/visitor-registeration/scan/result-grid.styles.css';
 import '../imports/ui/modules/security/visitor-registeration/scan/scan-form.styles.css';
 import '../imports/ui/modules/security/visitor-registeration/scan/visitor-quick-edit.styles.css';
+import '../imports/ui/modules/security/booth-registration/id-card-scan.styles.css';
+import '../imports/ui/modules/security/booth-registration/result-modal.styles.css';
 import '../imports/ui/modules/security/visitor-report/visitor-report.styles.css';
 import '../imports/ui/modules/security/token-reports/token-report.styles.css';
 import '../imports/ui/modules/security/security-server/security-server.styles.css';

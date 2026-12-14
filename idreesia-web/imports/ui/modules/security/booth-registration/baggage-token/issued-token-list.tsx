@@ -12,7 +12,7 @@ import {
 import { Formats } from 'meteor/idreesia-common/constants';
 import { useUserNameMap } from '/imports/ui/modules/security/common/hooks';
 
-import { ISSUED_VISITOR_TOKENS_BY_VISITOR_ID } from '../gql';
+import { ISSUED_VISITOR_TOKENS_BY_VISITOR_ID } from '/imports/ui/modules/security/visitor-registeration/gql';
 
 interface Props {
   visitorId?: string | null;

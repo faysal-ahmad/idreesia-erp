@@ -21,7 +21,15 @@ import {
   EventKarkunsPrintList,
 } from './event-karkuns';
 import {
-  VisitorRegistrationScanForm,
+  SecurityBoothsEditForm,
+  SecurityBoothsList,
+} from './setup/security-booths';
+import {
+  BaggageBoothRegistration,
+  NightStayBoothRegistration,
+  ParkingBoothRegistration,
+} from './booth-registration';
+import {
   VisitorRegistrationNewForm,
   VisitorRegistrationEditForm,
   VisitorRegistrationList,
@@ -79,10 +87,9 @@ const Router = () => (
       path={paths.visitorRegistrationEditFormPath()}
       component={VisitorRegistrationEditForm}
     />
-    <Route
-      path={paths.visitorRegistrationPath}
-      component={VisitorRegistrationScanForm}
-    />
+    <Route path={paths.nightStayBoothPath()} component={NightStayBoothRegistration} />
+    <Route path={paths.baggageBoothPath()} component={BaggageBoothRegistration} />
+    <Route path={paths.parkingBoothPath()} component={ParkingBoothRegistration} />
     <Route
       path={paths.visitorCardVerificationPath}
       component={VisitorCardVerificationForm}
@@ -117,6 +124,9 @@ const Router = () => (
     <Route path={paths.securityServerUsagePath} component={SecurityServerUsage} />
 
     <Route path={paths.permissionsPath} component={PermissionsPage} />
+
+    <Route path={paths.securityBoothsEditFormPath()} component={SecurityBoothsEditForm} />
+    <Route path={paths.securityBoothsPath} component={SecurityBoothsList} />
 
     <Route path={paths.auditLogsPath} component={AuditLogsList} />
 

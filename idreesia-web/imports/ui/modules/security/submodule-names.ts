@@ -1,5 +1,5 @@
 const SubModuleNames = {
-  visitorRegistration: 'Visitor Registration',
+  boothRegistration: 'Booth Registration',
   visitorList: 'Visitor List',
   visitorCardVerification: 'Visitor Card Verification',
   events: 'Events',
@@ -19,6 +19,7 @@ const SubModuleNames = {
   securityServerUsage: 'Security Server Usage',
   auditLogs: 'Audit Logs',
   permissions: 'Permissions',
+  securityBooths: 'Security Booths',
 };
 
 export default SubModuleNames;

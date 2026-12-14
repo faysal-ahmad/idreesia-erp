@@ -8,6 +8,7 @@ export {
 } from './attachment-category';
 export { default as DataSource } from './data-source';
 export { default as Formats } from './formats';
+export { default as IdCardReadStatus } from './id-card-read-status';
 export { default as ImageVectorStatus } from './image-vector-status';
 export { default as Permissions } from './permissions';
 export { default as ModuleNames } from './module-names';

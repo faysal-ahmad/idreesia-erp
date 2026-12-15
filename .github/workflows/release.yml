@@ -424,10 +424,9 @@ jobs:
   mobile-ios:
     needs: release
     if: ${{ github.ref_name == 'master' }}
-    # Pinned rather than macos-latest: Xcode 27 needs macOS 26, and the
-    # runner's default Xcode lags behind (it built 1.40.0 with the iOS 26.5
-    # SDK). See the Select Xcode step.
-    runs-on: macos-26
+    # GitHub ships Xcode 27 only on its dedicated xcode-27 image; macos-26 and
+    # macos-latest have Xcode 26 only. See the Select Xcode step.
+    runs-on: xcode-27
     env:
       MOBILE_VERSION: ${{ needs.release.outputs.version }}
       # App Store Connect rejects a build number it has already seen, so a
@@ -445,10 +444,11 @@ jobs:
       # From April 2027 App Store Connect only accepts builds made with the
       # iOS 27 SDK (Xcode 27) or later (ITMS-90725). Pick the newest Xcode 27
       # on the runner and fail loudly if there is none, rather than quietly
-      # building with an older default.
+      # building with an older default. The pattern skips beta and release
+      # candidate copies, which the image also carries at times.
       - name: Select Xcode 27
         run: |
-          xcode=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          xcode=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | grep -E '/Xcode_27(\.[0-9]+)*\.app$' | sort -V | tail -1)
           if [ -z "$xcode" ]; then
             echo "::error::Xcode 27 is not installed on this runner. Installed:"
             ls -d /Applications/Xcode*.app

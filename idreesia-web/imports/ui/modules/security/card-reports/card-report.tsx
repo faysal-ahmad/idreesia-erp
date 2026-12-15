@@ -13,12 +13,16 @@ import {
   type VisitorCardTypeValue,
 } from 'meteor/idreesia-common/constants/security';
 import { useBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
+import type {
+  OutstandingBaggageCardsQuery,
+  OutstandingParkingCardsQuery,
+} from 'meteor/idreesia-common/types/client-operations';
 import { VisitorName } from '/imports/ui/modules/security/common/controls';
 import { useUserNameMap } from '/imports/ui/modules/security/common/hooks';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
 
 import { SecuritySubModulePaths as paths } from '/imports/ui/modules/security';
-import { OUTSTANDING_VISITOR_CARDS } from './gql';
+import { OUTSTANDING_BAGGAGE_CARDS, OUTSTANDING_PARKING_CARDS } from './gql';
 
 const TIME_FORMAT = 'hh:mm a';
 
@@ -36,23 +40,23 @@ const heldFor = (issuedAt: dayjs.Dayjs, now: dayjs.Dayjs) => {
 
 interface Props extends RouteComponentProps {
   cardType: VisitorCardTypeValue;
+  outstandingCards:
+    | OutstandingBaggageCardsQuery['outstandingBaggageCards']
+    | OutstandingParkingCardsQuery['outstandingParkingCards']
+    | undefined;
+  loading: boolean;
+  refetch(): void;
 }
 
 // Every outstanding card of one type, the one issued longest ago at the top.
-const CardReport = ({ history, cardType }: Props) => {
+const CardReport = ({ history, cardType, outstandingCards, loading, refetch }: Props) => {
   const isBaggage = cardType === VisitorCardTypes.BAGGAGE;
   useBreadcrumbs(['Security', isBaggage ? 'Baggage Report' : 'Parking Report']);
   const { containerRef, scrollY } = useListScrollY();
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(20);
 
-  const { data, loading, refetch } = useQuery(OUTSTANDING_VISITOR_CARDS, {
-    variables: { cardType },
-    fetchPolicy: 'network-only',
-  });
-  const cards = (data?.outstandingVisitorCards ?? []).flatMap(card =>
-    card ? [card] : []
-  );
+  const cards = (outstandingCards ?? []).flatMap(card => (card ? [card] : []));
   type Card = (typeof cards)[number];
   const userNames = useUserNameMap(cards.map(card => card.issuedBy));
   const now = dayjs();
@@ -201,10 +205,32 @@ const CardReport = ({ history, cardType }: Props) => {
   );
 };
 
-export const BaggageReport = (props: RouteComponentProps) => (
-  <CardReport {...props} cardType={VisitorCardTypes.BAGGAGE} />
-);
+export const BaggageReport = (props: RouteComponentProps) => {
+  const { data, loading, refetch } = useQuery(OUTSTANDING_BAGGAGE_CARDS, {
+    fetchPolicy: 'network-only',
+  });
+  return (
+    <CardReport
+      {...props}
+      cardType={VisitorCardTypes.BAGGAGE}
+      outstandingCards={data?.outstandingBaggageCards}
+      loading={loading}
+      refetch={refetch}
+    />
+  );
+};
 
-export const ParkingReport = (props: RouteComponentProps) => (
-  <CardReport {...props} cardType={VisitorCardTypes.PARKING} />
-);
+export const ParkingReport = (props: RouteComponentProps) => {
+  const { data, loading, refetch } = useQuery(OUTSTANDING_PARKING_CARDS, {
+    fetchPolicy: 'network-only',
+  });
+  return (
+    <CardReport
+      {...props}
+      cardType={VisitorCardTypes.PARKING}
+      outstandingCards={data?.outstandingParkingCards}
+      loading={loading}
+      refetch={refetch}
+    />
+  );
+};

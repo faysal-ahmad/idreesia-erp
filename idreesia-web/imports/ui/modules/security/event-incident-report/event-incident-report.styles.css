@@ -1,0 +1,101 @@
+/* Security → Incidents & Quality → Event Incident Report */
+
+.event-incident-report {
+  max-width: 1100px;
+}
+
+.event-incident-report-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.event-incident-report-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.event-incident-report-tile {
+  height: 100%;
+}
+
+.event-incident-report-tile .ant-statistic-content {
+  font-weight: 600;
+}
+
+.event-incident-report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.event-incident-report-card {
+  height: 100%;
+}
+
+.event-incident-report-section {
+  margin-bottom: 16px;
+}
+
+.event-incident-report-counts {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.event-incident-report-counts td {
+  padding: 3px 0;
+}
+
+.event-incident-report-count-label {
+  width: 45%;
+  padding-right: 8px;
+}
+
+.event-incident-report-count-bar span {
+  display: block;
+  height: 10px;
+  min-width: 2px;
+  border-radius: 2px;
+  background: #1677ff;
+}
+
+.event-incident-report-count-value {
+  width: 40px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-incident-report-hours {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 4px;
+  align-items: end;
+}
+
+.event-incident-report-hour-bar {
+  height: 80px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.event-incident-report-hour-bar span {
+  display: block;
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: #1677ff;
+}
+
+.event-incident-report-hour-label {
+  margin-top: 2px;
+  font-size: 11px;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.event-incident-report-muted {
+  color: rgba(0, 0, 0, 0.45);
+}

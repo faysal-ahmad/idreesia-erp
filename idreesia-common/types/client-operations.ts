@@ -336,6 +336,21 @@ export type SecurityCardPeopleFilter = {
   pageSize?: string | null | undefined;
 };
 
+export type SecurityIncidentPersonInput = {
+  cnicNumber?: string | null | undefined;
+  name?: string | null | undefined;
+  notes?: string | null | undefined;
+  personId?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  role: string;
+};
+
+export type SecurityInspectionChecklistItemInput = {
+  _id?: string | null | undefined;
+  guidance?: string | null | undefined;
+  title: string;
+};
+
 export type SecurityLogFilter = {
   dataSource?: string | null | undefined;
   endTime?: string | null | undefined;
@@ -8829,12 +8844,15 @@ export type RecentVisitorStaysByBoothIdQueryVariables = Exact<{
 
 export type RecentVisitorStaysByBoothIdQuery = { recentVisitorStaysByBoothId: Array<{ _id: string | null, visitorId: string | null, cardNumber: string | null, fromDate: string | null, toDate: string | null, numOfDays: number | null, stayReason: string | null, stayAllowedBy: string | null, dutyName: string | null, shiftName: string | null, cancelledDate: string | null, isExpired: boolean | null, createdAt: string | null, createdBy: string | null, refVisitor: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, parentName: string | null, referenceName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null } | null, visitorData: { city: string | null, country: string | null, criminalRecord: string | null } | null } | null } | null> | null };
 
-export type OutstandingVisitorCardsQueryVariables = Exact<{
-  cardType: string;
-}>;
+export type OutstandingBaggageCardsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type OutstandingVisitorCardsQuery = { outstandingVisitorCards: Array<{ _id: string | null, visitorId: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, imageUrl: string | null, issuedAt: string | null, issuedBy: string | null, refVisitor: { _id: string | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null } | null } | null } | null> | null };
+export type OutstandingBaggageCardsQuery = { outstandingBaggageCards: Array<{ _id: string | null, visitorId: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, imageUrl: string | null, issuedAt: string | null, issuedBy: string | null, refVisitor: { _id: string | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null } | null } | null } | null> | null };
+
+export type OutstandingParkingCardsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type OutstandingParkingCardsQuery = { outstandingParkingCards: Array<{ _id: string | null, visitorId: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, imageUrl: string | null, issuedAt: string | null, issuedBy: string | null, refVisitor: { _id: string | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null } | null } | null } | null> | null };
 
 export type PagedSecurityEventPeopleQueryVariables = Exact<{
   name?: string | null | undefined;
@@ -8875,12 +8893,99 @@ export type SecurityUserNamesQueryVariables = Exact<{
 
 export type SecurityUserNamesQuery = { userNames: Array<string | null> | null };
 
+export type SecurityDrillSummaryFieldsFragment = { _id: string | null, drillNo: string | null, drillType: string | null, title: string | null, eventId: string | null, areaId: string | null, conductedAt: string | null, coordinatorPersonId: string | null, participants: number | null, durationMinutes: number | null, outcome: string | null, incidentIds: Array<string | null> | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, coordinator: { _id: string | null, sharedData: { name: string | null } | null } | null };
+
+export type SecurityDrillFieldsFragment = { observations: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, drillNo: string | null, drillType: string | null, title: string | null, eventId: string | null, areaId: string | null, conductedAt: string | null, coordinatorPersonId: string | null, participants: number | null, durationMinutes: number | null, outcome: string | null, incidentIds: Array<string | null> | null, version: number | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, severity: string | null, status: string | null } | null> | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, coordinator: { _id: string | null, sharedData: { name: string | null } | null } | null };
+
+export type PagedSecurityDrillsQueryVariables = Exact<{
+  drillType?: string | null | undefined;
+  outcome?: string | null | undefined;
+  eventId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  text?: string | null | undefined;
+  dateFrom?: string | null | undefined;
+  dateTo?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedSecurityDrillsQuery = { pagedSecurityDrills: { totalResults: number | null, data: Array<{ _id: string | null, drillNo: string | null, drillType: string | null, title: string | null, eventId: string | null, areaId: string | null, conductedAt: string | null, coordinatorPersonId: string | null, participants: number | null, durationMinutes: number | null, outcome: string | null, incidentIds: Array<string | null> | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, coordinator: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null } | null };
+
+export type SecurityDrillByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type SecurityDrillByIdQuery = { securityDrillById: { observations: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, drillNo: string | null, drillType: string | null, title: string | null, eventId: string | null, areaId: string | null, conductedAt: string | null, coordinatorPersonId: string | null, participants: number | null, durationMinutes: number | null, outcome: string | null, incidentIds: Array<string | null> | null, version: number | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, severity: string | null, status: string | null } | null> | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, coordinator: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type CreateSecurityDrillMutationVariables = Exact<{
+  drillType: string;
+  title: string;
+  eventId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  conductedAt: string;
+  coordinatorPersonId?: string | null | undefined;
+  participants?: number | null | undefined;
+  durationMinutes?: number | null | undefined;
+  observations?: string | null | undefined;
+  outcome: string;
+}>;
+
+
+export type CreateSecurityDrillMutation = { createSecurityDrill: { observations: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, drillNo: string | null, drillType: string | null, title: string | null, eventId: string | null, areaId: string | null, conductedAt: string | null, coordinatorPersonId: string | null, participants: number | null, durationMinutes: number | null, outcome: string | null, incidentIds: Array<string | null> | null, version: number | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, severity: string | null, status: string | null } | null> | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, coordinator: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type UpdateSecurityDrillMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  drillType: string;
+  title: string;
+  eventId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  conductedAt: string;
+  coordinatorPersonId?: string | null | undefined;
+  participants?: number | null | undefined;
+  durationMinutes?: number | null | undefined;
+  observations?: string | null | undefined;
+  outcome: string;
+}>;
+
+
+export type UpdateSecurityDrillMutation = { updateSecurityDrill: { observations: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, drillNo: string | null, drillType: string | null, title: string | null, eventId: string | null, areaId: string | null, conductedAt: string | null, coordinatorPersonId: string | null, participants: number | null, durationMinutes: number | null, outcome: string | null, incidentIds: Array<string | null> | null, version: number | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, severity: string | null, status: string | null } | null> | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, coordinator: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type RaiseSecurityIncidentFromDrillMutationVariables = Exact<{
+  drillId: string;
+  title: string;
+  severity: string;
+  description?: string | null | undefined;
+}>;
+
+
+export type RaiseSecurityIncidentFromDrillMutation = { raiseSecurityIncidentFromDrill: { _id: string | null, incidentNo: string | null } | null };
+
 export type SecurityEventKarkunByBarcodeIdQueryVariables = Exact<{
   barcode: string;
 }>;
 
 
 export type SecurityEventKarkunByBarcodeIdQuery = { securityEventKarkunByBarcodeId: { _id: string | null, eventId: string | null, karkunId: string | null, dutyId: string | null, dutyDetail: string | null, dutyCardBarcodeId: string | null, event: { _id: string | null, name: string | null, eventDate: string | null } | null, karkun: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null } | null } | null } | null };
+
+export type SecurityEventIncidentReportFieldsFragment = { eventId: string | null, total: number | null, open: number | null, closed: number | null, cancelled: number | null, averageHoursToClose: number | null, lessonsLearned: string | null, lessonsUpdatedAt: string | null, lessonsUpdatedBy: string | null, byCategory: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, bySeverity: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, byArea: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, byBooth: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, byHour: Array<{ hour: number | null, count: number | null } | null> | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, severity: string | null, status: string | null, isRestricted: boolean | null, locationText: string | null, category: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null> | null };
+
+export type SecurityEventIncidentReportQueryVariables = Exact<{
+  eventId: string;
+}>;
+
+
+export type SecurityEventIncidentReportQuery = { securityEventIncidentReport: { eventId: string | null, total: number | null, open: number | null, closed: number | null, cancelled: number | null, averageHoursToClose: number | null, lessonsLearned: string | null, lessonsUpdatedAt: string | null, lessonsUpdatedBy: string | null, byCategory: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, bySeverity: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, byArea: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, byBooth: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, byHour: Array<{ hour: number | null, count: number | null } | null> | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, severity: string | null, status: string | null, isRestricted: boolean | null, locationText: string | null, category: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null> | null } | null };
+
+export type UpdateSecurityEventLessonsLearnedMutationVariables = Exact<{
+  eventId: string;
+  lessonsLearned?: string | null | undefined;
+}>;
+
+
+export type UpdateSecurityEventLessonsLearnedMutation = { updateSecurityEventLessonsLearned: { eventId: string | null, total: number | null, open: number | null, closed: number | null, cancelled: number | null, averageHoursToClose: number | null, lessonsLearned: string | null, lessonsUpdatedAt: string | null, lessonsUpdatedBy: string | null, byCategory: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, bySeverity: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, byArea: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, byBooth: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, byHour: Array<{ hour: number | null, count: number | null } | null> | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, severity: string | null, status: string | null, isRestricted: boolean | null, locationText: string | null, category: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null> | null } | null };
 
 export type AddSecurityEventKarkunMutationVariables = Exact<{
   eventId: string;
@@ -8949,6 +9054,594 @@ export type UpdateSecurityEventMutationVariables = Exact<{
 
 
 export type UpdateSecurityEventMutation = { updateSecurityEvent: { _id: string | null, name: string | null, eventDate: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+
+export type SecurityFilesQueryVariables = Exact<{
+  ownerType: string;
+  ownerId: string;
+}>;
+
+
+export type SecurityFilesQuery = { securityFiles: Array<{ _id: string | null, ownerType: string | null, ownerId: string | null, name: string | null, fileName: string | null, mimeType: string | null, size: number | null, createdAt: string | null, createdBy: string | null } | null> | null };
+
+export type SecurityFileDownloadQueryVariables = Exact<{
+  _id: string;
+  inline?: boolean | null | undefined;
+}>;
+
+
+export type SecurityFileDownloadQuery = { securityFileDownload: { url: string | null, fileName: string | null, mimeType: string | null } | null };
+
+export type CreateSecurityFileUploadMutationVariables = Exact<{
+  ownerType: string;
+  ownerId: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  name?: string | null | undefined;
+}>;
+
+
+export type CreateSecurityFileUploadMutation = { createSecurityFileUpload: { uploadId: string | null, url: string | null, contentType: string | null } | null };
+
+export type CompleteSecurityFileUploadMutationVariables = Exact<{
+  uploadId: string;
+}>;
+
+
+export type CompleteSecurityFileUploadMutation = { completeSecurityFileUpload: { _id: string | null } | null };
+
+export type AbortSecurityFileUploadMutationVariables = Exact<{
+  uploadId: string;
+}>;
+
+
+export type AbortSecurityFileUploadMutation = { abortSecurityFileUpload: boolean | null };
+
+export type DeleteSecurityFileMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type DeleteSecurityFileMutation = { deleteSecurityFile: boolean | null };
+
+export type SecurityIncidentSummaryFieldsFragment = { _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null };
+
+export type SecurityIncidentFieldsFragment = { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null };
+
+export type PagedSecurityIncidentsQueryVariables = Exact<{
+  statuses?: Array<string | null | undefined> | string | null | undefined;
+  categoryId?: string | null | undefined;
+  severity?: string | null | undefined;
+  eventId?: string | null | undefined;
+  boothId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  riskId?: string | null | undefined;
+  source?: string | null | undefined;
+  personId?: string | null | undefined;
+  text?: string | null | undefined;
+  occurredFrom?: string | null | undefined;
+  occurredTo?: string | null | undefined;
+  overdueActions?: boolean | null | undefined;
+  onlyRestricted?: boolean | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedSecurityIncidentsQuery = { pagedSecurityIncidents: { totalResults: number | null, data: Array<{ _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null> | null } | null };
+
+export type SecurityIncidentByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type SecurityIncidentByIdQuery = { securityIncidentById: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type CreateSecurityIncidentMutationVariables = Exact<{
+  title: string;
+  occurredAt: string;
+  categoryId: string;
+  severity: string;
+  eventId?: string | null | undefined;
+  boothId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  locationText?: string | null | undefined;
+  riskId?: string | null | undefined;
+  description: string;
+  immediateActionTaken?: string | null | undefined;
+  isRestricted?: boolean | null | undefined;
+  people?: Array<Types.SecurityIncidentPersonInput | null | undefined> | Types.SecurityIncidentPersonInput | null | undefined;
+}>;
+
+
+export type CreateSecurityIncidentMutation = { createSecurityIncident: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type UpdateSecurityIncidentMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  title: string;
+  occurredAt: string;
+  categoryId: string;
+  severity: string;
+  eventId?: string | null | undefined;
+  boothId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  locationText?: string | null | undefined;
+  riskId?: string | null | undefined;
+  description: string;
+  immediateActionTaken?: string | null | undefined;
+  isRestricted?: boolean | null | undefined;
+}>;
+
+
+export type UpdateSecurityIncidentMutation = { updateSecurityIncident: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type AddSecurityIncidentTimelineEntryMutationVariables = Exact<{
+  incidentId: string;
+  text: string;
+  at?: string | null | undefined;
+}>;
+
+
+export type AddSecurityIncidentTimelineEntryMutation = { addSecurityIncidentTimelineEntry: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type AddSecurityIncidentPersonMutationVariables = Exact<{
+  incidentId: string;
+  role: string;
+  personId?: string | null | undefined;
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  notes?: string | null | undefined;
+}>;
+
+
+export type AddSecurityIncidentPersonMutation = { addSecurityIncidentPerson: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type UpdateSecurityIncidentPersonMutationVariables = Exact<{
+  incidentId: string;
+  entryId: string;
+  role: string;
+  personId?: string | null | undefined;
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  notes?: string | null | undefined;
+}>;
+
+
+export type UpdateSecurityIncidentPersonMutation = { updateSecurityIncidentPerson: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type RemoveSecurityIncidentPersonMutationVariables = Exact<{
+  incidentId: string;
+  entryId: string;
+}>;
+
+
+export type RemoveSecurityIncidentPersonMutation = { removeSecurityIncidentPerson: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type UpdateSecurityIncidentInvestigationMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  investigatorPersonId?: string | null | undefined;
+  findings?: string | null | undefined;
+  rootCause?: string | null | undefined;
+  rootCauseCategory?: string | null | undefined;
+  contributingFactors?: Array<string | null | undefined> | string | null | undefined;
+}>;
+
+
+export type UpdateSecurityIncidentInvestigationMutation = { updateSecurityIncidentInvestigation: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type AddSecurityIncidentActionMutationVariables = Exact<{
+  incidentId: string;
+  type: string;
+  description: string;
+  ownerPersonId?: string | null | undefined;
+  dueDate: string;
+}>;
+
+
+export type AddSecurityIncidentActionMutation = { addSecurityIncidentAction: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type UpdateSecurityIncidentActionMutationVariables = Exact<{
+  incidentId: string;
+  actionId: string;
+  type: string;
+  description: string;
+  ownerPersonId?: string | null | undefined;
+  dueDate: string;
+}>;
+
+
+export type UpdateSecurityIncidentActionMutation = { updateSecurityIncidentAction: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type RemoveSecurityIncidentActionMutationVariables = Exact<{
+  incidentId: string;
+  actionId: string;
+}>;
+
+
+export type RemoveSecurityIncidentActionMutation = { removeSecurityIncidentAction: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type CompleteSecurityIncidentActionMutationVariables = Exact<{
+  incidentId: string;
+  actionId: string;
+  completedOn?: string | null | undefined;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type CompleteSecurityIncidentActionMutation = { completeSecurityIncidentAction: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type StartSecurityIncidentInvestigationMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type StartSecurityIncidentInvestigationMutation = { startSecurityIncidentInvestigation: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type PlanSecurityIncidentActionsMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type PlanSecurityIncidentActionsMutation = { planSecurityIncidentActions: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type MarkSecurityIncidentImplementedMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type MarkSecurityIncidentImplementedMutation = { markSecurityIncidentImplemented: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type CloseSecurityIncidentMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type CloseSecurityIncidentMutation = { closeSecurityIncident: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type VerifySecurityIncidentMutationVariables = Exact<{
+  _id: string;
+  effective: boolean;
+  verifiedOn?: string | null | undefined;
+  remarks?: string | null | undefined;
+}>;
+
+
+export type VerifySecurityIncidentMutation = { verifySecurityIncident: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type CloseSecurityIncidentWithoutActionMutationVariables = Exact<{
+  _id: string;
+  reason: string;
+}>;
+
+
+export type CloseSecurityIncidentWithoutActionMutation = { closeSecurityIncidentWithoutAction: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type CancelSecurityIncidentMutationVariables = Exact<{
+  _id: string;
+  cancellationReason?: string | null | undefined;
+}>;
+
+
+export type CancelSecurityIncidentMutation = { cancelSecurityIncident: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type ReopenSecurityIncidentMutationVariables = Exact<{
+  _id: string;
+  reason: string;
+}>;
+
+
+export type ReopenSecurityIncidentMutation = { reopenSecurityIncident: { reportedAt: string | null, reportedBy: string | null, sourceRefId: string | null, riskId: string | null, description: string | null, immediateActionTaken: string | null, investigatorPersonId: string | null, findings: string | null, rootCause: string | null, rootCauseCategory: string | null, contributingFactors: Array<string | null> | null, implementedAt: string | null, noActionReason: string | null, closedAt: string | null, closedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, categoryId: string | null, severity: string | null, source: string | null, eventId: string | null, boothId: string | null, areaId: string | null, locationText: string | null, isRestricted: boolean | null, status: string | null, version: number | null, overdueActionCount: number | null, risk: { _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null, people: Array<{ _id: string | null, role: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, notes: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null, timeline: Array<{ _id: string | null, at: string | null, text: string | null, by: string | null } | null> | null, investigator: { _id: string | null, sharedData: { name: string | null } | null } | null, actions: Array<{ _id: string | null, type: string | null, description: string | null, ownerPersonId: string | null, dueDate: string | null, completedOn: string | null, completedBy: string | null, remarks: string | null, isOverdue: boolean | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, verifications: Array<{ effective: boolean | null, remarks: string | null, verifiedOn: string | null, verifiedBy: string | null } | null> | null, reopenings: Array<{ reason: string | null, at: string | null, by: string | null } | null> | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type PagedSecurityIncidentPeopleQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedSecurityIncidentPeopleQuery = { pagedSecurityIncidentPeople: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
+
+export type AllSecurityIncidentCategoriesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllSecurityIncidentCategoriesQuery = { allSecurityIncidentCategories: Array<{ _id: string | null, name: string | null, description: string | null, defaultSeverity: string | null, systemKey: string | null, isActive: boolean | null, usedCount: number | null } | null> | null };
+
+export type CreateSecurityIncidentCategoryMutationVariables = Exact<{
+  name: string;
+  description?: string | null | undefined;
+  defaultSeverity: string;
+  isActive: boolean;
+}>;
+
+
+export type CreateSecurityIncidentCategoryMutation = { createSecurityIncidentCategory: { _id: string | null } | null };
+
+export type UpdateSecurityIncidentCategoryMutationVariables = Exact<{
+  _id: string;
+  name: string;
+  description?: string | null | undefined;
+  defaultSeverity: string;
+  isActive: boolean;
+}>;
+
+
+export type UpdateSecurityIncidentCategoryMutation = { updateSecurityIncidentCategory: { _id: string | null } | null };
+
+export type RemoveSecurityIncidentCategoryMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveSecurityIncidentCategoryMutation = { removeSecurityIncidentCategory: number | null };
+
+export type AllSecurityAreasQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllSecurityAreasQuery = { allSecurityAreas: Array<{ _id: string | null, name: string | null, description: string | null, isActive: boolean | null, usedCount: number | null } | null> | null };
+
+export type CreateSecurityAreaMutationVariables = Exact<{
+  name: string;
+  description?: string | null | undefined;
+  isActive: boolean;
+}>;
+
+
+export type CreateSecurityAreaMutation = { createSecurityArea: { _id: string | null } | null };
+
+export type UpdateSecurityAreaMutationVariables = Exact<{
+  _id: string;
+  name: string;
+  description?: string | null | undefined;
+  isActive: boolean;
+}>;
+
+
+export type UpdateSecurityAreaMutation = { updateSecurityArea: { _id: string | null } | null };
+
+export type RemoveSecurityAreaMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveSecurityAreaMutation = { removeSecurityArea: number | null };
+
+export type SecurityInspectionChecklistFieldsFragment = { _id: string | null, name: string | null, isActive: boolean | null, usageCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, items: Array<{ _id: string | null, title: string | null, guidance: string | null } | null> | null };
+
+export type SecurityInspectionSummaryFieldsFragment = { _id: string | null, inspectionNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, inspectionDate: string | null, inspectorPersonId: string | null, boothId: string | null, areaId: string | null, eventId: string | null, status: string | null, failedCount: number | null, version: number | null, inspector: { _id: string | null, sharedData: { name: string | null } | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null };
+
+export type SecurityInspectionFieldsFragment = { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, inspectionNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, inspectionDate: string | null, inspectorPersonId: string | null, boothId: string | null, areaId: string | null, eventId: string | null, status: string | null, failedCount: number | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, result: string | null, notes: string | null, incidentId: string | null, incident: { _id: string | null, incidentNo: string | null, status: string | null } | null } | null> | null, inspector: { _id: string | null, sharedData: { name: string | null } | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null };
+
+export type AllSecurityInspectionChecklistsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllSecurityInspectionChecklistsQuery = { allSecurityInspectionChecklists: Array<{ _id: string | null, name: string | null, isActive: boolean | null, usageCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, items: Array<{ _id: string | null, title: string | null, guidance: string | null } | null> | null } | null> | null };
+
+export type CreateSecurityInspectionChecklistMutationVariables = Exact<{
+  name: string;
+  items: Array<Types.SecurityInspectionChecklistItemInput | null | undefined> | Types.SecurityInspectionChecklistItemInput;
+  isActive: boolean;
+}>;
+
+
+export type CreateSecurityInspectionChecklistMutation = { createSecurityInspectionChecklist: { _id: string | null, name: string | null, isActive: boolean | null, usageCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, items: Array<{ _id: string | null, title: string | null, guidance: string | null } | null> | null } | null };
+
+export type UpdateSecurityInspectionChecklistMutationVariables = Exact<{
+  _id: string;
+  name: string;
+  items: Array<Types.SecurityInspectionChecklistItemInput | null | undefined> | Types.SecurityInspectionChecklistItemInput;
+  isActive: boolean;
+}>;
+
+
+export type UpdateSecurityInspectionChecklistMutation = { updateSecurityInspectionChecklist: { _id: string | null, name: string | null, isActive: boolean | null, usageCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, items: Array<{ _id: string | null, title: string | null, guidance: string | null } | null> | null } | null };
+
+export type RemoveSecurityInspectionChecklistMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveSecurityInspectionChecklistMutation = { removeSecurityInspectionChecklist: number | null };
+
+export type PagedSecurityInspectionsQueryVariables = Exact<{
+  statuses?: Array<string | null | undefined> | string | null | undefined;
+  checklistId?: string | null | undefined;
+  boothId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  eventId?: string | null | undefined;
+  withFailures?: boolean | null | undefined;
+  text?: string | null | undefined;
+  dateFrom?: string | null | undefined;
+  dateTo?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedSecurityInspectionsQuery = { pagedSecurityInspections: { totalResults: number | null, data: Array<{ _id: string | null, inspectionNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, inspectionDate: string | null, inspectorPersonId: string | null, boothId: string | null, areaId: string | null, eventId: string | null, status: string | null, failedCount: number | null, version: number | null, inspector: { _id: string | null, sharedData: { name: string | null } | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null } | null> | null } | null };
+
+export type SecurityInspectionByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type SecurityInspectionByIdQuery = { securityInspectionById: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, inspectionNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, inspectionDate: string | null, inspectorPersonId: string | null, boothId: string | null, areaId: string | null, eventId: string | null, status: string | null, failedCount: number | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, result: string | null, notes: string | null, incidentId: string | null, incident: { _id: string | null, incidentNo: string | null, status: string | null } | null } | null> | null, inspector: { _id: string | null, sharedData: { name: string | null } | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null } | null };
+
+export type CreateSecurityInspectionMutationVariables = Exact<{
+  checklistId: string;
+  title: string;
+  inspectionDate: string;
+  inspectorPersonId?: string | null | undefined;
+  boothId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  eventId?: string | null | undefined;
+}>;
+
+
+export type CreateSecurityInspectionMutation = { createSecurityInspection: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, inspectionNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, inspectionDate: string | null, inspectorPersonId: string | null, boothId: string | null, areaId: string | null, eventId: string | null, status: string | null, failedCount: number | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, result: string | null, notes: string | null, incidentId: string | null, incident: { _id: string | null, incidentNo: string | null, status: string | null } | null } | null> | null, inspector: { _id: string | null, sharedData: { name: string | null } | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null } | null };
+
+export type UpdateSecurityInspectionMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  title: string;
+  inspectionDate: string;
+  inspectorPersonId?: string | null | undefined;
+  boothId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  eventId?: string | null | undefined;
+}>;
+
+
+export type UpdateSecurityInspectionMutation = { updateSecurityInspection: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, inspectionNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, inspectionDate: string | null, inspectorPersonId: string | null, boothId: string | null, areaId: string | null, eventId: string | null, status: string | null, failedCount: number | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, result: string | null, notes: string | null, incidentId: string | null, incident: { _id: string | null, incidentNo: string | null, status: string | null } | null } | null> | null, inspector: { _id: string | null, sharedData: { name: string | null } | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null } | null };
+
+export type StartSecurityInspectionMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type StartSecurityInspectionMutation = { startSecurityInspection: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, inspectionNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, inspectionDate: string | null, inspectorPersonId: string | null, boothId: string | null, areaId: string | null, eventId: string | null, status: string | null, failedCount: number | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, result: string | null, notes: string | null, incidentId: string | null, incident: { _id: string | null, incidentNo: string | null, status: string | null } | null } | null> | null, inspector: { _id: string | null, sharedData: { name: string | null } | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null } | null };
+
+export type RecordSecurityInspectionFindingMutationVariables = Exact<{
+  inspectionId: string;
+  findingId: string;
+  result?: string | null | undefined;
+  notes?: string | null | undefined;
+}>;
+
+
+export type RecordSecurityInspectionFindingMutation = { recordSecurityInspectionFinding: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, inspectionNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, inspectionDate: string | null, inspectorPersonId: string | null, boothId: string | null, areaId: string | null, eventId: string | null, status: string | null, failedCount: number | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, result: string | null, notes: string | null, incidentId: string | null, incident: { _id: string | null, incidentNo: string | null, status: string | null } | null } | null> | null, inspector: { _id: string | null, sharedData: { name: string | null } | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null } | null };
+
+export type CompleteSecurityInspectionMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type CompleteSecurityInspectionMutation = { completeSecurityInspection: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, inspectionNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, inspectionDate: string | null, inspectorPersonId: string | null, boothId: string | null, areaId: string | null, eventId: string | null, status: string | null, failedCount: number | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, result: string | null, notes: string | null, incidentId: string | null, incident: { _id: string | null, incidentNo: string | null, status: string | null } | null } | null> | null, inspector: { _id: string | null, sharedData: { name: string | null } | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null } | null };
+
+export type CancelSecurityInspectionMutationVariables = Exact<{
+  _id: string;
+  reason: string;
+}>;
+
+
+export type CancelSecurityInspectionMutation = { cancelSecurityInspection: { startedAt: string | null, startedBy: string | null, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, inspectionNo: string | null, title: string | null, checklistId: string | null, checklistName: string | null, inspectionDate: string | null, inspectorPersonId: string | null, boothId: string | null, areaId: string | null, eventId: string | null, status: string | null, failedCount: number | null, version: number | null, findings: Array<{ _id: string | null, itemId: string | null, title: string | null, guidance: string | null, result: string | null, notes: string | null, incidentId: string | null, incident: { _id: string | null, incidentNo: string | null, status: string | null } | null } | null> | null, inspector: { _id: string | null, sharedData: { name: string | null } | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null } | null };
+
+export type RaiseSecurityIncidentFromInspectionFindingMutationVariables = Exact<{
+  inspectionId: string;
+  findingId: string;
+  severity: string;
+  description?: string | null | undefined;
+}>;
+
+
+export type RaiseSecurityIncidentFromInspectionFindingMutation = { raiseSecurityIncidentFromInspectionFinding: { _id: string | null, incidentNo: string | null } | null };
+
+export type SecurityLostFoundSummaryFieldsFragment = { _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null };
+
+export type SecurityLostFoundFieldsFragment = { reportedAt: string | null, reportedBy: string | null, contactCnic: string | null, matchedAt: string | null, matchedBy: string | null, returnedToName: string | null, returnedToCnic: string | null, returnedToPhone: string | null, returnNote: string | null, returnedAt: string | null, returnedBy: string | null, disposalNote: string | null, disposedAt: string | null, disposedBy: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, matchedItem: { _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null };
+
+export type PagedSecurityLostFoundItemsQueryVariables = Exact<{
+  kind?: string | null | undefined;
+  statuses?: Array<string | null | undefined> | string | null | undefined;
+  eventId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  text?: string | null | undefined;
+  occurredFrom?: string | null | undefined;
+  occurredTo?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedSecurityLostFoundItemsQuery = { pagedSecurityLostFoundItems: { totalResults: number | null, data: Array<{ _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null> | null } | null };
+
+export type SecurityLostFoundItemByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type SecurityLostFoundItemByIdQuery = { securityLostFoundItemById: { reportedAt: string | null, reportedBy: string | null, contactCnic: string | null, matchedAt: string | null, matchedBy: string | null, returnedToName: string | null, returnedToCnic: string | null, returnedToPhone: string | null, returnNote: string | null, returnedAt: string | null, returnedBy: string | null, disposalNote: string | null, disposedAt: string | null, disposedBy: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, matchedItem: { _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type SecurityLostFoundMatchCandidatesQueryVariables = Exact<{
+  _id: string;
+  text?: string | null | undefined;
+}>;
+
+
+export type SecurityLostFoundMatchCandidatesQuery = { securityLostFoundMatchCandidates: Array<{ _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null> | null };
+
+export type CreateSecurityLostFoundItemMutationVariables = Exact<{
+  kind: string;
+  description: string;
+  occurredAt: string;
+  eventId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  locationText?: string | null | undefined;
+  contactName?: string | null | undefined;
+  contactPhone?: string | null | undefined;
+  contactCnic?: string | null | undefined;
+  storedAt?: string | null | undefined;
+}>;
+
+
+export type CreateSecurityLostFoundItemMutation = { createSecurityLostFoundItem: { reportedAt: string | null, reportedBy: string | null, contactCnic: string | null, matchedAt: string | null, matchedBy: string | null, returnedToName: string | null, returnedToCnic: string | null, returnedToPhone: string | null, returnNote: string | null, returnedAt: string | null, returnedBy: string | null, disposalNote: string | null, disposedAt: string | null, disposedBy: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, matchedItem: { _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type UpdateSecurityLostFoundItemMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  description: string;
+  occurredAt: string;
+  eventId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  locationText?: string | null | undefined;
+  contactName?: string | null | undefined;
+  contactPhone?: string | null | undefined;
+  contactCnic?: string | null | undefined;
+  storedAt?: string | null | undefined;
+}>;
+
+
+export type UpdateSecurityLostFoundItemMutation = { updateSecurityLostFoundItem: { reportedAt: string | null, reportedBy: string | null, contactCnic: string | null, matchedAt: string | null, matchedBy: string | null, returnedToName: string | null, returnedToCnic: string | null, returnedToPhone: string | null, returnNote: string | null, returnedAt: string | null, returnedBy: string | null, disposalNote: string | null, disposedAt: string | null, disposedBy: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, matchedItem: { _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type MatchSecurityLostFoundItemsMutationVariables = Exact<{
+  _id: string;
+  otherId: string;
+}>;
+
+
+export type MatchSecurityLostFoundItemsMutation = { matchSecurityLostFoundItems: { reportedAt: string | null, reportedBy: string | null, contactCnic: string | null, matchedAt: string | null, matchedBy: string | null, returnedToName: string | null, returnedToCnic: string | null, returnedToPhone: string | null, returnNote: string | null, returnedAt: string | null, returnedBy: string | null, disposalNote: string | null, disposedAt: string | null, disposedBy: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, matchedItem: { _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type UnmatchSecurityLostFoundItemMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type UnmatchSecurityLostFoundItemMutation = { unmatchSecurityLostFoundItem: { reportedAt: string | null, reportedBy: string | null, contactCnic: string | null, matchedAt: string | null, matchedBy: string | null, returnedToName: string | null, returnedToCnic: string | null, returnedToPhone: string | null, returnNote: string | null, returnedAt: string | null, returnedBy: string | null, disposalNote: string | null, disposedAt: string | null, disposedBy: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, matchedItem: { _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type ReturnSecurityLostFoundItemMutationVariables = Exact<{
+  _id: string;
+  returnedToName: string;
+  returnedToCnic?: string | null | undefined;
+  returnedToPhone?: string | null | undefined;
+  returnNote?: string | null | undefined;
+  returnedAt?: string | null | undefined;
+}>;
+
+
+export type ReturnSecurityLostFoundItemMutation = { returnSecurityLostFoundItem: { reportedAt: string | null, reportedBy: string | null, contactCnic: string | null, matchedAt: string | null, matchedBy: string | null, returnedToName: string | null, returnedToCnic: string | null, returnedToPhone: string | null, returnNote: string | null, returnedAt: string | null, returnedBy: string | null, disposalNote: string | null, disposedAt: string | null, disposedBy: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, matchedItem: { _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
+
+export type DisposeSecurityLostFoundItemMutationVariables = Exact<{
+  _id: string;
+  note: string;
+}>;
+
+
+export type DisposeSecurityLostFoundItemMutation = { disposeSecurityLostFoundItem: { reportedAt: string | null, reportedBy: string | null, contactCnic: string | null, matchedAt: string | null, matchedBy: string | null, returnedToName: string | null, returnedToCnic: string | null, returnedToPhone: string | null, returnNote: string | null, returnedAt: string | null, returnedBy: string | null, disposalNote: string | null, disposedAt: string | null, disposedBy: string | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, matchedItem: { _id: string | null, itemNo: string | null, kind: string | null, description: string | null, occurredAt: string | null, eventId: string | null, areaId: string | null, locationText: string | null, contactName: string | null, contactPhone: string | null, storedAt: string | null, status: string | null, matchedItemId: string | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
 
 export type AddSecurityGroupMemberMutationVariables = Exact<{
   groupId: string;
@@ -9058,6 +9751,241 @@ export type UpdateSecurityUserGroupMutationVariables = Exact<{
 
 
 export type UpdateSecurityUserGroupMutation = { updateSecurityUserGroup: { _id: string, name: string, description: string | null } | null };
+
+export type SecurityQmsDashboardQueryVariables = Exact<{
+  dateFrom?: string | null | undefined;
+  dateTo?: string | null | undefined;
+  eventId?: string | null | undefined;
+}>;
+
+
+export type SecurityQmsDashboardQuery = { securityQmsDashboard: { dateFrom: string | null, dateTo: string | null, eventId: string | null, incidents: { total: number | null, open: number | null, closed: number | null, cancelled: number | null, meanHoursToAcknowledge: number | null, meanHoursToClose: number | null, byCategory: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, bySeverity: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, byArea: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, byBooth: Array<{ key: string | null, label: string | null, count: number | null } | null> | null, heatmap: Array<{ day: number | null, hour: number | null, count: number | null } | null> | null, monthly: Array<{ month: string | null, reported: number | null, closed: number | null } | null> | null } | null, actionsByOwner: Array<{ personId: string | null, name: string | null, open: number | null, overdue: number | null } | null> | null, repeatPeople: Array<{ personId: string | null, name: string | null, count: number | null } | null> | null, risks: { active: number | null, reviewOverdue: number | null, byLevel: Array<{ key: string | null, label: string | null, count: number | null } | null> | null } | null, inspections: { completed: number | null, withFailures: number | null, drills: number | null } | null, alerts: Array<{ key: string | null, count: number | null, message: string | null } | null> | null } | null };
+
+export type SecurityQmsSettingsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SecurityQmsSettingsQuery = { securityQmsSettings: { restrictionExpiryWarningDays: number | null, drillIntervalDays: number | null, updatedAt: string | null, updatedBy: string | null } | null };
+
+export type UpdateSecurityQmsSettingsMutationVariables = Exact<{
+  restrictionExpiryWarningDays: number;
+  drillIntervalDays: number;
+}>;
+
+
+export type UpdateSecurityQmsSettingsMutation = { updateSecurityQmsSettings: { restrictionExpiryWarningDays: number | null, drillIntervalDays: number | null, updatedAt: string | null, updatedBy: string | null } | null };
+
+export type SecurityRestrictionFieldsFragment = { _id: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, type: string | null, reason: string | null, scope: string | null, incidentIds: Array<string | null> | null, effectiveFrom: string | null, effectiveTo: string | null, status: string | null, state: string | null, liftedAt: string | null, liftedBy: string | null, liftedReason: string | null, version: number | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, isVisitor: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null };
+
+export type PagedSecurityRestrictionsQueryVariables = Exact<{
+  text?: string | null | undefined;
+  type?: string | null | undefined;
+  state?: string | null | undefined;
+  personId?: string | null | undefined;
+  incidentId?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedSecurityRestrictionsQuery = { pagedSecurityRestrictions: { totalResults: number | null, data: Array<{ _id: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, type: string | null, reason: string | null, scope: string | null, incidentIds: Array<string | null> | null, effectiveFrom: string | null, effectiveTo: string | null, status: string | null, state: string | null, liftedAt: string | null, liftedBy: string | null, liftedReason: string | null, version: number | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, isVisitor: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null } | null };
+
+export type SecurityRestrictionByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type SecurityRestrictionByIdQuery = { securityRestrictionById: { _id: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, type: string | null, reason: string | null, scope: string | null, incidentIds: Array<string | null> | null, effectiveFrom: string | null, effectiveTo: string | null, status: string | null, state: string | null, liftedAt: string | null, liftedBy: string | null, liftedReason: string | null, version: number | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, severity: string | null, status: string | null, isRestricted: boolean | null } | null> | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, isVisitor: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null };
+
+export type SecurityRestrictionOverridesQueryVariables = Exact<{
+  restrictionId: string;
+}>;
+
+
+export type SecurityRestrictionOverridesQuery = { securityRestrictionOverrides: Array<{ _id: string | null, at: string | null, by: string | null, cardKind: string | null, cardNumber: string | null, boothId: string | null, booth: { _id: string | null, name: string | null } | null } | null> | null };
+
+export type CheckSecurityRestrictionsQueryVariables = Exact<{
+  personId?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumbers?: Array<string | null | undefined> | string | null | undefined;
+}>;
+
+
+export type CheckSecurityRestrictionsQuery = { checkSecurityRestrictions: Array<{ _id: string | null, type: string | null, scope: string | null, reason: string | null, effectiveFrom: string | null, effectiveTo: string | null, personId: string | null, name: string | null, matchedBy: string | null, person: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null };
+
+export type CreateSecurityRestrictionMutationVariables = Exact<{
+  personId?: string | null | undefined;
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  type: string;
+  reason: string;
+  scope: string;
+  incidentIds?: Array<string | null | undefined> | string | null | undefined;
+  effectiveFrom?: string | null | undefined;
+  effectiveTo?: string | null | undefined;
+}>;
+
+
+export type CreateSecurityRestrictionMutation = { createSecurityRestriction: { _id: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, type: string | null, reason: string | null, scope: string | null, incidentIds: Array<string | null> | null, effectiveFrom: string | null, effectiveTo: string | null, status: string | null, state: string | null, liftedAt: string | null, liftedBy: string | null, liftedReason: string | null, version: number | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, isVisitor: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null };
+
+export type UpdateSecurityRestrictionMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  personId?: string | null | undefined;
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  type: string;
+  reason: string;
+  scope: string;
+  incidentIds?: Array<string | null | undefined> | string | null | undefined;
+  effectiveFrom?: string | null | undefined;
+  effectiveTo?: string | null | undefined;
+}>;
+
+
+export type UpdateSecurityRestrictionMutation = { updateSecurityRestriction: { _id: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, type: string | null, reason: string | null, scope: string | null, incidentIds: Array<string | null> | null, effectiveFrom: string | null, effectiveTo: string | null, status: string | null, state: string | null, liftedAt: string | null, liftedBy: string | null, liftedReason: string | null, version: number | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, isVisitor: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null };
+
+export type LiftSecurityRestrictionMutationVariables = Exact<{
+  _id: string;
+  reason: string;
+}>;
+
+
+export type LiftSecurityRestrictionMutation = { liftSecurityRestriction: { _id: string | null, personId: string | null, name: string | null, cnicNumber: string | null, phoneNumber: string | null, type: string | null, reason: string | null, scope: string | null, incidentIds: Array<string | null> | null, effectiveFrom: string | null, effectiveTo: string | null, status: string | null, state: string | null, liftedAt: string | null, liftedBy: string | null, liftedReason: string | null, version: number | null, fileCount: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, person: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, isVisitor: boolean | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageThumbnailUrl: string | null } | null } | null } | null };
+
+export type PagedSecurityRestrictionPeopleQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedSecurityRestrictionPeopleQuery = { pagedSecurityRestrictionPeople: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
+
+export type SecurityRiskSummaryFieldsFragment = { _id: string | null, riskNo: string | null, title: string | null, eventId: string | null, areaId: string | null, likelihood: number | null, impact: number | null, score: number | null, level: string | null, residualLikelihood: number | null, residualImpact: number | null, residualScore: number | null, residualLevel: string | null, ownerPersonId: string | null, reviewDate: string | null, reviewOverdue: boolean | null, status: string | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null };
+
+export type SecurityRiskFieldsFragment = { description: string | null, controls: Array<string | null> | null, closedAt: string | null, closedBy: string | null, closureReason: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, riskNo: string | null, title: string | null, eventId: string | null, areaId: string | null, likelihood: number | null, impact: number | null, score: number | null, level: string | null, residualLikelihood: number | null, residualImpact: number | null, residualScore: number | null, residualLevel: string | null, ownerPersonId: string | null, reviewDate: string | null, reviewOverdue: boolean | null, status: string | null, version: number | null, reviews: Array<{ at: string | null, by: string | null, notes: string | null } | null> | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, severity: string | null, status: string | null } | null> | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null };
+
+export type PagedSecurityRisksQueryVariables = Exact<{
+  statuses?: Array<string | null | undefined> | string | null | undefined;
+  level?: string | null | undefined;
+  eventId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  reviewOverdue?: boolean | null | undefined;
+  text?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedSecurityRisksQuery = { pagedSecurityRisks: { totalResults: number | null, data: Array<{ _id: string | null, riskNo: string | null, title: string | null, eventId: string | null, areaId: string | null, likelihood: number | null, impact: number | null, score: number | null, level: string | null, residualLikelihood: number | null, residualImpact: number | null, residualScore: number | null, residualLevel: string | null, ownerPersonId: string | null, reviewDate: string | null, reviewOverdue: boolean | null, status: string | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null } | null };
+
+export type SecurityRiskByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type SecurityRiskByIdQuery = { securityRiskById: { description: string | null, controls: Array<string | null> | null, closedAt: string | null, closedBy: string | null, closureReason: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, riskNo: string | null, title: string | null, eventId: string | null, areaId: string | null, likelihood: number | null, impact: number | null, score: number | null, level: string | null, residualLikelihood: number | null, residualImpact: number | null, residualScore: number | null, residualLevel: string | null, ownerPersonId: string | null, reviewDate: string | null, reviewOverdue: boolean | null, status: string | null, version: number | null, reviews: Array<{ at: string | null, by: string | null, notes: string | null } | null> | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, severity: string | null, status: string | null } | null> | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type SecurityEventRiskAssessmentQueryVariables = Exact<{
+  eventId: string;
+}>;
+
+
+export type SecurityEventRiskAssessmentQuery = { securityEventRiskAssessment: { eventId: string | null, totalIncidents: number | null, linkedToEventRisks: number | null, linkedToOtherRisks: number | null, unforeseenIncidents: number | null, risks: Array<{ incidentCount: number | null, risk: { controls: Array<string | null> | null, _id: string | null, riskNo: string | null, title: string | null, eventId: string | null, areaId: string | null, likelihood: number | null, impact: number | null, score: number | null, level: string | null, residualLikelihood: number | null, residualImpact: number | null, residualScore: number | null, residualLevel: string | null, ownerPersonId: string | null, reviewDate: string | null, reviewOverdue: boolean | null, status: string | null, version: number | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null } | null> | null } | null };
+
+export type SecurityIncidentRiskOptionsQueryVariables = Exact<{
+  eventId?: string | null | undefined;
+  text?: string | null | undefined;
+}>;
+
+
+export type SecurityIncidentRiskOptionsQuery = { securityIncidentRiskOptions: Array<{ _id: string | null, riskNo: string | null, title: string | null, status: string | null } | null> | null };
+
+export type CreateSecurityRiskMutationVariables = Exact<{
+  title: string;
+  description?: string | null | undefined;
+  eventId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  likelihood: number;
+  impact: number;
+  controls?: Array<string | null | undefined> | string | null | undefined;
+  residualLikelihood?: number | null | undefined;
+  residualImpact?: number | null | undefined;
+  ownerPersonId?: string | null | undefined;
+  reviewDate?: string | null | undefined;
+}>;
+
+
+export type CreateSecurityRiskMutation = { createSecurityRisk: { description: string | null, controls: Array<string | null> | null, closedAt: string | null, closedBy: string | null, closureReason: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, riskNo: string | null, title: string | null, eventId: string | null, areaId: string | null, likelihood: number | null, impact: number | null, score: number | null, level: string | null, residualLikelihood: number | null, residualImpact: number | null, residualScore: number | null, residualLevel: string | null, ownerPersonId: string | null, reviewDate: string | null, reviewOverdue: boolean | null, status: string | null, version: number | null, reviews: Array<{ at: string | null, by: string | null, notes: string | null } | null> | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, severity: string | null, status: string | null } | null> | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type UpdateSecurityRiskMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  title: string;
+  description?: string | null | undefined;
+  eventId?: string | null | undefined;
+  areaId?: string | null | undefined;
+  likelihood: number;
+  impact: number;
+  controls?: Array<string | null | undefined> | string | null | undefined;
+  residualLikelihood?: number | null | undefined;
+  residualImpact?: number | null | undefined;
+  ownerPersonId?: string | null | undefined;
+  reviewDate?: string | null | undefined;
+}>;
+
+
+export type UpdateSecurityRiskMutation = { updateSecurityRisk: { description: string | null, controls: Array<string | null> | null, closedAt: string | null, closedBy: string | null, closureReason: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, riskNo: string | null, title: string | null, eventId: string | null, areaId: string | null, likelihood: number | null, impact: number | null, score: number | null, level: string | null, residualLikelihood: number | null, residualImpact: number | null, residualScore: number | null, residualLevel: string | null, ownerPersonId: string | null, reviewDate: string | null, reviewOverdue: boolean | null, status: string | null, version: number | null, reviews: Array<{ at: string | null, by: string | null, notes: string | null } | null> | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, severity: string | null, status: string | null } | null> | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type ReviewSecurityRiskMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  notes?: string | null | undefined;
+  nextReviewDate?: string | null | undefined;
+}>;
+
+
+export type ReviewSecurityRiskMutation = { reviewSecurityRisk: { description: string | null, controls: Array<string | null> | null, closedAt: string | null, closedBy: string | null, closureReason: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, riskNo: string | null, title: string | null, eventId: string | null, areaId: string | null, likelihood: number | null, impact: number | null, score: number | null, level: string | null, residualLikelihood: number | null, residualImpact: number | null, residualScore: number | null, residualLevel: string | null, ownerPersonId: string | null, reviewDate: string | null, reviewOverdue: boolean | null, status: string | null, version: number | null, reviews: Array<{ at: string | null, by: string | null, notes: string | null } | null> | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, severity: string | null, status: string | null } | null> | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type CloseSecurityRiskMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  reason: string;
+}>;
+
+
+export type CloseSecurityRiskMutation = { closeSecurityRisk: { description: string | null, controls: Array<string | null> | null, closedAt: string | null, closedBy: string | null, closureReason: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, riskNo: string | null, title: string | null, eventId: string | null, areaId: string | null, likelihood: number | null, impact: number | null, score: number | null, level: string | null, residualLikelihood: number | null, residualImpact: number | null, residualScore: number | null, residualLevel: string | null, ownerPersonId: string | null, reviewDate: string | null, reviewOverdue: boolean | null, status: string | null, version: number | null, reviews: Array<{ at: string | null, by: string | null, notes: string | null } | null> | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, severity: string | null, status: string | null } | null> | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type ReopenSecurityRiskMutationVariables = Exact<{
+  _id: string;
+  version: number;
+}>;
+
+
+export type ReopenSecurityRiskMutation = { reopenSecurityRisk: { description: string | null, controls: Array<string | null> | null, closedAt: string | null, closedBy: string | null, closureReason: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, _id: string | null, riskNo: string | null, title: string | null, eventId: string | null, areaId: string | null, likelihood: number | null, impact: number | null, score: number | null, level: string | null, residualLikelihood: number | null, residualImpact: number | null, residualScore: number | null, residualLevel: string | null, ownerPersonId: string | null, reviewDate: string | null, reviewOverdue: boolean | null, status: string | null, version: number | null, reviews: Array<{ at: string | null, by: string | null, notes: string | null } | null> | null, incidents: Array<{ _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, severity: string | null, status: string | null } | null> | null, event: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null, owner: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+
+export type CopySecurityEventRisksMutationVariables = Exact<{
+  fromEventId: string;
+  toEventId: string;
+}>;
+
+
+export type CopySecurityEventRisksMutation = { copySecurityEventRisks: number | null };
+
+export type PagedSecurityQmsPeopleQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedSecurityQmsPeopleQuery = { pagedSecurityQmsPeople: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
 
 export type SecurityCardPersonFieldsFragment = { _id: string | null, name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, bloodGroup: string | null, dutyNames: Array<string | null> | null, jobName: string | null, cardBarcodeId: string | null, cardBarcodeGeneratedAt: string | null };
 

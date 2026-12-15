@@ -157,6 +157,9 @@ enum Permission {
   SECURITY_ADD_NIGHT_STAY
   SECURITY_ISSUE_PARKING_CARD
   SECURITY_ISSUE_BAGGAGE_CARD
+  SECURITY_VIEW_VISITOR_REPORT
+  SECURITY_VIEW_BAGGAGE_REPORT
+  SECURITY_VIEW_PARKING_REPORT
   SECURITY_VIEW_EVENTS
   SECURITY_MANAGE_EVENTS
   SECURITY_VIEW_CARDS
@@ -164,6 +167,16 @@ enum Permission {
   SECURITY_VIEW_SECURITY_SERVER_DATA
   SECURITY_MANAGE_SECURITY_SERVER_DATA
   SECURITY_SYNC_SECURITY_SERVER_DATA
+  SECURITY_REPORT_INCIDENTS
+  SECURITY_VIEW_INCIDENTS
+  SECURITY_MANAGE_INCIDENTS
+  SECURITY_VIEW_RESTRICTED_INCIDENTS
+  SECURITY_VIEW_RESTRICTIONS
+  SECURITY_MANAGE_RESTRICTIONS
+  SECURITY_MANAGE_LOST_FOUND
+  SECURITY_VIEW_QMS
+  SECURITY_MANAGE_RISKS
+  SECURITY_MANAGE_INSPECTIONS
 
   CORRESPONDENCE_INBOX_VIEW_MESSAGES
   CORRESPONDENCE_INBOX_REPLY_TO_MESSAGES
@@ -9294,8 +9307,9 @@ type SecurityBoothType {
 }
 
 extend type Query {
+  # Incident reporters pick the booth an incident happened at.
   allSecurityBooths: [SecurityBoothType]
-    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA, SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_ADD_NIGHT_STAY, SECURITY_ISSUE_BAGGAGE_CARD, SECURITY_ISSUE_PARKING_CARD])
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA, SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_ADD_NIGHT_STAY, SECURITY_ISSUE_BAGGAGE_CARD, SECURITY_ISSUE_PARKING_CARD, SECURITY_REPORT_INCIDENTS, SECURITY_VIEW_INCIDENTS, SECURITY_MANAGE_INCIDENTS, SECURITY_VIEW_QMS, SECURITY_MANAGE_RISKS, SECURITY_MANAGE_INSPECTIONS])
   securityBoothById(_id: String!): SecurityBoothType
     @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA, SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_ADD_NIGHT_STAY, SECURITY_ISSUE_BAGGAGE_CARD, SECURITY_ISSUE_PARKING_CARD])
 }
@@ -9310,6 +9324,98 @@ extend type Mutation {
 
   removeSecurityBooth(_id: String!): Int
     @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
+}
+
+type SecurityDrillType {
+  _id: String
+  drillNo: String
+  # evacuation, fire, lockdown, medical or other
+  drillType: String
+  title: String
+  eventId: String
+  areaId: String
+  conductedAt: String
+  coordinatorPersonId: String
+  participants: Int
+  durationMinutes: Int
+  observations: String
+  # satisfactory, needs-improvement or failed
+  outcome: String
+  incidentIds: [String]
+  version: Int
+
+  event: SecurityEventType
+  area: SecurityAreaType
+  coordinator: PersonType
+  # The raised incidents the user may see; null for users who can not see incidents.
+  incidents: [SecurityIncidentType]
+  fileCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedSecurityDrillType {
+  totalResults: Int
+  data: [SecurityDrillType]
+}
+
+extend type Query {
+  pagedSecurityDrills(
+    drillType: String
+    outcome: String
+    eventId: String
+    areaId: String
+    text: String
+    dateFrom: String
+    dateTo: String
+    pageIndex: String
+    pageSize: String
+  ): PagedSecurityDrillType
+    @checkPermissions(permissions: [SECURITY_VIEW_QMS, SECURITY_MANAGE_INSPECTIONS])
+  securityDrillById(_id: String!): SecurityDrillType
+    @checkPermissions(permissions: [SECURITY_VIEW_QMS, SECURITY_MANAGE_INSPECTIONS])
+}
+
+extend type Mutation {
+  createSecurityDrill(
+    drillType: String!
+    title: String!
+    eventId: String
+    areaId: String
+    conductedAt: String!
+    coordinatorPersonId: String
+    participants: Int
+    durationMinutes: Int
+    observations: String
+    outcome: String!
+  ): SecurityDrillType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INSPECTIONS])
+  updateSecurityDrill(
+    _id: String!
+    version: Int!
+    drillType: String!
+    title: String!
+    eventId: String
+    areaId: String
+    conductedAt: String!
+    coordinatorPersonId: String
+    participants: Int
+    durationMinutes: Int
+    observations: String
+    outcome: String!
+  ): SecurityDrillType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INSPECTIONS])
+  # Raises a problem the drill showed up as a procedure breach incident; returns the incident.
+  raiseSecurityIncidentFromDrill(
+    drillId: String!
+    title: String!
+    severity: String!
+    description: String
+  ): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INSPECTIONS])
 }
 
 type SecurityEventDutyType {	
@@ -9341,6 +9447,47 @@ extend type Mutation {
 
   removeSecurityEventDuty(_id: String!): Int	
   @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
+}
+
+type SecurityEventReportCountType {
+  key: String
+  label: String
+  count: Int
+}
+
+type SecurityEventReportHourType {
+  hour: Int
+  count: Int
+}
+
+# An event's incidents in figures. Restricted incidents count only for users who may see them.
+type SecurityEventIncidentReportType {
+  eventId: String
+  event: SecurityEventType
+  total: Int
+  open: Int
+  closed: Int
+  cancelled: Int
+  averageHoursToClose: Float
+  byCategory: [SecurityEventReportCountType]
+  bySeverity: [SecurityEventReportCountType]
+  byArea: [SecurityEventReportCountType]
+  byBooth: [SecurityEventReportCountType]
+  byHour: [SecurityEventReportHourType]
+  incidents: [SecurityIncidentType]
+  lessonsLearned: String
+  lessonsUpdatedAt: String
+  lessonsUpdatedBy: String
+}
+
+extend type Query {
+  securityEventIncidentReport(eventId: String!): SecurityEventIncidentReportType
+    @checkPermissions(permissions: [SECURITY_REPORT_INCIDENTS, SECURITY_VIEW_INCIDENTS, SECURITY_MANAGE_INCIDENTS])
+}
+
+extend type Mutation {
+  updateSecurityEventLessonsLearned(eventId: String!, lessonsLearned: String): SecurityEventIncidentReportType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
 }
 
 type SecurityEventKarkunType {
@@ -9470,8 +9617,9 @@ type SecurityEventType {
 }
 
 extend type Query {
+  # Incident reporters pick the event an incident happened at, lost & found the event an item was lost or found at.
   allSecurityEvents: [SecurityEventType]
-  @checkPermissions(permissions: [SECURITY_VIEW_EVENTS, SECURITY_MANAGE_EVENTS])
+  @checkPermissions(permissions: [SECURITY_VIEW_EVENTS, SECURITY_MANAGE_EVENTS, SECURITY_REPORT_INCIDENTS, SECURITY_VIEW_INCIDENTS, SECURITY_MANAGE_INCIDENTS, SECURITY_MANAGE_LOST_FOUND, SECURITY_VIEW_QMS, SECURITY_MANAGE_RISKS, SECURITY_MANAGE_INSPECTIONS])
 
   securityEventById(_id: String!): SecurityEventType
   @checkPermissions(permissions: [SECURITY_VIEW_EVENTS, SECURITY_MANAGE_EVENTS])
@@ -9486,6 +9634,641 @@ extend type Mutation {
 
   removeSecurityEvent(_id: String!): Int
   @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
+}
+
+type SecurityIncidentCategoryType {
+  _id: String
+  name: String
+  description: String
+  # low, medium, high or critical; pre-filled on a new incident.
+  defaultSeverity: String
+  # Set on categories the system relies on, which can't be deleted.
+  systemKey: String
+  isActive: Boolean
+  # How many incidents use it.
+  usedCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type SecurityAreaType {
+  _id: String
+  name: String
+  description: String
+  isActive: Boolean
+  # How many incidents happened there.
+  usedCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+extend type Query {
+  allSecurityIncidentCategories: [SecurityIncidentCategoryType]
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA, SECURITY_REPORT_INCIDENTS, SECURITY_VIEW_INCIDENTS, SECURITY_MANAGE_INCIDENTS])
+  allSecurityAreas: [SecurityAreaType]
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA, SECURITY_REPORT_INCIDENTS, SECURITY_VIEW_INCIDENTS, SECURITY_MANAGE_INCIDENTS, SECURITY_MANAGE_LOST_FOUND, SECURITY_VIEW_QMS, SECURITY_MANAGE_RISKS, SECURITY_MANAGE_INSPECTIONS])
+}
+
+extend type Mutation {
+  createSecurityIncidentCategory(
+    name: String!
+    description: String
+    defaultSeverity: String!
+    isActive: Boolean!
+  ): SecurityIncidentCategoryType
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
+  updateSecurityIncidentCategory(
+    _id: String!
+    name: String!
+    description: String
+    defaultSeverity: String!
+    isActive: Boolean!
+  ): SecurityIncidentCategoryType
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
+  removeSecurityIncidentCategory(_id: String!): Int
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
+
+  createSecurityArea(name: String!, description: String, isActive: Boolean!): SecurityAreaType
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
+  updateSecurityArea(
+    _id: String!
+    name: String!
+    description: String
+    isActive: Boolean!
+  ): SecurityAreaType
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
+  removeSecurityArea(_id: String!): Int
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
+}
+
+type SecurityIncidentPersonType {
+  _id: String
+  # victim, witness, suspect, reporter, responder or other
+  role: String
+  # A person on record; otherwise name, cnicNumber and phoneNumber.
+  personId: String
+  name: String
+  cnicNumber: String
+  phoneNumber: String
+  notes: String
+
+  person: PersonType
+}
+
+input SecurityIncidentPersonInput {
+  role: String!
+  personId: String
+  name: String
+  cnicNumber: String
+  phoneNumber: String
+  notes: String
+}
+
+type SecurityIncidentTimelineEntryType {
+  _id: String
+  at: String
+  text: String
+  by: String
+}
+
+type SecurityIncidentActionType {
+  _id: String
+  # containment, corrective or preventive
+  type: String
+  description: String
+  ownerPersonId: String
+  dueDate: String
+  completedOn: String
+  completedBy: String
+  remarks: String
+
+  owner: PersonType
+  isOverdue: Boolean
+}
+
+type SecurityIncidentVerificationType {
+  effective: Boolean
+  remarks: String
+  verifiedOn: String
+  verifiedBy: String
+}
+
+type SecurityIncidentReopeningType {
+  reason: String
+  at: String
+  by: String
+}
+
+type SecurityIncidentType {
+  _id: String
+  incidentNo: String
+  title: String
+  occurredAt: String
+  reportedAt: String
+  reportedBy: String
+  categoryId: String
+  # low, medium, high or critical
+  severity: String
+  # direct, inspection, drill or security-server-alert
+  source: String
+  sourceRefId: String
+  eventId: String
+  boothId: String
+  areaId: String
+  locationText: String
+  riskId: String
+  description: String
+  immediateActionTaken: String
+  people: [SecurityIncidentPersonType]
+  timeline: [SecurityIncidentTimelineEntryType]
+  investigatorPersonId: String
+  findings: String
+  rootCause: String
+  rootCauseCategory: String
+  contributingFactors: [String]
+  isRestricted: Boolean
+  # reported, investigating, action-planned, implemented, verified, closed or cancelled
+  status: String
+  actions: [SecurityIncidentActionType]
+  verifications: [SecurityIncidentVerificationType]
+  acknowledgedAt: String
+  implementedAt: String
+  noActionReason: String
+  closedAt: String
+  closedBy: String
+  cancelledAt: String
+  cancelledBy: String
+  cancellationReason: String
+  reopenings: [SecurityIncidentReopeningType]
+  version: Int
+
+  category: SecurityIncidentCategoryType
+  event: SecurityEventType
+  booth: SecurityBoothType
+  area: SecurityAreaType
+  investigator: PersonType
+  risk: SecurityIncidentRiskType
+  overdueActionCount: Int
+  fileCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+# The risk on the register an incident is an occurrence of: just enough to name it.
+type SecurityIncidentRiskType {
+  _id: String
+  riskNo: String
+  title: String
+  status: String
+}
+
+type PagedSecurityIncidentType {
+  totalResults: Int
+  data: [SecurityIncidentType]
+}
+
+# Restricted incidents are hidden from everyone without SECURITY_VIEW_RESTRICTED_INCIDENTS.
+extend type Query {
+  pagedSecurityIncidents(
+    statuses: [String]
+    categoryId: String
+    severity: String
+    eventId: String
+    boothId: String
+    areaId: String
+    riskId: String
+    source: String
+    personId: String
+    text: String
+    occurredFrom: String
+    occurredTo: String
+    overdueActions: Boolean
+    onlyRestricted: Boolean
+    pageIndex: String
+    pageSize: String
+  ): PagedSecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_REPORT_INCIDENTS, SECURITY_VIEW_INCIDENTS, SECURITY_MANAGE_INCIDENTS])
+  securityIncidentById(_id: String!): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_REPORT_INCIDENTS, SECURITY_VIEW_INCIDENTS, SECURITY_MANAGE_INCIDENTS])
+
+  # Visitors, karkuns and employees: people involved, investigators and action owners.
+  pagedSecurityIncidentPeople(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [SECURITY_REPORT_INCIDENTS, SECURITY_MANAGE_INCIDENTS])
+
+  # Active risks to link an incident to: the event's and the general ones.
+  securityIncidentRiskOptions(eventId: String, text: String): [SecurityIncidentRiskType]
+    @checkPermissions(permissions: [SECURITY_REPORT_INCIDENTS, SECURITY_MANAGE_INCIDENTS])
+}
+
+extend type Mutation {
+  createSecurityIncident(
+    title: String!
+    occurredAt: String!
+    categoryId: String!
+    severity: String!
+    eventId: String
+    boothId: String
+    areaId: String
+    locationText: String
+    riskId: String
+    description: String!
+    immediateActionTaken: String
+    isRestricted: Boolean
+    people: [SecurityIncidentPersonInput]
+  ): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_REPORT_INCIDENTS, SECURITY_MANAGE_INCIDENTS])
+  updateSecurityIncident(
+    _id: String!
+    version: Int!
+    title: String!
+    occurredAt: String!
+    categoryId: String!
+    severity: String!
+    eventId: String
+    boothId: String
+    areaId: String
+    locationText: String
+    riskId: String
+    description: String!
+    immediateActionTaken: String
+    isRestricted: Boolean
+  ): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+
+  addSecurityIncidentTimelineEntry(incidentId: String!, text: String!, at: String): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_REPORT_INCIDENTS, SECURITY_MANAGE_INCIDENTS])
+
+  addSecurityIncidentPerson(
+    incidentId: String!
+    role: String!
+    personId: String
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    notes: String
+  ): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+  updateSecurityIncidentPerson(
+    incidentId: String!
+    entryId: String!
+    role: String!
+    personId: String
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    notes: String
+  ): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+  removeSecurityIncidentPerson(incidentId: String!, entryId: String!): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+
+  updateSecurityIncidentInvestigation(
+    _id: String!
+    version: Int!
+    investigatorPersonId: String
+    findings: String
+    rootCause: String
+    rootCauseCategory: String
+    contributingFactors: [String]
+  ): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+
+  addSecurityIncidentAction(
+    incidentId: String!
+    type: String!
+    description: String!
+    ownerPersonId: String
+    dueDate: String!
+  ): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+  updateSecurityIncidentAction(
+    incidentId: String!
+    actionId: String!
+    type: String!
+    description: String!
+    ownerPersonId: String
+    dueDate: String!
+  ): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+  removeSecurityIncidentAction(incidentId: String!, actionId: String!): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+  completeSecurityIncidentAction(
+    incidentId: String!
+    actionId: String!
+    completedOn: String
+    remarks: String
+  ): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+
+  startSecurityIncidentInvestigation(_id: String!): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+  planSecurityIncidentActions(_id: String!): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+  markSecurityIncidentImplemented(_id: String!): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+  verifySecurityIncident(
+    _id: String!
+    effective: Boolean!
+    verifiedOn: String
+    remarks: String
+  ): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+  closeSecurityIncident(_id: String!): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+  closeSecurityIncidentWithoutAction(_id: String!, reason: String!): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+  cancelSecurityIncident(_id: String!, cancellationReason: String): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+  reopenSecurityIncident(_id: String!, reason: String!): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS])
+}
+
+type SecurityInspectionChecklistItemType {
+  _id: String
+  title: String
+  guidance: String
+}
+
+type SecurityInspectionChecklistType {
+  _id: String
+  name: String
+  items: [SecurityInspectionChecklistItemType]
+  isActive: Boolean
+  usageCount: Int
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+input SecurityInspectionChecklistItemInput {
+  _id: String
+  title: String!
+  guidance: String
+}
+
+type SecurityInspectionFindingType {
+  _id: String
+  itemId: String
+  title: String
+  guidance: String
+  # pass, fail or not-applicable
+  result: String
+  notes: String
+  incidentId: String
+  # The raised incident, for users who may see it.
+  incident: SecurityIncidentType
+}
+
+type SecurityInspectionType {
+  _id: String
+  inspectionNo: String
+  title: String
+  checklistId: String
+  checklistName: String
+  inspectionDate: String
+  inspectorPersonId: String
+  boothId: String
+  areaId: String
+  eventId: String
+  # planned, in-progress, completed or cancelled
+  status: String
+  findings: [SecurityInspectionFindingType]
+  startedAt: String
+  startedBy: String
+  completedAt: String
+  completedBy: String
+  cancelledAt: String
+  cancelledBy: String
+  cancellationReason: String
+  version: Int
+
+  inspector: PersonType
+  booth: SecurityBoothType
+  area: SecurityAreaType
+  event: SecurityEventType
+  failedCount: Int
+  fileCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedSecurityInspectionType {
+  totalResults: Int
+  data: [SecurityInspectionType]
+}
+
+extend type Query {
+  allSecurityInspectionChecklists: [SecurityInspectionChecklistType]
+    @checkPermissions(permissions: [SECURITY_VIEW_QMS, SECURITY_MANAGE_INSPECTIONS])
+  pagedSecurityInspections(
+    statuses: [String]
+    checklistId: String
+    boothId: String
+    areaId: String
+    eventId: String
+    withFailures: Boolean
+    text: String
+    dateFrom: String
+    dateTo: String
+    pageIndex: String
+    pageSize: String
+  ): PagedSecurityInspectionType
+    @checkPermissions(permissions: [SECURITY_VIEW_QMS, SECURITY_MANAGE_INSPECTIONS])
+  securityInspectionById(_id: String!): SecurityInspectionType
+    @checkPermissions(permissions: [SECURITY_VIEW_QMS, SECURITY_MANAGE_INSPECTIONS])
+}
+
+extend type Mutation {
+  createSecurityInspectionChecklist(
+    name: String!
+    items: [SecurityInspectionChecklistItemInput]!
+    isActive: Boolean!
+  ): SecurityInspectionChecklistType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INSPECTIONS])
+  updateSecurityInspectionChecklist(
+    _id: String!
+    name: String!
+    items: [SecurityInspectionChecklistItemInput]!
+    isActive: Boolean!
+  ): SecurityInspectionChecklistType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INSPECTIONS])
+  removeSecurityInspectionChecklist(_id: String!): Int
+    @checkPermissions(permissions: [SECURITY_MANAGE_INSPECTIONS])
+
+  createSecurityInspection(
+    checklistId: String!
+    title: String!
+    inspectionDate: String!
+    inspectorPersonId: String
+    boothId: String
+    areaId: String
+    eventId: String
+  ): SecurityInspectionType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INSPECTIONS])
+  updateSecurityInspection(
+    _id: String!
+    version: Int!
+    title: String!
+    inspectionDate: String!
+    inspectorPersonId: String
+    boothId: String
+    areaId: String
+    eventId: String
+  ): SecurityInspectionType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INSPECTIONS])
+  startSecurityInspection(_id: String!): SecurityInspectionType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INSPECTIONS])
+  recordSecurityInspectionFinding(
+    inspectionId: String!
+    findingId: String!
+    result: String
+    notes: String
+  ): SecurityInspectionType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INSPECTIONS])
+  completeSecurityInspection(_id: String!): SecurityInspectionType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INSPECTIONS])
+  cancelSecurityInspection(_id: String!, reason: String!): SecurityInspectionType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INSPECTIONS])
+  # Raises a failed finding as a procedure breach incident; returns the incident.
+  raiseSecurityIncidentFromInspectionFinding(
+    inspectionId: String!
+    findingId: String!
+    severity: String!
+    description: String
+  ): SecurityIncidentType
+    @checkPermissions(permissions: [SECURITY_MANAGE_INSPECTIONS])
+}
+
+type SecurityLostFoundItemType {
+  _id: String
+  itemNo: String
+  # lost or found
+  kind: String
+  description: String
+  occurredAt: String
+  reportedAt: String
+  reportedBy: String
+  eventId: String
+  areaId: String
+  locationText: String
+  contactName: String
+  contactPhone: String
+  contactCnic: String
+  storedAt: String
+  # open, matched, returned or disposed
+  status: String
+  matchedItemId: String
+  matchedAt: String
+  matchedBy: String
+  returnedToName: String
+  returnedToCnic: String
+  returnedToPhone: String
+  returnNote: String
+  returnedAt: String
+  returnedBy: String
+  disposalNote: String
+  disposedAt: String
+  disposedBy: String
+  version: Int
+
+  event: SecurityEventType
+  area: SecurityAreaType
+  matchedItem: SecurityLostFoundItemType
+  fileCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedSecurityLostFoundItemType {
+  totalResults: Int
+  data: [SecurityLostFoundItemType]
+}
+
+extend type Query {
+  pagedSecurityLostFoundItems(
+    kind: String
+    statuses: [String]
+    eventId: String
+    areaId: String
+    text: String
+    occurredFrom: String
+    occurredTo: String
+    pageIndex: String
+    pageSize: String
+  ): PagedSecurityLostFoundItemType
+    @checkPermissions(permissions: [SECURITY_MANAGE_LOST_FOUND])
+  securityLostFoundItemById(_id: String!): SecurityLostFoundItemType
+    @checkPermissions(permissions: [SECURITY_MANAGE_LOST_FOUND])
+  # Open items of the other kind that could be the same item.
+  securityLostFoundMatchCandidates(_id: String!, text: String): [SecurityLostFoundItemType]
+    @checkPermissions(permissions: [SECURITY_MANAGE_LOST_FOUND])
+}
+
+extend type Mutation {
+  createSecurityLostFoundItem(
+    kind: String!
+    description: String!
+    occurredAt: String!
+    eventId: String
+    areaId: String
+    locationText: String
+    contactName: String
+    contactPhone: String
+    contactCnic: String
+    storedAt: String
+  ): SecurityLostFoundItemType
+    @checkPermissions(permissions: [SECURITY_MANAGE_LOST_FOUND])
+  updateSecurityLostFoundItem(
+    _id: String!
+    version: Int!
+    description: String!
+    occurredAt: String!
+    eventId: String
+    areaId: String
+    locationText: String
+    contactName: String
+    contactPhone: String
+    contactCnic: String
+    storedAt: String
+  ): SecurityLostFoundItemType
+    @checkPermissions(permissions: [SECURITY_MANAGE_LOST_FOUND])
+  matchSecurityLostFoundItems(_id: String!, otherId: String!): SecurityLostFoundItemType
+    @checkPermissions(permissions: [SECURITY_MANAGE_LOST_FOUND])
+  unmatchSecurityLostFoundItem(_id: String!): SecurityLostFoundItemType
+    @checkPermissions(permissions: [SECURITY_MANAGE_LOST_FOUND])
+  returnSecurityLostFoundItem(
+    _id: String!
+    returnedToName: String!
+    returnedToCnic: String
+    returnedToPhone: String
+    returnNote: String
+    returnedAt: String
+  ): SecurityLostFoundItemType
+    @checkPermissions(permissions: [SECURITY_MANAGE_LOST_FOUND])
+  disposeSecurityLostFoundItem(_id: String!, note: String!): SecurityLostFoundItemType
+    @checkPermissions(permissions: [SECURITY_MANAGE_LOST_FOUND])
 }
 
 type SecurityPermissionHolder {
@@ -9555,6 +10338,377 @@ extend type Mutation {
 
   removeSecurityPermissionUser(permissionKey: String!, userId: String!): Boolean
     @checkPermissions(permissions: [SECURITY_MANAGE_PERMISSIONS])
+}
+
+type SecurityQmsCountType {
+  key: String
+  label: String
+  count: Int
+}
+
+type SecurityQmsHeatCellType {
+  # 0 = Monday
+  day: Int
+  hour: Int
+  count: Int
+}
+
+type SecurityQmsMonthType {
+  # YYYY-MM
+  month: String
+  reported: Int
+  closed: Int
+}
+
+type SecurityQmsIncidentFiguresType {
+  total: Int
+  open: Int
+  closed: Int
+  cancelled: Int
+  meanHoursToAcknowledge: Float
+  meanHoursToClose: Float
+  byCategory: [SecurityQmsCountType]
+  bySeverity: [SecurityQmsCountType]
+  byArea: [SecurityQmsCountType]
+  byBooth: [SecurityQmsCountType]
+  heatmap: [SecurityQmsHeatCellType]
+  monthly: [SecurityQmsMonthType]
+}
+
+type SecurityQmsActionOwnerType {
+  personId: String
+  name: String
+  open: Int
+  overdue: Int
+}
+
+type SecurityQmsRepeatPersonType {
+  personId: String
+  name: String
+  count: Int
+}
+
+type SecurityQmsRiskFiguresType {
+  active: Int
+  reviewOverdue: Int
+  byLevel: [SecurityQmsCountType]
+}
+
+type SecurityQmsInspectionFiguresType {
+  completed: Int
+  withFailures: Int
+  drills: Int
+}
+
+type SecurityQmsAlertType {
+  key: String
+  count: Int
+  message: String
+}
+
+# Each part is null when the user may not see what it is made of.
+type SecurityQmsDashboardType {
+  dateFrom: String
+  dateTo: String
+  eventId: String
+  incidents: SecurityQmsIncidentFiguresType
+  actionsByOwner: [SecurityQmsActionOwnerType]
+  repeatPeople: [SecurityQmsRepeatPersonType]
+  risks: SecurityQmsRiskFiguresType
+  inspections: SecurityQmsInspectionFiguresType
+  alerts: [SecurityQmsAlertType]
+}
+
+type SecurityQmsSettingsType {
+  restrictionExpiryWarningDays: Int
+  drillIntervalDays: Int
+  updatedAt: String
+  updatedBy: String
+}
+
+extend type Query {
+  securityQmsDashboard(dateFrom: String, dateTo: String, eventId: String): SecurityQmsDashboardType
+    @checkPermissions(permissions: [SECURITY_REPORT_INCIDENTS, SECURITY_VIEW_INCIDENTS, SECURITY_MANAGE_INCIDENTS, SECURITY_VIEW_RESTRICTIONS, SECURITY_MANAGE_RESTRICTIONS, SECURITY_VIEW_QMS, SECURITY_MANAGE_RISKS, SECURITY_MANAGE_INSPECTIONS])
+  securityQmsSettings: SecurityQmsSettingsType
+    @checkPermissions(permissions: [SECURITY_REPORT_INCIDENTS, SECURITY_VIEW_INCIDENTS, SECURITY_MANAGE_INCIDENTS, SECURITY_VIEW_RESTRICTIONS, SECURITY_MANAGE_RESTRICTIONS, SECURITY_VIEW_QMS, SECURITY_MANAGE_RISKS, SECURITY_MANAGE_INSPECTIONS, SECURITY_MANAGE_SETUP_DATA])
+}
+
+extend type Mutation {
+  updateSecurityQmsSettings(restrictionExpiryWarningDays: Int!, drillIntervalDays: Int!): SecurityQmsSettingsType
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
+}
+
+type SecurityRestrictionType {
+  _id: String
+  # A person on record; otherwise name, cnicNumber and phoneNumber.
+  personId: String
+  name: String
+  cnicNumber: String
+  phoneNumber: String
+  # banned or watch
+  type: String
+  reason: String
+  # all-premises or events-only
+  scope: String
+  incidentIds: [String]
+  effectiveFrom: String
+  effectiveTo: String
+  # active or lifted, as stored; see state.
+  status: String
+  liftedAt: String
+  liftedBy: String
+  liftedReason: String
+  version: Int
+
+  # upcoming, active, expired or lifted, today.
+  state: String
+  person: PersonType
+  # The linked incidents the user may see (none without an incident permission).
+  incidents: [SecurityIncidentType]
+  fileCount: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedSecurityRestrictionType {
+  totalResults: Int
+  data: [SecurityRestrictionType]
+}
+
+# A restriction in force that matches the person being registered or issued a card.
+type SecurityRestrictionMatchType {
+  _id: String
+  type: String
+  scope: String
+  reason: String
+  effectiveFrom: String
+  effectiveTo: String
+  personId: String
+  name: String
+  # person, cnic or phone
+  matchedBy: String
+  person: PersonType
+}
+
+# A card issued to someone on the list, despite the warning.
+type SecurityRestrictionOverrideType {
+  _id: String
+  at: String
+  by: String
+  personId: String
+  # night-stay, baggage or parking
+  cardKind: String
+  cardId: String
+  cardNumber: String
+  boothId: String
+  booth: SecurityBoothType
+}
+
+extend type Query {
+  pagedSecurityRestrictions(
+    text: String
+    type: String
+    state: String
+    personId: String
+    incidentId: String
+    pageIndex: String
+    pageSize: String
+  ): PagedSecurityRestrictionType
+    @checkPermissions(permissions: [SECURITY_VIEW_RESTRICTIONS, SECURITY_MANAGE_RESTRICTIONS])
+  securityRestrictionById(_id: String!): SecurityRestrictionType
+    @checkPermissions(permissions: [SECURITY_VIEW_RESTRICTIONS, SECURITY_MANAGE_RESTRICTIONS])
+  securityRestrictionOverrides(restrictionId: String!): [SecurityRestrictionOverrideType]
+    @checkPermissions(permissions: [SECURITY_VIEW_RESTRICTIONS, SECURITY_MANAGE_RESTRICTIONS])
+
+  # Whoever registers visitors or issues cards is warned about people on the list.
+  checkSecurityRestrictions(
+    personId: String
+    cnicNumber: String
+    phoneNumbers: [String]
+  ): [SecurityRestrictionMatchType]
+    @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS, SECURITY_ADD_NIGHT_STAY, SECURITY_ISSUE_BAGGAGE_CARD, SECURITY_ISSUE_PARKING_CARD, SECURITY_VIEW_RESTRICTIONS, SECURITY_MANAGE_RESTRICTIONS])
+
+  # Visitors, karkuns and employees, to put on the list.
+  pagedSecurityRestrictionPeople(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [SECURITY_MANAGE_RESTRICTIONS])
+}
+
+extend type Mutation {
+  createSecurityRestriction(
+    personId: String
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    type: String!
+    reason: String!
+    scope: String!
+    incidentIds: [String]
+    effectiveFrom: String
+    effectiveTo: String
+  ): SecurityRestrictionType
+    @checkPermissions(permissions: [SECURITY_MANAGE_RESTRICTIONS])
+  updateSecurityRestriction(
+    _id: String!
+    version: Int!
+    personId: String
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    type: String!
+    reason: String!
+    scope: String!
+    incidentIds: [String]
+    effectiveFrom: String
+    effectiveTo: String
+  ): SecurityRestrictionType
+    @checkPermissions(permissions: [SECURITY_MANAGE_RESTRICTIONS])
+  liftSecurityRestriction(_id: String!, reason: String!): SecurityRestrictionType
+    @checkPermissions(permissions: [SECURITY_MANAGE_RESTRICTIONS])
+}
+
+type SecurityRiskReviewType {
+  at: String
+  by: String
+  notes: String
+}
+
+type SecurityRiskType {
+  _id: String
+  riskNo: String
+  title: String
+  description: String
+  eventId: String
+  areaId: String
+  likelihood: Int
+  impact: Int
+  # likelihood × impact, and its level: low, medium, high or critical
+  score: Int
+  level: String
+  controls: [String]
+  residualLikelihood: Int
+  residualImpact: Int
+  residualScore: Int
+  residualLevel: String
+  ownerPersonId: String
+  reviewDate: String
+  reviewOverdue: Boolean
+  reviews: [SecurityRiskReviewType]
+  # active or closed
+  status: String
+  closedAt: String
+  closedBy: String
+  closureReason: String
+  version: Int
+
+  event: SecurityEventType
+  area: SecurityAreaType
+  owner: PersonType
+  # The incidents linked to it; null for users who can not see incidents.
+  incidents: [SecurityIncidentType]
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedSecurityRiskType {
+  totalResults: Int
+  data: [SecurityRiskType]
+}
+
+type SecurityEventRiskAssessmentRiskType {
+  risk: SecurityRiskType
+  incidentCount: Int
+}
+
+# An event's risks set against the incidents that happened at it.
+type SecurityEventRiskAssessmentType {
+  eventId: String
+  risks: [SecurityEventRiskAssessmentRiskType]
+  totalIncidents: Int
+  linkedToEventRisks: Int
+  linkedToOtherRisks: Int
+  unforeseenIncidents: Int
+}
+
+extend type Query {
+  pagedSecurityRisks(
+    statuses: [String]
+    level: String
+    eventId: String
+    areaId: String
+    reviewOverdue: Boolean
+    text: String
+    pageIndex: String
+    pageSize: String
+  ): PagedSecurityRiskType
+    @checkPermissions(permissions: [SECURITY_VIEW_QMS, SECURITY_MANAGE_RISKS])
+  securityRiskById(_id: String!): SecurityRiskType
+    @checkPermissions(permissions: [SECURITY_VIEW_QMS, SECURITY_MANAGE_RISKS])
+  securityEventRiskAssessment(eventId: String!): SecurityEventRiskAssessmentType
+    @checkPermissions(permissions: [SECURITY_VIEW_QMS, SECURITY_MANAGE_RISKS])
+
+  # Visitors, karkuns and employees: risk owners, inspectors and drill coordinators.
+  pagedSecurityQmsPeople(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [SECURITY_MANAGE_RISKS, SECURITY_MANAGE_INSPECTIONS])
+}
+
+extend type Mutation {
+  createSecurityRisk(
+    title: String!
+    description: String
+    eventId: String
+    areaId: String
+    likelihood: Int!
+    impact: Int!
+    controls: [String]
+    residualLikelihood: Int
+    residualImpact: Int
+    ownerPersonId: String
+    reviewDate: String
+  ): SecurityRiskType
+    @checkPermissions(permissions: [SECURITY_MANAGE_RISKS])
+  updateSecurityRisk(
+    _id: String!
+    version: Int!
+    title: String!
+    description: String
+    eventId: String
+    areaId: String
+    likelihood: Int!
+    impact: Int!
+    controls: [String]
+    residualLikelihood: Int
+    residualImpact: Int
+    ownerPersonId: String
+    reviewDate: String
+  ): SecurityRiskType
+    @checkPermissions(permissions: [SECURITY_MANAGE_RISKS])
+  reviewSecurityRisk(_id: String!, version: Int!, notes: String, nextReviewDate: String): SecurityRiskType
+    @checkPermissions(permissions: [SECURITY_MANAGE_RISKS])
+  closeSecurityRisk(_id: String!, version: Int!, reason: String!): SecurityRiskType
+    @checkPermissions(permissions: [SECURITY_MANAGE_RISKS])
+  reopenSecurityRisk(_id: String!, version: Int!): SecurityRiskType
+    @checkPermissions(permissions: [SECURITY_MANAGE_RISKS])
+  # Copies an event's active risks into another event's assessment; returns how many.
+  copySecurityEventRisks(fromEventId: String!, toEventId: String!): Int
+    @checkPermissions(permissions: [SECURITY_MANAGE_RISKS])
 }
 
 type SecurityCardPersonType {
@@ -9630,6 +10784,62 @@ extend type Mutation {
     personIds: [String!]!
   ): [SecurityCardPersonType]
     @checkPermissions(permissions: [SECURITY_MANAGE_CARDS])
+}
+
+type SecurityFileType {
+  _id: String
+  # incident
+  ownerType: String
+  ownerId: String
+  name: String
+  fileName: String
+  mimeType: String
+  size: Int
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type SecurityFileUploadType {
+  uploadId: String
+  # PUT the file here with the Content-Type below.
+  url: String
+  contentType: String
+}
+
+type SecurityFileDownloadType {
+  url: String
+  fileName: String
+  mimeType: String
+}
+
+extend type Query {
+  # The permission of the kind of record is checked in the resolver.
+  securityFiles(ownerType: String!, ownerId: String!): [SecurityFileType]
+    @checkPermissions(permissions: [SECURITY_REPORT_INCIDENTS, SECURITY_VIEW_INCIDENTS, SECURITY_MANAGE_INCIDENTS, SECURITY_VIEW_RESTRICTIONS, SECURITY_MANAGE_RESTRICTIONS, SECURITY_MANAGE_LOST_FOUND, SECURITY_VIEW_QMS, SECURITY_MANAGE_INSPECTIONS])
+  securityFileDownload(_id: String!, inline: Boolean): SecurityFileDownloadType
+    @checkPermissions(permissions: [SECURITY_REPORT_INCIDENTS, SECURITY_VIEW_INCIDENTS, SECURITY_MANAGE_INCIDENTS, SECURITY_VIEW_RESTRICTIONS, SECURITY_MANAGE_RESTRICTIONS, SECURITY_MANAGE_LOST_FOUND, SECURITY_VIEW_QMS, SECURITY_MANAGE_INSPECTIONS])
+}
+
+extend type Mutation {
+  # Step 1 of an upload: get a URL, PUT the file to it, then complete.
+  createSecurityFileUpload(
+    ownerType: String!
+    ownerId: String!
+    fileName: String!
+    mimeType: String!
+    size: Int!
+    name: String
+  ): SecurityFileUploadType
+    @checkPermissions(permissions: [SECURITY_REPORT_INCIDENTS, SECURITY_MANAGE_INCIDENTS, SECURITY_MANAGE_RESTRICTIONS, SECURITY_MANAGE_LOST_FOUND, SECURITY_VIEW_QMS, SECURITY_MANAGE_INSPECTIONS])
+  completeSecurityFileUpload(uploadId: String!): SecurityFileType
+    @checkPermissions(permissions: [SECURITY_REPORT_INCIDENTS, SECURITY_MANAGE_INCIDENTS, SECURITY_MANAGE_RESTRICTIONS, SECURITY_MANAGE_LOST_FOUND, SECURITY_VIEW_QMS, SECURITY_MANAGE_INSPECTIONS])
+  abortSecurityFileUpload(uploadId: String!): Boolean
+    @checkPermissions(permissions: [SECURITY_REPORT_INCIDENTS, SECURITY_MANAGE_INCIDENTS, SECURITY_MANAGE_RESTRICTIONS, SECURITY_MANAGE_LOST_FOUND, SECURITY_VIEW_QMS, SECURITY_MANAGE_INSPECTIONS])
+  deleteSecurityFile(_id: String!): Boolean
+    @checkPermissions(permissions: [SECURITY_MANAGE_INCIDENTS, SECURITY_MANAGE_RESTRICTIONS, SECURITY_MANAGE_LOST_FOUND, SECURITY_VIEW_QMS, SECURITY_MANAGE_INSPECTIONS])
 }
 
 type SecurityServerAlertType {
@@ -10038,9 +11248,13 @@ extend type Query {
   issuedVisitorCardsByVisitorId(visitorId: String!): [VisitorCardType]
   @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
-  # Every outstanding card of one type, the one issued longest ago first.
-  outstandingVisitorCards(cardType: String!): [VisitorCardType]
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+  # Baggage Report: every outstanding baggage card, the one issued longest ago first.
+  outstandingBaggageCards: [VisitorCardType]
+  @checkPermissions(permissions: [SECURITY_VIEW_BAGGAGE_REPORT])
+
+  # Parking Report: every outstanding parking card, the one issued longest ago first.
+  outstandingParkingCards: [VisitorCardType]
+  @checkPermissions(permissions: [SECURITY_VIEW_PARKING_REPORT])
 
   # The last 10 cards issued at a booth, whatever became of them since, newest first.
   recentVisitorCardsByBoothId(boothId: String!): [VisitorCardType]
@@ -10121,7 +11335,7 @@ type PagedVisitorReportType {
 
 extend type Query {
   pagedVisitorReport(queryString: String!): PagedVisitorReportType
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITOR_REPORT])
 }
 
 type VisitorStayType {
@@ -10168,8 +11382,9 @@ extend type Query {
   recentVisitorStaysByBoothId(boothId: String!): [VisitorStayType]
   @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
+  # Also opened from the Visitor Report, to see a stay's details.
   visitorStayById(_id: String!): VisitorStayType
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS, SECURITY_VIEW_VISITOR_REPORT])
 
   # A stay by its card's number, e.g. 'NS-2612-0042', in any case.
   visitorStayByNumber(cardNumber: String!): VisitorStayType

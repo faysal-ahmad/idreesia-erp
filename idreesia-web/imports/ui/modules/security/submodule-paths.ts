@@ -126,6 +126,48 @@ export default class SubModulePaths {
   static securityServerUsagePath = `${SubModulePaths.securityServerPath}/usage`;
 
   // ******************************************************************************
+  // Incidents & Quality
+  // ******************************************************************************
+  static qmsDashboardPath = `${ModulePaths.security}/incidents-quality-dashboard`;
+
+  static incidentsPath = `${ModulePaths.security}/incidents`;
+  static incidentPath(incidentId = ':incidentId') {
+    return `${SubModulePaths.incidentsPath}/${incidentId}`;
+  }
+
+  static eventIncidentReportPath = `${ModulePaths.security}/event-incident-report`;
+
+  static restrictionsPath = `${ModulePaths.security}/ban-watch-list`;
+  static restrictionPath(restrictionId = ':restrictionId') {
+    return `${SubModulePaths.restrictionsPath}/${restrictionId}`;
+  }
+
+  static lostFoundPath = `${ModulePaths.security}/lost-found`;
+  static lostFoundItemPath(itemId = ':itemId') {
+    return `${SubModulePaths.lostFoundPath}/${itemId}`;
+  }
+
+  static risksPath = `${ModulePaths.security}/risk-register`;
+  static riskPath(riskId = ':riskId') {
+    return `${SubModulePaths.risksPath}/${riskId}`;
+  }
+  static riskAssessmentPath = `${ModulePaths.security}/pre-event-assessment`;
+
+  static inspectionsPath = `${ModulePaths.security}/inspections`;
+  static inspectionPath(inspectionId = ':inspectionId') {
+    return `${SubModulePaths.inspectionsPath}/${inspectionId}`;
+  }
+
+  static drillsPath = `${ModulePaths.security}/drills`;
+  static drillPath(drillId = ':drillId') {
+    return `${SubModulePaths.drillsPath}/${drillId}`;
+  }
+
+  static incidentCategoriesPath = `${ModulePaths.security}/incident-categories`;
+  static inspectionChecklistsPath = `${ModulePaths.security}/inspection-checklists`;
+  static securityAreasPath = `${ModulePaths.security}/security-areas`;
+
+  // ******************************************************************************
   // Audit Logs
   // ******************************************************************************
   static auditLogsPath = `${ModulePaths.security}/audit-logs`;

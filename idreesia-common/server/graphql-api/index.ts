@@ -181,6 +181,26 @@ import InboxSchema from './correspondence/inbox/inbox';
 import InboxResolvers from './correspondence/inbox/resolvers';
 import SecurityServerUsageSchema from './security/security-server-usage/security-server-usage';
 import SecurityServerUsageResolvers from './security/security-server-usage/resolvers';
+import SecurityIncidentSetupSchema from './security/incident-setup/incident-setup';
+import SecurityIncidentSetupResolvers from './security/incident-setup/resolvers';
+import SecurityIncidentSchema from './security/incident/incident';
+import SecurityIncidentResolvers from './security/incident/resolvers';
+import SecurityFileSchema from './security/security-file/security-file';
+import SecurityFileResolvers from './security/security-file/resolvers';
+import SecurityRestrictionSchema from './security/restriction/restriction';
+import SecurityRestrictionResolvers from './security/restriction/resolvers';
+import SecurityLostFoundSchema from './security/lost-found/lost-found';
+import SecurityLostFoundResolvers from './security/lost-found/resolvers';
+import SecurityRiskSchema from './security/risk/risk';
+import SecurityRiskResolvers from './security/risk/resolvers';
+import SecurityInspectionSchema from './security/inspection/inspection';
+import SecurityInspectionResolvers from './security/inspection/resolvers';
+import SecurityDrillSchema from './security/drill/drill';
+import SecurityDrillResolvers from './security/drill/resolvers';
+import SecurityQmsDashboardSchema from './security/qms-dashboard/qms-dashboard';
+import SecurityQmsDashboardResolvers from './security/qms-dashboard/resolvers';
+import SecurityEventIncidentReportSchema from './security/event-incident-report/event-incident-report';
+import SecurityEventIncidentReportResolvers from './security/event-incident-report/resolvers';
 
 /**
  * Schema and Resolvers for the HR module
@@ -434,6 +454,16 @@ const typeDefs = [
   SecurityServerProfileSchema,
   SecurityServerAlertSchema,
   SecurityServerUsageSchema,
+  SecurityIncidentSetupSchema,
+  SecurityIncidentSchema,
+  SecurityFileSchema,
+  SecurityRestrictionSchema,
+  SecurityLostFoundSchema,
+  SecurityRiskSchema,
+  SecurityInspectionSchema,
+  SecurityDrillSchema,
+  SecurityQmsDashboardSchema,
+  SecurityEventIncidentReportSchema,
 
   InboxSchema,
 
@@ -585,6 +615,16 @@ const resolvers = merge(
   SecurityServerProfileResolvers,
   SecurityServerAlertResolvers,
   SecurityServerUsageResolvers,
+  SecurityIncidentSetupResolvers,
+  SecurityIncidentResolvers,
+  SecurityFileResolvers,
+  SecurityRestrictionResolvers,
+  SecurityLostFoundResolvers,
+  SecurityRiskResolvers,
+  SecurityInspectionResolvers,
+  SecurityDrillResolvers,
+  SecurityQmsDashboardResolvers,
+  SecurityEventIncidentReportResolvers,
 
   InboxResolvers,
 

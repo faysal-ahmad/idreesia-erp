@@ -35,6 +35,12 @@ import {
 } from './inventory';
 import { citiesDataLoader, cityMehfilsDataLoader } from './outstation';
 import {
+  securityAreasDataLoader,
+  securityBoothsDataLoader,
+  securityEventsDataLoader,
+  securityIncidentCategoriesDataLoader,
+} from './security';
+import {
   purchasingOrdersDataLoader,
   purchasingPettyCashExpenseHeadsDataLoader,
   purchasingPettyCashFundsDataLoader,
@@ -87,6 +93,12 @@ export function getDataLoaders() {
     outstation: {
       cities: citiesDataLoader(),
       cityMehfils: cityMehfilsDataLoader(),
+    },
+    security: {
+      incidentCategories: securityIncidentCategoriesDataLoader(),
+      areas: securityAreasDataLoader(),
+      events: securityEventsDataLoader(),
+      booths: securityBoothsDataLoader(),
     },
   };
 }

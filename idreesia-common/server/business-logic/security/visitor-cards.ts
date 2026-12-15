@@ -28,6 +28,7 @@ import {
 } from '../common/stored-images';
 import { nextCardNumber, requireIssuingBoothCode } from './card-numbers';
 import { securityError } from './errors';
+import { recordSecurityRestrictionOverrides } from './restrictions';
 
 interface UserRef {
   _id: string;
@@ -218,12 +219,13 @@ export async function issueVisitorCard(
     : undefined;
 
   const now = new Date();
+  const cardNumber = await nextCardNumber(boothCode, now);
   await VisitorCards.insertAsync({
     _id: cardId,
     visitorId,
     cardType,
     boothId,
-    cardNumber: await nextCardNumber(boothCode, now),
+    cardNumber,
     ...(cardType === VisitorCardTypes.BAGGAGE
       ? { baggageDetails }
       : {
@@ -241,6 +243,12 @@ export async function issueVisitorCard(
     updatedAt: now,
     updatedBy: user._id,
   } as VisitorCardDocument);
+
+  // The booth was warned if they are on the ban / watch list; this keeps the trail.
+  await recordSecurityRestrictionOverrides(
+    { personId: visitorId, cardKind: cardType, cardId, cardNumber, boothId },
+    user
+  );
 
   return (await VisitorCards.findOneAsync(cardId)) as VisitorCardDocument;
 }

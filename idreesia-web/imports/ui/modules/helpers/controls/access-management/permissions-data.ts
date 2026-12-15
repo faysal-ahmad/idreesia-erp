@@ -411,6 +411,24 @@ export const SecurityPermissionsData: PermissionNode = {
       ],
     },
     {
+      title: 'Security Reports',
+      key: 'module-security-security-reports',
+      children: [
+        {
+          title: 'View Visitor Report',
+          key: PermissionConstants.SECURITY_VIEW_VISITOR_REPORT,
+        },
+        {
+          title: 'View Baggage Report',
+          key: PermissionConstants.SECURITY_VIEW_BAGGAGE_REPORT,
+        },
+        {
+          title: 'View Parking Report',
+          key: PermissionConstants.SECURITY_VIEW_PARKING_REPORT,
+        },
+      ],
+    },
+    {
       title: 'Security Cards',
       key: 'module-security-security-cards',
       children: [
@@ -439,6 +457,70 @@ export const SecurityPermissionsData: PermissionNode = {
         {
           title: 'Sync Security Server Data (service account)',
           key: PermissionConstants.SECURITY_SYNC_SECURITY_SERVER_DATA,
+        },
+      ],
+    },
+    {
+      title: 'Incidents',
+      key: 'module-security-incidents',
+      children: [
+        {
+          title: 'Report Incidents',
+          key: PermissionConstants.SECURITY_REPORT_INCIDENTS,
+        },
+        {
+          title: 'View Incidents',
+          key: PermissionConstants.SECURITY_VIEW_INCIDENTS,
+        },
+        {
+          title: 'Manage Incidents',
+          key: PermissionConstants.SECURITY_MANAGE_INCIDENTS,
+        },
+        {
+          title: 'View Restricted Incidents',
+          key: PermissionConstants.SECURITY_VIEW_RESTRICTED_INCIDENTS,
+        },
+      ],
+    },
+    {
+      title: 'Ban / Watch List',
+      key: 'module-security-restrictions',
+      children: [
+        {
+          title: 'View Ban / Watch List',
+          key: PermissionConstants.SECURITY_VIEW_RESTRICTIONS,
+        },
+        {
+          title: 'Manage Ban / Watch List',
+          key: PermissionConstants.SECURITY_MANAGE_RESTRICTIONS,
+        },
+      ],
+    },
+    {
+      title: 'Lost & Found',
+      key: 'module-security-lost-found',
+      children: [
+        {
+          title: 'Manage Lost & Found',
+          key: PermissionConstants.SECURITY_MANAGE_LOST_FOUND,
+        },
+      ],
+    },
+    {
+      title: 'Risks, Inspections & Drills',
+      key: 'module-security-qms',
+      children: [
+        {
+          title: 'View Risks, Inspections & Drills',
+          key: PermissionConstants.SECURITY_VIEW_QMS,
+        },
+        {
+          title: 'Manage Risks',
+          key: PermissionConstants.SECURITY_MANAGE_RISKS,
+        },
+        {
+          title: 'Manage Inspections & Drills',
+          key: PermissionConstants.SECURITY_MANAGE_INSPECTIONS,
         },
       ],
     },

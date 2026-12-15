@@ -55,9 +55,13 @@ extend type Query {
   issuedVisitorCardsByVisitorId(visitorId: String!): [VisitorCardType]
   @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
-  # Every outstanding card of one type, the one issued longest ago first.
-  outstandingVisitorCards(cardType: String!): [VisitorCardType]
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+  # Baggage Report: every outstanding baggage card, the one issued longest ago first.
+  outstandingBaggageCards: [VisitorCardType]
+  @checkPermissions(permissions: [SECURITY_VIEW_BAGGAGE_REPORT])
+
+  # Parking Report: every outstanding parking card, the one issued longest ago first.
+  outstandingParkingCards: [VisitorCardType]
+  @checkPermissions(permissions: [SECURITY_VIEW_PARKING_REPORT])
 
   # The last 10 cards issued at a booth, whatever became of them since, newest first.
   recentVisitorCardsByBoothId(boothId: String!): [VisitorCardType]

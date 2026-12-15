@@ -26,6 +26,10 @@ import './22-create-ai-indexes';
 import './23-create-karkun-ai-indexes';
 import './24-rename-token-permissions-and-indexes';
 import './25-create-security-booths';
+import './26-create-security-incidents';
+import './27-create-security-restrictions-lost-found';
+import './28-add-security-report-permissions';
+import './29-create-security-risks-inspections-drills';
 
 Migrations.config({
   log: true,

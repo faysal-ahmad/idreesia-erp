@@ -78,6 +78,27 @@ export const REPORT_ACCESS = {
   HrKarkunQmsDashboard: {
     permissions: [Permissions.HR_KARKUNS_VIEW_QMS, Permissions.HR_KARKUNS_MANAGE_QMS],
   },
+  // Security: an event's incident report (same permissions as securityEventIncidentReport).
+  // Restricted incidents count only for users with SECURITY_VIEW_RESTRICTED_INCIDENTS.
+  SecurityEventIncidentReport: {
+    permissions: [
+      Permissions.SECURITY_REPORT_INCIDENTS,
+      Permissions.SECURITY_VIEW_INCIDENTS,
+      Permissions.SECURITY_MANAGE_INCIDENTS,
+    ],
+  },
+  SecurityQmsDashboard: {
+    permissions: [
+      Permissions.SECURITY_REPORT_INCIDENTS,
+      Permissions.SECURITY_VIEW_INCIDENTS,
+      Permissions.SECURITY_MANAGE_INCIDENTS,
+      Permissions.SECURITY_VIEW_RESTRICTIONS,
+      Permissions.SECURITY_MANAGE_RESTRICTIONS,
+      Permissions.SECURITY_VIEW_QMS,
+      Permissions.SECURITY_MANAGE_RISKS,
+      Permissions.SECURITY_MANAGE_INSPECTIONS,
+    ],
+  },
   PurchasingSpendingByVendor: {
     permissions: [Permissions.PURCHASING_VIEW_REPORTS],
   },
@@ -110,6 +131,14 @@ export const asReportName = (name: unknown): ReportName | undefined =>
  */
 export const karkunReportNcrAccess = (user: ReportUser) => ({
   canSeeRestricted: hasOnePermission(user, [Permissions.HR_KARKUNS_VIEW_RESTRICTED_CAPA]),
+});
+
+/**
+ * What a security incident report may show the user downloading it:
+ * restricted incidents only with SECURITY_VIEW_RESTRICTED_INCIDENTS, as in GraphQL.
+ */
+export const securityReportIncidentAccess = (user: ReportUser) => ({
+  canSeeRestricted: hasOnePermission(user, [Permissions.SECURITY_VIEW_RESTRICTED_INCIDENTS]),
 });
 
 /**

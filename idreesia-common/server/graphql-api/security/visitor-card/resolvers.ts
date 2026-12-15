@@ -43,9 +43,15 @@ const resolvers: ResolverMap = {
         { sort: { issuedAt: 1 } }
       ).fetchAsync(),
 
-    outstandingVisitorCards: async (obj, { cardType }) =>
+    outstandingBaggageCards: async () =>
       VisitorCards.find(
-        { cardType: { $eq: cardType }, status: VisitorCardStatus.ISSUED },
+        { cardType: VisitorCardTypes.BAGGAGE, status: VisitorCardStatus.ISSUED },
+        { sort: { issuedAt: 1 } }
+      ).fetchAsync(),
+
+    outstandingParkingCards: async () =>
+      VisitorCards.find(
+        { cardType: VisitorCardTypes.PARKING, status: VisitorCardStatus.ISSUED },
         { sort: { issuedAt: 1 } }
       ).fetchAsync(),
 

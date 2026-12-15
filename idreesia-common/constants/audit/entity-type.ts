@@ -66,6 +66,17 @@ const EntityType = {
   HR_SOP_FINDING: 'hr-sop-finding',
   HR_KARKUN_SOP_RULE: 'hr-karkun-sop-rule',
   HR_KARKUN_SOP_FINDING: 'hr-karkun-sop-finding',
+  SECURITY_INCIDENT: 'security-incident',
+  SECURITY_INCIDENT_CATEGORY: 'security-incident-category',
+  SECURITY_AREA: 'security-area',
+  SECURITY_FILE: 'security-file',
+  SECURITY_RESTRICTION: 'security-restriction',
+  SECURITY_LOST_FOUND_ITEM: 'security-lost-found-item',
+  SECURITY_EVENT_REVIEW: 'security-event-review',
+  SECURITY_RISK: 'security-risk',
+  SECURITY_INSPECTION_CHECKLIST: 'security-inspection-checklist',
+  SECURITY_INSPECTION: 'security-inspection',
+  SECURITY_DRILL: 'security-drill',
 };
 
 export default EntityType;

@@ -5,6 +5,8 @@ import {
   AlertOutlined,
   AuditOutlined,
   BarcodeOutlined,
+  EnvironmentOutlined,
+  ExceptionOutlined,
   BarsOutlined,
   BookOutlined,
   CarOutlined,
@@ -24,6 +26,14 @@ import {
   UserOutlined,
   VideoCameraOutlined,
   WarningOutlined,
+  BarChartOutlined,
+  InboxOutlined,
+  StopOutlined,
+  FireOutlined,
+  FundOutlined,
+  ProfileOutlined,
+  ScheduleOutlined,
+  UnorderedListOutlined,
 } from '@ant-design/icons';
 
 import { useActiveModule } from 'meteor/idreesia-common/hooks/common';
@@ -117,6 +127,58 @@ const buildMenuItems = (booths: Booth[]) => [
     ],
   },
   {
+    key: 'incidents-quality',
+    icon: <ExceptionOutlined style={IconStyle} />,
+    label: 'Incidents & Quality',
+    children: [
+      {
+        key: 'qms-dashboard',
+        icon: <DashboardOutlined style={IconStyle} />,
+        label: 'Dashboard',
+      },
+      {
+        key: 'incidents',
+        icon: <WarningOutlined style={IconStyle} />,
+        label: 'Incidents',
+      },
+      {
+        key: 'event-incident-report',
+        icon: <BarChartOutlined style={IconStyle} />,
+        label: 'Event Incident Report',
+      },
+      {
+        key: 'restrictions',
+        icon: <StopOutlined style={IconStyle} />,
+        label: 'Ban / Watch List',
+      },
+      {
+        key: 'lost-found',
+        icon: <InboxOutlined style={IconStyle} />,
+        label: 'Lost & Found',
+      },
+      {
+        key: 'risks',
+        icon: <FundOutlined style={IconStyle} />,
+        label: 'Risk Register',
+      },
+      {
+        key: 'risk-assessment',
+        icon: <ScheduleOutlined style={IconStyle} />,
+        label: 'Pre-event Assessment',
+      },
+      {
+        key: 'inspections',
+        icon: <ProfileOutlined style={IconStyle} />,
+        label: 'Inspections',
+      },
+      {
+        key: 'drills',
+        icon: <FireOutlined style={IconStyle} />,
+        label: 'Drills',
+      },
+    ],
+  },
+  {
     key: 'event-management',
     icon: <FlagOutlined style={IconStyle} />,
     label: 'Event Management',
@@ -191,6 +253,21 @@ const buildMenuItems = (booths: Booth[]) => [
         key: 'security-booths',
         icon: <HomeOutlined style={IconStyle} />,
         label: 'Security Booths',
+      },
+      {
+        key: 'incident-categories',
+        icon: <TagsOutlined style={IconStyle} />,
+        label: 'Incident Categories',
+      },
+      {
+        key: 'security-areas',
+        icon: <EnvironmentOutlined style={IconStyle} />,
+        label: 'Security Areas',
+      },
+      {
+        key: 'inspection-checklists',
+        icon: <UnorderedListOutlined style={IconStyle} />,
+        label: 'Inspection Checklists',
       },
       {
         key: 'permissions',
@@ -333,6 +410,78 @@ const menuRouteMatches: MenuRouteMatch[] = [
     subModuleName: SubModuleNames.securityBooths,
     matches: (pathname) => isPath(pathname, paths.securityBoothsPath),
   },
+  {
+    key: 'qms-dashboard',
+    openKeys: ['incidents-quality'],
+    subModuleName: SubModuleNames.qmsDashboard,
+    matches: (pathname) => isPath(pathname, paths.qmsDashboardPath),
+  },
+  {
+    key: 'incidents',
+    openKeys: ['incidents-quality'],
+    subModuleName: SubModuleNames.incidents,
+    matches: (pathname) => isPath(pathname, paths.incidentsPath),
+  },
+  {
+    key: 'event-incident-report',
+    openKeys: ['incidents-quality'],
+    subModuleName: SubModuleNames.eventIncidentReport,
+    matches: (pathname) => isPath(pathname, paths.eventIncidentReportPath),
+  },
+  {
+    key: 'restrictions',
+    openKeys: ['incidents-quality'],
+    subModuleName: SubModuleNames.restrictions,
+    matches: (pathname) => isPath(pathname, paths.restrictionsPath),
+  },
+  {
+    key: 'lost-found',
+    openKeys: ['incidents-quality'],
+    subModuleName: SubModuleNames.lostFound,
+    matches: (pathname) => isPath(pathname, paths.lostFoundPath),
+  },
+  {
+    key: 'risks',
+    openKeys: ['incidents-quality'],
+    subModuleName: SubModuleNames.risks,
+    matches: (pathname) => isPath(pathname, paths.risksPath),
+  },
+  {
+    key: 'risk-assessment',
+    openKeys: ['incidents-quality'],
+    subModuleName: SubModuleNames.riskAssessment,
+    matches: (pathname) => isPath(pathname, paths.riskAssessmentPath),
+  },
+  {
+    key: 'inspections',
+    openKeys: ['incidents-quality'],
+    subModuleName: SubModuleNames.inspections,
+    matches: (pathname) => isPath(pathname, paths.inspectionsPath),
+  },
+  {
+    key: 'drills',
+    openKeys: ['incidents-quality'],
+    subModuleName: SubModuleNames.drills,
+    matches: (pathname) => isPath(pathname, paths.drillsPath),
+  },
+  {
+    key: 'inspection-checklists',
+    openKeys: ['administration'],
+    subModuleName: SubModuleNames.inspectionChecklists,
+    matches: (pathname) => isPath(pathname, paths.inspectionChecklistsPath),
+  },
+  {
+    key: 'incident-categories',
+    openKeys: ['administration'],
+    subModuleName: SubModuleNames.incidentCategories,
+    matches: (pathname) => isPath(pathname, paths.incidentCategoriesPath),
+  },
+  {
+    key: 'security-areas',
+    openKeys: ['administration'],
+    subModuleName: SubModuleNames.securityAreas,
+    matches: (pathname) => isPath(pathname, paths.securityAreasPath),
+  },
 ];
 
 const boothRouteMatches = (booths: Booth[]): MenuRouteMatch[] =>
@@ -470,6 +619,54 @@ const Sidebar = ({ history }: SidebarProps) => {
 
       case 'security-booths':
         history.push(paths.securityBoothsPath);
+        break;
+
+      case 'incidents':
+        history.push(paths.incidentsPath);
+        break;
+
+      case 'event-incident-report':
+        history.push(paths.eventIncidentReportPath);
+        break;
+
+      case 'restrictions':
+        history.push(paths.restrictionsPath);
+        break;
+
+      case 'lost-found':
+        history.push(paths.lostFoundPath);
+        break;
+
+      case 'qms-dashboard':
+        history.push(paths.qmsDashboardPath);
+        break;
+
+      case 'risks':
+        history.push(paths.risksPath);
+        break;
+
+      case 'risk-assessment':
+        history.push(paths.riskAssessmentPath);
+        break;
+
+      case 'inspections':
+        history.push(paths.inspectionsPath);
+        break;
+
+      case 'drills':
+        history.push(paths.drillsPath);
+        break;
+
+      case 'inspection-checklists':
+        history.push(paths.inspectionChecklistsPath);
+        break;
+
+      case 'incident-categories':
+        history.push(paths.incidentCategoriesPath);
+        break;
+
+      case 'security-areas':
+        history.push(paths.securityAreasPath);
         break;
 
       case 'visitor-report':

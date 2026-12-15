@@ -66,6 +66,8 @@ import '../imports/ui/modules/security/booth-registration/recent-cards.styles.cs
 import '../imports/ui/modules/security/visitor-report/visitor-report.styles.css';
 import '../imports/ui/modules/security/card-reports/card-report.styles.css';
 import '../imports/ui/modules/security/security-server/security-server.styles.css';
+import '../imports/ui/modules/security/event-incident-report/event-incident-report.styles.css';
+import '../imports/ui/modules/security/qms-dashboard/security-qms-dashboard.styles.css';
 import '../imports/ui/modules/admin/deleted-people/relation-counts-table.styles.css';
 import '../imports/ui/modules/admin/jobs/list/jobs-list.styles.css';
 import '../imports/ui/modules/correspondence/inbox/inbox.styles.css';

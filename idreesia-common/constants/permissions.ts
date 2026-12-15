@@ -91,6 +91,11 @@ const Permissions = {
   SECURITY_ISSUE_PARKING_CARD: 'security-issue-parking-card',
   SECURITY_ISSUE_BAGGAGE_CARD: 'security-issue-baggage-card',
 
+  // One per Security Report; none is included in View Visitors.
+  SECURITY_VIEW_VISITOR_REPORT: 'security-view-visitor-report',
+  SECURITY_VIEW_BAGGAGE_REPORT: 'security-view-baggage-report',
+  SECURITY_VIEW_PARKING_REPORT: 'security-view-parking-report',
+
   SECURITY_VIEW_EVENTS: 'security-view-events',
   SECURITY_MANAGE_EVENTS: 'security-manage-events',
 
@@ -100,6 +105,20 @@ const Permissions = {
   SECURITY_VIEW_SECURITY_SERVER_DATA: 'security-view-security-server-data',
   SECURITY_MANAGE_SECURITY_SERVER_DATA: 'security-manage-security-server-data',
   SECURITY_SYNC_SECURITY_SERVER_DATA: 'security-sync-security-server-data',
+
+  // Report Incidents includes seeing them (non-restricted); Manage includes View.
+  SECURITY_REPORT_INCIDENTS: 'security-report-incidents',
+  SECURITY_VIEW_INCIDENTS: 'security-view-incidents',
+  SECURITY_MANAGE_INCIDENTS: 'security-manage-incidents',
+  SECURITY_VIEW_RESTRICTED_INCIDENTS: 'security-view-restricted-incidents',
+  // The ban / watch list; Manage includes View.
+  SECURITY_VIEW_RESTRICTIONS: 'security-view-restrictions',
+  SECURITY_MANAGE_RESTRICTIONS: 'security-manage-restrictions',
+  SECURITY_MANAGE_LOST_FOUND: 'security-manage-lost-found',
+  // Risks, inspections and drills: View QMS sees them; each Manage includes it.
+  SECURITY_VIEW_QMS: 'security-view-qms',
+  SECURITY_MANAGE_RISKS: 'security-manage-risks',
+  SECURITY_MANAGE_INSPECTIONS: 'security-manage-inspections',
 
   // ****************************************************************************************
   // Correspondence Module

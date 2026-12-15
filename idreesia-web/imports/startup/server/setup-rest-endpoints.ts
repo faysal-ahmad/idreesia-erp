@@ -13,6 +13,7 @@ import {
   asReportName,
   canDownloadReport,
   karkunReportNcrAccess,
+  securityReportIncidentAccess,
   type ReportName,
 } from 'meteor/idreesia-common/server/rest-api/report-access';
 import {
@@ -36,6 +37,11 @@ import {
   exportHrKarkunQmsDashboard,
   exportHrKarkunSkillsMatrix,
 } from 'meteor/idreesia-common/server/business-logic/hr-karkuns/karkun-qms-exporters';
+import {
+  exportSecurityEventIncidentReport,
+  exportSecurityQmsDashboard,
+} from 'meteor/idreesia-common/server/business-logic/security/security-exporters';
+import { securityQmsDashboardAccessOf } from 'meteor/idreesia-common/server/graphql-api/security/qms-dashboard/access';
 import {
   exportPurchasingOpenOrders,
   exportPurchasingPayablesAging,
@@ -96,6 +102,14 @@ const ReportGenerators: Record<ReportName, ReportGenerator> = {
   HrKarkunQmsDashboard: {
     generate: (reportArgs, user) =>
       exportHrKarkunQmsDashboard(reportArgs, karkunReportNcrAccess(user)),
+  },
+  SecurityEventIncidentReport: {
+    generate: (reportArgs, user) =>
+      exportSecurityEventIncidentReport(reportArgs, securityReportIncidentAccess(user)),
+  },
+  SecurityQmsDashboard: {
+    generate: (reportArgs, user) =>
+      exportSecurityQmsDashboard(reportArgs, securityQmsDashboardAccessOf(user)),
   },
   PurchasingSpendingByVendor: { generate: exportPurchasingSpendingByVendor },
   PurchasingSpendingByMonth: { generate: exportPurchasingSpendingByMonth },

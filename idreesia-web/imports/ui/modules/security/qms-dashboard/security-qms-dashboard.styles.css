@@ -1,0 +1,214 @@
+/* Security → Incidents & Quality → Dashboard */
+
+.security-qms-dashboard {
+  max-width: 1100px;
+}
+
+.security-qms-dashboard-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.security-qms-dashboard-section {
+  margin-bottom: 24px;
+}
+
+.security-qms-dashboard-heading {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.security-qms-dashboard-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.security-qms-dashboard-tile {
+  height: 100%;
+}
+
+.security-qms-dashboard-tile .ant-statistic-content {
+  font-weight: 600;
+}
+
+.security-qms-dashboard-tile-detail {
+  margin-top: 2px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.security-qms-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.security-qms-dashboard-card {
+  height: 100%;
+}
+
+.security-qms-dashboard-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.security-qms-dashboard-muted {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+/* Needs attention */
+
+.security-qms-dashboard-alerts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+}
+
+.security-qms-dashboard-alerts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.security-qms-dashboard-alerts li + li {
+  border-top: 1px solid #eaecf0;
+}
+
+.security-qms-dashboard-alerts li > a {
+  margin-left: auto;
+}
+
+.security-qms-dashboard-alert-icon {
+  color: #dc6803;
+}
+
+.security-qms-dashboard-all-clear {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+}
+
+.security-qms-dashboard-ok-icon {
+  color: #079455;
+}
+
+/* Count bars: one series, one hue. */
+
+.security-qms-dashboard-counts {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.security-qms-dashboard-counts td {
+  padding: 3px 0;
+}
+
+.security-qms-dashboard-count-label {
+  width: 45%;
+  padding-right: 8px;
+}
+
+.security-qms-dashboard-count-bar span {
+  display: block;
+  height: 10px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: #1677ff;
+}
+
+.security-qms-dashboard-count-value {
+  width: 40px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Monthly trend: a column per month, anchored to the baseline. */
+
+.security-qms-dashboard-months {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  align-items: end;
+}
+
+.security-qms-dashboard-month-bar {
+  height: 120px;
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid #d0d5dd;
+}
+
+.security-qms-dashboard-month-bar span {
+  display: block;
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: #1677ff;
+}
+
+.security-qms-dashboard-month-bar:hover span {
+  background: #0958d9;
+}
+
+.security-qms-dashboard-month-label {
+  margin-top: 2px;
+  font-size: 11px;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Day of week × hour: one hue, light to dark. */
+
+.security-qms-dashboard-heatmap {
+  display: grid;
+  grid-template-columns: 36px repeat(24, minmax(0, 1fr));
+  gap: 2px;
+  font-size: 11px;
+}
+
+.security-qms-dashboard-heat-cell {
+  height: 18px;
+  border-radius: 2px;
+}
+
+.security-qms-dashboard-heat-cell:hover {
+  outline: 2px solid #001d66;
+}
+
+.security-qms-dashboard-heat-day,
+.security-qms-dashboard-heat-hour {
+  color: rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+
+.security-qms-dashboard-heat-day {
+  text-align: left;
+  line-height: 18px;
+}
+
+.security-qms-dashboard-heat-scale {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.security-qms-dashboard-heat-scale span {
+  display: inline-block;
+  width: 18px;
+  height: 10px;
+  border-radius: 2px;
+}

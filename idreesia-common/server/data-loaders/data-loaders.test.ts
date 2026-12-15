@@ -15,6 +15,12 @@ import {
   PurchasingOrders,
   PurchasingVendors,
 } from 'meteor/idreesia-common/server/collections/purchasing';
+import {
+  SecurityAreas,
+  SecurityBooths,
+  SecurityEvents,
+  SecurityIncidentCategories,
+} from 'meteor/idreesia-common/server/collections/security';
 
 import { getDataLoaders } from './index';
 import { getKarkunTeams } from './hr/karkun-teams';
@@ -35,6 +41,10 @@ const byIdLoaders = [
   ['purchasing.vendors', PurchasingVendors, (l: any) => l.purchasing.vendors],
   ['outstation.cities', Cities, (l: any) => l.outstation.cities],
   ['outstation.cityMehfils', CityMehfils, (l: any) => l.outstation.cityMehfils],
+  ['security.incidentCategories', SecurityIncidentCategories, (l: any) => l.security.incidentCategories],
+  ['security.areas', SecurityAreas, (l: any) => l.security.areas],
+  ['security.events', SecurityEvents, (l: any) => l.security.events],
+  ['security.booths', SecurityBooths, (l: any) => l.security.booths],
 ] as const;
 
 describe.each(byIdLoaders)('%s loader', (_name, collection, pick) => {

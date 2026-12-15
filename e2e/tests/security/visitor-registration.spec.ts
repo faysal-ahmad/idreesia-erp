@@ -15,9 +15,8 @@ test.describe('Security / Visitor Registration', () => {
     await expectBreadcrumb(page, 'Security', 'Visitors', 'List');
   });
 
-  test('list renders with New Visitor and Scan actions available', async ({ page }) => {
+  test('list renders with the New Visitor action available', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'New Visitor' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Scan' })).toBeVisible();
   });
 
   test('New Visitor navigates to the new visitor form', async ({ page }) => {

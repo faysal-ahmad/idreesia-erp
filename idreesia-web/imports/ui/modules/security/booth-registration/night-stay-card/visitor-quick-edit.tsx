@@ -36,6 +36,7 @@ import {
 import useCanCreateVisitors from '/imports/ui/modules/security/visitor-registeration/use-can-create-visitors';
 import useCanEditVisitors from '/imports/ui/modules/security/visitor-registeration/use-can-edit-visitors';
 import type { CardPerson } from './visitor-card';
+import ScanCnicDetailsButton, { type ScannedCnicDetails } from '../scan-cnic-details-button';
 
 interface FormValues {
   name?: string;
@@ -79,7 +80,6 @@ interface Props {
    */
   person: CardPerson | null;
   prefill?: RegistrationPrefill;
-  backLabel: string;
   onBack(): void;
   /** A new registration was saved; called with the new visitor's id. */
   onCreated?(visitorId: string): void;
@@ -88,7 +88,7 @@ interface Props {
 // The Visitor Registration page's editor for one visitor: their details in a compact form,
 // with their stays on a tab - the only thing a night stay booth issues. Shown in place of
 // the search results. A new registration only has the details tab until it is saved.
-const VisitorQuickEdit = ({ person, prefill, backLabel, onBack, onCreated }: Props) => {
+const VisitorQuickEdit = ({ person, prefill, onBack, onCreated }: Props) => {
   const isNew = person == null;
   const visitorId = person?._id ?? '';
   const [form] = Form.useForm<FormValues>();
@@ -134,7 +134,7 @@ const VisitorQuickEdit = ({ person, prefill, backLabel, onBack, onCreated }: Pro
 
   const backButton = (
     <Button type="text" icon={<ArrowLeftOutlined />} onClick={onBack}>
-      {backLabel}
+      Back to main
     </Button>
   );
 
@@ -183,6 +183,16 @@ const VisitorQuickEdit = ({ person, prefill, backLabel, onBack, onCreated }: Pro
     setSecurityVisitorImage({ variables: { _id: visitorId, imageData } })
       .then(() => message.success('Picture updated', 2))
       .catch((error: Error) => message.error(error.message, 5));
+  };
+
+  // Fills in what was read off the card; a field that couldn't be read keeps its value.
+  const handleCnicScanned = ({ name, parentName, cnicNumber, birthDate }: ScannedCnicDetails) => {
+    form.setFieldsValue({
+      ...(name ? { name } : {}),
+      ...(parentName ? { parentName } : {}),
+      ...(cnicNumber ? { cnicNumber } : {}),
+      ...(birthDate ? { birthDate: dayjs(birthDate) } : {}),
+    });
   };
 
   const handleFinish = (values: FormValues) => {
@@ -281,6 +291,7 @@ const VisitorQuickEdit = ({ person, prefill, backLabel, onBack, onCreated }: Pro
           {person?.isKarkun ? <Tag color="green">Karkun</Tag> : null}
           {person?.isEmployee ? <Tag color="blue">Employee</Tag> : null}
         </div>
+        {isNew && canEdit ? <ScanCnicDetailsButton onScanned={handleCnicScanned} /> : null}
       </div>
 
       <Tabs
@@ -411,6 +422,14 @@ const VisitorQuickEdit = ({ person, prefill, backLabel, onBack, onCreated }: Pro
 
                   <div className="visitor-quick-edit-section">Ehad</div>
                   <div className="visitor-quick-edit-grid">
+                    <InputTextField
+                      fieldName="referenceName"
+                      fieldLabel="R/O"
+                      fieldLayout={stacked}
+                      required
+                      requiredMessage="Please input the reference name for the person."
+                      initialValue={sharedData?.referenceName}
+                    />
                     <div className="visitor-quick-edit-ehad">
                       <EhadDurationField
                         fieldName="ehadDate"
@@ -423,14 +442,6 @@ const VisitorQuickEdit = ({ person, prefill, backLabel, onBack, onCreated }: Pro
                         }
                       />
                     </div>
-                    <InputTextField
-                      fieldName="referenceName"
-                      fieldLabel="R/O"
-                      fieldLayout={stacked}
-                      required
-                      requiredMessage="Please input the reference name for the person."
-                      initialValue={sharedData?.referenceName}
-                    />
                   </div>
 
                   {canEdit ? (

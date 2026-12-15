@@ -251,9 +251,6 @@ const ScanForm = ({ boothName }: ScanFormProps) => {
             key={editor.kind === 'visitor' ? editor.person._id : 'new'}
             person={editor.kind === 'visitor' ? editor.person : null}
             prefill={editor.kind === 'new' ? editor.prefill : undefined}
-            backLabel={
-              editor.kind === 'visitor' && search ? 'Back to results' : 'Back to search'
-            }
             onBack={() => setEditor(null)}
             // Once saved, the new visitor opens like any other, with all their tabs.
             onCreated={visitorId =>

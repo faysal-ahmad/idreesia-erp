@@ -40,6 +40,11 @@
   margin-inline-end: 0;
 }
 
+/* Why a CNIC scan left fields empty: on its own row, under the title and the button. */
+.visitor-quick-edit-scan-message {
+  flex: 1 0 100%;
+}
+
 .visitor-quick-edit-name {
   font-weight: 600;
   font-size: 16px;
@@ -167,6 +172,18 @@ button.visitor-quick-edit-photo:focus-visible {
 .visitor-quick-edit-ehad .ant-row > .ant-col-5 {
   flex: 0 0 80px;
   max-width: none;
+}
+
+/* Two columns wide, so the years and months stay on one line. */
+.visitor-quick-edit-ehad {
+  grid-column: span 2;
+}
+
+/* The grid is down to one column here, and a wider field would add a second. */
+@media (max-width: 965px) {
+  .visitor-quick-edit-ehad {
+    grid-column: auto;
+  }
 }
 
 /* The tab bar continues the header's band. */

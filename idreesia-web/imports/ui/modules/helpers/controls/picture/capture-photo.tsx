@@ -19,8 +19,8 @@ interface Props {
 
 /**
  * A plain camera dialog for photos of things - an ID card, a vehicle, baggage:
- * a live preview with Capture and Cancel, and no zoom or review step.
- * Photos of people use TakePicture, which has both.
+ * a live preview with Capture and Cancel, and no zoom.
+ * Photos of people use TakePicture, which has it.
  */
 const CapturePhoto = ({ title = 'Take Photo', onPictureCaptured, renderTrigger }: Props) => {
   const [open, setOpen] = useState(false);

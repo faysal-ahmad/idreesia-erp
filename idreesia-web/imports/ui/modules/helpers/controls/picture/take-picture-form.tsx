@@ -1,5 +1,5 @@
 import React, { Component, type CSSProperties } from 'react';
-import { Button, Slider } from 'antd';
+import { Slider } from 'antd';
 
 import Camera from './camera';
 
@@ -34,22 +34,15 @@ const CameraContainerStyle: CSSProperties = {
   justifyContent: 'flex-start',
 };
 
-interface Props {
-  /** Called whenever a photo is captured or discarded (null), so the dialog can gate Save. */
-  onCaptureChange?(imageSrc: string | null): void;
-}
-
 interface State {
-  imageSrc: string | null;
   currentZoomLevel: number;
   showCrop: boolean;
   cropTop: number;
   cropLeft: number;
 }
 
-export default class TakePictureForm extends Component<Props, State> {
+export default class TakePictureForm extends Component<object, State> {
   state: State = {
-    imageSrc: null,
     currentZoomLevel: 0,
     showCrop: false,
     cropTop: 0,
@@ -58,17 +51,10 @@ export default class TakePictureForm extends Component<Props, State> {
 
   camera: Camera | null = null;
 
-  capture = () => {
-    const imageSrc = this.camera?.capture();
-    this.setState({
-      imageSrc: imageSrc ?? null,
-    });
-    this.props.onCaptureChange?.(imageSrc ?? null);
-  };
-
-  captureAnother = () => {
-    this.setState({ imageSrc: null });
-    this.props.onCaptureChange?.(null);
+  /** The photo as a JPEG data URL, or null until the camera has started streaming. */
+  capture = (): string | null => {
+    if (!this.camera?.video?.videoWidth) return null;
+    return this.camera.capture();
   };
 
   handleZoomLevelChange = (value: number) => {
@@ -102,33 +88,11 @@ export default class TakePictureForm extends Component<Props, State> {
       showCrop,
       cropTop,
       cropLeft,
-      imageSrc,
     } = this.state;
     const cropWidth = MinCameraWidth;
     const cropHeight = MinCameraHeight;
     const cameraWidth = MinCameraWidth + currentZoomLevel * WidthStepSize;
     const cameraHeight = MinCameraHeight + currentZoomLevel * HeightStepSize;
-
-    if (imageSrc) {
-      return (
-        <div style={CameraContainerStyle}>
-          <img
-            src={imageSrc}
-            alt="captured"
-            style={{
-              maxWidth: MaxCameraWidth,
-              maxHeight: MaxCameraHeight,
-              width: 'auto',
-              height: 'auto',
-            }}
-          />
-          <div style={{ height: '10px' }} />
-          <Button type="default" onClick={this.captureAnother}>
-            Capture another photo
-          </Button>
-        </div>
-      );
-    }
 
     return (
       <div style={CameraContainerStyle}>
@@ -144,10 +108,6 @@ export default class TakePictureForm extends Component<Props, State> {
               onChange={this.handleZoomLevelChange}
             />
           </div>
-          <div style={{ width: '20px' }} />
-          <Button type="default" onClick={this.capture}>
-            Capture photo
-          </Button>
         </div>
         <Camera
           ref={(camera) => {

@@ -13,7 +13,7 @@ import { CREATE_SECURITY_VISITOR } from '../gql';
 type Props = RouteComponentProps;
 
 const NewForm = ({ history }: Props) => {
-  useBreadcrumbs(['Security', 'Visitor Registration', 'New']);
+  useBreadcrumbs(['Security', 'Visitors', 'New']);
 
   const [createSecurityVisitor] = useMutation(
     CREATE_SECURITY_VISITOR,
@@ -21,7 +21,7 @@ const NewForm = ({ history }: Props) => {
   );
 
   const handleCancel = () => {
-    history.push(paths.visitorRegistrationListPath);
+    history.push(paths.visitorsPath);
   };
 
   const handleFinish = ({
@@ -68,7 +68,7 @@ const NewForm = ({ history }: Props) => {
           throw new Error('Visitor was created but no id was returned');
         }
         message.success('Visitor created', 2);
-        history.push(paths.visitorRegistrationEditFormPath(newVisitor._id));
+        history.push(paths.visitorsEditFormPath(newVisitor._id));
       })
       .catch((error: Error) => {
         message.error(error.message, 5);

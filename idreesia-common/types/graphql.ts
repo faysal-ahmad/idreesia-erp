@@ -2947,7 +2947,7 @@ export type Mutation = {
   approvePurchasingRequisition?: Maybe<PurchasingRequisition>;
   approveStockAdjustments?: Maybe<Array<Maybe<StockAdjustment>>>;
   cancelAppraisal?: Maybe<HrAppraisalType>;
-  cancelBagToken?: Maybe<VisitorTokenType>;
+  cancelBaggageCard?: Maybe<VisitorCardType>;
   cancelBonusRun?: Maybe<BonusRunType>;
   cancelHrAudit?: Maybe<HrAuditType>;
   cancelHrKarkunAudit?: Maybe<HrKarkunAuditType>;
@@ -2958,7 +2958,7 @@ export type Mutation = {
   cancelHrLoanWriteOff?: Maybe<HrLoanWriteOffType>;
   cancelLeaveRequest?: Maybe<LeaveRequestType>;
   cancelNcr?: Maybe<NcrType>;
-  cancelParkingToken?: Maybe<VisitorTokenType>;
+  cancelParkingCard?: Maybe<VisitorCardType>;
   cancelPurchasingOrder?: Maybe<PurchasingOrder>;
   cancelPurchasingRequisition?: Maybe<PurchasingRequisition>;
   cancelStoreRequisition?: Maybe<PurchasingRequisition>;
@@ -3120,8 +3120,8 @@ export type Mutation = {
   generateSecurityCards?: Maybe<Array<Maybe<SecurityCardPersonType>>>;
   hardDeletePeople?: Maybe<Scalars['Int']['output']>;
   hireEmployee?: Maybe<HrEmployeeType>;
-  issueBagToken?: Maybe<VisitorTokenType>;
-  issueParkingToken?: Maybe<VisitorTokenType>;
+  issueBaggageCard?: Maybe<VisitorCardType>;
+  issueParkingCard?: Maybe<VisitorCardType>;
   linkOrgLocationUser?: Maybe<UserType>;
   markBonusRunPaid?: Maybe<BonusRunType>;
   markHrDocumentObsolete?: Maybe<HrDocumentType>;
@@ -3279,11 +3279,11 @@ export type Mutation = {
   retireHrSopRule?: Maybe<HrSopRuleType>;
   retryFailedJob?: Maybe<Scalars['Boolean']['output']>;
   returnAppraisal?: Maybe<HrAppraisalType>;
-  returnBagToken?: Maybe<VisitorTokenType>;
+  returnBaggageCard?: Maybe<VisitorCardType>;
   returnBonusRun?: Maybe<BonusRunType>;
   returnHrDocumentRevision?: Maybe<HrDocumentRevisionType>;
   returnHrKarkunDocumentRevision?: Maybe<HrKarkunDocumentRevisionType>;
-  returnParkingToken?: Maybe<VisitorTokenType>;
+  returnParkingCard?: Maybe<VisitorCardType>;
   reviewAppraisal?: Maybe<HrAppraisalType>;
   reviewHrDocumentContent?: Maybe<HrAiDocumentReviewType>;
   reviewHrKarkunDocumentContent?: Maybe<HrKarkunAiDocumentReviewType>;
@@ -3417,7 +3417,7 @@ export type Mutation = {
   updatePurchasingUserGroup?: Maybe<PurchasingUserGroup>;
   updatePurchasingVendor?: Maybe<PurchasingVendor>;
   updateSalary?: Maybe<SalaryType>;
-  /** Renames a booth. A booth's type can't be changed. */
+  /** Changes a booth's name and code. Its type can't be changed. */
   updateSecurityBooth?: Maybe<SecurityBoothType>;
   updateSecurityEvent?: Maybe<SecurityEventType>;
   updateSecurityEventDuty?: Maybe<SecurityEventDutyType>;
@@ -3925,7 +3925,7 @@ export type MutationCancelAppraisalArgs = {
 };
 
 
-export type MutationCancelBagTokenArgs = {
+export type MutationCancelBaggageCardArgs = {
   _id: Scalars['String']['input'];
 };
 
@@ -3985,7 +3985,7 @@ export type MutationCancelNcrArgs = {
 };
 
 
-export type MutationCancelParkingTokenArgs = {
+export type MutationCancelParkingCardArgs = {
   _id: Scalars['String']['input'];
 };
 
@@ -4743,6 +4743,7 @@ export type MutationCreateSalariesArgs = {
 
 export type MutationCreateSecurityBoothArgs = {
   boothType: Scalars['String']['input'];
+  code: Scalars['String']['input'];
   name: Scalars['String']['input'];
 };
 
@@ -4918,6 +4919,7 @@ export type MutationCreateVendorArgs = {
 
 
 export type MutationCreateVisitorStayArgs = {
+  boothId: Scalars['String']['input'];
   dutyId?: InputMaybe<Scalars['String']['input']>;
   numOfDays: Scalars['Float']['input'];
   shiftId?: InputMaybe<Scalars['String']['input']>;
@@ -5175,16 +5177,18 @@ export type MutationHireEmployeeArgs = {
 };
 
 
-export type MutationIssueBagTokenArgs = {
+export type MutationIssueBaggageCardArgs = {
   baggageDetails?: InputMaybe<Scalars['String']['input']>;
-  tokenNumber: Scalars['String']['input'];
+  boothId: Scalars['String']['input'];
+  imageData?: InputMaybe<Scalars['String']['input']>;
   visitorId: Scalars['String']['input'];
 };
 
 
-export type MutationIssueParkingTokenArgs = {
+export type MutationIssueParkingCardArgs = {
+  boothId: Scalars['String']['input'];
+  imageData?: InputMaybe<Scalars['String']['input']>;
   registrationNumber?: InputMaybe<Scalars['String']['input']>;
-  tokenNumber: Scalars['String']['input'];
   vehicleType: Scalars['String']['input'];
   visitorId: Scalars['String']['input'];
 };
@@ -6147,8 +6151,11 @@ export type MutationReturnAppraisalArgs = {
 };
 
 
-export type MutationReturnBagTokenArgs = {
+export type MutationReturnBaggageCardArgs = {
   _id: Scalars['String']['input'];
+  returnedToCnicNumber?: InputMaybe<Scalars['String']['input']>;
+  returnedToImageData?: InputMaybe<Scalars['String']['input']>;
+  returnedToName?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -6170,8 +6177,11 @@ export type MutationReturnHrKarkunDocumentRevisionArgs = {
 };
 
 
-export type MutationReturnParkingTokenArgs = {
+export type MutationReturnParkingCardArgs = {
   _id: Scalars['String']['input'];
+  returnedToCnicNumber?: InputMaybe<Scalars['String']['input']>;
+  returnedToImageData?: InputMaybe<Scalars['String']['input']>;
+  returnedToName?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -7244,6 +7254,7 @@ export type MutationUpdateSalaryArgs = {
 
 export type MutationUpdateSecurityBoothArgs = {
   _id: Scalars['String']['input'];
+  code: Scalars['String']['input'];
   name: Scalars['String']['input'];
 };
 
@@ -8886,6 +8897,12 @@ export type PagedUserType = {
   totalResults?: Maybe<Scalars['Int']['output']>;
 };
 
+export type PagedVisitorCardType = {
+  __typename?: 'PagedVisitorCardType';
+  data?: Maybe<Array<Maybe<VisitorCardType>>>;
+  totalResults?: Maybe<Scalars['Int']['output']>;
+};
+
 export type PagedVisitorReportType = {
   __typename?: 'PagedVisitorReportType';
   data?: Maybe<Array<Maybe<VisitorReportRowType>>>;
@@ -9113,8 +9130,8 @@ export enum Permission {
   SecurityCreateVisitors = 'SECURITY_CREATE_VISITORS',
   SecurityDeleteVisitors = 'SECURITY_DELETE_VISITORS',
   SecurityEditVisitors = 'SECURITY_EDIT_VISITORS',
-  SecurityIssueBaggageToken = 'SECURITY_ISSUE_BAGGAGE_TOKEN',
-  SecurityIssueParkingToken = 'SECURITY_ISSUE_PARKING_TOKEN',
+  SecurityIssueBaggageCard = 'SECURITY_ISSUE_BAGGAGE_CARD',
+  SecurityIssueParkingCard = 'SECURITY_ISSUE_PARKING_CARD',
   SecurityManageCards = 'SECURITY_MANAGE_CARDS',
   SecurityManageEvents = 'SECURITY_MANAGE_EVENTS',
   SecurityManagePermissions = 'SECURITY_MANAGE_PERMISSIONS',
@@ -10148,7 +10165,7 @@ export type Query = {
   issuanceFormById?: Maybe<IssuanceForm>;
   issuanceFormsByMonth?: Maybe<Array<Maybe<IssuanceForm>>>;
   issuanceFormsByStockItem?: Maybe<Array<Maybe<IssuanceForm>>>;
-  issuedVisitorTokensByVisitorId?: Maybe<Array<Maybe<VisitorTokenType>>>;
+  issuedVisitorCardsByVisitorId?: Maybe<Array<Maybe<VisitorCardType>>>;
   itemCategoriesByPhysicalStoreId?: Maybe<Array<Maybe<ItemCategory>>>;
   itemCategoryById?: Maybe<ItemCategory>;
   jobById?: Maybe<JobType>;
@@ -10192,7 +10209,7 @@ export type Query = {
   ncrById?: Maybe<NcrType>;
   orgLocationById?: Maybe<OrgLocationType>;
   orgLocationFeaturePermissions?: Maybe<Array<Maybe<OrgLocationFeaturePermissionsType>>>;
-  outstandingVisitorTokens?: Maybe<Array<Maybe<VisitorTokenType>>>;
+  outstandingVisitorCards?: Maybe<Array<Maybe<VisitorCardType>>>;
   pagedAdminUserKarkuns?: Maybe<PagedPickerPersonType>;
   pagedAppraisalEmployees?: Maybe<PagedPickerPersonType>;
   pagedAppraisalReviewers?: Maybe<PagedPickerPersonType>;
@@ -10292,6 +10309,7 @@ export type Query = {
   pagedTrainingSessions?: Maybe<PagedTrainingSessionType>;
   pagedUserGroups?: Maybe<PagedUserGroupType>;
   pagedUsers?: Maybe<PagedUserType>;
+  pagedVisitorCardsByVisitorId?: Maybe<PagedVisitorCardType>;
   pagedVisitorReport?: Maybe<PagedVisitorReportType>;
   pagedVisitorStays?: Maybe<PagedVisitorStayType>;
   pagedVisitorStaysByVisitorId?: Maybe<PagedVisitorStayType>;
@@ -10328,6 +10346,8 @@ export type Query = {
   purchasingVendorById?: Maybe<PurchasingVendor>;
   purchasingVendorLedger?: Maybe<PurchasingVendorLedger>;
   qmsDashboard?: Maybe<QmsDashboardType>;
+  recentVisitorCardsByBoothId?: Maybe<Array<Maybe<VisitorCardType>>>;
+  recentVisitorStaysByBoothId?: Maybe<Array<Maybe<VisitorStayType>>>;
   referenceCityMehfilLocations?: Maybe<Array<Maybe<ReferenceOrgLocationType>>>;
   referenceCommitteesByLocation?: Maybe<Array<Maybe<ReferenceCommitteeType>>>;
   referenceDutyShifts?: Maybe<Array<Maybe<ReferenceDutyShiftType>>>;
@@ -10350,6 +10370,7 @@ export type Query = {
   securityFaceVectorFromImage?: Maybe<FaceVectorResultType>;
   securityLogUsers: Array<SecurityLogUserOption>;
   securityPermissionAssignments?: Maybe<Array<Maybe<SecurityPermissionGroup>>>;
+  securityReadCardBarcode?: Maybe<Scalars['String']['output']>;
   securityReadIdCard?: Maybe<IdCardReadResultType>;
   securityServerAlertById?: Maybe<SecurityServerAlertType>;
   securityServerAlertSyncStatus?: Maybe<SecurityServerAlertSyncStatusType>;
@@ -10359,7 +10380,6 @@ export type Query = {
   securityUserGroups?: Maybe<Array<Maybe<SecurityUserGroup>>>;
   securityVisitorByCnic?: Maybe<PersonType>;
   securityVisitorById?: Maybe<PersonType>;
-  securityVisitorByToken?: Maybe<VisitorTokenType>;
   securityVisitorsByFaceVector?: Maybe<Array<Maybe<VisitorFaceMatchType>>>;
   skillsMatrix?: Maybe<SkillsMatrixType>;
   stockAdjustmentById?: Maybe<StockAdjustment>;
@@ -10381,8 +10401,10 @@ export type Query = {
   userTrustedDevices?: Maybe<Array<Maybe<TrustedDeviceType>>>;
   vendorById?: Maybe<Vendor>;
   vendorsByPhysicalStoreId?: Maybe<Array<Maybe<Vendor>>>;
+  visitorCardById?: Maybe<VisitorCardType>;
+  visitorCardByNumber?: Maybe<VisitorCardType>;
   visitorStayById?: Maybe<VisitorStayType>;
-  visitorTokensByVisitorId?: Maybe<Array<Maybe<VisitorTokenType>>>;
+  visitorStayByNumber?: Maybe<VisitorStayType>;
   workspaceCommitteeById?: Maybe<WorkspaceCommitteeType>;
   workspaceDaAccess?: Maybe<DaAccessType>;
   workspaceDaAttendanceSheet?: Maybe<Array<Maybe<DaAttendanceSheetRowType>>>;
@@ -10829,7 +10851,7 @@ export type QueryIssuanceFormsByStockItemArgs = {
 };
 
 
-export type QueryIssuedVisitorTokensByVisitorIdArgs = {
+export type QueryIssuedVisitorCardsByVisitorIdArgs = {
   visitorId: Scalars['String']['input'];
 };
 
@@ -10976,8 +10998,8 @@ export type QueryOrgLocationFeaturePermissionsArgs = {
 };
 
 
-export type QueryOutstandingVisitorTokensArgs = {
-  tokenType: Scalars['String']['input'];
+export type QueryOutstandingVisitorCardsArgs = {
+  cardType: Scalars['String']['input'];
 };
 
 
@@ -11800,6 +11822,14 @@ export type QueryPagedUsersArgs = {
 };
 
 
+export type QueryPagedVisitorCardsByVisitorIdArgs = {
+  cardType: Scalars['String']['input'];
+  pageIndex?: InputMaybe<Scalars['Int']['input']>;
+  pageSize?: InputMaybe<Scalars['Int']['input']>;
+  visitorId: Scalars['String']['input'];
+};
+
+
 export type QueryPagedVisitorReportArgs = {
   queryString: Scalars['String']['input'];
 };
@@ -11981,6 +12011,16 @@ export type QueryQmsDashboardArgs = {
 };
 
 
+export type QueryRecentVisitorCardsByBoothIdArgs = {
+  boothId: Scalars['String']['input'];
+};
+
+
+export type QueryRecentVisitorStaysByBoothIdArgs = {
+  boothId: Scalars['String']['input'];
+};
+
+
 export type QueryReferenceCommitteesByLocationArgs = {
   locationId: Scalars['String']['input'];
 };
@@ -12069,6 +12109,11 @@ export type QuerySecurityLogUsersArgs = {
 };
 
 
+export type QuerySecurityReadCardBarcodeArgs = {
+  imageData: Scalars['String']['input'];
+};
+
+
 export type QuerySecurityReadIdCardArgs = {
   imageData: Scalars['String']['input'];
 };
@@ -12101,12 +12146,6 @@ export type QuerySecurityVisitorByCnicArgs = {
 
 export type QuerySecurityVisitorByIdArgs = {
   _id: Scalars['String']['input'];
-};
-
-
-export type QuerySecurityVisitorByTokenArgs = {
-  tokenNumber: Scalars['String']['input'];
-  tokenType: Scalars['String']['input'];
 };
 
 
@@ -12221,13 +12260,23 @@ export type QueryVendorsByPhysicalStoreIdArgs = {
 };
 
 
+export type QueryVisitorCardByIdArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type QueryVisitorCardByNumberArgs = {
+  cardNumber: Scalars['String']['input'];
+};
+
+
 export type QueryVisitorStayByIdArgs = {
   _id: Scalars['String']['input'];
 };
 
 
-export type QueryVisitorTokensByVisitorIdArgs = {
-  visitorId: Scalars['String']['input'];
+export type QueryVisitorStayByNumberArgs = {
+  cardNumber: Scalars['String']['input'];
 };
 
 
@@ -12701,6 +12750,7 @@ export type SecurityBoothType = {
   __typename?: 'SecurityBoothType';
   _id?: Maybe<Scalars['String']['output']>;
   boothType?: Maybe<Scalars['String']['output']>;
+  code?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['String']['output']>;
   createdBy?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
@@ -13460,6 +13510,35 @@ export type Vendor = {
   usageCount?: Maybe<Scalars['Int']['output']>;
 };
 
+export type VisitorCardType = {
+  __typename?: 'VisitorCardType';
+  _id?: Maybe<Scalars['String']['output']>;
+  baggageDetails?: Maybe<Scalars['String']['output']>;
+  boothId?: Maybe<Scalars['String']['output']>;
+  boothName?: Maybe<Scalars['String']['output']>;
+  cancelledAt?: Maybe<Scalars['String']['output']>;
+  cancelledBy?: Maybe<Scalars['String']['output']>;
+  cardNumber?: Maybe<Scalars['String']['output']>;
+  cardType?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  imageUrl?: Maybe<Scalars['String']['output']>;
+  issuedAt?: Maybe<Scalars['String']['output']>;
+  issuedBy?: Maybe<Scalars['String']['output']>;
+  refVisitor?: Maybe<PersonType>;
+  registrationNumber?: Maybe<Scalars['String']['output']>;
+  returnedAt?: Maybe<Scalars['String']['output']>;
+  returnedBy?: Maybe<Scalars['String']['output']>;
+  returnedToCnicNumber?: Maybe<Scalars['String']['output']>;
+  returnedToImageUrl?: Maybe<Scalars['String']['output']>;
+  returnedToName?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+  vehicleType?: Maybe<Scalars['String']['output']>;
+  visitorId?: Maybe<Scalars['String']['output']>;
+};
+
 export type VisitorFaceMatchType = {
   __typename?: 'VisitorFaceMatchType';
   person?: Maybe<PersonType>;
@@ -13484,9 +13563,9 @@ export type VisitorFilter = {
 export type VisitorReportRowType = {
   __typename?: 'VisitorReportRowType';
   _id?: Maybe<Scalars['String']['output']>;
-  bagTokens?: Maybe<Array<Maybe<VisitorTokenType>>>;
+  baggageCards?: Maybe<Array<Maybe<VisitorCardType>>>;
   latestActivityDate?: Maybe<Scalars['String']['output']>;
-  parkingTokens?: Maybe<Array<Maybe<VisitorTokenType>>>;
+  parkingCards?: Maybe<Array<Maybe<VisitorCardType>>>;
   stays?: Maybe<Array<Maybe<VisitorStayType>>>;
   visitor?: Maybe<PersonType>;
 };
@@ -13494,7 +13573,9 @@ export type VisitorReportRowType = {
 export type VisitorStayType = {
   __typename?: 'VisitorStayType';
   _id?: Maybe<Scalars['String']['output']>;
+  boothId?: Maybe<Scalars['String']['output']>;
   cancelledDate?: Maybe<Scalars['String']['output']>;
+  cardNumber?: Maybe<Scalars['String']['output']>;
   createdAt?: Maybe<Scalars['String']['output']>;
   createdBy?: Maybe<Scalars['String']['output']>;
   dutyId?: Maybe<Scalars['String']['output']>;
@@ -13512,29 +13593,6 @@ export type VisitorStayType = {
   toDate?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['String']['output']>;
   updatedBy?: Maybe<Scalars['String']['output']>;
-  visitorId?: Maybe<Scalars['String']['output']>;
-};
-
-export type VisitorTokenType = {
-  __typename?: 'VisitorTokenType';
-  _id?: Maybe<Scalars['String']['output']>;
-  baggageDetails?: Maybe<Scalars['String']['output']>;
-  cancelledAt?: Maybe<Scalars['String']['output']>;
-  cancelledBy?: Maybe<Scalars['String']['output']>;
-  createdAt?: Maybe<Scalars['String']['output']>;
-  createdBy?: Maybe<Scalars['String']['output']>;
-  issuedAt?: Maybe<Scalars['String']['output']>;
-  issuedBy?: Maybe<Scalars['String']['output']>;
-  refVisitor?: Maybe<PersonType>;
-  registrationNumber?: Maybe<Scalars['String']['output']>;
-  returnedAt?: Maybe<Scalars['String']['output']>;
-  returnedBy?: Maybe<Scalars['String']['output']>;
-  status?: Maybe<Scalars['String']['output']>;
-  tokenNumber?: Maybe<Scalars['String']['output']>;
-  tokenType?: Maybe<Scalars['String']['output']>;
-  updatedAt?: Maybe<Scalars['String']['output']>;
-  updatedBy?: Maybe<Scalars['String']['output']>;
-  vehicleType?: Maybe<Scalars['String']['output']>;
   visitorId?: Maybe<Scalars['String']['output']>;
 };
 

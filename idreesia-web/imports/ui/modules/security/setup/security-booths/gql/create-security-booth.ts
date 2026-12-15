@@ -9,10 +9,11 @@ const CREATE_SECURITY_BOOTH: TypedDocumentNode<
   CreateSecurityBoothMutation,
   CreateSecurityBoothMutationVariables
 > = gql`
-  mutation createSecurityBooth($name: String!, $boothType: String!) {
-    createSecurityBooth(name: $name, boothType: $boothType) {
+  mutation createSecurityBooth($name: String!, $code: String!, $boothType: String!) {
+    createSecurityBooth(name: $name, code: $code, boothType: $boothType) {
       _id
       name
+      code
       boothType
     }
   }

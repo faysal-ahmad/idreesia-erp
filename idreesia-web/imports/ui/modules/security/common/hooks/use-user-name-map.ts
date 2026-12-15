@@ -16,7 +16,7 @@ const SECURITY_USER_NAMES: TypedDocumentNode<
 `;
 
 /**
- * Display names for user ids (e.g. who issued a token), looked up in one
+ * Display names for user ids (e.g. who issued a card), looked up in one
  * request. `userNames` answers in the order the ids were asked for.
  */
 export function useUserNameMap(ids: (string | null | undefined)[]) {

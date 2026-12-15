@@ -2,7 +2,7 @@ import React, { useContext, useState } from 'react';
 import { Card, Tag } from 'antd';
 import { UserOutlined } from '@ant-design/icons';
 
-import IssuedTokenList from './issued-token-list';
+import IssuedCardList from './issued-card-list';
 import SelectVisitorContext from './select-visitor-context';
 
 export interface CardPerson {
@@ -85,7 +85,7 @@ const VisitorCard = ({ person }: Props) => {
             <div className="visitor-result-card-field">{contactNumber2}</div>
           ) : null}
           {location ? <div className="visitor-result-card-field">{location}</div> : null}
-          <IssuedTokenList visitorId={_id} />
+          <IssuedCardList visitorId={_id} />
         </div>
         {isKarkun || isEmployee ? (
           <div className="visitor-result-card-roles">

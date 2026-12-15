@@ -1,0 +1,116 @@
+import {
+  VisitorCardStatus,
+  VisitorCardTypes,
+  type VehicleTypeValue,
+} from 'meteor/idreesia-common/constants/security';
+import { People } from 'meteor/idreesia-common/server/collections/common';
+import { SecurityBooths, VisitorCards } from 'meteor/idreesia-common/server/collections/security';
+import { findVisitorCardByNumber } from 'meteor/idreesia-common/server/business-logic/security/card-numbers';
+import {
+  cancelVisitorCard,
+  getPagedVisitorCards,
+  getVisitorCardImageUrl,
+  issueVisitorCard,
+  returnVisitorCard,
+} from 'meteor/idreesia-common/server/business-logic/security/visitor-cards';
+
+type ResolverField = ((...args: any[]) => any) | ResolverMap;
+interface ResolverMap {
+  [key: string]: ResolverField;
+}
+
+const resolvers: ResolverMap = {
+  VisitorCardType: {
+    refVisitor: async visitorCard =>
+      People.findOneAsync({ _id: { $eq: visitorCard.visitorId } }),
+    imageUrl: visitorCard => getVisitorCardImageUrl(visitorCard),
+    returnedToImageUrl: visitorCard =>
+      getVisitorCardImageUrl({ imageKey: visitorCard.returnedToImageKey }),
+    boothName: async visitorCard =>
+      visitorCard.boothId
+        ? (await SecurityBooths.findOneAsync({ _id: { $eq: visitorCard.boothId } }))?.name ?? null
+        : null,
+  },
+
+  Query: {
+    visitorCardById: async (obj, { _id }) => VisitorCards.findOneAsync({ _id: { $eq: _id } }),
+
+    visitorCardByNumber: async (obj, { cardNumber }) => findVisitorCardByNumber(cardNumber),
+
+    issuedVisitorCardsByVisitorId: async (obj, { visitorId }) =>
+      VisitorCards.find(
+        { visitorId: { $eq: visitorId }, status: VisitorCardStatus.ISSUED },
+        { sort: { issuedAt: 1 } }
+      ).fetchAsync(),
+
+    outstandingVisitorCards: async (obj, { cardType }) =>
+      VisitorCards.find(
+        { cardType: { $eq: cardType }, status: VisitorCardStatus.ISSUED },
+        { sort: { issuedAt: 1 } }
+      ).fetchAsync(),
+
+    recentVisitorCardsByBoothId: async (obj, { boothId }) =>
+      VisitorCards.find(
+        { boothId: { $eq: boothId } },
+        { sort: { issuedAt: -1 }, limit: 10 }
+      ).fetchAsync(),
+
+    pagedVisitorCardsByVisitorId: async (obj, { visitorId, cardType, pageIndex, pageSize }) =>
+      getPagedVisitorCards({ visitorId, cardType, pageIndex, pageSize }),
+  },
+
+  Mutation: {
+    issueBaggageCard: async (obj, { visitorId, boothId, baggageDetails, imageData }, { user }) =>
+      issueVisitorCard(
+        { visitorId, boothId, cardType: VisitorCardTypes.BAGGAGE, baggageDetails, imageData },
+        user
+      ),
+
+    issueParkingCard: async (
+      obj,
+      { visitorId, boothId, vehicleType, registrationNumber, imageData },
+      { user }
+    ) =>
+      issueVisitorCard(
+        {
+          visitorId,
+          boothId,
+          cardType: VisitorCardTypes.PARKING,
+          vehicleType: vehicleType as VehicleTypeValue,
+          registrationNumber,
+          imageData,
+        },
+        user
+      ),
+
+    returnBaggageCard: async (
+      obj,
+      { _id, returnedToName, returnedToCnicNumber, returnedToImageData },
+      { user }
+    ) =>
+      returnVisitorCard(_id, VisitorCardTypes.BAGGAGE, user, {
+        name: returnedToName,
+        cnicNumber: returnedToCnicNumber,
+        imageData: returnedToImageData,
+      }),
+
+    returnParkingCard: async (
+      obj,
+      { _id, returnedToName, returnedToCnicNumber, returnedToImageData },
+      { user }
+    ) =>
+      returnVisitorCard(_id, VisitorCardTypes.PARKING, user, {
+        name: returnedToName,
+        cnicNumber: returnedToCnicNumber,
+        imageData: returnedToImageData,
+      }),
+
+    cancelBaggageCard: async (obj, { _id }, { user }) =>
+      cancelVisitorCard(_id, VisitorCardTypes.BAGGAGE, user),
+
+    cancelParkingCard: async (obj, { _id }, { user }) =>
+      cancelVisitorCard(_id, VisitorCardTypes.PARKING, user),
+  },
+};
+
+export default resolvers;

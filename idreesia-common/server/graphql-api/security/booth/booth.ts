@@ -4,6 +4,7 @@ export default gql`
 type SecurityBoothType {
   _id: String
   name: String
+  code: String
   boothType: String
 
   createdAt: String
@@ -14,17 +15,17 @@ type SecurityBoothType {
 
 extend type Query {
   allSecurityBooths: [SecurityBoothType]
-    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA, SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_ADD_NIGHT_STAY, SECURITY_ISSUE_BAGGAGE_TOKEN, SECURITY_ISSUE_PARKING_TOKEN])
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA, SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_ADD_NIGHT_STAY, SECURITY_ISSUE_BAGGAGE_CARD, SECURITY_ISSUE_PARKING_CARD])
   securityBoothById(_id: String!): SecurityBoothType
-    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA, SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_ADD_NIGHT_STAY, SECURITY_ISSUE_BAGGAGE_TOKEN, SECURITY_ISSUE_PARKING_TOKEN])
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA, SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_ADD_NIGHT_STAY, SECURITY_ISSUE_BAGGAGE_CARD, SECURITY_ISSUE_PARKING_CARD])
 }
 
 extend type Mutation {
-  createSecurityBooth(name: String!, boothType: String!): SecurityBoothType
+  createSecurityBooth(name: String!, code: String!, boothType: String!): SecurityBoothType
     @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
 
-  "Renames a booth. A booth's type can't be changed."
-  updateSecurityBooth(_id: String!, name: String!): SecurityBoothType
+  "Changes a booth's name and code. Its type can't be changed."
+  updateSecurityBooth(_id: String!, name: String!, code: String!): SecurityBoothType
     @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
 
   removeSecurityBooth(_id: String!): Int

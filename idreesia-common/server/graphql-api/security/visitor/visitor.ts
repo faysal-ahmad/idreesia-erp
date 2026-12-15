@@ -74,6 +74,11 @@ extend type Query {
   securityReadIdCard(imageData: String!): IdCardReadResultType
   @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
+  # Reads the QR code (a barcode on older cards) off a printed visitor card or night stay card:
+  # the record's _id, or null when neither could be read.
+  securityReadCardBarcode(imageData: String!): String
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+
   # Step two - matches an already-computed vector against everyone who has one.
   securityVisitorsByFaceVector(vector: [Float!]!, limit: Int): [VisitorFaceMatchType]
   @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])

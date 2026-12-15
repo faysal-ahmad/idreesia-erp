@@ -9,10 +9,11 @@ const UPDATE_SECURITY_BOOTH: TypedDocumentNode<
   UpdateSecurityBoothMutation,
   UpdateSecurityBoothMutationVariables
 > = gql`
-  mutation updateSecurityBooth($_id: String!, $name: String!) {
-    updateSecurityBooth(_id: $_id, name: $name) {
+  mutation updateSecurityBooth($_id: String!, $name: String!, $code: String!) {
+    updateSecurityBooth(_id: $_id, name: $name, code: $code) {
       _id
       name
+      code
       boothType
       createdAt
       createdBy

@@ -9,6 +9,7 @@ import {
 
 export interface NewSecurityBoothFormValues {
   name: string;
+  code: string;
   boothType: SecurityBoothTypeValue;
 }
 
@@ -38,6 +39,16 @@ const NewForm = ({ form }: NewFormProps) => (
       label="Name"
       rules={[
         { required: true, whitespace: true, message: 'Please input a name for the booth.' },
+      ]}
+      {...formItemLayout}
+    >
+      <Input />
+    </Form.Item>
+    <Form.Item
+      name="code"
+      label="Code"
+      rules={[
+        { required: true, whitespace: true, message: 'Please input a code for the booth.' },
       ]}
       {...formItemLayout}
     >

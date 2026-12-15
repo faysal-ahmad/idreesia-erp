@@ -9,21 +9,21 @@ import {
   useQueryParams,
 } from 'meteor/idreesia-common/hooks/common';
 import { Formats } from 'meteor/idreesia-common/constants';
-import { VisitorTokenTypes } from 'meteor/idreesia-common/constants/security';
+import { VisitorCardTypes } from 'meteor/idreesia-common/constants/security';
 import { VisitorStaysList } from '/imports/ui/modules/security/visitor-stays';
 import { PAGED_VISITOR_STAYS } from '/imports/ui/modules/security/visitor-stays/gql';
 
 import GeneralInfo from './general-info';
-import { ISSUED_VISITOR_TOKENS_BY_VISITOR_ID, SECURITY_VISITOR_BY_ID } from '../gql';
-import VisitorTokensTab from '../scan/visitor-tokens-tab';
+import { ISSUED_VISITOR_CARDS_BY_VISITOR_ID, SECURITY_VISITOR_BY_ID } from '../gql';
+import VisitorCardsTab from './visitor-cards-tab';
 
 type Props = RouteComponentProps<{ visitorId: string }>;
 
 const TAB_GENERAL = 'general';
 const TAB_STAYS = 'stays';
-const TAB_BAG = 'bag';
+const TAB_BAGGAGE = 'baggage';
 const TAB_PARKING = 'parking';
-const VALID_TAB_KEYS = new Set([TAB_GENERAL, TAB_STAYS, TAB_BAG, TAB_PARKING]);
+const VALID_TAB_KEYS = new Set([TAB_GENERAL, TAB_STAYS, TAB_BAGGAGE, TAB_PARKING]);
 
 const normalizeTabKey = (key: string) => {
   // Current keys, plus legacy numeric URLs from earlier tab layouts
@@ -51,7 +51,7 @@ const EditForm = ({ history, location, match }: Props) => {
     variables: { _id: visitorId },
   });
 
-  // The counts on the tabs: stays that haven't ended yet, and tokens not yet returned.
+  // The counts on the tabs: stays that haven't ended yet, and cards not yet returned.
   const { data: activeStaysData } = useQuery(PAGED_VISITOR_STAYS, {
     variables: {
       queryString: new URLSearchParams({
@@ -64,13 +64,13 @@ const EditForm = ({ history, location, match }: Props) => {
     },
   });
   const activeStays = activeStaysData?.pagedVisitorStays?.totalResults ?? 0;
-  const { data: tokensData } = useQuery(ISSUED_VISITOR_TOKENS_BY_VISITOR_ID, {
+  const { data: cardsData } = useQuery(ISSUED_VISITOR_CARDS_BY_VISITOR_ID, {
     variables: { visitorId },
   });
-  const issuedTokens = tokensData?.issuedVisitorTokensByVisitorId ?? [];
-  const bagTokens = issuedTokens.filter(t => t?.tokenType === VisitorTokenTypes.BAG).length;
-  const parkingTokens = issuedTokens.filter(
-    t => t?.tokenType === VisitorTokenTypes.PARKING
+  const issuedCards = cardsData?.issuedVisitorCardsByVisitorId ?? [];
+  const baggageCards = issuedCards.filter(c => c?.cardType === VisitorCardTypes.BAGGAGE).length;
+  const parkingCards = issuedCards.filter(
+    c => c?.cardType === VisitorCardTypes.PARKING
   ).length;
 
   const securityVisitorById = data?.securityVisitorById;
@@ -78,7 +78,7 @@ const EditForm = ({ history, location, match }: Props) => {
 
   useDynamicBreadcrumbs([
     'Security',
-    'Visitor Registration',
+    'Visitors',
     visitorName || 'Edit',
   ]);
 
@@ -98,18 +98,6 @@ const EditForm = ({ history, location, match }: Props) => {
       />
     );
   }
-
-  const cardVisitor = {
-    name: securityVisitorById.sharedData?.name,
-    parentName: securityVisitorById.sharedData?.parentName,
-    cnicNumber: securityVisitorById.sharedData?.cnicNumber,
-    referenceName: securityVisitorById.sharedData?.referenceName,
-    contactNumber1: securityVisitorById.sharedData?.contactNumber1,
-    imageUrl: securityVisitorById.sharedData?.imageUrl,
-    city: securityVisitorById.visitorData?.city,
-    country: securityVisitorById.visitorData?.country,
-    criminalRecord: securityVisitorById.visitorData?.criminalRecord,
-  };
 
   return (
     <Tabs
@@ -135,32 +123,27 @@ const EditForm = ({ history, location, match }: Props) => {
           children: (
             <VisitorStaysList
               visitorId={visitorId}
-              showNewButton
               showDutyColumn
-              showActionsColumn
-              visitor={cardVisitor}
             />
           ),
         },
         {
-          key: TAB_BAG,
-          label: `Baggage Tokens (${bagTokens})`,
+          key: TAB_BAGGAGE,
+          label: `Baggage Cards (${baggageCards})`,
           children: (
-            <VisitorTokensTab
+            <VisitorCardsTab
               visitorId={visitorId}
-              visitorName={visitorName}
-              tokenType={VisitorTokenTypes.BAG}
+              cardType={VisitorCardTypes.BAGGAGE}
             />
           ),
         },
         {
           key: TAB_PARKING,
-          label: `Parking Tokens (${parkingTokens})`,
+          label: `Parking Cards (${parkingCards})`,
           children: (
-            <VisitorTokensTab
+            <VisitorCardsTab
               visitorId={visitorId}
-              visitorName={visitorName}
-              tokenType={VisitorTokenTypes.PARKING}
+              cardType={VisitorCardTypes.PARKING}
             />
           ),
         },

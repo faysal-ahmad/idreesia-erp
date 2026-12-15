@@ -1,7 +1,6 @@
 const SubModuleNames = {
   boothRegistration: 'Booth Registration',
-  visitorList: 'Visitor List',
-  visitorCardVerification: 'Visitor Card Verification',
+  visitors: 'Visitors',
   events: 'Events',
   eventDuties: 'Event Duties',
   eventLangarDishes: 'Event Langar Dishes',

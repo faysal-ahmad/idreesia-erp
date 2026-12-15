@@ -5,6 +5,7 @@ import type { SecurityBoothTypeValue } from 'meteor/idreesia-common/constants/se
 export interface SecurityBoothDocument {
   _id: string;
   name: string;
+  code: string;
   boothType: SecurityBoothTypeValue;
   createdAt?: Date;
   createdBy?: string;

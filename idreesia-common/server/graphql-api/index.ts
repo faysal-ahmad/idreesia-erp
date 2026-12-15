@@ -107,8 +107,8 @@ import SecurityVisitorResolvers from './security/visitor/resolvers';
 
 import SecurityVisitorStaySchema from './security/visitor-stay/visitor-stay';
 import SecurityVisitorStayResolvers from './security/visitor-stay/resolvers';
-import SecurityVisitorTokenSchema from './security/visitor-token/visitor-token';
-import SecurityVisitorTokenResolvers from './security/visitor-token/resolvers';
+import SecurityVisitorCardSchema from './security/visitor-card/visitor-card';
+import SecurityVisitorCardResolvers from './security/visitor-card/resolvers';
 import SecurityVisitorReportSchema from './security/visitor-report/visitor-report';
 import SecurityVisitorReportResolvers from './security/visitor-report/resolvers';
 
@@ -428,7 +428,7 @@ const typeDefs = [
   SecurityUserGroupSchema,
   SecurityVisitorSchema,
   SecurityVisitorStaySchema,
-  SecurityVisitorTokenSchema,
+  SecurityVisitorCardSchema,
   SecurityVisitorReportSchema,
   SecurityServerChannelSchema,
   SecurityServerProfileSchema,
@@ -579,7 +579,7 @@ const resolvers = merge(
   SecurityUserGroupResolvers,
   SecurityVisitorResolvers,
   SecurityVisitorStayResolvers,
-  SecurityVisitorTokenResolvers,
+  SecurityVisitorCardResolvers,
   SecurityVisitorReportResolvers,
   SecurityServerChannelResolvers,
   SecurityServerProfileResolvers,

@@ -10,9 +10,9 @@ import { expectBreadcrumb, expectPageLoaded, tableRows } from '../../support/lis
  */
 test.describe('Security / Visitor Registration', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(SecurityPaths.visitorRegistrationList);
+    await page.goto(SecurityPaths.visitors);
     await expectPageLoaded(page);
-    await expectBreadcrumb(page, 'Security', 'Visitor Registration', 'List');
+    await expectBreadcrumb(page, 'Security', 'Visitors', 'List');
   });
 
   test('list renders with New Visitor and Scan actions available', async ({ page }) => {
@@ -22,7 +22,7 @@ test.describe('Security / Visitor Registration', () => {
 
   test('New Visitor navigates to the new visitor form', async ({ page }) => {
     await page.getByRole('button', { name: 'New Visitor' }).click();
-    await expectBreadcrumb(page, 'Security', 'Visitor Registration', 'New');
+    await expectBreadcrumb(page, 'Security', 'Visitors', 'New');
   });
 
   test('filtering by name narrows the list and Clear all resets it', async ({ page }) => {

@@ -4,8 +4,8 @@
  */
 export const SecurityBoothTypes = {
   NIGHT_STAY_CARD: 'night-stay-card',
-  BAGGAGE_TOKEN: 'baggage-token',
-  PARKING_TOKEN: 'parking-token',
+  BAGGAGE_CARD: 'baggage-card',
+  PARKING_CARD: 'parking-card',
 } as const;
 
 export type SecurityBoothTypeValue =
@@ -13,6 +13,6 @@ export type SecurityBoothTypeValue =
 
 export const SecurityBoothTypeNames: Record<SecurityBoothTypeValue, string> = {
   [SecurityBoothTypes.NIGHT_STAY_CARD]: 'Night Stay Card',
-  [SecurityBoothTypes.BAGGAGE_TOKEN]: 'Baggage Token',
-  [SecurityBoothTypes.PARKING_TOKEN]: 'Parking Token',
+  [SecurityBoothTypes.BAGGAGE_CARD]: 'Baggage Card',
+  [SecurityBoothTypes.PARKING_CARD]: 'Parking Card',
 };

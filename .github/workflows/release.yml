@@ -150,7 +150,7 @@ jobs:
       - name: Setup Meteor
         uses: meteorengineer/setup-meteor@v3
         with:
-          meteor-release: 3.6.1
+          meteor-release: 3.6.3
 
       - run: meteor npm install -g yarn
 
@@ -294,7 +294,7 @@ jobs:
       - name: Setup Meteor
         uses: meteorengineer/setup-meteor@v3
         with:
-          meteor-release: 3.6.1
+          meteor-release: 3.6.3
 
       - run: meteor npm install -g yarn
 
@@ -461,7 +461,7 @@ jobs:
       - name: Setup Meteor
         uses: meteorengineer/setup-meteor@v3
         with:
-          meteor-release: 3.6.1
+          meteor-release: 3.6.3
 
       - run: meteor npm install -g yarn
 

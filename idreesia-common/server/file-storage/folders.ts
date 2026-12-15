@@ -29,4 +29,9 @@ export const StorageFolders = {
   // HR - Karkuns quality records (business-logic/hr-karkuns/karkun-files) -
   // private, one object per file: <folder>/<ownerType>/<ownerId>/<fileId>.<ext>
   HrKarkunFiles: 'hr-karkun-files',
+  // Security - photos of stored baggage and parked vehicles, one per baggage or
+  // parking card (business-logic/security/visitor-cards). Publicly readable
+  // (see getPublicFileUrl) - keys must stay unguessable:
+  // <folder>/<cardId>/<randomId>.jpg
+  SecurityVisitorCardImages: 'security-visitor-card-images',
 } as const;

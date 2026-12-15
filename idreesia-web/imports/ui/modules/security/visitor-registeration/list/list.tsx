@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { type RouteComponentProps } from 'react-router';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { Button, Drawer, Space } from 'antd';
+import { Button, Space } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 import { PlusCircleOutlined } from '@ant-design/icons';
 
@@ -18,7 +18,6 @@ import {
   PersonGeneralListFilterChips,
 } from '/imports/ui/modules/common';
 import type { PersonListItem } from '/imports/ui/modules/common/visitors/list';
-import { VisitorStaysList } from '/imports/ui/modules/security/visitor-stays';
 import { SecuritySubModulePaths as paths } from '/imports/ui/modules/security';
 import { ALL_PEOPLE_TAGS } from '/imports/ui/modules/admin/people-tags/gql';
 
@@ -31,10 +30,8 @@ type VisitorRecord = PersonListItem;
 type Props = RouteComponentProps;
 
 const List = ({ history, location }: Props) => {
-  useBreadcrumbs(['Security', 'Visitor Registration', 'List']);
+  useBreadcrumbs(['Security', 'Visitors', 'List']);
 
-  const [showStayList, setShowStayList] = useState(false);
-  const [visitorForStayList, setVisitorForStayList] = useState<VisitorRecord | null>(null);
   const { queryParams, setPageParams } = useQueryParams({
     history,
     location,
@@ -104,7 +101,7 @@ const List = ({ history, location }: Props) => {
   };
 
   const handleSelectItem = (visitor: VisitorRecord) => {
-    history.push(paths.visitorRegistrationEditFormPath(visitor._id));
+    history.push(paths.visitorsEditFormPath(visitor._id));
   };
 
   const handleDeleteItem = (record: VisitorRecord) => {
@@ -122,21 +119,11 @@ const List = ({ history, location }: Props) => {
   };
 
   const handleNewClicked = () => {
-    history.push(paths.visitorRegistrationNewFormPath);
+    history.push(paths.visitorsNewFormPath);
   };
 
   const handleAuditLogsAction = (visitor: VisitorRecord) => {
     history.push(`${paths.auditLogsPath}?entityId=${visitor._id}`);
-  };
-
-  const handleStayHistoryAction = (visitor: VisitorRecord) => {
-    setShowStayList(true);
-    setVisitorForStayList(visitor);
-  };
-
-  const handleStayListClose = () => {
-    setShowStayList(false);
-    setVisitorForStayList(null);
   };
 
   const filterProps = {
@@ -210,51 +197,22 @@ const List = ({ history, location }: Props) => {
   const numPageSize = pageSize ? toSafeInteger(pageSize) : 20;
 
   return (
-    <>
-      <PersonGeneralList
-        itemsLabel="visitors"
-        showCnicColumn
-        showPhoneNumbersColumn
-        showCityCountryColumn
-        showStayHistoryAction
-        showAuditLogsAction
-        showDeleteAction={canDeleteVisitors}
-        listHeader={getTableHeader}
-        handleSelectItem={handleSelectItem}
-        handleDeleteItem={handleDeleteItem}
-        handleStayHistoryAction={handleStayHistoryAction}
-        handleAuditLogsAction={handleAuditLogsAction}
-        setPageParams={handleListSetPageParams}
-        pageIndex={numPageIndex}
-        pageSize={numPageSize}
-        pagedData={pagedSecurityVisitors}
-      />
-      <Drawer
-        title="Stay History"
-        size={600}
-        onClose={handleStayListClose}
-        open={showStayList}
-      >
-        {visitorForStayList ? (
-          <VisitorStaysList
-            showNewButton
-            showActionsColumn
-            visitorId={visitorForStayList._id}
-            visitor={{
-              name: visitorForStayList.name,
-              parentName: visitorForStayList.parentName,
-              cnicNumber: visitorForStayList.cnicNumber,
-              referenceName: visitorForStayList.referenceName,
-              contactNumber1: visitorForStayList.contactNumber1,
-              imageUrl: visitorForStayList.imageUrl,
-              city: visitorForStayList.city,
-              country: visitorForStayList.country,
-              criminalRecord: visitorForStayList.criminalRecord,
-            }}
-          />
-        ) : null}
-      </Drawer>
-    </>
+    <PersonGeneralList
+      itemsLabel="visitors"
+      showCnicColumn
+      showPhoneNumbersColumn
+      showCityCountryColumn
+      showAuditLogsAction
+      showDeleteAction={canDeleteVisitors}
+      listHeader={getTableHeader}
+      handleSelectItem={handleSelectItem}
+      handleDeleteItem={handleDeleteItem}
+      handleAuditLogsAction={handleAuditLogsAction}
+      setPageParams={handleListSetPageParams}
+      pageIndex={numPageIndex}
+      pageSize={numPageSize}
+      pagedData={pagedSecurityVisitors}
+    />
   );
 };
 

@@ -1,0 +1,55 @@
+/*
+ * Security booth pages - the Recent Issued Cards section at the bottom.
+ * Loaded from client/main.tsx (do not import from the booth pages' .tsx).
+ */
+
+.recent-cards-details {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recent-cards-photo {
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.recent-cards-by {
+  color: #667085;
+  font-size: 12px;
+}
+
+/* The visitor cell: a button, so all of it opens the visitor. */
+.recent-cards-visitor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #1890ff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.recent-cards-visitor .ant-avatar {
+  flex-shrink: 0;
+}
+
+.recent-cards-visitor-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The table fills the section, whose border stands in for the table's own outer one. */
+.list-table.recent-cards-table .ant-table-container {
+  border: none !important;
+  border-radius: 0;
+}
+
+.list-table.recent-cards-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: none !important;
+}

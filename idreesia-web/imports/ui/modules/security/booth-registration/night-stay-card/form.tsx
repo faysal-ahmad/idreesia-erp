@@ -3,7 +3,7 @@ import { InputMask } from '@react-input/mask';
 import { useQuery } from '@apollo/client/react';
 import { type match } from 'react-router';
 import { Button, Collapse, Empty, Form, Modal, Space, Spin } from 'antd';
-import { CameraOutlined, SearchOutlined, UserAddOutlined } from '@ant-design/icons';
+import { SearchOutlined, UserAddOutlined } from '@ant-design/icons';
 
 import { useBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 import { SecurityBoothTypes } from 'meteor/idreesia-common/constants/security';
@@ -13,10 +13,13 @@ import SearchResult from './search-result';
 import PhoneSearchResult from './phone-search-result';
 import ImageSearchResult from './image-search-result';
 import SelectVisitorContext from './select-visitor-context';
+import VisitorCard, { type CardPerson } from './visitor-card';
+import { RecentCardsSection } from '../recent-cards';
+import { SearchCardSection } from '../search-card';
 import VisitorQuickEdit, { type RegistrationPrefill } from './visitor-quick-edit';
-import IdCardScan from './id-card-scan';
+import ScanCnicButton from './scan-cnic-button';
 import useCanCreateVisitors from '/imports/ui/modules/security/visitor-registeration/use-can-create-visitors';
-import type { CardPerson } from './visitor-card';
+import { IssuingBoothContext } from '/imports/ui/modules/security/visitor-cards';
 
 interface FormValues {
   cnicNumber?: string;
@@ -57,29 +60,19 @@ interface ImageInputProps {
   onChange?(value: string): void;
 }
 
-// The Image field's control: a large photo placeholder that opens the Take Picture dialog and
-// shows the captured photo in its place.
+// The Image field's control: a button that opens the Take Picture dialog, with the captured photo
+// above it once there is one.
 const ImageInput = ({ value, onChange }: ImageInputProps) => (
-  <TakePicture
-    onPictureCaptured={(imageData) => onChange?.(imageData)}
-    renderTrigger={(open) => (
-      <button
-        type="button"
-        className="visitor-registration-image"
-        onClick={open}
-        aria-label="Take picture"
-      >
-        {value ? (
-          <img src={`data:image/jpeg;base64,${value}`} alt="Visitor" />
-        ) : (
-          <span className="visitor-registration-image-empty">
-            <CameraOutlined />
-            <span>Click to take picture</span>
-          </span>
-        )}
-      </button>
-    )}
-  />
+  <>
+    {value ? (
+      <img
+        className="visitor-card-form-photo"
+        src={`data:image/jpeg;base64,${value}`}
+        alt="Visitor"
+      />
+    ) : null}
+    <TakePicture onPictureCaptured={(imageData) => onChange?.(imageData)} />
+  </>
 );
 
 interface SearchFieldProps {
@@ -137,14 +130,6 @@ const ScanForm = ({ boothName }: ScanFormProps) => {
     setSearch({ ...searchInput, id: (search?.id ?? 0) + 1 });
   };
 
-  // A CNIC read off a scanned ID card: put in the search form, so New Registration starts from
-  // it too, and searched for straight away.
-  const handleSearchByScannedCnic = (cnicNumber: string) => {
-    form.setFieldsValue({ cnicNumber });
-    setEditor(null);
-    setSearch({ kind: 'cnic', cnicNumber, id: (search?.id ?? 0) + 1 });
-  };
-
   // Empties every field and the results, ready for the next visitor.
   const handleClear = () => {
     form.resetFields();
@@ -161,77 +146,89 @@ const ScanForm = ({ boothName }: ScanFormProps) => {
     searchResults = <PhoneSearchResult key={search.id} phoneNumber={search.phoneNumber} />;
   }
 
-  // Search and scan sections side by side; results open in a dialog over them.
+  // The search, Search Card and Recent Issued Cards sections; results open in dialogs over them.
   return (
     <div className="visitor-registration-page">
-      <Form
-        form={form}
-        layout="horizontal"
-        className="visitor-registration-form"
-        // Hidden, not unmounted, while a visitor is open, so the search is still there on the way back.
-        hidden={editor != null}
-        onFinish={handleSearch}
-      >
-        <Collapse
-          className="visitor-form-sections"
-          defaultActiveKey={['search']}
-          items={[
-            {
-              key: 'search',
-              label: 'Search Visitor',
-              forceRender: true,
-              children: (
-                <>
-                  <SearchField label="CNIC">
-                    <Form.Item name="cnicNumber" noStyle>
-                      <InputMask
-                        mask="_____-_______-_"
-                        replacement={{ _: /\d/ }}
-                        placeholder="xxxxx-xxxxxxx-x"
-                      />
+      {/* Hidden, not unmounted, while a visitor is open, so the search is still there on the way back. */}
+      <div className="visitor-registration-column" hidden={editor != null}>
+        <Form
+          form={form}
+          layout="horizontal"
+          className="visitor-registration-form"
+          onFinish={handleSearch}
+        >
+          <Collapse
+            className="visitor-form-sections"
+            defaultActiveKey={['search']}
+            items={[
+              {
+                key: 'search',
+                label: 'Search Visitor',
+                forceRender: true,
+                children: (
+                  <>
+                    <SearchField label="CNIC">
+                      <div className="visitor-registration-cnic-row">
+                        <Form.Item name="cnicNumber" noStyle>
+                          <InputMask
+                            mask="_____-_______-_"
+                            replacement={{ _: /\d/ }}
+                            placeholder="xxxxx-xxxxxxx-x"
+                          />
+                        </Form.Item>
+                        {/* Fills in the CNIC field, to search by like a typed one. */}
+                        <ScanCnicButton
+                          onScanned={cnicNumber => form.setFieldsValue({ cnicNumber })}
+                        />
+                      </div>
+                    </SearchField>
+                    <SearchField label="Phone No.">
+                      <Form.Item name="phoneNumber" noStyle>
+                        <InputMask
+                          mask="____-_______"
+                          replacement={{ _: /\d/ }}
+                          placeholder="03xx-xxxxxxx"
+                        />
+                      </Form.Item>
+                    </SearchField>
+                    <SearchField label="Image">
+                      <Form.Item name="imageData" noStyle>
+                        <ImageInput />
+                      </Form.Item>
+                    </SearchField>
+                    <Form.Item wrapperCol={{ span: 24 }} className="visitor-registration-actions">
+                      {canCreateVisitors ? (
+                        <Button icon={<UserAddOutlined />} onClick={handleNewRegistration}>
+                          New Registration
+                        </Button>
+                      ) : null}
+                      <Space size={8} className="visitor-registration-search-buttons">
+                        <Button onClick={handleClear}>Clear</Button>
+                        <Button
+                          type="primary"
+                          htmlType="submit"
+                          icon={<SearchOutlined />}
+                          disabled={!searchInput}
+                        >
+                          Search
+                        </Button>
+                      </Space>
                     </Form.Item>
-                  </SearchField>
-                  <SearchField label="Phone No.">
-                    <Form.Item name="phoneNumber" noStyle>
-                      <InputMask
-                        mask="____-_______"
-                        replacement={{ _: /\d/ }}
-                        placeholder="03xx-xxxxxxx"
-                      />
-                    </Form.Item>
-                  </SearchField>
-                  <SearchField label="Image">
-                    <Form.Item name="imageData" noStyle>
-                      <ImageInput />
-                    </Form.Item>
-                  </SearchField>
-                  <Form.Item wrapperCol={{ span: 24 }} className="visitor-registration-actions">
-                    {canCreateVisitors ? (
-                      <Button icon={<UserAddOutlined />} onClick={handleNewRegistration}>
-                        New Registration
-                      </Button>
-                    ) : null}
-                    <Space size={8} className="visitor-registration-search-buttons">
-                      <Button onClick={handleClear}>Clear</Button>
-                      <Button
-                        type="primary"
-                        htmlType="submit"
-                        icon={<SearchOutlined />}
-                        disabled={!searchInput}
-                      >
-                        Search
-                      </Button>
-                    </Space>
-                  </Form.Item>
-                </>
-              ),
-            },
-          ]}
-        />
-      </Form>
-      {/* Hidden, not unmounted, like the search form, so the scan is still there on the way back. */}
-      <div className="id-card-scan-column" hidden={editor != null}>
-        <IdCardScan onSearch={handleSearchByScannedCnic} />
+                  </>
+                ),
+              },
+            ]}
+          />
+        </Form>
+        {/* Clicking the visitor in its dialog opens them, as a search result does. */}
+        <SelectVisitorContext.Provider value={selectVisitor}>
+          <SearchCardSection
+            kind={'night-stay'}
+            visitorOpen={editor != null}
+            renderVisitor={person => <VisitorCard person={person} />}
+          />
+        </SelectVisitorContext.Provider>
+        <RecentCardsSection kind="night-stay" onVisitorClicked={selectVisitor} />
       </div>
       {/* Only hidden while a visitor is open, so going back to the results doesn't search again. */}
       <Modal
@@ -294,7 +291,11 @@ const BoothRegistration = ({ match }: Props) => {
   }
 
   // Keyed by booth, so moving to another booth of the same type starts afresh.
-  return <ScanForm key={boothId} boothName={booth.name} />;
+  return (
+    <IssuingBoothContext.Provider value={boothId}>
+      <ScanForm key={boothId} boothName={booth.name} />
+    </IssuingBoothContext.Provider>
+  );
 };
 
 export default BoothRegistration;

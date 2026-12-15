@@ -10,6 +10,7 @@ import {
   CarOutlined,
   CreditCardOutlined,
   DashboardOutlined,
+  FileTextOutlined,
   FlagOutlined,
   HomeOutlined,
   IdcardOutlined,
@@ -20,7 +21,6 @@ import {
   SafetyCertificateOutlined,
   ShopOutlined,
   ShoppingOutlined,
-  UnorderedListOutlined,
   UserOutlined,
   VideoCameraOutlined,
   WarningOutlined,
@@ -46,10 +46,10 @@ interface Booth {
 const BOOTH_KEY_PREFIX = 'booth:';
 
 const boothIcon = (boothType: string) => {
-  if (boothType === SecurityBoothTypes.BAGGAGE_TOKEN) {
+  if (boothType === SecurityBoothTypes.BAGGAGE_CARD) {
     return <ShoppingOutlined style={IconStyle} />;
   }
-  if (boothType === SecurityBoothTypes.PARKING_TOKEN) {
+  if (boothType === SecurityBoothTypes.PARKING_CARD) {
     return <CarOutlined style={IconStyle} />;
   }
   return <IdcardOutlined style={IconStyle} />;
@@ -62,33 +62,6 @@ const buildMenuItems = (booths: Booth[]) => [
     key: 'visitors',
     icon: <TeamOutlined style={IconStyle} />,
     label: 'Visitors',
-    children: [
-      {
-        key: 'visitor-list',
-        icon: <UnorderedListOutlined style={IconStyle} />,
-        label: 'Visitor List',
-      },
-      {
-        key: 'visitor-card-verification',
-        icon: <BarcodeOutlined style={IconStyle} />,
-        label: 'Card Verification',
-      },
-      {
-        key: 'visitor-report',
-        icon: <BookOutlined style={IconStyle} />,
-        label: 'Visitor Report',
-      },
-      {
-        key: 'baggage-report',
-        icon: <ShoppingOutlined style={IconStyle} />,
-        label: 'Baggage Report',
-      },
-      {
-        key: 'parking-report',
-        icon: <CarOutlined style={IconStyle} />,
-        label: 'Parking Report',
-      },
-    ],
   },
   ...(booths.length > 0
     ? [
@@ -118,6 +91,28 @@ const buildMenuItems = (booths: Booth[]) => [
         key: 'security-cards-employees',
         icon: <UserOutlined style={IconStyle} />,
         label: 'Employees',
+      },
+    ],
+  },
+  {
+    key: 'security-reports',
+    icon: <FileTextOutlined style={IconStyle} />,
+    label: 'Security Reports',
+    children: [
+      {
+        key: 'visitor-report',
+        icon: <BookOutlined style={IconStyle} />,
+        label: 'Visitor Report',
+      },
+      {
+        key: 'baggage-report',
+        icon: <ShoppingOutlined style={IconStyle} />,
+        label: 'Baggage Report',
+      },
+      {
+        key: 'parking-report',
+        icon: <CarOutlined style={IconStyle} />,
+        label: 'Parking Report',
       },
     ],
   },
@@ -243,36 +238,26 @@ const menuRouteMatches: MenuRouteMatch[] = [
     matches: (pathname) => isPath(pathname, paths.eventCardVerificationPath),
   },
   {
-    key: 'visitor-list',
-    openKeys: ['visitors'],
-    subModuleName: SubModuleNames.visitorList,
-    matches: (pathname) =>
-      isPath(pathname, paths.visitorRegistrationListPath) ||
-      pathname === paths.visitorRegistrationNewFormPath ||
-      (pathname.startsWith(`${paths.visitorRegistrationPath}/`) &&
-        !isPath(pathname, paths.visitorRegistrationListPath)),
-  },
-  {
-    key: 'visitor-card-verification',
-    openKeys: ['visitors'],
-    subModuleName: SubModuleNames.visitorCardVerification,
-    matches: (pathname) => isPath(pathname, paths.visitorCardVerificationPath),
+    key: 'visitors',
+    openKeys: [],
+    subModuleName: SubModuleNames.visitors,
+    matches: (pathname) => isPath(pathname, paths.visitorsPath),
   },
   {
     key: 'visitor-report',
-    openKeys: ['visitors'],
+    openKeys: ['security-reports'],
     subModuleName: SubModuleNames.visitorReport,
     matches: (pathname) => isPath(pathname, paths.visitorReportPath),
   },
   {
     key: 'baggage-report',
-    openKeys: ['visitors'],
+    openKeys: ['security-reports'],
     subModuleName: SubModuleNames.baggageReport,
     matches: (pathname) => isPath(pathname, paths.baggageReportPath),
   },
   {
     key: 'parking-report',
-    openKeys: ['visitors'],
+    openKeys: ['security-reports'],
     subModuleName: SubModuleNames.parkingReport,
     matches: (pathname) => isPath(pathname, paths.parkingReportPath),
   },
@@ -447,12 +432,8 @@ const Sidebar = ({ history }: SidebarProps) => {
         history.push(paths.eventCardVerificationPath);
         break;
 
-      case 'visitor-list':
-        history.push(paths.visitorRegistrationListPath);
-        break;
-
-      case 'visitor-card-verification':
-        history.push(paths.visitorCardVerificationPath);
+      case 'visitors':
+        history.push(paths.visitorsPath);
         break;
 
       case 'security-cards-karkuns':

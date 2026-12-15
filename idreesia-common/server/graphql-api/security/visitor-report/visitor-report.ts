@@ -1,14 +1,14 @@
 import gql from 'graphql-tag';
 
 export default gql`
-# One visitor on the Visitor Report, with their night stays and tokens in the
+# One visitor on the Visitor Report, with their night stays and cards in the
 # report's date range.
 type VisitorReportRowType {
   _id: String
   visitor: PersonType
   stays: [VisitorStayType]
-  bagTokens: [VisitorTokenType]
-  parkingTokens: [VisitorTokenType]
+  baggageCards: [VisitorCardType]
+  parkingCards: [VisitorCardType]
   latestActivityDate: String
 }
 

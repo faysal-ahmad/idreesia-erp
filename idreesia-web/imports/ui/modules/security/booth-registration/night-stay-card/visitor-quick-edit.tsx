@@ -59,7 +59,7 @@ const refetchQueries = [
   'pagedSecurityVisitors',
   'securityVisitorByCnic',
   'securityVisitorsByFaceVector',
-  'securityVisitorByToken',
+  'visitorCardById',
 ];
 
 const hasText = (value?: string | null) => Boolean(value?.trim());

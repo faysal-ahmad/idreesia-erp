@@ -8815,6 +8815,27 @@ export type PagedSecurityAuditLogsQueryVariables = Exact<{
 
 export type PagedSecurityAuditLogsQuery = { pagedSecurityAuditLogs: { totalResults: number | null, data: Array<{ _id: string | null, entityId: string | null, entityType: string | null, operationType: string | null, auditValues: Array<string | null> | null, operationTime: string | null, operationBy: string | null, operationByName: string | null, operationByImageUrl: string | null, operationByImageThumbnailUrl: string | null } | null> | null } | null };
 
+export type RecentVisitorCardsByBoothIdQueryVariables = Exact<{
+  boothId: string;
+}>;
+
+
+export type RecentVisitorCardsByBoothIdQuery = { recentVisitorCardsByBoothId: Array<{ _id: string | null, visitorId: string | null, cardType: string | null, boothName: string | null, cardNumber: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, imageUrl: string | null, status: string | null, issuedAt: string | null, issuedBy: string | null, refVisitor: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, parentName: string | null, referenceName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null } | null, visitorData: { city: string | null, country: string | null, criminalRecord: string | null } | null } | null } | null> | null };
+
+export type RecentVisitorStaysByBoothIdQueryVariables = Exact<{
+  boothId: string;
+}>;
+
+
+export type RecentVisitorStaysByBoothIdQuery = { recentVisitorStaysByBoothId: Array<{ _id: string | null, visitorId: string | null, cardNumber: string | null, fromDate: string | null, toDate: string | null, numOfDays: number | null, stayReason: string | null, stayAllowedBy: string | null, dutyName: string | null, shiftName: string | null, cancelledDate: string | null, isExpired: boolean | null, createdAt: string | null, createdBy: string | null, refVisitor: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, parentName: string | null, referenceName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null } | null, visitorData: { city: string | null, country: string | null, criminalRecord: string | null } | null } | null } | null> | null };
+
+export type OutstandingVisitorCardsQueryVariables = Exact<{
+  cardType: string;
+}>;
+
+
+export type OutstandingVisitorCardsQuery = { outstandingVisitorCards: Array<{ _id: string | null, visitorId: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, imageUrl: string | null, issuedAt: string | null, issuedBy: string | null, refVisitor: { _id: string | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null } | null } | null } | null> | null };
+
 export type PagedSecurityEventPeopleQueryVariables = Exact<{
   name?: string | null | undefined;
   cnicNumber?: string | null | undefined;
@@ -9339,15 +9360,16 @@ export type UpdateSecurityEventLangarLocationMutation = { updateSecurityEventLan
 export type AllSecurityBoothsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AllSecurityBoothsQuery = { allSecurityBooths: Array<{ _id: string | null, name: string | null, boothType: string | null } | null> | null };
+export type AllSecurityBoothsQuery = { allSecurityBooths: Array<{ _id: string | null, name: string | null, code: string | null, boothType: string | null } | null> | null };
 
 export type CreateSecurityBoothMutationVariables = Exact<{
   name: string;
+  code: string;
   boothType: string;
 }>;
 
 
-export type CreateSecurityBoothMutation = { createSecurityBooth: { _id: string | null, name: string | null, boothType: string | null } | null };
+export type CreateSecurityBoothMutation = { createSecurityBooth: { _id: string | null, name: string | null, code: string | null, boothType: string | null } | null };
 
 export type RemoveSecurityBoothMutationVariables = Exact<{
   _id: string;
@@ -9361,36 +9383,30 @@ export type SecurityBoothByIdQueryVariables = Exact<{
 }>;
 
 
-export type SecurityBoothByIdQuery = { securityBoothById: { _id: string | null, name: string | null, boothType: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+export type SecurityBoothByIdQuery = { securityBoothById: { _id: string | null, name: string | null, code: string | null, boothType: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
 
 export type UpdateSecurityBoothMutationVariables = Exact<{
   _id: string;
   name: string;
+  code: string;
 }>;
 
 
-export type UpdateSecurityBoothMutation = { updateSecurityBooth: { _id: string | null, name: string | null, boothType: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+export type UpdateSecurityBoothMutation = { updateSecurityBooth: { _id: string | null, name: string | null, code: string | null, boothType: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
 
-export type OutstandingVisitorTokensQueryVariables = Exact<{
-  tokenType: string;
-}>;
-
-
-export type OutstandingVisitorTokensQuery = { outstandingVisitorTokens: Array<{ _id: string | null, visitorId: string | null, tokenNumber: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, issuedAt: string | null, issuedBy: string | null, refVisitor: { _id: string | null, sharedData: { name: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null } | null } | null } | null> | null };
-
-export type CancelBagTokenMutationVariables = Exact<{
+export type CancelBaggageCardMutationVariables = Exact<{
   _id: string;
 }>;
 
 
-export type CancelBagTokenMutation = { cancelBagToken: { _id: string | null, status: string | null, cancelledAt: string | null, cancelledBy: string | null } | null };
+export type CancelBaggageCardMutation = { cancelBaggageCard: { _id: string | null, status: string | null, cancelledAt: string | null, cancelledBy: string | null } | null };
 
-export type CancelParkingTokenMutationVariables = Exact<{
+export type CancelParkingCardMutationVariables = Exact<{
   _id: string;
 }>;
 
 
-export type CancelParkingTokenMutation = { cancelParkingToken: { _id: string | null, status: string | null, cancelledAt: string | null, cancelledBy: string | null } | null };
+export type CancelParkingCardMutation = { cancelParkingCard: { _id: string | null, status: string | null, cancelledAt: string | null, cancelledBy: string | null } | null };
 
 export type CreateSecurityVisitorMutationVariables = Exact<{
   name: string;
@@ -9420,31 +9436,33 @@ export type DeleteSecurityVisitorMutationVariables = Exact<{
 
 export type DeleteSecurityVisitorMutation = { deleteSecurityVisitor: number | null };
 
-export type IssueBagTokenMutationVariables = Exact<{
+export type IssueBaggageCardMutationVariables = Exact<{
   visitorId: string;
-  tokenNumber: string;
+  boothId: string;
   baggageDetails?: string | null | undefined;
+  imageData?: string | null | undefined;
 }>;
 
 
-export type IssueBagTokenMutation = { issueBagToken: { _id: string | null, visitorId: string | null, tokenType: string | null, tokenNumber: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, status: string | null, issuedAt: string | null, issuedBy: string | null } | null };
+export type IssueBaggageCardMutation = { issueBaggageCard: { _id: string | null, visitorId: string | null, cardType: string | null, boothName: string | null, cardNumber: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, imageUrl: string | null, status: string | null, issuedAt: string | null, issuedBy: string | null, refVisitor: { _id: string | null, sharedData: { name: string | null, parentName: string | null, referenceName: string | null, cnicNumber: string | null, contactNumber1: string | null } | null, visitorData: { city: string | null, criminalRecord: string | null } | null } | null } | null };
 
-export type IssueParkingTokenMutationVariables = Exact<{
+export type IssueParkingCardMutationVariables = Exact<{
   visitorId: string;
-  tokenNumber: string;
+  boothId: string;
   vehicleType: string;
   registrationNumber?: string | null | undefined;
+  imageData?: string | null | undefined;
 }>;
 
 
-export type IssueParkingTokenMutation = { issueParkingToken: { _id: string | null, visitorId: string | null, tokenType: string | null, tokenNumber: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, status: string | null, issuedAt: string | null, issuedBy: string | null } | null };
+export type IssueParkingCardMutation = { issueParkingCard: { _id: string | null, visitorId: string | null, cardType: string | null, boothName: string | null, cardNumber: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, imageUrl: string | null, status: string | null, issuedAt: string | null, issuedBy: string | null, refVisitor: { _id: string | null, sharedData: { name: string | null, parentName: string | null, referenceName: string | null, cnicNumber: string | null, contactNumber1: string | null } | null, visitorData: { city: string | null, criminalRecord: string | null } | null } | null } | null };
 
-export type IssuedVisitorTokensByVisitorIdQueryVariables = Exact<{
+export type IssuedVisitorCardsByVisitorIdQueryVariables = Exact<{
   visitorId: string;
 }>;
 
 
-export type IssuedVisitorTokensByVisitorIdQuery = { issuedVisitorTokensByVisitorId: Array<{ _id: string | null, visitorId: string | null, tokenType: string | null, tokenNumber: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, status: string | null, issuedAt: string | null, issuedBy: string | null } | null> | null };
+export type IssuedVisitorCardsByVisitorIdQuery = { issuedVisitorCardsByVisitorId: Array<{ _id: string | null, visitorId: string | null, cardType: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, status: string | null, issuedAt: string | null, issuedBy: string | null } | null> | null };
 
 export type PagedSecurityVisitorsQueryVariables = Exact<{
   filter?: Types.VisitorFilter | null | undefined;
@@ -9453,19 +9471,42 @@ export type PagedSecurityVisitorsQueryVariables = Exact<{
 
 export type PagedSecurityVisitorsQuery = { pagedSecurityVisitors: { totalResults: number | null, data: Array<{ _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, parentName: string | null, referenceName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, imageVectorData: { status: string | null } | null, tags: Array<{ _id: string | null, name: string | null, color: string | null, textColor: string | null } | null> | null } | null, visitorData: { city: string | null, country: string | null, criminalRecord: string | null, otherNotes: string | null } | null } | null> | null } | null };
 
-export type ReturnBagTokenMutationVariables = Exact<{
+export type PagedVisitorCardsByVisitorIdQueryVariables = Exact<{
+  visitorId: string;
+  cardType: string;
+  pageIndex?: number | null | undefined;
+  pageSize?: number | null | undefined;
+}>;
+
+
+export type PagedVisitorCardsByVisitorIdQuery = { pagedVisitorCardsByVisitorId: { totalResults: number | null, data: Array<{ _id: string | null, visitorId: string | null, cardType: string | null, boothName: string | null, cardNumber: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, imageUrl: string | null, status: string | null, issuedAt: string | null, issuedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnedToName: string | null, returnedToCnicNumber: string | null, returnedToImageUrl: string | null, cancelledAt: string | null, cancelledBy: string | null, refVisitor: { _id: string | null, sharedData: { name: string | null, parentName: string | null, referenceName: string | null, cnicNumber: string | null, contactNumber1: string | null } | null, visitorData: { city: string | null, criminalRecord: string | null } | null } | null } | null> | null } | null };
+
+export type ReturnBaggageCardMutationVariables = Exact<{
+  _id: string;
+  returnedToName?: string | null | undefined;
+  returnedToCnicNumber?: string | null | undefined;
+  returnedToImageData?: string | null | undefined;
+}>;
+
+
+export type ReturnBaggageCardMutation = { returnBaggageCard: { _id: string | null, status: string | null, returnedAt: string | null, returnedBy: string | null, returnedToName: string | null, returnedToCnicNumber: string | null, returnedToImageUrl: string | null } | null };
+
+export type ReturnParkingCardMutationVariables = Exact<{
+  _id: string;
+  returnedToName?: string | null | undefined;
+  returnedToCnicNumber?: string | null | undefined;
+  returnedToImageData?: string | null | undefined;
+}>;
+
+
+export type ReturnParkingCardMutation = { returnParkingCard: { _id: string | null, status: string | null, returnedAt: string | null, returnedBy: string | null, returnedToName: string | null, returnedToCnicNumber: string | null, returnedToImageUrl: string | null } | null };
+
+export type SearchVisitorStayByIdQueryVariables = Exact<{
   _id: string;
 }>;
 
 
-export type ReturnBagTokenMutation = { returnBagToken: { _id: string | null, status: string | null, returnedAt: string | null, returnedBy: string | null } | null };
-
-export type ReturnParkingTokenMutationVariables = Exact<{
-  _id: string;
-}>;
-
-
-export type ReturnParkingTokenMutation = { returnParkingToken: { _id: string | null, status: string | null, returnedAt: string | null, returnedBy: string | null } | null };
+export type SearchVisitorStayByIdQuery = { visitorStayById: { _id: string | null, visitorId: string | null, cardNumber: string | null, fromDate: string | null, toDate: string | null, numOfDays: number | null, stayReason: string | null, stayAllowedBy: string | null, dutyName: string | null, shiftName: string | null, cancelledDate: string | null, isExpired: boolean | null, createdAt: string | null, createdBy: string | null, refVisitor: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, parentName: string | null, referenceName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null } | null, visitorData: { city: string | null, country: string | null, criminalRecord: string | null } | null } | null } | null };
 
 export type SecurityFaceVectorFromImageQueryVariables = Exact<{
   imageData: string;
@@ -9473,6 +9514,13 @@ export type SecurityFaceVectorFromImageQueryVariables = Exact<{
 
 
 export type SecurityFaceVectorFromImageQuery = { securityFaceVectorFromImage: { status: string | null, vector: Array<number> | null } | null };
+
+export type SecurityReadCardBarcodeQueryVariables = Exact<{
+  imageData: string;
+}>;
+
+
+export type SecurityReadCardBarcodeQuery = { securityReadCardBarcode: string | null };
 
 export type SecurityReadIdCardQueryVariables = Exact<{
   imageData: string;
@@ -9494,14 +9542,6 @@ export type SecurityRegistrationVisitorByIdQueryVariables = Exact<{
 
 
 export type SecurityRegistrationVisitorByIdQuery = { securityVisitorById: { _id: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, ehadDate: string | null, birthDate: string | null, referenceName: string | null, contactNumber1: string | null, contactNumber2: string | null, currentAddress: string | null, permanentAddress: string | null, educationalQualification: string | null, meansOfEarning: string | null, imageUrl: string | null, tagIds: Array<string | null> | null, tags: Array<{ _id: string | null, name: string | null, color: string | null, textColor: string | null } | null> | null } | null, visitorData: { city: string | null, country: string | null, criminalRecord: string | null, otherNotes: string | null } | null } | null };
-
-export type SecurityVisitorByTokenQueryVariables = Exact<{
-  tokenType: string;
-  tokenNumber: string;
-}>;
-
-
-export type SecurityVisitorByTokenQuery = { securityVisitorByToken: { _id: string | null, refVisitor: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null } | null, visitorData: { city: string | null, country: string | null } | null } | null } | null };
 
 export type SecurityVisitorsByFaceVectorQueryVariables = Exact<{
   vector: Array<number> | number;
@@ -9550,12 +9590,26 @@ export type UpdateSecurityVisitorMutationVariables = Exact<{
 
 export type UpdateSecurityVisitorMutation = { updateSecurityVisitor: { _id: string | null } | null };
 
-export type VisitorTokensByVisitorIdQueryVariables = Exact<{
-  visitorId: string;
+export type VisitorCardByIdQueryVariables = Exact<{
+  _id: string;
 }>;
 
 
-export type VisitorTokensByVisitorIdQuery = { visitorTokensByVisitorId: Array<{ _id: string | null, visitorId: string | null, tokenType: string | null, tokenNumber: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, status: string | null, issuedAt: string | null, issuedBy: string | null, returnedAt: string | null, returnedBy: string | null, cancelledAt: string | null, cancelledBy: string | null } | null> | null };
+export type VisitorCardByIdQuery = { visitorCardById: { _id: string | null, visitorId: string | null, cardType: string | null, boothName: string | null, cardNumber: string | null, baggageDetails: string | null, vehicleType: string | null, registrationNumber: string | null, imageUrl: string | null, status: string | null, issuedAt: string | null, issuedBy: string | null, returnedAt: string | null, returnedBy: string | null, returnedToName: string | null, returnedToCnicNumber: string | null, returnedToImageUrl: string | null, cancelledAt: string | null, cancelledBy: string | null, refVisitor: { _id: string | null, isKarkun: boolean | null, isEmployee: boolean | null, sharedData: { name: string | null, parentName: string | null, referenceName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null } | null, visitorData: { city: string | null, country: string | null, criminalRecord: string | null } | null } | null } | null };
+
+export type VisitorCardByNumberQueryVariables = Exact<{
+  cardNumber: string;
+}>;
+
+
+export type VisitorCardByNumberQuery = { visitorCardByNumber: { _id: string | null } | null };
+
+export type VisitorStayByNumberQueryVariables = Exact<{
+  cardNumber: string;
+}>;
+
+
+export type VisitorStayByNumberQuery = { visitorStayByNumber: { _id: string | null } | null };
 
 export type FixNameSpellingMutationVariables = Exact<{
   existingSpelling: string;
@@ -9570,7 +9624,7 @@ export type PagedVisitorReportQueryVariables = Exact<{
 }>;
 
 
-export type PagedVisitorReportQuery = { pagedVisitorReport: { totalResults: number | null, data: Array<{ _id: string | null, latestActivityDate: string | null, visitor: { _id: string | null, sharedData: { name: string | null, cnicNumber: string | null, imageUrl: string | null } | null, visitorData: { city: string | null, country: string | null, criminalRecord: string | null, otherNotes: string | null } | null } | null, stays: Array<{ _id: string | null, fromDate: string | null, toDate: string | null, numOfDays: number | null, stayReason: string | null, stayAllowedBy: string | null } | null> | null, bagTokens: Array<{ _id: string | null, tokenNumber: string | null, baggageDetails: string | null, status: string | null, issuedAt: string | null, issuedBy: string | null, returnedAt: string | null } | null> | null, parkingTokens: Array<{ _id: string | null, tokenNumber: string | null, vehicleType: string | null, registrationNumber: string | null, status: string | null, issuedAt: string | null, issuedBy: string | null, returnedAt: string | null } | null> | null } | null> | null } | null };
+export type PagedVisitorReportQuery = { pagedVisitorReport: { totalResults: number | null, data: Array<{ _id: string | null, latestActivityDate: string | null, visitor: { _id: string | null, sharedData: { name: string | null, cnicNumber: string | null, imageUrl: string | null } | null, visitorData: { city: string | null, country: string | null, criminalRecord: string | null, otherNotes: string | null } | null } | null, stays: Array<{ _id: string | null, fromDate: string | null, toDate: string | null, numOfDays: number | null, stayReason: string | null, stayAllowedBy: string | null } | null> | null, baggageCards: Array<{ _id: string | null, baggageDetails: string | null, status: string | null, issuedAt: string | null, issuedBy: string | null, returnedAt: string | null } | null> | null, parkingCards: Array<{ _id: string | null, vehicleType: string | null, registrationNumber: string | null, status: string | null, issuedAt: string | null, issuedBy: string | null, returnedAt: string | null } | null> | null } | null> | null } | null };
 
 export type CancelVisitorStayMutationVariables = Exact<{
   _id: string;
@@ -9581,6 +9635,7 @@ export type CancelVisitorStayMutation = { cancelVisitorStay: { _id: string | nul
 
 export type CreateVisitorStayMutationVariables = Exact<{
   visitorId: string;
+  boothId: string;
   numOfDays: number;
   stayReason?: string | null | undefined;
   stayAllowedBy?: string | null | undefined;
@@ -9589,7 +9644,7 @@ export type CreateVisitorStayMutationVariables = Exact<{
 }>;
 
 
-export type CreateVisitorStayMutation = { createVisitorStay: { _id: string | null, visitorId: string | null, fromDate: string | null, toDate: string | null, stayReason: string | null, stayAllowedBy: string | null, dutyId: string | null, shiftId: string | null } | null };
+export type CreateVisitorStayMutation = { createVisitorStay: { _id: string | null, visitorId: string | null, cardNumber: string | null, fromDate: string | null, toDate: string | null, stayReason: string | null, stayAllowedBy: string | null, dutyId: string | null, shiftId: string | null } | null };
 
 export type EditVisitorStayByIdQueryVariables = Exact<{
   _id: string;
@@ -9603,7 +9658,7 @@ export type VisitorStaysPagedVisitorStaysQueryVariables = Exact<{
 }>;
 
 
-export type VisitorStaysPagedVisitorStaysQuery = { pagedVisitorStays: { totalResults: number | null, data: Array<{ _id: string | null, visitorId: string | null, fromDate: string | null, toDate: string | null, numOfDays: number | null, stayReason: string | null, stayAllowedBy: string | null, dutyName: string | null, shiftName: string | null, dutyShiftName: string | null, cancelledDate: string | null } | null> | null } | null };
+export type VisitorStaysPagedVisitorStaysQuery = { pagedVisitorStays: { totalResults: number | null, data: Array<{ _id: string | null, visitorId: string | null, cardNumber: string | null, fromDate: string | null, toDate: string | null, numOfDays: number | null, stayReason: string | null, stayAllowedBy: string | null, dutyName: string | null, shiftName: string | null, dutyShiftName: string | null, cancelledDate: string | null } | null> | null } | null };
 
 export type UpdateVisitorStayMutationVariables = Exact<{
   _id: string;
@@ -9617,13 +9672,6 @@ export type UpdateVisitorStayMutationVariables = Exact<{
 
 
 export type UpdateVisitorStayMutation = { updateVisitorStay: { _id: string | null, visitorId: string | null, fromDate: string | null, toDate: string | null, numOfDays: number | null, stayReason: string | null, stayAllowedBy: string | null, dutyId: string | null, shiftId: string | null } | null };
-
-export type VerificationVisitorStayByIdQueryVariables = Exact<{
-  _id: string;
-}>;
-
-
-export type VerificationVisitorStayByIdQuery = { visitorStayById: { _id: string | null, visitorId: string | null, fromDate: string | null, toDate: string | null, numOfDays: number | null, stayReason: string | null, stayAllowedBy: string | null, dutyName: string | null, shiftName: string | null, cancelledDate: string | null, isValid: boolean | null, refVisitor: { _id: string | null, sharedData: { name: string | null, parentName: string | null, referenceName: string | null, cnicNumber: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null } | null, visitorData: { city: string | null, country: string | null, criminalRecord: string | null, otherNotes: string | null } | null } | null } | null };
 
 export type ViewVisitorStayByIdQueryVariables = Exact<{
   _id: string;

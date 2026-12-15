@@ -1,0 +1,207 @@
+/*
+ * Visitor Registration - the compact editor shown in place of the search results.
+ * Loaded from client/main.tsx (do not import from this folder's .tsx).
+ */
+
+.visitor-quick-edit {
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.visitor-quick-edit-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 64px 16px;
+}
+
+/* Back, name and roles, above the tabs. */
+.visitor-quick-edit-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 16px 0 8px;
+  background: #f3f4f6;
+}
+
+.visitor-quick-edit-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.visitor-quick-edit-title .ant-tag {
+  margin-inline-end: 0;
+}
+
+.visitor-quick-edit-name {
+  font-weight: 600;
+  font-size: 16px;
+  color: #344054;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.visitor-quick-edit-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 16px;
+}
+
+/* The photo, beside the form. */
+.visitor-quick-edit-side {
+  flex: 0 0 180px;
+  width: 180px;
+}
+
+.visitor-quick-edit-photo {
+  position: relative;
+  display: block;
+  width: 180px;
+  height: 220px;
+  padding: 0;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f9fafb;
+  color: #98a2b3;
+}
+
+button.visitor-quick-edit-photo {
+  cursor: pointer;
+}
+
+button.visitor-quick-edit-photo:hover,
+button.visitor-quick-edit-photo:focus-visible {
+  border-color: #1677ff;
+}
+
+.visitor-quick-edit-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.visitor-quick-edit-photo-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  font-size: 13px;
+}
+
+.visitor-quick-edit-photo-empty .anticon {
+  font-size: 40px;
+}
+
+/* Shown over the bottom of the photo when it can be retaken. */
+.visitor-quick-edit-photo-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Overrides the global `form { width: 600px }`. */
+.visitor-quick-edit-form {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+.visitor-quick-edit-alert {
+  margin-bottom: 12px;
+}
+
+.visitor-quick-edit-section {
+  margin: 4px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #eaecf0;
+  color: #344054;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* As many columns as fit. */
+.visitor-quick-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  column-gap: 16px;
+}
+
+.visitor-quick-edit-grid .ant-form-item {
+  margin-bottom: 12px;
+}
+
+.visitor-quick-edit-grid .ant-form-item-label {
+  padding-bottom: 2px;
+}
+
+.visitor-quick-edit-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+/*
+ * The Ehad Duration field sizes its year and month dropdowns as a fraction of its width,
+ * which leaves them too narrow in a grid column: give them a fixed width here instead.
+ */
+.visitor-quick-edit-ehad .ant-row > .ant-col-5 {
+  flex: 0 0 80px;
+  max-width: none;
+}
+
+/* The tab bar continues the header's band. */
+.visitor-quick-edit-tabs > .ant-tabs-nav {
+  margin: 0;
+  padding: 0 16px;
+  background: #f3f4f6;
+}
+
+.visitor-quick-edit-tabs > .ant-tabs-nav::before {
+  border-bottom-color: #d0d5dd;
+}
+
+.visitor-quick-edit-tab-pane {
+  padding: 16px;
+}
+
+/* Baggage and parking card tabs. */
+.visitor-cards-tab-toolbar {
+  margin-bottom: 12px;
+}
+
+.visitor-cards-tab-by {
+  color: #667085;
+  font-size: 12px;
+}
+
+/* The photo of the baggage or the vehicle, when one was taken, beside the details. */
+.visitor-cards-tab-details {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.visitor-cards-tab-photo {
+  object-fit: cover;
+  border-radius: 4px;
+}

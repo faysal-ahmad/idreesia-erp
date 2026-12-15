@@ -11,6 +11,7 @@ const CREATE_VISITOR_STAY: TypedDocumentNode<
 > = gql`
   mutation createVisitorStay(
     $visitorId: String!
+    $boothId: String!
     $numOfDays: Float!
     $stayReason: String
     $stayAllowedBy: String
@@ -19,6 +20,7 @@ const CREATE_VISITOR_STAY: TypedDocumentNode<
   ) {
     createVisitorStay(
       visitorId: $visitorId
+      boothId: $boothId
       numOfDays: $numOfDays
       stayReason: $stayReason
       stayAllowedBy: $stayAllowedBy
@@ -27,6 +29,7 @@ const CREATE_VISITOR_STAY: TypedDocumentNode<
     ) {
       _id
       visitorId
+      cardNumber
       fromDate
       toDate
       stayReason

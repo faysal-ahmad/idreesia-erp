@@ -1,6 +1,7 @@
 // @u4/opencv4nodejs is a real runtime dependency of idreesia-web (see idreesia-web/package.json),
 // but several idreesia-common/server/business-logic/common files (face-detection.ts,
-// face-recognition.ts, compute-image-vector-data.ts, and the ID card OCR in id-card-ocr/) import
+// face-recognition.ts, compute-image-vector-data.ts, the ID card OCR in id-card-ocr/ and the
+// barcode reading in barcode/) import
 // it too, and idreesia-common can't
 // physically resolve into idreesia-web's node_modules at typecheck time (same situation as
 // 'exceljs', see types/exceljs.d.ts). This declares only the subset of the API those files use.
@@ -73,6 +74,10 @@ declare module '@u4/opencv4nodejs' {
     resize(rows: number, cols: number): Mat;
     resizeToMax(maxRowsOrCols: number): Mat;
     getDataAsArray(): number[][];
+    // The raw pixel bytes, row by row (e.g. one byte per pixel for a grey Mat).
+    getData(): Buffer;
+    // Turned by a quarter or half turn; rotateCode is one of the ROTATE_* constants.
+    rotate(rotateCode: number): Mat;
     bgrToGray(): Mat;
     laplacian(ddepth: number): Mat;
     // Per-channel mean and standard deviation; read a channel with at(0, 0).
@@ -145,4 +150,5 @@ declare module '@u4/opencv4nodejs' {
   export const INTER_LINEAR: number;
   export const CV_64FC1: number;
   export const CV_64F: number;
+  export const ROTATE_90_CLOCKWISE: number;
 }

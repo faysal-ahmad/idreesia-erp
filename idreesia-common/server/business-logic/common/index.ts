@@ -19,6 +19,7 @@ export type {
 export { backfillImageVectorData } from './backfill-image-vector-data';
 export { readIdCard } from './id-card-ocr';
 export type { ReadIdCardResult } from './id-card-ocr';
+export { readBarcode } from './barcode';
 export { setPersonImage } from './set-person-image';
 export { getPersonImageUrls, removePersonImageFiles } from './person-images';
 export type { PersonImageUrls } from './person-images';

@@ -57,13 +57,14 @@ import '../imports/ui/modules/admin/committees/members-panel.styles.css';
 import '../imports/ui/modules/common/visitors/list.styles.css';
 import '../imports/ui/modules/common/visitors/general-info.styles.css';
 import '../imports/ui/modules/common/people/picture.styles.css';
-import '../imports/ui/modules/security/visitor-registeration/scan/result-grid.styles.css';
-import '../imports/ui/modules/security/visitor-registeration/scan/scan-form.styles.css';
-import '../imports/ui/modules/security/visitor-registeration/scan/visitor-quick-edit.styles.css';
-import '../imports/ui/modules/security/booth-registration/id-card-scan.styles.css';
+import '../imports/ui/modules/security/booth-registration/result-grid.styles.css';
+import '../imports/ui/modules/security/booth-registration/scan-form.styles.css';
+import '../imports/ui/modules/security/booth-registration/visitor-quick-edit.styles.css';
 import '../imports/ui/modules/security/booth-registration/result-modal.styles.css';
+import '../imports/ui/modules/security/booth-registration/search-card.styles.css';
+import '../imports/ui/modules/security/booth-registration/recent-cards.styles.css';
 import '../imports/ui/modules/security/visitor-report/visitor-report.styles.css';
-import '../imports/ui/modules/security/token-reports/token-report.styles.css';
+import '../imports/ui/modules/security/card-reports/card-report.styles.css';
 import '../imports/ui/modules/security/security-server/security-server.styles.css';
 import '../imports/ui/modules/admin/deleted-people/relation-counts-table.styles.css';
 import '../imports/ui/modules/admin/jobs/list/jobs-list.styles.css';
@@ -106,7 +107,22 @@ const errorLink = new ErrorLink(({ error, operation }) => {
 
 const client = new ApolloClient({
   link: ApolloLink.from([errorLink, authLink, httpLink]),
-  cache: new InMemoryCache(),
+  cache: new InMemoryCache({
+    typePolicies: {
+      // A person's nested data objects have no id of their own, so by default
+      // a query or mutation asking for a few of their fields replaces the
+      // whole object, and every other query on that person goes back to the
+      // server (e.g. issuing a baggage or parking card used to reload the open
+      // visitor and close the card's print dialog). Merge them instead.
+      PersonType: {
+        fields: {
+          sharedData: { merge: true },
+          visitorData: { merge: true },
+          karkunData: { merge: true },
+        },
+      },
+    },
+  }),
 });
 
 initMonitoring();

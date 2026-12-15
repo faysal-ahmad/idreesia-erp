@@ -53,14 +53,14 @@ const GeneralInfo = ({ history, visitorId, securityVisitorById }: Props) => {
   );
 
   const handleCancel = () => {
-    history.push(paths.visitorRegistrationListPath);
+    history.push(paths.visitorsPath);
   };
 
   const handleDelete = () =>
     deleteSecurityVisitor({ variables: { _id: visitorId } })
       .then(() => {
         message.success('Visitor deleted', 2);
-        history.push(paths.visitorRegistrationListPath);
+        history.push(paths.visitorsPath);
       })
       .catch((error: Error) => {
         message.error(error.message, 5);

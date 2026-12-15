@@ -30,8 +30,8 @@ const DEFAULT_PAGE_SIZE = 20;
 
 type BoothRow = NonNullable<NonNullable<AllSecurityBoothsQuery['allSecurityBooths']>[number]>;
 
-// Administration > Manage Security Booths: the booths, each issuing one kind of card or
-// token. Every booth gets its own registration link in the sidebar.
+// Administration > Security Booths: the booths, each issuing one kind of card - night stay,
+// baggage or parking. Every booth gets its own registration link in the sidebar.
 const List = () => {
   useBreadcrumbs(['Security', 'Security Booths']);
 
@@ -68,7 +68,7 @@ const List = () => {
       .validateFields()
       .then(values =>
         createSecurityBooth({
-          variables: { name: values.name, boothType: values.boothType },
+          variables: { name: values.name, code: values.code, boothType: values.boothType },
         })
       )
       .then(() => {
@@ -121,6 +121,11 @@ const List = () => {
       render: (text: string, record: BoothRow) => (
         <Link to={paths.securityBoothsEditFormPath(record._id!)}>{text}</Link>
       ),
+    },
+    {
+      title: 'Code',
+      dataIndex: 'code',
+      key: 'code',
     },
     {
       title: 'Issues',

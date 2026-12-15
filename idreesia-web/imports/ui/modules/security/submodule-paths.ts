@@ -44,7 +44,6 @@ export default class SubModulePaths {
   // Card Verification Routes
   // *************************************************************************************
   static eventCardVerificationPath = `${ModulePaths.security}/event-card-verification`;
-  static visitorCardVerificationPath = `${ModulePaths.security}/visitor-card-verification`;
 
   // *************************************************************************************
   // Visitor Routes
@@ -54,11 +53,12 @@ export default class SubModulePaths {
   static parkingReportPath = `${ModulePaths.security}/parking-report`;
   // The report's old address, kept so bookmarks land on the Visitor Report.
   static visitorStayReportPath = `${ModulePaths.security}/visitor-stay-report`;
+  // The visitor pages' old address, kept so bookmarks land on the Visitors pages.
   static visitorRegistrationPath = `${ModulePaths.security}/visitor-registration`;
-  static visitorRegistrationListPath = `${SubModulePaths.visitorRegistrationPath}/list`;
-  static visitorRegistrationNewFormPath = `${SubModulePaths.visitorRegistrationPath}/new`;
-  static visitorRegistrationEditFormPath(visitorId = ':visitorId') {
-    return `${SubModulePaths.visitorRegistrationPath}/${visitorId}`;
+  static visitorsPath = `${ModulePaths.security}/visitors`;
+  static visitorsNewFormPath = `${SubModulePaths.visitorsPath}/new`;
+  static visitorsEditFormPath(visitorId = ':visitorId') {
+    return `${SubModulePaths.visitorsPath}/${visitorId}`;
   }
 
   // *************************************************************************************
@@ -70,19 +70,19 @@ export default class SubModulePaths {
   }
 
   static baggageBoothPath(boothId = ':boothId') {
-    return `${SubModulePaths.boothsPath}/baggage-token/${boothId}`;
+    return `${SubModulePaths.boothsPath}/baggage-card/${boothId}`;
   }
 
   static parkingBoothPath(boothId = ':boothId') {
-    return `${SubModulePaths.boothsPath}/parking-token/${boothId}`;
+    return `${SubModulePaths.boothsPath}/parking-card/${boothId}`;
   }
 
   /** The registration page of a booth, which depends on what the booth issues. */
   static boothRegistrationPath(booth: { _id: string; boothType: SecurityBoothTypeValue | string }) {
     switch (booth.boothType) {
-      case SecurityBoothTypes.BAGGAGE_TOKEN:
+      case SecurityBoothTypes.BAGGAGE_CARD:
         return SubModulePaths.baggageBoothPath(booth._id);
-      case SecurityBoothTypes.PARKING_TOKEN:
+      case SecurityBoothTypes.PARKING_CARD:
         return SubModulePaths.parkingBoothPath(booth._id);
       default:
         return SubModulePaths.nightStayBoothPath(booth._id);

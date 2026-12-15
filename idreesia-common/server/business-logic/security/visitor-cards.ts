@@ -1,0 +1,349 @@
+import {
+  RegisteredVehicleTypes,
+  SecurityBoothTypes,
+  VehicleTypes,
+  VisitorCardStatus,
+  VisitorCardTypes,
+  type SecurityBoothTypeValue,
+  type VehicleTypeValue,
+  type VisitorCardTypeValue,
+} from 'meteor/idreesia-common/constants/security';
+import { Random } from 'meteor/random';
+
+import { afterCommit } from 'meteor/idreesia-common/server/collections';
+import { People } from 'meteor/idreesia-common/server/collections/common';
+import {
+  VisitorCards,
+  type VisitorCardDocument,
+} from 'meteor/idreesia-common/server/collections/security';
+import {
+  deleteFiles,
+  StorageFolders,
+} from 'meteor/idreesia-common/server/file-storage';
+
+import {
+  decodeAndNormalizeImage,
+  getStoredImageUrl,
+  storeImage,
+} from '../common/stored-images';
+import { nextCardNumber, requireIssuingBoothCode } from './card-numbers';
+import { securityError } from './errors';
+
+interface UserRef {
+  _id: string;
+}
+
+export interface IssueVisitorCardParams {
+  visitorId: string;
+  cardType: VisitorCardTypeValue;
+  /** The booth issuing it; it must issue this type of card. */
+  boothId: string;
+  baggageDetails?: string | null;
+  vehicleType?: VehicleTypeValue | null;
+  registrationNumber?: string | null;
+  /** Optional base64 photo of the baggage or the vehicle. */
+  imageData?: string | null;
+}
+
+// The type of booth that issues each type of card.
+const CardBoothTypes: Record<VisitorCardTypeValue, SecurityBoothTypeValue> = {
+  [VisitorCardTypes.BAGGAGE]: SecurityBoothTypes.BAGGAGE_CARD,
+  [VisitorCardTypes.PARKING]: SecurityBoothTypes.PARKING_CARD,
+};
+
+const CardTypeNames: Record<string, string> = {
+  [VisitorCardTypes.BAGGAGE]: 'Baggage',
+  [VisitorCardTypes.PARKING]: 'Parking',
+};
+
+/**
+ * The visitor card indexes: a visitor's cards by status, cards by issue date (Visitor Report),
+ * and a booth's latest cards.
+ */
+export async function ensureVisitorCardIndexes() {
+  const raw = VisitorCards.rawCollection();
+  await raw.createIndex({ visitorId: 1, status: 1 });
+  await raw.createIndex({ issuedAt: 1 });
+  await raw.createIndex({ boothId: 1, issuedAt: -1 });
+}
+
+/** URL of a card's photo of the baggage or the vehicle, if one was taken. */
+export const getVisitorCardImageUrl = (card: { imageKey?: string | null }) =>
+  getStoredImageUrl(card.imageKey);
+
+/**
+ * Deletes the photos of cards being removed, once the current
+ * transaction commits (straight away outside one).
+ */
+export async function removeVisitorCardImageFiles(
+  cards: { imageKey?: string | null; returnedToImageKey?: string | null }[]
+) {
+  const keys = cards
+    .flatMap(card => [card.imageKey, card.returnedToImageKey])
+    .filter(Boolean) as string[];
+  if (!keys.length) return;
+  await afterCommit(async () => {
+    try {
+      await deleteFiles(keys);
+    } catch (error) {
+      // An orphaned file is harmless; failing the delete over it is not.
+      // eslint-disable-next-line no-console
+      console.error(`Failed to delete ${keys.length} visitor card images:`, error);
+    }
+  });
+}
+
+const DEFAULT_PAGE_SIZE = 20;
+const MAX_PAGE_SIZE = 100;
+
+export interface PagedVisitorCardsParams {
+  visitorId: string;
+  cardType: VisitorCardTypeValue;
+  pageIndex?: number | null;
+  pageSize?: number | null;
+}
+
+/**
+ * One page of the cards of one type a visitor has been issued: outstanding
+ * ones first, then the rest, newest first within each.
+ */
+export async function getPagedVisitorCards({
+  visitorId,
+  cardType,
+  pageIndex,
+  pageSize,
+}: PagedVisitorCardsParams): Promise<{ data: VisitorCardDocument[]; totalResults: number }> {
+  const nPageIndex = Math.max(Math.trunc(Number(pageIndex) || 0), 0);
+  const nPageSize = Math.min(
+    Math.max(Math.trunc(Number(pageSize) || DEFAULT_PAGE_SIZE), 1),
+    MAX_PAGE_SIZE
+  );
+
+  const [result] = await VisitorCards.aggregate<{
+    data: VisitorCardDocument[];
+    total: { total: number }[];
+  }>([
+    { $match: { visitorId: { $eq: visitorId }, cardType: { $eq: cardType } } },
+    {
+      $addFields: {
+        outstanding: { $cond: [{ $eq: ['$status', VisitorCardStatus.ISSUED] }, 1, 0] },
+      },
+    },
+    {
+      $facet: {
+        data: [
+          { $sort: { outstanding: -1, issuedAt: -1, _id: 1 } },
+          { $skip: nPageIndex * nPageSize },
+          { $limit: nPageSize },
+          { $project: { outstanding: 0 } },
+        ],
+        total: [{ $count: 'total' }],
+      },
+    },
+  ]);
+
+  return {
+    data: result?.data ?? [],
+    totalResults: result?.total?.[0]?.total ?? 0,
+  };
+}
+
+const trimToUndefined = (value?: string | null) => {
+  const trimmed = value?.trim();
+  return trimmed || undefined;
+};
+
+/**
+ * Issues a baggage or parking card to a visitor; the card printed for them carries
+ * its card number, and its _id as a QR code. Baggage details belong to baggage cards only; a vehicle
+ * type is required on parking cards, and a registration number is only kept
+ * for motorcycles and cars. Either card can also carry a photo of the baggage
+ * or the vehicle, stored in object storage.
+ */
+export async function issueVisitorCard(
+  params: IssueVisitorCardParams,
+  user: UserRef
+): Promise<VisitorCardDocument> {
+  const { visitorId, cardType, boothId } = params;
+  const baggageDetails = trimToUndefined(params.baggageDetails);
+  const registrationNumber = trimToUndefined(params.registrationNumber);
+  const vehicleType = params.vehicleType ?? undefined;
+  const imageData = params.imageData || undefined;
+
+  if (!Object.values(VisitorCardTypes).includes(cardType)) {
+    throw securityError('BAD_USER_INPUT', 'Unknown card type.');
+  }
+
+  if (cardType === VisitorCardTypes.BAGGAGE) {
+    if (vehicleType || registrationNumber) {
+      throw securityError('BAD_USER_INPUT', 'A baggage card has no vehicle details.');
+    }
+  } else {
+    if (baggageDetails) {
+      throw securityError('BAD_USER_INPUT', 'A parking card has no baggage details.');
+    }
+    if (!vehicleType || !Object.values(VehicleTypes).includes(vehicleType)) {
+      throw securityError('BAD_USER_INPUT', 'Please select the vehicle type.');
+    }
+    if (registrationNumber && !RegisteredVehicleTypes.includes(vehicleType)) {
+      throw securityError(
+        'BAD_USER_INPUT',
+        'A registration number is only recorded for a motorcycle or a car.'
+      );
+    }
+  }
+
+  const visitor = await People.findOneAsync(visitorId);
+  if (!visitor) {
+    throw securityError('NOT_FOUND', 'Visitor not found.');
+  }
+
+  const boothCode = await requireIssuingBoothCode(boothId, CardBoothTypes[cardType]);
+
+  let image: Buffer | undefined;
+  if (imageData) {
+    try {
+      image = await decodeAndNormalizeImage(imageData);
+    } catch (error) {
+      throw securityError('BAD_USER_INPUT', (error as Error).message);
+    }
+  }
+
+  // The photo is stored before the card is saved, under the card's id; if
+  // the save then fails, the orphaned file is harmless.
+  const cardId = Random.id();
+  const imageKey = image
+    ? (await storeImage(StorageFolders.SecurityVisitorCardImages, cardId, image, 'image/jpeg'))
+        .imageKey
+    : undefined;
+
+  const now = new Date();
+  await VisitorCards.insertAsync({
+    _id: cardId,
+    visitorId,
+    cardType,
+    boothId,
+    cardNumber: await nextCardNumber(boothCode, now),
+    ...(cardType === VisitorCardTypes.BAGGAGE
+      ? { baggageDetails }
+      : {
+          vehicleType,
+          registrationNumber: RegisteredVehicleTypes.includes(vehicleType as string)
+            ? registrationNumber?.toUpperCase()
+            : undefined,
+        }),
+    ...(imageKey ? { imageKey } : {}),
+    status: VisitorCardStatus.ISSUED,
+    issuedAt: now,
+    issuedBy: user._id,
+    createdAt: now,
+    createdBy: user._id,
+    updatedAt: now,
+    updatedBy: user._id,
+  } as VisitorCardDocument);
+
+  return (await VisitorCards.findOneAsync(cardId)) as VisitorCardDocument;
+}
+
+/**
+ * Closes an outstanding card - returned or cancelled. The caller names the
+ * type it expects, so that each type's permission only closes that type's
+ * cards.
+ */
+async function closeVisitorCard(
+  cardId: string,
+  cardType: VisitorCardTypeValue,
+  status: typeof VisitorCardStatus.RETURNED | typeof VisitorCardStatus.CANCELLED,
+  user: UserRef,
+  returnedTo: Record<string, string> = {}
+): Promise<VisitorCardDocument> {
+  const card = await VisitorCards.findOneAsync({ _id: { $eq: cardId } });
+  if (!card || card.cardType !== cardType) {
+    throw securityError('NOT_FOUND', `${CardTypeNames[cardType]} card not found.`);
+  }
+
+  const now = new Date();
+  const closed =
+    status === VisitorCardStatus.RETURNED
+      ? { returnedAt: now, returnedBy: user._id, ...returnedTo }
+      : { cancelledAt: now, cancelledBy: user._id };
+  // Only an outstanding card changes, so two operators closing it at once
+  // can't both succeed.
+  const updated = await VisitorCards.updateAsync(
+    { _id: cardId, status: VisitorCardStatus.ISSUED },
+    { $set: { status, ...closed, updatedAt: now, updatedBy: user._id } }
+  );
+  if (!updated) {
+    const current = (await VisitorCards.findOneAsync(cardId)) ?? card;
+    const state =
+      current.status === VisitorCardStatus.CANCELLED ? 'been cancelled' : 'been returned';
+    throw securityError(
+      'CONFLICT',
+      `This ${CardTypeNames[cardType].toLowerCase()} card has already ${state}.`,
+      { cardType }
+    );
+  }
+
+  return (await VisitorCards.findOneAsync(cardId)) as VisitorCardDocument;
+}
+
+const CNIC_PATTERN = /^\d{5}-\d{7}-\d$/;
+
+/**
+ * Someone other than the visitor who collects what was stored: any of their
+ * name, CNIC and photo (base64 JPEG), all optional.
+ */
+export interface ReturnedToParams {
+  name?: string | null;
+  cnicNumber?: string | null;
+  imageData?: string | null;
+}
+
+/**
+ * Takes a card back when what was stored is collected - by the visitor, or by
+ * someone else on their behalf, whose details are then kept on the card.
+ */
+export async function returnVisitorCard(
+  cardId: string,
+  cardType: VisitorCardTypeValue,
+  user: UserRef,
+  returnedTo: ReturnedToParams = {}
+) {
+  const name = trimToUndefined(returnedTo.name);
+  const cnicNumber = trimToUndefined(returnedTo.cnicNumber);
+  if (cnicNumber && !CNIC_PATTERN.test(cnicNumber)) {
+    throw securityError('BAD_USER_INPUT', 'Please enter a valid CNIC (e.g. 12345-1234567-1).');
+  }
+
+  let image: Buffer | undefined;
+  if (returnedTo.imageData) {
+    try {
+      image = await decodeAndNormalizeImage(returnedTo.imageData);
+    } catch (error) {
+      throw securityError('BAD_USER_INPUT', (error as Error).message);
+    }
+  }
+  const imageKey = image
+    ? (await storeImage(StorageFolders.SecurityVisitorCardImages, cardId, image, 'image/jpeg'))
+        .imageKey
+    : undefined;
+
+  try {
+    return await closeVisitorCard(cardId, cardType, VisitorCardStatus.RETURNED, user, {
+      ...(name ? { returnedToName: name } : {}),
+      ...(cnicNumber ? { returnedToCnicNumber: cnicNumber } : {}),
+      ...(imageKey ? { returnedToImageKey: imageKey } : {}),
+    });
+  } catch (error) {
+    // The card wasn't returned, so the photo was stored for nothing.
+    if (imageKey) await removeVisitorCardImageFiles([{ imageKey }]);
+    throw error;
+  }
+}
+
+/** Voids a card issued by mistake; it stays in the history as cancelled. */
+export const cancelVisitorCard = (
+  cardId: string,
+  cardType: VisitorCardTypeValue,
+  user: UserRef
+) => closeVisitorCard(cardId, cardType, VisitorCardStatus.CANCELLED, user);

@@ -15,8 +15,10 @@ import { DutyDayAttendances, Salaries, Teams } from 'meteor/idreesia-common/serv
 import {
   SecurityEventKarkuns,
   VisitorStays,
-  VisitorTokens,
+  VisitorCards,
 } from 'meteor/idreesia-common/server/collections/security';
+
+import * as storage from 'meteor/idreesia-common/server/file-storage';
 
 import { getPersonRelationCounts, hasNonOwnedRelations } from './get-person-relation-counts';
 import { hardDeletePerson } from './hard-delete-person';
@@ -125,8 +127,8 @@ describe('hardDeletePerson', () => {
     await raw(Committees, { _id: 'c1', members: [{ karkunId: 'p1' }, { karkunId: 'p2' }] });
     await raw(VisitorStays, { _id: 'v1', visitorId: 'p1' });
     await raw(VisitorStays, { _id: 'v2', visitorId: 'p2' });
-    await raw(VisitorTokens, { _id: 'k1', visitorId: 'p1' });
-    await raw(VisitorTokens, { _id: 'k2', visitorId: 'p2' });
+    await raw(VisitorCards, { _id: 'k1', visitorId: 'p1' });
+    await raw(VisitorCards, { _id: 'k2', visitorId: 'p2' });
     await raw(SecurityEventKarkuns, { _id: 'm1', karkunId: 'p1' });
     await raw(AuditLogs, { _id: 'old', entityId: 'p1' });
 
@@ -141,8 +143,8 @@ describe('hardDeletePerson', () => {
     expect((await Committees.findOneAsync('c1'))?.members).toEqual([{ karkunId: 'p2' }]);
     expect(await VisitorStays.findOneAsync('v1')).toBeUndefined();
     expect(await VisitorStays.findOneAsync('v2')).toBeDefined();
-    expect(await VisitorTokens.findOneAsync('k1')).toBeUndefined();
-    expect(await VisitorTokens.findOneAsync('k2')).toBeDefined();
+    expect(await VisitorCards.findOneAsync('k1')).toBeUndefined();
+    expect(await VisitorCards.findOneAsync('k2')).toBeDefined();
     expect(await SecurityEventKarkuns.findOneAsync('m1')).toBeUndefined();
 
     // Earlier audit logs go; the delete itself is the one left.
@@ -153,6 +155,26 @@ describe('hardDeletePerson', () => {
       operationType: OperationType.DELETE,
       operationBy: 'admin',
     });
+  });
+
+  it('removes the photos of their baggage and parking cards', async () => {
+    const deleteFiles = vi.mocked(storage.deleteFiles);
+    deleteFiles.mockClear();
+    await insertPerson('p1', { deletedAt: new Date() });
+    await raw(VisitorCards, { _id: 'k1', visitorId: 'p1', imageKey: 'security-visitor-card-images/k1/x.jpg' });
+    await raw(VisitorCards, {
+      _id: 'k2',
+      visitorId: 'p1',
+      returnedToImageKey: 'security-visitor-card-images/k2/y.jpg',
+    });
+    await raw(VisitorCards, { _id: 'k3', visitorId: 'p1' });
+
+    await hardDeletePerson('p1', user);
+
+    expect(deleteFiles).toHaveBeenCalledWith([
+      'security-visitor-card-images/k1/x.jpg',
+      'security-visitor-card-images/k2/y.jpg',
+    ]);
   });
 
   it('removes the person attachments along with them', async () => {

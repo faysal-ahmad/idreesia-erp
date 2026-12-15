@@ -21,12 +21,16 @@ const resolvers: ResolverMap = {
   Mutation: {
     createSecurityBooth: async (
       obj,
-      { name, boothType }: { name: string; boothType: SecurityBoothTypeValue },
+      {
+        name,
+        code,
+        boothType,
+      }: { name: string; code: string; boothType: SecurityBoothTypeValue },
       { user }
-    ) => createSecurityBooth({ name, boothType }, user),
+    ) => createSecurityBooth({ name, code, boothType }, user),
 
-    updateSecurityBooth: async (obj, { _id, name }, { user }) =>
-      updateSecurityBooth(_id, name, user),
+    updateSecurityBooth: async (obj, { _id, name, code }, { user }) =>
+      updateSecurityBooth(_id, { name, code }, user),
 
     removeSecurityBooth: async (obj, { _id }) => removeSecurityBooth(_id),
   },

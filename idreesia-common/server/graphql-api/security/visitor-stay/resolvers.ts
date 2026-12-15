@@ -8,7 +8,9 @@ import {
 import { People } from 'meteor/idreesia-common/server/collections/common';
 import { VisitorStays } from 'meteor/idreesia-common/server/collections/security';
 
+import { findVisitorStayByNumber } from 'meteor/idreesia-common/server/business-logic/security/card-numbers';
 import { getVisitorStays } from 'meteor/idreesia-common/server/business-logic/security/visitor-stay-search';
+import { createVisitorStay } from 'meteor/idreesia-common/server/business-logic/security/visitor-stays';
 
 type ResolverField = ((...args: any[]) => any) | ResolverMap;
 interface ResolverMap {
@@ -56,7 +58,15 @@ const resolvers: ResolverMap = {
     pagedVisitorStaysByVisitorId: async (obj, { visitorId }) =>
       getVisitorStays(`?visitorId=${visitorId}&pageSize=5`),
 
+    recentVisitorStaysByBoothId: async (obj, { boothId }) =>
+      VisitorStays.find(
+        { boothId: { $eq: boothId } },
+        { sort: { createdAt: -1 }, limit: 10 }
+      ).fetchAsync(),
+
     visitorStayById: async (obj, { _id }) => VisitorStays.findOneAsync(_id),
+
+    visitorStayByNumber: async (obj, { cardNumber }) => findVisitorStayByNumber(cardNumber),
 
     distinctStayAllowedBy: async () => {
       const rawCollection = VisitorStays.rawCollection() as unknown as {
@@ -73,52 +83,13 @@ const resolvers: ResolverMap = {
   Mutation: {
     createVisitorStay: async (
       obj,
-      { visitorId, numOfDays, stayReason, stayAllowedBy, dutyId, shiftId },
+      { visitorId, boothId, numOfDays, stayReason, stayAllowedBy, dutyId, shiftId },
       { user }
-    ) => {
-      // We are going to assume that if the current time is before midnight, but
-      // after 6 PM, then the stay is for the next day's date.
-      // But if it is after midnight, then it is for the current date.
-      let fromDate = dayjs();
-      if (fromDate.hour() >= 18) {
-        fromDate = fromDate.add(1, 'd');
-      }
-
-      let toDate = fromDate.clone();
-      if (numOfDays > 1) {
-        toDate = toDate.add(numOfDays - 1, 'd');
-      }
-
-      // Before creating a stay, ensure that there isn't already another stay created
-      // for the current date for this visitor.
-      const existingStay = await VisitorStays.findOneAsync({
-        visitorId,
-        fromDate: fromDate.startOf('day').toDate(),
-        cancelledDate: { $exists: false },
-      });
-
-      if (existingStay) {
-        throw new Error('Visitor already has a stay for this date.');
-      }
-
-      const date = new Date();
-      const visitorStayId = await VisitorStays.insertAsync({
-        visitorId,
-        fromDate: fromDate.startOf('day').toDate(),
-        toDate: toDate.endOf('day').toDate(),
-        numOfDays,
-        stayReason,
-        stayAllowedBy,
-        dutyId,
-        shiftId,
-        createdAt: date,
-        createdBy: user._id,
-        updatedAt: date,
-        updatedBy: user._id,
-      });
-
-      return VisitorStays.findOneAsync(visitorStayId);
-    },
+    ) =>
+      createVisitorStay(
+        { visitorId, boothId, numOfDays, stayReason, stayAllowedBy, dutyId, shiftId },
+        user
+      ),
 
     updateVisitorStay: async (
       obj,

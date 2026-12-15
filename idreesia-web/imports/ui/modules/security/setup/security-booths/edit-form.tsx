@@ -26,6 +26,7 @@ interface EditFormProps {
 
 interface FormValues {
   name: string;
+  code: string;
 }
 
 const formItemLayout = {
@@ -33,7 +34,7 @@ const formItemLayout = {
   wrapperCol: { span: 14 },
 };
 
-// Only the name can change: a booth's type is fixed when it is created.
+// The name and code can change: a booth's type is fixed when it is created.
 const EditForm = ({ match, history }: EditFormProps) => {
   useBreadcrumbs(['Security', 'Security Booths', 'Edit']);
   const [isFieldsTouched, setIsFieldsTouched] = useState(false);
@@ -50,9 +51,9 @@ const EditForm = ({ match, history }: EditFormProps) => {
     history.push(paths.securityBoothsPath);
   };
 
-  const handleFinish = ({ name }: FormValues) => {
+  const handleFinish = ({ name, code }: FormValues) => {
     if (!booth?._id) return;
-    updateSecurityBooth({ variables: { _id: booth._id, name } })
+    updateSecurityBooth({ variables: { _id: booth._id, name, code } })
       .then(() => {
         history.push(paths.securityBoothsPath);
       })
@@ -83,6 +84,13 @@ const EditForm = ({ match, history }: EditFormProps) => {
           initialValue={booth.name ?? undefined}
           required
           requiredMessage="Please input a name for the booth."
+        />
+        <InputTextField
+          fieldName="code"
+          fieldLabel="Code"
+          initialValue={booth.code ?? undefined}
+          required
+          requiredMessage="Please input a code for the booth."
         />
         <Form.Item label="Issues" {...formItemLayout}>
           {SecurityBoothTypeNames[booth.boothType as SecurityBoothTypeValue] ?? booth.boothType}

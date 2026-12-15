@@ -13,6 +13,7 @@ const ALL_SECURITY_BOOTHS: TypedDocumentNode<
     allSecurityBooths {
       _id
       name
+      code
       boothType
     }
   }

@@ -1,19 +1,18 @@
 import { Migrations } from 'meteor/quave:migrations';
 
-import { Permissions } from 'meteor/idreesia-common/constants';
 import {
   Committees,
   UserGroups,
   Users,
 } from 'meteor/idreesia-common/server/collections/admin';
-import { ensureVisitorTokenIndexes } from 'meteor/idreesia-common/server/business-logic/security/visitor-tokens';
 
 // Add Parking/Baggage Token became Issue Parking/Baggage Token, which now
 // covers taking the token back as well. Whoever held the old permission -
-// users, user groups and committees - gets the new one.
+// users, user groups and committees - gets the new one. Migration 25 renames
+// them again, to the card permissions, so the names here are literals.
 const RENAMES: [string, string][] = [
-  ['security-add-parking-token', Permissions.SECURITY_ISSUE_PARKING_TOKEN],
-  ['security-add-baggage-token', Permissions.SECURITY_ISSUE_BAGGAGE_TOKEN],
+  ['security-add-parking-token', 'security-issue-parking-token'],
+  ['security-add-baggage-token', 'security-issue-baggage-token'],
 ];
 
 Migrations.add({
@@ -28,6 +27,7 @@ Migrations.add({
       }
     }
 
-    await ensureVisitorTokenIndexes();
+    // The visitor token indexes this used to create went with the tokens
+    // themselves; migration 25 drops their collection.
   },
 });

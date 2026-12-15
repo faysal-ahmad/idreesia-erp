@@ -13,7 +13,13 @@ interface UserRef {
 
 export interface CreateSecurityBoothParams {
   name: string;
+  code: string;
   boothType: SecurityBoothTypeValue;
+}
+
+export interface UpdateSecurityBoothParams {
+  name: string;
+  code: string;
 }
 
 const BoothTypeValues: readonly string[] = Object.values(SecurityBoothTypes);
@@ -21,6 +27,12 @@ const BoothTypeValues: readonly string[] = Object.values(SecurityBoothTypes);
 const requireName = (name: string) => {
   const trimmed = name?.trim();
   if (!trimmed) throw securityError('BAD_USER_INPUT', 'Please enter the booth name.');
+  return trimmed;
+};
+
+const requireCode = (code: string) => {
+  const trimmed = code?.trim();
+  if (!trimmed) throw securityError('BAD_USER_INPUT', 'Please enter the booth code.');
   return trimmed;
 };
 
@@ -35,6 +47,20 @@ const assertNameIsFree = async (name: string, exceptId?: string) => {
   }
 };
 
+// Codes are unique the same way.
+const assertCodeIsFree = async (code: string, exceptId?: string) => {
+  const existing = await SecurityBooths.findOneAsync({
+    code: { $regex: `^${escapeRegExp(code)}$`, $options: 'i' },
+    ...(exceptId ? { _id: { $ne: exceptId } } : {}),
+  });
+  if (existing) {
+    throw securityError(
+      'CONFLICT',
+      `The code "${existing.code}" is already used by the booth "${existing.name}".`
+    );
+  }
+};
+
 const requireBooth = async (_id: string) => {
   const booth = await SecurityBooths.findOneAsync(_id);
   if (!booth) throw securityError('NOT_FOUND', 'Booth not found.');
@@ -43,18 +69,21 @@ const requireBooth = async (_id: string) => {
 
 /** Adds a booth. Its type is fixed from here on. */
 export async function createSecurityBooth(
-  { name, boothType }: CreateSecurityBoothParams,
+  { name, code, boothType }: CreateSecurityBoothParams,
   user: UserRef
 ) {
   const boothName = requireName(name);
+  const boothCode = requireCode(code);
   if (!BoothTypeValues.includes(boothType)) {
     throw securityError('BAD_USER_INPUT', 'Please choose what the booth issues.');
   }
   await assertNameIsFree(boothName);
+  await assertCodeIsFree(boothCode);
 
   const date = new Date();
   const _id = await SecurityBooths.insertAsync({
     name: boothName,
+    code: boothCode,
     boothType,
     createdAt: date,
     createdBy: user._id,
@@ -64,19 +93,28 @@ export async function createSecurityBooth(
   return SecurityBooths.findOneAsync(_id);
 }
 
-/** Renames a booth. Only the name can change; the type never does. */
-export async function updateSecurityBooth(_id: string, name: string, user: UserRef) {
+/** Changes a booth's name and code. Its type never changes. */
+export async function updateSecurityBooth(
+  _id: string,
+  { name, code }: UpdateSecurityBoothParams,
+  user: UserRef
+) {
   await requireBooth(_id);
   const boothName = requireName(name);
+  const boothCode = requireCode(code);
   await assertNameIsFree(boothName, _id);
+  await assertCodeIsFree(boothCode, _id);
 
   await SecurityBooths.updateAsync(_id, {
-    $set: { name: boothName, updatedAt: new Date(), updatedBy: user._id },
+    $set: { name: boothName, code: boothCode, updatedAt: new Date(), updatedBy: user._id },
   });
   return SecurityBooths.findOneAsync(_id);
 }
 
-/** Deletes a booth. Nothing records which booth issued what, so nothing else changes. */
+/**
+ * Deletes a booth. Baggage and parking cards keep the id of the booth that
+ * issued them; once it is gone they simply show no booth name.
+ */
 export async function removeSecurityBooth(_id: string) {
   await requireBooth(_id);
   return SecurityBooths.removeAsync(_id);

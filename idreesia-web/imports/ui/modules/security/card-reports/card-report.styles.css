@@ -1,0 +1,21 @@
+/*
+ * Baggage and Parking Reports.
+ * Loaded from client/main.tsx (do not import from this folder's .tsx).
+ */
+
+.card-report-meta {
+  font-size: 12px;
+  color: #667085;
+}
+
+/* The photo of the baggage or the vehicle, when one was taken, beside the details. */
+.card-report-details {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-report-photo {
+  object-fit: cover;
+  border-radius: 4px;
+}

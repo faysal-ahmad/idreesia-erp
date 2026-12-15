@@ -7,7 +7,7 @@ import { VISITOR_REPORT_SORT_BY as SORT_BY } from 'meteor/idreesia-common/consta
 import {
   StayReasons,
   VehicleTypeNames,
-  VisitorTokenStatus,
+  VisitorCardStatus,
   type VehicleTypeValue,
 } from 'meteor/idreesia-common/constants/security';
 import { Formats } from 'meteor/idreesia-common/constants';
@@ -74,9 +74,8 @@ interface VisitorStay {
   stayAllowedBy?: string | null;
 }
 
-interface VisitorToken {
+interface VisitorCard {
   _id: string;
-  tokenNumber?: string | null;
   baggageDetails?: string | null;
   vehicleType?: string | null;
   registrationNumber?: string | null;
@@ -86,14 +85,14 @@ interface VisitorToken {
   returnedAt?: string | null;
 }
 
-/** One visitor on the report, with their stays and tokens in the date range. */
+/** One visitor on the report, with their stays and cards in the date range. */
 interface VisitorRow {
   _id: string;
   latestActivityDate?: string | null;
   visitor: VisitorRecord;
   stays: VisitorStay[];
-  bagTokens: VisitorToken[];
-  parkingTokens: VisitorToken[];
+  baggageCards: VisitorCard[];
+  parkingCards: VisitorCard[];
 }
 
 interface PagedVisitorRows {
@@ -121,7 +120,7 @@ interface ListProps {
   refreshData?: () => Promise<unknown>;
   loading?: boolean;
   pagedVisitorRows?: PagedVisitorRows;
-  // Who issued each token, by user id, for the token tooltips.
+  // Who issued each card, by user id, for the card tooltips.
   issuerNames: Record<string, string>;
   // Fixing a name's spelling needs the Edit Visitors permission.
   canEditVisitors: boolean;
@@ -331,28 +330,28 @@ class List extends Component<ListProps, ListState> {
       text
     );
 
-  renderToken = (token: VisitorToken, details: string | null | undefined) => {
+  renderCard = (card: VisitorCard, details: string | null | undefined) => {
     const { issuerNames } = this.props;
-    const isOut = token.status === VisitorTokenStatus.ISSUED;
-    const issuedBy = token.issuedBy ? issuerNames[token.issuedBy] : null;
+    const isOut = card.status === VisitorCardStatus.ISSUED;
+    const issuedBy = card.issuedBy ? issuerNames[card.issuedBy] : null;
 
     return (
       <Tooltip
-        key={token._id}
+        key={card._id}
         title={
           <>
             {details ? <div>{details}</div> : null}
             <div>
-              Issued {formatDateTime(token.issuedAt)}
+              Issued {formatDateTime(card.issuedAt)}
               {issuedBy ? ` by ${issuedBy}` : ''}
             </div>
-            {token.returnedAt ? <div>Returned {formatDateTime(token.returnedAt)}</div> : null}
+            {card.returnedAt ? <div>Returned {formatDateTime(card.returnedAt)}</div> : null}
           </>
         }
       >
-        <div className="visitor-report-entry visitor-report-token">
-          <span className="visitor-report-token-number">{token.tokenNumber}</span>
-          {details ? <span className="visitor-report-token-details">{details}</span> : null}
+        <div className="visitor-report-entry visitor-report-card">
+          <span className="visitor-report-card-date">{formatDate(card.issuedAt)}</span>
+          {details ? <span className="visitor-report-card-details">{details}</span> : null}
           <Tag color={isOut ? 'orange' : 'default'}>{isOut ? 'Outstanding' : 'Returned'}</Tag>
         </div>
       </Tooltip>
@@ -364,9 +363,9 @@ class List extends Component<ListProps, ListState> {
     key: 'baggage',
     width: 240,
     render: (_text: unknown, record: VisitorRow) =>
-      record.bagTokens.length === 0
+      record.baggageCards.length === 0
         ? '—'
-        : record.bagTokens.map(token => this.renderToken(token, token.baggageDetails)),
+        : record.baggageCards.map(card => this.renderCard(card, card.baggageDetails)),
   });
 
   getParkingColumn = () => ({
@@ -374,14 +373,14 @@ class List extends Component<ListProps, ListState> {
     key: 'parking',
     width: 240,
     render: (_text: unknown, record: VisitorRow) =>
-      record.parkingTokens.length === 0
+      record.parkingCards.length === 0
         ? '—'
-        : record.parkingTokens.map(token =>
-            this.renderToken(
-              token,
+        : record.parkingCards.map(card =>
+            this.renderCard(
+              card,
               [
-                VehicleTypeNames[token.vehicleType as VehicleTypeValue],
-                token.registrationNumber,
+                VehicleTypeNames[card.vehicleType as VehicleTypeValue],
+                card.registrationNumber,
               ]
                 .filter(Boolean)
                 .join(' · ')
@@ -667,17 +666,17 @@ const ListWithData = (props: ListWithDataProps) => {
           otherNotes: visitor.visitorData?.otherNotes,
         },
         stays: present(row.stays).flatMap(stay => (stay._id ? [{ ...stay, _id: stay._id }] : [])),
-        bagTokens: present(row.bagTokens).flatMap(token =>
-          token._id ? [{ ...token, _id: token._id }] : []
+        baggageCards: present(row.baggageCards).flatMap(card =>
+          card._id ? [{ ...card, _id: card._id }] : []
         ),
-        parkingTokens: present(row.parkingTokens).flatMap(token =>
-          token._id ? [{ ...token, _id: token._id }] : []
+        parkingCards: present(row.parkingCards).flatMap(card =>
+          card._id ? [{ ...card, _id: card._id }] : []
         ),
       },
     ];
   });
   const issuerNames = useUserNameMap(
-    rows.flatMap(row => [...row.bagTokens, ...row.parkingTokens].map(token => token.issuedBy))
+    rows.flatMap(row => [...row.baggageCards, ...row.parkingCards].map(card => card.issuedBy))
   );
 
   return (

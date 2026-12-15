@@ -37,18 +37,16 @@ const PAGED_VISITOR_REPORT: TypedDocumentNode<
           stayReason
           stayAllowedBy
         }
-        bagTokens {
+        baggageCards {
           _id
-          tokenNumber
           baggageDetails
           status
           issuedAt
           issuedBy
           returnedAt
         }
-        parkingTokens {
+        parkingCards {
           _id
-          tokenNumber
           vehicleType
           registrationNumber
           status

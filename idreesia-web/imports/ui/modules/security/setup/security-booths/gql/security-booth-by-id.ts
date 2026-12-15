@@ -13,6 +13,7 @@ const SECURITY_BOOTH_BY_ID: TypedDocumentNode<
     securityBoothById(_id: $_id) {
       _id
       name
+      code
       boothType
       createdAt
       createdBy

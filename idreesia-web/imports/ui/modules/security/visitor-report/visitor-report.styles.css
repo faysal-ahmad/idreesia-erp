@@ -1,5 +1,5 @@
 /*
- * Visitor Report - the stay and token entries inside each visitor's row.
+ * Visitor Report - the stay and card entries inside each visitor's row.
  * Loaded from client/main.tsx (do not import from this folder's .tsx).
  */
 
@@ -12,20 +12,20 @@
   color: #667085;
 }
 
-.visitor-report-token {
+.visitor-report-card {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
 }
 
-.visitor-report-token-number {
+.visitor-report-card-date {
   font-weight: 600;
   flex-shrink: 0;
 }
 
 /* Long details are cut short here; the tooltip has them in full. */
-.visitor-report-token-details {
+.visitor-report-card-details {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -34,7 +34,7 @@
   color: #667085;
 }
 
-.visitor-report-token .ant-tag {
+.visitor-report-card .ant-tag {
   margin-inline-end: 0;
   flex-shrink: 0;
 }

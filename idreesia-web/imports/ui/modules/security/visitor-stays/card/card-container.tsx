@@ -20,6 +20,7 @@ export interface CardVisitor {
 
 export interface CardVisitorStay {
   _id?: string | null;
+  cardNumber?: string | null;
   fromDate?: string | null;
   toDate?: string | null;
   stayReason?: string | null;

@@ -81,7 +81,7 @@ const ListContainer = ({ history, location }: Props) => {
     : DEFAULT_PAGE_SIZE_INT;
 
   const handleItemSelected = (visitor: { _id: string }) => {
-    history.push(paths.visitorRegistrationEditFormPath(visitor._id));
+    history.push(paths.visitorsEditFormPath(visitor._id));
   };
 
   const handleSetPageParams = (newParams: PageParams) => {

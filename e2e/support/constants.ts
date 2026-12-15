@@ -53,9 +53,8 @@ export const SecurityPaths = {
   eventLangarDishes: `${ModulePaths.security}/event-langar-dishes`,
   eventLangarLocations: `${ModulePaths.security}/event-langar-locations`,
   eventCardVerification: `${ModulePaths.security}/event-card-verification`,
-  visitorCardVerification: `${ModulePaths.security}/visitor-card-verification`,
   visitorStayReport: `${ModulePaths.security}/visitor-stay-report`,
-  visitorRegistrationList: `${ModulePaths.security}/visitor-registration/list`,
+  visitors: `${ModulePaths.security}/visitors`,
   auditLogs: `${ModulePaths.security}/audit-logs`,
   permissions: `${ModulePaths.security}/permissions`,
 } as const;

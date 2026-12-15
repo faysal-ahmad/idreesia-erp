@@ -1,10 +1,20 @@
 import SimpleSchema from 'simpl-schema';
 
-import { identifiable } from '../common';
+import { identifiable, timestamps } from '../common';
 
 export default new SimpleSchema({
   visitorId: {
     type: String,
+  },
+  // The booth that issued the stay's card; none on stays from before booths.
+  boothId: {
+    type: String,
+    optional: true,
+  },
+  // e.g. `NS-2612-0042`; none on stays from before they were numbered.
+  cardNumber: {
+    type: String,
+    optional: true,
   },
   fromDate: {
     type: Date,
@@ -35,4 +45,6 @@ export default new SimpleSchema({
     type: Date,
     optional: true,
   },
-}).extend(identifiable);
+})
+  .extend(identifiable)
+  .extend(timestamps);

@@ -33,7 +33,7 @@ const pages: Array<{ path: string; breadcrumbs: string[] }> = [
   { path: SecurityPaths.eventDuties, breadcrumbs: ['Security', 'Event Duties'] },
   { path: SecurityPaths.eventLangarDishes, breadcrumbs: ['Security', 'Langar Dishes'] },
   { path: SecurityPaths.eventLangarLocations, breadcrumbs: ['Security', 'Langar Locations'] },
-  { path: SecurityPaths.visitorRegistrationList, breadcrumbs: ['Security', 'Visitor Registration', 'List'] },
+  { path: SecurityPaths.visitors, breadcrumbs: ['Security', 'Visitors', 'List'] },
   { path: SecurityPaths.visitorStayReport, breadcrumbs: ['Security', "Visitor's Stay Report"] },
   { path: SecurityPaths.auditLogs, breadcrumbs: ['Security', 'Audit Logs', 'List'] },
   { path: SecurityPaths.permissions, breadcrumbs: ['Security', 'Administration', 'Permissions'] },

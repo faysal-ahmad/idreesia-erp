@@ -3,6 +3,8 @@ import { DataSource, ImageVectorStatus } from 'meteor/idreesia-common/constants'
 import {
   computeVectorFromImageBuffer,
   createPerson,
+  readBarcode,
+  readIdCard,
   removePerson,
   searchPeople,
   searchPeopleByFaceVector,
@@ -43,6 +45,9 @@ const resolvers: ResolverMap = {
 
       return null;
     },
+
+    securityReadIdCard: async (obj, { imageData }) => readIdCard(imageData),
+    securityReadCardBarcode: async (obj, { imageData }) => readBarcode(imageData),
 
     securityFaceVectorFromImage: async (obj, { imageData }) => {
       const settings = await getPeopleSearchFaceSettings();

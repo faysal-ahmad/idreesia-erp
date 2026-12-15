@@ -5,12 +5,12 @@ import { get } from 'meteor/idreesia-common/utilities/lodash';
 import { People } from 'meteor/idreesia-common/server/collections/common';
 import {
   VisitorStays,
-  VisitorTokens,
+  VisitorCards,
 } from 'meteor/idreesia-common/server/collections/security';
 import { Formats } from 'meteor/idreesia-common/constants';
 import {
-  VisitorTokenStatus,
-  VisitorTokenTypes,
+  VisitorCardStatus,
+  VisitorCardTypes,
 } from 'meteor/idreesia-common/constants/security';
 import { parseDate } from 'meteor/idreesia-common/utilities/date-fns';
 import {
@@ -65,21 +65,21 @@ export interface VisitorReportRow {
   _id: string;
   visitor: Record<string, unknown>;
   stays: Record<string, unknown>[];
-  bagTokens: Record<string, unknown>[];
-  parkingTokens: Record<string, unknown>[];
+  baggageCards: Record<string, unknown>[];
+  parkingCards: Record<string, unknown>[];
   latestActivityDate: Date;
 }
 
 /**
- * The Visitor Report: one row per visitor who had a night stay, a bag token
- * or a parking token in the date range, with all three listed on the row.
+ * The Visitor Report: one row per visitor who had a night stay, a baggage card
+ * or a parking card in the date range, with all three listed on the row.
  *
  * Like the stay report before it, a record counts when it overlaps the range:
- * a stay that started earlier but runs into it, or a token issued earlier
+ * a stay that started earlier but runs into it, or a card issued earlier
  * that was still out during it. Cancelled stays are left out.
  *
  * Query string parameters: startDate, endDate, name, city, stayReason,
- * additionalInfo, activities (comma separated: stay, bag, parking), sortBy,
+ * additionalInfo, activities (comma separated: stay, baggage, parking), sortBy,
  * sortOrder, pageIndex, pageSize.
  */
 export async function getVisitorReport(queryString: string) {
@@ -114,13 +114,13 @@ export async function getVisitorReport(queryString: string) {
   if (rangeEnd) stayMatch.fromDate = { $lte: rangeEnd };
   if (stayReason) stayMatch.stayReason = { $eq: stayReason };
 
-  // Tokens out at some point in range: issued before it ended, and not
+  // Cards out at some point in range: issued before it ended, and not
   // returned before it started.
-  const tokenMatch: Record<string, unknown> = {};
-  if (rangeEnd) tokenMatch.issuedAt = { $lte: rangeEnd };
+  const cardMatch: Record<string, unknown> = {};
+  if (rangeEnd) cardMatch.issuedAt = { $lte: rangeEnd };
   if (rangeStart) {
-    tokenMatch.$or = [
-      { status: VisitorTokenStatus.ISSUED },
+    cardMatch.$or = [
+      { status: VisitorCardStatus.ISSUED },
       { returnedAt: { $gte: rangeStart } },
     ];
   }
@@ -130,13 +130,13 @@ export async function getVisitorReport(queryString: string) {
     { $project: { visitorId: 1, kind: 'stay', date: '$fromDate', record: '$$ROOT' } },
     {
       $unionWith: {
-        coll: VisitorTokens._name,
+        coll: VisitorCards._name,
         pipeline: [
-          { $match: tokenMatch },
+          { $match: cardMatch },
           {
             $project: {
               visitorId: 1,
-              kind: '$tokenType',
+              kind: '$cardType',
               date: '$issuedAt',
               record: '$$ROOT',
             },
@@ -163,8 +163,8 @@ export async function getVisitorReport(queryString: string) {
   pipeline.push({
     $project: {
       stays: recordsOf('stay'),
-      bagTokens: recordsOf(VisitorTokenTypes.BAG),
-      parkingTokens: recordsOf(VisitorTokenTypes.PARKING),
+      baggageCards: recordsOf(VisitorCardTypes.BAGGAGE),
+      parkingCards: recordsOf(VisitorCardTypes.PARKING),
       latestActivityDate: 1,
     },
   });
@@ -173,8 +173,8 @@ export async function getVisitorReport(queryString: string) {
   // makes sense for visitors who stayed, so it requires a stay.
   const activityFields: Record<string, string> = {
     [VisitorReportActivities.NIGHT_STAY]: 'stays.0',
-    [VisitorReportActivities.BAGGAGE]: 'bagTokens.0',
-    [VisitorReportActivities.PARKING]: 'parkingTokens.0',
+    [VisitorReportActivities.BAGGAGE]: 'baggageCards.0',
+    [VisitorReportActivities.PARKING]: 'parkingCards.0',
   };
   const conditions: PipelineStage[] = [];
   const chosen = activities.filter(activity => activityFields[activity]);

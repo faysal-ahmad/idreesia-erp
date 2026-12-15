@@ -1,0 +1,97 @@
+/*
+ * Visitor Registration page - the CNIC / Phone No. / Image form at the top left.
+ * Loaded from client/main.tsx (do not import from this folder's .tsx).
+ */
+
+/* Search form on the left, results beside it on the right. */
+.visitor-registration-page {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+/* The search form, with the Search Card and the wider Recent Issued Cards sections under it. */
+.visitor-registration-column {
+  display: flex;
+  flex: 0 1 860px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.visitor-registration-column > .visitor-registration-form,
+.visitor-registration-column > .search-card {
+  width: 500px;
+  max-width: 100%;
+}
+
+/* While a visitor is open in the editor, the editor takes the whole page width. */
+.visitor-registration-column[hidden] {
+  display: none;
+}
+
+/*
+ * Overrides the global `form { width: 600px }`. The section card itself is the shared
+ * `visitor-form-sections` chrome from common/visitors/general-info.styles.css.
+ */
+.visitor-registration-form {
+  width: 100%;
+}
+
+/* The search fields' inputs; plain inputs so masked and unmasked ones look the same. */
+.visitor-registration-field-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.visitor-registration-field-input input {
+  width: 100%;
+  height: 32px;
+  padding: 4px 11px;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.visitor-registration-field-input input:focus {
+  border-color: #1677ff;
+  outline: none;
+}
+
+/* The buttons under the fields. */
+.visitor-registration-actions {
+  margin-bottom: 0;
+}
+
+.visitor-registration-actions .ant-form-item-control-input-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* New Registration on the left, Clear and Search kept to the right. */
+.visitor-registration-search-buttons {
+  margin-left: auto;
+}
+
+/* The CNIC input with the Scan CNIC Card button beside it; why a scan found no number goes below. */
+.visitor-registration-cnic-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.visitor-registration-cnic-row input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The button and its message take part in the row directly. */
+.visitor-registration-scan-cnic {
+  display: contents;
+}
+
+.visitor-registration-scan-cnic-message {
+  flex: 1 0 100%;
+}

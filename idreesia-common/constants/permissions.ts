@@ -88,8 +88,8 @@ const Permissions = {
   SECURITY_EDIT_VISITORS: 'security-edit-visitors',
   SECURITY_DELETE_VISITORS: 'security-delete-visitors',
   SECURITY_ADD_NIGHT_STAY: 'security-add-night-stay',
-  SECURITY_ISSUE_PARKING_TOKEN: 'security-issue-parking-token',
-  SECURITY_ISSUE_BAGGAGE_TOKEN: 'security-issue-baggage-token',
+  SECURITY_ISSUE_PARKING_CARD: 'security-issue-parking-card',
+  SECURITY_ISSUE_BAGGAGE_CARD: 'security-issue-baggage-card',
 
   SECURITY_VIEW_EVENTS: 'security-view-events',
   SECURITY_MANAGE_EVENTS: 'security-manage-events',

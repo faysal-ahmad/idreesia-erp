@@ -155,8 +155,8 @@ enum Permission {
   SECURITY_EDIT_VISITORS
   SECURITY_DELETE_VISITORS
   SECURITY_ADD_NIGHT_STAY
-  SECURITY_ISSUE_PARKING_TOKEN
-  SECURITY_ISSUE_BAGGAGE_TOKEN
+  SECURITY_ISSUE_PARKING_CARD
+  SECURITY_ISSUE_BAGGAGE_CARD
   SECURITY_VIEW_EVENTS
   SECURITY_MANAGE_EVENTS
   SECURITY_VIEW_CARDS
@@ -1454,34 +1454,52 @@ input HrAiModelInput {
   outputPricePerMillion: Float!
 }
 
-type HrAiSettingsType {
-  models: [HrAiModelType]
+# One HR module's own AI settings (HR - Employees or HR - Karkuns).
+type HrAiModuleSettingsType {
   assistantModel: String
   draftingModel: String
   sopRulesModel: String
-  monthlyBudgetUsd: Float
-  userMonthlyBudgetUsd: Float
-  budgetWarningPercent: Int
   maxToolCallsPerTurn: Int
   queryTimeoutMs: Int
   queryRowLimit: Int
   maxConcurrentQueries: Int
+  assistantMaxTokens: Int
+  draftingMaxTokens: Int
+  sopRulesMaxTokens: Int
+}
+
+# The models and budgets both HR modules share, and each module's own settings.
+type HrAiSettingsType {
+  models: [HrAiModelType]
+  monthlyBudgetUsd: Float
+  userMonthlyBudgetUsd: Float
+  budgetWarningPercent: Int
+  employees: HrAiModuleSettingsType
+  karkuns: HrAiModuleSettingsType
   updatedAt: String
   updatedBy: String
 }
 
-input HrAiSettingsInput {
-  models: [HrAiModelInput!]!
+input HrAiModuleSettingsInput {
   assistantModel: String!
   draftingModel: String!
   sopRulesModel: String!
-  monthlyBudgetUsd: Float!
-  userMonthlyBudgetUsd: Float!
-  budgetWarningPercent: Int!
   maxToolCallsPerTurn: Int!
   queryTimeoutMs: Int!
   queryRowLimit: Int!
   maxConcurrentQueries: Int!
+  assistantMaxTokens: Int!
+  draftingMaxTokens: Int!
+  sopRulesMaxTokens: Int!
+}
+
+input HrAiSettingsInput {
+  models: [HrAiModelInput!]!
+  monthlyBudgetUsd: Float!
+  userMonthlyBudgetUsd: Float!
+  budgetWarningPercent: Int!
+  employees: HrAiModuleSettingsInput!
+  karkuns: HrAiModuleSettingsInput!
 }
 
 # Whether this server can run the AI features.
@@ -9263,6 +9281,37 @@ extend type Query {
   @checkPermissions(permissions: [SECURITY_VIEW_AUDIT_LOGS])
 }
 
+type SecurityBoothType {
+  _id: String
+  name: String
+  code: String
+  boothType: String
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+extend type Query {
+  allSecurityBooths: [SecurityBoothType]
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA, SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_ADD_NIGHT_STAY, SECURITY_ISSUE_BAGGAGE_CARD, SECURITY_ISSUE_PARKING_CARD])
+  securityBoothById(_id: String!): SecurityBoothType
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA, SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_ADD_NIGHT_STAY, SECURITY_ISSUE_BAGGAGE_CARD, SECURITY_ISSUE_PARKING_CARD])
+}
+
+extend type Mutation {
+  createSecurityBooth(name: String!, code: String!, boothType: String!): SecurityBoothType
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
+
+  "Changes a booth's name and code. Its type can't be changed."
+  updateSecurityBooth(_id: String!, name: String!, code: String!): SecurityBoothType
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
+
+  removeSecurityBooth(_id: String!): Int
+    @checkPermissions(permissions: [SECURITY_MANAGE_SETUP_DATA])
+}
+
 type SecurityEventDutyType {	
   _id: String	
   name: String	
@@ -9935,14 +9984,133 @@ extend type Mutation {
     @checkPermissions(permissions: [SECURITY_MANAGE_PERMISSIONS])
 }
 
-# One visitor on the Visitor Report, with their night stays and tokens in the
+type VisitorCardType {
+  _id: String
+  visitorId: String
+  # 'baggage' | 'parking'
+  cardType: String
+  # The booth it was issued at, if any.
+  boothId: String
+  boothName: String
+  # e.g. 'BAG-2612-0042'
+  cardNumber: String
+  baggageDetails: String
+  # 'bicycle' | 'motorcycle' | 'car' (parking cards only)
+  vehicleType: String
+  registrationNumber: String
+  # Photo of the bags or the vehicle, when one was taken.
+  imageUrl: String
+  # 'issued' | 'returned' | 'cancelled'
+  status: String
+  issuedAt: String
+  issuedBy: String
+  returnedAt: String
+  returnedBy: String
+  # Who collected it, when not the visitor (each optional).
+  returnedToName: String
+  returnedToCnicNumber: String
+  returnedToImageUrl: String
+  cancelledAt: String
+  cancelledBy: String
+
+  refVisitor: PersonType
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedVisitorCardType {
+  totalResults: Int
+  data: [VisitorCardType]
+}
+
+extend type Query {
+  # A card by its _id - what its barcode holds - with the visitor it was issued to.
+  visitorCardById(_id: String!): VisitorCardType
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+
+  # A card by its card number, e.g. 'BAG-2612-0042', in any case.
+  visitorCardByNumber(cardNumber: String!): VisitorCardType
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+
+  issuedVisitorCardsByVisitorId(visitorId: String!): [VisitorCardType]
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+
+  # Every outstanding card of one type, the one issued longest ago first.
+  outstandingVisitorCards(cardType: String!): [VisitorCardType]
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+
+  # The last 10 cards issued at a booth, whatever became of them since, newest first.
+  recentVisitorCardsByBoothId(boothId: String!): [VisitorCardType]
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+
+  # The cards of one type the visitor has been issued, returned ones included:
+  # outstanding first, then newest first.
+  pagedVisitorCardsByVisitorId(
+    visitorId: String!
+    cardType: String!
+    pageIndex: Int
+    pageSize: Int
+  ): PagedVisitorCardType
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+}
+
+extend type Mutation {
+  # imageData: optional base64 JPEG of the baggage.
+  issueBaggageCard(
+    visitorId: String!
+    boothId: String!
+    baggageDetails: String
+    imageData: String
+  ): VisitorCardType
+  @checkPermissions(permissions: [SECURITY_ISSUE_BAGGAGE_CARD])
+
+  issueParkingCard(
+    visitorId: String!
+    boothId: String!
+    vehicleType: String!
+    registrationNumber: String
+    # Optional base64 JPEG of the vehicle.
+    imageData: String
+  ): VisitorCardType
+  @checkPermissions(permissions: [SECURITY_ISSUE_PARKING_CARD])
+
+  # returnedTo*: optional details of whoever collected it, when not the
+  # visitor; returnedToImageData is a base64 JPEG.
+  returnBaggageCard(
+    _id: String!
+    returnedToName: String
+    returnedToCnicNumber: String
+    returnedToImageData: String
+  ): VisitorCardType
+  @checkPermissions(permissions: [SECURITY_ISSUE_BAGGAGE_CARD])
+
+  returnParkingCard(
+    _id: String!
+    returnedToName: String
+    returnedToCnicNumber: String
+    returnedToImageData: String
+  ): VisitorCardType
+  @checkPermissions(permissions: [SECURITY_ISSUE_PARKING_CARD])
+
+  # Voids a card issued by mistake; it stays in the history as cancelled.
+  cancelBaggageCard(_id: String!): VisitorCardType
+  @checkPermissions(permissions: [SECURITY_ISSUE_BAGGAGE_CARD])
+
+  cancelParkingCard(_id: String!): VisitorCardType
+  @checkPermissions(permissions: [SECURITY_ISSUE_PARKING_CARD])
+}
+
+# One visitor on the Visitor Report, with their night stays and cards in the
 # report's date range.
 type VisitorReportRowType {
   _id: String
   visitor: PersonType
   stays: [VisitorStayType]
-  bagTokens: [VisitorTokenType]
-  parkingTokens: [VisitorTokenType]
+  baggageCards: [VisitorCardType]
+  parkingCards: [VisitorCardType]
   latestActivityDate: String
 }
 
@@ -9959,6 +10127,9 @@ extend type Query {
 type VisitorStayType {
   _id: String
   visitorId: String
+  # The booth that issued its card, and the card's number, e.g. 'NS-2612-0042'.
+  boothId: String
+  cardNumber: String
   fromDate: String
   toDate: String
   numOfDays: Float
@@ -9993,7 +10164,15 @@ extend type Query {
   pagedVisitorStaysByVisitorId(visitorId: String!): PagedVisitorStayType
   @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
+  # The last 10 stays added at a booth, cancelled ones included, newest first.
+  recentVisitorStaysByBoothId(boothId: String!): [VisitorStayType]
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+
   visitorStayById(_id: String!): VisitorStayType
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+
+  # A stay by its card's number, e.g. 'NS-2612-0042', in any case.
+  visitorStayByNumber(cardNumber: String!): VisitorStayType
   @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
   distinctStayAllowedBy: [String]
@@ -10003,6 +10182,7 @@ extend type Query {
 extend type Mutation {
   createVisitorStay(
     visitorId: String!
+    boothId: String!
     numOfDays: Float!
     stayReason: String
     stayAllowedBy: String
@@ -10029,80 +10209,6 @@ extend type Mutation {
   @checkPermissions(permissions: [SECURITY_EDIT_VISITORS])
 }
 
-type VisitorTokenType {
-  _id: String
-  visitorId: String
-  # 'bag' | 'parking'
-  tokenType: String
-  tokenNumber: String
-  baggageDetails: String
-  # 'bicycle' | 'motorcycle' | 'car' (parking tokens only)
-  vehicleType: String
-  registrationNumber: String
-  # 'issued' | 'returned' | 'cancelled'
-  status: String
-  issuedAt: String
-  issuedBy: String
-  returnedAt: String
-  returnedBy: String
-  cancelledAt: String
-  cancelledBy: String
-
-  refVisitor: PersonType
-
-  createdAt: String
-  createdBy: String
-  updatedAt: String
-  updatedBy: String
-}
-
-extend type Query {
-  # The outstanding token with this type and number, with the visitor holding it.
-  securityVisitorByToken(tokenType: String!, tokenNumber: String!): VisitorTokenType
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
-
-  issuedVisitorTokensByVisitorId(visitorId: String!): [VisitorTokenType]
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
-
-  # Every outstanding token of one type, the one issued longest ago first.
-  outstandingVisitorTokens(tokenType: String!): [VisitorTokenType]
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
-
-  # Every token the visitor has been issued, returned ones included, newest first.
-  visitorTokensByVisitorId(visitorId: String!): [VisitorTokenType]
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
-}
-
-extend type Mutation {
-  issueBagToken(
-    visitorId: String!
-    tokenNumber: String!
-    baggageDetails: String
-  ): VisitorTokenType
-  @checkPermissions(permissions: [SECURITY_ISSUE_BAGGAGE_TOKEN])
-
-  issueParkingToken(
-    visitorId: String!
-    tokenNumber: String!
-    vehicleType: String!
-    registrationNumber: String
-  ): VisitorTokenType
-  @checkPermissions(permissions: [SECURITY_ISSUE_PARKING_TOKEN])
-
-  returnBagToken(_id: String!): VisitorTokenType
-  @checkPermissions(permissions: [SECURITY_ISSUE_BAGGAGE_TOKEN])
-
-  returnParkingToken(_id: String!): VisitorTokenType
-  @checkPermissions(permissions: [SECURITY_ISSUE_PARKING_TOKEN])
-
-  # Voids a token issued by mistake; it stays in the history as cancelled.
-  cancelBagToken(_id: String!): VisitorTokenType
-  @checkPermissions(permissions: [SECURITY_ISSUE_BAGGAGE_TOKEN])
-
-  cancelParkingToken(_id: String!): VisitorTokenType
-  @checkPermissions(permissions: [SECURITY_ISSUE_PARKING_TOKEN])
-}
-
 input VisitorFilter {
   name: String
   cnicNumber: String
@@ -10121,6 +10227,26 @@ input VisitorFilter {
 type PagedVisitorType {
   totalResults: Int
   data: [PersonType]
+}
+
+# What was read from a photo or scan of the front of a CNIC. OCR makes mistakes, so these are
+# suggestions for the operator to check.
+type IdCardReadResultType {
+  # One of the IdCardReadStatus values: read | no_text | invalid_image | error
+  status: String
+  # Every line read, top to bottom.
+  textLines: [String]
+  # As printed: 12345-1234567-1.
+  identityNumber: String
+  name: String
+  fatherName: String
+  husbandName: String
+  # M, F or X.
+  gender: String
+  # ISO dates, YYYY-MM-DD.
+  dateOfBirth: String
+  dateOfIssue: String
+  dateOfExpiry: String
 }
 
 type FaceVectorResultType {
@@ -10150,6 +10276,15 @@ extend type Query {
   # Deliberately does not search, so the capture dialog can report a bad photo and let the
   # operator retake without leaving the dialog.
   securityFaceVectorFromImage(imageData: String!): FaceVectorResultType
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+
+  # Reads the fields off a visitor's CNIC, so the operator can search by its identity number.
+  securityReadIdCard(imageData: String!): IdCardReadResultType
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+
+  # Reads the QR code (a barcode on older cards) off a printed visitor card or night stay card:
+  # the record's _id, or null when neither could be read.
+  securityReadCardBarcode(imageData: String!): String
   @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
   # Step two - matches an already-computed vector against everyone who has one.

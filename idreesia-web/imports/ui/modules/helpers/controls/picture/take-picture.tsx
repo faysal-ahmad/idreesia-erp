@@ -1,6 +1,6 @@
 import React, { Component, Fragment, type ReactNode } from 'react';
 import dayjs from 'dayjs';
-import { InstagramOutlined } from '@ant-design/icons';
+import { CameraOutlined, InstagramOutlined } from '@ant-design/icons';
 
 import type { AttachmentCategoryValue } from 'meteor/idreesia-common/constants';
 import { getLoginHeaders, getUploadUrl } from 'meteor/idreesia-common/utilities';
@@ -31,7 +31,6 @@ interface Props {
 
 interface State {
   showForm: boolean;
-  hasCapture: boolean;
 }
 
 interface UploadPayload {
@@ -43,21 +42,16 @@ interface UploadPayload {
 export default class TakePicture extends Component<Props, State> {
   state = {
     showForm: false,
-    hasCapture: false,
   };
 
   pictureForm: TakePictureForm | null = null;
 
   updatePicture = () => {
-    this.setState({ showForm: true, hasCapture: false });
+    this.setState({ showForm: true });
   };
 
   handlePictureFormCancelled = () => {
-    this.setState({ showForm: false, hasCapture: false });
-  };
-
-  handleCaptureChange = (imageSrc: string | null) => {
-    this.setState({ hasCapture: Boolean(imageSrc) });
+    this.setState({ showForm: false });
   };
 
   uploadAttachment = ({ name, mimeType, data }: UploadPayload) =>
@@ -75,11 +69,13 @@ export default class TakePicture extends Component<Props, State> {
       }),
     }).then((response: Response) => response.json());
 
-  handlePictureFormSaved = () => {
+  // Captures the photo and hands it over (or uploads it) straight away; there is no review step.
+  handleCapture = () => {
     const { onPictureTaken, onPictureCaptured } = this.props;
-    this.setState({ showForm: false, hasCapture: false });
-    let data = this.pictureForm?.state.imageSrc;
+    let data = this.pictureForm?.capture();
+    // Nothing to capture until the camera has started streaming.
     if (!data) return;
+    this.setState({ showForm: false });
 
     const timestamp = dayjs();
 
@@ -107,7 +103,7 @@ export default class TakePicture extends Component<Props, State> {
 
   render() {
     const { disabled = false, buttonText = 'Take Picture', renderTrigger } = this.props;
-    const { showForm, hasCapture } = this.state;
+    const { showForm } = this.state;
 
     return (
       <Fragment>
@@ -124,17 +120,16 @@ export default class TakePicture extends Component<Props, State> {
           open={showForm}
           title={buttonText}
           width={750}
-          okText="Save"
-          okButtonProps={{ disabled: !hasCapture }}
+          okText="Capture Photo"
+          okButtonProps={{ icon: <CameraOutlined /> }}
           destroyOnHidden
-          onOk={this.handlePictureFormSaved}
+          onOk={this.handleCapture}
           onCancel={this.handlePictureFormCancelled}
         >
           <TakePictureForm
             ref={(form) => {
               this.pictureForm = form;
             }}
-            onCaptureChange={this.handleCaptureChange}
           />
         </Modal>
       </Fragment>

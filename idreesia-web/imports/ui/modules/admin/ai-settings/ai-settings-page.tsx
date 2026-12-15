@@ -9,9 +9,9 @@ import {
   Form,
   Input,
   InputNumber,
-  Select,
   Space,
   Spin,
+  Tabs,
 } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
@@ -20,6 +20,7 @@ import { useBreadcrumbs, useLoggedInUser } from 'meteor/idreesia-common/hooks/co
 import type { HrAiSettingsInput } from 'meteor/idreesia-common/types/client-operations';
 import { FormButtonsSaveCancel } from '/imports/ui/modules/helpers/fields';
 
+import AiModuleSettings from './ai-module-settings';
 import AiUsageSummary from './ai-usage-summary';
 import { HR_AI_SETTINGS, UPDATE_HR_AI_SETTINGS } from './gql';
 
@@ -28,9 +29,10 @@ type Values = HrAiSettingsInput;
 const stripTypename = <T,>(value: T): T => JSON.parse(JSON.stringify(value), (key, v) => (key === '__typename' ? undefined : v));
 
 /**
- * Admin → Configuration → AI Settings: which DigitalOcean models the HR AI
- * features use and what they cost, the monthly budgets and the query limits.
- * Below the form, this month's spend.
+ * Admin → Configuration → AI Settings, in tabs. Shared: the DigitalOcean models
+ * and what they cost, the monthly budgets both HR modules spend from, and this
+ * month's spend. HR - Employees and HR - Karkuns: each module's own model picks,
+ * query limits and output limits. One form: Save saves all three tabs.
  */
 const AiSettingsPage = () => {
   useBreadcrumbs(['Admin', 'Configuration', 'AI Settings']);
@@ -41,6 +43,7 @@ const AiSettingsPage = () => {
 
   const [form] = Form.useForm<Values>();
   const [touched, setTouched] = useState(false);
+  const [activeTab, setActiveTab] = useState('shared');
   const { data, loading } = useQuery(HR_AI_SETTINGS);
   const [updateSettings, { loading: saving }] = useMutation(UPDATE_HR_AI_SETTINGS);
   const settings = data?.hrAiSettings;
@@ -83,7 +86,7 @@ const AiSettingsPage = () => {
 
   const money = { min: 0, max: 10000, step: 1, precision: 2, prefix: '$', style: { width: 160 } };
 
-  const sections = [
+  const sharedSections = [
     {
       key: 'models',
       label: 'Models',
@@ -171,17 +174,6 @@ const AiSettingsPage = () => {
               </>
             )}
           </Form.List>
-          <div className="ai-settings-model-picks">
-            <Form.Item name="assistantModel" label="Assistant model" rules={[{ required: true }]}>
-              <Select options={modelOptions} disabled={!canManage} />
-            </Form.Item>
-            <Form.Item name="draftingModel" label="Drafting model" rules={[{ required: true }]}>
-              <Select options={modelOptions} disabled={!canManage} />
-            </Form.Item>
-            <Form.Item name="sopRulesModel" label="SOP rules model" rules={[{ required: true }]}>
-              <Select options={modelOptions} disabled={!canManage} />
-            </Form.Item>
-          </div>
         </>
       ),
     },
@@ -218,37 +210,6 @@ const AiSettingsPage = () => {
       ),
     },
     {
-      key: 'limits',
-      label: 'Query limits',
-      forceRender: true,
-      children: (
-        <>
-          <Form.Item
-            name="maxToolCallsPerTurn"
-            label="Queries per question"
-            extra="Most queries the assistant may run to answer one question."
-            rules={[{ required: true }]}
-          >
-            <InputNumber min={1} max={20} precision={0} disabled={!canManage} style={{ width: 120 }} />
-          </Form.Item>
-          <Form.Item name="queryTimeoutMs" label="Time limit per query" rules={[{ required: true }]}>
-            <InputNumber min={1000} max={30000} step={1000} precision={0} suffix="ms" disabled={!canManage} style={{ width: 160 }} />
-          </Form.Item>
-          <Form.Item name="queryRowLimit" label="Rows per query" rules={[{ required: true }]}>
-            <InputNumber min={10} max={1000} precision={0} disabled={!canManage} style={{ width: 120 }} />
-          </Form.Item>
-          <Form.Item
-            name="maxConcurrentQueries"
-            label="Queries at once"
-            extra="AI queries share the database with the ERP, so keep this low."
-            rules={[{ required: true }]}
-          >
-            <InputNumber min={1} max={10} precision={0} disabled={!canManage} style={{ width: 120 }} />
-          </Form.Item>
-        </>
-      ),
-    },
-    {
       key: 'usage',
       label: 'Usage',
       children: <AiUsageSummary />,
@@ -262,12 +223,42 @@ const AiSettingsPage = () => {
         layout="vertical"
         className="ai-settings-form"
         onFinish={handleFinish}
+        onFinishFailed={({ errorFields }) => {
+          // Show the tab with the first field that needs fixing.
+          const [first] = errorFields[0]?.name ?? [];
+          setActiveTab(first === 'employees' || first === 'karkuns' ? first : 'shared');
+        }}
         onValuesChange={() => setTouched(true)}
       >
-        <Collapse
-          className="visitor-form-sections"
-          defaultActiveKey={['models', 'budgets', 'limits', 'usage']}
-          items={sections}
+        <Tabs
+          activeKey={activeTab}
+          onChange={setActiveTab}
+          items={[
+            {
+              key: 'shared',
+              label: 'Shared',
+              forceRender: true,
+              children: (
+                <Collapse
+                  className="visitor-form-sections"
+                  defaultActiveKey={['models', 'budgets', 'usage']}
+                  items={sharedSections}
+                />
+              ),
+            },
+            {
+              key: 'employees',
+              label: 'HR - Employees',
+              forceRender: true,
+              children: <AiModuleSettings module="employees" modelOptions={modelOptions} canManage={canManage} />,
+            },
+            {
+              key: 'karkuns',
+              label: 'HR - Karkuns',
+              forceRender: true,
+              children: <AiModuleSettings module="karkuns" modelOptions={modelOptions} canManage={canManage} />,
+            },
+          ]}
         />
         <FormButtonsSaveCancel
           fullWidth

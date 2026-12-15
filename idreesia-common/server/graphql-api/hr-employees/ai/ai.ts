@@ -15,34 +15,52 @@ input HrAiModelInput {
   outputPricePerMillion: Float!
 }
 
-type HrAiSettingsType {
-  models: [HrAiModelType]
+# One HR module's own AI settings (HR - Employees or HR - Karkuns).
+type HrAiModuleSettingsType {
   assistantModel: String
   draftingModel: String
   sopRulesModel: String
-  monthlyBudgetUsd: Float
-  userMonthlyBudgetUsd: Float
-  budgetWarningPercent: Int
   maxToolCallsPerTurn: Int
   queryTimeoutMs: Int
   queryRowLimit: Int
   maxConcurrentQueries: Int
+  assistantMaxTokens: Int
+  draftingMaxTokens: Int
+  sopRulesMaxTokens: Int
+}
+
+# The models and budgets both HR modules share, and each module's own settings.
+type HrAiSettingsType {
+  models: [HrAiModelType]
+  monthlyBudgetUsd: Float
+  userMonthlyBudgetUsd: Float
+  budgetWarningPercent: Int
+  employees: HrAiModuleSettingsType
+  karkuns: HrAiModuleSettingsType
   updatedAt: String
   updatedBy: String
 }
 
-input HrAiSettingsInput {
-  models: [HrAiModelInput!]!
+input HrAiModuleSettingsInput {
   assistantModel: String!
   draftingModel: String!
   sopRulesModel: String!
-  monthlyBudgetUsd: Float!
-  userMonthlyBudgetUsd: Float!
-  budgetWarningPercent: Int!
   maxToolCallsPerTurn: Int!
   queryTimeoutMs: Int!
   queryRowLimit: Int!
   maxConcurrentQueries: Int!
+  assistantMaxTokens: Int!
+  draftingMaxTokens: Int!
+  sopRulesMaxTokens: Int!
+}
+
+input HrAiSettingsInput {
+  models: [HrAiModelInput!]!
+  monthlyBudgetUsd: Float!
+  userMonthlyBudgetUsd: Float!
+  budgetWarningPercent: Int!
+  employees: HrAiModuleSettingsInput!
+  karkuns: HrAiModuleSettingsInput!
 }
 
 # Whether this server can run the AI features.

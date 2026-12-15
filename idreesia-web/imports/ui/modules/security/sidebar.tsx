@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { type History } from 'history';
+import { useQuery } from '@apollo/client/react';
 import {
   AlertOutlined,
   AuditOutlined,
@@ -9,67 +10,73 @@ import {
   CarOutlined,
   CreditCardOutlined,
   DashboardOutlined,
+  FileTextOutlined,
   FlagOutlined,
+  HomeOutlined,
   IdcardOutlined,
   LaptopOutlined,
   TagsOutlined,
   TeamOutlined,
   ToolOutlined,
   SafetyCertificateOutlined,
+  ShopOutlined,
   ShoppingOutlined,
-  UnorderedListOutlined,
   UserOutlined,
   VideoCameraOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
 
 import { useActiveModule } from 'meteor/idreesia-common/hooks/common';
+import { SecurityBoothTypes } from 'meteor/idreesia-common/constants/security';
 import { Menu } from 'antd';
 import SubModuleNames from './submodule-names';
 import { default as paths } from './submodule-paths';
+import { ALL_SECURITY_BOOTHS } from './setup/security-booths/gql';
 
 const IconStyle: CSSProperties = {
   fontSize: '20px',
 };
 
-const menuItems = [
+interface Booth {
+  _id: string;
+  name: string;
+  boothType: string;
+}
+
+const BOOTH_KEY_PREFIX = 'booth:';
+
+const boothIcon = (boothType: string) => {
+  if (boothType === SecurityBoothTypes.BAGGAGE_CARD) {
+    return <ShoppingOutlined style={IconStyle} />;
+  }
+  if (boothType === SecurityBoothTypes.PARKING_CARD) {
+    return <CarOutlined style={IconStyle} />;
+  }
+  return <IdcardOutlined style={IconStyle} />;
+};
+
+// Each booth gets its own registration link under Security Booths, which is left out
+// while there are no booths (or the user can't see them).
+const buildMenuItems = (booths: Booth[]) => [
   {
     key: 'visitors',
     icon: <TeamOutlined style={IconStyle} />,
     label: 'Visitors',
-    children: [
-      {
-        key: 'visitor-registration',
-        icon: <IdcardOutlined style={IconStyle} />,
-        label: 'Registration',
-      },
-      {
-        key: 'visitor-list',
-        icon: <UnorderedListOutlined style={IconStyle} />,
-        label: 'Visitor List',
-      },
-      {
-        key: 'visitor-card-verification',
-        icon: <BarcodeOutlined style={IconStyle} />,
-        label: 'Card Verification',
-      },
-      {
-        key: 'visitor-report',
-        icon: <BookOutlined style={IconStyle} />,
-        label: 'Visitor Report',
-      },
-      {
-        key: 'baggage-report',
-        icon: <ShoppingOutlined style={IconStyle} />,
-        label: 'Baggage Report',
-      },
-      {
-        key: 'parking-report',
-        icon: <CarOutlined style={IconStyle} />,
-        label: 'Parking Report',
-      },
-    ],
   },
+  ...(booths.length > 0
+    ? [
+        {
+          key: 'booths',
+          icon: <ShopOutlined style={IconStyle} />,
+          label: 'Security Booths',
+          children: booths.map(booth => ({
+            key: `${BOOTH_KEY_PREFIX}${booth._id}`,
+            icon: boothIcon(booth.boothType),
+            label: booth.name,
+          })),
+        },
+      ]
+    : []),
   {
     key: 'security-cards',
     icon: <CreditCardOutlined style={IconStyle} />,
@@ -84,6 +91,28 @@ const menuItems = [
         key: 'security-cards-employees',
         icon: <UserOutlined style={IconStyle} />,
         label: 'Employees',
+      },
+    ],
+  },
+  {
+    key: 'security-reports',
+    icon: <FileTextOutlined style={IconStyle} />,
+    label: 'Security Reports',
+    children: [
+      {
+        key: 'visitor-report',
+        icon: <BookOutlined style={IconStyle} />,
+        label: 'Visitor Report',
+      },
+      {
+        key: 'baggage-report',
+        icon: <ShoppingOutlined style={IconStyle} />,
+        label: 'Baggage Report',
+      },
+      {
+        key: 'parking-report',
+        icon: <CarOutlined style={IconStyle} />,
+        label: 'Parking Report',
       },
     ],
   },
@@ -159,6 +188,11 @@ const menuItems = [
     label: 'Administration',
     children: [
       {
+        key: 'security-booths',
+        icon: <HomeOutlined style={IconStyle} />,
+        label: 'Security Booths',
+      },
+      {
         key: 'permissions',
         icon: <SafetyCertificateOutlined style={IconStyle} />,
         label: 'Permissions',
@@ -204,42 +238,26 @@ const menuRouteMatches: MenuRouteMatch[] = [
     matches: (pathname) => isPath(pathname, paths.eventCardVerificationPath),
   },
   {
-    key: 'visitor-list',
-    openKeys: ['visitors'],
-    subModuleName: SubModuleNames.visitorList,
-    matches: (pathname) =>
-      isPath(pathname, paths.visitorRegistrationListPath) ||
-      pathname === paths.visitorRegistrationNewFormPath ||
-      (pathname.startsWith(`${paths.visitorRegistrationPath}/`) &&
-        !isPath(pathname, paths.visitorRegistrationListPath)),
-  },
-  {
-    key: 'visitor-registration',
-    openKeys: ['visitors'],
-    subModuleName: SubModuleNames.visitorRegistration,
-    matches: (pathname) => pathname === paths.visitorRegistrationPath,
-  },
-  {
-    key: 'visitor-card-verification',
-    openKeys: ['visitors'],
-    subModuleName: SubModuleNames.visitorCardVerification,
-    matches: (pathname) => isPath(pathname, paths.visitorCardVerificationPath),
+    key: 'visitors',
+    openKeys: [],
+    subModuleName: SubModuleNames.visitors,
+    matches: (pathname) => isPath(pathname, paths.visitorsPath),
   },
   {
     key: 'visitor-report',
-    openKeys: ['visitors'],
+    openKeys: ['security-reports'],
     subModuleName: SubModuleNames.visitorReport,
     matches: (pathname) => isPath(pathname, paths.visitorReportPath),
   },
   {
     key: 'baggage-report',
-    openKeys: ['visitors'],
+    openKeys: ['security-reports'],
     subModuleName: SubModuleNames.baggageReport,
     matches: (pathname) => isPath(pathname, paths.baggageReportPath),
   },
   {
     key: 'parking-report',
-    openKeys: ['visitors'],
+    openKeys: ['security-reports'],
     subModuleName: SubModuleNames.parkingReport,
     matches: (pathname) => isPath(pathname, paths.parkingReportPath),
   },
@@ -309,10 +327,26 @@ const menuRouteMatches: MenuRouteMatch[] = [
     subModuleName: SubModuleNames.auditLogs,
     matches: (pathname) => isPath(pathname, paths.auditLogsPath),
   },
+  {
+    key: 'security-booths',
+    openKeys: ['administration'],
+    subModuleName: SubModuleNames.securityBooths,
+    matches: (pathname) => isPath(pathname, paths.securityBoothsPath),
+  },
 ];
 
-const resolveMenuFromPath = (pathname: string): MenuRouteMatch | null =>
-  menuRouteMatches.find((entry) => entry.matches(pathname)) ?? null;
+const boothRouteMatches = (booths: Booth[]): MenuRouteMatch[] =>
+  booths.map(booth => ({
+    key: `${BOOTH_KEY_PREFIX}${booth._id}`,
+    openKeys: ['booths'],
+    subModuleName: SubModuleNames.boothRegistration,
+    matches: (pathname) => pathname === paths.boothRegistrationPath(booth),
+  }));
+
+const resolveMenuFromPath = (
+  pathname: string,
+  routeMatches: MenuRouteMatch[]
+): MenuRouteMatch | null => routeMatches.find((entry) => entry.matches(pathname)) ?? null;
 
 const sameKeySet = (a: string[], b: string[]) => {
   if (a.length !== b.length) return false;
@@ -325,6 +359,22 @@ const Sidebar = ({ history }: SidebarProps) => {
   const [pathname, setPathname] = useState(history.location.pathname);
   const [openKeys, setOpenKeys] = useState<string[]>([]);
 
+  const { data: boothsData } = useQuery(ALL_SECURITY_BOOTHS);
+  const booths = useMemo(
+    () =>
+      (boothsData?.allSecurityBooths ?? []).flatMap(booth =>
+        booth?._id && booth.name && booth.boothType
+          ? [{ _id: booth._id, name: booth.name, boothType: booth.boothType }]
+          : []
+      ),
+    [boothsData]
+  );
+  const menuItems = useMemo(() => buildMenuItems(booths), [booths]);
+  const routeMatches = useMemo(
+    () => [...boothRouteMatches(booths), ...menuRouteMatches],
+    [booths]
+  );
+
   useEffect(() => {
     const unlisten = history.listen((location) => {
       setPathname(location.pathname);
@@ -333,8 +383,8 @@ const Sidebar = ({ history }: SidebarProps) => {
   }, [history]);
 
   const activeMenu = useMemo(
-    () => resolveMenuFromPath(pathname),
-    [pathname]
+    () => resolveMenuFromPath(pathname, routeMatches),
+    [pathname, routeMatches]
   );
 
   useEffect(() => {
@@ -355,6 +405,12 @@ const Sidebar = ({ history }: SidebarProps) => {
   };
 
   const handleMenuItemSelected = ({ key }: MenuClickInfo) => {
+    if (key.startsWith(BOOTH_KEY_PREFIX)) {
+      const booth = booths.find(b => `${BOOTH_KEY_PREFIX}${b._id}` === key);
+      if (booth) history.push(paths.boothRegistrationPath(booth));
+      return;
+    }
+
     switch (key) {
       case 'events':
         history.push(paths.eventsPath);
@@ -376,16 +432,8 @@ const Sidebar = ({ history }: SidebarProps) => {
         history.push(paths.eventCardVerificationPath);
         break;
 
-      case 'visitor-registration':
-        history.push(paths.visitorRegistrationPath);
-        break;
-
-      case 'visitor-list':
-        history.push(paths.visitorRegistrationListPath);
-        break;
-
-      case 'visitor-card-verification':
-        history.push(paths.visitorCardVerificationPath);
+      case 'visitors':
+        history.push(paths.visitorsPath);
         break;
 
       case 'security-cards-karkuns':
@@ -418,6 +466,10 @@ const Sidebar = ({ history }: SidebarProps) => {
 
       case 'audit-logs':
         history.push(paths.auditLogsPath);
+        break;
+
+      case 'security-booths':
+        history.push(paths.securityBoothsPath);
         break;
 
       case 'visitor-report':

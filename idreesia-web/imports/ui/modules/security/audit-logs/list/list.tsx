@@ -85,7 +85,7 @@ const List = ({ history, location }: ListProps) => {
     const { entityId: _entityId, entityType, operationType } = auditLog;
     if (entityType === EntityType.VISITOR && _entityId) {
       return (
-        <Link to={paths.visitorRegistrationEditFormPath(_entityId)}>
+        <Link to={paths.visitorsEditFormPath(_entityId)}>
           {`${EntityTypeDisplayNames[entityType]} [${OperationTypeDisplayName[operationType ?? '']}]`}
         </Link>
       );

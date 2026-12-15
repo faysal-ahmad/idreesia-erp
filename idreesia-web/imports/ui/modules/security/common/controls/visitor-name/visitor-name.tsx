@@ -47,7 +47,7 @@ const VisitorName = ({ visitor, additionalInfo, onVisitorNameClicked }: VisitorN
       {visitor.name}
     </div>
   ) : (
-    <Link to={`${paths.visitorRegistrationPath}/${visitor._id}`}>
+    <Link to={paths.visitorsEditFormPath(visitor._id)}>
       {visitor.name}
     </Link>
   );

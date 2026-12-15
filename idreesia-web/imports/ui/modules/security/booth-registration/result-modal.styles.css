@@ -1,0 +1,11 @@
+/*
+ * Security booth pages - the Search Results dialog.
+ * Loaded from client/main.tsx (do not import from the booth pages' .tsx).
+ */
+
+/* One row of cards; more than fit the dialog's width scroll sideways instead of wrapping. */
+.visitor-result-modal .visitor-result-tiles {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}

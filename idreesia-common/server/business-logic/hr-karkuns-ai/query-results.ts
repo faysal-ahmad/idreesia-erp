@@ -5,7 +5,7 @@ import {
   HR_KARKUN_AI_QUERY_RESULT_RETENTION_HOURS,
   HrKarkunAiFeature,
 } from 'meteor/idreesia-common/constants/hr/karkun-ai';
-import { getHrAiSettings } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
+import { getHrKarkunAiSettings } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
 import { isAiDbConfigured } from 'meteor/idreesia-common/server/ai/ai-db';
 import { emptyLlmUsage } from 'meteor/idreesia-common/server/ai/llm-client';
 import {
@@ -87,7 +87,7 @@ export const queryResultExpiresAt = (result: Pick<KarkunAiQueryResultDocument, '
 
 /** Data queries need the read-only connection. */
 async function requireQueries() {
-  const settings = await getHrAiSettings();
+  const settings = await getHrKarkunAiSettings();
   if (!isAiDbConfigured()) {
     throw aiError('Data queries are not configured on this server.', 'NOT_CONFIGURED');
   }

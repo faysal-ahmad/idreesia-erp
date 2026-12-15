@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { People } from 'meteor/idreesia-common/server/collections/common';
 import {
   VisitorStays,
-  VisitorTokens,
+  VisitorCards,
 } from 'meteor/idreesia-common/server/collections/security';
 
 import { getVisitorReport } from './visitor-report';
@@ -33,18 +33,17 @@ const addStay = (
     ...extra,
   });
 
-const addToken = (
+const addCard = (
   _id: string,
   visitorId: string,
-  tokenType: 'bag' | 'parking',
+  cardType: 'baggage' | 'parking',
   issuedAt: string,
   returnedAt?: string
 ) =>
-  (VisitorTokens.rawCollection() as any).insertOne({
+  (VisitorCards.rawCollection() as any).insertOne({
     _id,
     visitorId,
-    tokenType,
-    tokenNumber: _id.toUpperCase(),
+    cardType,
     status: returnedAt ? 'returned' : 'issued',
     issuedAt: day(issuedAt),
     issuedBy: 'u1',
@@ -59,19 +58,19 @@ beforeEach(async () => {
   await addVisitor('v2', 'Sara Bibi', 'Karachi');
   await addVisitor('v3', 'Omar Farooq', 'Lahore');
 
-  // v1: a stay, a bag and a parking token, all in mid-January.
+  // v1: a stay, a baggage and a parking card, all in mid-January.
   await addStay('s1', 'v1', '2024-01-10', '2024-01-11', { stayReason: 'team-visit' });
-  await addToken('b1', 'v1', 'bag', '2024-01-10');
-  await addToken('p1', 'v1', 'parking', '2024-01-10', '2024-01-11');
-  // v2: only a bag token, issued earlier and still out.
-  await addToken('b2', 'v2', 'bag', '2024-01-01');
-  // v3: a cancelled stay and a parking token returned before the range.
+  await addCard('b1', 'v1', 'baggage', '2024-01-10');
+  await addCard('p1', 'v1', 'parking', '2024-01-10', '2024-01-11');
+  // v2: only a baggage card, issued earlier and still out.
+  await addCard('b2', 'v2', 'baggage', '2024-01-01');
+  // v3: a cancelled stay and a parking card returned before the range.
   await addStay('s3', 'v3', '2024-01-10', '2024-01-10', { cancelledDate: day('2024-01-09') });
-  await addToken('p3', 'v3', 'parking', '2024-01-01', '2024-01-02');
+  await addCard('p3', 'v3', 'parking', '2024-01-01', '2024-01-02');
 });
 
 describe('getVisitorReport', () => {
-  it('puts each visitor on one row with their stays and tokens', async () => {
+  it('puts each visitor on one row with their stays and cards', async () => {
     const { data, totalResults } = await getVisitorReport(
       'startDate=10-01-2024&endDate=11-01-2024'
     );
@@ -79,14 +78,14 @@ describe('getVisitorReport', () => {
     expect(totalResults).toBe(2);
     const v1 = data.find(row => row._id === 'v1');
     expect(v1?.stays.map((stay: any) => stay._id)).toEqual(['s1']);
-    expect(v1?.bagTokens.map((token: any) => token._id)).toEqual(['b1']);
-    expect(v1?.parkingTokens.map((token: any) => token._id)).toEqual(['p1']);
+    expect(v1?.baggageCards.map((card: any) => card._id)).toEqual(['b1']);
+    expect(v1?.parkingCards.map((card: any) => card._id)).toEqual(['p1']);
     expect((v1?.visitor as any).sharedData.name).toBe('Ali Khan');
   });
 
-  it('counts tokens that were out during the range, and leaves cancelled stays out', async () => {
-    // v2's token was issued before the range and is still out; v3's stay is
-    // cancelled and its token came back before the range.
+  it('counts cards that were out during the range, and leaves cancelled stays out', async () => {
+    // v2's card was issued before the range and is still out; v3's stay is
+    // cancelled and its card came back before the range.
     expect(await visitorIds('startDate=10-01-2024&endDate=11-01-2024')).toEqual(
       expect.arrayContaining(['v1', 'v2'])
     );
@@ -96,7 +95,7 @@ describe('getVisitorReport', () => {
   it('filters by activity', async () => {
     expect(await visitorIds('activities=parking')).toEqual(['v1', 'v3']);
     expect(await visitorIds('activities=stay')).toEqual(['v1']);
-    expect((await visitorIds('activities=bag,stay')).sort()).toEqual(['v1', 'v2']);
+    expect((await visitorIds('activities=baggage,stay')).sort()).toEqual(['v1', 'v2']);
   });
 
   it('requires a matching stay when filtering by stay reason', async () => {

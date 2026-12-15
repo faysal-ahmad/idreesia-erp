@@ -8,7 +8,7 @@ interface ListContainerProps {
   showNewButton?: boolean;
   showDutyColumn?: boolean;
   showActionsColumn?: boolean;
-  visitor: CardVisitor;
+  visitor?: CardVisitor;
 }
 
 interface ListContainerState {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { Form } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
@@ -23,6 +23,7 @@ import {
 import { StayReasons } from 'meteor/idreesia-common/constants/security';
 import { getDutyShiftCascaderData } from '/imports/ui/modules/helpers/duty-shift-data';
 
+import { IssuingBoothContext } from '/imports/ui/modules/security/visitor-cards';
 import { CREATE_VISITOR_STAY } from './gql';
 
 type MSDuty = NonNullable<NonNullable<ReferenceMsDutiesQuery['referenceMsDuties']>[number]>;
@@ -42,6 +43,7 @@ interface NewFormProps {
 }
 
 const NewForm = ({ visitorId, handleAddItem }: NewFormProps) => {
+  const boothId = useContext(IssuingBoothContext);
   const { referenceMsDuties: allMSDuties, referenceMsDutiesLoading: allMSDutiesLoading } =
     useReferenceMsDuties();
   const { referenceDutyShifts: allDutyShifts, referenceDutyShiftsLoading: allDutyShiftsLoading } =
@@ -51,7 +53,7 @@ const NewForm = ({ visitorId, handleAddItem }: NewFormProps) => {
   const [createVisitorStay, { loading: creating }] = useMutation(
     CREATE_VISITOR_STAY,
     {
-      refetchQueries: ['visitorStaysPagedVisitorStays'],
+      refetchQueries: ['visitorStaysPagedVisitorStays', 'recentVisitorStaysByBoothId'],
       awaitRefetchQueries: true,
     }
   );
@@ -62,11 +64,13 @@ const NewForm = ({ visitorId, handleAddItem }: NewFormProps) => {
     stayAllowedBy,
     dutyIdShiftId,
   }: NewFormValues) => {
-    if (creating) return;
+    // Stays are only added on a booth's page.
+    if (creating || !boothId) return;
 
     createVisitorStay({
       variables: {
         visitorId,
+        boothId,
         numOfDays,
         stayReason,
         stayAllowedBy,

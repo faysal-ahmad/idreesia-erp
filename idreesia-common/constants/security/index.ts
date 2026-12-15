@@ -6,15 +6,16 @@ export type {
   SecurityPermissionInfo,
 } from './permission-catalog';
 export {
-  VisitorTokenTypes,
-  VisitorTokenStatus,
+  VisitorCardTypes,
+  VisitorCardStatus,
   VehicleTypes,
   VehicleTypeNames,
   RegisteredVehicleTypes,
-  normalizeTokenNumber,
-} from './visitor-tokens';
+} from './visitor-cards';
 export type {
-  VisitorTokenTypeValue,
-  VisitorTokenStatusValue,
+  VisitorCardTypeValue,
+  VisitorCardStatusValue,
   VehicleTypeValue,
-} from './visitor-tokens';
+} from './visitor-cards';
+export { SecurityBoothTypes, SecurityBoothTypeNames } from './booth-types';
+export type { SecurityBoothTypeValue } from './booth-types';

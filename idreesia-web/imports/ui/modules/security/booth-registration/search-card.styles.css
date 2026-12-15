@@ -1,0 +1,71 @@
+/*
+ * Security booth pages - the Search Card section under the search form, and the dialog that
+ * shows the card its QR code belongs to.
+ * Loaded from client/main.tsx (do not import from the booth pages' .tsx).
+ */
+
+/*
+ * The dialog: the printed card, the visitor, then the details taking the rest. The columns are
+ * equally tall, so the dividers between them run the full height.
+ */
+.search-card-layout {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+}
+
+.search-card-printed {
+  flex: 0 0 360px;
+  width: 360px;
+}
+
+.search-card-visitor,
+.search-card-details {
+  padding-left: 24px;
+  border-left: 1px solid #d0d5dd;
+}
+
+/* 220px for the visitor, plus the divider and its padding. */
+.search-card-visitor {
+  box-sizing: border-box;
+  flex: 0 0 245px;
+  width: 245px;
+}
+
+.search-card-details {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.search-card-details-row {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.search-card-details-row:last-child {
+  border-bottom: none;
+}
+
+.search-card-details-row dt {
+  flex: 0 0 96px;
+  color: #667085;
+}
+
+.search-card-details-row dd {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.search-card-details-by {
+  color: #667085;
+  font-size: 12px;
+}
+
+.search-card-photo {
+  border-radius: 4px;
+  object-fit: cover;
+}

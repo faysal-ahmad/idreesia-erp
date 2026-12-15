@@ -21,12 +21,19 @@ import {
   EventKarkunsPrintList,
 } from './event-karkuns';
 import {
-  VisitorRegistrationScanForm,
+  SecurityBoothsEditForm,
+  SecurityBoothsList,
+} from './setup/security-booths';
+import {
+  BaggageBoothRegistration,
+  NightStayBoothRegistration,
+  ParkingBoothRegistration,
+} from './booth-registration';
+import {
   VisitorRegistrationNewForm,
   VisitorRegistrationEditForm,
   VisitorRegistrationList,
 } from './visitor-registeration';
-import { VisitorCardVerificationForm } from './visitor-stays';
 import {
   SecurityCardsEmployeeCards,
   SecurityCardsEmployeesList,
@@ -38,7 +45,7 @@ import {
 import { PermissionsPage } from './permissions';
 import { AuditLogsList } from './audit-logs';
 import { VisitorReport } from './visitor-report';
-import { BaggageReport, ParkingReport } from './token-reports';
+import { BaggageReport, ParkingReport } from './card-reports';
 import {
   SecurityServerAlertsList,
   SecurityServerChannelsList,
@@ -67,26 +74,17 @@ const Router = () => (
       component={EventCardVerificationForm}
     />
 
-    <Route
-      path={paths.visitorRegistrationListPath}
-      component={VisitorRegistrationList}
+    <Route path={paths.visitorsNewFormPath} component={VisitorRegistrationNewForm} />
+    <Route path={paths.visitorsEditFormPath()} component={VisitorRegistrationEditForm} />
+    <Route path={paths.visitorsPath} component={VisitorRegistrationList} />
+    <Redirect exact from={`${paths.visitorRegistrationPath}/list`} to={paths.visitorsPath} />
+    <Redirect
+      from={`${paths.visitorRegistrationPath}/:visitorId`}
+      to={paths.visitorsEditFormPath()}
     />
-    <Route
-      path={paths.visitorRegistrationNewFormPath}
-      component={VisitorRegistrationNewForm}
-    />
-    <Route
-      path={paths.visitorRegistrationEditFormPath()}
-      component={VisitorRegistrationEditForm}
-    />
-    <Route
-      path={paths.visitorRegistrationPath}
-      component={VisitorRegistrationScanForm}
-    />
-    <Route
-      path={paths.visitorCardVerificationPath}
-      component={VisitorCardVerificationForm}
-    />
+    <Route path={paths.nightStayBoothPath()} component={NightStayBoothRegistration} />
+    <Route path={paths.baggageBoothPath()} component={BaggageBoothRegistration} />
+    <Route path={paths.parkingBoothPath()} component={ParkingBoothRegistration} />
     <Route path={paths.visitorReportPath} component={VisitorReport} />
     <Redirect from={paths.visitorStayReportPath} to={paths.visitorReportPath} />
     <Route path={paths.baggageReportPath} component={BaggageReport} />
@@ -117,6 +115,9 @@ const Router = () => (
     <Route path={paths.securityServerUsagePath} component={SecurityServerUsage} />
 
     <Route path={paths.permissionsPath} component={PermissionsPage} />
+
+    <Route path={paths.securityBoothsEditFormPath()} component={SecurityBoothsEditForm} />
+    <Route path={paths.securityBoothsPath} component={SecurityBoothsList} />
 
     <Route path={paths.auditLogsPath} component={AuditLogsList} />
 

@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { AuditOutlined, DeleteOutlined, HistoryOutlined, PlusCircleOutlined } from '@ant-design/icons';
+import { AuditOutlined, DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons';
 
 import { noop } from 'meteor/idreesia-common/utilities/lodash';
 import {
@@ -47,13 +47,11 @@ interface Props {
   showPhoneNumbersColumn?: boolean;
   showCityCountryColumn?: boolean;
   showDeleteAction?: boolean;
-  showStayHistoryAction?: boolean;
   showAuditLogsAction?: boolean;
   showKarkunCreateAction?: boolean;
   listHeader?: () => React.ReactNode;
   handleSelectItem?(record: PersonListItem): void;
   handleDeleteItem?(record: PersonListItem): void;
-  handleStayHistoryAction?(record: PersonListItem): void;
   handleAuditLogsAction?(record: PersonListItem): void;
   handleKarkunCreateAction?(record: PersonListItem): void;
   setPageParams(params: { pageIndex: string; pageSize: string; }): void;
@@ -75,13 +73,11 @@ const VIEWPORT_BOTTOM_GAP = 16;
 export default class PersonGeneralList extends Component<Props, State> {
   static defaultProps = {
     showDeleteAction: false,
-    showStayHistoryAction: false,
     showAuditLogsAction: false,
     showKarkunCreateAction: false,
 
     handleSelectItem: noop,
     handleDeleteItem: noop,
-    handleStayHistoryAction: noop,
     handleAuditLogsAction: noop,
     handleKarkunCreateAction: noop,
     listHeader: () => null,
@@ -245,25 +241,12 @@ export default class PersonGeneralList extends Component<Props, State> {
     render: (_text: unknown, record: PersonListItem) => {
       const {
         showDeleteAction,
-        showStayHistoryAction,
         showAuditLogsAction,
         showKarkunCreateAction,
         handleDeleteItem,
-        handleStayHistoryAction,
         handleAuditLogsAction,
         handleKarkunCreateAction,
       } = this.props;
-
-      const stayHistoryAction = showStayHistoryAction ? (
-        <Tooltip title="Stay History">
-          <HistoryOutlined
-            className="list-actions-icon"
-            onClick={() => {
-              handleStayHistoryAction?.(record);
-            }}
-          />
-        </Tooltip>
-      ) : null;
 
       const auditLogsAction = showAuditLogsAction ? (
         <Tooltip title="Audit Logs">
@@ -309,7 +292,6 @@ export default class PersonGeneralList extends Component<Props, State> {
 
       return (
         <div className="list-actions-column">
-          {stayHistoryAction}
           {auditLogsAction}
           {createAction}
           {deleteAction}
@@ -324,7 +306,6 @@ export default class PersonGeneralList extends Component<Props, State> {
       showPhoneNumbersColumn,
       showCityCountryColumn,
       showDeleteAction,
-      showStayHistoryAction,
       showAuditLogsAction,
       showKarkunCreateAction,
     } = this.props;
@@ -346,7 +327,6 @@ export default class PersonGeneralList extends Component<Props, State> {
 
     if (
       showDeleteAction ||
-      showStayHistoryAction ||
       showAuditLogsAction ||
       showKarkunCreateAction
     ) {

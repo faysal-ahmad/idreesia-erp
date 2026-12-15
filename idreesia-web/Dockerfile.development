@@ -2,7 +2,7 @@
 # published Linux prebuilt binaries for linux-x64 - no linux-arm64 build
 # exists, and it fails to compile from source against newer Node headers.
 # amd64 also matches what CI/production already run on, so no arch drift.
-FROM --platform=linux/amd64 node:26.13.1-trixie-slim
+FROM --platform=linux/amd64 node:26.15.0-trixie-slim
 EXPOSE 3000
 ENV TZ=Asia/Karachi
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
@@ -44,13 +44,13 @@ USER node
 # The installer can't write /usr/local/bin as a non-root user, so it installs
 # to $HOME/.meteor only, without erroring - put that on PATH ourselves.
 ENV PATH="/home/node/.meteor:${PATH}"
-# Pinned to match idreesia-web/.meteor/release: an unpinned install grabs
+# Pinned to match idreesia-web/.meteor/release (bump both together): an unpinned install grabs
 # whatever Meteor release is "latest" at build time, which drifts from the
 # project's pinned release over time. When that happens, "meteor yarn ..."
 # below auto-switches to the pinned release's tool version - one that never
 # had yarn installed into it via "meteor npm install -g yarn" - and fails
 # with "'yarn' is not a Meteor command".
-RUN curl "https://install.meteor.com/?release=3.6.1" | sh
+RUN curl "https://install.meteor.com/?release=3.6.3" | sh
 RUN meteor npm install -g yarn
 
 # node_modules/.meteor/local are volume-backed (see docker-compose.yml), so
@@ -64,9 +64,18 @@ RUN meteor npm install -g yarn
 # per input hash on every rebuild and never evicts old ones; since it lives in
 # a named volume it grew to ~20 GB. Prune entries untouched for 7+ days before
 # starting - anything still needed is just regenerated on the next build.
+#
+# Every meteor command runs from idreesia-web, the root install included
+# (via yarn's --cwd), never from /app. While "meteor run" is up, Meteor's
+# background updater can download a newer meteor-tool into ~/.meteor (the
+# container's own filesystem, so it survives a restart). Outside a project
+# directory the launcher picks the newest tool it has - which has no yarn -
+# so a "meteor yarn" from /app failed on the next restart with "'yarn' is
+# not a Meteor command". Inside idreesia-web, .meteor/release pins the tool
+# to the one yarn was installed into above.
 CMD export OPENCV_LIB_DIR="/usr/lib/$(gcc -print-multiarch)" && \
   { find /app/idreesia-web/.meteor/local/bundler-cache/linker -type f -mtime +7 -delete 2>/dev/null || true; } && \
-  meteor yarn install && \
   cd idreesia-web && \
+  meteor yarn --cwd .. install && \
   meteor yarn install && \
   meteor yarn start

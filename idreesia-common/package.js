@@ -11,6 +11,17 @@ Package.onUse(api => {
   api.addFiles('private/models/face_recognition_sface_2021dec.onnx', 'server', {
     isAsset: true,
   });
+  api.addFiles('private/models/text_detection_ppocrv4.onnx', 'server', {
+    isAsset: true,
+  });
+  api.addFiles(
+    'private/models/text_recognition_ppocrv5_en_48x320.onnx',
+    'server',
+    { isAsset: true }
+  );
+  api.addFiles('private/models/text_recognition_ppocrv5_en_dict.txt', 'server', {
+    isAsset: true,
+  });
 
   api.versionsFrom('3.5');
   api.use('ecmascript');

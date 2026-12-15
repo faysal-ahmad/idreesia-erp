@@ -4,6 +4,9 @@ export default gql`
 type VisitorStayType {
   _id: String
   visitorId: String
+  # The booth that issued its card, and the card's number, e.g. 'NS-2612-0042'.
+  boothId: String
+  cardNumber: String
   fromDate: String
   toDate: String
   numOfDays: Float
@@ -38,7 +41,15 @@ extend type Query {
   pagedVisitorStaysByVisitorId(visitorId: String!): PagedVisitorStayType
   @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
+  # The last 10 stays added at a booth, cancelled ones included, newest first.
+  recentVisitorStaysByBoothId(boothId: String!): [VisitorStayType]
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+
   visitorStayById(_id: String!): VisitorStayType
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+
+  # A stay by its card's number, e.g. 'NS-2612-0042', in any case.
+  visitorStayByNumber(cardNumber: String!): VisitorStayType
   @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
   distinctStayAllowedBy: [String]
@@ -48,6 +59,7 @@ extend type Query {
 extend type Mutation {
   createVisitorStay(
     visitorId: String!
+    boothId: String!
     numOfDays: Float!
     stayReason: String
     stayAllowedBy: String

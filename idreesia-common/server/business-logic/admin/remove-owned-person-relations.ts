@@ -1,7 +1,8 @@
 import { DutyDayAttendances, Teams } from 'meteor/idreesia-common/server/collections/hr';
 import { removePersonFromCommittees } from 'meteor/idreesia-common/server/business-logic/admin/committee';
-import { SecurityEventKarkuns, VisitorStays, VisitorTokens } from 'meteor/idreesia-common/server/collections/security';
+import { SecurityEventKarkuns, VisitorStays, VisitorCards } from 'meteor/idreesia-common/server/collections/security';
 import { AuditLogs } from 'meteor/idreesia-common/server/collections/common';
+import { removeVisitorCardImageFiles } from 'meteor/idreesia-common/server/business-logic/security/visitor-cards';
 
 // Removes the relation records owned by a person (the categories a person
 // can still have when they are hard deleted, since ownership of these is
@@ -17,6 +18,14 @@ import { AuditLogs } from 'meteor/idreesia-common/server/collections/common';
 // writes one more Audit Log entry for the delete operation itself after this
 // runs, so that final record is unaffected by this cleanup.
 export async function removeOwnedPersonRelations(personId: string): Promise<void> {
+  const cardImages = await VisitorCards.find(
+    {
+      visitorId: personId,
+      $or: [{ imageKey: { $exists: true } }, { returnedToImageKey: { $exists: true } }],
+    },
+    { fields: { imageKey: 1, returnedToImageKey: 1 } }
+  ).fetchAsync();
+
   await Promise.all([
     removePersonFromCommittees(personId),
     Teams.updateAsync(
@@ -30,8 +39,9 @@ export async function removeOwnedPersonRelations(personId: string): Promise<void
       { multi: true }
     ),
     VisitorStays.removeAsync({ visitorId: personId }),
-    VisitorTokens.removeAsync({ visitorId: personId }),
+    VisitorCards.removeAsync({ visitorId: personId }),
     SecurityEventKarkuns.removeAsync({ karkunId: personId }),
     AuditLogs.removeAsync({ entityId: personId }),
   ]);
+  await removeVisitorCardImageFiles(cardImages);
 }

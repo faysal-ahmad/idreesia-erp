@@ -49,7 +49,7 @@ vi.mock('meteor/idreesia-common/server/ai/llm-client', async importOriginal => (
 
 vi.mock('meteor/idreesia-common/server/business-logic/admin/system-settings', async importOriginal => {
   const actual = await importOriginal<typeof import('meteor/idreesia-common/server/business-logic/admin/system-settings')>();
-  return { ...actual, getHrAiSettings: async () => ({ ...actual.HR_AI_DEFAULTS, ...ai.settings }) };
+  return { ...actual, getHrKarkunAiSettings: async () => ({ ...actual.HR_AI_DEFAULTS, ...ai.settings }) };
 });
 
 const testDb = () => (MongoInternals as any).defaultRemoteCollectionDriver().mongo.client.db();

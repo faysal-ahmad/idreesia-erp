@@ -41,7 +41,7 @@ interface ListProps {
   showNewButton?: boolean;
   showDutyColumn?: boolean;
   showActionsColumn?: boolean;
-  // Adding a night stay and printing its token need the Add Night Stay
+  // Adding a night stay and printing its card need the Add Night Stay
   // permission.
   canAddNightStay: boolean;
   // Editing and cancelling a stay need the Edit Visitors permission.
@@ -51,8 +51,9 @@ interface ListProps {
   loading?: boolean;
   pagedVisitorStays?: PagedVisitorStays;
   // Already-loaded visitor data from whichever parent screen has it (the
-  // print card is prop-driven only; it runs no queries of its own).
-  visitor: CardVisitor;
+  // print card is prop-driven only; it runs no queries of its own). Needed
+  // only with the actions column, which is what opens the cards.
+  visitor?: CardVisitor;
 }
 
 interface ListState {
@@ -324,7 +325,7 @@ class List extends Component<ListProps, ListState> {
     const cardVisitorStay = data.find(({ _id }) => _id === visitorStayId);
 
     const card =
-      showCard && visitorStayId && cardVisitorStay ? (
+      showCard && visitor && visitorStayId && cardVisitorStay ? (
         <Modal
           closable={false}
           open={showCard}

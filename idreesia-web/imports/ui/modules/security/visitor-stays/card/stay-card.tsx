@@ -1,20 +1,10 @@
 import React, { Component, type CSSProperties } from 'react';
-import Barcode, { type Options as BarcodeOptions } from 'react-barcode';
 import dayjs from 'dayjs';
 import { find } from 'meteor/idreesia-common/utilities/lodash';
 
 import { Card } from 'antd';
 import { StayReasons } from 'meteor/idreesia-common/constants/security';
-
-const barcodeOptions: BarcodeOptions = {
-  width: 1,
-  height: 20,
-  format: 'CODE128B',
-  displayValue: false,
-  background: '#ffffff',
-  lineColor: '#000000',
-  margin: 5,
-};
+import { CardQrCode } from '/imports/ui/modules/security/visitor-cards';
 
 const HeadStyle: CSSProperties = {
   color: 'black',
@@ -46,6 +36,7 @@ interface Visitor {
 
 interface VisitorStay {
   _id?: string | null;
+  cardNumber?: string | null;
   fromDate?: string | null;
   toDate?: string | null;
   stayReason?: string | null;
@@ -150,7 +141,7 @@ export default class StayCard extends Component<StayCardProps> {
         ) : null}
         {dutyDetails}
         <div className="stay_card_item">
-          <Barcode value={visitorStay._id ?? ''} {...barcodeOptions} />
+          <CardQrCode value={visitorStay._id ?? ''} cardNumber={visitorStay.cardNumber} />
         </div>
         <div style={FooterStyle}>
           381 A-Block, Shah Rukn-e-Alam Colony, Multan<br />

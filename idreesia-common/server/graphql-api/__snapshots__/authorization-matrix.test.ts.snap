@@ -607,11 +607,11 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.cancelBagToken": [
+  "Mutation.cancelBaggageCard": [
     {
       "args": {
         "permissions": [
-          "SECURITY_ISSUE_BAGGAGE_TOKEN",
+          "SECURITY_ISSUE_BAGGAGE_CARD",
         ],
       },
       "directive": "checkPermissions",
@@ -717,11 +717,11 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.cancelParkingToken": [
+  "Mutation.cancelParkingCard": [
     {
       "args": {
         "permissions": [
-          "SECURITY_ISSUE_PARKING_TOKEN",
+          "SECURITY_ISSUE_PARKING_CARD",
         ],
       },
       "directive": "checkPermissions",
@@ -1694,6 +1694,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.createSecurityBooth": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.createSecurityEvent": [
     {
       "args": {
@@ -2311,21 +2321,21 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.issueBagToken": [
+  "Mutation.issueBaggageCard": [
     {
       "args": {
         "permissions": [
-          "SECURITY_ISSUE_BAGGAGE_TOKEN",
+          "SECURITY_ISSUE_BAGGAGE_CARD",
         ],
       },
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.issueParkingToken": [
+  "Mutation.issueParkingCard": [
     {
       "args": {
         "permissions": [
-          "SECURITY_ISSUE_PARKING_TOKEN",
+          "SECURITY_ISSUE_PARKING_CARD",
         ],
       },
       "directive": "checkPermissions",
@@ -3424,6 +3434,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.removeSecurityBooth": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.removeSecurityEvent": [
     {
       "args": {
@@ -3872,11 +3892,11 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.returnBagToken": [
+  "Mutation.returnBaggageCard": [
     {
       "args": {
         "permissions": [
-          "SECURITY_ISSUE_BAGGAGE_TOKEN",
+          "SECURITY_ISSUE_BAGGAGE_CARD",
         ],
       },
       "directive": "checkPermissions",
@@ -3912,11 +3932,11 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.returnParkingToken": [
+  "Mutation.returnParkingCard": [
     {
       "args": {
         "permissions": [
-          "SECURITY_ISSUE_PARKING_TOKEN",
+          "SECURITY_ISSUE_PARKING_CARD",
         ],
       },
       "directive": "checkPermissions",
@@ -5199,6 +5219,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_PAYROLL",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateSecurityBooth": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -6770,6 +6800,21 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.allSecurityBooths": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_SETUP_DATA",
+          "SECURITY_VIEW_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_ADD_NIGHT_STAY",
+          "SECURITY_ISSUE_BAGGAGE_CARD",
+          "SECURITY_ISSUE_PARKING_CARD",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.allSecurityEventDuties": [
     {
       "args": {
@@ -7857,7 +7902,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkStoreAccess",
     },
   ],
-  "Query.issuedVisitorTokensByVisitorId": [
+  "Query.issuedVisitorCardsByVisitorId": [
     {
       "args": {
         "permissions": [
@@ -8103,7 +8148,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Query.outstandingVisitorTokens": [
+  "Query.outstandingVisitorCards": [
     {
       "args": {
         "permissions": [
@@ -9222,6 +9267,18 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.pagedVisitorCardsByVisitorId": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.pagedVisitorReport": [
     {
       "args": {
@@ -9685,6 +9742,30 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.recentVisitorCardsByBoothId": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.recentVisitorStaysByBoothId": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.referenceCityMehfilLocations": [
     {
       "args": {
@@ -9817,6 +9898,21 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.securityBoothById": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_SETUP_DATA",
+          "SECURITY_VIEW_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_ADD_NIGHT_STAY",
+          "SECURITY_ISSUE_BAGGAGE_CARD",
+          "SECURITY_ISSUE_PARKING_CARD",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.securityCards": [
     {
       "args": {
@@ -9936,6 +10032,30 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.securityReadCardBarcode": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityReadIdCard": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.securityServerAlertById": [
     {
       "args": {
@@ -10009,18 +10129,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     },
   ],
   "Query.securityVisitorById": [
-    {
-      "args": {
-        "permissions": [
-          "SECURITY_VIEW_VISITORS",
-          "SECURITY_CREATE_VISITORS",
-          "SECURITY_EDIT_VISITORS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Query.securityVisitorByToken": [
     {
       "args": {
         "permissions": [
@@ -10299,6 +10407,30 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkStoreAccess",
     },
   ],
+  "Query.visitorCardById": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.visitorCardByNumber": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.visitorStayById": [
     {
       "args": {
@@ -10311,7 +10443,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Query.visitorTokensByVisitorId": [
+  "Query.visitorStayByNumber": [
     {
       "args": {
         "permissions": [

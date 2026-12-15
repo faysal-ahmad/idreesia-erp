@@ -3,6 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { SystemSettings } from 'meteor/idreesia-common/server/collections/admin';
 
 import {
+  getHrAiSettings,
+  getHrAiSettingsForm,
+  getHrKarkunAiSettings,
+  HR_AI_DEFAULTS,
+  HR_AI_MODULE_DEFAULTS,
+  updateHrAiSettings,
   getSelfAttendanceFaceSettings,
   getPeopleRegistrationImageSettings,
   getPeopleSearchFaceSettings,
@@ -138,6 +144,53 @@ describe('people registration image settings', () => {
     await expect(
       updatePeopleRegistrationImageSettings({ ...imageValues, minDetectionScore: 1 }, user)
     ).rejects.toThrow('minDetectionScore');
+    expect(await SystemSettings.find().countAsync()).toBe(0);
+  });
+});
+
+describe('HR AI settings', () => {
+  const { models, userMonthlyBudgetUsd, budgetWarningPercent } = HR_AI_DEFAULTS;
+  const form = {
+    models,
+    monthlyBudgetUsd: 30,
+    userMonthlyBudgetUsd,
+    budgetWarningPercent,
+    employees: { ...HR_AI_MODULE_DEFAULTS, draftingMaxTokens: 20000 },
+    karkuns: { ...HR_AI_MODULE_DEFAULTS, draftingMaxTokens: 24000, queryRowLimit: 50 },
+  };
+
+  it('gives HR - Karkuns the HR - Employees values until its own are saved', async () => {
+    await SystemSettings.insertAsync({
+      _id: 'hr-ai',
+      values: { monthlyBudgetUsd: 40, draftingMaxTokens: 12000 },
+      updatedAt: new Date(),
+      updatedBy: 'u2',
+    } as any);
+    expect(await getHrKarkunAiSettings()).toMatchObject({ monthlyBudgetUsd: 40, draftingMaxTokens: 12000 });
+    const shown = await getHrAiSettingsForm();
+    expect(shown.employees.draftingMaxTokens).toBe(12000);
+    expect(shown.karkuns.draftingMaxTokens).toBe(12000);
+    expect(shown).toMatchObject({ monthlyBudgetUsd: 40, updatedBy: 'u2' });
+  });
+
+  it('saves the shared settings once and each module its own', async () => {
+    const saved = await updateHrAiSettings(form, user);
+    expect(saved).toMatchObject({ monthlyBudgetUsd: 30, updatedBy: 'u1' });
+    expect(saved.employees).toEqual(form.employees);
+    expect(saved.karkuns).toEqual(form.karkuns);
+    expect(await getHrAiSettings()).toMatchObject({ monthlyBudgetUsd: 30, draftingMaxTokens: 20000, queryRowLimit: 200 });
+    expect(await getHrKarkunAiSettings()).toMatchObject({ monthlyBudgetUsd: 30, draftingMaxTokens: 24000, queryRowLimit: 50 });
+    const karkunValues = (await SystemSettings.findOneAsync('hr-karkun-ai'))?.values;
+    expect(karkunValues).not.toHaveProperty('monthlyBudgetUsd');
+  });
+
+  it('checks each module, naming it, and saves nothing on a bad value', async () => {
+    await expect(
+      updateHrAiSettings({ ...form, karkuns: { ...form.karkuns, sopRulesMaxTokens: 500 } }, user)
+    ).rejects.toThrow('sopRulesMaxTokens');
+    await expect(
+      updateHrAiSettings({ ...form, karkuns: { ...form.karkuns, draftingModel: 'nope' } }, user)
+    ).rejects.toThrow('HR - Karkuns: draftingModel');
     expect(await SystemSettings.find().countAsync()).toBe(0);
   });
 });

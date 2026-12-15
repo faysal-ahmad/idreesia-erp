@@ -99,14 +99,16 @@ import SecurityEventLangarDishResolvers from './security/event-langar-dish/resol
 
 import SecurityEventLangarLocationSchema from './security/event-langar-location/event-langar-location';
 import SecurityEventLangarLocationResolvers from './security/event-langar-location/resolvers';
+import SecurityBoothSchema from './security/booth/booth';
+import SecurityBoothResolvers from './security/booth/resolvers';
 
 import SecurityVisitorSchema from './security/visitor/visitor';
 import SecurityVisitorResolvers from './security/visitor/resolvers';
 
 import SecurityVisitorStaySchema from './security/visitor-stay/visitor-stay';
 import SecurityVisitorStayResolvers from './security/visitor-stay/resolvers';
-import SecurityVisitorTokenSchema from './security/visitor-token/visitor-token';
-import SecurityVisitorTokenResolvers from './security/visitor-token/resolvers';
+import SecurityVisitorCardSchema from './security/visitor-card/visitor-card';
+import SecurityVisitorCardResolvers from './security/visitor-card/resolvers';
 import SecurityVisitorReportSchema from './security/visitor-report/visitor-report';
 import SecurityVisitorReportResolvers from './security/visitor-report/resolvers';
 
@@ -421,11 +423,12 @@ const typeDefs = [
   SecurityCardSchema,
   SecurityEventLangarDishSchema,
   SecurityEventLangarLocationSchema,
+  SecurityBoothSchema,
   SecurityPermissionSchema,
   SecurityUserGroupSchema,
   SecurityVisitorSchema,
   SecurityVisitorStaySchema,
-  SecurityVisitorTokenSchema,
+  SecurityVisitorCardSchema,
   SecurityVisitorReportSchema,
   SecurityServerChannelSchema,
   SecurityServerProfileSchema,
@@ -571,11 +574,12 @@ const resolvers = merge(
   SecurityCardResolvers,
   SecurityEventLangarDishResolvers,
   SecurityEventLangarLocationResolvers,
+  SecurityBoothResolvers,
   SecurityPermissionResolvers,
   SecurityUserGroupResolvers,
   SecurityVisitorResolvers,
   SecurityVisitorStayResolvers,
-  SecurityVisitorTokenResolvers,
+  SecurityVisitorCardResolvers,
   SecurityVisitorReportResolvers,
   SecurityServerChannelResolvers,
   SecurityServerProfileResolvers,

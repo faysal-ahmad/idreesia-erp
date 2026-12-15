@@ -281,6 +281,7 @@ export async function runAssistantTurn(
         executeTool,
         onText: callbacks.onText,
         signal,
+        maxTokens: settings.assistantMaxTokens,
         usage,
       });
       const text = result.truncated

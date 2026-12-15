@@ -75,9 +75,18 @@ describe('reviewDocumentContent', () => {
     ).rejects.toThrow('English or Urdu');
   });
 
+  it('uses the drafting output limit from the AI settings', async () => {
+    llm.completeChat.mockResolvedValue(reply('Clear.'));
+    await reviewDocumentContent(user, { documentId: 'd1', content: 'x' });
+    expect(llm.completeChat.mock.calls[0][0]).toMatchObject({ maxTokens: HR_AI_DEFAULTS.draftingMaxTokens });
+    llm.settings = { draftingMaxTokens: 24000 };
+    await reviewDocumentContent(user, { documentId: 'd1', content: 'x' });
+    expect(llm.completeChat.mock.calls[1][0]).toMatchObject({ maxTokens: 24000 });
+  });
+
   it('logs a failed call', async () => {
     llm.completeChat.mockResolvedValue(reply('Mostly', 'length'));
-    await expect(reviewDocumentContent(user, { documentId: 'd1', content: 'x' })).rejects.toThrow(/too long/);
+    await expect(reviewDocumentContent(user, { documentId: 'd1', content: 'x' })).rejects.toThrow(/review could not finish/);
     expect(await AiUsageLogs.find({ succeeded: false }).countAsync()).toBe(1);
   });
 

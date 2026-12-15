@@ -150,7 +150,7 @@ jobs:
       - name: Setup Meteor
         uses: meteorengineer/setup-meteor@v3
         with:
-          meteor-release: 3.6.1
+          meteor-release: 3.6.3
 
       - run: meteor npm install -g yarn
 
@@ -294,7 +294,7 @@ jobs:
       - name: Setup Meteor
         uses: meteorengineer/setup-meteor@v3
         with:
-          meteor-release: 3.6.1
+          meteor-release: 3.6.3
 
       - run: meteor npm install -g yarn
 
@@ -424,7 +424,10 @@ jobs:
   mobile-ios:
     needs: release
     if: ${{ github.ref_name == 'master' }}
-    runs-on: macos-latest
+    # Pinned rather than macos-latest: Xcode 27 needs macOS 26, and the
+    # runner's default Xcode lags behind (it built 1.40.0 with the iOS 26.5
+    # SDK). See the Select Xcode step.
+    runs-on: macos-26
     env:
       MOBILE_VERSION: ${{ needs.release.outputs.version }}
       # App Store Connect rejects a build number it has already seen, so a
@@ -439,10 +442,26 @@ jobs:
         with:
           ref: v${{ needs.release.outputs.version }}
 
+      # From April 2027 App Store Connect only accepts builds made with the
+      # iOS 27 SDK (Xcode 27) or later (ITMS-90725). Pick the newest Xcode 27
+      # on the runner and fail loudly if there is none, rather than quietly
+      # building with an older default.
+      - name: Select Xcode 27
+        run: |
+          xcode=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$xcode" ]; then
+            echo "::error::Xcode 27 is not installed on this runner. Installed:"
+            ls -d /Applications/Xcode*.app
+            exit 1
+          fi
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
       - name: Setup Meteor
         uses: meteorengineer/setup-meteor@v3
         with:
-          meteor-release: 3.6.1
+          meteor-release: 3.6.3
 
       - run: meteor npm install -g yarn
 

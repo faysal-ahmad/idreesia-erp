@@ -15,6 +15,7 @@ const PAGED_VISITOR_STAYS: TypedDocumentNode<
       data {
         _id
         visitorId
+        cardNumber
         fromDate
         toDate
         numOfDays

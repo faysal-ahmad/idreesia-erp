@@ -163,6 +163,8 @@ export type ResolversTypes = ResolversObject<{
   HrAiMessageType: ResolverTypeWrapper<Types.HrAiMessageType>;
   HrAiModelInput: Types.HrAiModelInput;
   HrAiModelType: ResolverTypeWrapper<Types.HrAiModelType>;
+  HrAiModuleSettingsInput: Types.HrAiModuleSettingsInput;
+  HrAiModuleSettingsType: ResolverTypeWrapper<Types.HrAiModuleSettingsType>;
   HrAiQueryLogType: ResolverTypeWrapper<Types.HrAiQueryLogType>;
   HrAiQueryResultType: ResolverTypeWrapper<Types.HrAiQueryResultType>;
   HrAiSettingsInput: Types.HrAiSettingsInput;
@@ -283,6 +285,7 @@ export type ResolversTypes = ResolversObject<{
   HrSopRuleTestType: ResolverTypeWrapper<Types.HrSopRuleTestType>;
   HrSopRuleType: ResolverTypeWrapper<Types.HrSopRuleType>;
   HrUserGroup: ResolverTypeWrapper<Types.HrUserGroup>;
+  IdCardReadResultType: ResolverTypeWrapper<Types.IdCardReadResultType>;
   InboxAttachmentType: ResolverTypeWrapper<Types.InboxAttachmentType>;
   InboxConversationDetailType: ResolverTypeWrapper<Types.InboxConversationDetailType>;
   InboxConversationFilter: Types.InboxConversationFilter;
@@ -420,6 +423,7 @@ export type ResolversTypes = ResolversObject<{
   PagedTrainingSessionType: ResolverTypeWrapper<Types.PagedTrainingSessionType>;
   PagedUserGroupType: ResolverTypeWrapper<Types.PagedUserGroupType>;
   PagedUserType: ResolverTypeWrapper<Types.PagedUserType>;
+  PagedVisitorCardType: ResolverTypeWrapper<Types.PagedVisitorCardType>;
   PagedVisitorReportType: ResolverTypeWrapper<Types.PagedVisitorReportType>;
   PagedVisitorStayType: ResolverTypeWrapper<Types.PagedVisitorStayType>;
   PagedVisitorType: ResolverTypeWrapper<Types.PagedVisitorType>;
@@ -524,6 +528,7 @@ export type ResolversTypes = ResolversObject<{
   SalaryType: ResolverTypeWrapper<Types.SalaryType>;
   ScheduledJobType: ResolverTypeWrapper<Types.ScheduledJobType>;
   ScheduledJobsFilterType: Types.ScheduledJobsFilterType;
+  SecurityBoothType: ResolverTypeWrapper<Types.SecurityBoothType>;
   SecurityCardPeopleFilter: Types.SecurityCardPeopleFilter;
   SecurityCardPersonType: ResolverTypeWrapper<Types.SecurityCardPersonType>;
   SecurityCardType: ResolverTypeWrapper<Types.SecurityCardType>;
@@ -595,11 +600,11 @@ export type ResolversTypes = ResolversObject<{
   UserType: ResolverTypeWrapper<Types.UserType>;
   UtcOffset: ResolverTypeWrapper<Types.Scalars['UtcOffset']['output']>;
   Vendor: ResolverTypeWrapper<Types.Vendor>;
+  VisitorCardType: ResolverTypeWrapper<Types.VisitorCardType>;
   VisitorFaceMatchType: ResolverTypeWrapper<Types.VisitorFaceMatchType>;
   VisitorFilter: Types.VisitorFilter;
   VisitorReportRowType: ResolverTypeWrapper<Types.VisitorReportRowType>;
   VisitorStayType: ResolverTypeWrapper<Types.VisitorStayType>;
-  VisitorTokenType: ResolverTypeWrapper<Types.VisitorTokenType>;
   WorkspaceCommitteeMemberType: ResolverTypeWrapper<Types.WorkspaceCommitteeMemberType>;
   WorkspaceCommitteeType: ResolverTypeWrapper<Types.WorkspaceCommitteeType>;
   WorkspaceDocumentActivityType: ResolverTypeWrapper<Types.WorkspaceDocumentActivityType>;
@@ -747,6 +752,8 @@ export type ResolversParentTypes = ResolversObject<{
   HrAiMessageType: Types.HrAiMessageType;
   HrAiModelInput: Types.HrAiModelInput;
   HrAiModelType: Types.HrAiModelType;
+  HrAiModuleSettingsInput: Types.HrAiModuleSettingsInput;
+  HrAiModuleSettingsType: Types.HrAiModuleSettingsType;
   HrAiQueryLogType: Types.HrAiQueryLogType;
   HrAiQueryResultType: Types.HrAiQueryResultType;
   HrAiSettingsInput: Types.HrAiSettingsInput;
@@ -867,6 +874,7 @@ export type ResolversParentTypes = ResolversObject<{
   HrSopRuleTestType: Types.HrSopRuleTestType;
   HrSopRuleType: Types.HrSopRuleType;
   HrUserGroup: Types.HrUserGroup;
+  IdCardReadResultType: Types.IdCardReadResultType;
   InboxAttachmentType: Types.InboxAttachmentType;
   InboxConversationDetailType: Types.InboxConversationDetailType;
   InboxConversationFilter: Types.InboxConversationFilter;
@@ -1001,6 +1009,7 @@ export type ResolversParentTypes = ResolversObject<{
   PagedTrainingSessionType: Types.PagedTrainingSessionType;
   PagedUserGroupType: Types.PagedUserGroupType;
   PagedUserType: Types.PagedUserType;
+  PagedVisitorCardType: Types.PagedVisitorCardType;
   PagedVisitorReportType: Types.PagedVisitorReportType;
   PagedVisitorStayType: Types.PagedVisitorStayType;
   PagedVisitorType: Types.PagedVisitorType;
@@ -1104,6 +1113,7 @@ export type ResolversParentTypes = ResolversObject<{
   SalaryType: Types.SalaryType;
   ScheduledJobType: Types.ScheduledJobType;
   ScheduledJobsFilterType: Types.ScheduledJobsFilterType;
+  SecurityBoothType: Types.SecurityBoothType;
   SecurityCardPeopleFilter: Types.SecurityCardPeopleFilter;
   SecurityCardPersonType: Types.SecurityCardPersonType;
   SecurityCardType: Types.SecurityCardType;
@@ -1175,11 +1185,11 @@ export type ResolversParentTypes = ResolversObject<{
   UserType: Types.UserType;
   UtcOffset: Types.Scalars['UtcOffset']['output'];
   Vendor: Types.Vendor;
+  VisitorCardType: Types.VisitorCardType;
   VisitorFaceMatchType: Types.VisitorFaceMatchType;
   VisitorFilter: Types.VisitorFilter;
   VisitorReportRowType: Types.VisitorReportRowType;
   VisitorStayType: Types.VisitorStayType;
-  VisitorTokenType: Types.VisitorTokenType;
   WorkspaceCommitteeMemberType: Types.WorkspaceCommitteeMemberType;
   WorkspaceCommitteeType: Types.WorkspaceCommitteeType;
   WorkspaceDocumentActivityType: Types.WorkspaceDocumentActivityType;
@@ -2055,6 +2065,19 @@ export type HrAiModelTypeResolvers<ContextType = any, ParentType extends Resolve
   outputPricePerMillion?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
 }>;
 
+export type HrAiModuleSettingsTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrAiModuleSettingsType'] = ResolversParentTypes['HrAiModuleSettingsType']> = ResolversObject<{
+  assistantMaxTokens?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  assistantModel?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  draftingMaxTokens?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  draftingModel?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  maxConcurrentQueries?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  maxToolCallsPerTurn?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  queryRowLimit?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  queryTimeoutMs?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  sopRulesMaxTokens?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  sopRulesModel?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
 export type HrAiQueryLogTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrAiQueryLogType'] = ResolversParentTypes['HrAiQueryLogType']> = ResolversObject<{
   collection?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   error?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -2075,16 +2098,11 @@ export type HrAiQueryResultTypeResolvers<ContextType = any, ParentType extends R
 }>;
 
 export type HrAiSettingsTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['HrAiSettingsType'] = ResolversParentTypes['HrAiSettingsType']> = ResolversObject<{
-  assistantModel?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   budgetWarningPercent?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  draftingModel?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  maxConcurrentQueries?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  maxToolCallsPerTurn?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  employees?: Resolver<Types.Maybe<ResolversTypes['HrAiModuleSettingsType']>, ParentType, ContextType>;
+  karkuns?: Resolver<Types.Maybe<ResolversTypes['HrAiModuleSettingsType']>, ParentType, ContextType>;
   models?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrAiModelType']>>>, ParentType, ContextType>;
   monthlyBudgetUsd?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
-  queryRowLimit?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  queryTimeoutMs?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  sopRulesModel?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   userMonthlyBudgetUsd?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
@@ -3312,6 +3330,19 @@ export type HrUserGroupResolvers<ContextType = any, ParentType extends Resolvers
   users?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrGroupMember']>>>, ParentType, ContextType>;
 }>;
 
+export type IdCardReadResultTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['IdCardReadResultType'] = ResolversParentTypes['IdCardReadResultType']> = ResolversObject<{
+  dateOfBirth?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  dateOfExpiry?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  dateOfIssue?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  fatherName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  gender?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  husbandName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  identityNumber?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  name?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  textLines?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['String']>>>, ParentType, ContextType>;
+}>;
+
 export type InboxAttachmentTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['InboxAttachmentType'] = ResolversParentTypes['InboxAttachmentType']> = ResolversObject<{
   kind?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   mimeType?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -3756,7 +3787,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   approvePurchasingRequisition?: Resolver<Types.Maybe<ResolversTypes['PurchasingRequisition']>, ParentType, ContextType, RequireFields<Types.MutationApprovePurchasingRequisitionArgs, '_id'>>;
   approveStockAdjustments?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['StockAdjustment']>>>, ParentType, ContextType, RequireFields<Types.MutationApproveStockAdjustmentsArgs, '_ids' | 'physicalStoreId'>>;
   cancelAppraisal?: Resolver<Types.Maybe<ResolversTypes['HrAppraisalType']>, ParentType, ContextType, RequireFields<Types.MutationCancelAppraisalArgs, '_id'>>;
-  cancelBagToken?: Resolver<Types.Maybe<ResolversTypes['VisitorTokenType']>, ParentType, ContextType, RequireFields<Types.MutationCancelBagTokenArgs, '_id'>>;
+  cancelBaggageCard?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.MutationCancelBaggageCardArgs, '_id'>>;
   cancelBonusRun?: Resolver<Types.Maybe<ResolversTypes['BonusRunType']>, ParentType, ContextType, RequireFields<Types.MutationCancelBonusRunArgs, '_id'>>;
   cancelHrAudit?: Resolver<Types.Maybe<ResolversTypes['HrAuditType']>, ParentType, ContextType, RequireFields<Types.MutationCancelHrAuditArgs, '_id'>>;
   cancelHrKarkunAudit?: Resolver<Types.Maybe<ResolversTypes['HrKarkunAuditType']>, ParentType, ContextType, RequireFields<Types.MutationCancelHrKarkunAuditArgs, '_id'>>;
@@ -3767,7 +3798,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   cancelHrLoanWriteOff?: Resolver<Types.Maybe<ResolversTypes['HrLoanWriteOffType']>, ParentType, ContextType, RequireFields<Types.MutationCancelHrLoanWriteOffArgs, '_id'>>;
   cancelLeaveRequest?: Resolver<Types.Maybe<ResolversTypes['LeaveRequestType']>, ParentType, ContextType, RequireFields<Types.MutationCancelLeaveRequestArgs, '_id'>>;
   cancelNcr?: Resolver<Types.Maybe<ResolversTypes['NcrType']>, ParentType, ContextType, RequireFields<Types.MutationCancelNcrArgs, '_id'>>;
-  cancelParkingToken?: Resolver<Types.Maybe<ResolversTypes['VisitorTokenType']>, ParentType, ContextType, RequireFields<Types.MutationCancelParkingTokenArgs, '_id'>>;
+  cancelParkingCard?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.MutationCancelParkingCardArgs, '_id'>>;
   cancelPurchasingOrder?: Resolver<Types.Maybe<ResolversTypes['PurchasingOrder']>, ParentType, ContextType, RequireFields<Types.MutationCancelPurchasingOrderArgs, '_id'>>;
   cancelPurchasingRequisition?: Resolver<Types.Maybe<ResolversTypes['PurchasingRequisition']>, ParentType, ContextType, RequireFields<Types.MutationCancelPurchasingRequisitionArgs, '_id'>>;
   cancelStoreRequisition?: Resolver<Types.Maybe<ResolversTypes['PurchasingRequisition']>, ParentType, ContextType, RequireFields<Types.MutationCancelStoreRequisitionArgs, '_id' | 'physicalStoreId'>>;
@@ -3863,6 +3894,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   createPurchasingUserGroup?: Resolver<Types.Maybe<ResolversTypes['PurchasingUserGroup']>, ParentType, ContextType, RequireFields<Types.MutationCreatePurchasingUserGroupArgs, 'name'>>;
   createPurchasingVendor?: Resolver<Types.Maybe<ResolversTypes['PurchasingVendor']>, ParentType, ContextType, RequireFields<Types.MutationCreatePurchasingVendorArgs, 'name'>>;
   createSalaries?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationCreateSalariesArgs, 'month'>>;
+  createSecurityBooth?: Resolver<Types.Maybe<ResolversTypes['SecurityBoothType']>, ParentType, ContextType, RequireFields<Types.MutationCreateSecurityBoothArgs, 'boothType' | 'code' | 'name'>>;
   createSecurityEvent?: Resolver<Types.Maybe<ResolversTypes['SecurityEventType']>, ParentType, ContextType, RequireFields<Types.MutationCreateSecurityEventArgs, 'eventDate' | 'name'>>;
   createSecurityEventDuty?: Resolver<Types.Maybe<ResolversTypes['SecurityEventDutyType']>, ParentType, ContextType, RequireFields<Types.MutationCreateSecurityEventDutyArgs, 'name' | 'urduName'>>;
   createSecurityEventLangarDish?: Resolver<Types.Maybe<ResolversTypes['SecurityEventLangarDishType']>, ParentType, ContextType, RequireFields<Types.MutationCreateSecurityEventLangarDishArgs, 'name' | 'urduName'>>;
@@ -3882,7 +3914,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   createUser?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, Partial<Types.MutationCreateUserArgs>>;
   createUserGroup?: Resolver<Types.Maybe<ResolversTypes['UserGroupType']>, ParentType, ContextType, RequireFields<Types.MutationCreateUserGroupArgs, 'name'>>;
   createVendor?: Resolver<Types.Maybe<ResolversTypes['Vendor']>, ParentType, ContextType, RequireFields<Types.MutationCreateVendorArgs, 'name' | 'physicalStoreId'>>;
-  createVisitorStay?: Resolver<Types.Maybe<ResolversTypes['VisitorStayType']>, ParentType, ContextType, RequireFields<Types.MutationCreateVisitorStayArgs, 'numOfDays' | 'visitorId'>>;
+  createVisitorStay?: Resolver<Types.Maybe<ResolversTypes['VisitorStayType']>, ParentType, ContextType, RequireFields<Types.MutationCreateVisitorStayArgs, 'boothId' | 'numOfDays' | 'visitorId'>>;
   deleteAllSalaries?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationDeleteAllSalariesArgs, 'month'>>;
   deleteDuplicatePeople?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationDeleteDuplicatePeopleArgs, '_ids'>>;
   deleteHrAiConversation?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeleteHrAiConversationArgs, '_id'>>;
@@ -3928,8 +3960,8 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   generateSecurityCards?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SecurityCardPersonType']>>>, ParentType, ContextType, RequireFields<Types.MutationGenerateSecurityCardsArgs, 'kind' | 'personIds'>>;
   hardDeletePeople?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationHardDeletePeopleArgs, '_ids'>>;
   hireEmployee?: Resolver<Types.Maybe<ResolversTypes['HrEmployeeType']>, ParentType, ContextType, RequireFields<Types.MutationHireEmployeeArgs, 'jobId' | 'onProbation' | 'personId' | 'salary' | 'startDate'>>;
-  issueBagToken?: Resolver<Types.Maybe<ResolversTypes['VisitorTokenType']>, ParentType, ContextType, RequireFields<Types.MutationIssueBagTokenArgs, 'tokenNumber' | 'visitorId'>>;
-  issueParkingToken?: Resolver<Types.Maybe<ResolversTypes['VisitorTokenType']>, ParentType, ContextType, RequireFields<Types.MutationIssueParkingTokenArgs, 'tokenNumber' | 'vehicleType' | 'visitorId'>>;
+  issueBaggageCard?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.MutationIssueBaggageCardArgs, 'boothId' | 'visitorId'>>;
+  issueParkingCard?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.MutationIssueParkingCardArgs, 'boothId' | 'vehicleType' | 'visitorId'>>;
   linkOrgLocationUser?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationLinkOrgLocationUserArgs, 'karkunId' | 'locationId' | 'userId'>>;
   markBonusRunPaid?: Resolver<Types.Maybe<ResolversTypes['BonusRunType']>, ParentType, ContextType, RequireFields<Types.MutationMarkBonusRunPaidArgs, '_id'>>;
   markHrDocumentObsolete?: Resolver<Types.Maybe<ResolversTypes['HrDocumentType']>, ParentType, ContextType, RequireFields<Types.MutationMarkHrDocumentObsoleteArgs, '_id'>>;
@@ -4040,6 +4072,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   removePurchasingPermissionGroup?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationRemovePurchasingPermissionGroupArgs, 'groupId' | 'permissionKey'>>;
   removePurchasingPermissionUser?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationRemovePurchasingPermissionUserArgs, 'permissionKey' | 'userId'>>;
   removePurchasingVendor?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationRemovePurchasingVendorArgs, '_id'>>;
+  removeSecurityBooth?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationRemoveSecurityBoothArgs, '_id'>>;
   removeSecurityEvent?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationRemoveSecurityEventArgs, '_id'>>;
   removeSecurityEventDuty?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationRemoveSecurityEventDutyArgs, '_id'>>;
   removeSecurityEventKarkun?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationRemoveSecurityEventKarkunArgs, '_id'>>;
@@ -4086,11 +4119,11 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   retireHrSopRule?: Resolver<Types.Maybe<ResolversTypes['HrSopRuleType']>, ParentType, ContextType, RequireFields<Types.MutationRetireHrSopRuleArgs, '_id' | 'version'>>;
   retryFailedJob?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationRetryFailedJobArgs, '_id'>>;
   returnAppraisal?: Resolver<Types.Maybe<ResolversTypes['HrAppraisalType']>, ParentType, ContextType, RequireFields<Types.MutationReturnAppraisalArgs, '_id' | 'returnReason'>>;
-  returnBagToken?: Resolver<Types.Maybe<ResolversTypes['VisitorTokenType']>, ParentType, ContextType, RequireFields<Types.MutationReturnBagTokenArgs, '_id'>>;
+  returnBaggageCard?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.MutationReturnBaggageCardArgs, '_id'>>;
   returnBonusRun?: Resolver<Types.Maybe<ResolversTypes['BonusRunType']>, ParentType, ContextType, RequireFields<Types.MutationReturnBonusRunArgs, '_id' | 'returnReason'>>;
   returnHrDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationReturnHrDocumentRevisionArgs, '_id' | 'returnReason'>>;
   returnHrKarkunDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationReturnHrKarkunDocumentRevisionArgs, '_id' | 'returnReason'>>;
-  returnParkingToken?: Resolver<Types.Maybe<ResolversTypes['VisitorTokenType']>, ParentType, ContextType, RequireFields<Types.MutationReturnParkingTokenArgs, '_id'>>;
+  returnParkingCard?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.MutationReturnParkingCardArgs, '_id'>>;
   reviewAppraisal?: Resolver<Types.Maybe<ResolversTypes['HrAppraisalType']>, ParentType, ContextType, RequireFields<Types.MutationReviewAppraisalArgs, '_id'>>;
   reviewHrDocumentContent?: Resolver<Types.Maybe<ResolversTypes['HrAiDocumentReviewType']>, ParentType, ContextType, RequireFields<Types.MutationReviewHrDocumentContentArgs, 'content' | 'documentId'>>;
   reviewHrKarkunDocumentContent?: Resolver<Types.Maybe<ResolversTypes['HrKarkunAiDocumentReviewType']>, ParentType, ContextType, RequireFields<Types.MutationReviewHrKarkunDocumentContentArgs, 'content' | 'documentId'>>;
@@ -4224,6 +4257,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   updatePurchasingUserGroup?: Resolver<Types.Maybe<ResolversTypes['PurchasingUserGroup']>, ParentType, ContextType, RequireFields<Types.MutationUpdatePurchasingUserGroupArgs, '_id' | 'name'>>;
   updatePurchasingVendor?: Resolver<Types.Maybe<ResolversTypes['PurchasingVendor']>, ParentType, ContextType, RequireFields<Types.MutationUpdatePurchasingVendorArgs, '_id' | 'name'>>;
   updateSalary?: Resolver<Types.Maybe<ResolversTypes['SalaryType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateSalaryArgs, '_id'>>;
+  updateSecurityBooth?: Resolver<Types.Maybe<ResolversTypes['SecurityBoothType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateSecurityBoothArgs, '_id' | 'code' | 'name'>>;
   updateSecurityEvent?: Resolver<Types.Maybe<ResolversTypes['SecurityEventType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateSecurityEventArgs, '_id' | 'name'>>;
   updateSecurityEventDuty?: Resolver<Types.Maybe<ResolversTypes['SecurityEventDutyType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateSecurityEventDutyArgs, 'id' | 'name' | 'urduName'>>;
   updateSecurityEventLangarDish?: Resolver<Types.Maybe<ResolversTypes['SecurityEventLangarDishType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateSecurityEventLangarDishArgs, 'id' | 'name' | 'urduName'>>;
@@ -4979,6 +5013,11 @@ export type PagedUserGroupTypeResolvers<ContextType = any, ParentType extends Re
 
 export type PagedUserTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['PagedUserType'] = ResolversParentTypes['PagedUserType']> = ResolversObject<{
   data?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['UserType']>>>, ParentType, ContextType>;
+  totalResults?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
+export type PagedVisitorCardTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['PagedVisitorCardType'] = ResolversParentTypes['PagedVisitorCardType']> = ResolversObject<{
+  data?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['VisitorCardType']>>>, ParentType, ContextType>;
   totalResults?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
 }>;
 
@@ -5887,6 +5926,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   allMehfilDuties?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MehfilDutyType']>>>, ParentType, ContextType>;
   allOrgLocations?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['OrgLocationType']>>>, ParentType, ContextType>;
   allPeopleTags?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PeopleTagType']>>>, ParentType, ContextType>;
+  allSecurityBooths?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SecurityBoothType']>>>, ParentType, ContextType>;
   allSecurityEventDuties?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SecurityEventDutyType']>>>, ParentType, ContextType, Partial<Types.QueryAllSecurityEventDutiesArgs>>;
   allSecurityEventLangarDishes?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SecurityEventLangarDishType']>>>, ParentType, ContextType>;
   allSecurityEventLangarLocations?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SecurityEventLangarLocationType']>>>, ParentType, ContextType>;
@@ -5989,7 +6029,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   issuanceFormById?: Resolver<Types.Maybe<ResolversTypes['IssuanceForm']>, ParentType, ContextType, RequireFields<Types.QueryIssuanceFormByIdArgs, '_id' | 'physicalStoreId'>>;
   issuanceFormsByMonth?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['IssuanceForm']>>>, ParentType, ContextType, RequireFields<Types.QueryIssuanceFormsByMonthArgs, 'month' | 'physicalStoreId'>>;
   issuanceFormsByStockItem?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['IssuanceForm']>>>, ParentType, ContextType, RequireFields<Types.QueryIssuanceFormsByStockItemArgs, 'physicalStoreId' | 'stockItemId'>>;
-  issuedVisitorTokensByVisitorId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['VisitorTokenType']>>>, ParentType, ContextType, RequireFields<Types.QueryIssuedVisitorTokensByVisitorIdArgs, 'visitorId'>>;
+  issuedVisitorCardsByVisitorId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['VisitorCardType']>>>, ParentType, ContextType, RequireFields<Types.QueryIssuedVisitorCardsByVisitorIdArgs, 'visitorId'>>;
   itemCategoriesByPhysicalStoreId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['ItemCategory']>>>, ParentType, ContextType, RequireFields<Types.QueryItemCategoriesByPhysicalStoreIdArgs, 'physicalStoreId'>>;
   itemCategoryById?: Resolver<Types.Maybe<ResolversTypes['ItemCategory']>, ParentType, ContextType, RequireFields<Types.QueryItemCategoryByIdArgs, '_id' | 'physicalStoreId'>>;
   jobById?: Resolver<Types.Maybe<ResolversTypes['JobType']>, ParentType, ContextType, RequireFields<Types.QueryJobByIdArgs, 'id'>>;
@@ -6033,7 +6073,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   ncrById?: Resolver<Types.Maybe<ResolversTypes['NcrType']>, ParentType, ContextType, RequireFields<Types.QueryNcrByIdArgs, '_id'>>;
   orgLocationById?: Resolver<Types.Maybe<ResolversTypes['OrgLocationType']>, ParentType, ContextType, RequireFields<Types.QueryOrgLocationByIdArgs, '_id'>>;
   orgLocationFeaturePermissions?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['OrgLocationFeaturePermissionsType']>>>, ParentType, ContextType, RequireFields<Types.QueryOrgLocationFeaturePermissionsArgs, 'locationId'>>;
-  outstandingVisitorTokens?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['VisitorTokenType']>>>, ParentType, ContextType, RequireFields<Types.QueryOutstandingVisitorTokensArgs, 'tokenType'>>;
+  outstandingVisitorCards?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['VisitorCardType']>>>, ParentType, ContextType, RequireFields<Types.QueryOutstandingVisitorCardsArgs, 'cardType'>>;
   pagedAdminUserKarkuns?: Resolver<Types.Maybe<ResolversTypes['PagedPickerPersonType']>, ParentType, ContextType, Partial<Types.QueryPagedAdminUserKarkunsArgs>>;
   pagedAppraisalEmployees?: Resolver<Types.Maybe<ResolversTypes['PagedPickerPersonType']>, ParentType, ContextType, Partial<Types.QueryPagedAppraisalEmployeesArgs>>;
   pagedAppraisalReviewers?: Resolver<Types.Maybe<ResolversTypes['PagedPickerPersonType']>, ParentType, ContextType, Partial<Types.QueryPagedAppraisalReviewersArgs>>;
@@ -6133,6 +6173,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   pagedTrainingSessions?: Resolver<Types.Maybe<ResolversTypes['PagedTrainingSessionType']>, ParentType, ContextType, Partial<Types.QueryPagedTrainingSessionsArgs>>;
   pagedUserGroups?: Resolver<Types.Maybe<ResolversTypes['PagedUserGroupType']>, ParentType, ContextType, Partial<Types.QueryPagedUserGroupsArgs>>;
   pagedUsers?: Resolver<Types.Maybe<ResolversTypes['PagedUserType']>, ParentType, ContextType, Partial<Types.QueryPagedUsersArgs>>;
+  pagedVisitorCardsByVisitorId?: Resolver<Types.Maybe<ResolversTypes['PagedVisitorCardType']>, ParentType, ContextType, RequireFields<Types.QueryPagedVisitorCardsByVisitorIdArgs, 'cardType' | 'visitorId'>>;
   pagedVisitorReport?: Resolver<Types.Maybe<ResolversTypes['PagedVisitorReportType']>, ParentType, ContextType, RequireFields<Types.QueryPagedVisitorReportArgs, 'queryString'>>;
   pagedVisitorStays?: Resolver<Types.Maybe<ResolversTypes['PagedVisitorStayType']>, ParentType, ContextType, RequireFields<Types.QueryPagedVisitorStaysArgs, 'queryString'>>;
   pagedVisitorStaysByVisitorId?: Resolver<Types.Maybe<ResolversTypes['PagedVisitorStayType']>, ParentType, ContextType, RequireFields<Types.QueryPagedVisitorStaysByVisitorIdArgs, 'visitorId'>>;
@@ -6169,6 +6210,8 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   purchasingVendorById?: Resolver<Types.Maybe<ResolversTypes['PurchasingVendor']>, ParentType, ContextType, RequireFields<Types.QueryPurchasingVendorByIdArgs, '_id'>>;
   purchasingVendorLedger?: Resolver<Types.Maybe<ResolversTypes['PurchasingVendorLedger']>, ParentType, ContextType, RequireFields<Types.QueryPurchasingVendorLedgerArgs, 'vendorId'>>;
   qmsDashboard?: Resolver<Types.Maybe<ResolversTypes['QmsDashboardType']>, ParentType, ContextType, Partial<Types.QueryQmsDashboardArgs>>;
+  recentVisitorCardsByBoothId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['VisitorCardType']>>>, ParentType, ContextType, RequireFields<Types.QueryRecentVisitorCardsByBoothIdArgs, 'boothId'>>;
+  recentVisitorStaysByBoothId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['VisitorStayType']>>>, ParentType, ContextType, RequireFields<Types.QueryRecentVisitorStaysByBoothIdArgs, 'boothId'>>;
   referenceCityMehfilLocations?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['ReferenceOrgLocationType']>>>, ParentType, ContextType>;
   referenceCommitteesByLocation?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['ReferenceCommitteeType']>>>, ParentType, ContextType, RequireFields<Types.QueryReferenceCommitteesByLocationArgs, 'locationId'>>;
   referenceDutyShifts?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['ReferenceDutyShiftType']>>>, ParentType, ContextType>;
@@ -6179,6 +6222,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   referenceStockItems?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['ReferenceStockItemType']>>>, ParentType, ContextType, RequireFields<Types.QueryReferenceStockItemsArgs, 'physicalStoreId'>>;
   salariesByIds?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SalaryType']>>>, ParentType, ContextType, RequireFields<Types.QuerySalariesByIdsArgs, 'ids'>>;
   salariesByMonth?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SalaryType']>>>, ParentType, ContextType, RequireFields<Types.QuerySalariesByMonthArgs, 'month'>>;
+  securityBoothById?: Resolver<Types.Maybe<ResolversTypes['SecurityBoothType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityBoothByIdArgs, '_id'>>;
   securityCards?: Resolver<Types.Maybe<ResolversTypes['SecurityCardsType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityCardsArgs, 'cardType' | 'kind' | 'personIds'>>;
   securityEventById?: Resolver<Types.Maybe<ResolversTypes['SecurityEventType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityEventByIdArgs, '_id'>>;
   securityEventDutyById?: Resolver<Types.Maybe<ResolversTypes['SecurityEventDutyType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityEventDutyByIdArgs, 'id'>>;
@@ -6190,6 +6234,8 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   securityFaceVectorFromImage?: Resolver<Types.Maybe<ResolversTypes['FaceVectorResultType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityFaceVectorFromImageArgs, 'imageData'>>;
   securityLogUsers?: Resolver<Array<ResolversTypes['SecurityLogUserOption']>, ParentType, ContextType, Partial<Types.QuerySecurityLogUsersArgs>>;
   securityPermissionAssignments?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SecurityPermissionGroup']>>>, ParentType, ContextType>;
+  securityReadCardBarcode?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType, RequireFields<Types.QuerySecurityReadCardBarcodeArgs, 'imageData'>>;
+  securityReadIdCard?: Resolver<Types.Maybe<ResolversTypes['IdCardReadResultType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityReadIdCardArgs, 'imageData'>>;
   securityServerAlertById?: Resolver<Types.Maybe<ResolversTypes['SecurityServerAlertType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityServerAlertByIdArgs, '_id'>>;
   securityServerAlertSyncStatus?: Resolver<Types.Maybe<ResolversTypes['SecurityServerAlertSyncStatusType']>, ParentType, ContextType>;
   securityServerChannelById?: Resolver<Types.Maybe<ResolversTypes['SecurityServerChannelType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityServerChannelByIdArgs, '_id'>>;
@@ -6198,7 +6244,6 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   securityUserGroups?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SecurityUserGroup']>>>, ParentType, ContextType>;
   securityVisitorByCnic?: Resolver<Types.Maybe<ResolversTypes['PersonType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityVisitorByCnicArgs, 'cnicNumbers'>>;
   securityVisitorById?: Resolver<Types.Maybe<ResolversTypes['PersonType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityVisitorByIdArgs, '_id'>>;
-  securityVisitorByToken?: Resolver<Types.Maybe<ResolversTypes['VisitorTokenType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityVisitorByTokenArgs, 'tokenNumber' | 'tokenType'>>;
   securityVisitorsByFaceVector?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['VisitorFaceMatchType']>>>, ParentType, ContextType, RequireFields<Types.QuerySecurityVisitorsByFaceVectorArgs, 'vector'>>;
   skillsMatrix?: Resolver<Types.Maybe<ResolversTypes['SkillsMatrixType']>, ParentType, ContextType, Partial<Types.QuerySkillsMatrixArgs>>;
   stockAdjustmentById?: Resolver<Types.Maybe<ResolversTypes['StockAdjustment']>, ParentType, ContextType, RequireFields<Types.QueryStockAdjustmentByIdArgs, '_id' | 'physicalStoreId'>>;
@@ -6220,8 +6265,10 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   userTrustedDevices?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['TrustedDeviceType']>>>, ParentType, ContextType, RequireFields<Types.QueryUserTrustedDevicesArgs, 'userId'>>;
   vendorById?: Resolver<Types.Maybe<ResolversTypes['Vendor']>, ParentType, ContextType, RequireFields<Types.QueryVendorByIdArgs, '_id' | 'physicalStoreId'>>;
   vendorsByPhysicalStoreId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['Vendor']>>>, ParentType, ContextType, RequireFields<Types.QueryVendorsByPhysicalStoreIdArgs, 'physicalStoreId'>>;
+  visitorCardById?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.QueryVisitorCardByIdArgs, '_id'>>;
+  visitorCardByNumber?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.QueryVisitorCardByNumberArgs, 'cardNumber'>>;
   visitorStayById?: Resolver<Types.Maybe<ResolversTypes['VisitorStayType']>, ParentType, ContextType, RequireFields<Types.QueryVisitorStayByIdArgs, '_id'>>;
-  visitorTokensByVisitorId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['VisitorTokenType']>>>, ParentType, ContextType, RequireFields<Types.QueryVisitorTokensByVisitorIdArgs, 'visitorId'>>;
+  visitorStayByNumber?: Resolver<Types.Maybe<ResolversTypes['VisitorStayType']>, ParentType, ContextType, RequireFields<Types.QueryVisitorStayByNumberArgs, 'cardNumber'>>;
   workspaceCommitteeById?: Resolver<Types.Maybe<ResolversTypes['WorkspaceCommitteeType']>, ParentType, ContextType, RequireFields<Types.QueryWorkspaceCommitteeByIdArgs, 'committeeId'>>;
   workspaceDaAccess?: Resolver<Types.Maybe<ResolversTypes['DaAccessType']>, ParentType, ContextType, RequireFields<Types.QueryWorkspaceDaAccessArgs, 'locationId'>>;
   workspaceDaAttendanceSheet?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['DaAttendanceSheetRowType']>>>, ParentType, ContextType, RequireFields<Types.QueryWorkspaceDaAttendanceSheetArgs, 'locationId' | 'month'>>;
@@ -6372,6 +6419,17 @@ export type ScheduledJobTypeResolvers<ContextType = any, ParentType extends Reso
   progress?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   repeatInterval?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type SecurityBoothTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['SecurityBoothType'] = ResolversParentTypes['SecurityBoothType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  boothType?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  code?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  name?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
 export type SecurityCardPersonTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['SecurityCardPersonType'] = ResolversParentTypes['SecurityCardPersonType']> = ResolversObject<{
@@ -7010,6 +7068,34 @@ export type VendorResolvers<ContextType = any, ParentType extends ResolversParen
   usageCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
 }>;
 
+export type VisitorCardTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['VisitorCardType'] = ResolversParentTypes['VisitorCardType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  baggageDetails?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  boothId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  boothName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  cancelledAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  cancelledBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  cardNumber?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  cardType?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  imageUrl?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  issuedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  issuedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  refVisitor?: Resolver<Types.Maybe<ResolversTypes['PersonType']>, ParentType, ContextType>;
+  registrationNumber?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  returnedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  returnedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  returnedToCnicNumber?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  returnedToImageUrl?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  returnedToName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  vehicleType?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  visitorId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
 export type VisitorFaceMatchTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['VisitorFaceMatchType'] = ResolversParentTypes['VisitorFaceMatchType']> = ResolversObject<{
   person?: Resolver<Types.Maybe<ResolversTypes['PersonType']>, ParentType, ContextType>;
   score?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
@@ -7017,16 +7103,18 @@ export type VisitorFaceMatchTypeResolvers<ContextType = any, ParentType extends 
 
 export type VisitorReportRowTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['VisitorReportRowType'] = ResolversParentTypes['VisitorReportRowType']> = ResolversObject<{
   _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  bagTokens?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['VisitorTokenType']>>>, ParentType, ContextType>;
+  baggageCards?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['VisitorCardType']>>>, ParentType, ContextType>;
   latestActivityDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  parkingTokens?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['VisitorTokenType']>>>, ParentType, ContextType>;
+  parkingCards?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['VisitorCardType']>>>, ParentType, ContextType>;
   stays?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['VisitorStayType']>>>, ParentType, ContextType>;
   visitor?: Resolver<Types.Maybe<ResolversTypes['PersonType']>, ParentType, ContextType>;
 }>;
 
 export type VisitorStayTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['VisitorStayType'] = ResolversParentTypes['VisitorStayType']> = ResolversObject<{
   _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  boothId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   cancelledDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  cardNumber?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   dutyId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -7044,28 +7132,6 @@ export type VisitorStayTypeResolvers<ContextType = any, ParentType extends Resol
   toDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  visitorId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-}>;
-
-export type VisitorTokenTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['VisitorTokenType'] = ResolversParentTypes['VisitorTokenType']> = ResolversObject<{
-  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  baggageDetails?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  cancelledAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  cancelledBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  createdBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  issuedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  issuedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  refVisitor?: Resolver<Types.Maybe<ResolversTypes['PersonType']>, ParentType, ContextType>;
-  registrationNumber?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  returnedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  returnedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  tokenNumber?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  tokenType?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  vehicleType?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   visitorId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
@@ -7640,6 +7706,7 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   HrAiDocumentReviewType?: HrAiDocumentReviewTypeResolvers<ContextType>;
   HrAiMessageType?: HrAiMessageTypeResolvers<ContextType>;
   HrAiModelType?: HrAiModelTypeResolvers<ContextType>;
+  HrAiModuleSettingsType?: HrAiModuleSettingsTypeResolvers<ContextType>;
   HrAiQueryLogType?: HrAiQueryLogTypeResolvers<ContextType>;
   HrAiQueryResultType?: HrAiQueryResultTypeResolvers<ContextType>;
   HrAiSettingsType?: HrAiSettingsTypeResolvers<ContextType>;
@@ -7749,6 +7816,7 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   HrSopRuleTestType?: HrSopRuleTestTypeResolvers<ContextType>;
   HrSopRuleType?: HrSopRuleTypeResolvers<ContextType>;
   HrUserGroup?: HrUserGroupResolvers<ContextType>;
+  IdCardReadResultType?: IdCardReadResultTypeResolvers<ContextType>;
   InboxAttachmentType?: InboxAttachmentTypeResolvers<ContextType>;
   InboxConversationDetailType?: InboxConversationDetailTypeResolvers<ContextType>;
   InboxConversationType?: InboxConversationTypeResolvers<ContextType>;
@@ -7873,6 +7941,7 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   PagedTrainingSessionType?: PagedTrainingSessionTypeResolvers<ContextType>;
   PagedUserGroupType?: PagedUserGroupTypeResolvers<ContextType>;
   PagedUserType?: PagedUserTypeResolvers<ContextType>;
+  PagedVisitorCardType?: PagedVisitorCardTypeResolvers<ContextType>;
   PagedVisitorReportType?: PagedVisitorReportTypeResolvers<ContextType>;
   PagedVisitorStayType?: PagedVisitorStayTypeResolvers<ContextType>;
   PagedVisitorType?: PagedVisitorTypeResolvers<ContextType>;
@@ -7967,6 +8036,7 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   SalaryLoanDeductionType?: SalaryLoanDeductionTypeResolvers<ContextType>;
   SalaryType?: SalaryTypeResolvers<ContextType>;
   ScheduledJobType?: ScheduledJobTypeResolvers<ContextType>;
+  SecurityBoothType?: SecurityBoothTypeResolvers<ContextType>;
   SecurityCardPersonType?: SecurityCardPersonTypeResolvers<ContextType>;
   SecurityCardType?: SecurityCardTypeResolvers<ContextType>;
   SecurityCardsType?: SecurityCardsTypeResolvers<ContextType>;
@@ -8029,10 +8099,10 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   UserType?: UserTypeResolvers<ContextType>;
   UtcOffset?: GraphQLScalarType;
   Vendor?: VendorResolvers<ContextType>;
+  VisitorCardType?: VisitorCardTypeResolvers<ContextType>;
   VisitorFaceMatchType?: VisitorFaceMatchTypeResolvers<ContextType>;
   VisitorReportRowType?: VisitorReportRowTypeResolvers<ContextType>;
   VisitorStayType?: VisitorStayTypeResolvers<ContextType>;
-  VisitorTokenType?: VisitorTokenTypeResolvers<ContextType>;
   WorkspaceCommitteeMemberType?: WorkspaceCommitteeMemberTypeResolvers<ContextType>;
   WorkspaceCommitteeType?: WorkspaceCommitteeTypeResolvers<ContextType>;
   WorkspaceDocumentActivityType?: WorkspaceDocumentActivityTypeResolvers<ContextType>;

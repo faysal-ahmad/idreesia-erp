@@ -1,7 +1,7 @@
 import { Mongo } from 'meteor/mongo';
 import { Committees } from 'meteor/idreesia-common/server/collections/admin';
 import { DutyDayAttendances, Salaries, Teams } from 'meteor/idreesia-common/server/collections/hr';
-import { SecurityEventKarkuns, VisitorStays, VisitorTokens } from 'meteor/idreesia-common/server/collections/security';
+import { SecurityEventKarkuns, VisitorStays, VisitorCards } from 'meteor/idreesia-common/server/collections/security';
 import {
   IssuanceForms,
   PurchaseForms,
@@ -141,7 +141,7 @@ export async function getPersonRelationCounts(
     teamMembershipCounts,
     dutyDayAttendanceCounts,
     visitorStayCounts,
-    visitorTokenCounts,
+    visitorCardCounts,
     eventKarkunCounts,
     issuanceFormCounts,
     purchaseFormCounts,
@@ -154,7 +154,7 @@ export async function getPersonRelationCounts(
     countByArrayField(Teams, 'members', 'karkunId', personIds),
     countByArrayField(DutyDayAttendances, 'karkuns', 'karkunId', personIds),
     countBySingleField(VisitorStays, 'visitorId', personIds),
-    countBySingleField(VisitorTokens, 'visitorId', personIds),
+    countBySingleField(VisitorCards, 'visitorId', personIds),
     countBySingleField(SecurityEventKarkuns, 'karkunId', personIds),
     countByAnyField(IssuanceForms, ['issuedBy', 'issuedTo'], personIds),
     countByAnyField(PurchaseForms, ['receivedBy', 'purchasedBy'], personIds),
@@ -169,7 +169,7 @@ export async function getPersonRelationCounts(
     { name: 'Team Memberships', countsById: teamMembershipCounts },
     { name: 'Duty Day Attendances', countsById: dutyDayAttendanceCounts },
     { name: 'Stay History', countsById: visitorStayCounts },
-    { name: 'Bag and Parking Tokens', countsById: visitorTokenCounts },
+    { name: 'Baggage and Parking Cards', countsById: visitorCardCounts },
     { name: 'Event Assignments', countsById: eventKarkunCounts },
     { name: 'Issuance Forms', countsById: issuanceFormCounts },
     { name: 'Purchase Forms', countsById: purchaseFormCounts },

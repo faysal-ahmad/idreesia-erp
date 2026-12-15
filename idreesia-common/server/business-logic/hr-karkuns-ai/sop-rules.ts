@@ -10,7 +10,7 @@ import {
   KarkunSopRuleStatus as SopRuleStatus,
   MAX_KARKUN_SOP_FINDINGS_PER_RULE as MAX_SOP_FINDINGS_PER_RULE,
 } from 'meteor/idreesia-common/constants/hr/karkun-sop-rules';
-import { getHrAiSettings } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
+import { getHrKarkunAiSettings } from 'meteor/idreesia-common/server/business-logic/admin/system-settings';
 import { isAiDbConfigured } from 'meteor/idreesia-common/server/ai/ai-db';
 import { emptyLlmUsage } from 'meteor/idreesia-common/server/ai/llm-client';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
@@ -402,7 +402,7 @@ async function runQueryRule(
   if (!isAiDbConfigured()) {
     throw aiError('Data queries are not configured on this server (AI_MONGO_URL).', 'NOT_CONFIGURED');
   }
-  const settings = await getHrAiSettings();
+  const settings = await getHrKarkunAiSettings();
   const collection = rule.collection as string;
   const started = Date.now();
   let error: string | undefined;

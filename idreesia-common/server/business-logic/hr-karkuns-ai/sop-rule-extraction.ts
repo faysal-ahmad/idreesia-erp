@@ -29,7 +29,6 @@ import { cleanRuleValues, findViolations, type RuleUser, type SopRuleValues } fr
 
 /** Most SOP text sent to the model. */
 const CONTENT_LIMIT = 60_000;
-const EXTRACTION_MAX_TOKENS = 16_000;
 
 export interface SopRuleProposal extends SopRuleValues {
   /** Why it can't be added as it is. */
@@ -146,7 +145,6 @@ export async function extractSopRules(documentId: string, user: RuleUser): Promi
     user,
     feature: HrKarkunAiFeature.SOP_RULES,
     json: true,
-    maxTokens: EXTRACTION_MAX_TOKENS,
     messages: [
       { role: 'system', content: await systemPrompt() },
       {

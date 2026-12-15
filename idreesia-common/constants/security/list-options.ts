@@ -19,6 +19,6 @@ export const VISITOR_REPORT_DEFAULT_SORT_ORDER = 'desc';
 /** The Visitor Report's Activity filter values. */
 export const VisitorReportActivities = {
   NIGHT_STAY: 'stay',
-  BAGGAGE: 'bag',
+  BAGGAGE: 'baggage',
   PARKING: 'parking',
 };

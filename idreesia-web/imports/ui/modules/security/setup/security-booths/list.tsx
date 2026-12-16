@@ -30,7 +30,7 @@ const DEFAULT_PAGE_SIZE = 20;
 
 type BoothRow = NonNullable<NonNullable<AllSecurityBoothsQuery['allSecurityBooths']>[number]>;
 
-// Administration > Security Booths: the booths, each issuing one kind of card - night stay,
+// Setup > Security Booths: the booths, each issuing one kind of card - night stay,
 // baggage or parking. Every booth gets its own registration link in the sidebar.
 const List = () => {
   useBreadcrumbs(['Security', 'Security Booths']);

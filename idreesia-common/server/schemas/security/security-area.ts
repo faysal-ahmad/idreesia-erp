@@ -2,7 +2,7 @@ import SimpleSchema from 'simpl-schema';
 
 import { identifiable, timestamps } from '../common';
 
-/** A zone of the premises - a gate, a hall, a parking lot (Administration → Security Areas). */
+/** A zone of the premises - a gate, a hall, a parking lot (Setup → Security Areas). */
 export default new SimpleSchema({
   name: {
     type: String,

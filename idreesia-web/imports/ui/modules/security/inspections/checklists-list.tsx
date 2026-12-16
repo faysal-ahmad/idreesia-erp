@@ -54,7 +54,7 @@ const formItemLayout = {
   wrapperCol: { span: 20 },
 };
 
-/** Administration → Inspection Checklists: what a booth or area inspection looks at. */
+/** Setup → Inspection Checklists: what a booth or area inspection looks at. */
 const InspectionChecklistsList = () => {
   useBreadcrumbs(['Security', 'Administration', 'Inspection Checklists']);
   const { canManageInspections: canManage } = useSecurityQmsAccess();

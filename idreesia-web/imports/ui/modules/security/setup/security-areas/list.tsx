@@ -45,7 +45,7 @@ const formItemLayout = {
   wrapperCol: { span: 17 },
 };
 
-/** Administration → Security Areas: the zones of the premises incidents happen in. */
+/** Setup → Security Areas: the zones of the premises incidents happen in. */
 const SecurityAreasList = () => {
   useBreadcrumbs(['Security', 'Administration', 'Security Areas']);
   const { containerRef, scrollY } = useListScrollY();

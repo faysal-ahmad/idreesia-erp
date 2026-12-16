@@ -2,7 +2,7 @@ import SimpleSchema from 'simpl-schema';
 
 import { identifiable, timestamps } from '../common';
 
-// What a booth or area inspection checks (Administration → Inspection Checklists).
+// What a booth or area inspection checks (Setup → Inspection Checklists).
 export default new SimpleSchema({
   name: { type: String },
   items: { type: Array },

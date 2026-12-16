@@ -53,7 +53,7 @@ const formItemLayout = {
   wrapperCol: { span: 17 },
 };
 
-/** Administration → Incident Categories: the kinds of incident that can be reported. */
+/** Setup → Incident Categories: the kinds of incident that can be reported. */
 const IncidentCategoriesList = () => {
   useBreadcrumbs(['Security', 'Administration', 'Incident Categories']);
   const { containerRef, scrollY } = useListScrollY();

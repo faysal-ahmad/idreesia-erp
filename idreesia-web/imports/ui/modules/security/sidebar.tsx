@@ -245,9 +245,9 @@ const buildMenuItems = (booths: Booth[]) => [
     ],
   },
   {
-    key: 'administration',
-    icon: <ToolOutlined style={IconStyle} />,
-    label: 'Administration',
+    key: 'security-setup',
+    icon: <LaptopOutlined style={IconStyle} />,
+    label: 'Setup',
     children: [
       {
         key: 'security-booths',
@@ -269,6 +269,13 @@ const buildMenuItems = (booths: Booth[]) => [
         icon: <UnorderedListOutlined style={IconStyle} />,
         label: 'Inspection Checklists',
       },
+    ],
+  },
+  {
+    key: 'administration',
+    icon: <ToolOutlined style={IconStyle} />,
+    label: 'Administration',
+    children: [
       {
         key: 'permissions',
         icon: <SafetyCertificateOutlined style={IconStyle} />,
@@ -406,7 +413,7 @@ const menuRouteMatches: MenuRouteMatch[] = [
   },
   {
     key: 'security-booths',
-    openKeys: ['administration'],
+    openKeys: ['security-setup'],
     subModuleName: SubModuleNames.securityBooths,
     matches: (pathname) => isPath(pathname, paths.securityBoothsPath),
   },
@@ -466,19 +473,19 @@ const menuRouteMatches: MenuRouteMatch[] = [
   },
   {
     key: 'inspection-checklists',
-    openKeys: ['administration'],
+    openKeys: ['security-setup'],
     subModuleName: SubModuleNames.inspectionChecklists,
     matches: (pathname) => isPath(pathname, paths.inspectionChecklistsPath),
   },
   {
     key: 'incident-categories',
-    openKeys: ['administration'],
+    openKeys: ['security-setup'],
     subModuleName: SubModuleNames.incidentCategories,
     matches: (pathname) => isPath(pathname, paths.incidentCategoriesPath),
   },
   {
     key: 'security-areas',
-    openKeys: ['administration'],
+    openKeys: ['security-setup'],
     subModuleName: SubModuleNames.securityAreas,
     matches: (pathname) => isPath(pathname, paths.securityAreasPath),
   },

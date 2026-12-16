@@ -4,7 +4,7 @@ import { SECURITY_INCIDENT_SEVERITIES } from 'meteor/idreesia-common/constants/s
 
 import { identifiable, timestamps } from '../common';
 
-/** A kind of security incident (Administration → Incident Categories). */
+/** A kind of security incident (Setup → Incident Categories). */
 export default new SimpleSchema({
   name: {
     type: String,

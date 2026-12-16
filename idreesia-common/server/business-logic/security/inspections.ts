@@ -40,7 +40,7 @@ import {
 import { nextSecurityNumber } from './security-numbering';
 
 /*
- * Booth and area inspections. A checklist (Administration → Inspection
+ * Booth and area inspections. A checklist (Setup → Inspection
  * Checklists) lists what to check. An inspection of a booth or an area
  * copies the checklist's items as its findings when it is planned.
  *

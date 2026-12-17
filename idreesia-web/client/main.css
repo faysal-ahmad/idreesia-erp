@@ -22,13 +22,16 @@ body {
 }
 
 /*
- * Pages that host a full-height widget (discussions, the AI assistant) pin the
- * shell to the viewport so only the widget's inner message list scrolls, not
- * the page.
+ * Pages that host a full-height widget (discussions, the AI assistant, the
+ * quality dashboards) pin the shell to the viewport so only the widget's inner
+ * message list or content scrolls, not the page.
  */
 .app-shell.ant-layout:has(.discussion),
 .app-shell.ant-layout:has(.ai-chat),
-.app-shell.ant-layout:has(.karkun-ai-chat) {
+.app-shell.ant-layout:has(.karkun-ai-chat),
+.app-shell.ant-layout:has(.qms-dashboard),
+.app-shell.ant-layout:has(.karkun-qms-dashboard),
+.app-shell.ant-layout:has(.security-qms-dashboard) {
   height: 100vh;
   min-height: 0;
   overflow: hidden;

@@ -1,10 +1,29 @@
 /* Security → Incidents & Quality → Dashboard */
 
+/* Fills Layout.Content exactly (the shell is pinned to the viewport in
+   main.css): the toolbar stays put and only the figures below it scroll. */
 .security-qms-dashboard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.security-qms-dashboard-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Room for the tiles' hover shadow, which the scroll area would clip. */
+  margin: 0 -12px;
+  padding: 0 12px;
+}
+
+.security-qms-dashboard-toolbar,
+.security-qms-dashboard-section {
   max-width: 1100px;
 }
 
 .security-qms-dashboard-toolbar {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;

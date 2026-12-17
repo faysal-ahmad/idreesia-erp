@@ -128,7 +128,7 @@ const HeatMap = ({ cells }: { cells: NonNullable<Figures['heatmap']> }) => {
     count ? HEAT_STEPS[Math.max(0, Math.ceil((count / max) * HEAT_STEPS.length) - 1)] : HEAT_NONE;
   const hours = Array.from({ length: 24 }, (_v, hour) => hour);
   return (
-    <Card size="small" title="When incidents happen (Karachi time)" className="security-qms-dashboard-card">
+    <Card size="small" title="When incidents happen" className="security-qms-dashboard-card">
       <div className="security-qms-dashboard-heatmap">
         <span />
         {hours.map(hour => (
@@ -319,122 +319,123 @@ const SecurityQmsDashboard = ({ history, location }: RouteComponentProps) => {
   return (
     <div className="security-qms-dashboard">
       {toolbar}
+      <div className="security-qms-dashboard-content">
+        <section className="security-qms-dashboard-section">
+          <h3 className="security-qms-dashboard-heading">Needs attention</h3>
+          {alerts.length ? (
+            <ul className="security-qms-dashboard-alerts">
+              {alerts.map(alert => {
+                const link = ALERT_LINKS[alert?.key as string];
+                return (
+                  <li key={alert?.key}>
+                    <WarningOutlined className="security-qms-dashboard-alert-icon" aria-label="Warning" />
+                    <span>{alert?.message}</span>
+                    {link ? <Link to={link}>View</Link> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="security-qms-dashboard-all-clear">
+              <CheckCircleOutlined className="security-qms-dashboard-ok-icon" aria-label="All clear" />
+              Nothing needs attention.
+            </div>
+          )}
+        </section>
 
-      <section className="security-qms-dashboard-section">
-        <h3 className="security-qms-dashboard-heading">Needs attention</h3>
-        {alerts.length ? (
-          <ul className="security-qms-dashboard-alerts">
-            {alerts.map(alert => {
-              const link = ALERT_LINKS[alert?.key as string];
-              return (
-                <li key={alert?.key}>
-                  <WarningOutlined className="security-qms-dashboard-alert-icon" aria-label="Warning" />
-                  <span>{alert?.message}</span>
-                  {link ? <Link to={link}>View</Link> : null}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <div className="security-qms-dashboard-all-clear">
-            <CheckCircleOutlined className="security-qms-dashboard-ok-icon" aria-label="All clear" />
-            Nothing needs attention.
-          </div>
-        )}
-      </section>
+        {incidents ? (
+          <>
+            <section className="security-qms-dashboard-section">
+              <h3 className="security-qms-dashboard-heading">Incidents</h3>
+              <div className="security-qms-dashboard-tiles">
+                {incidentTiles.map(tile => (
+                  <StatTile key={tile.label} tile={tile} />
+                ))}
+              </div>
+            </section>
 
-      {incidents ? (
-        <>
+            <section className="security-qms-dashboard-section security-qms-dashboard-grid">
+              <MonthlyTrend months={(incidents.monthly ?? []).filter(Boolean) as NonNullable<Figures['monthly']>} />
+              <HeatMap cells={(incidents.heatmap ?? []).filter(Boolean) as NonNullable<Figures['heatmap']>} />
+            </section>
+
+            <section className="security-qms-dashboard-section security-qms-dashboard-grid">
+              <CountCard title="By category" rows={rowsOf(incidents.byCategory)} />
+              <CountCard title="By severity" rows={rowsOf(incidents.bySeverity)} />
+              <CountCard title="By area" rows={rowsOf(incidents.byArea)} />
+              <CountCard title="By booth" rows={rowsOf(incidents.byBooth)} />
+            </section>
+
+            <section className="security-qms-dashboard-section security-qms-dashboard-grid">
+              <Card size="small" title="Corrective actions by owner" className="security-qms-dashboard-card">
+                <Table
+                  rowKey={(row: OwnerRow) => row.personId ?? 'none'}
+                  size="small"
+                  pagination={false}
+                  dataSource={owners}
+                  locale={{ emptyText: 'No open actions.' }}
+                  columns={[
+                    { title: 'Owner', key: 'name', render: (_t: unknown, row: OwnerRow) => row.name },
+                    {
+                      title: 'Open',
+                      key: 'open',
+                      width: 70,
+                      align: 'right' as const,
+                      className: 'security-qms-dashboard-number',
+                      render: (_t: unknown, row: OwnerRow) => row.open,
+                    },
+                    {
+                      title: 'Overdue',
+                      key: 'overdue',
+                      width: 80,
+                      align: 'right' as const,
+                      className: 'security-qms-dashboard-number',
+                      render: (_t: unknown, row: OwnerRow) => row.overdue,
+                    },
+                  ]}
+                />
+              </Card>
+              <Card size="small" title="People in more than one incident" className="security-qms-dashboard-card">
+                <Table
+                  rowKey="personId"
+                  size="small"
+                  pagination={false}
+                  dataSource={people}
+                  locale={{ emptyText: 'Nobody is named in more than one incident.' }}
+                  columns={[
+                    {
+                      title: 'Person',
+                      key: 'name',
+                      render: (_t: unknown, row: PersonRow) => (
+                        <Link to={`${paths.incidentsPath}?status=all&personId=${row.personId}`}>{row.name}</Link>
+                      ),
+                    },
+                    {
+                      title: 'Incidents',
+                      key: 'count',
+                      width: 90,
+                      align: 'right' as const,
+                      className: 'security-qms-dashboard-number',
+                      render: (_t: unknown, row: PersonRow) => row.count,
+                    },
+                  ]}
+                />
+              </Card>
+            </section>
+          </>
+        ) : null}
+
+        {qmsTiles.length ? (
           <section className="security-qms-dashboard-section">
-            <h3 className="security-qms-dashboard-heading">Incidents</h3>
+            <h3 className="security-qms-dashboard-heading">Risks, inspections and drills</h3>
             <div className="security-qms-dashboard-tiles">
-              {incidentTiles.map(tile => (
+              {qmsTiles.map(tile => (
                 <StatTile key={tile.label} tile={tile} />
               ))}
             </div>
           </section>
-
-          <section className="security-qms-dashboard-section security-qms-dashboard-grid">
-            <MonthlyTrend months={(incidents.monthly ?? []).filter(Boolean) as NonNullable<Figures['monthly']>} />
-            <HeatMap cells={(incidents.heatmap ?? []).filter(Boolean) as NonNullable<Figures['heatmap']>} />
-          </section>
-
-          <section className="security-qms-dashboard-section security-qms-dashboard-grid">
-            <CountCard title="By category" rows={rowsOf(incidents.byCategory)} />
-            <CountCard title="By severity" rows={rowsOf(incidents.bySeverity)} />
-            <CountCard title="By area" rows={rowsOf(incidents.byArea)} />
-            <CountCard title="By booth" rows={rowsOf(incidents.byBooth)} />
-          </section>
-
-          <section className="security-qms-dashboard-section security-qms-dashboard-grid">
-            <Card size="small" title="Corrective actions by owner" className="security-qms-dashboard-card">
-              <Table
-                rowKey={(row: OwnerRow) => row.personId ?? 'none'}
-                size="small"
-                pagination={false}
-                dataSource={owners}
-                locale={{ emptyText: 'No open actions.' }}
-                columns={[
-                  { title: 'Owner', key: 'name', render: (_t: unknown, row: OwnerRow) => row.name },
-                  {
-                    title: 'Open',
-                    key: 'open',
-                    width: 70,
-                    align: 'right' as const,
-                    className: 'security-qms-dashboard-number',
-                    render: (_t: unknown, row: OwnerRow) => row.open,
-                  },
-                  {
-                    title: 'Overdue',
-                    key: 'overdue',
-                    width: 80,
-                    align: 'right' as const,
-                    className: 'security-qms-dashboard-number',
-                    render: (_t: unknown, row: OwnerRow) => row.overdue,
-                  },
-                ]}
-              />
-            </Card>
-            <Card size="small" title="People in more than one incident" className="security-qms-dashboard-card">
-              <Table
-                rowKey="personId"
-                size="small"
-                pagination={false}
-                dataSource={people}
-                locale={{ emptyText: 'Nobody is named in more than one incident.' }}
-                columns={[
-                  {
-                    title: 'Person',
-                    key: 'name',
-                    render: (_t: unknown, row: PersonRow) => (
-                      <Link to={`${paths.incidentsPath}?status=all&personId=${row.personId}`}>{row.name}</Link>
-                    ),
-                  },
-                  {
-                    title: 'Incidents',
-                    key: 'count',
-                    width: 90,
-                    align: 'right' as const,
-                    className: 'security-qms-dashboard-number',
-                    render: (_t: unknown, row: PersonRow) => row.count,
-                  },
-                ]}
-              />
-            </Card>
-          </section>
-        </>
-      ) : null}
-
-      {qmsTiles.length ? (
-        <section className="security-qms-dashboard-section">
-          <h3 className="security-qms-dashboard-heading">Risks, inspections and drills</h3>
-          <div className="security-qms-dashboard-tiles">
-            {qmsTiles.map(tile => (
-              <StatTile key={tile.label} tile={tile} />
-            ))}
-          </div>
-        </section>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   );
 };

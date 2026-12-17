@@ -259,73 +259,74 @@ const QmsDashboard = ({ history, location }: RouteComponentProps) => {
   return (
     <div className="qms-dashboard">
       {toolbar}
-
-      <section className="qms-dashboard-section">
-        <h3 className="qms-dashboard-heading">Needs attention</h3>
-        {alerts.length ? (
-          <ul className="qms-dashboard-alerts">
-            {alerts.map(alert => {
-              const to = ALERT_LINKS[alert?.key as string];
-              return (
-                <li key={alert?.key}>
-                  <WarningOutlined className="qms-dashboard-alert-icon" aria-label="Warning" />
-                  <span>{alert?.message}</span>
-                  {to ? <Link to={to}>View</Link> : null}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <div className="qms-dashboard-all-clear">
-            <CheckCircleOutlined className="qms-dashboard-ok-icon" aria-label="All clear" />
-            Nothing needs attention.
-          </div>
-        )}
-      </section>
-
-      {groups.map(group => (
-        <section key={group.key} className="qms-dashboard-section">
-          <h3 className="qms-dashboard-heading">{group.title}</h3>
-          <div className="qms-dashboard-tiles">
-            {group.tiles.map(tile => (
-              <StatTile key={tile.label} tile={tile} />
-            ))}
-          </div>
+      <div className="qms-dashboard-content">
+        <section className="qms-dashboard-section">
+          <h3 className="qms-dashboard-heading">Needs attention</h3>
+          {alerts.length ? (
+            <ul className="qms-dashboard-alerts">
+              {alerts.map(alert => {
+                const to = ALERT_LINKS[alert?.key as string];
+                return (
+                  <li key={alert?.key}>
+                    <WarningOutlined className="qms-dashboard-alert-icon" aria-label="Warning" />
+                    <span>{alert?.message}</span>
+                    {to ? <Link to={to}>View</Link> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="qms-dashboard-all-clear">
+              <CheckCircleOutlined className="qms-dashboard-ok-icon" aria-label="All clear" />
+              Nothing needs attention.
+            </div>
+          )}
         </section>
-      ))}
 
-      <section className="qms-dashboard-section">
-        <h3 className="qms-dashboard-heading">Competence by job</h3>
-        <Table
-          className="list-table"
-          rowKey="jobId"
-          size="small"
-          bordered
-          pagination={false}
-          dataSource={jobRows}
-          locale={{ emptyText: 'No job has competence requirements yet.' }}
-          columns={[
-            {
-              title: 'Job',
-              key: 'job',
-              render: (_t: unknown, row: JobRow) => row.job?.name ?? row.jobId,
-            },
-            numberColumn('Employees', 'employees'),
-            numberColumn('Required', 'required'),
-            numberColumn('Met', 'met'),
-            {
-              title: 'Met %',
-              key: 'coveragePercent',
-              width: 110,
-              align: 'right' as const,
-              className: 'qms-dashboard-number',
-              render: (_t: unknown, row: JobRow) => formatPercent(row.coveragePercent),
-            },
-            numberColumn('Missing', 'missing'),
-            numberColumn('Expired', 'expired'),
-          ]}
-        />
-      </section>
+        {groups.map(group => (
+          <section key={group.key} className="qms-dashboard-section">
+            <h3 className="qms-dashboard-heading">{group.title}</h3>
+            <div className="qms-dashboard-tiles">
+              {group.tiles.map(tile => (
+                <StatTile key={tile.label} tile={tile} />
+              ))}
+            </div>
+          </section>
+        ))}
+
+        <section className="qms-dashboard-section">
+          <h3 className="qms-dashboard-heading">Competence by job</h3>
+          <Table
+            className="list-table"
+            rowKey="jobId"
+            size="small"
+            bordered
+            pagination={false}
+            dataSource={jobRows}
+            locale={{ emptyText: 'No job has competence requirements yet.' }}
+            columns={[
+              {
+                title: 'Job',
+                key: 'job',
+                render: (_t: unknown, row: JobRow) => row.job?.name ?? row.jobId,
+              },
+              numberColumn('Employees', 'employees'),
+              numberColumn('Required', 'required'),
+              numberColumn('Met', 'met'),
+              {
+                title: 'Met %',
+                key: 'coveragePercent',
+                width: 110,
+                align: 'right' as const,
+                className: 'qms-dashboard-number',
+                render: (_t: unknown, row: JobRow) => formatPercent(row.coveragePercent),
+              },
+              numberColumn('Missing', 'missing'),
+              numberColumn('Expired', 'expired'),
+            ]}
+          />
+        </section>
+      </div>
     </div>
   );
 };

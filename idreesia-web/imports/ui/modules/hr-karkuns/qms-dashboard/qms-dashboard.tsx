@@ -278,70 +278,71 @@ const KarkunQmsDashboard = ({ history, location }: RouteComponentProps) => {
   return (
     <div className="karkun-qms-dashboard">
       {toolbar}
-
-      <section className="karkun-qms-dashboard-section">
-        <h3 className="karkun-qms-dashboard-heading">Needs attention</h3>
-        {alerts.length ? (
-          <ul className="karkun-qms-dashboard-alerts">
-            {alerts.map(alert => {
-              const to = links[alert?.key as string];
-              return (
-                <li key={alert?.key}>
-                  <WarningOutlined className="karkun-qms-dashboard-alert-icon" aria-label="Warning" />
-                  <span>{alert?.message}</span>
-                  {to ? <Link to={to}>View</Link> : null}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <div className="karkun-qms-dashboard-all-clear">
-            <CheckCircleOutlined className="karkun-qms-dashboard-ok-icon" aria-label="All clear" />
-            Nothing needs attention.
-          </div>
-        )}
-      </section>
-
-      {groups.map(group => (
-        <section key={group.key} className="karkun-qms-dashboard-section">
-          <h3 className="karkun-qms-dashboard-heading">{group.title}</h3>
-          <div className="karkun-qms-dashboard-tiles">
-            {group.tiles.map(tile => (
-              <StatTile key={tile.label} tile={tile} />
-            ))}
-          </div>
+      <div className="karkun-qms-dashboard-content">
+        <section className="karkun-qms-dashboard-section">
+          <h3 className="karkun-qms-dashboard-heading">Needs attention</h3>
+          {alerts.length ? (
+            <ul className="karkun-qms-dashboard-alerts">
+              {alerts.map(alert => {
+                const to = links[alert?.key as string];
+                return (
+                  <li key={alert?.key}>
+                    <WarningOutlined className="karkun-qms-dashboard-alert-icon" aria-label="Warning" />
+                    <span>{alert?.message}</span>
+                    {to ? <Link to={to}>View</Link> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="karkun-qms-dashboard-all-clear">
+              <CheckCircleOutlined className="karkun-qms-dashboard-ok-icon" aria-label="All clear" />
+              Nothing needs attention.
+            </div>
+          )}
         </section>
-      ))}
 
-      <section className="karkun-qms-dashboard-section">
-        <h3 className="karkun-qms-dashboard-heading">By duty</h3>
-        <Table
-          className="list-table"
-          rowKey="dutyId"
-          size="small"
-          bordered
-          pagination={false}
-          dataSource={dutyRows}
-          locale={{ emptyText: 'No duty has karkuns on its teams yet.' }}
-          columns={[
-            {
-              title: 'Duty',
-              key: 'duty',
-              render: (_t: unknown, row: DutyRow) => row.duty?.name ?? row.dutyId,
-            },
-            numberColumn('Karkuns', 'karkuns'),
-            numberColumn('Required', 'required'),
-            numberColumn('Met', 'met'),
-            percentColumn('Met %', row => row.coveragePercent),
-            numberColumn('Missing', 'missing'),
-            numberColumn('Expiring', 'expiring'),
-            numberColumn('Expired', 'expired'),
-            percentColumn('Present %', row => row.attendance?.presentPercent),
-            percentColumn('Late %', row => row.attendance?.latePercent),
-            percentColumn('Absent %', row => row.attendance?.absentPercent),
-          ]}
-        />
-      </section>
+        {groups.map(group => (
+          <section key={group.key} className="karkun-qms-dashboard-section">
+            <h3 className="karkun-qms-dashboard-heading">{group.title}</h3>
+            <div className="karkun-qms-dashboard-tiles">
+              {group.tiles.map(tile => (
+                <StatTile key={tile.label} tile={tile} />
+              ))}
+            </div>
+          </section>
+        ))}
+
+        <section className="karkun-qms-dashboard-section">
+          <h3 className="karkun-qms-dashboard-heading">By duty</h3>
+          <Table
+            className="list-table"
+            rowKey="dutyId"
+            size="small"
+            bordered
+            pagination={false}
+            dataSource={dutyRows}
+            locale={{ emptyText: 'No duty has karkuns on its teams yet.' }}
+            columns={[
+              {
+                title: 'Duty',
+                key: 'duty',
+                render: (_t: unknown, row: DutyRow) => row.duty?.name ?? row.dutyId,
+              },
+              numberColumn('Karkuns', 'karkuns'),
+              numberColumn('Required', 'required'),
+              numberColumn('Met', 'met'),
+              percentColumn('Met %', row => row.coveragePercent),
+              numberColumn('Missing', 'missing'),
+              numberColumn('Expiring', 'expiring'),
+              numberColumn('Expired', 'expired'),
+              percentColumn('Present %', row => row.attendance?.presentPercent),
+              percentColumn('Late %', row => row.attendance?.latePercent),
+              percentColumn('Absent %', row => row.attendance?.absentPercent),
+            ]}
+          />
+        </section>
+      </div>
     </div>
   );
 };

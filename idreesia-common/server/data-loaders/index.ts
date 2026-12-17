@@ -33,6 +33,11 @@ import {
   stockItemsDataLoader,
   vendorsDataLoader,
 } from './inventory';
+import {
+  visitLocationsDataLoader,
+  visitOpenActionItemCountsDataLoader,
+  visitsDataLoader,
+} from './mehfil-coordination';
 import { citiesDataLoader, cityMehfilsDataLoader } from './outstation';
 import {
   securityAreasDataLoader,
@@ -83,6 +88,11 @@ export function getDataLoaders() {
       physicalStores: physicalStoresDataLoader(),
       stockItems: stockItemsDataLoader(),
       vendors: vendorsDataLoader(),
+    },
+    mehfilCoordination: {
+      visits: visitsDataLoader(),
+      visitLocations: visitLocationsDataLoader(),
+      visitOpenActionItemCounts: visitOpenActionItemCountsDataLoader(),
     },
     purchasing: {
       orders: purchasingOrdersDataLoader(),

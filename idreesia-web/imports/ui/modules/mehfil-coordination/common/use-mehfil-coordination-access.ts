@@ -10,11 +10,18 @@ export const useMehfilCoordinationAccess = () => {
   const permissions = (user?.permissions ?? []) as string[];
   const isSuperAdmin = !!user?.isSuperAdmin;
   const has = (permission: string) => isSuperAdmin || permissions.includes(permission);
+  const canManageKarkuns = has(Permissions.MEHFIL_COORDINATION_MANAGE_KARKUNS);
+  const canManageVisits = has(Permissions.MEHFIL_COORDINATION_MANAGE_VISITS);
   return {
+    // Managing includes viewing.
+    canViewKarkuns: has(Permissions.MEHFIL_COORDINATION_VIEW_KARKUNS) || canManageKarkuns,
     // Adding and editing karkuns.
-    canManageKarkuns: has(Permissions.MEHFIL_COORDINATION_MANAGE_KARKUNS),
+    canManageKarkuns,
     // Deleting a karkun is for super-admins only.
     canDeleteKarkuns: isSuperAdmin,
+    canViewVisits: has(Permissions.MEHFIL_COORDINATION_VIEW_VISITS) || canManageVisits,
+    // Planning visits, recording notes and managing action items.
+    canManageVisits,
     canManagePermissions: has(Permissions.MEHFIL_COORDINATION_MANAGE_PERMISSIONS),
   };
 };

@@ -234,6 +234,56 @@ export type MehfilCoordinationKarkunFilter = {
   phoneNumber?: string | null | undefined;
 };
 
+export type MehfilCoordinationVisitActionItemFilter = {
+  assigneeId?: string | null | undefined;
+  locationId?: string | null | undefined;
+  overdue?: boolean | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+  statuses?: Array<string> | null | undefined;
+};
+
+export type MehfilCoordinationVisitActionItemInput = {
+  assigneeId?: string | null | undefined;
+  description?: string | null | undefined;
+  dueDate?: string | null | undefined;
+  title: string;
+};
+
+export type MehfilCoordinationVisitFilter = {
+  dateFrom?: string | null | undefined;
+  dateTo?: string | null | undefined;
+  locationId?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+  phases?: Array<string> | null | undefined;
+  text?: string | null | undefined;
+  travellerId?: string | null | undefined;
+};
+
+export type MehfilCoordinationVisitInput = {
+  endDate: string;
+  purpose?: string | null | undefined;
+  startDate: string;
+  title: string;
+  travelArrangements?: string | null | undefined;
+  travellers?: Array<MehfilCoordinationVisitTravellerInput> | null | undefined;
+};
+
+export type MehfilCoordinationVisitLocationInput = {
+  locationId: string;
+  othersMet?: string | null | undefined;
+  personIds?: Array<string> | null | undefined;
+  remarks?: string | null | undefined;
+  visitDate: string;
+  visitTime?: string | null | undefined;
+};
+
+export type MehfilCoordinationVisitTravellerInput = {
+  isLead?: boolean | null | undefined;
+  personId: string;
+};
+
 export type OrgLocationMehfilDetailsInput = {
   address?: string | null | undefined;
   attendanceGeofenceMeters?: number | null | undefined;
@@ -7815,6 +7865,182 @@ export type MehfilCoordinationUserGroupsQueryVariables = Exact<{ [key: string]: 
 
 
 export type MehfilCoordinationUserGroupsQuery = { mehfilCoordinationUserGroups: Array<{ _id: string, name: string, description: string | null, users: Array<{ userId: string, personId: string | null, username: string | null, displayName: string | null } | null> | null } | null> | null };
+
+export type MehfilCoordinationVisitActionItemFieldsFragment = { _id: string, visitId: string, visitLocationId: string, locationId: string, title: string, description: string | null, assigneeId: string | null, dueDate: string | null, status: string, isOverdue: boolean, assignee: { _id: string | null, sharedData: { name: string | null } | null } | null, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null };
+
+export type MehfilCoordinationVisitLocationFieldsFragment = { _id: string, visitId: string, locationId: string, visitDate: string, visitTime: string | null, othersMet: string | null, remarks: string | null, status: string, skipReason: string | null, notes: string | null, notesUpdatedAt: string | null, notesUpdatedBy: string | null, version: number, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null, people: Array<{ personId: string, met: boolean | null, person: { _id: string | null, sharedData: { name: string | null } | null } | null }> };
+
+export type MehfilCoordinationVisitSummaryFieldsFragment = { _id: string, title: string, startDate: string, endDate: string, status: string, phase: string, openActionItemCount: number, travellers: Array<{ personId: string, isLead: boolean, person: { _id: string | null, sharedData: { name: string | null } | null } | null }>, locations: Array<{ _id: string, locationId: string, visitDate: string, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null }> };
+
+export type MehfilCoordinationVisitFieldsFragment = { _id: string, title: string, purpose: string | null, startDate: string, endDate: string, travelArrangements: string | null, status: string, phase: string, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, version: number, openActionItemCount: number, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, travellers: Array<{ personId: string, isLead: boolean, person: { _id: string | null, sharedData: { name: string | null } | null } | null }>, locations: Array<{ _id: string, visitId: string, locationId: string, visitDate: string, visitTime: string | null, othersMet: string | null, remarks: string | null, status: string, skipReason: string | null, notes: string | null, notesUpdatedAt: string | null, notesUpdatedBy: string | null, version: number, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null, people: Array<{ personId: string, met: boolean | null, person: { _id: string | null, sharedData: { name: string | null } | null } | null }> }>, actionItems: Array<{ _id: string, visitId: string, visitLocationId: string, locationId: string, title: string, description: string | null, assigneeId: string | null, dueDate: string | null, status: string, isOverdue: boolean, assignee: { _id: string | null, sharedData: { name: string | null } | null } | null, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null }> };
+
+export type MehfilCoordinationVisitByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type MehfilCoordinationVisitByIdQuery = { mehfilCoordinationVisitById: { _id: string, title: string, purpose: string | null, startDate: string, endDate: string, travelArrangements: string | null, status: string, phase: string, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, version: number, openActionItemCount: number, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, travellers: Array<{ personId: string, isLead: boolean, person: { _id: string | null, sharedData: { name: string | null } | null } | null }>, locations: Array<{ _id: string, visitId: string, locationId: string, visitDate: string, visitTime: string | null, othersMet: string | null, remarks: string | null, status: string, skipReason: string | null, notes: string | null, notesUpdatedAt: string | null, notesUpdatedBy: string | null, version: number, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null, people: Array<{ personId: string, met: boolean | null, person: { _id: string | null, sharedData: { name: string | null } | null } | null }> }>, actionItems: Array<{ _id: string, visitId: string, visitLocationId: string, locationId: string, title: string, description: string | null, assigneeId: string | null, dueDate: string | null, status: string, isOverdue: boolean, assignee: { _id: string | null, sharedData: { name: string | null } | null } | null, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null }> } | null };
+
+export type PagedMehfilCoordinationVisitsQueryVariables = Exact<{
+  filter?: Types.MehfilCoordinationVisitFilter | null | undefined;
+}>;
+
+
+export type PagedMehfilCoordinationVisitsQuery = { pagedMehfilCoordinationVisits: { totalResults: number | null, data: Array<{ _id: string, title: string, startDate: string, endDate: string, status: string, phase: string, openActionItemCount: number, travellers: Array<{ personId: string, isLead: boolean, person: { _id: string | null, sharedData: { name: string | null } | null } | null }>, locations: Array<{ _id: string, locationId: string, visitDate: string, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null }> } | null> | null } | null };
+
+export type MehfilCoordinationVisitCalendarQueryVariables = Exact<{
+  dateFrom: string;
+  dateTo: string;
+}>;
+
+
+export type MehfilCoordinationVisitCalendarQuery = { mehfilCoordinationVisitCalendar: Array<{ _id: string, title: string, startDate: string, endDate: string, status: string, phase: string, openActionItemCount: number, travellers: Array<{ personId: string, isLead: boolean, person: { _id: string | null, sharedData: { name: string | null } | null } | null }>, locations: Array<{ _id: string, locationId: string, visitDate: string, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null }> }> | null };
+
+export type PagedMehfilCoordinationVisitActionItemsQueryVariables = Exact<{
+  filter?: Types.MehfilCoordinationVisitActionItemFilter | null | undefined;
+}>;
+
+
+export type PagedMehfilCoordinationVisitActionItemsQuery = { pagedMehfilCoordinationVisitActionItems: { totalResults: number | null, data: Array<{ _id: string, visitId: string, visitLocationId: string, locationId: string, title: string, description: string | null, assigneeId: string | null, dueDate: string | null, status: string, isOverdue: boolean, visit: { _id: string, title: string, startDate: string, endDate: string, status: string } | null, assignee: { _id: string | null, sharedData: { name: string | null } | null } | null, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null } | null> | null } | null };
+
+export type PagedMehfilCoordinationVisitKarkunsQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  locationId?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedMehfilCoordinationVisitKarkunsQuery = { pagedMehfilCoordinationVisitKarkuns: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
+
+export type CreateMehfilCoordinationVisitMutationVariables = Exact<{
+  values: Types.MehfilCoordinationVisitInput;
+}>;
+
+
+export type CreateMehfilCoordinationVisitMutation = { createMehfilCoordinationVisit: { _id: string } | null };
+
+export type UpdateMehfilCoordinationVisitMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  values: Types.MehfilCoordinationVisitInput;
+}>;
+
+
+export type UpdateMehfilCoordinationVisitMutation = { updateMehfilCoordinationVisit: { _id: string, title: string, purpose: string | null, startDate: string, endDate: string, travelArrangements: string | null, status: string, phase: string, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, version: number, openActionItemCount: number, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, travellers: Array<{ personId: string, isLead: boolean, person: { _id: string | null, sharedData: { name: string | null } | null } | null }>, locations: Array<{ _id: string, visitId: string, locationId: string, visitDate: string, visitTime: string | null, othersMet: string | null, remarks: string | null, status: string, skipReason: string | null, notes: string | null, notesUpdatedAt: string | null, notesUpdatedBy: string | null, version: number, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null, people: Array<{ personId: string, met: boolean | null, person: { _id: string | null, sharedData: { name: string | null } | null } | null }> }>, actionItems: Array<{ _id: string, visitId: string, visitLocationId: string, locationId: string, title: string, description: string | null, assigneeId: string | null, dueDate: string | null, status: string, isOverdue: boolean, assignee: { _id: string | null, sharedData: { name: string | null } | null } | null, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null }> } | null };
+
+export type CompleteMehfilCoordinationVisitMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type CompleteMehfilCoordinationVisitMutation = { completeMehfilCoordinationVisit: { _id: string, title: string, purpose: string | null, startDate: string, endDate: string, travelArrangements: string | null, status: string, phase: string, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, version: number, openActionItemCount: number, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, travellers: Array<{ personId: string, isLead: boolean, person: { _id: string | null, sharedData: { name: string | null } | null } | null }>, locations: Array<{ _id: string, visitId: string, locationId: string, visitDate: string, visitTime: string | null, othersMet: string | null, remarks: string | null, status: string, skipReason: string | null, notes: string | null, notesUpdatedAt: string | null, notesUpdatedBy: string | null, version: number, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null, people: Array<{ personId: string, met: boolean | null, person: { _id: string | null, sharedData: { name: string | null } | null } | null }> }>, actionItems: Array<{ _id: string, visitId: string, visitLocationId: string, locationId: string, title: string, description: string | null, assigneeId: string | null, dueDate: string | null, status: string, isOverdue: boolean, assignee: { _id: string | null, sharedData: { name: string | null } | null } | null, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null }> } | null };
+
+export type CancelMehfilCoordinationVisitMutationVariables = Exact<{
+  _id: string;
+  reason: string;
+}>;
+
+
+export type CancelMehfilCoordinationVisitMutation = { cancelMehfilCoordinationVisit: { _id: string, title: string, purpose: string | null, startDate: string, endDate: string, travelArrangements: string | null, status: string, phase: string, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, version: number, openActionItemCount: number, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, travellers: Array<{ personId: string, isLead: boolean, person: { _id: string | null, sharedData: { name: string | null } | null } | null }>, locations: Array<{ _id: string, visitId: string, locationId: string, visitDate: string, visitTime: string | null, othersMet: string | null, remarks: string | null, status: string, skipReason: string | null, notes: string | null, notesUpdatedAt: string | null, notesUpdatedBy: string | null, version: number, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null, people: Array<{ personId: string, met: boolean | null, person: { _id: string | null, sharedData: { name: string | null } | null } | null }> }>, actionItems: Array<{ _id: string, visitId: string, visitLocationId: string, locationId: string, title: string, description: string | null, assigneeId: string | null, dueDate: string | null, status: string, isOverdue: boolean, assignee: { _id: string | null, sharedData: { name: string | null } | null } | null, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null }> } | null };
+
+export type ReopenMehfilCoordinationVisitMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type ReopenMehfilCoordinationVisitMutation = { reopenMehfilCoordinationVisit: { _id: string, title: string, purpose: string | null, startDate: string, endDate: string, travelArrangements: string | null, status: string, phase: string, completedAt: string | null, completedBy: string | null, cancelledAt: string | null, cancelledBy: string | null, cancellationReason: string | null, version: number, openActionItemCount: number, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, travellers: Array<{ personId: string, isLead: boolean, person: { _id: string | null, sharedData: { name: string | null } | null } | null }>, locations: Array<{ _id: string, visitId: string, locationId: string, visitDate: string, visitTime: string | null, othersMet: string | null, remarks: string | null, status: string, skipReason: string | null, notes: string | null, notesUpdatedAt: string | null, notesUpdatedBy: string | null, version: number, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null, people: Array<{ personId: string, met: boolean | null, person: { _id: string | null, sharedData: { name: string | null } | null } | null }> }>, actionItems: Array<{ _id: string, visitId: string, visitLocationId: string, locationId: string, title: string, description: string | null, assigneeId: string | null, dueDate: string | null, status: string, isOverdue: boolean, assignee: { _id: string | null, sharedData: { name: string | null } | null } | null, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null }> } | null };
+
+export type DeleteMehfilCoordinationVisitMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type DeleteMehfilCoordinationVisitMutation = { deleteMehfilCoordinationVisit: boolean | null };
+
+export type AddMehfilCoordinationVisitLocationMutationVariables = Exact<{
+  visitId: string;
+  values: Types.MehfilCoordinationVisitLocationInput;
+}>;
+
+
+export type AddMehfilCoordinationVisitLocationMutation = { addMehfilCoordinationVisitLocation: { _id: string, visitId: string, locationId: string, visitDate: string, visitTime: string | null, othersMet: string | null, remarks: string | null, status: string, skipReason: string | null, notes: string | null, notesUpdatedAt: string | null, notesUpdatedBy: string | null, version: number, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null, people: Array<{ personId: string, met: boolean | null, person: { _id: string | null, sharedData: { name: string | null } | null } | null }> } | null };
+
+export type UpdateMehfilCoordinationVisitLocationMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  values: Types.MehfilCoordinationVisitLocationInput;
+}>;
+
+
+export type UpdateMehfilCoordinationVisitLocationMutation = { updateMehfilCoordinationVisitLocation: { _id: string, visitId: string, locationId: string, visitDate: string, visitTime: string | null, othersMet: string | null, remarks: string | null, status: string, skipReason: string | null, notes: string | null, notesUpdatedAt: string | null, notesUpdatedBy: string | null, version: number, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null, people: Array<{ personId: string, met: boolean | null, person: { _id: string | null, sharedData: { name: string | null } | null } | null }> } | null };
+
+export type SetMehfilCoordinationVisitLocationStatusMutationVariables = Exact<{
+  _id: string;
+  status: string;
+  reason?: string | null | undefined;
+}>;
+
+
+export type SetMehfilCoordinationVisitLocationStatusMutation = { setMehfilCoordinationVisitLocationStatus: { _id: string, visitId: string, locationId: string, visitDate: string, visitTime: string | null, othersMet: string | null, remarks: string | null, status: string, skipReason: string | null, notes: string | null, notesUpdatedAt: string | null, notesUpdatedBy: string | null, version: number, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null, people: Array<{ personId: string, met: boolean | null, person: { _id: string | null, sharedData: { name: string | null } | null } | null }> } | null };
+
+export type SetMehfilCoordinationVisitPersonMetMutationVariables = Exact<{
+  _id: string;
+  personId: string;
+  met?: boolean | null | undefined;
+}>;
+
+
+export type SetMehfilCoordinationVisitPersonMetMutation = { setMehfilCoordinationVisitPersonMet: { _id: string, visitId: string, locationId: string, visitDate: string, visitTime: string | null, othersMet: string | null, remarks: string | null, status: string, skipReason: string | null, notes: string | null, notesUpdatedAt: string | null, notesUpdatedBy: string | null, version: number, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null, people: Array<{ personId: string, met: boolean | null, person: { _id: string | null, sharedData: { name: string | null } | null } | null }> } | null };
+
+export type SetMehfilCoordinationVisitLocationNotesMutationVariables = Exact<{
+  _id: string;
+  notes?: string | null | undefined;
+  previousUpdatedAt?: string | null | undefined;
+}>;
+
+
+export type SetMehfilCoordinationVisitLocationNotesMutation = { setMehfilCoordinationVisitLocationNotes: { _id: string, visitId: string, locationId: string, visitDate: string, visitTime: string | null, othersMet: string | null, remarks: string | null, status: string, skipReason: string | null, notes: string | null, notesUpdatedAt: string | null, notesUpdatedBy: string | null, version: number, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null, people: Array<{ personId: string, met: boolean | null, person: { _id: string | null, sharedData: { name: string | null } | null } | null }> } | null };
+
+export type RemoveMehfilCoordinationVisitLocationMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RemoveMehfilCoordinationVisitLocationMutation = { removeMehfilCoordinationVisitLocation: boolean | null };
+
+export type CreateMehfilCoordinationVisitActionItemMutationVariables = Exact<{
+  visitLocationId: string;
+  values: Types.MehfilCoordinationVisitActionItemInput;
+}>;
+
+
+export type CreateMehfilCoordinationVisitActionItemMutation = { createMehfilCoordinationVisitActionItem: { _id: string, visitId: string, visitLocationId: string, locationId: string, title: string, description: string | null, assigneeId: string | null, dueDate: string | null, status: string, isOverdue: boolean, assignee: { _id: string | null, sharedData: { name: string | null } | null } | null, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null } | null };
+
+export type UpdateMehfilCoordinationVisitActionItemMutationVariables = Exact<{
+  _id: string;
+  values: Types.MehfilCoordinationVisitActionItemInput;
+}>;
+
+
+export type UpdateMehfilCoordinationVisitActionItemMutation = { updateMehfilCoordinationVisitActionItem: { _id: string, visitId: string, visitLocationId: string, locationId: string, title: string, description: string | null, assigneeId: string | null, dueDate: string | null, status: string, isOverdue: boolean, assignee: { _id: string | null, sharedData: { name: string | null } | null } | null, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null } | null };
+
+export type SetMehfilCoordinationVisitActionItemStatusMutationVariables = Exact<{
+  _id: string;
+  status: string;
+}>;
+
+
+export type SetMehfilCoordinationVisitActionItemStatusMutation = { setMehfilCoordinationVisitActionItemStatus: { _id: string, visitId: string, visitLocationId: string, locationId: string, title: string, description: string | null, assigneeId: string | null, dueDate: string | null, status: string, isOverdue: boolean, assignee: { _id: string | null, sharedData: { name: string | null } | null } | null, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null } | null };
+
+export type DeleteMehfilCoordinationVisitActionItemMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type DeleteMehfilCoordinationVisitActionItemMutation = { deleteMehfilCoordinationVisitActionItem: boolean | null };
 
 export type CreatePurchasingCatalogItemMutationVariables = Exact<{
   name: string;

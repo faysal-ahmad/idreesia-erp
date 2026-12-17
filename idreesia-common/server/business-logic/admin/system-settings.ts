@@ -391,7 +391,7 @@ const HR_AI_GROUP = 'hr-ai';
 const HR_KARKUN_AI_GROUP = 'hr-karkun-ai';
 
 export interface HrAiModel {
-  /** DO model id, e.g. 'deepseek-v4-flash-0731'. Must be enabled on the model access key. */
+  /** DO model id, e.g. 'openai-gpt-6-luna'. Must be enabled on the model access key. */
   id: string;
   name: string;
   /** US dollars per million input tokens. */
@@ -444,15 +444,15 @@ export interface HrAiSettingsForm extends HrAiSharedSettings {
   karkuns: HrAiModuleSettings;
 }
 
-const DEFAULT_HR_AI_MODEL = 'deepseek-v4-flash-0731';
+const DEFAULT_HR_AI_MODEL = 'openai-gpt-6-luna';
 
 const HR_AI_SHARED_DEFAULTS: HrAiSharedSettings = {
   models: [
     {
       id: DEFAULT_HR_AI_MODEL,
-      name: 'DeepSeek V4 Flash',
-      inputPricePerMillion: 0.14,
-      outputPricePerMillion: 0.28,
+      name: 'GPT-6 Luna',
+      inputPricePerMillion: 0.1,
+      outputPricePerMillion: 0.5,
     },
   ],
   monthlyBudgetUsd: 20,

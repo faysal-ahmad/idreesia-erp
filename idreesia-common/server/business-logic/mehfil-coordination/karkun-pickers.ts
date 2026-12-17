@@ -25,3 +25,17 @@ export async function searchMehfilCoordinationPermissionKarkuns(
     flags: { includeKarkuns: true },
   });
 }
+
+/**
+ * Karkuns to put on a visit: as a traveller, someone to meet or the assignee
+ * of an action item. With a location, only those of that city or mehfil.
+ */
+export async function searchMehfilCoordinationVisitKarkuns(
+  params: PickerPeopleParams,
+  locationId?: string | null
+) {
+  return searchPickerPeople(params, {
+    filter: locationId ? { locationIds: [locationId] } : undefined,
+    flags: { includeKarkuns: true },
+  });
+}

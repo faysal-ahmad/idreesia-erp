@@ -244,6 +244,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.addMehfilCoordinationVisitLocation": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.addNcrAction": [
     {
       "args": {
@@ -753,6 +763,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.cancelMehfilCoordinationVisit": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.cancelNcr": [
     {
       "args": {
@@ -1070,6 +1090,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.completeMehfilCoordinationVisit": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
         ],
       },
       "directive": "checkPermissions",
@@ -1604,6 +1634,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createMehfilCoordinationVisit": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createMehfilCoordinationVisitActionItem": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
         ],
       },
       "directive": "checkPermissions",
@@ -2270,6 +2320,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.deleteMehfilCoordinationVisit": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.deleteMehfilCoordinationVisitActionItem": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
         ],
       },
       "directive": "checkPermissions",
@@ -3631,6 +3701,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.removeMehfilCoordinationVisitLocation": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.removeNcrAction": [
     {
       "args": {
@@ -4095,6 +4175,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.reopenMehfilCoordinationVisit": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
         ],
       },
       "directive": "checkPermissions",
@@ -4610,6 +4700,46 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "MEHFIL_COORDINATION_MANAGE_KARKUNS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.setMehfilCoordinationVisitActionItemStatus": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.setMehfilCoordinationVisitLocationNotes": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.setMehfilCoordinationVisitLocationStatus": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.setMehfilCoordinationVisitPersonMet": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
         ],
       },
       "directive": "checkPermissions",
@@ -5499,6 +5629,36 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateMehfilCoordinationVisit": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateMehfilCoordinationVisitActionItem": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateMehfilCoordinationVisitLocation": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
         ],
       },
       "directive": "checkPermissions",
@@ -8799,6 +8959,28 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.mehfilCoordinationVisitById": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_VISITS",
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.mehfilCoordinationVisitCalendar": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_VISITS",
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.ncrById": [
     {
       "args": {
@@ -9409,6 +9591,39 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedMehfilCoordinationVisitActionItems": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_VISITS",
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedMehfilCoordinationVisitKarkuns": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_VISITS",
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedMehfilCoordinationVisits": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_VISITS",
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
         ],
       },
       "directive": "checkPermissions",
@@ -10629,6 +10844,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "SECURITY_MANAGE_PERMISSIONS",
           "MEHFIL_COORDINATION_VIEW_KARKUNS",
           "MEHFIL_COORDINATION_MANAGE_KARKUNS",
+          "MEHFIL_COORDINATION_VIEW_VISITS",
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
         ],
       },
       "directive": "checkPermissions",

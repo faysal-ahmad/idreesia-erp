@@ -165,6 +165,10 @@ import MehfilCoordinationKarkunSchema from './mehfil-coordination/karkun/karkun'
 import MehfilCoordinationKarkunResolvers from './mehfil-coordination/karkun/resolvers';
 import MehfilCoordinationPermissionSchema from './mehfil-coordination/permission/permission';
 import MehfilCoordinationPermissionResolvers from './mehfil-coordination/permission/resolvers';
+import MehfilCoordinationVisitSchema from './mehfil-coordination/visit/visit';
+import MehfilCoordinationVisitResolvers from './mehfil-coordination/visit/resolvers';
+import MehfilCoordinationVisitActionItemSchema from './mehfil-coordination/visit-action-item/visit-action-item';
+import MehfilCoordinationVisitActionItemResolvers from './mehfil-coordination/visit-action-item/resolvers';
 import MehfilCoordinationUserGroupSchema from './mehfil-coordination/user-group/user-group';
 import MehfilCoordinationUserGroupResolvers from './mehfil-coordination/user-group/resolvers';
 
@@ -558,6 +562,8 @@ const typeDefs = [
   MehfilCoordinationKarkunSchema,
   MehfilCoordinationPermissionSchema,
   MehfilCoordinationUserGroupSchema,
+  MehfilCoordinationVisitSchema,
+  MehfilCoordinationVisitActionItemSchema,
   StoreRequisitionSchema,
   StoreOrderSchema,
   StoreReceiptSchema,
@@ -718,6 +724,8 @@ const resolvers = merge(
   MehfilCoordinationKarkunResolvers,
   MehfilCoordinationPermissionResolvers,
   MehfilCoordinationUserGroupResolvers,
+  MehfilCoordinationVisitResolvers,
+  MehfilCoordinationVisitActionItemResolvers,
   StoreRequisitionResolvers,
   StoreOrderResolvers,
   StoreReceiptResolvers,

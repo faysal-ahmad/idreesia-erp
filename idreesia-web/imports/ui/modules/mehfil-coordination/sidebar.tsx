@@ -6,6 +6,8 @@ import React, {
 } from 'react';
 import { type History } from 'history';
 import {
+  CarOutlined,
+  CheckSquareOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
   ToolOutlined,
@@ -26,6 +28,19 @@ const karkunsMenuItem = {
   icon: <TeamOutlined style={IconStyle} />,
   label: 'Karkuns',
 };
+
+const visitMenuItems = [
+  {
+    key: 'visits',
+    icon: <CarOutlined style={IconStyle} />,
+    label: 'Visits',
+  },
+  {
+    key: 'visit-action-items',
+    icon: <CheckSquareOutlined style={IconStyle} />,
+    label: 'Visit Action Items',
+  },
+];
 
 const administrationMenuItem = {
   key: 'administration',
@@ -66,6 +81,18 @@ const menuRouteMatches: MenuRouteMatch[] = [
     matches: pathname => isPath(pathname, paths.karkunsPath),
   },
   {
+    key: 'visits',
+    openKeys: [],
+    subModuleName: SubModuleNames.visits,
+    matches: pathname => isPath(pathname, paths.visitsPath),
+  },
+  {
+    key: 'visit-action-items',
+    openKeys: [],
+    subModuleName: SubModuleNames.visitActionItems,
+    matches: pathname => isPath(pathname, paths.visitActionItemsPath),
+  },
+  {
     key: 'permissions',
     openKeys: ['administration'],
     subModuleName: SubModuleNames.permissions,
@@ -84,7 +111,7 @@ const sameKeySet = (a: string[], b: string[]) => {
 
 const Sidebar = ({ history }: SidebarProps) => {
   const { activeSubModuleName, setActiveSubModuleName } = useActiveModule();
-  const { canManagePermissions } = useMehfilCoordinationAccess();
+  const { canManagePermissions, canViewKarkuns, canViewVisits } = useMehfilCoordinationAccess();
   const [pathname, setPathname] = useState(history.location.pathname);
   const [openKeys, setOpenKeys] = useState<string[]>([]);
 
@@ -123,6 +150,14 @@ const Sidebar = ({ history }: SidebarProps) => {
         history.push(paths.karkunsPath);
         break;
 
+      case 'visits':
+        history.push(paths.visitsPath);
+        break;
+
+      case 'visit-action-items':
+        history.push(paths.visitActionItemsPath);
+        break;
+
       case 'permissions':
         history.push(paths.permissionsPath);
         break;
@@ -132,9 +167,11 @@ const Sidebar = ({ history }: SidebarProps) => {
     }
   };
 
-  const menuItems = canManagePermissions
-    ? [karkunsMenuItem, administrationMenuItem]
-    : [karkunsMenuItem];
+  const menuItems = [
+    ...(canViewKarkuns ? [karkunsMenuItem] : []),
+    ...(canViewVisits ? visitMenuItems : []),
+    ...(canManagePermissions ? [administrationMenuItem] : []),
+  ];
 
   return (
     <Menu

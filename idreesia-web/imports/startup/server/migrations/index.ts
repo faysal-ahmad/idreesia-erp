@@ -30,6 +30,7 @@ import './26-create-security-incidents';
 import './27-create-security-restrictions-lost-found';
 import './28-add-security-report-permissions';
 import './29-create-security-risks-inspections-drills';
+import './30-create-mehfil-coordination-visits';
 
 Migrations.config({
   log: true,

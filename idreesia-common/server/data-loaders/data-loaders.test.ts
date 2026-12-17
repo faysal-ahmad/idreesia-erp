@@ -10,6 +10,7 @@ import {
   StockItems,
   Vendors,
 } from 'meteor/idreesia-common/server/collections/inventory';
+import { MehfilCoordinationVisits } from 'meteor/idreesia-common/server/collections/mehfil-coordination';
 import { Cities, CityMehfils } from 'meteor/idreesia-common/server/collections/outstation';
 import {
   PurchasingOrders,
@@ -37,6 +38,7 @@ const byIdLoaders = [
   ['inventory.physicalStores', PhysicalStores, (l: any) => l.inventory.physicalStores],
   ['inventory.stockItems', StockItems, (l: any) => l.inventory.stockItems],
   ['inventory.vendors', Vendors, (l: any) => l.inventory.vendors],
+  ['mehfilCoordination.visits', MehfilCoordinationVisits, (l: any) => l.mehfilCoordination.visits],
   ['purchasing.orders', PurchasingOrders, (l: any) => l.purchasing.orders],
   ['purchasing.vendors', PurchasingVendors, (l: any) => l.purchasing.vendors],
   ['outstation.cities', Cities, (l: any) => l.outstation.cities],

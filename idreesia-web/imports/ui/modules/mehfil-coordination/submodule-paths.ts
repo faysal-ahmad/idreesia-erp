@@ -12,6 +12,14 @@ export default class SubModulePaths {
     `${SubModulePaths.karkunsPath}/${karkunId}`;
 
   // ******************************************************************************
+  // Visits
+  // ******************************************************************************
+  static visitsPath = `${base}/visits`;
+  static visitPath = (visitId = ':visitId') =>
+    `${SubModulePaths.visitsPath}/${visitId}`;
+  static visitActionItemsPath = `${base}/visit-action-items`;
+
+  // ******************************************************************************
   // Administration
   // ******************************************************************************
   static permissionsPath = `${base}/permissions`;

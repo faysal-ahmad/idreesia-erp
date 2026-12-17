@@ -10,6 +10,11 @@ import {
   Attachments,
   People,
 } from 'meteor/idreesia-common/server/collections/common';
+import {
+  MehfilCoordinationVisitActionItems,
+  MehfilCoordinationVisitLocations,
+  MehfilCoordinationVisits,
+} from 'meteor/idreesia-common/server/collections/mehfil-coordination';
 import { Committees } from 'meteor/idreesia-common/server/collections/admin';
 import { DutyDayAttendances, Salaries, Teams } from 'meteor/idreesia-common/server/collections/hr';
 import {
@@ -105,6 +110,15 @@ describe('hardDeletePerson', () => {
 
   it.each([
     ['Salaries', () => raw(Salaries, { _id: 's', karkunId: 'p1' })],
+    ['visits', () => raw(MehfilCoordinationVisits, { _id: 'v', travellers: [{ personId: 'p1' }] })],
+    [
+      'visit locations',
+      () => raw(MehfilCoordinationVisitLocations, { _id: 'l', people: [{ personId: 'p1' }] }),
+    ],
+    [
+      'visit action items',
+      () => raw(MehfilCoordinationVisitActionItems, { _id: 'i', assigneeId: 'p1' }),
+    ],
     ['a user account', () => raw(Users, { _id: 'acct', personId: 'p1' })],
   ])('skips a person who still has %s', async (_label, addRelation) => {
     await insertPerson('p1', { deletedAt: new Date() });

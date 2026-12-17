@@ -105,6 +105,8 @@ enum Permission {
 
   MEHFIL_COORDINATION_VIEW_KARKUNS
   MEHFIL_COORDINATION_MANAGE_KARKUNS
+  MEHFIL_COORDINATION_VIEW_VISITS
+  MEHFIL_COORDINATION_MANAGE_VISITS
   MEHFIL_COORDINATION_MANAGE_PERMISSIONS
 
   HR_VIEW_EMPLOYEES
@@ -7578,6 +7580,298 @@ extend type Mutation {
     @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
 }
 
+type MehfilCoordinationVisitActionItemType {
+  _id: String!
+  visitId: String!
+  visitLocationId: String!
+  locationId: String!
+  title: String!
+  description: String
+  assigneeId: String
+  # YYYY-MM-DD
+  dueDate: String
+  # open, in-progress, done or cancelled
+  status: String!
+  isOverdue: Boolean!
+  completedAt: String
+  completedBy: String
+
+  visit: MehfilCoordinationVisitType
+  location: MehfilCoordinationVisitPlaceType
+  assignee: PersonType
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedMehfilCoordinationVisitActionItemType {
+  totalResults: Int
+  data: [MehfilCoordinationVisitActionItemType]
+}
+
+input MehfilCoordinationVisitActionItemFilter {
+  statuses: [String!]
+  assigneeId: String
+  # A city also finds the items of its mehfils.
+  locationId: String
+  overdue: Boolean
+  pageIndex: String
+  pageSize: String
+}
+
+input MehfilCoordinationVisitActionItemInput {
+  title: String!
+  description: String
+  assigneeId: String
+  dueDate: String
+}
+
+extend type Query {
+  pagedMehfilCoordinationVisitActionItems(
+    filter: MehfilCoordinationVisitActionItemFilter
+  ): PagedMehfilCoordinationVisitActionItemType
+    @checkPermissions(
+      permissions: [MEHFIL_COORDINATION_VIEW_VISITS, MEHFIL_COORDINATION_MANAGE_VISITS]
+    )
+}
+
+extend type Mutation {
+  createMehfilCoordinationVisitActionItem(
+    visitLocationId: String!
+    values: MehfilCoordinationVisitActionItemInput!
+  ): MehfilCoordinationVisitActionItemType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+
+  updateMehfilCoordinationVisitActionItem(
+    _id: String!
+    values: MehfilCoordinationVisitActionItemInput!
+  ): MehfilCoordinationVisitActionItemType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+
+  setMehfilCoordinationVisitActionItemStatus(
+    _id: String!
+    status: String!
+  ): MehfilCoordinationVisitActionItemType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+
+  deleteMehfilCoordinationVisitActionItem(_id: String!): Boolean
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+}
+
+type MehfilCoordinationVisitTravellerType {
+  personId: String!
+  isLead: Boolean!
+  person: PersonType
+}
+
+type MehfilCoordinationVisitPersonType {
+  personId: String!
+  # Empty until it is recorded whether they were met.
+  met: Boolean
+  person: PersonType
+}
+
+type MehfilCoordinationVisitPlaceType {
+  _id: String!
+  name: String
+  # city or mehfil
+  type: String
+  # The city of a mehfil.
+  cityName: String
+}
+
+type MehfilCoordinationVisitLocationType {
+  _id: String!
+  visitId: String!
+  locationId: String!
+  location: MehfilCoordinationVisitPlaceType
+  visitDate: String!
+  visitTime: String
+  people: [MehfilCoordinationVisitPersonType!]!
+  othersMet: String
+  remarks: String
+  # planned, visited or skipped
+  status: String!
+  skipReason: String
+  notes: String
+  notesUpdatedAt: String
+  notesUpdatedBy: String
+  version: Int!
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type MehfilCoordinationVisitType {
+  _id: String!
+  title: String!
+  purpose: String
+  startDate: String!
+  endDate: String!
+  travelArrangements: String
+  travellers: [MehfilCoordinationVisitTravellerType!]!
+  # planned, completed or cancelled
+  status: String!
+  # The status with planned split by today's date: upcoming, in-progress,
+  # to-be-completed, completed or cancelled.
+  phase: String!
+  completedAt: String
+  completedBy: String
+  cancelledAt: String
+  cancelledBy: String
+  cancellationReason: String
+  version: Int!
+
+  # In the order they are visited.
+  locations: [MehfilCoordinationVisitLocationType!]!
+  openActionItemCount: Int!
+  actionItems: [MehfilCoordinationVisitActionItemType!]!
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedMehfilCoordinationVisitType {
+  totalResults: Int
+  data: [MehfilCoordinationVisitType]
+}
+
+input MehfilCoordinationVisitFilter {
+  text: String
+  phases: [String!]
+  # A city also finds visits to its mehfils.
+  locationId: String
+  travellerId: String
+  dateFrom: String
+  dateTo: String
+  pageIndex: String
+  pageSize: String
+}
+
+input MehfilCoordinationVisitTravellerInput {
+  personId: String!
+  isLead: Boolean
+}
+
+input MehfilCoordinationVisitInput {
+  title: String!
+  purpose: String
+  startDate: String!
+  endDate: String!
+  travelArrangements: String
+  travellers: [MehfilCoordinationVisitTravellerInput!]
+}
+
+input MehfilCoordinationVisitLocationInput {
+  locationId: String!
+  visitDate: String!
+  visitTime: String
+  personIds: [String!]
+  othersMet: String
+  remarks: String
+}
+
+extend type Query {
+  mehfilCoordinationVisitById(_id: String!): MehfilCoordinationVisitType
+    @checkPermissions(
+      permissions: [MEHFIL_COORDINATION_VIEW_VISITS, MEHFIL_COORDINATION_MANAGE_VISITS]
+    )
+
+  pagedMehfilCoordinationVisits(filter: MehfilCoordinationVisitFilter): PagedMehfilCoordinationVisitType
+    @checkPermissions(
+      permissions: [MEHFIL_COORDINATION_VIEW_VISITS, MEHFIL_COORDINATION_MANAGE_VISITS]
+    )
+
+  # Every visit with a day between the two dates.
+  mehfilCoordinationVisitCalendar(dateFrom: String!, dateTo: String!): [MehfilCoordinationVisitType!]
+    @checkPermissions(
+      permissions: [MEHFIL_COORDINATION_VIEW_VISITS, MEHFIL_COORDINATION_MANAGE_VISITS]
+    )
+
+  # Karkuns to pick as travellers, people to meet and assignees; with a
+  # location, only those of that city or mehfil.
+  pagedMehfilCoordinationVisitKarkuns(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    locationId: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(
+      permissions: [MEHFIL_COORDINATION_VIEW_VISITS, MEHFIL_COORDINATION_MANAGE_VISITS]
+    )
+}
+
+extend type Mutation {
+  createMehfilCoordinationVisit(values: MehfilCoordinationVisitInput!): MehfilCoordinationVisitType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+
+  updateMehfilCoordinationVisit(
+    _id: String!
+    version: Int!
+    values: MehfilCoordinationVisitInput!
+  ): MehfilCoordinationVisitType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+
+  completeMehfilCoordinationVisit(_id: String!): MehfilCoordinationVisitType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+
+  cancelMehfilCoordinationVisit(_id: String!, reason: String!): MehfilCoordinationVisitType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+
+  reopenMehfilCoordinationVisit(_id: String!): MehfilCoordinationVisitType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+
+  deleteMehfilCoordinationVisit(_id: String!): Boolean
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+
+  addMehfilCoordinationVisitLocation(
+    visitId: String!
+    values: MehfilCoordinationVisitLocationInput!
+  ): MehfilCoordinationVisitLocationType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+
+  updateMehfilCoordinationVisitLocation(
+    _id: String!
+    version: Int!
+    values: MehfilCoordinationVisitLocationInput!
+  ): MehfilCoordinationVisitLocationType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+
+  # A reason is needed to skip a location.
+  setMehfilCoordinationVisitLocationStatus(
+    _id: String!
+    status: String!
+    reason: String
+  ): MehfilCoordinationVisitLocationType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+
+  setMehfilCoordinationVisitPersonMet(
+    _id: String!
+    personId: String!
+    met: Boolean
+  ): MehfilCoordinationVisitLocationType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+
+  # previousUpdatedAt is the notesUpdatedAt the writer started from.
+  setMehfilCoordinationVisitLocationNotes(
+    _id: String!
+    notes: String
+    previousUpdatedAt: String
+  ): MehfilCoordinationVisitLocationType
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+
+  removeMehfilCoordinationVisitLocation(_id: String!): Boolean
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_VISITS])
+}
+
 type CommitteeMemberType {
   karkunId: String
   # member, coordinator, guest or observer.
@@ -9237,6 +9531,8 @@ extend type Query {
         SECURITY_MANAGE_PERMISSIONS
         MEHFIL_COORDINATION_VIEW_KARKUNS
         MEHFIL_COORDINATION_MANAGE_KARKUNS
+        MEHFIL_COORDINATION_VIEW_VISITS
+        MEHFIL_COORDINATION_MANAGE_VISITS
       ]
     )
 

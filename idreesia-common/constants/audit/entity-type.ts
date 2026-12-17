@@ -77,6 +77,9 @@ const EntityType = {
   SECURITY_INSPECTION_CHECKLIST: 'security-inspection-checklist',
   SECURITY_INSPECTION: 'security-inspection',
   SECURITY_DRILL: 'security-drill',
+  MEHFIL_COORDINATION_VISIT: 'mehfil-coordination-visit',
+  MEHFIL_COORDINATION_VISIT_LOCATION: 'mehfil-coordination-visit-location',
+  MEHFIL_COORDINATION_VISIT_ACTION_ITEM: 'mehfil-coordination-visit-action-item',
 };
 
 export default EntityType;

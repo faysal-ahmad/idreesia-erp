@@ -219,6 +219,20 @@ export const MehfilCoordinationPermissionsData: PermissionNode = {
       ],
     },
     {
+      title: 'Visits',
+      key: 'module-mehfil-coordination-visits',
+      children: [
+        {
+          title: 'View Visits',
+          key: PermissionConstants.MEHFIL_COORDINATION_VIEW_VISITS,
+        },
+        {
+          title: 'Manage Visits',
+          key: PermissionConstants.MEHFIL_COORDINATION_MANAGE_VISITS,
+        },
+      ],
+    },
+    {
       title: 'Administration',
       key: 'module-mehfil-coordination-administration',
       children: [

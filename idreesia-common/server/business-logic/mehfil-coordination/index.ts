@@ -14,6 +14,7 @@ export { requireKarkunLocation } from './karkun-location';
 export {
   searchMehfilCoordinationKarkunCandidatePeople,
   searchMehfilCoordinationPermissionKarkuns,
+  searchMehfilCoordinationVisitKarkuns,
 } from './karkun-pickers';
 export {
   listPermissionAssignments,
@@ -41,3 +42,33 @@ export {
   removeGroupPermission,
 } from './user-groups';
 export type { MehfilCoordinationUserGroup, GroupMember } from './user-groups';
+export {
+  cancelVisit,
+  completeVisit,
+  createVisit,
+  deleteVisit,
+  getVisitPhase,
+  listVisitsInRange,
+  reopenVisit,
+  searchVisits,
+  updateVisit,
+} from './visits';
+export type { VisitFilter, VisitValues } from './visits';
+export {
+  addVisitLocation,
+  removeVisitLocation,
+  setVisitLocationNotes,
+  setVisitLocationStatus,
+  setVisitPersonMet,
+  updateVisitLocation,
+} from './visit-locations';
+export type { VisitLocationValues } from './visit-locations';
+export {
+  createVisitActionItem,
+  deleteVisitActionItem,
+  isVisitActionItemOverdue,
+  searchVisitActionItems,
+  setVisitActionItemStatus,
+  updateVisitActionItem,
+} from './visit-action-items';
+export type { VisitActionItemFilter, VisitActionItemValues } from './visit-action-items';

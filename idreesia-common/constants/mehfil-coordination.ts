@@ -36,6 +36,22 @@ export const MehfilCoordinationPermissionCatalog: MehfilCoordinationPermissionGr
     ],
   },
   {
+    featureKey: 'visits',
+    featureName: 'Visits',
+    permissions: [
+      {
+        key: Permissions.MEHFIL_COORDINATION_VIEW_VISITS,
+        name: 'View Visits',
+        description: 'See planned and past visits, with their notes and action items',
+      },
+      {
+        key: Permissions.MEHFIL_COORDINATION_MANAGE_VISITS,
+        name: 'Manage Visits',
+        description: 'Plan and edit visits, record visit notes and manage action items',
+      },
+    ],
+  },
+  {
     featureKey: 'administration',
     featureName: 'Administration',
     permissions: [

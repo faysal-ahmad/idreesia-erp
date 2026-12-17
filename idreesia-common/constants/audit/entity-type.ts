@@ -80,6 +80,7 @@ const EntityType = {
   MEHFIL_COORDINATION_VISIT: 'mehfil-coordination-visit',
   MEHFIL_COORDINATION_VISIT_LOCATION: 'mehfil-coordination-visit-location',
   MEHFIL_COORDINATION_VISIT_ACTION_ITEM: 'mehfil-coordination-visit-action-item',
+  MEHFIL_COORDINATION_TEAM_MEMBER: 'mehfil-coordination-team-member',
 };
 
 export default EntityType;

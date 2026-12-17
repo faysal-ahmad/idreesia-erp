@@ -11,6 +11,7 @@ import {
   People,
 } from 'meteor/idreesia-common/server/collections/common';
 import {
+  MehfilCoordinationTeamMembers,
   MehfilCoordinationVisitActionItems,
   MehfilCoordinationVisitLocations,
   MehfilCoordinationVisits,
@@ -144,6 +145,8 @@ describe('hardDeletePerson', () => {
     await raw(VisitorCards, { _id: 'k1', visitorId: 'p1' });
     await raw(VisitorCards, { _id: 'k2', visitorId: 'p2' });
     await raw(SecurityEventKarkuns, { _id: 'm1', karkunId: 'p1' });
+    await raw(MehfilCoordinationTeamMembers, { _id: 'tm1', personId: 'p1' });
+    await raw(MehfilCoordinationTeamMembers, { _id: 'tm2', personId: 'p2' });
     await raw(AuditLogs, { _id: 'old', entityId: 'p1' });
 
     expect(await hardDeletePerson('p1', user)).toBe(1);
@@ -160,6 +163,8 @@ describe('hardDeletePerson', () => {
     expect(await VisitorCards.findOneAsync('k1')).toBeUndefined();
     expect(await VisitorCards.findOneAsync('k2')).toBeDefined();
     expect(await SecurityEventKarkuns.findOneAsync('m1')).toBeUndefined();
+    expect(await MehfilCoordinationTeamMembers.findOneAsync('tm1')).toBeUndefined();
+    expect(await MehfilCoordinationTeamMembers.findOneAsync('tm2')).toBeDefined();
 
     // Earlier audit logs go; the delete itself is the one left.
     const logs = await AuditLogs.find({ entityId: 'p1' }).fetchAsync();

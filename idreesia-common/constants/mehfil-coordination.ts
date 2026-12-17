@@ -58,12 +58,12 @@ export const MehfilCoordinationPermissionCatalog: MehfilCoordinationPermissionGr
       {
         key: Permissions.MEHFIL_COORDINATION_VIEW_SETUP_DATA,
         name: 'View Setup Data',
-        description: 'See the organization locations and the committees of each',
+        description: 'See the organization locations, the committees of each, and the team members',
       },
       {
         key: Permissions.MEHFIL_COORDINATION_MANAGE_SETUP_DATA,
         name: 'Manage Setup Data',
-        description: 'Add, rename and move organization locations, and edit mehfil details',
+        description: 'Add, rename and move organization locations, edit mehfil details, and add or remove team members',
       },
     ],
   },

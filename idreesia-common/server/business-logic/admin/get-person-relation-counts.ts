@@ -8,6 +8,7 @@ import {
   StockAdjustments,
 } from 'meteor/idreesia-common/server/collections/inventory';
 import {
+  MehfilCoordinationTeamMembers,
   MehfilCoordinationVisitActionItems,
   MehfilCoordinationVisitLocations,
   MehfilCoordinationVisits,
@@ -157,6 +158,7 @@ export async function getPersonRelationCounts(
     visitCounts,
     visitLocationCounts,
     visitActionItemCounts,
+    teamMemberCounts,
     userAccountCounts,
     auditLogCounts,
   ] = await Promise.all([
@@ -173,6 +175,7 @@ export async function getPersonRelationCounts(
     countByArrayField(MehfilCoordinationVisits, 'travellers', 'personId', personIds),
     countByArrayField(MehfilCoordinationVisitLocations, 'people', 'personId', personIds),
     countBySingleField(MehfilCoordinationVisitActionItems, 'assigneeId', personIds),
+    countBySingleField(MehfilCoordinationTeamMembers, 'personId', personIds),
     countBySingleField(Users, 'personId', personIds),
     countBySingleField(AuditLogs, 'entityId', personIds),
   ]);
@@ -191,6 +194,7 @@ export async function getPersonRelationCounts(
     { name: 'Mehfil Coordination Visits', countsById: visitCounts },
     { name: 'Mehfil Coordination Visit Locations', countsById: visitLocationCounts },
     { name: 'Mehfil Coordination Visit Action Items', countsById: visitActionItemCounts },
+    { name: 'Mehfil Coordination Team Membership', countsById: teamMemberCounts },
     { name: 'User Account', countsById: userAccountCounts },
     { name: 'Audit Logs', countsById: auditLogCounts },
   ];

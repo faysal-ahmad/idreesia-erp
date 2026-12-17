@@ -2,11 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuditLogs, People } from 'meteor/idreesia-common/server/collections/common';
 import {
+  MehfilCoordinationTeamMembers as TeamMembers,
   MehfilCoordinationVisitLocations as VisitLocations,
   MehfilCoordinationVisits as Visits,
 } from 'meteor/idreesia-common/server/collections/mehfil-coordination';
 
 import { createVisitActionItem, setVisitActionItemStatus } from './visit-action-items';
+import { searchMehfilCoordinationVisitTravellerKarkuns } from './karkun-pickers';
 import { addVisitLocation, setVisitLocationNotes, setVisitLocationStatus } from './visit-locations';
 import { seedVisitTestData, visitErrorCode as code, visitTestUser as user } from './visit-test-data';
 import {
@@ -70,6 +72,20 @@ describe('createVisit', () => {
     }
   });
 
+  it('only takes team members as travellers', async () => {
+    expect(await code(createVisit(values({ travellers: [{ personId: 'k3' }] }), user))).toBe(
+      'BAD_USER_INPUT'
+    );
+    expect(await Visits.find({}).countAsync()).toBe(0);
+  });
+});
+
+describe('searchMehfilCoordinationVisitTravellerKarkuns', () => {
+  it('lists the team members who are still karkuns', async () => {
+    const { data } = await searchMehfilCoordinationVisitTravellerKarkuns({});
+    expect(data.map(person => person._id).sort()).toEqual(['k1', 'k2']);
+  });
+
   it('leaves nothing behind when the audit entry fails', async () => {
     vi.spyOn(AuditLogs, 'insertAsync').mockRejectedValueOnce(new Error('boom'));
     await expect(create()).rejects.toThrow('boom');
@@ -84,6 +100,17 @@ describe('updateVisit', () => {
     expect(updated).toMatchObject({ title: 'New', version: 2 });
     expect(updated).not.toHaveProperty('purpose');
     expect(await code(updateVisit(visit._id, 1, values(), user))).toBe('CONFLICT');
+  });
+
+  it('keeps a traveller who has left the team since, but adds no one new from outside it', async () => {
+    const visit = await create();
+    await TeamMembers.removeAsync({ personId: 'k1' });
+
+    const kept = await updateVisit(visit._id, 1, values({ title: 'Still on' }), user);
+    expect(kept?.travellers).toEqual([{ personId: 'k1', isLead: true }]);
+
+    const withOutsider = values({ travellers: [{ personId: 'k1' }, { personId: 'k3' }] });
+    expect(await code(updateVisit(visit._id, 2, withOutsider, user))).toBe('BAD_USER_INPUT');
   });
 
   it('refuses dates that leave a location outside', async () => {

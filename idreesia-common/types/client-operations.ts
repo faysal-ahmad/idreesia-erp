@@ -7897,6 +7897,36 @@ export type MehfilCoordinationUserGroupsQueryVariables = Exact<{ [key: string]: 
 
 export type MehfilCoordinationUserGroupsQuery = { mehfilCoordinationUserGroups: Array<{ _id: string, name: string, description: string | null, users: Array<{ userId: string, personId: string | null, username: string | null, displayName: string | null } | null> | null } | null> | null };
 
+export type AllMehfilCoordinationTeamMembersQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllMehfilCoordinationTeamMembersQuery = { allMehfilCoordinationTeamMembers: Array<{ _id: string, personId: string, createdAt: string | null, person: { _id: string | null, isKarkun: boolean | null, deletedAt: string | null, sharedData: { name: string | null, contactNumber1: string | null, contactNumber2: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null, karkunData: { cityLocation: { _id: string | null, name: string | null } | null, mehfilLocation: { _id: string | null, name: string | null } | null } | null } | null } | null> | null };
+
+export type PagedMehfilCoordinationTeamKarkunsQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedMehfilCoordinationTeamKarkunsQuery = { pagedMehfilCoordinationTeamKarkuns: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
+
+export type AddMehfilCoordinationTeamMemberMutationVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type AddMehfilCoordinationTeamMemberMutation = { addMehfilCoordinationTeamMember: { _id: string, personId: string } | null };
+
+export type RemoveMehfilCoordinationTeamMemberMutationVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type RemoveMehfilCoordinationTeamMemberMutation = { removeMehfilCoordinationTeamMember: number | null };
+
 export type MehfilCoordinationVisitActionItemFieldsFragment = { _id: string, visitId: string, visitLocationId: string, locationId: string, title: string, description: string | null, assigneeId: string | null, dueDate: string | null, status: string, isOverdue: boolean, assignee: { _id: string | null, sharedData: { name: string | null } | null } | null, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null };
 
 export type MehfilCoordinationVisitLocationFieldsFragment = { _id: string, visitId: string, locationId: string, visitDate: string, visitTime: string | null, othersMet: string | null, remarks: string | null, status: string, skipReason: string | null, notes: string | null, notesUpdatedAt: string | null, notesUpdatedBy: string | null, version: number, location: { _id: string, name: string | null, type: string | null, cityName: string | null } | null, people: Array<{ personId: string, met: boolean | null, person: { _id: string | null, sharedData: { name: string | null } | null } | null }> };
@@ -8072,6 +8102,17 @@ export type DeleteMehfilCoordinationVisitActionItemMutationVariables = Exact<{
 
 
 export type DeleteMehfilCoordinationVisitActionItemMutation = { deleteMehfilCoordinationVisitActionItem: boolean | null };
+
+export type PagedMehfilCoordinationVisitTravellerKarkunsQueryVariables = Exact<{
+  name?: string | null | undefined;
+  cnicNumber?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedMehfilCoordinationVisitTravellerKarkunsQuery = { pagedMehfilCoordinationVisitTravellerKarkuns: { totalResults: number | null, data: Array<{ _id: string, name: string | null, parentName: string | null, cnicNumber: string | null, contactNumber1: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null> | null } | null };
 
 export type CreatePurchasingCatalogItemMutationVariables = Exact<{
   name: string;

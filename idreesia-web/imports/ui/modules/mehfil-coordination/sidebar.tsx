@@ -13,6 +13,7 @@ import {
   SafetyCertificateOutlined,
   TeamOutlined,
   ToolOutlined,
+  UsergroupAddOutlined,
 } from '@ant-design/icons';
 import { Menu } from 'antd';
 
@@ -53,6 +54,11 @@ const setupMenuItem = {
       key: 'locations',
       icon: <EnvironmentOutlined style={IconStyle} />,
       label: 'Organization Locations',
+    },
+    {
+      key: 'team-members',
+      icon: <UsergroupAddOutlined style={IconStyle} />,
+      label: 'Team Members',
     },
   ],
 };
@@ -112,6 +118,12 @@ const menuRouteMatches: MenuRouteMatch[] = [
     openKeys: ['setup'],
     subModuleName: SubModuleNames.locations,
     matches: pathname => isPath(pathname, paths.locationsPath),
+  },
+  {
+    key: 'team-members',
+    openKeys: ['setup'],
+    subModuleName: SubModuleNames.teamMembers,
+    matches: pathname => isPath(pathname, paths.teamMembersPath),
   },
   {
     key: 'permissions',
@@ -182,6 +194,10 @@ const Sidebar = ({ history }: SidebarProps) => {
 
       case 'locations':
         history.push(paths.locationsPath);
+        break;
+
+      case 'team-members':
+        history.push(paths.teamMembersPath);
         break;
 
       case 'permissions':

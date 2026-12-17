@@ -62,3 +62,8 @@ export interface VisitActionItemDocument extends Audited {
   completedAt?: Date;
   completedBy?: string;
 }
+
+export interface TeamMemberDocument extends Audited {
+  _id: string;
+  personId: string;
+}

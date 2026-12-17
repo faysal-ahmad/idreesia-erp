@@ -23,6 +23,8 @@ import type {
   PagedMehfilCoordinationVisitActionItemsQueryVariables,
   PagedMehfilCoordinationVisitKarkunsQuery,
   PagedMehfilCoordinationVisitKarkunsQueryVariables,
+  PagedMehfilCoordinationVisitTravellerKarkunsQuery,
+  PagedMehfilCoordinationVisitTravellerKarkunsQueryVariables,
   PagedMehfilCoordinationVisitsQuery,
   PagedMehfilCoordinationVisitsQueryVariables,
   RemoveMehfilCoordinationVisitLocationMutation,
@@ -576,6 +578,41 @@ export const visitKarkunSource: PersonSearchSource<PagedMehfilCoordinationVisitK
   select: data => data.pagedMehfilCoordinationVisitKarkuns,
   description: 'Karkuns of every city.',
 };
+
+const PAGED_VISIT_TRAVELLER_KARKUNS: TypedDocumentNode<
+  PagedMehfilCoordinationVisitTravellerKarkunsQuery,
+  PagedMehfilCoordinationVisitTravellerKarkunsQueryVariables
+> = gql`
+  query pagedMehfilCoordinationVisitTravellerKarkuns(
+    $name: String
+    $cnicNumber: String
+    $phoneNumber: String
+    $pageIndex: String
+    $pageSize: String
+  ) {
+    pagedMehfilCoordinationVisitTravellerKarkuns(
+      name: $name
+      cnicNumber: $cnicNumber
+      phoneNumber: $phoneNumber
+      pageIndex: $pageIndex
+      pageSize: $pageSize
+    ) {
+      totalResults
+      data {
+        ...PickerPersonFields
+      }
+    }
+  }
+  ${PICKER_PERSON_FIELDS}
+`;
+
+/** The travellers a visit can have: the team members. */
+export const visitTravellerSource: PersonSearchSource<PagedMehfilCoordinationVisitTravellerKarkunsQuery> =
+  {
+    query: PAGED_VISIT_TRAVELLER_KARKUNS,
+    select: data => data.pagedMehfilCoordinationVisitTravellerKarkuns,
+    description: 'Team members (Setup > Team Members).',
+  };
 
 /** The karkuns of one city or mehfil. */
 export const visitLocationKarkunSource = (

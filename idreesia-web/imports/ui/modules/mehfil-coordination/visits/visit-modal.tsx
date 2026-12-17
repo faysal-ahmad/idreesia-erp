@@ -5,7 +5,7 @@ import { DatePicker, Form, Input, Modal } from 'antd';
 
 import { message } from '/imports/ui/antd-feedback';
 
-import { CREATE_VISIT, UPDATE_VISIT } from './gql';
+import { CREATE_VISIT, UPDATE_VISIT, visitTravellerSource } from './gql';
 import { API_DATE_FORMAT, personLabel, VISIT_DATE_FORMAT, type Visit } from './visit-display';
 import VisitPeopleInput, { type VisitPersonValue } from './visit-people-input';
 
@@ -125,7 +125,13 @@ const VisitModal = ({ open, visit, onClose, onCreated }: Props) => {
           <Input.TextArea rows={3} placeholder="Transport, departure times, where the team stays" />
         </Form.Item>
         <Form.Item name="travellers" label="Travellers" {...formItemLayout}>
-          <VisitPeopleInput withLead addLabel="Add Travellers" drawerTitle="Add Travellers" />
+          <VisitPeopleInput
+            withLead
+            addLabel="Add Travellers"
+            drawerTitle="Add Travellers"
+            source={visitTravellerSource}
+            sourceLabel="Team members"
+          />
         </Form.Item>
       </Form>
     </Modal>

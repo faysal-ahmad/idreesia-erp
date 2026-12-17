@@ -244,6 +244,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.addMehfilCoordinationTeamMember": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.addMehfilCoordinationVisitLocation": [
     {
       "args": {
@@ -3706,6 +3716,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeMehfilCoordinationTeamMember": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -7582,6 +7602,17 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.allMehfilCoordinationTeamMembers": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_SETUP_DATA",
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.allMehfilDuties": [
     {
       "args": {
@@ -9638,6 +9669,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.pagedMehfilCoordinationTeamKarkuns": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.pagedMehfilCoordinationVisitActionItems": [
     {
       "args": {
@@ -9650,6 +9691,17 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     },
   ],
   "Query.pagedMehfilCoordinationVisitKarkuns": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_VISITS",
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedMehfilCoordinationVisitTravellerKarkuns": [
     {
       "args": {
         "permissions": [

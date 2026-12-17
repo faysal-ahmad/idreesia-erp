@@ -2,6 +2,7 @@ import { DutyDayAttendances, Teams } from 'meteor/idreesia-common/server/collect
 import { removePersonFromCommittees } from 'meteor/idreesia-common/server/business-logic/admin/committee';
 import { SecurityEventKarkuns, VisitorStays, VisitorCards } from 'meteor/idreesia-common/server/collections/security';
 import { AuditLogs } from 'meteor/idreesia-common/server/collections/common';
+import { MehfilCoordinationTeamMembers } from 'meteor/idreesia-common/server/collections/mehfil-coordination';
 import { removeVisitorCardImageFiles } from 'meteor/idreesia-common/server/business-logic/security/visitor-cards';
 
 // Removes the relation records owned by a person (the categories a person
@@ -41,6 +42,7 @@ export async function removeOwnedPersonRelations(personId: string): Promise<void
     VisitorStays.removeAsync({ visitorId: personId }),
     VisitorCards.removeAsync({ visitorId: personId }),
     SecurityEventKarkuns.removeAsync({ karkunId: personId }),
+    MehfilCoordinationTeamMembers.removeAsync({ personId }),
     AuditLogs.removeAsync({ entityId: personId }),
   ]);
   await removeVisitorCardImageFiles(cardImages);

@@ -173,6 +173,8 @@ import MehfilCoordinationVisitActionItemSchema from './mehfil-coordination/visit
 import MehfilCoordinationVisitActionItemResolvers from './mehfil-coordination/visit-action-item/resolvers';
 import MehfilCoordinationUserGroupSchema from './mehfil-coordination/user-group/user-group';
 import MehfilCoordinationUserGroupResolvers from './mehfil-coordination/user-group/resolvers';
+import MehfilCoordinationTeamMemberSchema from './mehfil-coordination/team-member/team-member';
+import MehfilCoordinationTeamMemberResolvers from './mehfil-coordination/team-member/resolvers';
 
 /**
  * Schema and Resolvers for the Stores module's use of Purchasing
@@ -567,6 +569,7 @@ const typeDefs = [
   MehfilCoordinationKarkunSchema,
   MehfilCoordinationLocationSchema,
   MehfilCoordinationPermissionSchema,
+  MehfilCoordinationTeamMemberSchema,
   MehfilCoordinationUserGroupSchema,
   MehfilCoordinationVisitSchema,
   MehfilCoordinationVisitActionItemSchema,
@@ -731,6 +734,7 @@ const resolvers = merge(
   MehfilCoordinationKarkunResolvers,
   MehfilCoordinationLocationResolvers,
   MehfilCoordinationPermissionResolvers,
+  MehfilCoordinationTeamMemberResolvers,
   MehfilCoordinationUserGroupResolvers,
   MehfilCoordinationVisitResolvers,
   MehfilCoordinationVisitActionItemResolvers,

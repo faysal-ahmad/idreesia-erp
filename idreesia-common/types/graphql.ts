@@ -2827,6 +2827,17 @@ export type MehfilCoordinationPermissionHolder = {
   username?: Maybe<Scalars['String']['output']>;
 };
 
+export type MehfilCoordinationTeamMemberType = {
+  __typename?: 'MehfilCoordinationTeamMemberType';
+  _id: Scalars['String']['output'];
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  person?: Maybe<PersonType>;
+  personId: Scalars['String']['output'];
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+};
+
 export type MehfilCoordinationUserGroup = {
   __typename?: 'MehfilCoordinationUserGroup';
   _id: Scalars['String']['output'];
@@ -3079,6 +3090,7 @@ export type Mutation = {
   addMehfilCoordinationPermissionCommittee?: Maybe<Scalars['Boolean']['output']>;
   addMehfilCoordinationPermissionGroup?: Maybe<Scalars['Boolean']['output']>;
   addMehfilCoordinationPermissionUser?: Maybe<Scalars['Boolean']['output']>;
+  addMehfilCoordinationTeamMember?: Maybe<MehfilCoordinationTeamMemberType>;
   addMehfilCoordinationVisitLocation?: Maybe<MehfilCoordinationVisitLocationType>;
   addNcrAction?: Maybe<NcrType>;
   addOrgLocationFeatureUser?: Maybe<Scalars['Boolean']['output']>;
@@ -3427,6 +3439,7 @@ export type Mutation = {
   removeMehfilCoordinationPermissionCommittee?: Maybe<Scalars['Boolean']['output']>;
   removeMehfilCoordinationPermissionGroup?: Maybe<Scalars['Boolean']['output']>;
   removeMehfilCoordinationPermissionUser?: Maybe<Scalars['Boolean']['output']>;
+  removeMehfilCoordinationTeamMember?: Maybe<Scalars['Int']['output']>;
   removeMehfilCoordinationVisitLocation?: Maybe<Scalars['Boolean']['output']>;
   removeNcrAction?: Maybe<NcrType>;
   removeOrgLocationFeatureUser?: Maybe<Scalars['Boolean']['output']>;
@@ -3940,6 +3953,11 @@ export type MutationAddMehfilCoordinationPermissionGroupArgs = {
 export type MutationAddMehfilCoordinationPermissionUserArgs = {
   karkunId: Scalars['String']['input'];
   permissionKey: Scalars['String']['input'];
+};
+
+
+export type MutationAddMehfilCoordinationTeamMemberArgs = {
+  personId: Scalars['String']['input'];
 };
 
 
@@ -6337,6 +6355,11 @@ export type MutationRemoveMehfilCoordinationPermissionGroupArgs = {
 export type MutationRemoveMehfilCoordinationPermissionUserArgs = {
   permissionKey: Scalars['String']['input'];
   userId: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveMehfilCoordinationTeamMemberArgs = {
+  personId: Scalars['String']['input'];
 };
 
 
@@ -10985,6 +11008,7 @@ export type Query = {
   allLeaveTypes?: Maybe<Array<Maybe<LeaveTypeType>>>;
   allMSDuties?: Maybe<Array<Maybe<DutyType>>>;
   allMehfilCoordinationLocations?: Maybe<Array<Maybe<MehfilCoordinationLocationType>>>;
+  allMehfilCoordinationTeamMembers?: Maybe<Array<Maybe<MehfilCoordinationTeamMemberType>>>;
   allMehfilDuties?: Maybe<Array<Maybe<MehfilDutyType>>>;
   allOrgLocations?: Maybe<Array<Maybe<OrgLocationType>>>;
   allPeopleTags?: Maybe<Array<Maybe<PeopleTagType>>>;
@@ -11198,8 +11222,10 @@ export type Query = {
   pagedMehfilCoordinationKarkunCandidatePeople?: Maybe<PagedPickerPersonType>;
   pagedMehfilCoordinationKarkuns?: Maybe<PagedKarkunType>;
   pagedMehfilCoordinationPermissionKarkuns?: Maybe<PagedPickerPersonType>;
+  pagedMehfilCoordinationTeamKarkuns?: Maybe<PagedPickerPersonType>;
   pagedMehfilCoordinationVisitActionItems?: Maybe<PagedMehfilCoordinationVisitActionItemType>;
   pagedMehfilCoordinationVisitKarkuns?: Maybe<PagedPickerPersonType>;
+  pagedMehfilCoordinationVisitTravellerKarkuns?: Maybe<PagedPickerPersonType>;
   pagedMehfilCoordinationVisits?: Maybe<PagedMehfilCoordinationVisitType>;
   pagedMehfilKarkuns: PagedMehfilLocationKarkunType;
   pagedNcrEmployees?: Maybe<PagedPickerPersonType>;
@@ -12431,6 +12457,15 @@ export type QueryPagedMehfilCoordinationPermissionKarkunsArgs = {
 };
 
 
+export type QueryPagedMehfilCoordinationTeamKarkunsArgs = {
+  cnicNumber?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  phoneNumber?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type QueryPagedMehfilCoordinationVisitActionItemsArgs = {
   filter?: InputMaybe<MehfilCoordinationVisitActionItemFilter>;
 };
@@ -12439,6 +12474,15 @@ export type QueryPagedMehfilCoordinationVisitActionItemsArgs = {
 export type QueryPagedMehfilCoordinationVisitKarkunsArgs = {
   cnicNumber?: InputMaybe<Scalars['String']['input']>;
   locationId?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  phoneNumber?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryPagedMehfilCoordinationVisitTravellerKarkunsArgs = {
+  cnicNumber?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   pageIndex?: InputMaybe<Scalars['String']['input']>;
   pageSize?: InputMaybe<Scalars['String']['input']>;

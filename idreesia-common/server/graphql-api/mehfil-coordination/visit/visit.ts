@@ -137,8 +137,20 @@ extend type Query {
       permissions: [MEHFIL_COORDINATION_VIEW_VISITS, MEHFIL_COORDINATION_MANAGE_VISITS]
     )
 
-  # Karkuns to pick as travellers, people to meet and assignees; with a
-  # location, only those of that city or mehfil.
+  # Team members who are still karkuns, to pick as travellers.
+  pagedMehfilCoordinationVisitTravellerKarkuns(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
+    pageIndex: String
+    pageSize: String
+  ): PagedPickerPersonType
+    @checkPermissions(
+      permissions: [MEHFIL_COORDINATION_VIEW_VISITS, MEHFIL_COORDINATION_MANAGE_VISITS]
+    )
+
+  # Karkuns to pick as people to meet and assignees; with a location, only
+  # those of that city or mehfil.
   pagedMehfilCoordinationVisitKarkuns(
     name: String
     cnicNumber: String

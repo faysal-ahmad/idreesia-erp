@@ -16,6 +16,7 @@ import {
   removeVisitLocation,
   reopenVisit,
   searchMehfilCoordinationVisitKarkuns,
+  searchMehfilCoordinationVisitTravellerKarkuns,
   searchVisits,
   setVisitLocationNotes,
   setVisitLocationStatus,
@@ -95,6 +96,17 @@ export default {
       _obj: unknown,
       { dateFrom, dateTo }: { dateFrom: string; dateTo: string }
     ) => listVisitsInRange(dateFrom, dateTo),
+
+    pagedMehfilCoordinationVisitTravellerKarkuns: async (
+      _obj: unknown,
+      params: {
+        name?: string;
+        cnicNumber?: string;
+        phoneNumber?: string;
+        pageIndex?: string;
+        pageSize?: string;
+      }
+    ) => searchMehfilCoordinationVisitTravellerKarkuns(params),
 
     pagedMehfilCoordinationVisitKarkuns: async (
       _obj: unknown,

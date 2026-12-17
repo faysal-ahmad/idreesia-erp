@@ -25,6 +25,7 @@ export default class SubModulePaths {
   static locationsPath = `${base}/locations`;
   static locationsEditFormPath = (locationId = ':locationId') =>
     `${SubModulePaths.locationsPath}/${locationId}`;
+  static teamMembersPath = `${base}/team-members`;
 
   // ******************************************************************************
   // Administration

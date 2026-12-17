@@ -15,6 +15,7 @@ import {
 import { escapeRegExp } from 'meteor/idreesia-common/utilities/lodash';
 
 import { todayInKarachi } from '../hr-common/duty-planning-dates';
+import { requireTeamMembers } from './team-internal';
 import { mehfilCoordinationError } from './errors';
 import { cleanText, requireText, type ActingUser } from './internal';
 import {
@@ -67,10 +68,9 @@ async function cleanVisit(values: VisitValues, existing?: VisitDocument) {
   if (new Set(personIds).size !== personIds.length) {
     throw mehfilCoordinationError('BAD_USER_INPUT', 'A traveller is listed twice.');
   }
-  await requireVisitKarkuns(
-    personIds,
-    existing?.travellers.map(({ personId }) => personId)
-  );
+  const existingIds = existing?.travellers.map(({ personId }) => personId);
+  await requireVisitKarkuns(personIds, existingIds);
+  await requireTeamMembers(personIds, existingIds);
   return {
     title: requireText(values.title, 'Title'),
     purpose: cleanLongText(values.purpose, 'The purpose'),

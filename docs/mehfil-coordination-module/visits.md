@@ -17,7 +17,7 @@ It looks like committee [meetings](../committee-headless-modules/meetings-design
 
 ## Using it
 
-1. **Plan the trip.** On **Visits**, click **New Visit** and enter the title, dates, purpose, travel arrangements and travellers. One or more travellers can be marked as lead.
+1. **Plan the trip.** On **Visits**, click **New Visit** and enter the title, dates, purpose, travel arrangements and travellers. Travellers are picked from the [team members](team-members.md). One or more travellers can be marked as lead.
 2. **Add the stops.** On the visit's **Locations** tab, add each city or mehfil with its date, an optional time, and the people to meet. The people picker offers karkuns from that location first, then all karkuns. Anyone who is not a karkun goes in **Others met**.
 3. **Record the trip.** Open a location to mark it visited or skipped, mark each person met or not met, write the visit notes, and add action items with an assignee and a due date.
 4. **Complete the visit** once every location is visited or skipped.
@@ -45,7 +45,7 @@ A visit is `planned`, `completed` or `cancelled`. The status people see splits `
 
 - On a **completed** visit, notes, people met, remarks and action items can still change.
 - A **cancelled** visit is read-only. That is why its action items must be finished or cancelled first.
-- Travellers, people to meet and assignees must be current karkuns when they are added. Those already on a record stay if they leave later.
+- Travellers, people to meet and assignees must be current karkuns when they are added. Travellers must also be on the team. Those already on a record stay if they leave later (the karkuns or the team).
 - A person on a visit can't be permanently deleted from the ERP.
 
 ## Permissions
@@ -91,7 +91,8 @@ Every read accepts either visit permission; every mutation needs Manage.
 | `mehfilCoordinationVisitCalendar` | Every visit with a day between two dates, unpaged |
 | `mehfilCoordinationVisitById` | One visit with its locations and action items |
 | `pagedMehfilCoordinationVisitActionItems` | Action items across visits |
-| `pagedMehfilCoordinationVisitKarkuns` | The people picker |
+| `pagedMehfilCoordinationVisitTravellerKarkuns` | The traveller picker: team members who are still karkuns |
+| `pagedMehfilCoordinationVisitKarkuns` | The picker for people to meet and assignees |
 
 | Mutations | On |
 |---|---|

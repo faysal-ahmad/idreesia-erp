@@ -668,6 +668,7 @@ export type ResolversTypes = ResolversObject<{
   VisitorStayType: ResolverTypeWrapper<Types.VisitorStayType>;
   WorkspaceCommitteeMemberType: ResolverTypeWrapper<Types.WorkspaceCommitteeMemberType>;
   WorkspaceCommitteeType: ResolverTypeWrapper<Types.WorkspaceCommitteeType>;
+  WorkspaceDashboardType: ResolverTypeWrapper<Types.WorkspaceDashboardType>;
   WorkspaceDocumentActivityType: ResolverTypeWrapper<Types.WorkspaceDocumentActivityType>;
   WorkspaceDocumentDownloadType: ResolverTypeWrapper<Types.WorkspaceDocumentDownloadType>;
   WorkspaceDocumentFolderContentsType: ResolverTypeWrapper<Types.WorkspaceDocumentFolderContentsType>;
@@ -1314,6 +1315,7 @@ export type ResolversParentTypes = ResolversObject<{
   VisitorStayType: Types.VisitorStayType;
   WorkspaceCommitteeMemberType: Types.WorkspaceCommitteeMemberType;
   WorkspaceCommitteeType: Types.WorkspaceCommitteeType;
+  WorkspaceDashboardType: Types.WorkspaceDashboardType;
   WorkspaceDocumentActivityType: Types.WorkspaceDocumentActivityType;
   WorkspaceDocumentDownloadType: Types.WorkspaceDocumentDownloadType;
   WorkspaceDocumentFolderContentsType: Types.WorkspaceDocumentFolderContentsType;
@@ -6635,6 +6637,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   workspaceDaDutyById?: Resolver<Types.Maybe<ResolversTypes['DaDutyType']>, ParentType, ContextType, RequireFields<Types.QueryWorkspaceDaDutyByIdArgs, 'dutyId' | 'locationId'>>;
   workspaceDaMehfilDuties?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['DaMehfilDutyType']>>>, ParentType, ContextType, RequireFields<Types.QueryWorkspaceDaMehfilDutiesArgs, 'locationId'>>;
   workspaceDaPlanDays?: Resolver<Types.Maybe<ResolversTypes['DaPlanDaysType']>, ParentType, ContextType, RequireFields<Types.QueryWorkspaceDaPlanDaysArgs, 'dutyId' | 'locationId' | 'startDate'>>;
+  workspaceDashboard?: Resolver<Types.Maybe<ResolversTypes['WorkspaceDashboardType']>, ParentType, ContextType, RequireFields<Types.QueryWorkspaceDashboardArgs, 'committeeId'>>;
   workspaceDiscussionInfo?: Resolver<Types.Maybe<ResolversTypes['DiscussionInfoType']>, ParentType, ContextType, RequireFields<Types.QueryWorkspaceDiscussionInfoArgs, 'committeeId'>>;
   workspaceDiscussionMembers?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['DiscussionMemberType']>>>, ParentType, ContextType, RequireFields<Types.QueryWorkspaceDiscussionMembersArgs, 'committeeId'>>;
   workspaceDiscussionOlderMessages?: Resolver<Types.Maybe<ResolversTypes['DiscussionMessagePageType']>, ParentType, ContextType, RequireFields<Types.QueryWorkspaceDiscussionOlderMessagesArgs, 'before' | 'committeeId'>>;
@@ -8025,6 +8028,20 @@ export type WorkspaceCommitteeTypeResolvers<ContextType = any, ParentType extend
   observerCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
 }>;
 
+export type WorkspaceDashboardTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['WorkspaceDashboardType'] = ResolversParentTypes['WorkspaceDashboardType']> = ResolversObject<{
+  activeProjectCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  features?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['String']>>>, ParentType, ContextType>;
+  memberCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  myOverdueTaskCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  openActionItemCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  openPollCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  openTaskCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  overdueTaskCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  pendingInvitationCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  pendingVoteCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  upcomingMeetingCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
 export type WorkspaceDocumentActivityTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['WorkspaceDocumentActivityType'] = ResolversParentTypes['WorkspaceDocumentActivityType']> = ResolversObject<{
   _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   action?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -9020,6 +9037,7 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   VisitorStayType?: VisitorStayTypeResolvers<ContextType>;
   WorkspaceCommitteeMemberType?: WorkspaceCommitteeMemberTypeResolvers<ContextType>;
   WorkspaceCommitteeType?: WorkspaceCommitteeTypeResolvers<ContextType>;
+  WorkspaceDashboardType?: WorkspaceDashboardTypeResolvers<ContextType>;
   WorkspaceDocumentActivityType?: WorkspaceDocumentActivityTypeResolvers<ContextType>;
   WorkspaceDocumentDownloadType?: WorkspaceDocumentDownloadTypeResolvers<ContextType>;
   WorkspaceDocumentFolderContentsType?: WorkspaceDocumentFolderContentsTypeResolvers<ContextType>;

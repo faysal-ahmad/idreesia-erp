@@ -13,6 +13,7 @@ type Entry = { path: string; feature: string; scope: 'committee' | 'location' };
 
 // More specific paths first.
 const ENTRIES: Entry[] = [
+  { path: paths.committeeDashboardPath(), feature: names.dashboard, scope: 'committee' },
   { path: paths.committeeMembersPath(), feature: names.members, scope: 'committee' },
   { path: paths.committeeDiscussionsPath(), feature: names.discussions, scope: 'committee' },
   { path: paths.committeeDocumentsPath(), feature: names.documents, scope: 'committee' },

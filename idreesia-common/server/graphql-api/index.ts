@@ -320,6 +320,8 @@ import SalaryResolvers from './hr-employees/salary/resolvers';
 import 'meteor/idreesia-common/server/headless/modules';
 import WorkspaceCommitteeSchema from './workspaces/committee/committee';
 import WorkspaceCommitteeResolvers from './workspaces/committee/resolvers';
+import WorkspaceDashboardSchema from './workspaces/dashboard/dashboard';
+import WorkspaceDashboardResolvers from './workspaces/dashboard/resolvers';
 import WorkspaceDiscussionsSchema from './workspaces/discussions/discussions';
 import WorkspaceDiscussionsResolvers from './workspaces/discussions/resolvers';
 import WorkspaceNotificationsSchema from './workspaces/notifications/notifications';
@@ -520,6 +522,7 @@ const typeDefs = [
   SalarySchema,
 
   WorkspaceCommitteeSchema,
+  WorkspaceDashboardSchema,
   WorkspaceDiscussionsSchema,
   WorkspaceNotificationsSchema,
   WorkspaceDocumentsSchema,
@@ -682,6 +685,7 @@ const resolvers = merge(
   SalaryResolvers,
 
   WorkspaceCommitteeResolvers,
+  WorkspaceDashboardResolvers,
   WorkspaceDiscussionsResolvers,
   WorkspaceNotificationsResolvers,
   WorkspaceDocumentsResolvers,

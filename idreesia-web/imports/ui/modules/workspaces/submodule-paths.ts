@@ -14,6 +14,13 @@ export default class SubModulePaths {
     return `${SubModulePaths.locationPath(locationId)}/committees/${committeeId}`;
   }
 
+  static committeeDashboardPath(
+    locationId = ':locationId',
+    committeeId = ':committeeId'
+  ) {
+    return `${SubModulePaths.committeePath(locationId, committeeId)}/dashboard`;
+  }
+
   static committeeMembersPath(
     locationId = ':locationId',
     committeeId = ':committeeId'

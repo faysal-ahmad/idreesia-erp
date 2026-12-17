@@ -11619,6 +11619,69 @@ export type VendorByIdQueryVariables = Exact<{
 
 export type VendorByIdQuery = { vendorById: { _id: string | null, physicalStoreId: string | null, name: string | null, contactPerson: string | null, contactNumber: string | null, address: string | null, notes: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
 
+export type WorkspaceDashboardQueryVariables = Exact<{
+  committeeId: string;
+}>;
+
+
+export type WorkspaceDashboardQuery = { workspaceDashboard: { features: Array<string | null> | null, memberCount: number | null, upcomingMeetingCount: number | null, pendingInvitationCount: number | null, openActionItemCount: number | null, activeProjectCount: number | null, openTaskCount: number | null, overdueTaskCount: number | null, myOverdueTaskCount: number | null, openPollCount: number | null, pendingVoteCount: number | null } | null };
+
+export type WorkspaceDashboardMeetingsQueryVariables = Exact<{
+  committeeId: string;
+  pageSize?: number | null | undefined;
+}>;
+
+
+export type WorkspaceDashboardMeetingsQuery = { workspaceMeetings: { data: Array<{ _id: string | null, title: string | null, location: string | null, videoCall: boolean | null, startsAt: string | null, endsAt: string | null, myRsvpStatus: string | null } | null> | null } | null };
+
+export type WorkspaceDashboardActionItemsQueryVariables = Exact<{
+  committeeId: string;
+  pageSize?: number | null | undefined;
+}>;
+
+
+export type WorkspaceDashboardActionItemsQuery = { workspaceMeetingActionItems: { data: Array<{ _id: string | null, title: string | null, meetingId: string | null, meetingTitle: string | null, dueDate: string | null, status: string | null } | null> | null } | null };
+
+export type WorkspaceDashboardProjectsQueryVariables = Exact<{
+  committeeId: string;
+  pageSize?: number | null | undefined;
+}>;
+
+
+export type WorkspaceDashboardProjectsQuery = { workspaceProjects: { data: Array<{ _id: string | null, title: string | null, status: string | null, progress: number | null, targetDate: string | null, isOverdue: boolean | null, taskCount: number | null, doneCount: number | null } | null> | null } | null, workspaceTasks: { data: Array<{ _id: string | null, title: string | null, projectId: string | null, projectTitle: string | null, assigneeName: string | null, dueDate: string | null, isOverdue: boolean | null, status: string | null } | null> | null } | null };
+
+export type WorkspaceDashboardPollsQueryVariables = Exact<{
+  committeeId: string;
+  pageSize?: number | null | undefined;
+}>;
+
+
+export type WorkspaceDashboardPollsQuery = { workspacePolls: { data: Array<{ _id: string | null, title: string | null, closesAt: string | null, voteCount: number | null, isEligible: boolean | null, hasVoted: boolean | null } | null> | null } | null };
+
+export type WorkspaceDashboardUpdatesQueryVariables = Exact<{
+  committeeId: string;
+  limit?: number | null | undefined;
+}>;
+
+
+export type WorkspaceDashboardUpdatesQuery = { myNotifications: Array<{ _id: string | null, module: string | null, entityType: string | null, entityId: string | null, eventType: string | null, eventDetails: string | null, updatedAt: string | null, data: string | null } | null> | null };
+
+export type WorkspaceDashboardAlertsQueryVariables = Exact<{
+  committeeId: string;
+  date: string;
+}>;
+
+
+export type WorkspaceDashboardAlertsQuery = { workspaceMonitoringAlerts: { totalResults: number | null } | null };
+
+export type WorkspaceDashboardNightStaysQueryVariables = Exact<{
+  committeeId: string;
+  stayDate: string;
+}>;
+
+
+export type WorkspaceDashboardNightStaysQuery = { workspaceNightStays: { totalResults: number | null } | null };
+
 export type WorkspaceDiscussionMessageFieldsFragment = { _id: string | null, text: string | null, sentAt: string | null, senderName: string | null, senderId: string | null, senderImageUrl: string | null, senderImageThumbnailUrl: string | null, isOwn: boolean | null, isSystem: boolean | null, editedAt: string | null, isPinned: boolean | null, isStarred: boolean | null, threadId: string | null, showInMainList: boolean | null, threadReplyCount: number | null, threadLastReplyAt: string | null, attachments: Array<{ kind: string | null, title: string | null, mimeType: string | null, size: number | null, url: string | null } | null> | null, reactions: Array<{ emoji: string | null, count: number | null, usernames: Array<string | null> | null, reactedByMe: boolean | null } | null> | null };
 
 export type WorkspaceDiscussionInfoQueryVariables = Exact<{

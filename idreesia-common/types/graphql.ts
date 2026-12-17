@@ -11327,6 +11327,7 @@ export type Query = {
   workspaceDaDutyById?: Maybe<DaDutyType>;
   workspaceDaMehfilDuties?: Maybe<Array<Maybe<DaMehfilDutyType>>>;
   workspaceDaPlanDays?: Maybe<DaPlanDaysType>;
+  workspaceDashboard?: Maybe<WorkspaceDashboardType>;
   workspaceDiscussionInfo?: Maybe<DiscussionInfoType>;
   workspaceDiscussionMembers?: Maybe<Array<Maybe<DiscussionMemberType>>>;
   workspaceDiscussionOlderMessages?: Maybe<DiscussionMessagePageType>;
@@ -13455,6 +13456,11 @@ export type QueryWorkspaceDaPlanDaysArgs = {
 };
 
 
+export type QueryWorkspaceDashboardArgs = {
+  committeeId: Scalars['String']['input'];
+};
+
+
 export type QueryWorkspaceDiscussionInfoArgs = {
   committeeId: Scalars['String']['input'];
 };
@@ -15316,6 +15322,21 @@ export type WorkspaceCommitteeType = {
   members?: Maybe<Array<Maybe<WorkspaceCommitteeMemberType>>>;
   name?: Maybe<Scalars['String']['output']>;
   observerCount?: Maybe<Scalars['Int']['output']>;
+};
+
+export type WorkspaceDashboardType = {
+  __typename?: 'WorkspaceDashboardType';
+  activeProjectCount?: Maybe<Scalars['Int']['output']>;
+  features?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
+  memberCount?: Maybe<Scalars['Int']['output']>;
+  myOverdueTaskCount?: Maybe<Scalars['Int']['output']>;
+  openActionItemCount?: Maybe<Scalars['Int']['output']>;
+  openPollCount?: Maybe<Scalars['Int']['output']>;
+  openTaskCount?: Maybe<Scalars['Int']['output']>;
+  overdueTaskCount?: Maybe<Scalars['Int']['output']>;
+  pendingInvitationCount?: Maybe<Scalars['Int']['output']>;
+  pendingVoteCount?: Maybe<Scalars['Int']['output']>;
+  upcomingMeetingCount?: Maybe<Scalars['Int']['output']>;
 };
 
 export type WorkspaceDocumentActivityType = {

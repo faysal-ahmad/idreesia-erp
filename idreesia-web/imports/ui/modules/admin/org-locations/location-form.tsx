@@ -66,6 +66,8 @@ interface Props {
   initialValues?: Partial<LocationFormValues>;
   /** Hides the mehfil-only fields (the edit page shows them in their own tab). */
   hideMehfilFields?: boolean;
+  /** Shows the values without letting them be changed. */
+  disabled?: boolean;
   onFieldsChange?(): void;
   onFinish(values: LocationFormValues): void;
   children?: React.ReactNode;
@@ -77,6 +79,7 @@ const LocationForm = ({
   fixedType,
   initialValues,
   hideMehfilFields = false,
+  disabled,
   onFieldsChange,
   onFinish,
   children,
@@ -119,6 +122,7 @@ const LocationForm = ({
     <Form
       form={form}
       layout="horizontal"
+      disabled={disabled}
       initialValues={{
         ...initialValues,
         parentPath: toParentPath(initialValues?.parentId, byId),

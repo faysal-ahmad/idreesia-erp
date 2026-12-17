@@ -319,6 +319,8 @@ export type ResolversTypes = ResolversObject<{
   Location: ResolverTypeWrapper<Types.Location>;
   MehfilCoordinationGroupMember: ResolverTypeWrapper<Types.MehfilCoordinationGroupMember>;
   MehfilCoordinationKarkunFilter: Types.MehfilCoordinationKarkunFilter;
+  MehfilCoordinationLocationCommitteeType: ResolverTypeWrapper<Types.MehfilCoordinationLocationCommitteeType>;
+  MehfilCoordinationLocationType: ResolverTypeWrapper<Types.MehfilCoordinationLocationType>;
   MehfilCoordinationPermissionAssignment: ResolverTypeWrapper<Types.MehfilCoordinationPermissionAssignment>;
   MehfilCoordinationPermissionCommitteeHolder: ResolverTypeWrapper<Types.MehfilCoordinationPermissionCommitteeHolder>;
   MehfilCoordinationPermissionGroup: ResolverTypeWrapper<Types.MehfilCoordinationPermissionGroup>;
@@ -970,6 +972,8 @@ export type ResolversParentTypes = ResolversObject<{
   Location: Types.Location;
   MehfilCoordinationGroupMember: Types.MehfilCoordinationGroupMember;
   MehfilCoordinationKarkunFilter: Types.MehfilCoordinationKarkunFilter;
+  MehfilCoordinationLocationCommitteeType: Types.MehfilCoordinationLocationCommitteeType;
+  MehfilCoordinationLocationType: Types.MehfilCoordinationLocationType;
   MehfilCoordinationPermissionAssignment: Types.MehfilCoordinationPermissionAssignment;
   MehfilCoordinationPermissionCommitteeHolder: Types.MehfilCoordinationPermissionCommitteeHolder;
   MehfilCoordinationPermissionGroup: Types.MehfilCoordinationPermissionGroup;
@@ -3756,6 +3760,29 @@ export type MehfilCoordinationGroupMemberResolvers<ContextType = any, ParentType
   username?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
+export type MehfilCoordinationLocationCommitteeTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MehfilCoordinationLocationCommitteeType'] = ResolversParentTypes['MehfilCoordinationLocationCommitteeType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  color?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  guestCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  memberCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  name?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  observerCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
+export type MehfilCoordinationLocationTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['MehfilCoordinationLocationType'] = ResolversParentTypes['MehfilCoordinationLocationType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  allParentIds?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['String']>>>, ParentType, ContextType>;
+  committees?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MehfilCoordinationLocationCommitteeType']>>>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  mehfilDetails?: Resolver<Types.Maybe<ResolversTypes['OrgLocationMehfilDetailsType']>, ParentType, ContextType>;
+  name?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  parentId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  type?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
 export type MehfilCoordinationPermissionAssignmentResolvers<ContextType = any, ParentType extends ResolversParentTypes['MehfilCoordinationPermissionAssignment'] = ResolversParentTypes['MehfilCoordinationPermissionAssignment']> = ResolversObject<{
   committees?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MehfilCoordinationPermissionCommitteeHolder']>>>, ParentType, ContextType>;
   description?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -4099,6 +4126,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   createLeaveType?: Resolver<Types.Maybe<ResolversTypes['LeaveTypeType']>, ParentType, ContextType, RequireFields<Types.MutationCreateLeaveTypeArgs, 'allowCarryForward' | 'annualEntitlementDays' | 'isActive' | 'isPaid' | 'name'>>;
   createLocation?: Resolver<Types.Maybe<ResolversTypes['Location']>, ParentType, ContextType, RequireFields<Types.MutationCreateLocationArgs, 'name' | 'physicalStoreId'>>;
   createMehfilCoordinationKarkun?: Resolver<Types.Maybe<ResolversTypes['PersonType']>, ParentType, ContextType, RequireFields<Types.MutationCreateMehfilCoordinationKarkunArgs, 'cityLocationId' | 'name'>>;
+  createMehfilCoordinationLocation?: Resolver<Types.Maybe<ResolversTypes['MehfilCoordinationLocationType']>, ParentType, ContextType, RequireFields<Types.MutationCreateMehfilCoordinationLocationArgs, 'name' | 'type'>>;
   createMehfilCoordinationUserGroup?: Resolver<Types.Maybe<ResolversTypes['MehfilCoordinationUserGroup']>, ParentType, ContextType, RequireFields<Types.MutationCreateMehfilCoordinationUserGroupArgs, 'name'>>;
   createMehfilCoordinationVisit?: Resolver<Types.Maybe<ResolversTypes['MehfilCoordinationVisitType']>, ParentType, ContextType, RequireFields<Types.MutationCreateMehfilCoordinationVisitArgs, 'values'>>;
   createMehfilCoordinationVisitActionItem?: Resolver<Types.Maybe<ResolversTypes['MehfilCoordinationVisitActionItemType']>, ParentType, ContextType, RequireFields<Types.MutationCreateMehfilCoordinationVisitActionItemArgs, 'values' | 'visitLocationId'>>;
@@ -4507,6 +4535,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   updateLocation?: Resolver<Types.Maybe<ResolversTypes['Location']>, ParentType, ContextType, RequireFields<Types.MutationUpdateLocationArgs, '_id' | 'name' | 'physicalStoreId'>>;
   updateLoginTime?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   updateMehfilCoordinationKarkun?: Resolver<Types.Maybe<ResolversTypes['PersonType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateMehfilCoordinationKarkunArgs, '_id' | 'cityLocationId' | 'name'>>;
+  updateMehfilCoordinationLocation?: Resolver<Types.Maybe<ResolversTypes['MehfilCoordinationLocationType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateMehfilCoordinationLocationArgs, '_id' | 'name'>>;
   updateMehfilCoordinationUserGroup?: Resolver<Types.Maybe<ResolversTypes['MehfilCoordinationUserGroup']>, ParentType, ContextType, RequireFields<Types.MutationUpdateMehfilCoordinationUserGroupArgs, '_id' | 'name'>>;
   updateMehfilCoordinationVisit?: Resolver<Types.Maybe<ResolversTypes['MehfilCoordinationVisitType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateMehfilCoordinationVisitArgs, '_id' | 'values' | 'version'>>;
   updateMehfilCoordinationVisitActionItem?: Resolver<Types.Maybe<ResolversTypes['MehfilCoordinationVisitActionItemType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateMehfilCoordinationVisitActionItemArgs, '_id' | 'values'>>;
@@ -6250,6 +6279,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   allJobs?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['JobType']>>>, ParentType, ContextType>;
   allLeaveTypes?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['LeaveTypeType']>>>, ParentType, ContextType>;
   allMSDuties?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['DutyType']>>>, ParentType, ContextType>;
+  allMehfilCoordinationLocations?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MehfilCoordinationLocationType']>>>, ParentType, ContextType>;
   allMehfilDuties?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MehfilDutyType']>>>, ParentType, ContextType>;
   allOrgLocations?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['OrgLocationType']>>>, ParentType, ContextType>;
   allPeopleTags?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PeopleTagType']>>>, ParentType, ContextType>;
@@ -6376,6 +6406,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   managedPhysicalStoreById?: Resolver<Types.Maybe<ResolversTypes['PhysicalStore']>, ParentType, ContextType, RequireFields<Types.QueryManagedPhysicalStoreByIdArgs, 'id'>>;
   managedPhysicalStores?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PhysicalStore']>>>, ParentType, ContextType>;
   mehfilCoordinationKarkunById?: Resolver<Types.Maybe<ResolversTypes['PersonType']>, ParentType, ContextType, RequireFields<Types.QueryMehfilCoordinationKarkunByIdArgs, '_id'>>;
+  mehfilCoordinationLocationById?: Resolver<Types.Maybe<ResolversTypes['MehfilCoordinationLocationType']>, ParentType, ContextType, RequireFields<Types.QueryMehfilCoordinationLocationByIdArgs, '_id'>>;
   mehfilCoordinationPermissionAssignments?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MehfilCoordinationPermissionGroup']>>>, ParentType, ContextType>;
   mehfilCoordinationUserGroups?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['MehfilCoordinationUserGroup']>>>, ParentType, ContextType>;
   mehfilCoordinationVisitById?: Resolver<Types.Maybe<ResolversTypes['MehfilCoordinationVisitType']>, ParentType, ContextType, RequireFields<Types.QueryMehfilCoordinationVisitByIdArgs, '_id'>>;
@@ -8720,6 +8751,8 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   LeaveTypeType?: LeaveTypeTypeResolvers<ContextType>;
   Location?: LocationResolvers<ContextType>;
   MehfilCoordinationGroupMember?: MehfilCoordinationGroupMemberResolvers<ContextType>;
+  MehfilCoordinationLocationCommitteeType?: MehfilCoordinationLocationCommitteeTypeResolvers<ContextType>;
+  MehfilCoordinationLocationType?: MehfilCoordinationLocationTypeResolvers<ContextType>;
   MehfilCoordinationPermissionAssignment?: MehfilCoordinationPermissionAssignmentResolvers<ContextType>;
   MehfilCoordinationPermissionCommitteeHolder?: MehfilCoordinationPermissionCommitteeHolderResolvers<ContextType>;
   MehfilCoordinationPermissionGroup?: MehfilCoordinationPermissionGroupResolvers<ContextType>;

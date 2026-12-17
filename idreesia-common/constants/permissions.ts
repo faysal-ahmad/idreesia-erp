@@ -46,6 +46,8 @@ const Permissions = {
   MEHFIL_COORDINATION_MANAGE_KARKUNS: 'mehfil-coordination-manage-karkuns',
   MEHFIL_COORDINATION_VIEW_VISITS: 'mehfil-coordination-view-visits',
   MEHFIL_COORDINATION_MANAGE_VISITS: 'mehfil-coordination-manage-visits',
+  MEHFIL_COORDINATION_VIEW_SETUP_DATA: 'mehfil-coordination-view-setup-data',
+  MEHFIL_COORDINATION_MANAGE_SETUP_DATA: 'mehfil-coordination-manage-setup-data',
   MEHFIL_COORDINATION_MANAGE_PERMISSIONS: 'mehfil-coordination-manage-permissions',
 
   // ****************************************************************************************

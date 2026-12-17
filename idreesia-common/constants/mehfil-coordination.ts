@@ -52,6 +52,22 @@ export const MehfilCoordinationPermissionCatalog: MehfilCoordinationPermissionGr
     ],
   },
   {
+    featureKey: 'setup-data',
+    featureName: 'Setup Data',
+    permissions: [
+      {
+        key: Permissions.MEHFIL_COORDINATION_VIEW_SETUP_DATA,
+        name: 'View Setup Data',
+        description: 'See the organization locations and the committees of each',
+      },
+      {
+        key: Permissions.MEHFIL_COORDINATION_MANAGE_SETUP_DATA,
+        name: 'Manage Setup Data',
+        description: 'Add, rename and move organization locations, and edit mehfil details',
+      },
+    ],
+  },
+  {
     featureKey: 'administration',
     featureName: 'Administration',
     permissions: [

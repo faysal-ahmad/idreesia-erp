@@ -1629,6 +1629,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.createMehfilCoordinationLocation": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.createMehfilCoordinationUserGroup": [
     {
       "args": {
@@ -5624,6 +5634,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.updateMehfilCoordinationLocation": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.updateMehfilCoordinationUserGroup": [
     {
       "args": {
@@ -7551,6 +7571,17 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.allMehfilCoordinationLocations": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_SETUP_DATA",
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.allMehfilDuties": [
     {
       "args": {
@@ -8934,6 +8965,17 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "MEHFIL_COORDINATION_VIEW_KARKUNS",
           "MEHFIL_COORDINATION_MANAGE_KARKUNS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.mehfilCoordinationLocationById": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_SETUP_DATA",
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -11708,6 +11750,19 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permission": "VIEW",
       },
       "directive": "checkDutiesAttendanceAccess",
+    },
+  ],
+  "Query.workspaceDashboard": [
+    {
+      "args": {
+        "roles": [
+          "COORDINATOR",
+          "MEMBER",
+          "OBSERVER",
+          "GUEST",
+        ],
+      },
+      "directive": "checkCommitteeAccess",
     },
   ],
   "Query.workspaceDiscussionInfo": [

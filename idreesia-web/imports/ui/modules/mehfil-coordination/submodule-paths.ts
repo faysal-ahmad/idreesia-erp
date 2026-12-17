@@ -20,6 +20,13 @@ export default class SubModulePaths {
   static visitActionItemsPath = `${base}/visit-action-items`;
 
   // ******************************************************************************
+  // Setup
+  // ******************************************************************************
+  static locationsPath = `${base}/locations`;
+  static locationsEditFormPath = (locationId = ':locationId') =>
+    `${SubModulePaths.locationsPath}/${locationId}`;
+
+  // ******************************************************************************
   // Administration
   // ******************************************************************************
   static permissionsPath = `${base}/permissions`;

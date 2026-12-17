@@ -7757,6 +7757,37 @@ export type UpdateMehfilCoordinationKarkunMutationVariables = Exact<{
 
 export type UpdateMehfilCoordinationKarkunMutation = { updateMehfilCoordinationKarkun: { _id: string | null, updatedAt: string | null, updatedBy: string | null } | null };
 
+export type AllMehfilCoordinationLocationsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AllMehfilCoordinationLocationsQuery = { allMehfilCoordinationLocations: Array<{ _id: string | null, name: string | null, type: string | null, parentId: string | null, allParentIds: Array<string | null> | null, committees: Array<{ _id: string | null, name: string | null } | null> | null } | null> | null };
+
+export type MehfilCoordinationLocationByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type MehfilCoordinationLocationByIdQuery = { mehfilCoordinationLocationById: { _id: string | null, name: string | null, type: string | null, parentId: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, mehfilDetails: { address: string | null, mehfilStartYear: string | null, timingDetails: string | null, lcdAvailability: boolean | null, tabAvailability: boolean | null, otherMehfilDetails: string | null, latitude: number | null, longitude: number | null, attendanceGeofenceMeters: number | null } | null, committees: Array<{ _id: string | null, name: string | null, color: string | null, memberCount: number | null, guestCount: number | null, observerCount: number | null } | null> | null } | null };
+
+export type CreateMehfilCoordinationLocationMutationVariables = Exact<{
+  name: string;
+  type: string;
+  parentId?: string | null | undefined;
+}>;
+
+
+export type CreateMehfilCoordinationLocationMutation = { createMehfilCoordinationLocation: { _id: string | null, name: string | null } | null };
+
+export type UpdateMehfilCoordinationLocationMutationVariables = Exact<{
+  _id: string;
+  name: string;
+  parentId?: string | null | undefined;
+  mehfilDetails?: Types.OrgLocationMehfilDetailsInput | null | undefined;
+}>;
+
+
+export type UpdateMehfilCoordinationLocationMutation = { updateMehfilCoordinationLocation: { _id: string | null, name: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+
 export type AddMehfilCoordinationGroupMemberMutationVariables = Exact<{
   groupId: string;
   karkunId: string;

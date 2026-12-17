@@ -8,6 +8,8 @@ import { type History } from 'history';
 import {
   CarOutlined,
   CheckSquareOutlined,
+  EnvironmentOutlined,
+  LaptopOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
   ToolOutlined,
@@ -41,6 +43,19 @@ const visitMenuItems = [
     label: 'Visit Action Items',
   },
 ];
+
+const setupMenuItem = {
+  key: 'setup',
+  icon: <LaptopOutlined style={IconStyle} />,
+  label: 'Setup',
+  children: [
+    {
+      key: 'locations',
+      icon: <EnvironmentOutlined style={IconStyle} />,
+      label: 'Organization Locations',
+    },
+  ],
+};
 
 const administrationMenuItem = {
   key: 'administration',
@@ -93,6 +108,12 @@ const menuRouteMatches: MenuRouteMatch[] = [
     matches: pathname => isPath(pathname, paths.visitActionItemsPath),
   },
   {
+    key: 'locations',
+    openKeys: ['setup'],
+    subModuleName: SubModuleNames.locations,
+    matches: pathname => isPath(pathname, paths.locationsPath),
+  },
+  {
     key: 'permissions',
     openKeys: ['administration'],
     subModuleName: SubModuleNames.permissions,
@@ -111,7 +132,8 @@ const sameKeySet = (a: string[], b: string[]) => {
 
 const Sidebar = ({ history }: SidebarProps) => {
   const { activeSubModuleName, setActiveSubModuleName } = useActiveModule();
-  const { canManagePermissions, canViewKarkuns, canViewVisits } = useMehfilCoordinationAccess();
+  const { canManagePermissions, canViewKarkuns, canViewSetupData, canViewVisits } =
+    useMehfilCoordinationAccess();
   const [pathname, setPathname] = useState(history.location.pathname);
   const [openKeys, setOpenKeys] = useState<string[]>([]);
 
@@ -158,6 +180,10 @@ const Sidebar = ({ history }: SidebarProps) => {
         history.push(paths.visitActionItemsPath);
         break;
 
+      case 'locations':
+        history.push(paths.locationsPath);
+        break;
+
       case 'permissions':
         history.push(paths.permissionsPath);
         break;
@@ -170,6 +196,7 @@ const Sidebar = ({ history }: SidebarProps) => {
   const menuItems = [
     ...(canViewKarkuns ? [karkunsMenuItem] : []),
     ...(canViewVisits ? visitMenuItems : []),
+    ...(canViewSetupData ? [setupMenuItem] : []),
     ...(canManagePermissions ? [administrationMenuItem] : []),
   ];
 

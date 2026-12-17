@@ -163,6 +163,8 @@ import PurchasingUserGroupResolvers from './purchasing/user-group/resolvers';
  */
 import MehfilCoordinationKarkunSchema from './mehfil-coordination/karkun/karkun';
 import MehfilCoordinationKarkunResolvers from './mehfil-coordination/karkun/resolvers';
+import MehfilCoordinationLocationSchema from './mehfil-coordination/location/location';
+import MehfilCoordinationLocationResolvers from './mehfil-coordination/location/resolvers';
 import MehfilCoordinationPermissionSchema from './mehfil-coordination/permission/permission';
 import MehfilCoordinationPermissionResolvers from './mehfil-coordination/permission/resolvers';
 import MehfilCoordinationVisitSchema from './mehfil-coordination/visit/visit';
@@ -563,6 +565,7 @@ const typeDefs = [
   PurchasingKarkunSchema,
   PurchasingUserGroupSchema,
   MehfilCoordinationKarkunSchema,
+  MehfilCoordinationLocationSchema,
   MehfilCoordinationPermissionSchema,
   MehfilCoordinationUserGroupSchema,
   MehfilCoordinationVisitSchema,
@@ -726,6 +729,7 @@ const resolvers = merge(
   PurchasingKarkunResolvers,
   PurchasingUserGroupResolvers,
   MehfilCoordinationKarkunResolvers,
+  MehfilCoordinationLocationResolvers,
   MehfilCoordinationPermissionResolvers,
   MehfilCoordinationUserGroupResolvers,
   MehfilCoordinationVisitResolvers,

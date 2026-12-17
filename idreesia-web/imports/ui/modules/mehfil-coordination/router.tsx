@@ -7,6 +7,7 @@ import {
   KarkunsEditForm,
   KarkunsList,
 } from './karkuns';
+import { LocationsEditForm, LocationsList } from './locations';
 import { PermissionsPage } from './permissions';
 import { VisitActionItemsList } from './visit-action-items';
 import { VisitPage, VisitsPage } from './visits';
@@ -20,6 +21,9 @@ const Router = () => (
     <Route path={paths.visitActionItemsPath} component={VisitActionItemsList} />
     <Route path={paths.visitPath()} component={VisitPage} />
     <Route path={paths.visitsPath} component={VisitsPage} />
+
+    <Route path={paths.locationsEditFormPath()} component={LocationsEditForm} />
+    <Route path={paths.locationsPath} component={LocationsList} />
 
     <Route path={paths.permissionsPath} component={PermissionsPage} />
   </Switch>

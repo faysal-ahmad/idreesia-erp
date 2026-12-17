@@ -233,6 +233,20 @@ export const MehfilCoordinationPermissionsData: PermissionNode = {
       ],
     },
     {
+      title: 'Setup Data',
+      key: 'module-mehfil-coordination-setup-data',
+      children: [
+        {
+          title: 'View Setup Data',
+          key: PermissionConstants.MEHFIL_COORDINATION_VIEW_SETUP_DATA,
+        },
+        {
+          title: 'Manage Setup Data',
+          key: PermissionConstants.MEHFIL_COORDINATION_MANAGE_SETUP_DATA,
+        },
+      ],
+    },
+    {
       title: 'Administration',
       key: 'module-mehfil-coordination-administration',
       children: [

@@ -9,8 +9,8 @@ const PAGED_PURCHASING_REQUISITIONS: TypedDocumentNode<
   PagedPurchasingRequisitionsQuery,
   PagedPurchasingRequisitionsQueryVariables
 > = gql`
-  query pagedPurchasingRequisitions($search: String, $status: String, $requestedBy: String, $source: String, $pageIndex: Int, $pageSize: Int) {
-    pagedPurchasingRequisitions(search: $search, status: $status, requestedBy: $requestedBy, source: $source, pageIndex: $pageIndex, pageSize: $pageSize) {
+  query pagedPurchasingRequisitions($search: String, $status: String, $requestedBy: String, $source: String, $projectId: String, $pageIndex: Int, $pageSize: Int) {
+    pagedPurchasingRequisitions(search: $search, status: $status, requestedBy: $requestedBy, source: $source, projectId: $projectId, pageIndex: $pageIndex, pageSize: $pageSize) {
       totalResults
       data {
         _id
@@ -19,6 +19,10 @@ const PAGED_PURCHASING_REQUISITIONS: TypedDocumentNode<
         status
         estimatedTotal
         neededBy
+        project {
+          _id
+          name
+        }
         requestedBy
         requestedByPerson {
           _id

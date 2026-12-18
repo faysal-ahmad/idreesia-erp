@@ -23,6 +23,7 @@ const DOCUMENT_TYPES: Record<string, { label: string; path: (id: string) => stri
   [EntityType.PURCHASING_VENDOR]: { label: 'Vendor', path: paths.vendorEditPath },
   [EntityType.PURCHASING_CATALOG_ITEM]: { label: 'Catalog Item', path: paths.catalogItemEditPath },
   [EntityType.PURCHASING_REQUISITION]: { label: 'Requisition', path: paths.requisitionEditPath },
+  [EntityType.PURCHASING_PROJECT]: { label: 'Project', path: paths.projectViewPath },
   [EntityType.PURCHASING_QUOTE]: { label: 'Quote', path: paths.quoteEditPath },
   [EntityType.PURCHASING_ORDER]: { label: 'Purchase Order', path: paths.orderEditPath },
   [EntityType.PURCHASING_RECEIPT]: { label: 'Goods Receipt', path: paths.receiptViewPath },

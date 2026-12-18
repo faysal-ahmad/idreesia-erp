@@ -12,6 +12,7 @@ const EntityType = {
   PURCHASING_VENDOR: 'purchasing-vendor',
   PURCHASING_CATALOG_ITEM: 'purchasing-catalog-item',
   PURCHASING_REQUISITION: 'purchasing-requisition',
+  PURCHASING_PROJECT: 'purchasing-project',
   PURCHASING_QUOTE: 'purchasing-quote',
   PURCHASING_ORDER: 'purchasing-order',
   PURCHASING_RECEIPT: 'purchasing-receipt',

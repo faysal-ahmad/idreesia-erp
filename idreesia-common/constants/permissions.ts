@@ -146,6 +146,9 @@ const Permissions = {
   PURCHASING_MANAGE_REQUISITIONS: 'purchasing-manage-requisitions',
   PURCHASING_APPROVE_REQUISITIONS: 'purchasing-approve-requisitions',
 
+  PURCHASING_VIEW_PROJECTS: 'purchasing-view-projects',
+  PURCHASING_MANAGE_PROJECTS: 'purchasing-manage-projects',
+
   PURCHASING_VIEW_ORDERS: 'purchasing-view-orders',
   PURCHASING_MANAGE_ORDERS: 'purchasing-manage-orders',
   PURCHASING_APPROVE_ORDERS: 'purchasing-approve-orders',

@@ -44,6 +44,13 @@ export const RequisitionSource = {
 export type RequisitionSourceValue =
   (typeof RequisitionSource)[keyof typeof RequisitionSource];
 
+/** A closed project keeps its requisitions but takes no new ones. */
+export const ProjectStatus = {
+  ACTIVE: 'active',
+  CLOSED: 'closed',
+} as const;
+export type ProjectStatusValue = (typeof ProjectStatus)[keyof typeof ProjectStatus];
+
 export const QuoteStatus = {
   RECEIVED: 'received',
   SELECTED: 'selected',
@@ -209,6 +216,14 @@ export const PurchasingPermissionCatalog: PurchasingPermissionGroup[] = [
       { key: Permissions.PURCHASING_VIEW_REQUISITIONS, name: 'View Requisitions', description: 'See requisitions' },
       { key: Permissions.PURCHASING_MANAGE_REQUISITIONS, name: 'Manage Requisitions', description: 'Create, edit, submit and cancel requisitions' },
       { key: Permissions.PURCHASING_APPROVE_REQUISITIONS, name: 'Approve Requisitions', description: 'Approve and reject requisitions' },
+    ],
+  },
+  {
+    featureKey: 'projects',
+    featureName: 'Projects',
+    permissions: [
+      { key: Permissions.PURCHASING_VIEW_PROJECTS, name: 'View Projects', description: 'See projects and their dashboards, including the figures and documents of every requisition in them' },
+      { key: Permissions.PURCHASING_MANAGE_PROJECTS, name: 'Manage Projects', description: 'Everything in View Projects, plus create, edit, close and delete projects, and add or remove their requisitions' },
     ],
   },
   {

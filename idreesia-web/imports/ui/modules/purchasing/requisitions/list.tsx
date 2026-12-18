@@ -41,6 +41,12 @@ const List = (props: RouteComponentProps) => {
       render: (_: unknown, record: any) => record.requestedByPerson?.sharedData?.name ?? '',
     },
     {
+      title: 'Project',
+      key: 'project',
+      width: 180,
+      render: (_: unknown, record: any) => record.project?.name ?? '',
+    },
+    {
       title: 'Needed By',
       dataIndex: 'neededBy',
       key: 'neededBy',
@@ -75,6 +81,7 @@ const List = (props: RouteComponentProps) => {
       searchPlaceholder="Search number or title"
       statuses={REQUISITION_STATUSES}
       showSourceFilter
+      showProjectFilter
       newButton={
         can(Permissions.PURCHASING_MANAGE_REQUISITIONS)
           ? {

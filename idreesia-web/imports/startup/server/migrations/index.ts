@@ -32,6 +32,7 @@ import './28-add-security-report-permissions';
 import './29-create-security-risks-inspections-drills';
 import './30-create-mehfil-coordination-visits';
 import './31-create-mehfil-coordination-team-members';
+import './32-create-purchasing-projects';
 
 Migrations.config({
   log: true,

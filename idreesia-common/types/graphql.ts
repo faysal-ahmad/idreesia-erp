@@ -3249,6 +3249,7 @@ export type Mutation = {
   createPurchasingPettyCashExpenseHead?: Maybe<PurchasingPettyCashExpenseHead>;
   createPurchasingPettyCashFund?: Maybe<PurchasingPettyCashFund>;
   createPurchasingPettyCashVoucher?: Maybe<PurchasingPettyCashVoucher>;
+  createPurchasingProject?: Maybe<PurchasingProject>;
   createPurchasingQuote?: Maybe<PurchasingQuote>;
   createPurchasingRequisition?: Maybe<PurchasingRequisition>;
   createPurchasingUserGroup?: Maybe<PurchasingUserGroup>;
@@ -3306,6 +3307,7 @@ export type Mutation = {
   deletePurchasingOrder?: Maybe<Scalars['Boolean']['output']>;
   deletePurchasingPettyCashExpenseHead?: Maybe<Scalars['Boolean']['output']>;
   deletePurchasingPettyCashVoucher?: Maybe<Scalars['Boolean']['output']>;
+  deletePurchasingProject?: Maybe<Scalars['Boolean']['output']>;
   deletePurchasingQuote?: Maybe<Scalars['Boolean']['output']>;
   deletePurchasingRequisition?: Maybe<Scalars['Boolean']['output']>;
   deletePurchasingUserGroup?: Maybe<Scalars['Boolean']['output']>;
@@ -3552,6 +3554,8 @@ export type Mutation = {
   setPurchasingInvoiceDisputed?: Maybe<PurchasingInvoice>;
   setPurchasingPettyCashExpenseHeadActive?: Maybe<PurchasingPettyCashExpenseHead>;
   setPurchasingPettyCashFundActive?: Maybe<PurchasingPettyCashFund>;
+  setPurchasingProjectStatus?: Maybe<PurchasingProject>;
+  setPurchasingRequisitionProject?: Maybe<PurchasingRequisition>;
   setPurchasingVendorActive?: Maybe<PurchasingVendor>;
   setScheduledJobEnabled?: Maybe<Scalars['Boolean']['output']>;
   setSecurityServerAlertReview?: Maybe<SecurityServerAlertType>;
@@ -3658,6 +3662,7 @@ export type Mutation = {
   updatePurchasingPettyCashExpenseHead?: Maybe<PurchasingPettyCashExpenseHead>;
   updatePurchasingPettyCashFund?: Maybe<PurchasingPettyCashFund>;
   updatePurchasingPettyCashVoucher?: Maybe<PurchasingPettyCashVoucher>;
+  updatePurchasingProject?: Maybe<PurchasingProject>;
   updatePurchasingQuote?: Maybe<PurchasingQuote>;
   updatePurchasingRequisition?: Maybe<PurchasingRequisition>;
   updatePurchasingUserGroup?: Maybe<PurchasingUserGroup>;
@@ -5081,6 +5086,15 @@ export type MutationCreatePurchasingPettyCashVoucherArgs = {
 };
 
 
+export type MutationCreatePurchasingProjectArgs = {
+  budget?: InputMaybe<Scalars['Float']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  endDate?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  startDate?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type MutationCreatePurchasingQuoteArgs = {
   lines: Array<PurchasingPricedLineInput>;
   notes?: InputMaybe<Scalars['String']['input']>;
@@ -5095,6 +5109,7 @@ export type MutationCreatePurchasingQuoteArgs = {
 export type MutationCreatePurchasingRequisitionArgs = {
   lines: Array<PurchasingRequisitionLineInput>;
   neededBy?: InputMaybe<Scalars['String']['input']>;
+  projectId?: InputMaybe<Scalars['String']['input']>;
   purpose?: InputMaybe<Scalars['String']['input']>;
   requestedBy?: InputMaybe<Scalars['String']['input']>;
   requestedFor?: InputMaybe<Scalars['String']['input']>;
@@ -5534,6 +5549,11 @@ export type MutationDeletePurchasingPettyCashExpenseHeadArgs = {
 
 
 export type MutationDeletePurchasingPettyCashVoucherArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type MutationDeletePurchasingProjectArgs = {
   _id: Scalars['String']['input'];
 };
 
@@ -7062,6 +7082,18 @@ export type MutationSetPurchasingPettyCashFundActiveArgs = {
 };
 
 
+export type MutationSetPurchasingProjectStatusArgs = {
+  _id: Scalars['String']['input'];
+  status: Scalars['String']['input'];
+};
+
+
+export type MutationSetPurchasingRequisitionProjectArgs = {
+  _id: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type MutationSetPurchasingVendorActiveArgs = {
   _id: Scalars['String']['input'];
   isActive: Scalars['Boolean']['input'];
@@ -7921,6 +7953,17 @@ export type MutationUpdatePurchasingPettyCashVoucherArgs = {
 };
 
 
+export type MutationUpdatePurchasingProjectArgs = {
+  _id: Scalars['String']['input'];
+  budget?: InputMaybe<Scalars['Float']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  endDate?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  startDate?: InputMaybe<Scalars['String']['input']>;
+  version: Scalars['Int']['input'];
+};
+
+
 export type MutationUpdatePurchasingQuoteArgs = {
   _id: Scalars['String']['input'];
   lines: Array<PurchasingPricedLineInput>;
@@ -7938,6 +7981,7 @@ export type MutationUpdatePurchasingRequisitionArgs = {
   _id: Scalars['String']['input'];
   lines: Array<PurchasingRequisitionLineInput>;
   neededBy?: InputMaybe<Scalars['String']['input']>;
+  projectId?: InputMaybe<Scalars['String']['input']>;
   purpose?: InputMaybe<Scalars['String']['input']>;
   requestedBy?: InputMaybe<Scalars['String']['input']>;
   requestedFor?: InputMaybe<Scalars['String']['input']>;
@@ -9700,6 +9744,12 @@ export type PagedPurchasingPettyCashVouchers = {
   totalResults?: Maybe<Scalars['Int']['output']>;
 };
 
+export type PagedPurchasingProjects = {
+  __typename?: 'PagedPurchasingProjects';
+  data?: Maybe<Array<Maybe<PurchasingProject>>>;
+  totalResults?: Maybe<Scalars['Int']['output']>;
+};
+
 export type PagedPurchasingQuotes = {
   __typename?: 'PagedPurchasingQuotes';
   data?: Maybe<Array<Maybe<PurchasingQuote>>>;
@@ -10068,6 +10118,7 @@ export enum Permission {
   PurchasingManagePermissions = 'PURCHASING_MANAGE_PERMISSIONS',
   PurchasingManagePettyCashFunds = 'PURCHASING_MANAGE_PETTY_CASH_FUNDS',
   PurchasingManagePettyCashVouchers = 'PURCHASING_MANAGE_PETTY_CASH_VOUCHERS',
+  PurchasingManageProjects = 'PURCHASING_MANAGE_PROJECTS',
   PurchasingManageReceipts = 'PURCHASING_MANAGE_RECEIPTS',
   PurchasingManageRequisitions = 'PURCHASING_MANAGE_REQUISITIONS',
   PurchasingManageVendors = 'PURCHASING_MANAGE_VENDORS',
@@ -10077,6 +10128,7 @@ export enum Permission {
   PurchasingViewPayments = 'PURCHASING_VIEW_PAYMENTS',
   PurchasingViewPermissions = 'PURCHASING_VIEW_PERMISSIONS',
   PurchasingViewPettyCash = 'PURCHASING_VIEW_PETTY_CASH',
+  PurchasingViewProjects = 'PURCHASING_VIEW_PROJECTS',
   PurchasingViewReceipts = 'PURCHASING_VIEW_RECEIPTS',
   PurchasingViewReports = 'PURCHASING_VIEW_REPORTS',
   PurchasingViewRequisitions = 'PURCHASING_VIEW_REQUISITIONS',
@@ -10743,6 +10795,72 @@ export type PurchasingPricedLineInput = {
   unitPrice: Scalars['Float']['input'];
 };
 
+export type PurchasingProject = {
+  __typename?: 'PurchasingProject';
+  _id?: Maybe<Scalars['String']['output']>;
+  budget?: Maybe<Scalars['Float']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  endDate?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  startDate?: Maybe<Scalars['String']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+  summary?: Maybe<PurchasingProjectSummary>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+  version?: Maybe<Scalars['Int']['output']>;
+};
+
+export type PurchasingProjectDashboard = {
+  __typename?: 'PurchasingProjectDashboard';
+  invoices?: Maybe<Array<Maybe<PurchasingProjectInvoice>>>;
+  orders?: Maybe<Array<Maybe<PurchasingOrder>>>;
+  payments?: Maybe<Array<Maybe<PurchasingProjectPayment>>>;
+  project?: Maybe<PurchasingProject>;
+  quotes?: Maybe<Array<Maybe<PurchasingQuote>>>;
+  receipts?: Maybe<Array<Maybe<PurchasingReceipt>>>;
+  requisitions?: Maybe<Array<Maybe<PurchasingRequisition>>>;
+  summary?: Maybe<PurchasingProjectSummary>;
+  vendorSpending?: Maybe<Array<Maybe<PurchasingProjectVendorSpending>>>;
+};
+
+export type PurchasingProjectInvoice = {
+  __typename?: 'PurchasingProjectInvoice';
+  invoice?: Maybe<PurchasingInvoice>;
+  projectPaid?: Maybe<Scalars['Float']['output']>;
+  projectTotal?: Maybe<Scalars['Float']['output']>;
+};
+
+export type PurchasingProjectPayment = {
+  __typename?: 'PurchasingProjectPayment';
+  payment?: Maybe<PurchasingPayment>;
+  projectAmount?: Maybe<Scalars['Float']['output']>;
+};
+
+export type PurchasingProjectSummary = {
+  __typename?: 'PurchasingProjectSummary';
+  budget?: Maybe<Scalars['Float']['output']>;
+  budgetRemaining?: Maybe<Scalars['Float']['output']>;
+  estimated?: Maybe<Scalars['Float']['output']>;
+  invoiced?: Maybe<Scalars['Float']['output']>;
+  orderCount?: Maybe<Scalars['Int']['output']>;
+  ordered?: Maybe<Scalars['Float']['output']>;
+  outstanding?: Maybe<Scalars['Float']['output']>;
+  paid?: Maybe<Scalars['Float']['output']>;
+  received?: Maybe<Scalars['Float']['output']>;
+  requisitionCount?: Maybe<Scalars['Int']['output']>;
+};
+
+export type PurchasingProjectVendorSpending = {
+  __typename?: 'PurchasingProjectVendorSpending';
+  invoiced?: Maybe<Scalars['Float']['output']>;
+  ordered?: Maybe<Scalars['Float']['output']>;
+  paid?: Maybe<Scalars['Float']['output']>;
+  vendor?: Maybe<PurchasingVendor>;
+  vendorId?: Maybe<Scalars['String']['output']>;
+};
+
 export type PurchasingQuote = {
   __typename?: 'PurchasingQuote';
   _id?: Maybe<Scalars['String']['output']>;
@@ -10834,6 +10952,8 @@ export type PurchasingRequisition = {
   lines?: Maybe<Array<Maybe<PurchasingRequisitionLine>>>;
   neededBy?: Maybe<Scalars['String']['output']>;
   number?: Maybe<Scalars['String']['output']>;
+  project?: Maybe<PurchasingProject>;
+  projectId?: Maybe<Scalars['String']['output']>;
   purpose?: Maybe<Scalars['String']['output']>;
   rejectedAt?: Maybe<Scalars['String']['output']>;
   rejectedBy?: Maybe<Scalars['String']['output']>;
@@ -11268,6 +11388,7 @@ export type Query = {
   pagedPurchasingPettyCashFunds?: Maybe<PagedPurchasingPettyCashFunds>;
   pagedPurchasingPettyCashReplenishments?: Maybe<PagedPurchasingPettyCashReplenishments>;
   pagedPurchasingPettyCashVouchers?: Maybe<PagedPurchasingPettyCashVouchers>;
+  pagedPurchasingProjects?: Maybe<PagedPurchasingProjects>;
   pagedPurchasingQuotes?: Maybe<PagedPurchasingQuotes>;
   pagedPurchasingReceipts?: Maybe<PagedPurchasingReceipts>;
   pagedPurchasingRequisitions?: Maybe<PagedPurchasingRequisitions>;
@@ -11330,6 +11451,9 @@ export type Query = {
   purchasingPettyCashLedger?: Maybe<PurchasingPettyCashLedger>;
   purchasingPettyCashReplenishmentById?: Maybe<PurchasingPettyCashReplenishment>;
   purchasingPettyCashVoucherById?: Maybe<PurchasingPettyCashVoucher>;
+  purchasingProjectById?: Maybe<PurchasingProject>;
+  purchasingProjectDashboard?: Maybe<PurchasingProjectDashboard>;
+  purchasingProjectOptions?: Maybe<Array<Maybe<PurchasingProject>>>;
   purchasingQuoteById?: Maybe<PurchasingQuote>;
   purchasingReceiptById?: Maybe<PurchasingReceipt>;
   purchasingRequisitionById?: Maybe<PurchasingRequisition>;
@@ -12703,6 +12827,14 @@ export type QueryPagedPurchasingPettyCashVouchersArgs = {
 };
 
 
+export type QueryPagedPurchasingProjectsArgs = {
+  pageIndex?: InputMaybe<Scalars['Int']['input']>;
+  pageSize?: InputMaybe<Scalars['Int']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type QueryPagedPurchasingQuotesArgs = {
   pageIndex?: InputMaybe<Scalars['Int']['input']>;
   pageSize?: InputMaybe<Scalars['Int']['input']>;
@@ -12726,6 +12858,7 @@ export type QueryPagedPurchasingReceiptsArgs = {
 export type QueryPagedPurchasingRequisitionsArgs = {
   pageIndex?: InputMaybe<Scalars['Int']['input']>;
   pageSize?: InputMaybe<Scalars['Int']['input']>;
+  projectId?: InputMaybe<Scalars['String']['input']>;
   requestedBy?: InputMaybe<Scalars['String']['input']>;
   search?: InputMaybe<Scalars['String']['input']>;
   source?: InputMaybe<Scalars['String']['input']>;
@@ -13141,6 +13274,21 @@ export type QueryPurchasingPettyCashReplenishmentByIdArgs = {
 
 export type QueryPurchasingPettyCashVoucherByIdArgs = {
   _id: Scalars['String']['input'];
+};
+
+
+export type QueryPurchasingProjectByIdArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type QueryPurchasingProjectDashboardArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type QueryPurchasingProjectOptionsArgs = {
+  includeClosed?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 

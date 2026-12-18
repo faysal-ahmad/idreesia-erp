@@ -49,6 +49,7 @@ import {
   purchasingOrdersDataLoader,
   purchasingPettyCashExpenseHeadsDataLoader,
   purchasingPettyCashFundsDataLoader,
+  purchasingProjectsDataLoader,
   purchasingVendorsDataLoader,
 } from './purchasing';
 
@@ -98,6 +99,7 @@ export function getDataLoaders() {
       orders: purchasingOrdersDataLoader(),
       pettyCashExpenseHeads: purchasingPettyCashExpenseHeadsDataLoader(),
       pettyCashFunds: purchasingPettyCashFundsDataLoader(),
+      projects: purchasingProjectsDataLoader(),
       vendors: purchasingVendorsDataLoader(),
     },
     outstation: {

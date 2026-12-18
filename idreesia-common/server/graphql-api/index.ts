@@ -127,6 +127,8 @@ import PurchasingCatalogItemSchema from './purchasing/catalog-item/catalog-item'
 import PurchasingCatalogItemResolvers from './purchasing/catalog-item/resolvers';
 import PurchasingRequisitionSchema from './purchasing/requisition/requisition';
 import PurchasingRequisitionResolvers from './purchasing/requisition/resolvers';
+import PurchasingProjectSchema from './purchasing/project/project';
+import PurchasingProjectResolvers from './purchasing/project/resolvers';
 import PurchasingQuoteSchema from './purchasing/quote/quote';
 import PurchasingQuoteResolvers from './purchasing/quote/resolvers';
 import PurchasingOrderSchema from './purchasing/order/order';
@@ -552,6 +554,7 @@ const typeDefs = [
   PurchasingVendorSchema,
   PurchasingCatalogItemSchema,
   PurchasingRequisitionSchema,
+  PurchasingProjectSchema,
   PurchasingQuoteSchema,
   PurchasingOrderSchema,
   PurchasingReceiptSchema,
@@ -717,6 +720,7 @@ const resolvers = merge(
   PurchasingVendorResolvers,
   PurchasingCatalogItemResolvers,
   PurchasingRequisitionResolvers,
+  PurchasingProjectResolvers,
   PurchasingQuoteResolvers,
   PurchasingOrderResolvers,
   PurchasingReceiptResolvers,

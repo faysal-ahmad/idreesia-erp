@@ -660,6 +660,14 @@ export const PurchasingPermissionsData: PermissionNode = {
       ],
     },
     {
+      title: 'Projects',
+      key: 'module-purchasing-projects',
+      children: [
+        purchasingLeaf('View Projects', PermissionConstants.PURCHASING_VIEW_PROJECTS),
+        purchasingLeaf('Manage Projects', PermissionConstants.PURCHASING_MANAGE_PROJECTS),
+      ],
+    },
+    {
       title: 'Purchase Orders',
       key: 'module-purchasing-orders',
       children: [

@@ -8807,6 +8807,84 @@ export type ReferenceStockItemsQueryVariables = Exact<{
 
 export type ReferenceStockItemsQuery = { referenceStockItems: Array<{ _id: string | null, name: string | null, unitOfMeasurement: string | null } | null> | null };
 
+export type CreatePurchasingProjectMutationVariables = Exact<{
+  name: string;
+  description?: string | null | undefined;
+  budget?: number | null | undefined;
+  startDate?: string | null | undefined;
+  endDate?: string | null | undefined;
+}>;
+
+
+export type CreatePurchasingProjectMutation = { createPurchasingProject: { _id: string | null } | null };
+
+export type DeletePurchasingProjectMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type DeletePurchasingProjectMutation = { deletePurchasingProject: boolean | null };
+
+export type PagedPurchasingProjectsQueryVariables = Exact<{
+  search?: string | null | undefined;
+  status?: string | null | undefined;
+  pageIndex?: number | null | undefined;
+  pageSize?: number | null | undefined;
+}>;
+
+
+export type PagedPurchasingProjectsQuery = { pagedPurchasingProjects: { totalResults: number | null, data: Array<{ _id: string | null, name: string | null, status: string | null, budget: number | null, startDate: string | null, endDate: string | null, summary: { requisitionCount: number | null, ordered: number | null, invoiced: number | null, paid: number | null } | null } | null> | null } | null };
+
+export type PurchasingProjectByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type PurchasingProjectByIdQuery = { purchasingProjectById: { _id: string | null, name: string | null, status: string | null } | null };
+
+export type PurchasingProjectDashboardQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type PurchasingProjectDashboardQuery = { purchasingProjectDashboard: { project: { _id: string | null, name: string | null, description: string | null, budget: number | null, startDate: string | null, endDate: string | null, status: string | null, version: number | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null, summary: { requisitionCount: number | null, orderCount: number | null, estimated: number | null, ordered: number | null, received: number | null, invoiced: number | null, paid: number | null, outstanding: number | null, budget: number | null, budgetRemaining: number | null } | null, vendorSpending: Array<{ vendorId: string | null, ordered: number | null, invoiced: number | null, paid: number | null, vendor: { _id: string | null, name: string | null } | null } | null> | null, requisitions: Array<{ _id: string | null, number: string | null, title: string | null, status: string | null, estimatedTotal: number | null, neededBy: string | null, requestedByPerson: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null, quotes: Array<{ _id: string | null, requisitionId: string | null, quoteDate: string | null, total: number | null, status: string | null, vendor: { _id: string | null, name: string | null } | null } | null> | null, orders: Array<{ _id: string | null, number: string | null, orderDate: string | null, total: number | null, status: string | null, vendor: { _id: string | null, name: string | null } | null } | null> | null, receipts: Array<{ _id: string | null, number: string | null, receivedDate: string | null, status: string | null, order: { _id: string | null, number: string | null } | null, vendor: { _id: string | null, name: string | null } | null } | null> | null, invoices: Array<{ projectTotal: number | null, projectPaid: number | null, invoice: { _id: string | null, number: string | null, vendorInvoiceNo: string | null, invoiceDate: string | null, dueDate: string | null, total: number | null, status: string | null, vendor: { _id: string | null, name: string | null } | null } | null } | null> | null, payments: Array<{ projectAmount: number | null, payment: { _id: string | null, number: string | null, paymentDate: string | null, method: string | null, amount: number | null, status: string | null, vendor: { _id: string | null, name: string | null } | null } | null } | null> | null } | null };
+
+export type PurchasingProjectOptionsQueryVariables = Exact<{
+  includeClosed?: boolean | null | undefined;
+}>;
+
+
+export type PurchasingProjectOptionsQuery = { purchasingProjectOptions: Array<{ _id: string | null, name: string | null, status: string | null } | null> | null };
+
+export type SetPurchasingProjectStatusMutationVariables = Exact<{
+  _id: string;
+  status: string;
+}>;
+
+
+export type SetPurchasingProjectStatusMutation = { setPurchasingProjectStatus: { _id: string | null, status: string | null, version: number | null } | null };
+
+export type SetPurchasingRequisitionProjectMutationVariables = Exact<{
+  _id: string;
+  projectId?: string | null | undefined;
+}>;
+
+
+export type SetPurchasingRequisitionProjectMutation = { setPurchasingRequisitionProject: { _id: string | null, projectId: string | null, version: number | null, project: { _id: string | null, name: string | null } | null } | null };
+
+export type UpdatePurchasingProjectMutationVariables = Exact<{
+  _id: string;
+  version: number;
+  name: string;
+  description?: string | null | undefined;
+  budget?: number | null | undefined;
+  startDate?: string | null | undefined;
+  endDate?: string | null | undefined;
+}>;
+
+
+export type UpdatePurchasingProjectMutation = { updatePurchasingProject: { _id: string | null, version: number | null } | null };
+
 export type CreatePurchasingQuoteMutationVariables = Exact<{
   requisitionId: string;
   vendorId: string;
@@ -8981,6 +9059,7 @@ export type CreatePurchasingRequisitionMutationVariables = Exact<{
   requestedBy?: string | null | undefined;
   requestedFor?: string | null | undefined;
   neededBy?: string | null | undefined;
+  projectId?: string | null | undefined;
   lines: Array<Types.PurchasingRequisitionLineInput> | Types.PurchasingRequisitionLineInput;
 }>;
 
@@ -9004,19 +9083,20 @@ export type PagedPurchasingRequisitionsQueryVariables = Exact<{
   status?: string | null | undefined;
   requestedBy?: string | null | undefined;
   source?: string | null | undefined;
+  projectId?: string | null | undefined;
   pageIndex?: number | null | undefined;
   pageSize?: number | null | undefined;
 }>;
 
 
-export type PagedPurchasingRequisitionsQuery = { pagedPurchasingRequisitions: { totalResults: number | null, data: Array<{ _id: string | null, number: string | null, title: string | null, status: string | null, estimatedTotal: number | null, neededBy: string | null, requestedBy: string | null, version: number | null, createdAt: string | null, requestedByPerson: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null } | null };
+export type PagedPurchasingRequisitionsQuery = { pagedPurchasingRequisitions: { totalResults: number | null, data: Array<{ _id: string | null, number: string | null, title: string | null, status: string | null, estimatedTotal: number | null, neededBy: string | null, requestedBy: string | null, version: number | null, createdAt: string | null, project: { _id: string | null, name: string | null } | null, requestedByPerson: { _id: string | null, sharedData: { name: string | null } | null } | null } | null> | null } | null };
 
 export type PurchasingRequisitionByIdQueryVariables = Exact<{
   _id: string;
 }>;
 
 
-export type PurchasingRequisitionByIdQuery = { purchasingRequisitionById: { _id: string | null, number: string | null, title: string | null, purpose: string | null, status: string | null, source: string | null, externalSourceId: string | null, estimatedTotal: number | null, neededBy: string | null, requestedBy: string | null, requestedFor: string | null, version: number | null, submittedAt: string | null, approvedAt: string | null, approvedBy: string | null, rejectedAt: string | null, rejectionReason: string | null, cancelledAt: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, requestedByPerson: { _id: string | null, sharedData: { name: string | null } | null } | null, lines: Array<{ _id: string | null, internalCatalogId: string | null, description: string | null, unit: string | null, quantity: number | null, estimatedUnitPrice: number | null } | null> | null } | null };
+export type PurchasingRequisitionByIdQuery = { purchasingRequisitionById: { _id: string | null, number: string | null, title: string | null, purpose: string | null, status: string | null, source: string | null, externalSourceId: string | null, estimatedTotal: number | null, neededBy: string | null, projectId: string | null, requestedBy: string | null, requestedFor: string | null, version: number | null, submittedAt: string | null, approvedAt: string | null, approvedBy: string | null, rejectedAt: string | null, rejectionReason: string | null, cancelledAt: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, project: { _id: string | null, name: string | null, status: string | null } | null, requestedByPerson: { _id: string | null, sharedData: { name: string | null } | null } | null, lines: Array<{ _id: string | null, internalCatalogId: string | null, description: string | null, unit: string | null, quantity: number | null, estimatedUnitPrice: number | null } | null> | null } | null };
 
 export type RejectPurchasingRequisitionMutationVariables = Exact<{
   _id: string;
@@ -9048,6 +9128,7 @@ export type UpdatePurchasingRequisitionMutationVariables = Exact<{
   requestedBy?: string | null | undefined;
   requestedFor?: string | null | undefined;
   neededBy?: string | null | undefined;
+  projectId?: string | null | undefined;
   lines: Array<Types.PurchasingRequisitionLineInput> | Types.PurchasingRequisitionLineInput;
 }>;
 

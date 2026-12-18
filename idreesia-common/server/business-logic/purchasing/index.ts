@@ -59,6 +59,25 @@ export type {
 } from './requisitions';
 
 export {
+  createProject,
+  updateProject,
+  setProjectStatus,
+  deleteProject,
+  getProject,
+  listProjects,
+  listProjectOptions,
+  setRequisitionProject,
+  projectSummary,
+  projectDashboard,
+} from './projects';
+export type {
+  ProjectValues,
+  ListProjectsOptions,
+  ProjectSummary,
+  ProjectVendorSpending,
+} from './projects';
+
+export {
   createQuote,
   updateQuote,
   selectQuote,

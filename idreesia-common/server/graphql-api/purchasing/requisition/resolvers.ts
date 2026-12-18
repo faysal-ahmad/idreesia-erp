@@ -18,7 +18,10 @@ import type { RequisitionStatusValue } from 'meteor/idreesia-common/constants/pu
 
 interface ResolverContext {
   user: { _id: string };
-  loaders: { common: { people: { load(id: string): Promise<unknown> } } };
+  loaders: {
+    common: { people: { load(id: string): Promise<unknown> } };
+    purchasing: { projects: { load(id: string): Promise<unknown> } };
+  };
 }
 
 interface RequisitionArgs {
@@ -27,6 +30,7 @@ interface RequisitionArgs {
   requestedBy?: string;
   requestedFor?: string;
   neededBy?: string;
+  projectId?: string | null;
   lines: RequisitionLineInput[];
 }
 
@@ -37,6 +41,8 @@ const toValues = ({ neededBy, ...rest }: RequisitionArgs) => ({
 
 export default {
   PurchasingRequisition: {
+    project: async (requisition: { projectId?: string }, _args: unknown, { loaders }: ResolverContext) =>
+      requisition.projectId ? loaders.purchasing.projects.load(requisition.projectId) : null,
     source: (requisition: { source?: string }) => requisition.source ?? 'purchasing',
     requestedByPerson: async (
       requisition: { requestedBy?: string },
@@ -59,6 +65,7 @@ export default {
         status?: RequisitionStatusValue;
         requestedBy?: string;
         source?: 'purchasing' | 'store';
+        projectId?: string;
         pageIndex?: number;
         pageSize?: number;
       }

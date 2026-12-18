@@ -1855,6 +1855,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.createPurchasingProject": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_MANAGE_PROJECTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.createPurchasingQuote": [
     {
       "args": {
@@ -2425,6 +2435,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "PURCHASING_MANAGE_PETTY_CASH_VOUCHERS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.deletePurchasingProject": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_MANAGE_PROJECTS",
         ],
       },
       "directive": "checkPermissions",
@@ -4845,6 +4865,27 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.setPurchasingProjectStatus": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_MANAGE_PROJECTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.setPurchasingRequisitionProject": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_MANAGE_REQUISITIONS",
+          "PURCHASING_MANAGE_PROJECTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.setPurchasingVendorActive": [
     {
       "args": {
@@ -5850,6 +5891,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "PURCHASING_MANAGE_PETTY_CASH_VOUCHERS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updatePurchasingProject": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_MANAGE_PROJECTS",
         ],
       },
       "directive": "checkPermissions",
@@ -9983,6 +10034,17 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.pagedPurchasingProjects": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_VIEW_PROJECTS",
+          "PURCHASING_MANAGE_PROJECTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.pagedPurchasingQuotes": [
     {
       "args": {
@@ -10755,6 +10817,42 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "PURCHASING_VIEW_PETTY_CASH",
           "PURCHASING_MANAGE_PETTY_CASH_VOUCHERS",
           "PURCHASING_APPROVE_PETTY_CASH_VOUCHERS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.purchasingProjectById": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_VIEW_PROJECTS",
+          "PURCHASING_MANAGE_PROJECTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.purchasingProjectDashboard": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_VIEW_PROJECTS",
+          "PURCHASING_MANAGE_PROJECTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.purchasingProjectOptions": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_VIEW_PROJECTS",
+          "PURCHASING_MANAGE_PROJECTS",
+          "PURCHASING_VIEW_REQUISITIONS",
+          "PURCHASING_MANAGE_REQUISITIONS",
+          "PURCHASING_APPROVE_REQUISITIONS",
         ],
       },
       "directive": "checkPermissions",

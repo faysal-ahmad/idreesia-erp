@@ -422,6 +422,7 @@ export type ResolversTypes = ResolversObject<{
   PagedPurchasingPettyCashFunds: ResolverTypeWrapper<Types.PagedPurchasingPettyCashFunds>;
   PagedPurchasingPettyCashReplenishments: ResolverTypeWrapper<Types.PagedPurchasingPettyCashReplenishments>;
   PagedPurchasingPettyCashVouchers: ResolverTypeWrapper<Types.PagedPurchasingPettyCashVouchers>;
+  PagedPurchasingProjects: ResolverTypeWrapper<Types.PagedPurchasingProjects>;
   PagedPurchasingQuotes: ResolverTypeWrapper<Types.PagedPurchasingQuotes>;
   PagedPurchasingReceipts: ResolverTypeWrapper<Types.PagedPurchasingReceipts>;
   PagedPurchasingRequisitions: ResolverTypeWrapper<Types.PagedPurchasingRequisitions>;
@@ -516,6 +517,12 @@ export type ResolversTypes = ResolversObject<{
   PurchasingPettyCashVoucherLine: ResolverTypeWrapper<Types.PurchasingPettyCashVoucherLine>;
   PurchasingPettyCashVoucherLineInput: Types.PurchasingPettyCashVoucherLineInput;
   PurchasingPricedLineInput: Types.PurchasingPricedLineInput;
+  PurchasingProject: ResolverTypeWrapper<Types.PurchasingProject>;
+  PurchasingProjectDashboard: ResolverTypeWrapper<Types.PurchasingProjectDashboard>;
+  PurchasingProjectInvoice: ResolverTypeWrapper<Types.PurchasingProjectInvoice>;
+  PurchasingProjectPayment: ResolverTypeWrapper<Types.PurchasingProjectPayment>;
+  PurchasingProjectSummary: ResolverTypeWrapper<Types.PurchasingProjectSummary>;
+  PurchasingProjectVendorSpending: ResolverTypeWrapper<Types.PurchasingProjectVendorSpending>;
   PurchasingQuote: ResolverTypeWrapper<Types.PurchasingQuote>;
   PurchasingQuoteLine: ResolverTypeWrapper<Types.PurchasingQuoteLine>;
   PurchasingReceipt: ResolverTypeWrapper<Types.PurchasingReceipt>;
@@ -1073,6 +1080,7 @@ export type ResolversParentTypes = ResolversObject<{
   PagedPurchasingPettyCashFunds: Types.PagedPurchasingPettyCashFunds;
   PagedPurchasingPettyCashReplenishments: Types.PagedPurchasingPettyCashReplenishments;
   PagedPurchasingPettyCashVouchers: Types.PagedPurchasingPettyCashVouchers;
+  PagedPurchasingProjects: Types.PagedPurchasingProjects;
   PagedPurchasingQuotes: Types.PagedPurchasingQuotes;
   PagedPurchasingReceipts: Types.PagedPurchasingReceipts;
   PagedPurchasingRequisitions: Types.PagedPurchasingRequisitions;
@@ -1166,6 +1174,12 @@ export type ResolversParentTypes = ResolversObject<{
   PurchasingPettyCashVoucherLine: Types.PurchasingPettyCashVoucherLine;
   PurchasingPettyCashVoucherLineInput: Types.PurchasingPettyCashVoucherLineInput;
   PurchasingPricedLineInput: Types.PurchasingPricedLineInput;
+  PurchasingProject: Types.PurchasingProject;
+  PurchasingProjectDashboard: Types.PurchasingProjectDashboard;
+  PurchasingProjectInvoice: Types.PurchasingProjectInvoice;
+  PurchasingProjectPayment: Types.PurchasingProjectPayment;
+  PurchasingProjectSummary: Types.PurchasingProjectSummary;
+  PurchasingProjectVendorSpending: Types.PurchasingProjectVendorSpending;
   PurchasingQuote: Types.PurchasingQuote;
   PurchasingQuoteLine: Types.PurchasingQuoteLine;
   PurchasingReceipt: Types.PurchasingReceipt;
@@ -4160,6 +4174,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   createPurchasingPettyCashExpenseHead?: Resolver<Types.Maybe<ResolversTypes['PurchasingPettyCashExpenseHead']>, ParentType, ContextType, RequireFields<Types.MutationCreatePurchasingPettyCashExpenseHeadArgs, 'name'>>;
   createPurchasingPettyCashFund?: Resolver<Types.Maybe<ResolversTypes['PurchasingPettyCashFund']>, ParentType, ContextType, RequireFields<Types.MutationCreatePurchasingPettyCashFundArgs, 'custodianPersonId' | 'floatAmount' | 'name'>>;
   createPurchasingPettyCashVoucher?: Resolver<Types.Maybe<ResolversTypes['PurchasingPettyCashVoucher']>, ParentType, ContextType, RequireFields<Types.MutationCreatePurchasingPettyCashVoucherArgs, 'expenseHeadId' | 'fundId' | 'lines' | 'voucherDate'>>;
+  createPurchasingProject?: Resolver<Types.Maybe<ResolversTypes['PurchasingProject']>, ParentType, ContextType, RequireFields<Types.MutationCreatePurchasingProjectArgs, 'name'>>;
   createPurchasingQuote?: Resolver<Types.Maybe<ResolversTypes['PurchasingQuote']>, ParentType, ContextType, RequireFields<Types.MutationCreatePurchasingQuoteArgs, 'lines' | 'quoteDate' | 'requisitionId' | 'vendorId'>>;
   createPurchasingRequisition?: Resolver<Types.Maybe<ResolversTypes['PurchasingRequisition']>, ParentType, ContextType, RequireFields<Types.MutationCreatePurchasingRequisitionArgs, 'lines' | 'title'>>;
   createPurchasingUserGroup?: Resolver<Types.Maybe<ResolversTypes['PurchasingUserGroup']>, ParentType, ContextType, RequireFields<Types.MutationCreatePurchasingUserGroupArgs, 'name'>>;
@@ -4217,6 +4232,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   deletePurchasingOrder?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeletePurchasingOrderArgs, '_id'>>;
   deletePurchasingPettyCashExpenseHead?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeletePurchasingPettyCashExpenseHeadArgs, '_id'>>;
   deletePurchasingPettyCashVoucher?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeletePurchasingPettyCashVoucherArgs, '_id'>>;
+  deletePurchasingProject?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeletePurchasingProjectArgs, '_id'>>;
   deletePurchasingQuote?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeletePurchasingQuoteArgs, '_id'>>;
   deletePurchasingRequisition?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeletePurchasingRequisitionArgs, '_id'>>;
   deletePurchasingUserGroup?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeletePurchasingUserGroupArgs, '_id'>>;
@@ -4463,6 +4479,8 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   setPurchasingInvoiceDisputed?: Resolver<Types.Maybe<ResolversTypes['PurchasingInvoice']>, ParentType, ContextType, RequireFields<Types.MutationSetPurchasingInvoiceDisputedArgs, '_id' | 'isDisputed'>>;
   setPurchasingPettyCashExpenseHeadActive?: Resolver<Types.Maybe<ResolversTypes['PurchasingPettyCashExpenseHead']>, ParentType, ContextType, RequireFields<Types.MutationSetPurchasingPettyCashExpenseHeadActiveArgs, '_id' | 'isActive'>>;
   setPurchasingPettyCashFundActive?: Resolver<Types.Maybe<ResolversTypes['PurchasingPettyCashFund']>, ParentType, ContextType, RequireFields<Types.MutationSetPurchasingPettyCashFundActiveArgs, '_id' | 'isActive'>>;
+  setPurchasingProjectStatus?: Resolver<Types.Maybe<ResolversTypes['PurchasingProject']>, ParentType, ContextType, RequireFields<Types.MutationSetPurchasingProjectStatusArgs, '_id' | 'status'>>;
+  setPurchasingRequisitionProject?: Resolver<Types.Maybe<ResolversTypes['PurchasingRequisition']>, ParentType, ContextType, RequireFields<Types.MutationSetPurchasingRequisitionProjectArgs, '_id'>>;
   setPurchasingVendorActive?: Resolver<Types.Maybe<ResolversTypes['PurchasingVendor']>, ParentType, ContextType, RequireFields<Types.MutationSetPurchasingVendorActiveArgs, '_id' | 'isActive'>>;
   setScheduledJobEnabled?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationSetScheduledJobEnabledArgs, '_id' | 'enabled'>>;
   setSecurityServerAlertReview?: Resolver<Types.Maybe<ResolversTypes['SecurityServerAlertType']>, ParentType, ContextType, RequireFields<Types.MutationSetSecurityServerAlertReviewArgs, '_id'>>;
@@ -4569,6 +4587,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   updatePurchasingPettyCashExpenseHead?: Resolver<Types.Maybe<ResolversTypes['PurchasingPettyCashExpenseHead']>, ParentType, ContextType, RequireFields<Types.MutationUpdatePurchasingPettyCashExpenseHeadArgs, '_id' | 'name'>>;
   updatePurchasingPettyCashFund?: Resolver<Types.Maybe<ResolversTypes['PurchasingPettyCashFund']>, ParentType, ContextType, RequireFields<Types.MutationUpdatePurchasingPettyCashFundArgs, '_id' | 'custodianPersonId' | 'floatAmount' | 'name'>>;
   updatePurchasingPettyCashVoucher?: Resolver<Types.Maybe<ResolversTypes['PurchasingPettyCashVoucher']>, ParentType, ContextType, RequireFields<Types.MutationUpdatePurchasingPettyCashVoucherArgs, '_id' | 'expenseHeadId' | 'lines' | 'voucherDate'>>;
+  updatePurchasingProject?: Resolver<Types.Maybe<ResolversTypes['PurchasingProject']>, ParentType, ContextType, RequireFields<Types.MutationUpdatePurchasingProjectArgs, '_id' | 'name' | 'version'>>;
   updatePurchasingQuote?: Resolver<Types.Maybe<ResolversTypes['PurchasingQuote']>, ParentType, ContextType, RequireFields<Types.MutationUpdatePurchasingQuoteArgs, '_id' | 'lines' | 'quoteDate' | 'requisitionId' | 'vendorId' | 'version'>>;
   updatePurchasingRequisition?: Resolver<Types.Maybe<ResolversTypes['PurchasingRequisition']>, ParentType, ContextType, RequireFields<Types.MutationUpdatePurchasingRequisitionArgs, '_id' | 'lines' | 'title' | 'version'>>;
   updatePurchasingUserGroup?: Resolver<Types.Maybe<ResolversTypes['PurchasingUserGroup']>, ParentType, ContextType, RequireFields<Types.MutationUpdatePurchasingUserGroupArgs, '_id' | 'name'>>;
@@ -5265,6 +5284,11 @@ export type PagedPurchasingPettyCashReplenishmentsResolvers<ContextType = any, P
 
 export type PagedPurchasingPettyCashVouchersResolvers<ContextType = any, ParentType extends ResolversParentTypes['PagedPurchasingPettyCashVouchers'] = ResolversParentTypes['PagedPurchasingPettyCashVouchers']> = ResolversObject<{
   data?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PurchasingPettyCashVoucher']>>>, ParentType, ContextType>;
+  totalResults?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
+export type PagedPurchasingProjectsResolvers<ContextType = any, ParentType extends ResolversParentTypes['PagedPurchasingProjects'] = ResolversParentTypes['PagedPurchasingProjects']> = ResolversObject<{
+  data?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PurchasingProject']>>>, ParentType, ContextType>;
   totalResults?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
 }>;
 
@@ -6046,6 +6070,66 @@ export type PurchasingPettyCashVoucherLineResolvers<ContextType = any, ParentTyp
   unitPrice?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
 }>;
 
+export type PurchasingProjectResolvers<ContextType = any, ParentType extends ResolversParentTypes['PurchasingProject'] = ResolversParentTypes['PurchasingProject']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  budget?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  description?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  endDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  name?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  startDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  summary?: Resolver<Types.Maybe<ResolversTypes['PurchasingProjectSummary']>, ParentType, ContextType>;
+  updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  version?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
+export type PurchasingProjectDashboardResolvers<ContextType = any, ParentType extends ResolversParentTypes['PurchasingProjectDashboard'] = ResolversParentTypes['PurchasingProjectDashboard']> = ResolversObject<{
+  invoices?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PurchasingProjectInvoice']>>>, ParentType, ContextType>;
+  orders?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PurchasingOrder']>>>, ParentType, ContextType>;
+  payments?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PurchasingProjectPayment']>>>, ParentType, ContextType>;
+  project?: Resolver<Types.Maybe<ResolversTypes['PurchasingProject']>, ParentType, ContextType>;
+  quotes?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PurchasingQuote']>>>, ParentType, ContextType>;
+  receipts?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PurchasingReceipt']>>>, ParentType, ContextType>;
+  requisitions?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PurchasingRequisition']>>>, ParentType, ContextType>;
+  summary?: Resolver<Types.Maybe<ResolversTypes['PurchasingProjectSummary']>, ParentType, ContextType>;
+  vendorSpending?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PurchasingProjectVendorSpending']>>>, ParentType, ContextType>;
+}>;
+
+export type PurchasingProjectInvoiceResolvers<ContextType = any, ParentType extends ResolversParentTypes['PurchasingProjectInvoice'] = ResolversParentTypes['PurchasingProjectInvoice']> = ResolversObject<{
+  invoice?: Resolver<Types.Maybe<ResolversTypes['PurchasingInvoice']>, ParentType, ContextType>;
+  projectPaid?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  projectTotal?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+}>;
+
+export type PurchasingProjectPaymentResolvers<ContextType = any, ParentType extends ResolversParentTypes['PurchasingProjectPayment'] = ResolversParentTypes['PurchasingProjectPayment']> = ResolversObject<{
+  payment?: Resolver<Types.Maybe<ResolversTypes['PurchasingPayment']>, ParentType, ContextType>;
+  projectAmount?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+}>;
+
+export type PurchasingProjectSummaryResolvers<ContextType = any, ParentType extends ResolversParentTypes['PurchasingProjectSummary'] = ResolversParentTypes['PurchasingProjectSummary']> = ResolversObject<{
+  budget?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  budgetRemaining?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  estimated?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  invoiced?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  orderCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  ordered?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  outstanding?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  paid?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  received?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  requisitionCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
+export type PurchasingProjectVendorSpendingResolvers<ContextType = any, ParentType extends ResolversParentTypes['PurchasingProjectVendorSpending'] = ResolversParentTypes['PurchasingProjectVendorSpending']> = ResolversObject<{
+  invoiced?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  ordered?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  paid?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  vendor?: Resolver<Types.Maybe<ResolversTypes['PurchasingVendor']>, ParentType, ContextType>;
+  vendorId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
 export type PurchasingQuoteResolvers<ContextType = any, ParentType extends ResolversParentTypes['PurchasingQuote'] = ResolversParentTypes['PurchasingQuote']> = ResolversObject<{
   _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -6125,6 +6209,8 @@ export type PurchasingRequisitionResolvers<ContextType = any, ParentType extends
   lines?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PurchasingRequisitionLine']>>>, ParentType, ContextType>;
   neededBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   number?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  project?: Resolver<Types.Maybe<ResolversTypes['PurchasingProject']>, ParentType, ContextType>;
+  projectId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   purpose?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   rejectedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   rejectedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -6535,6 +6621,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   pagedPurchasingPettyCashFunds?: Resolver<Types.Maybe<ResolversTypes['PagedPurchasingPettyCashFunds']>, ParentType, ContextType, Partial<Types.QueryPagedPurchasingPettyCashFundsArgs>>;
   pagedPurchasingPettyCashReplenishments?: Resolver<Types.Maybe<ResolversTypes['PagedPurchasingPettyCashReplenishments']>, ParentType, ContextType, Partial<Types.QueryPagedPurchasingPettyCashReplenishmentsArgs>>;
   pagedPurchasingPettyCashVouchers?: Resolver<Types.Maybe<ResolversTypes['PagedPurchasingPettyCashVouchers']>, ParentType, ContextType, Partial<Types.QueryPagedPurchasingPettyCashVouchersArgs>>;
+  pagedPurchasingProjects?: Resolver<Types.Maybe<ResolversTypes['PagedPurchasingProjects']>, ParentType, ContextType, Partial<Types.QueryPagedPurchasingProjectsArgs>>;
   pagedPurchasingQuotes?: Resolver<Types.Maybe<ResolversTypes['PagedPurchasingQuotes']>, ParentType, ContextType, Partial<Types.QueryPagedPurchasingQuotesArgs>>;
   pagedPurchasingReceipts?: Resolver<Types.Maybe<ResolversTypes['PagedPurchasingReceipts']>, ParentType, ContextType, Partial<Types.QueryPagedPurchasingReceiptsArgs>>;
   pagedPurchasingRequisitions?: Resolver<Types.Maybe<ResolversTypes['PagedPurchasingRequisitions']>, ParentType, ContextType, Partial<Types.QueryPagedPurchasingRequisitionsArgs>>;
@@ -6597,6 +6684,9 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   purchasingPettyCashLedger?: Resolver<Types.Maybe<ResolversTypes['PurchasingPettyCashLedger']>, ParentType, ContextType, RequireFields<Types.QueryPurchasingPettyCashLedgerArgs, 'fundId'>>;
   purchasingPettyCashReplenishmentById?: Resolver<Types.Maybe<ResolversTypes['PurchasingPettyCashReplenishment']>, ParentType, ContextType, RequireFields<Types.QueryPurchasingPettyCashReplenishmentByIdArgs, '_id'>>;
   purchasingPettyCashVoucherById?: Resolver<Types.Maybe<ResolversTypes['PurchasingPettyCashVoucher']>, ParentType, ContextType, RequireFields<Types.QueryPurchasingPettyCashVoucherByIdArgs, '_id'>>;
+  purchasingProjectById?: Resolver<Types.Maybe<ResolversTypes['PurchasingProject']>, ParentType, ContextType, RequireFields<Types.QueryPurchasingProjectByIdArgs, '_id'>>;
+  purchasingProjectDashboard?: Resolver<Types.Maybe<ResolversTypes['PurchasingProjectDashboard']>, ParentType, ContextType, RequireFields<Types.QueryPurchasingProjectDashboardArgs, '_id'>>;
+  purchasingProjectOptions?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PurchasingProject']>>>, ParentType, ContextType, Partial<Types.QueryPurchasingProjectOptionsArgs>>;
   purchasingQuoteById?: Resolver<Types.Maybe<ResolversTypes['PurchasingQuote']>, ParentType, ContextType, RequireFields<Types.QueryPurchasingQuoteByIdArgs, '_id'>>;
   purchasingReceiptById?: Resolver<Types.Maybe<ResolversTypes['PurchasingReceipt']>, ParentType, ContextType, RequireFields<Types.QueryPurchasingReceiptByIdArgs, '_id'>>;
   purchasingRequisitionById?: Resolver<Types.Maybe<ResolversTypes['PurchasingRequisition']>, ParentType, ContextType, RequireFields<Types.QueryPurchasingRequisitionByIdArgs, '_id'>>;
@@ -8865,6 +8955,7 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   PagedPurchasingPettyCashFunds?: PagedPurchasingPettyCashFundsResolvers<ContextType>;
   PagedPurchasingPettyCashReplenishments?: PagedPurchasingPettyCashReplenishmentsResolvers<ContextType>;
   PagedPurchasingPettyCashVouchers?: PagedPurchasingPettyCashVouchersResolvers<ContextType>;
+  PagedPurchasingProjects?: PagedPurchasingProjectsResolvers<ContextType>;
   PagedPurchasingQuotes?: PagedPurchasingQuotesResolvers<ContextType>;
   PagedPurchasingReceipts?: PagedPurchasingReceiptsResolvers<ContextType>;
   PagedPurchasingRequisitions?: PagedPurchasingRequisitionsResolvers<ContextType>;
@@ -8953,6 +9044,12 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   PurchasingPettyCashReplenishment?: PurchasingPettyCashReplenishmentResolvers<ContextType>;
   PurchasingPettyCashVoucher?: PurchasingPettyCashVoucherResolvers<ContextType>;
   PurchasingPettyCashVoucherLine?: PurchasingPettyCashVoucherLineResolvers<ContextType>;
+  PurchasingProject?: PurchasingProjectResolvers<ContextType>;
+  PurchasingProjectDashboard?: PurchasingProjectDashboardResolvers<ContextType>;
+  PurchasingProjectInvoice?: PurchasingProjectInvoiceResolvers<ContextType>;
+  PurchasingProjectPayment?: PurchasingProjectPaymentResolvers<ContextType>;
+  PurchasingProjectSummary?: PurchasingProjectSummaryResolvers<ContextType>;
+  PurchasingProjectVendorSpending?: PurchasingProjectVendorSpendingResolvers<ContextType>;
   PurchasingQuote?: PurchasingQuoteResolvers<ContextType>;
   PurchasingQuoteLine?: PurchasingQuoteLineResolvers<ContextType>;
   PurchasingReceipt?: PurchasingReceiptResolvers<ContextType>;

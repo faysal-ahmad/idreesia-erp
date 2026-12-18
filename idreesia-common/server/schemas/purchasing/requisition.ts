@@ -10,6 +10,8 @@ export default new SimpleSchema({
   requestedBy: { type: String, optional: true },
   requestedFor: { type: String, optional: true },
   neededBy: { type: Date, optional: true },
+  // The purchasing project this requisition (and all that comes from it) counts toward.
+  projectId: { type: String, optional: true },
   // Only stored for store-raised documents (see RequisitionSource).
   source: { type: String, optional: true, allowedValues: ['store'] },
   externalSourceId: { type: String, optional: true },

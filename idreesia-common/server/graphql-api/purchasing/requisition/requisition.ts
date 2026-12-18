@@ -31,6 +31,8 @@ type PurchasingRequisition {
   # Free text: who or what the goods are for.
   requestedFor: String
   neededBy: String
+  projectId: String
+  project: PurchasingProject
   # 'purchasing' or 'store'. For a store, externalSourceId is its physical store id.
   source: String
   externalSourceId: String
@@ -69,6 +71,7 @@ extend type Query {
     requestedBy: String
     # 'purchasing' or 'store'
     source: String
+    projectId: String
     pageIndex: Int
     pageSize: Int
   ): PagedPurchasingRequisitions
@@ -86,6 +89,7 @@ extend type Mutation {
     requestedBy: String
     requestedFor: String
     neededBy: String
+    projectId: String
     lines: [PurchasingRequisitionLineInput!]!
   ): PurchasingRequisition
     @checkPermissions(permissions: [PURCHASING_MANAGE_REQUISITIONS])
@@ -99,6 +103,8 @@ extend type Mutation {
     requestedBy: String
     requestedFor: String
     neededBy: String
+    # Left out keeps the current project; null takes the requisition out of it.
+    projectId: String
     lines: [PurchasingRequisitionLineInput!]!
   ): PurchasingRequisition
     @checkPermissions(permissions: [PURCHASING_MANAGE_REQUISITIONS])

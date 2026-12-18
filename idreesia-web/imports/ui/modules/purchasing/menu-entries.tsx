@@ -14,6 +14,7 @@ import {
   FileTextOutlined,
   LineChartOutlined,
   PieChartOutlined,
+  ProjectOutlined,
   AuditOutlined,
   SafetyCertificateOutlined,
   FormOutlined,
@@ -93,6 +94,14 @@ const entries: MenuEntry[] = [
       P.PURCHASING_VIEW_INVOICES,
       P.PURCHASING_VIEW_PAYMENTS,
     ],
+  },
+  {
+    key: 'projects',
+    label: 'Projects',
+    subModuleName: SubModuleNames.projects,
+    basePath: paths.projectsPath,
+    icon: <ProjectOutlined style={IconStyle} />,
+    permissions: [P.PURCHASING_VIEW_PROJECTS, P.PURCHASING_MANAGE_PROJECTS],
   },
   {
     key: 'requisitions',

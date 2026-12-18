@@ -29,6 +29,7 @@ import {
 import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { postEventStream } from '../common/ai/post-event-stream';
 import { useAiDrafting } from '../common/ai/use-ai-drafting';
@@ -43,6 +44,7 @@ import {
 } from './gql';
 import KarkunDocumentAiPanel from './document-ai-panel';
 import useFillHeight from './use-fill-height';
+import KarkunDocumentRevisionHelp from './revision-content-page-help';
 
 type Props = RouteComponentProps<{ documentId: string; revisionId: string }>;
 
@@ -120,6 +122,7 @@ const KarkunRevisionContentPage = ({ match, history, location }: Props) => {
     document?.documentNo || 'Document',
     revision?.revisionNo ? `Rev ${revision.revisionNo}` : 'Revision',
   ]);
+  usePageHelp(<KarkunDocumentRevisionHelp />);
 
   // Load the saved text, and again after each save.
   useEffect(() => {

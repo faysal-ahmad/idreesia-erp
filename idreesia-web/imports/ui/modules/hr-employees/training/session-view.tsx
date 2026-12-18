@@ -47,6 +47,7 @@ import type { TrainingSessionByIdQuery } from 'meteor/idreesia-common/types/clie
 import { PersonName, PersonPickerDrawer } from '/imports/ui/modules/helpers/controls';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import HrFilesPanel from '../common/qms/files-panel';
 import { formatQmsDate, toDateVariable, useQmsAccess } from '../common/qms/qms-display';
@@ -62,6 +63,7 @@ import {
 } from './gql';
 import SessionModal, { type SessionModalTarget } from './session-modal';
 import { formatSessionDates, sessionTrainer } from './sessions-list';
+import TrainingSessionViewHelp from './session-view-help';
 
 type Props = RouteComponentProps<{ sessionId: string }>;
 type Session = NonNullable<TrainingSessionByIdQuery['trainingSessionById']>;
@@ -110,6 +112,7 @@ const SessionView = ({ match, history }: Props) => {
 
   const session = data?.trainingSessionById;
   useDynamicBreadcrumbs(['HR - Employees', 'Quality', 'Training', session?.title || 'Session']);
+  usePageHelp(<TrainingSessionViewHelp />);
 
   if (loading) {
     return (

@@ -31,7 +31,7 @@ dotenv.config({ path: path.join(here, '../../idreesia-web/.env'), quiet: true })
 const { values: args } = parseArgs({
   options: {
     out: { type: 'string' },
-    models: { type: 'string', default: 'deepseek-v4-flash-0731' },
+    models: { type: 'string', default: 'openai-gpt-6-luna' },
     only: { type: 'string' },
   },
 });

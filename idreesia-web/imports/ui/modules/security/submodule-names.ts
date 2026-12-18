@@ -19,6 +19,18 @@ const SubModuleNames = {
   auditLogs: 'Audit Logs',
   permissions: 'Permissions',
   securityBooths: 'Security Booths',
+  qmsDashboard: 'Incidents & Quality Dashboard',
+  incidents: 'Incidents',
+  eventIncidentReport: 'Event Incident Report',
+  restrictions: 'Ban / Watch List',
+  lostFound: 'Lost & Found',
+  risks: 'Risk Register',
+  riskAssessment: 'Pre-event Assessment',
+  inspections: 'Inspections',
+  drills: 'Drills',
+  inspectionChecklists: 'Inspection Checklists',
+  incidentCategories: 'Incident Categories',
+  securityAreas: 'Security Areas',
 };
 
 export default SubModuleNames;

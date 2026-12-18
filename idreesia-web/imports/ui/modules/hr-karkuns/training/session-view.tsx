@@ -44,6 +44,7 @@ import type { HrKarkunTrainingSessionByIdQuery } from 'meteor/idreesia-common/ty
 import { PersonName, PersonPickerDrawer } from '/imports/ui/modules/helpers/controls';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import KarkunFilesPanel from '../common/qms/files-panel';
 import {
@@ -62,6 +63,7 @@ import {
 } from './gql';
 import KarkunSessionModal, { type KarkunSessionModalTarget } from './session-modal';
 import { formatSessionDates, sessionTrainer } from './sessions-list';
+import KarkunTrainingSessionViewHelp from './session-view-help';
 
 type Props = RouteComponentProps<{ sessionId: string }>;
 type Session = NonNullable<HrKarkunTrainingSessionByIdQuery['hrKarkunTrainingSessionById']>;
@@ -98,6 +100,7 @@ const KarkunSessionView = ({ match, history }: Props) => {
 
   const session = data?.hrKarkunTrainingSessionById;
   useDynamicBreadcrumbs(['HR - Karkuns', 'Quality', 'Training', session?.title || 'Session']);
+  usePageHelp(<KarkunTrainingSessionViewHelp />);
 
   if (loading) {
     return (

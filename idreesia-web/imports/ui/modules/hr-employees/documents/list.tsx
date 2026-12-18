@@ -40,10 +40,12 @@ import {
 import type { PagedHrDocumentsQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { formatQmsDate, useQmsAccess } from '../common/qms/qms-display';
 import DocumentModal, { type DocumentModalTarget } from './document-modal';
 import { PAGED_HR_DOCUMENTS } from './gql';
+import HrDocumentsHelp from './list-help';
 
 type DocumentRow = NonNullable<
   NonNullable<NonNullable<PagedHrDocumentsQuery['pagedHrDocuments']>['data']>[number]
@@ -77,6 +79,7 @@ export const formatAcknowledged = (document: {
 /** Quality → Documents: HR's controlled documents. */
 const DocumentsList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Employees', 'Quality', 'Documents']);
+  usePageHelp(<HrDocumentsHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageDocuments } = useQmsAccess();
   const [filterForm] = Form.useForm<FilterFormValues>();

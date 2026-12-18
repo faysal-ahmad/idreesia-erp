@@ -1,11 +1,21 @@
 import type { OrgLocationType } from 'meteor/idreesia-common/constants/organization';
-import type { AllOrgLocationsQuery } from 'meteor/idreesia-common/types/client-operations';
 
 import type { LocationFormValues } from './location-form';
 import type { LocationRecord } from './org-location-types';
 
+/** A location as the Admin and Mehfil Coordination queries return it. */
+interface LocationRow {
+  _id?: string | null;
+  name?: string | null;
+  type?: string | null;
+  parentId?: string | null;
+  allParentIds?: (string | null)[] | null;
+  observerKarkunIds?: (string | null)[] | null;
+  committees?: ({ _id?: string | null; name?: string | null } | null)[] | null;
+}
+
 export const toLocationRecords = (
-  rows: AllOrgLocationsQuery['allOrgLocations'] | undefined
+  rows: (LocationRow | null)[] | null | undefined
 ): LocationRecord[] =>
   (rows ?? []).flatMap(row =>
     row?._id && row.name && row.type

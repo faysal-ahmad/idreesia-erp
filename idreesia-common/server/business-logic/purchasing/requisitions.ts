@@ -36,6 +36,7 @@ import {
   type PageOptions,
 } from './internal';
 import { nextDocumentNumber } from './numbering';
+import { getActiveProject } from './projects';
 
 export interface RequisitionLineInput extends LineInput {
   estimatedUnitPrice?: number | null;
@@ -47,6 +48,11 @@ export interface RequisitionValues {
   requestedBy?: string | null;
   requestedFor?: string | null;
   neededBy?: Date | null;
+  /**
+   * The purchasing project. On update, undefined keeps the current project
+   * and null takes it out. Ignored for a store's own changes.
+   */
+  projectId?: string | null;
   lines: RequisitionLineInput[];
 }
 
@@ -60,6 +66,8 @@ export interface ListRequisitionsOptions extends PageOptions {
   source?: 'purchasing' | 'store';
   /** Only the requisitions this store raised. */
   physicalStoreId?: string;
+  /** Only the requisitions in this project. */
+  projectId?: string;
 }
 
 /**
@@ -182,7 +190,9 @@ export async function createRequisition(
   origin?: RequisitionOrigin
 ): Promise<PurchasingRequisitionDocument> {
   const data = await normalize(values, origin);
+  const projectId = origin ? undefined : cleanText(values.projectId);
   return runInTransaction(async () => {
+    if (projectId) await getActiveProject(projectId);
     const now = new Date();
     const number = await nextDocumentNumber(NumberedDocument.REQUISITION, now);
     const clean = Object.fromEntries(
@@ -190,6 +200,7 @@ export async function createRequisition(
     ) as typeof data;
     const _id = await PurchasingRequisitions.insertAsync({
       ...clean,
+      ...(projectId ? { projectId } : {}),
       ...(origin
         ? { source: RequisitionSource.STORE, externalSourceId: origin.physicalStoreId }
         : {}),
@@ -201,7 +212,7 @@ export async function createRequisition(
       updatedAt: now,
       updatedBy: user._id,
     });
-    await audit(EntityType.PURCHASING_REQUISITION, _id, OperationType.CREATE, { number, title: data.title }, user);
+    await audit(EntityType.PURCHASING_REQUISITION, _id, OperationType.CREATE, { number, title: data.title, ...(projectId ? { projectId } : {}) }, user);
     return getRequisition(_id);
   });
 }
@@ -229,6 +240,17 @@ export async function updateRequisition(
       if (optional[field] !== undefined) set[field] = optional[field];
       else unset.push(field);
     });
+    // A store never changes the project; purchasing changes it only when it says so.
+    if (!origin && values.projectId !== undefined) {
+      const projectId = cleanText(values.projectId);
+      if (projectId) {
+        // A requisition already in a project that was closed since can still be saved.
+        if (projectId !== existing.projectId) await getActiveProject(projectId);
+        set.projectId = projectId;
+      } else {
+        unset.push('projectId');
+      }
+    }
     await updateIfUnchanged(PurchasingRequisitions, _id, version, set, user, unset);
     await audit(EntityType.PURCHASING_REQUISITION, _id, OperationType.UPDATE, { title: data.title, estimatedTotal: data.estimatedTotal }, user, existing);
     return getRequisition(_id);
@@ -353,6 +375,7 @@ export async function listRequisitions({
   requestedBy,
   source,
   physicalStoreId,
+  projectId,
   ...paging
 }: ListRequisitionsOptions = {}): Promise<Page<PurchasingRequisitionDocument>> {
   const selector: Record<string, unknown> = {};
@@ -364,6 +387,7 @@ export async function listRequisitions({
   if (status) selector.status = status;
   else if (statuses?.length) selector.status = { $in: statuses };
   if (requestedBy) selector.requestedBy = requestedBy;
+  if (projectId) selector.projectId = projectId;
   if (physicalStoreId) {
     selector.source = RequisitionSource.STORE;
     selector.externalSourceId = physicalStoreId;

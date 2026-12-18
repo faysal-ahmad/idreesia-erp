@@ -34,4 +34,8 @@ export const StorageFolders = {
   // (see getPublicFileUrl) - keys must stay unguessable:
   // <folder>/<cardId>/<randomId>.jpg
   SecurityVisitorCardImages: 'security-visitor-card-images',
+  // Security quality records (business-logic/security/security-files) - incident
+  // evidence and the like. Private, one object per file:
+  // <folder>/<ownerType>/<ownerId>/<fileId>.<ext>
+  SecurityFiles: 'security-files',
 } as const;

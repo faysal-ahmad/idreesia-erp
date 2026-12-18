@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { SecurityBooths, VisitorStays } from 'meteor/idreesia-common/server/collections/security';
+import { AuditLogs } from 'meteor/idreesia-common/server/collections/common';
+import {
+  SecurityBooths,
+  SecurityRestrictions,
+  VisitorStays,
+} from 'meteor/idreesia-common/server/collections/security';
 
 import { createVisitorStay } from './visitor-stays';
 
@@ -65,5 +70,31 @@ describe('createVisitorStay', () => {
     expect(await codeOf(addStay('a', 'none'))).toBe('NOT_FOUND');
     expect(await codeOf(addStay('a', ''))).toBe('BAD_USER_INPUT');
     expect(await VisitorStays.find({}).countAsync()).toBe(0);
+  });
+});
+
+describe('a visitor on the ban / watch list', () => {
+  it('still gets the stay, and it is recorded against their entry', async () => {
+    await SecurityRestrictions.insertAsync({
+      _id: 'ban',
+      personId: 'a',
+      type: 'banned',
+      reason: 'Fight',
+      scope: 'all-premises',
+      incidentIds: [],
+      effectiveFrom: new Date(2000, 0, 1),
+      status: 'active',
+      version: 1,
+    } as any);
+    const stay = await addStay('a');
+    expect(
+      await AuditLogs.findOneAsync({
+        entityId: 'ban',
+        operationType: 'card-issued-despite-restriction',
+      })
+    ).toMatchObject({
+      operationBy: 'u1',
+      auditValues: expect.objectContaining({ cardKind: 'night-stay', cardId: stay?._id }),
+    });
   });
 });

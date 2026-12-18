@@ -69,7 +69,7 @@ const reportError = (error: Error) => message.error(error.message, 5);
  * Who holds each HR - Employees permission, with the users added and removed
  * here.
  */
-const PermissionsTab = () => {
+const PermissionsTab = ({ canManage }: { canManage: boolean }) => {
   const [adding, setAdding] = useState<PermissionRow | null>(null);
   const [addingId, setAddingId] = useState<string | null>(null);
   const [addingGroup, setAddingGroup] = useState<PermissionRow | null>(null);
@@ -229,7 +229,7 @@ const PermissionsTab = () => {
             {record.users.map((user) => (
               <Tag
                 key={user.userId}
-                closable
+                closable={canManage}
                 onClose={(event) => {
                   event.preventDefault();
                   confirmRemove(record, user);
@@ -242,7 +242,7 @@ const PermissionsTab = () => {
               <Tag
                 key={`group-${group.groupId}`}
                 color="blue"
-                closable
+                closable={canManage}
                 onClose={(event) => {
                   event.preventDefault();
                   confirmRemoveGroup(record, group);
@@ -255,7 +255,7 @@ const PermissionsTab = () => {
               <Tag
                 key={`committee-${committee.committeeId}`}
                 color="purple"
-                closable
+                closable={canManage}
                 onClose={(event) => {
                   event.preventDefault();
                   confirmRemoveCommittee(record, committee);
@@ -287,6 +287,9 @@ const PermissionsTab = () => {
     },
   ];
 
+  // Holders of View Permissions only see the table, without the action column.
+  const visibleColumns = canManage ? columns : columns.filter((column) => column.key !== 'action');
+
   return (
     <>
       <div className="list-container">
@@ -294,7 +297,7 @@ const PermissionsTab = () => {
           className="list-table"
           rowKey="key"
           dataSource={rows}
-          columns={columns}
+          columns={visibleColumns}
           title={() => (
             <div className="list-table-header">
               <div />

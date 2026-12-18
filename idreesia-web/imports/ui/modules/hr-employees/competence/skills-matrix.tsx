@@ -16,12 +16,14 @@ import {
 import { downloadReport } from 'meteor/idreesia-common/utilities';
 import type { SkillsMatrixQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 import { PersonName } from '/imports/ui/modules/helpers/controls';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
 
 import { useAllJobs } from '../common/hooks';
 import { formatQmsDate } from '../common/qms/qms-display';
 import { SKILLS_MATRIX } from './gql';
+import SkillsMatrixHelp from './skills-matrix-help';
 
 type MatrixRow = NonNullable<
   NonNullable<NonNullable<SkillsMatrixQuery['skillsMatrix']>['rows']>[number]
@@ -67,6 +69,7 @@ const MatrixCellTag = ({ cell }: { cell: MatrixCell }) => {
 /** Quality → Skills Matrix: employees against the competencies their jobs require. */
 const SkillsMatrix = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Employees', 'Quality', 'Skills Matrix']);
+  usePageHelp(<SkillsMatrixHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);

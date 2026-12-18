@@ -44,6 +44,13 @@ export const RequisitionSource = {
 export type RequisitionSourceValue =
   (typeof RequisitionSource)[keyof typeof RequisitionSource];
 
+/** A closed project keeps its requisitions but takes no new ones. */
+export const ProjectStatus = {
+  ACTIVE: 'active',
+  CLOSED: 'closed',
+} as const;
+export type ProjectStatusValue = (typeof ProjectStatus)[keyof typeof ProjectStatus];
+
 export const QuoteStatus = {
   RECEIVED: 'received',
   SELECTED: 'selected',
@@ -212,6 +219,14 @@ export const PurchasingPermissionCatalog: PurchasingPermissionGroup[] = [
     ],
   },
   {
+    featureKey: 'projects',
+    featureName: 'Projects',
+    permissions: [
+      { key: Permissions.PURCHASING_VIEW_PROJECTS, name: 'View Projects', description: 'See projects and their dashboards, including the figures and documents of every requisition in them' },
+      { key: Permissions.PURCHASING_MANAGE_PROJECTS, name: 'Manage Projects', description: 'Everything in View Projects, plus create, edit, close and delete projects, and add or remove their requisitions' },
+    ],
+  },
+  {
     featureKey: 'orders',
     featureName: 'Purchase Orders',
     permissions: [
@@ -260,7 +275,8 @@ export const PurchasingPermissionCatalog: PurchasingPermissionGroup[] = [
     featureName: 'Administration',
     permissions: [
       { key: Permissions.PURCHASING_VIEW_AUDIT_LOGS, name: 'View Audit Logs', description: 'The Audit Logs page and the History tab of documents' },
-      { key: Permissions.PURCHASING_MANAGE_PERMISSIONS, name: 'Manage Purchasing Permissions', description: 'See who holds each Purchasing permission, and add or remove users' },
+      { key: Permissions.PURCHASING_VIEW_PERMISSIONS, name: 'View Permissions', description: 'See who holds each Purchasing permission, and the user groups and their members' },
+      { key: Permissions.PURCHASING_MANAGE_PERMISSIONS, name: 'Manage Permissions', description: 'Everything in View Permissions, plus add or remove users, groups and committees, and manage the user groups' },
     ],
   },
 ];

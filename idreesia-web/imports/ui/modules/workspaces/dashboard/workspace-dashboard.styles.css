@@ -1,0 +1,192 @@
+/* Workspaces → committee → Dashboard */
+
+/* Fills Layout.Content exactly (the shell is pinned to the viewport in
+   main.css): the toolbar stays put and only the content below it scrolls. */
+.workspace-dashboard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.workspace-dashboard-status {
+  padding: 80px 0;
+  text-align: center;
+}
+
+.workspace-dashboard-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Room for the tiles' hover shadow, which the scroll area would clip. */
+  margin: 0 -12px;
+  padding: 0 12px;
+}
+
+.workspace-dashboard-toolbar,
+.workspace-dashboard-section {
+  max-width: 1100px;
+}
+
+.workspace-dashboard-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.workspace-dashboard-toolbar .workspace-dashboard-heading {
+  margin: 0;
+}
+
+.workspace-dashboard-section {
+  margin-bottom: 24px;
+}
+
+.workspace-dashboard-heading {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Needs your attention */
+
+.workspace-dashboard-attention {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+}
+
+.workspace-dashboard-attention li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.workspace-dashboard-attention li + li {
+  border-top: 1px solid #eaecf0;
+}
+
+.workspace-dashboard-attention li > a {
+  margin-left: auto;
+}
+
+.workspace-dashboard-attention-icon {
+  color: #dc6803;
+}
+
+.workspace-dashboard-all-clear {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+}
+
+.workspace-dashboard-ok-icon {
+  color: #079455;
+}
+
+/* Figures */
+
+.workspace-dashboard-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.workspace-dashboard-tile {
+  height: 100%;
+}
+
+.workspace-dashboard-tile .ant-statistic-content {
+  font-weight: 600;
+}
+
+.workspace-dashboard-tile-detail {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #667085;
+}
+
+/* Panels */
+
+.workspace-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: 12px;
+}
+
+.workspace-dashboard-card {
+  height: 100%;
+  /* Let long titles be cut off instead of widening the grid column. */
+  min-width: 0;
+}
+
+.workspace-dashboard-panel-loading {
+  padding: 32px 0;
+  text-align: center;
+}
+
+.workspace-dashboard-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace-dashboard-rows li {
+  padding: 8px 0;
+}
+
+.workspace-dashboard-rows li:first-child {
+  padding-top: 0;
+}
+
+.workspace-dashboard-rows li:last-child {
+  padding-bottom: 0;
+}
+
+.workspace-dashboard-rows li + li {
+  border-top: 1px solid #eaecf0;
+}
+
+.workspace-dashboard-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.workspace-dashboard-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* At most two lines of a message or an update. */
+.workspace-dashboard-row-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.workspace-dashboard-row-detail {
+  font-size: 12px;
+  color: #667085;
+}
+
+.workspace-dashboard-row-detail .ant-typography {
+  font-size: 12px;
+}
+
+.workspace-dashboard-row-extra {
+  flex: none;
+}
+
+.workspace-dashboard-row-extra .ant-tag {
+  margin-inline-end: 0;
+}

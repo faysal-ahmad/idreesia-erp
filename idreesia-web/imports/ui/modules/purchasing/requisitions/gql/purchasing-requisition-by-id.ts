@@ -20,6 +20,12 @@ const PURCHASING_REQUISITION_BY_ID: TypedDocumentNode<
       externalSourceId
       estimatedTotal
       neededBy
+      projectId
+      project {
+        _id
+        name
+        status
+      }
       requestedBy
       requestedFor
       requestedByPerson {

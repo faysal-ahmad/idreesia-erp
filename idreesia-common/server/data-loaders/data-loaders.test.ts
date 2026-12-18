@@ -10,11 +10,19 @@ import {
   StockItems,
   Vendors,
 } from 'meteor/idreesia-common/server/collections/inventory';
+import { MehfilCoordinationVisits } from 'meteor/idreesia-common/server/collections/mehfil-coordination';
 import { Cities, CityMehfils } from 'meteor/idreesia-common/server/collections/outstation';
 import {
   PurchasingOrders,
+  PurchasingProjects,
   PurchasingVendors,
 } from 'meteor/idreesia-common/server/collections/purchasing';
+import {
+  SecurityAreas,
+  SecurityBooths,
+  SecurityEvents,
+  SecurityIncidentCategories,
+} from 'meteor/idreesia-common/server/collections/security';
 
 import { getDataLoaders } from './index';
 import { getKarkunTeams } from './hr/karkun-teams';
@@ -31,10 +39,16 @@ const byIdLoaders = [
   ['inventory.physicalStores', PhysicalStores, (l: any) => l.inventory.physicalStores],
   ['inventory.stockItems', StockItems, (l: any) => l.inventory.stockItems],
   ['inventory.vendors', Vendors, (l: any) => l.inventory.vendors],
+  ['mehfilCoordination.visits', MehfilCoordinationVisits, (l: any) => l.mehfilCoordination.visits],
   ['purchasing.orders', PurchasingOrders, (l: any) => l.purchasing.orders],
+  ['purchasing.projects', PurchasingProjects, (l: any) => l.purchasing.projects],
   ['purchasing.vendors', PurchasingVendors, (l: any) => l.purchasing.vendors],
   ['outstation.cities', Cities, (l: any) => l.outstation.cities],
   ['outstation.cityMehfils', CityMehfils, (l: any) => l.outstation.cityMehfils],
+  ['security.incidentCategories', SecurityIncidentCategories, (l: any) => l.security.incidentCategories],
+  ['security.areas', SecurityAreas, (l: any) => l.security.areas],
+  ['security.events', SecurityEvents, (l: any) => l.security.events],
+  ['security.booths', SecurityBooths, (l: any) => l.security.booths],
 ] as const;
 
 describe.each(byIdLoaders)('%s loader', (_name, collection, pick) => {

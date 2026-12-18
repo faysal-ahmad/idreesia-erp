@@ -8,6 +8,8 @@ import { SecurityBooths, VisitorCards } from 'meteor/idreesia-common/server/coll
 import { findVisitorCardByNumber } from 'meteor/idreesia-common/server/business-logic/security/card-numbers';
 import {
   cancelVisitorCard,
+  completeVisitorCard,
+  findOutstandingCardByBagLocation,
   getPagedVisitorCards,
   getVisitorCardImageUrl,
   issueVisitorCard,
@@ -37,15 +39,24 @@ const resolvers: ResolverMap = {
 
     visitorCardByNumber: async (obj, { cardNumber }) => findVisitorCardByNumber(cardNumber),
 
+    visitorCardByBagLocation: async (obj, { boothId, bagLocation }) =>
+      findOutstandingCardByBagLocation(boothId, bagLocation),
+
     issuedVisitorCardsByVisitorId: async (obj, { visitorId }) =>
       VisitorCards.find(
         { visitorId: { $eq: visitorId }, status: VisitorCardStatus.ISSUED },
         { sort: { issuedAt: 1 } }
       ).fetchAsync(),
 
-    outstandingVisitorCards: async (obj, { cardType }) =>
+    outstandingBaggageCards: async () =>
       VisitorCards.find(
-        { cardType: { $eq: cardType }, status: VisitorCardStatus.ISSUED },
+        { cardType: VisitorCardTypes.BAGGAGE, status: VisitorCardStatus.ISSUED },
+        { sort: { issuedAt: 1 } }
+      ).fetchAsync(),
+
+    outstandingParkingCards: async () =>
+      VisitorCards.find(
+        { cardType: VisitorCardTypes.PARKING, status: VisitorCardStatus.ISSUED },
         { sort: { issuedAt: 1 } }
       ).fetchAsync(),
 
@@ -60,9 +71,20 @@ const resolvers: ResolverMap = {
   },
 
   Mutation: {
-    issueBaggageCard: async (obj, { visitorId, boothId, baggageDetails, imageData }, { user }) =>
+    issueBaggageCard: async (
+      obj,
+      { visitorId, boothId, baggageDetails, bagLocation, imageData },
+      { user }
+    ) =>
       issueVisitorCard(
-        { visitorId, boothId, cardType: VisitorCardTypes.BAGGAGE, baggageDetails, imageData },
+        {
+          visitorId,
+          boothId,
+          cardType: VisitorCardTypes.BAGGAGE,
+          baggageDetails,
+          bagLocation,
+          imageData,
+        },
         user
       ),
 
@@ -104,6 +126,12 @@ const resolvers: ResolverMap = {
         cnicNumber: returnedToCnicNumber,
         imageData: returnedToImageData,
       }),
+
+    updateBaggageCard: async (obj, { _id, bagLocation, imageData }, { user }) =>
+      completeVisitorCard(_id, VisitorCardTypes.BAGGAGE, { bagLocation, imageData }, user),
+
+    updateParkingCard: async (obj, { _id, imageData }, { user }) =>
+      completeVisitorCard(_id, VisitorCardTypes.PARKING, { imageData }, user),
 
     cancelBaggageCard: async (obj, { _id }, { user }) =>
       cancelVisitorCard(_id, VisitorCardTypes.BAGGAGE, user),

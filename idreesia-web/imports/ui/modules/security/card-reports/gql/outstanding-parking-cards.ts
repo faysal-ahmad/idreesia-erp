@@ -1,19 +1,20 @@
 import gql from 'graphql-tag';
 import type { TypedDocumentNode } from '@apollo/client';
 import type {
-  OutstandingVisitorCardsQuery,
-  OutstandingVisitorCardsQueryVariables,
+  OutstandingParkingCardsQuery,
+  OutstandingParkingCardsQueryVariables,
 } from 'meteor/idreesia-common/types/client-operations';
 
-const OUTSTANDING_VISITOR_CARDS: TypedDocumentNode<
-  OutstandingVisitorCardsQuery,
-  OutstandingVisitorCardsQueryVariables
+const OUTSTANDING_PARKING_CARDS: TypedDocumentNode<
+  OutstandingParkingCardsQuery,
+  OutstandingParkingCardsQueryVariables
 > = gql`
-  query outstandingVisitorCards($cardType: String!) {
-    outstandingVisitorCards(cardType: $cardType) {
+  query outstandingParkingCards {
+    outstandingParkingCards {
       _id
       visitorId
       baggageDetails
+      bagLocation
       vehicleType
       registrationNumber
       imageUrl
@@ -32,4 +33,4 @@ const OUTSTANDING_VISITOR_CARDS: TypedDocumentNode<
   }
 `;
 
-export default OUTSTANDING_VISITOR_CARDS;
+export default OUTSTANDING_PARKING_CARDS;

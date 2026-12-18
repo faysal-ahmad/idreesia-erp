@@ -354,6 +354,27 @@ Reference: `idreesia-web/imports/ui/modules/security/sidebar.tsx`
 
 ---
 
+## Page help (Help button)
+
+A page can register a help panel. The layout then shows a blue **Help** button at the right of the breadcrumb bar, which opens a popover. Clicking outside the popover closes it.
+
+- **Mechanism:** `imports/ui/modules/common/page-help/`. Call `usePageHelp(<XHelp />)` directly after the page's breadcrumbs hook, before any early return. Build the content from `HelpSection` blocks. The shared CSS (`.page-header-bar`, `.page-help-*`) lives in `main.css`.
+- **File:** put `<page-basename>-help.tsx` next to the page, e.g. `training/sessions-help.tsx` beside `training/sessions-list.tsx`. HR - Employees and HR - Karkuns each have their own help files, written in their own terms. Never share them between the two modules.
+- **Sections, in order:** What this page is (the concept), Set up first (setup data needed, with menu locations), How to use it (actions, filters, the record's lifecycle, view vs manage permissions), This page uses, What depends on this page.
+- **Information only:** no links, buttons or navigation inside the panel. Name other pages by their menu location as plain text, e.g. "Setup › Training Courses".
+- **Accurate:** every statement must match the current code and server logic. Don't describe planned features.
+- **Coverage:** every page under Quality in HR - Employees and HR - Karkuns, and every page under Incidents & Quality in Security, has help. That includes list and detail pages. Reference: `hr-karkuns/training/sessions-help.tsx`.
+
+### Keep help current (required)
+
+When a change alters anything a page's help describes, update that page's `*-help.tsx` **in the same change**. This includes the page's purpose, setup it needs, buttons, filters, statuses or lifecycle, permissions, what it reads from other pages, or what other pages read from it.
+
+- Search for `usePageHelp` in every page affected by the change, including pages *downstream* of a server change. For example, a change to how completed training grants competencies affects the Training help and the Skills Matrix help.
+- A new page in a section that has help, such as Quality, gets help too.
+- When removing a feature, remove its mention from the help.
+
+---
+
 ## Anti-patterns to avoid
 
 - Dumping page-only rules into `main.css` when they will not be reused
@@ -368,6 +389,7 @@ Reference: `idreesia-web/imports/ui/modules/security/sidebar.tsx`
 - Forcing a Filter popover when a single Select (or no filters) is enough
 - Adding a `/new` route when create belongs in a list Modal
 - Blank `null` loading states on list/edit shells
+- Changing a page's behaviour without updating its `*-help.tsx`, or putting links in help panels
 - Calling `resetErrorBoundary()` inside render
 - Inserting GraphQL date strings into SimpleSchema `Date` fields without resolver conversion
 - A hand-built person-picking drawer or table, or a picker reading another module's people query: use the shared person picker with a feature-owned source (Part B §8)

@@ -5,6 +5,7 @@ import type {
   OrderStatusValue,
   PaymentMethodValue,
   PaymentStatusValue,
+  ProjectStatusValue,
   PettyCashReplenishmentStatusValue,
   PettyCashVoucherStatusValue,
   QuoteStatusValue,
@@ -76,6 +77,8 @@ export interface PurchasingRequisitionDocument extends Timestamps {
   /** Free text: who or what the goods are for. */
   requestedFor?: string;
   neededBy?: Date;
+  /** The purchasing project it counts toward. */
+  projectId?: string;
   /** Only set for store-raised documents; absent means purchasing. */
   source?: RequisitionSourceValue;
   /** The physical store id when `source` is 'store'. */
@@ -93,6 +96,17 @@ export interface PurchasingRequisitionDocument extends Timestamps {
   rejectionReason?: string;
   cancelledAt?: Date;
   cancelledBy?: string;
+}
+
+export interface PurchasingProjectDocument extends Timestamps {
+  _id: string;
+  name: string;
+  description?: string;
+  budget?: number;
+  startDate?: Date;
+  endDate?: Date;
+  status: ProjectStatusValue;
+  version: number;
 }
 
 export interface QuoteLine {

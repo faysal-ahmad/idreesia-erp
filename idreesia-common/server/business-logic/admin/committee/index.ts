@@ -142,6 +142,7 @@ export {
   type CommitteeProjectInput,
   type CommitteeTaskInput,
 } from './projects-actions';
+export { getCommitteeDashboard, type DashboardContext } from './dashboard';
 export { getPersonNotificationScope } from './workspaces';
 export {
   getMyNotifications,

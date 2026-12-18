@@ -38,12 +38,14 @@ import {
 import type { HrAuditByIdQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import HrFilesPanel from '../common/qms/files-panel';
 import { formatQmsDate, useQmsAccess } from '../common/qms/qms-display';
 import { NcrStatusTag } from '../ncrs/ncr-tags';
 import AuditModal from './audit-modal';
 import { AuditFindingResultTag, HrAuditStatusTag } from './audit-tags';
+import HrAuditViewHelp from './audit-view-help';
 import {
   AUDIT_REFETCH_QUERIES,
   CANCEL_HR_AUDIT,
@@ -100,6 +102,7 @@ const HrAuditView = ({ match, history }: Props) => {
     'Audits',
     audit?.auditNo ? `${audit.auditNo}: ${audit.title ?? ''}` : 'Audit',
   ]);
+  usePageHelp(<HrAuditViewHelp />);
 
   if (loading) {
     return (

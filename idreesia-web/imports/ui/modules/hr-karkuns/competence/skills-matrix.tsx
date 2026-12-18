@@ -16,11 +16,13 @@ import {
 import { downloadReport } from 'meteor/idreesia-common/utilities';
 import type { HrKarkunSkillsMatrixQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 import { PersonName } from '/imports/ui/modules/helpers/controls';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
 
 import { formatQmsDate } from '../common/qms/qms-display';
 import { HR_KARKUN_QMS_DUTIES, HR_KARKUN_QMS_TEAMS, HR_KARKUN_SKILLS_MATRIX } from './gql';
+import KarkunSkillsMatrixHelp from './skills-matrix-help';
 
 type MatrixRow = NonNullable<
   NonNullable<NonNullable<HrKarkunSkillsMatrixQuery['hrKarkunSkillsMatrix']>['rows']>[number]
@@ -73,6 +75,7 @@ const MatrixCellTag = ({ cell }: { cell: MatrixCell }) => {
 /** Quality → Skills Matrix: karkuns against the competencies their duties require. */
 const KarkunSkillsMatrix = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Karkuns', 'Quality', 'Skills Matrix']);
+  usePageHelp(<KarkunSkillsMatrixHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);

@@ -19,6 +19,7 @@ const RECENT_VISITOR_CARDS_BY_BOOTH_ID: TypedDocumentNode<
       boothName
       cardNumber
       baggageDetails
+      bagLocation
       vehicleType
       registrationNumber
       imageUrl

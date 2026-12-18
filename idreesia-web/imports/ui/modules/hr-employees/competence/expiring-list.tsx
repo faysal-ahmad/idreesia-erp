@@ -9,6 +9,7 @@ import { useBreadcrumbs, useQueryParams } from 'meteor/idreesia-common/hooks/com
 import { CompetencyLevelNames } from 'meteor/idreesia-common/constants/hr/qms';
 import type { PagedExpiringCompetencesQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 import { PersonName } from '/imports/ui/modules/helpers/controls';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
 
@@ -16,6 +17,7 @@ import { useAllJobs } from '../common/hooks';
 import CompetenceStatusTag from '../common/qms/status-tag';
 import { formatQmsDate } from '../common/qms/qms-display';
 import { PAGED_EXPIRING_COMPETENCES } from './gql';
+import ExpiringListHelp from './expiring-list-help';
 
 type ExpiringRow = NonNullable<
   NonNullable<
@@ -34,6 +36,7 @@ const WITHIN_OPTIONS = [
 /** Quality → Expiring Competences: what has expired or will soon. */
 const ExpiringList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Employees', 'Quality', 'Expiring Competences']);
+  usePageHelp(<ExpiringListHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { queryParams, setPageParams } = useQueryParams({
     history,

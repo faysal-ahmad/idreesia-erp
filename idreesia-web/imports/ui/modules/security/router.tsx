@@ -43,6 +43,16 @@ import {
   SecurityCardsKarkunsMeetingCards,
 } from './security-cards';
 import { PermissionsPage } from './permissions';
+import { IncidentsList, IncidentView } from './incidents';
+import { EventIncidentReport } from './event-incident-report';
+import { RestrictionsList, RestrictionView } from './restrictions';
+import { LostFoundItemView, LostFoundList } from './lost-found';
+import { RiskAssessment, RiskView, RisksList } from './risks';
+import { InspectionChecklistsList, InspectionView, InspectionsList } from './inspections';
+import { DrillView, DrillsList } from './drills';
+import { SecurityQmsDashboard } from './qms-dashboard';
+import { IncidentCategoriesList } from './setup/incident-categories';
+import { SecurityAreasList } from './setup/security-areas';
 import { AuditLogsList } from './audit-logs';
 import { VisitorReport } from './visitor-report';
 import { BaggageReport, ParkingReport } from './card-reports';
@@ -118,6 +128,25 @@ const Router = () => (
 
     <Route path={paths.securityBoothsEditFormPath()} component={SecurityBoothsEditForm} />
     <Route path={paths.securityBoothsPath} component={SecurityBoothsList} />
+
+    <Route path={paths.qmsDashboardPath} component={SecurityQmsDashboard} />
+    <Route path={paths.incidentPath()} component={IncidentView} />
+    <Route path={paths.incidentsPath} component={IncidentsList} />
+    <Route path={paths.eventIncidentReportPath} component={EventIncidentReport} />
+    <Route path={paths.restrictionPath()} component={RestrictionView} />
+    <Route path={paths.restrictionsPath} component={RestrictionsList} />
+    <Route path={paths.lostFoundItemPath()} component={LostFoundItemView} />
+    <Route path={paths.lostFoundPath} component={LostFoundList} />
+    <Route path={paths.riskPath()} component={RiskView} />
+    <Route path={paths.risksPath} component={RisksList} />
+    <Route path={paths.riskAssessmentPath} component={RiskAssessment} />
+    <Route path={paths.inspectionPath()} component={InspectionView} />
+    <Route path={paths.inspectionsPath} component={InspectionsList} />
+    <Route path={paths.inspectionChecklistsPath} component={InspectionChecklistsList} />
+    <Route path={paths.drillPath()} component={DrillView} />
+    <Route path={paths.drillsPath} component={DrillsList} />
+    <Route path={paths.incidentCategoriesPath} component={IncidentCategoriesList} />
+    <Route path={paths.securityAreasPath} component={SecurityAreasList} />
 
     <Route path={paths.auditLogsPath} component={AuditLogsList} />
 

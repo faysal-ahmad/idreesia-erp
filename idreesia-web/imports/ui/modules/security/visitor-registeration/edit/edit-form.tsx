@@ -12,6 +12,7 @@ import { Formats } from 'meteor/idreesia-common/constants';
 import { VisitorCardTypes } from 'meteor/idreesia-common/constants/security';
 import { VisitorStaysList } from '/imports/ui/modules/security/visitor-stays';
 import { PAGED_VISITOR_STAYS } from '/imports/ui/modules/security/visitor-stays/gql';
+import { PersonIncidents, useSecurityIncidentAccess } from '/imports/ui/modules/security/incidents';
 
 import GeneralInfo from './general-info';
 import { ISSUED_VISITOR_CARDS_BY_VISITOR_ID, SECURITY_VISITOR_BY_ID } from '../gql';
@@ -23,7 +24,8 @@ const TAB_GENERAL = 'general';
 const TAB_STAYS = 'stays';
 const TAB_BAGGAGE = 'baggage';
 const TAB_PARKING = 'parking';
-const VALID_TAB_KEYS = new Set([TAB_GENERAL, TAB_STAYS, TAB_BAGGAGE, TAB_PARKING]);
+const TAB_INCIDENTS = 'incidents';
+const VALID_TAB_KEYS = new Set([TAB_GENERAL, TAB_STAYS, TAB_BAGGAGE, TAB_PARKING, TAB_INCIDENTS]);
 
 const normalizeTabKey = (key: string) => {
   // Current keys, plus legacy numeric URLs from earlier tab layouts
@@ -36,6 +38,7 @@ const normalizeTabKey = (key: string) => {
 
 const EditForm = ({ history, location, match }: Props) => {
   const visitorId = match.params.visitorId;
+  const { canView: canViewIncidents } = useSecurityIncidentAccess();
   const { queryParams, setPageParams } = useQueryParams({
     history,
     location,
@@ -147,6 +150,15 @@ const EditForm = ({ history, location, match }: Props) => {
             />
           ),
         },
+        ...(canViewIncidents
+          ? [
+              {
+                key: TAB_INCIDENTS,
+                label: 'Incidents',
+                children: <PersonIncidents personId={visitorId} />,
+              },
+            ]
+          : []),
       ]}
     />
   );

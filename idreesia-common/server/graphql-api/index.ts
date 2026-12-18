@@ -127,6 +127,8 @@ import PurchasingCatalogItemSchema from './purchasing/catalog-item/catalog-item'
 import PurchasingCatalogItemResolvers from './purchasing/catalog-item/resolvers';
 import PurchasingRequisitionSchema from './purchasing/requisition/requisition';
 import PurchasingRequisitionResolvers from './purchasing/requisition/resolvers';
+import PurchasingProjectSchema from './purchasing/project/project';
+import PurchasingProjectResolvers from './purchasing/project/resolvers';
 import PurchasingQuoteSchema from './purchasing/quote/quote';
 import PurchasingQuoteResolvers from './purchasing/quote/resolvers';
 import PurchasingOrderSchema from './purchasing/order/order';
@@ -163,10 +165,18 @@ import PurchasingUserGroupResolvers from './purchasing/user-group/resolvers';
  */
 import MehfilCoordinationKarkunSchema from './mehfil-coordination/karkun/karkun';
 import MehfilCoordinationKarkunResolvers from './mehfil-coordination/karkun/resolvers';
+import MehfilCoordinationLocationSchema from './mehfil-coordination/location/location';
+import MehfilCoordinationLocationResolvers from './mehfil-coordination/location/resolvers';
 import MehfilCoordinationPermissionSchema from './mehfil-coordination/permission/permission';
 import MehfilCoordinationPermissionResolvers from './mehfil-coordination/permission/resolvers';
+import MehfilCoordinationVisitSchema from './mehfil-coordination/visit/visit';
+import MehfilCoordinationVisitResolvers from './mehfil-coordination/visit/resolvers';
+import MehfilCoordinationVisitActionItemSchema from './mehfil-coordination/visit-action-item/visit-action-item';
+import MehfilCoordinationVisitActionItemResolvers from './mehfil-coordination/visit-action-item/resolvers';
 import MehfilCoordinationUserGroupSchema from './mehfil-coordination/user-group/user-group';
 import MehfilCoordinationUserGroupResolvers from './mehfil-coordination/user-group/resolvers';
+import MehfilCoordinationTeamMemberSchema from './mehfil-coordination/team-member/team-member';
+import MehfilCoordinationTeamMemberResolvers from './mehfil-coordination/team-member/resolvers';
 
 /**
  * Schema and Resolvers for the Stores module's use of Purchasing
@@ -181,6 +191,26 @@ import InboxSchema from './correspondence/inbox/inbox';
 import InboxResolvers from './correspondence/inbox/resolvers';
 import SecurityServerUsageSchema from './security/security-server-usage/security-server-usage';
 import SecurityServerUsageResolvers from './security/security-server-usage/resolvers';
+import SecurityIncidentSetupSchema from './security/incident-setup/incident-setup';
+import SecurityIncidentSetupResolvers from './security/incident-setup/resolvers';
+import SecurityIncidentSchema from './security/incident/incident';
+import SecurityIncidentResolvers from './security/incident/resolvers';
+import SecurityFileSchema from './security/security-file/security-file';
+import SecurityFileResolvers from './security/security-file/resolvers';
+import SecurityRestrictionSchema from './security/restriction/restriction';
+import SecurityRestrictionResolvers from './security/restriction/resolvers';
+import SecurityLostFoundSchema from './security/lost-found/lost-found';
+import SecurityLostFoundResolvers from './security/lost-found/resolvers';
+import SecurityRiskSchema from './security/risk/risk';
+import SecurityRiskResolvers from './security/risk/resolvers';
+import SecurityInspectionSchema from './security/inspection/inspection';
+import SecurityInspectionResolvers from './security/inspection/resolvers';
+import SecurityDrillSchema from './security/drill/drill';
+import SecurityDrillResolvers from './security/drill/resolvers';
+import SecurityQmsDashboardSchema from './security/qms-dashboard/qms-dashboard';
+import SecurityQmsDashboardResolvers from './security/qms-dashboard/resolvers';
+import SecurityEventIncidentReportSchema from './security/event-incident-report/event-incident-report';
+import SecurityEventIncidentReportResolvers from './security/event-incident-report/resolvers';
 
 /**
  * Schema and Resolvers for the HR module
@@ -296,6 +326,8 @@ import SalaryResolvers from './hr-employees/salary/resolvers';
 import 'meteor/idreesia-common/server/headless/modules';
 import WorkspaceCommitteeSchema from './workspaces/committee/committee';
 import WorkspaceCommitteeResolvers from './workspaces/committee/resolvers';
+import WorkspaceDashboardSchema from './workspaces/dashboard/dashboard';
+import WorkspaceDashboardResolvers from './workspaces/dashboard/resolvers';
 import WorkspaceDiscussionsSchema from './workspaces/discussions/discussions';
 import WorkspaceDiscussionsResolvers from './workspaces/discussions/resolvers';
 import WorkspaceNotificationsSchema from './workspaces/notifications/notifications';
@@ -434,6 +466,16 @@ const typeDefs = [
   SecurityServerProfileSchema,
   SecurityServerAlertSchema,
   SecurityServerUsageSchema,
+  SecurityIncidentSetupSchema,
+  SecurityIncidentSchema,
+  SecurityFileSchema,
+  SecurityRestrictionSchema,
+  SecurityLostFoundSchema,
+  SecurityRiskSchema,
+  SecurityInspectionSchema,
+  SecurityDrillSchema,
+  SecurityQmsDashboardSchema,
+  SecurityEventIncidentReportSchema,
 
   InboxSchema,
 
@@ -486,6 +528,7 @@ const typeDefs = [
   SalarySchema,
 
   WorkspaceCommitteeSchema,
+  WorkspaceDashboardSchema,
   WorkspaceDiscussionsSchema,
   WorkspaceNotificationsSchema,
   WorkspaceDocumentsSchema,
@@ -511,6 +554,7 @@ const typeDefs = [
   PurchasingVendorSchema,
   PurchasingCatalogItemSchema,
   PurchasingRequisitionSchema,
+  PurchasingProjectSchema,
   PurchasingQuoteSchema,
   PurchasingOrderSchema,
   PurchasingReceiptSchema,
@@ -526,8 +570,12 @@ const typeDefs = [
   PurchasingKarkunSchema,
   PurchasingUserGroupSchema,
   MehfilCoordinationKarkunSchema,
+  MehfilCoordinationLocationSchema,
   MehfilCoordinationPermissionSchema,
+  MehfilCoordinationTeamMemberSchema,
   MehfilCoordinationUserGroupSchema,
+  MehfilCoordinationVisitSchema,
+  MehfilCoordinationVisitActionItemSchema,
   StoreRequisitionSchema,
   StoreOrderSchema,
   StoreReceiptSchema,
@@ -585,6 +633,16 @@ const resolvers = merge(
   SecurityServerProfileResolvers,
   SecurityServerAlertResolvers,
   SecurityServerUsageResolvers,
+  SecurityIncidentSetupResolvers,
+  SecurityIncidentResolvers,
+  SecurityFileResolvers,
+  SecurityRestrictionResolvers,
+  SecurityLostFoundResolvers,
+  SecurityRiskResolvers,
+  SecurityInspectionResolvers,
+  SecurityDrillResolvers,
+  SecurityQmsDashboardResolvers,
+  SecurityEventIncidentReportResolvers,
 
   InboxResolvers,
 
@@ -636,6 +694,7 @@ const resolvers = merge(
   SalaryResolvers,
 
   WorkspaceCommitteeResolvers,
+  WorkspaceDashboardResolvers,
   WorkspaceDiscussionsResolvers,
   WorkspaceNotificationsResolvers,
   WorkspaceDocumentsResolvers,
@@ -661,6 +720,7 @@ const resolvers = merge(
   PurchasingVendorResolvers,
   PurchasingCatalogItemResolvers,
   PurchasingRequisitionResolvers,
+  PurchasingProjectResolvers,
   PurchasingQuoteResolvers,
   PurchasingOrderResolvers,
   PurchasingReceiptResolvers,
@@ -676,8 +736,12 @@ const resolvers = merge(
   PurchasingKarkunResolvers,
   PurchasingUserGroupResolvers,
   MehfilCoordinationKarkunResolvers,
+  MehfilCoordinationLocationResolvers,
   MehfilCoordinationPermissionResolvers,
+  MehfilCoordinationTeamMemberResolvers,
   MehfilCoordinationUserGroupResolvers,
+  MehfilCoordinationVisitResolvers,
+  MehfilCoordinationVisitActionItemResolvers,
   StoreRequisitionResolvers,
   StoreOrderResolvers,
   StoreReceiptResolvers,

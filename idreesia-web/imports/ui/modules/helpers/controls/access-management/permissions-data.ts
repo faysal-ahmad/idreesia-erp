@@ -124,6 +124,10 @@ export const HrKarkunsPermissionsData: PermissionNode = {
       key: PermissionConstants.HR_KARKUNS_VIEW_AUDIT_LOGS,
     },
     {
+      title: 'View HR - Karkuns Permissions',
+      key: PermissionConstants.HR_KARKUNS_VIEW_PERMISSIONS,
+    },
+    {
       title: 'Manage HR - Karkuns Permissions',
       key: PermissionConstants.HR_KARKUNS_MANAGE_PERMISSIONS,
     },
@@ -219,9 +223,41 @@ export const MehfilCoordinationPermissionsData: PermissionNode = {
       ],
     },
     {
+      title: 'Visits',
+      key: 'module-mehfil-coordination-visits',
+      children: [
+        {
+          title: 'View Visits',
+          key: PermissionConstants.MEHFIL_COORDINATION_VIEW_VISITS,
+        },
+        {
+          title: 'Manage Visits',
+          key: PermissionConstants.MEHFIL_COORDINATION_MANAGE_VISITS,
+        },
+      ],
+    },
+    {
+      title: 'Setup Data',
+      key: 'module-mehfil-coordination-setup-data',
+      children: [
+        {
+          title: 'View Setup Data',
+          key: PermissionConstants.MEHFIL_COORDINATION_VIEW_SETUP_DATA,
+        },
+        {
+          title: 'Manage Setup Data',
+          key: PermissionConstants.MEHFIL_COORDINATION_MANAGE_SETUP_DATA,
+        },
+      ],
+    },
+    {
       title: 'Administration',
       key: 'module-mehfil-coordination-administration',
       children: [
+        {
+          title: 'View Mehfil Coordination Permissions',
+          key: PermissionConstants.MEHFIL_COORDINATION_VIEW_PERMISSIONS,
+        },
         {
           title: 'Manage Mehfil Coordination Permissions',
           key: PermissionConstants.MEHFIL_COORDINATION_MANAGE_PERMISSIONS,
@@ -238,6 +274,10 @@ export const HrEmployeesPermissionsData: PermissionNode = {
     {
       title: 'View Audit Logs',
       key: PermissionConstants.HR_EMPLOYEES_VIEW_AUDIT_LOGS,
+    },
+    {
+      title: 'View HR - Employees Permissions',
+      key: PermissionConstants.HR_EMPLOYEES_VIEW_PERMISSIONS,
     },
     {
       title: 'Manage HR - Employees Permissions',
@@ -411,6 +451,24 @@ export const SecurityPermissionsData: PermissionNode = {
       ],
     },
     {
+      title: 'Security Reports',
+      key: 'module-security-security-reports',
+      children: [
+        {
+          title: 'View Visitor Report',
+          key: PermissionConstants.SECURITY_VIEW_VISITOR_REPORT,
+        },
+        {
+          title: 'View Baggage Report',
+          key: PermissionConstants.SECURITY_VIEW_BAGGAGE_REPORT,
+        },
+        {
+          title: 'View Parking Report',
+          key: PermissionConstants.SECURITY_VIEW_PARKING_REPORT,
+        },
+      ],
+    },
+    {
       title: 'Security Cards',
       key: 'module-security-security-cards',
       children: [
@@ -443,6 +501,70 @@ export const SecurityPermissionsData: PermissionNode = {
       ],
     },
     {
+      title: 'Incidents',
+      key: 'module-security-incidents',
+      children: [
+        {
+          title: 'Report Incidents',
+          key: PermissionConstants.SECURITY_REPORT_INCIDENTS,
+        },
+        {
+          title: 'View Incidents',
+          key: PermissionConstants.SECURITY_VIEW_INCIDENTS,
+        },
+        {
+          title: 'Manage Incidents',
+          key: PermissionConstants.SECURITY_MANAGE_INCIDENTS,
+        },
+        {
+          title: 'View Restricted Incidents',
+          key: PermissionConstants.SECURITY_VIEW_RESTRICTED_INCIDENTS,
+        },
+      ],
+    },
+    {
+      title: 'Ban / Watch List',
+      key: 'module-security-restrictions',
+      children: [
+        {
+          title: 'View Ban / Watch List',
+          key: PermissionConstants.SECURITY_VIEW_RESTRICTIONS,
+        },
+        {
+          title: 'Manage Ban / Watch List',
+          key: PermissionConstants.SECURITY_MANAGE_RESTRICTIONS,
+        },
+      ],
+    },
+    {
+      title: 'Lost & Found',
+      key: 'module-security-lost-found',
+      children: [
+        {
+          title: 'Manage Lost & Found',
+          key: PermissionConstants.SECURITY_MANAGE_LOST_FOUND,
+        },
+      ],
+    },
+    {
+      title: 'Risks, Inspections & Drills',
+      key: 'module-security-qms',
+      children: [
+        {
+          title: 'View Risks, Inspections & Drills',
+          key: PermissionConstants.SECURITY_VIEW_QMS,
+        },
+        {
+          title: 'Manage Risks',
+          key: PermissionConstants.SECURITY_MANAGE_RISKS,
+        },
+        {
+          title: 'Manage Inspections & Drills',
+          key: PermissionConstants.SECURITY_MANAGE_INSPECTIONS,
+        },
+      ],
+    },
+    {
       title: 'Setup',
       key: 'module-security-setup',
       children: [
@@ -456,6 +578,10 @@ export const SecurityPermissionsData: PermissionNode = {
       title: 'Administration',
       key: 'module-security-administration',
       children: [
+        {
+          title: 'View Security Permissions',
+          key: PermissionConstants.SECURITY_VIEW_PERMISSIONS,
+        },
         {
           title: 'Manage Security Permissions',
           key: PermissionConstants.SECURITY_MANAGE_PERMISSIONS,
@@ -534,6 +660,14 @@ export const PurchasingPermissionsData: PermissionNode = {
       ],
     },
     {
+      title: 'Projects',
+      key: 'module-purchasing-projects',
+      children: [
+        purchasingLeaf('View Projects', PermissionConstants.PURCHASING_VIEW_PROJECTS),
+        purchasingLeaf('Manage Projects', PermissionConstants.PURCHASING_MANAGE_PROJECTS),
+      ],
+    },
+    {
       title: 'Purchase Orders',
       key: 'module-purchasing-orders',
       children: [
@@ -582,6 +716,7 @@ export const PurchasingPermissionsData: PermissionNode = {
       key: 'module-purchasing-administration',
       children: [
         purchasingLeaf('View Audit Logs', PermissionConstants.PURCHASING_VIEW_AUDIT_LOGS),
+        purchasingLeaf('View Purchasing Permissions', PermissionConstants.PURCHASING_VIEW_PERMISSIONS),
         purchasingLeaf('Manage Purchasing Permissions', PermissionConstants.PURCHASING_MANAGE_PERMISSIONS),
       ],
     },

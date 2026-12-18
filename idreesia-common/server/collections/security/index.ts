@@ -23,3 +23,36 @@ export { default as SecurityBooths } from './booths';
 export type { SecurityBoothDocument } from './booths';
 export { default as SecurityCardCounters } from './card-counters';
 export type { SecurityCardCounterDocument } from './card-counters';
+
+export { default as SecurityIncidents } from './incidents';
+export { default as SecurityIncidentCategories } from './incident-categories';
+export { default as SecurityAreas } from './areas';
+export { default as SecurityFiles } from './files';
+export { default as SecurityCounters } from './counters';
+export { default as SecurityRestrictions } from './restrictions';
+export { default as SecurityLostFoundItems } from './lost-found-items';
+export { default as SecurityEventReviews } from './event-reviews';
+export { default as SecurityRisks } from './risks';
+export { default as SecurityInspectionChecklists } from './inspection-checklists';
+export { default as SecurityInspections } from './inspections';
+export { default as SecurityDrills } from './drills';
+export type {
+  SecurityAreaDocument,
+  SecurityCounterDocument,
+  SecurityDrillDocument,
+  SecurityEventReviewDocument,
+  SecurityFileDocument,
+  SecurityIncidentAction,
+  SecurityIncidentCategoryDocument,
+  SecurityIncidentDocument,
+  SecurityIncidentPerson,
+  SecurityIncidentTimelineEntry,
+  SecurityInspectionChecklistDocument,
+  SecurityInspectionChecklistItem,
+  SecurityInspectionDocument,
+  SecurityInspectionFinding,
+  SecurityLostFoundItemDocument,
+  SecurityRestrictionDocument,
+  SecurityRiskDocument,
+  SecurityRiskReview,
+} from './incident-types';

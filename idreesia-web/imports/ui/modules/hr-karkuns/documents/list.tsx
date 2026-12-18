@@ -40,10 +40,12 @@ import {
 import type { PagedHrKarkunDocumentsQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { formatQmsDate, useKarkunQmsAccess } from '../common/qms/qms-display';
 import KarkunDocumentModal, { type KarkunDocumentModalTarget } from './document-modal';
 import { PAGED_HR_KARKUN_DOCUMENTS } from './gql';
+import KarkunDocumentsHelp from './list-help';
 
 type DocumentRow = NonNullable<
   NonNullable<NonNullable<PagedHrKarkunDocumentsQuery['pagedHrKarkunDocuments']>['data']>[number]
@@ -77,6 +79,7 @@ export const formatAcknowledged = (document: {
 /** Quality → Documents: the karkuns' controlled documents. */
 const KarkunDocumentsList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Karkuns', 'Quality', 'Documents']);
+  usePageHelp(<KarkunDocumentsHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageDocuments } = useKarkunQmsAccess();
   const [filterForm] = Form.useForm<FilterFormValues>();

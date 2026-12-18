@@ -118,7 +118,17 @@ const EditForm = ({ match, history, location }: Props) => {
                 children: (
                   <LocationMehfilDetails
                     key={_id}
-                    orgLocation={orgLocation}
+                    details={orgLocation.mehfilDetails}
+                    onSave={mehfilDetails =>
+                      updateOrgLocation({
+                        variables: {
+                          _id,
+                          name: orgLocation.name ?? '',
+                          parentId: orgLocation.parentId,
+                          mehfilDetails,
+                        },
+                      })
+                    }
                     onCancel={() => history.push(paths.orgLocationsPath)}
                   />
                 ),

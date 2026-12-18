@@ -3,6 +3,7 @@ import { Switch, Route, Redirect } from 'react-router-dom';
 
 import { ModulePaths } from 'meteor/idreesia-common/constants';
 import { default as paths } from './submodule-paths';
+import { DashboardPage } from './dashboard';
 import { MembersList } from './members';
 import { DiscussionsPage } from './discussions';
 import { DocumentsPage } from './documents';
@@ -28,6 +29,7 @@ const Router = () => {
   useWorkspaceBreadcrumbs();
   return (
   <Switch>
+    <Route path={paths.committeeDashboardPath()} component={DashboardPage} />
     <Route path={paths.committeeMembersPath()} component={MembersList} />
     <Route path={paths.committeeDiscussionsPath()} component={DiscussionsPage} />
     <Route path={paths.committeeDocumentsPath()} component={DocumentsPage} />
@@ -77,6 +79,7 @@ const Router = () => {
         <Redirect to={paths.locationDutiesPath(match.params.locationId)} />
       )}
     />
+    <Route exact path={paths.locationPath()} component={Landing} />
     <Route path={ModulePaths.workspaces} component={Landing} />
   </Switch>
   );

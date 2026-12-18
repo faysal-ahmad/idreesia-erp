@@ -2,6 +2,7 @@ export { default as PurchasingVendors } from './vendors';
 export { default as PurchasingCatalogItems } from './catalog-items';
 export { default as PurchasingCounters } from './counters';
 export { default as PurchasingRequisitions } from './requisitions';
+export { default as PurchasingProjects } from './projects';
 export { default as PurchasingQuotes } from './quotes';
 export { default as PurchasingOrders } from './orders';
 export { default as PurchasingReceipts } from './receipts';
@@ -17,6 +18,7 @@ export type {
   PurchasingCatalogItemDocument,
   PurchasingCounterDocument,
   PurchasingRequisitionDocument,
+  PurchasingProjectDocument,
   RequisitionLine,
   PurchasingQuoteDocument,
   QuoteLine,

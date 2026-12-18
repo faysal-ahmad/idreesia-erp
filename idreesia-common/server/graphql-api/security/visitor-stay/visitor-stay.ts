@@ -45,8 +45,9 @@ extend type Query {
   recentVisitorStaysByBoothId(boothId: String!): [VisitorStayType]
   @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
+  # Also opened from the Visitor Report, to see a stay's details.
   visitorStayById(_id: String!): VisitorStayType
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS, SECURITY_VIEW_VISITOR_REPORT])
 
   # A stay by its card's number, e.g. 'NS-2612-0042', in any case.
   visitorStayByNumber(cardNumber: String!): VisitorStayType

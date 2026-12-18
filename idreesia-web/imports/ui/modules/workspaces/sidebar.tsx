@@ -14,6 +14,7 @@ import {
   CheckSquareOutlined,
   ClusterOutlined,
   ContainerOutlined,
+  DashboardOutlined,
   FolderOpenOutlined,
   EnvironmentOutlined,
   IdcardOutlined,
@@ -57,6 +58,7 @@ type KeyPrefixHandler = [string, string, PathBuilder];
 // [menu key prefix, sub-module name, path builder] for each committee
 // sub-module. Menu keys are `${prefix}-${committeeId}`.
 const KeyPrefixHandlers: KeyPrefixHandler[] = [
+  ['dashboard', SubModuleNames.dashboard, paths.committeeDashboardPath],
   ['members', SubModuleNames.members, paths.committeeMembersPath],
   ['discussions', SubModuleNames.discussions, paths.committeeDiscussionsPath],
   ['documents', SubModuleNames.documents, paths.committeeDocumentsPath],
@@ -563,6 +565,12 @@ const Sidebar = ({ history }: SidebarProps) => {
     icon: <ClusterOutlined style={IconStyle} />,
     label: <NameLabel name={committee.name} />,
     children: [
+      // Always there; it shows whichever features are enabled.
+      {
+        key: `dashboard-${committee._id}`,
+        icon: <DashboardOutlined style={IconStyle} />,
+        label: <NameLabel name='Dashboard' />,
+      },
       // Each item only for committees with that feature enabled.
       ...(committee.features?.includes(CommitteeFeatureKeys.MEMBERS)
         ? [

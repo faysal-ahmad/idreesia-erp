@@ -24,6 +24,7 @@ interface DocumentListProps extends RouteComponentProps {
   newButton?: { label: string; onClick: () => void };
   statuses?: string[];
   showVendorFilter?: boolean;
+  showProjectFilter?: boolean;
   // Purchasing's own documents or the ones raised for a store.
   showSourceFilter?: boolean;
   showDateRange?: boolean;
@@ -49,6 +50,7 @@ const DocumentList = ({
   newButton,
   statuses,
   showVendorFilter = false,
+  showProjectFilter = false,
   showSourceFilter = false,
   showDateRange = false,
   toggle,
@@ -58,12 +60,13 @@ const DocumentList = ({
   const { queryParams, setPageParams } = useQueryParams({
     history,
     location,
-    paramNames: ['search', 'status', 'vendorId', 'source', 'fromDate', 'toDate', 'toggle', 'pageIndex', 'pageSize'],
+    paramNames: ['search', 'status', 'vendorId', 'projectId', 'source', 'fromDate', 'toDate', 'toggle', 'pageIndex', 'pageSize'],
     paramDefaultValues: { status: 'all', source: 'all' },
   });
   const search = String(queryParams.search ?? '');
   const status = String(queryParams.status ?? 'all');
   const vendorId = String(queryParams.vendorId ?? '');
+  const projectId = String(queryParams.projectId ?? '');
   const source = String(queryParams.source ?? 'all');
   const fromDate = String(queryParams.fromDate ?? '');
   const toDate = String(queryParams.toDate ?? '');
@@ -80,6 +83,7 @@ const DocumentList = ({
     pageSize,
   };
   if (showVendorFilter) variables.vendorId = vendorId || undefined;
+  if (showProjectFilter) variables.projectId = projectId || undefined;
   if (showSourceFilter) variables.source = source === 'all' ? undefined : source;
   if (showDateRange) {
     variables.fromDate = fromDate || undefined;
@@ -103,6 +107,7 @@ const DocumentList = ({
     search,
     status,
     vendorId,
+    projectId,
     source,
     fromDate,
     toDate,
@@ -113,6 +118,7 @@ const DocumentList = ({
     searchPlaceholder,
     statuses,
     showVendorFilter,
+    showProjectFilter,
     showSourceFilter,
     showDateRange,
     toggle,

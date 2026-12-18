@@ -39,6 +39,7 @@ import {
 } from '/imports/ui/modules/helpers/controls';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import KarkunFilesPanel from '../common/qms/files-panel';
 import {
@@ -64,6 +65,7 @@ import {
 } from './gql';
 import KarkunNcrModal from './ncr-modal';
 import { KarkunNcrSeverityTag, KarkunNcrStatusTag, karkunNcrSourceName } from './ncr-tags';
+import KarkunNcrViewHelp from './ncr-view-help';
 
 type Props = RouteComponentProps<{ ncrId: string }>;
 type Ncr = NonNullable<HrKarkunNcrByIdQuery['hrKarkunNcrById']>;
@@ -146,6 +148,7 @@ const KarkunNcrView = ({ match, history }: Props) => {
     'Corrective Actions',
     ncr?.ncrNo ? `${ncr.ncrNo}: ${ncr.title ?? ''}` : 'NCR',
   ]);
+  usePageHelp(<KarkunNcrViewHelp />);
 
   if (loading) {
     return (

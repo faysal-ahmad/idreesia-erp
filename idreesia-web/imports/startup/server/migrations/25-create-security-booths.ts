@@ -15,7 +15,7 @@ import { ensureVisitorStayBoothIndex } from 'meteor/idreesia-common/server/busin
 
 // Security had a single booth, which issued night stay cards from the old
 // Registration page. It becomes the first booth; the others are added from
-// Administration > Security Booths.
+// Setup > Security Booths.
 const EXISTING_BOOTH_NAME = 'Night Stay Counter';
 const EXISTING_BOOTH_CODE = 'NS';
 

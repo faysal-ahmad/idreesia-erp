@@ -6,9 +6,14 @@ import React, {
 } from 'react';
 import { type History } from 'history';
 import {
+  CarOutlined,
+  CheckSquareOutlined,
+  EnvironmentOutlined,
+  LaptopOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
   ToolOutlined,
+  UsergroupAddOutlined,
 } from '@ant-design/icons';
 import { Menu } from 'antd';
 
@@ -25,6 +30,37 @@ const karkunsMenuItem = {
   key: 'karkuns',
   icon: <TeamOutlined style={IconStyle} />,
   label: 'Karkuns',
+};
+
+const visitMenuItems = [
+  {
+    key: 'visits',
+    icon: <CarOutlined style={IconStyle} />,
+    label: 'Visits',
+  },
+  {
+    key: 'visit-action-items',
+    icon: <CheckSquareOutlined style={IconStyle} />,
+    label: 'Visit Action Items',
+  },
+];
+
+const setupMenuItem = {
+  key: 'setup',
+  icon: <LaptopOutlined style={IconStyle} />,
+  label: 'Setup',
+  children: [
+    {
+      key: 'locations',
+      icon: <EnvironmentOutlined style={IconStyle} />,
+      label: 'Organization Locations',
+    },
+    {
+      key: 'team-members',
+      icon: <UsergroupAddOutlined style={IconStyle} />,
+      label: 'Team Members',
+    },
+  ],
 };
 
 const administrationMenuItem = {
@@ -66,6 +102,30 @@ const menuRouteMatches: MenuRouteMatch[] = [
     matches: pathname => isPath(pathname, paths.karkunsPath),
   },
   {
+    key: 'visits',
+    openKeys: [],
+    subModuleName: SubModuleNames.visits,
+    matches: pathname => isPath(pathname, paths.visitsPath),
+  },
+  {
+    key: 'visit-action-items',
+    openKeys: [],
+    subModuleName: SubModuleNames.visitActionItems,
+    matches: pathname => isPath(pathname, paths.visitActionItemsPath),
+  },
+  {
+    key: 'locations',
+    openKeys: ['setup'],
+    subModuleName: SubModuleNames.locations,
+    matches: pathname => isPath(pathname, paths.locationsPath),
+  },
+  {
+    key: 'team-members',
+    openKeys: ['setup'],
+    subModuleName: SubModuleNames.teamMembers,
+    matches: pathname => isPath(pathname, paths.teamMembersPath),
+  },
+  {
     key: 'permissions',
     openKeys: ['administration'],
     subModuleName: SubModuleNames.permissions,
@@ -84,7 +144,8 @@ const sameKeySet = (a: string[], b: string[]) => {
 
 const Sidebar = ({ history }: SidebarProps) => {
   const { activeSubModuleName, setActiveSubModuleName } = useActiveModule();
-  const { canManagePermissions } = useMehfilCoordinationAccess();
+  const { canViewPermissions, canViewKarkuns, canViewSetupData, canViewVisits } =
+    useMehfilCoordinationAccess();
   const [pathname, setPathname] = useState(history.location.pathname);
   const [openKeys, setOpenKeys] = useState<string[]>([]);
 
@@ -123,6 +184,22 @@ const Sidebar = ({ history }: SidebarProps) => {
         history.push(paths.karkunsPath);
         break;
 
+      case 'visits':
+        history.push(paths.visitsPath);
+        break;
+
+      case 'visit-action-items':
+        history.push(paths.visitActionItemsPath);
+        break;
+
+      case 'locations':
+        history.push(paths.locationsPath);
+        break;
+
+      case 'team-members':
+        history.push(paths.teamMembersPath);
+        break;
+
       case 'permissions':
         history.push(paths.permissionsPath);
         break;
@@ -132,9 +209,12 @@ const Sidebar = ({ history }: SidebarProps) => {
     }
   };
 
-  const menuItems = canManagePermissions
-    ? [karkunsMenuItem, administrationMenuItem]
-    : [karkunsMenuItem];
+  const menuItems = [
+    ...(canViewKarkuns ? [karkunsMenuItem] : []),
+    ...(canViewVisits ? visitMenuItems : []),
+    ...(canViewSetupData ? [setupMenuItem] : []),
+    ...(canViewPermissions ? [administrationMenuItem] : []),
+  ];
 
   return (
     <Menu

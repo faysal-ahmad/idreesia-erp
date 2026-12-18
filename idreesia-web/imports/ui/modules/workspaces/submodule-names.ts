@@ -1,4 +1,5 @@
 const SubModuleNames = {
+  dashboard: 'Dashboard',
   members: 'Members',
   discussions: 'Discussions',
   documents: 'Documents',

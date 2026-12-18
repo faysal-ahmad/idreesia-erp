@@ -139,6 +139,32 @@ describe('createOrgLocation', () => {
 });
 
 describe('updateOrgLocation', () => {
+  it('keeps the mehfil details when they are left out', async () => {
+    const { zone, city } = await seedTree();
+    const otherCity = await createOrgLocation(
+      { name: 'Multan', type: OrgLocationTypes.CITY, parentId: zone._id },
+      user
+    );
+    const mehfil = await createOrgLocation(
+      {
+        name: 'Mehfil 1',
+        type: OrgLocationTypes.MEHFIL,
+        parentId: city._id,
+        mehfilDetails: { address: 'Street 1' },
+      },
+      user
+    );
+    const moved = await updateOrgLocation(
+      { _id: mehfil!._id as string, name: 'Mehfil One', parentId: otherCity!._id },
+      user
+    );
+    expect(moved).toMatchObject({
+      name: 'Mehfil One',
+      parentId: otherCity!._id,
+      mehfilDetails: { address: 'Street 1' },
+    });
+  });
+
   it('renames a location', async () => {
     const { city } = await seedTree();
     const updated = await updateOrgLocation(

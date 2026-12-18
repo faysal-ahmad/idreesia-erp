@@ -11,6 +11,7 @@ import type { PersonGeneralInfoFormValues } from '/imports/ui/modules/common/vis
 import type { SecurityRegistrationVisitorByIdQuery } from 'meteor/idreesia-common/types/client-operations';
 import { SecuritySubModulePaths as paths } from '/imports/ui/modules/security';
 
+import SecurityRestrictionAlerts from '../../restrictions/restriction-alerts';
 import Picture from './picture';
 import useCanDeleteVisitors from '../use-can-delete-visitors';
 import useCanEditVisitors from '../use-can-edit-visitors';
@@ -136,22 +137,25 @@ const GeneralInfo = ({ history, visitorId, securityVisitorById }: Props) => {
       });
 
   return (
-    <PersonGeneralInfo
-      person={securityVisitorById}
-      handleFinish={handleFinish}
-      handleCancel={handleCancel}
-      showAdditionalInfoSection
-      hideSaveButton={!canEditVisitors}
-      formButtonsExtra={deleteButton}
-      tagsModuleFilter={ModuleNames.security}
-      sideContent={
-        <Picture
-          visitorId={visitorId}
-          securityVisitorById={securityVisitorById}
-          canEdit={canEditVisitors}
-        />
-      }
-    />
+    <>
+      <SecurityRestrictionAlerts personId={visitorId} style={{ marginBottom: 12, maxWidth: 960 }} />
+      <PersonGeneralInfo
+        person={securityVisitorById}
+        handleFinish={handleFinish}
+        handleCancel={handleCancel}
+        showAdditionalInfoSection
+        hideSaveButton={!canEditVisitors}
+        formButtonsExtra={deleteButton}
+        tagsModuleFilter={ModuleNames.security}
+        sideContent={
+          <Picture
+            visitorId={visitorId}
+            securityVisitorById={securityVisitorById}
+            canEdit={canEditVisitors}
+          />
+        }
+      />
+    </>
   );
 };
 

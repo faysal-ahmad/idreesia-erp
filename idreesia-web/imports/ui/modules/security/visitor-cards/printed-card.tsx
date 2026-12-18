@@ -50,6 +50,7 @@ export interface PrintedCardData {
   boothName?: string | null;
   cardNumber?: string | null;
   baggageDetails?: string | null;
+  bagLocation?: string | null;
   vehicleType?: string | null;
   registrationNumber?: string | null;
   issuedAt?: string | null;
@@ -110,6 +111,11 @@ const PrintedCard = ({ visitor, card }: Props) => {
       {isBaggage && card.baggageDetails ? (
         <div className="stay_card_item">
           <b>Baggage:</b> {card.baggageDetails}
+        </div>
+      ) : null}
+      {isBaggage && card.bagLocation ? (
+        <div className="stay_card_item">
+          <b>Location:</b> {card.bagLocation}
         </div>
       ) : null}
       {isBaggage ? null : (

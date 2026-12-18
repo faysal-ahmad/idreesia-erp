@@ -7,6 +7,12 @@ import {
   PurchaseForms,
   StockAdjustments,
 } from 'meteor/idreesia-common/server/collections/inventory';
+import {
+  MehfilCoordinationTeamMembers,
+  MehfilCoordinationVisitActionItems,
+  MehfilCoordinationVisitLocations,
+  MehfilCoordinationVisits,
+} from 'meteor/idreesia-common/server/collections/mehfil-coordination';
 import { Users } from 'meteor/idreesia-common/server/collections/admin';
 import { AuditLogs } from 'meteor/idreesia-common/server/collections/common';
 
@@ -31,6 +37,9 @@ export const NOT_OWNED_RELATION_NAMES = new Set([
   'Issuance Forms',
   'Purchase Forms',
   'Stock Adjustments',
+  'Mehfil Coordination Visits',
+  'Mehfil Coordination Visit Locations',
+  'Mehfil Coordination Visit Action Items',
   'User Account',
 ]);
 
@@ -146,6 +155,10 @@ export async function getPersonRelationCounts(
     issuanceFormCounts,
     purchaseFormCounts,
     stockAdjustmentCounts,
+    visitCounts,
+    visitLocationCounts,
+    visitActionItemCounts,
+    teamMemberCounts,
     userAccountCounts,
     auditLogCounts,
   ] = await Promise.all([
@@ -159,6 +172,10 @@ export async function getPersonRelationCounts(
     countByAnyField(IssuanceForms, ['issuedBy', 'issuedTo'], personIds),
     countByAnyField(PurchaseForms, ['receivedBy', 'purchasedBy'], personIds),
     countBySingleField(StockAdjustments, 'adjustedBy', personIds),
+    countByArrayField(MehfilCoordinationVisits, 'travellers', 'personId', personIds),
+    countByArrayField(MehfilCoordinationVisitLocations, 'people', 'personId', personIds),
+    countBySingleField(MehfilCoordinationVisitActionItems, 'assigneeId', personIds),
+    countBySingleField(MehfilCoordinationTeamMembers, 'personId', personIds),
     countBySingleField(Users, 'personId', personIds),
     countBySingleField(AuditLogs, 'entityId', personIds),
   ]);
@@ -174,6 +191,10 @@ export async function getPersonRelationCounts(
     { name: 'Issuance Forms', countsById: issuanceFormCounts },
     { name: 'Purchase Forms', countsById: purchaseFormCounts },
     { name: 'Stock Adjustments', countsById: stockAdjustmentCounts },
+    { name: 'Mehfil Coordination Visits', countsById: visitCounts },
+    { name: 'Mehfil Coordination Visit Locations', countsById: visitLocationCounts },
+    { name: 'Mehfil Coordination Visit Action Items', countsById: visitActionItemCounts },
+    { name: 'Mehfil Coordination Team Membership', countsById: teamMemberCounts },
     { name: 'User Account', countsById: userAccountCounts },
     { name: 'Audit Logs', countsById: auditLogCounts },
   ];

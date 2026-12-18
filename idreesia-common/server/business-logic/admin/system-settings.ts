@@ -338,6 +338,44 @@ export async function updateHrKarkunQmsSettings(values: HrKarkunQmsSettings, use
 }
 
 // ---------------------------------------------------------------------------------------------
+// Security: incidents and quality (the Incidents & Quality dashboard's warnings).
+// ---------------------------------------------------------------------------------------------
+const SECURITY_QMS_GROUP = 'security-qms';
+
+export interface SecurityQmsSettings {
+  /** A ban / watch list entry ending within this many days needs attention. */
+  restrictionExpiryWarningDays: number;
+  /** No drill held for this many days needs attention. */
+  drillIntervalDays: number;
+}
+
+export const SECURITY_QMS_DEFAULTS: SecurityQmsSettings = {
+  restrictionExpiryWarningDays: 14,
+  drillIntervalDays: 90,
+};
+
+const SECURITY_QMS_RANGES: Record<keyof SecurityQmsSettings, Range> = {
+  restrictionExpiryWarningDays: { min: 1, max: 365, integer: true },
+  drillIntervalDays: { min: 1, max: 730, integer: true },
+};
+
+export async function getSecurityQmsSettings() {
+  return getSettingsGroup(SECURITY_QMS_GROUP, SECURITY_QMS_DEFAULTS);
+}
+
+export async function updateSecurityQmsSettings(values: SecurityQmsSettings, user: UserRef) {
+  const numbers = validateRanges<SecurityQmsSettings>(
+    {
+      restrictionExpiryWarningDays: values.restrictionExpiryWarningDays,
+      drillIntervalDays: values.drillIntervalDays,
+    },
+    SECURITY_QMS_RANGES
+  );
+  await setSettingsGroup(SECURITY_QMS_GROUP, numbers, user);
+  return getSecurityQmsSettings();
+}
+
+// ---------------------------------------------------------------------------------------------
 // HR AI (DigitalOcean Serverless Inference), used by HR - Employees and HR - Karkuns.
 //
 // Shared by both modules: the models and their prices, and the monthly budgets (both modules
@@ -353,7 +391,7 @@ const HR_AI_GROUP = 'hr-ai';
 const HR_KARKUN_AI_GROUP = 'hr-karkun-ai';
 
 export interface HrAiModel {
-  /** DO model id, e.g. 'deepseek-v4-flash-0731'. Must be enabled on the model access key. */
+  /** DO model id, e.g. 'openai-gpt-6-luna'. Must be enabled on the model access key. */
   id: string;
   name: string;
   /** US dollars per million input tokens. */
@@ -406,15 +444,15 @@ export interface HrAiSettingsForm extends HrAiSharedSettings {
   karkuns: HrAiModuleSettings;
 }
 
-const DEFAULT_HR_AI_MODEL = 'deepseek-v4-flash-0731';
+const DEFAULT_HR_AI_MODEL = 'openai-gpt-6-luna';
 
 const HR_AI_SHARED_DEFAULTS: HrAiSharedSettings = {
   models: [
     {
       id: DEFAULT_HR_AI_MODEL,
-      name: 'DeepSeek V4 Flash',
-      inputPricePerMillion: 0.14,
-      outputPricePerMillion: 0.28,
+      name: 'GPT-6 Luna',
+      inputPricePerMillion: 0.1,
+      outputPricePerMillion: 0.5,
     },
   ],
   monthlyBudgetUsd: 20,

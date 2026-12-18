@@ -38,6 +38,21 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.abortSecurityFileUpload": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+          "SECURITY_MANAGE_RESTRICTIONS",
+          "SECURITY_MANAGE_LOST_FOUND",
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.addBonusLine": [
     {
       "args": {
@@ -229,6 +244,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.addMehfilCoordinationTeamMember": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.addMehfilCoordinationVisitLocation": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.addNcrAction": [
     {
       "args": {
@@ -347,6 +382,37 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.addSecurityIncidentAction": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.addSecurityIncidentPerson": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.addSecurityIncidentTimelineEntry": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
         ],
       },
       "directive": "checkPermissions",
@@ -707,6 +773,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.cancelMehfilCoordinationVisit": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.cancelNcr": [
     {
       "args": {
@@ -742,6 +818,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "PURCHASING_MANAGE_REQUISITIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.cancelSecurityIncident": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.cancelSecurityInspection": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INSPECTIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -898,6 +994,36 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.closeSecurityIncident": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.closeSecurityIncidentWithoutAction": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.closeSecurityRisk": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_RISKS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.completeHrAudit": [
     {
       "args": {
@@ -979,6 +1105,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.completeMehfilCoordinationVisit": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.completeNcrAction": [
     {
       "args": {
@@ -1004,6 +1140,41 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.completeSecurityFileUpload": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+          "SECURITY_MANAGE_RESTRICTIONS",
+          "SECURITY_MANAGE_LOST_FOUND",
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.completeSecurityIncidentAction": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.completeSecurityInspection": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.completeTrainingSession": [
     {
       "args": {
@@ -1019,6 +1190,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.copySecurityEventRisks": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_RISKS",
         ],
       },
       "directive": "checkPermissions",
@@ -1458,11 +1639,41 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.createMehfilCoordinationLocation": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.createMehfilCoordinationUserGroup": [
     {
       "args": {
         "permissions": [
           "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createMehfilCoordinationVisit": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createMehfilCoordinationVisitActionItem": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
         ],
       },
       "directive": "checkPermissions",
@@ -1644,6 +1855,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.createPurchasingProject": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_MANAGE_PROJECTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.createPurchasingQuote": [
     {
       "args": {
@@ -1694,11 +1915,31 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.createSecurityArea": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.createSecurityBooth": [
     {
       "args": {
         "permissions": [
           "SECURITY_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createSecurityDrill": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INSPECTIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -1739,6 +1980,92 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createSecurityFileUpload": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+          "SECURITY_MANAGE_RESTRICTIONS",
+          "SECURITY_MANAGE_LOST_FOUND",
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createSecurityIncident": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createSecurityIncidentCategory": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createSecurityInspection": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createSecurityInspectionChecklist": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createSecurityLostFoundItem": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_LOST_FOUND",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createSecurityRestriction": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_RESTRICTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createSecurityRisk": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_RISKS",
         ],
       },
       "directive": "checkPermissions",
@@ -2028,6 +2355,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.deleteMehfilCoordinationVisit": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.deleteMehfilCoordinationVisitActionItem": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.deleteMehfilDuty": [
     {
       "args": {
@@ -2093,6 +2440,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.deletePurchasingProject": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_MANAGE_PROJECTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.deletePurchasingQuote": [
     {
       "args": {
@@ -2127,6 +2484,20 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {},
       "directive": "superAdminOnly",
+    },
+  ],
+  "Mutation.deleteSecurityFile": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+          "SECURITY_MANAGE_RESTRICTIONS",
+          "SECURITY_MANAGE_LOST_FOUND",
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
     },
   ],
   "Mutation.deleteSecurityServerChannel": [
@@ -2241,6 +2612,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.disposeSecurityLostFoundItem": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_LOST_FOUND",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.enableCommitteeFeature": [
     {
       "args": {
@@ -2341,6 +2722,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.liftSecurityRestriction": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_RESTRICTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.linkOrgLocationUser": [
     {
       "args": {
@@ -2431,6 +2822,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.markSecurityIncidentImplemented": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.matchSecurityLostFoundItems": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_LOST_FOUND",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.mergeStockItems": [
     {
       "args": {
@@ -2477,6 +2888,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.planSecurityIncidentActions": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
         ],
       },
       "directive": "checkPermissions",
@@ -2568,6 +2989,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.raiseSecurityIncidentFromDrill": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.raiseSecurityIncidentFromInspectionFinding": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INSPECTIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -2711,6 +3152,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_LEAVES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.recordSecurityInspectionFinding": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INSPECTIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -3290,6 +3741,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.removeMehfilCoordinationTeamMember": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeMehfilCoordinationVisitLocation": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.removeNcrAction": [
     {
       "args": {
@@ -3434,6 +3905,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.removeSecurityArea": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.removeSecurityBooth": [
     {
       "args": {
@@ -3499,6 +3980,46 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeSecurityIncidentAction": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeSecurityIncidentCategory": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeSecurityIncidentPerson": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeSecurityInspectionChecklist": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INSPECTIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -3709,11 +4230,41 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.reopenMehfilCoordinationVisit": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.reopenPurchasingRequisition": [
     {
       "args": {
         "permissions": [
           "PURCHASING_MANAGE_REQUISITIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.reopenSecurityIncident": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.reopenSecurityRisk": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_RISKS",
         ],
       },
       "directive": "checkPermissions",
@@ -3942,6 +4493,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.returnSecurityLostFoundItem": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_LOST_FOUND",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.reviewAppraisal": [
     {
       "args": {
@@ -3969,6 +4530,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_KARKUNS_MANAGE_QMS",
           "HR_KARKUNS_APPROVE_DOCUMENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.reviewSecurityRisk": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_RISKS",
         ],
       },
       "directive": "checkPermissions",
@@ -4184,6 +4755,46 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.setMehfilCoordinationVisitActionItemStatus": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.setMehfilCoordinationVisitLocationNotes": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.setMehfilCoordinationVisitLocationStatus": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.setMehfilCoordinationVisitPersonMet": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.setOrgLocationUserLocked": [
     {
       "args": {
@@ -4249,6 +4860,27 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "PURCHASING_MANAGE_PETTY_CASH_FUNDS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.setPurchasingProjectStatus": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_MANAGE_PROJECTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.setPurchasingRequisitionProject": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_MANAGE_REQUISITIONS",
+          "PURCHASING_MANAGE_PROJECTS",
         ],
       },
       "directive": "checkPermissions",
@@ -4391,6 +5023,26 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.startSecurityIncidentInvestigation": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.startSecurityInspection": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.submitAppraisal": [
     {
       "args": {
@@ -4502,6 +5154,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.unmatchSecurityLostFoundItem": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_LOST_FOUND",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.updateAdminFaceRecognitionSettings": [
     {
       "args": {},
@@ -4545,6 +5207,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateBaggageCard": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_ISSUE_BAGGAGE_CARD",
         ],
       },
       "directive": "checkPermissions",
@@ -5033,11 +5705,51 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.updateMehfilCoordinationLocation": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.updateMehfilCoordinationUserGroup": [
     {
       "args": {
         "permissions": [
           "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateMehfilCoordinationVisit": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateMehfilCoordinationVisitActionItem": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateMehfilCoordinationVisitLocation": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
         ],
       },
       "directive": "checkPermissions",
@@ -5078,6 +5790,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "ADMIN_MANAGE_ORG_LOCATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateParkingCard": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_ISSUE_PARKING_CARD",
         ],
       },
       "directive": "checkPermissions",
@@ -5174,6 +5896,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.updatePurchasingProject": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_MANAGE_PROJECTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.updatePurchasingQuote": [
     {
       "args": {
@@ -5224,11 +5956,31 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.updateSecurityArea": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.updateSecurityBooth": [
     {
       "args": {
         "permissions": [
           "SECURITY_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateSecurityDrill": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INSPECTIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -5269,6 +6021,126 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateSecurityEventLessonsLearned": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateSecurityIncident": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateSecurityIncidentAction": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateSecurityIncidentCategory": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateSecurityIncidentInvestigation": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateSecurityIncidentPerson": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateSecurityInspection": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateSecurityInspectionChecklist": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateSecurityLostFoundItem": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_LOST_FOUND",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateSecurityQmsSettings": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateSecurityRestriction": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_RESTRICTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateSecurityRisk": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_RISKS",
         ],
       },
       "directive": "checkPermissions",
@@ -5495,6 +6367,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_QMS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.verifySecurityIncident": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_INCIDENTS",
         ],
       },
       "directive": "checkPermissions",
@@ -6780,6 +7662,28 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.allMehfilCoordinationLocations": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_SETUP_DATA",
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.allMehfilCoordinationTeamMembers": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_SETUP_DATA",
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.allMehfilDuties": [
     {
       "args": {
@@ -6800,6 +7704,23 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.allSecurityAreas": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_SETUP_DATA",
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_VIEW_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+          "SECURITY_MANAGE_LOST_FOUND",
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_RISKS",
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.allSecurityBooths": [
     {
       "args": {
@@ -6810,6 +7731,12 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "SECURITY_ADD_NIGHT_STAY",
           "SECURITY_ISSUE_BAGGAGE_CARD",
           "SECURITY_ISSUE_PARKING_CARD",
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_VIEW_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_RISKS",
+          "SECURITY_MANAGE_INSPECTIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -6853,6 +7780,37 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "SECURITY_VIEW_EVENTS",
           "SECURITY_MANAGE_EVENTS",
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_VIEW_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+          "SECURITY_MANAGE_LOST_FOUND",
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_RISKS",
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.allSecurityIncidentCategories": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_SETUP_DATA",
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_VIEW_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.allSecurityInspectionChecklists": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_INSPECTIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -6940,6 +7898,23 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_PAYROLL",
           "HR_MANAGE_PAYROLL",
           "HR_APPROVE_BONUSES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.checkSecurityRestrictions": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
+          "SECURITY_ADD_NIGHT_STAY",
+          "SECURITY_ISSUE_BAGGAGE_CARD",
+          "SECURITY_ISSUE_PARKING_CARD",
+          "SECURITY_VIEW_RESTRICTIONS",
+          "SECURITY_MANAGE_RESTRICTIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -7340,6 +8315,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "HR_EMPLOYEES_VIEW_PERMISSIONS",
           "HR_EMPLOYEES_MANAGE_PERMISSIONS",
         ],
       },
@@ -7350,6 +8326,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "HR_EMPLOYEES_VIEW_PERMISSIONS",
           "HR_EMPLOYEES_MANAGE_PERMISSIONS",
         ],
       },
@@ -7735,6 +8712,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "HR_KARKUNS_VIEW_PERMISSIONS",
           "HR_KARKUNS_MANAGE_PERMISSIONS",
         ],
       },
@@ -7745,6 +8723,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "HR_KARKUNS_VIEW_PERMISSIONS",
           "HR_KARKUNS_MANAGE_PERMISSIONS",
         ],
       },
@@ -8097,10 +9076,22 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.mehfilCoordinationLocationById": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_SETUP_DATA",
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.mehfilCoordinationPermissionAssignments": [
     {
       "args": {
         "permissions": [
+          "MEHFIL_COORDINATION_VIEW_PERMISSIONS",
           "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
         ],
       },
@@ -8111,7 +9102,30 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "MEHFIL_COORDINATION_VIEW_PERMISSIONS",
           "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.mehfilCoordinationVisitById": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_VISITS",
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.mehfilCoordinationVisitCalendar": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_VISITS",
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
         ],
       },
       "directive": "checkPermissions",
@@ -8148,13 +9162,21 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Query.outstandingVisitorCards": [
+  "Query.outstandingBaggageCards": [
     {
       "args": {
         "permissions": [
-          "SECURITY_VIEW_VISITORS",
-          "SECURITY_CREATE_VISITORS",
-          "SECURITY_EDIT_VISITORS",
+          "SECURITY_VIEW_BAGGAGE_REPORT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.outstandingParkingCards": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_PARKING_REPORT",
         ],
       },
       "directive": "checkPermissions",
@@ -8724,6 +9746,60 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.pagedMehfilCoordinationTeamKarkuns": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedMehfilCoordinationVisitActionItems": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_VISITS",
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedMehfilCoordinationVisitKarkuns": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_VISITS",
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedMehfilCoordinationVisitTravellerKarkuns": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_VISITS",
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedMehfilCoordinationVisits": [
+    {
+      "args": {
+        "permissions": [
+          "MEHFIL_COORDINATION_VIEW_VISITS",
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.pagedMehfilKarkuns": [
     {
       "args": {
@@ -8958,6 +10034,17 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.pagedPurchasingProjects": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_VIEW_PROJECTS",
+          "PURCHASING_MANAGE_PROJECTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.pagedPurchasingQuotes": [
     {
       "args": {
@@ -9056,11 +10143,56 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.pagedSecurityDrills": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.pagedSecurityEventPeople": [
     {
       "args": {
         "permissions": [
           "SECURITY_MANAGE_EVENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedSecurityIncidentPeople": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedSecurityIncidents": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_VIEW_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedSecurityInspections": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_INSPECTIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -9076,11 +10208,64 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.pagedSecurityLostFoundItems": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_LOST_FOUND",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.pagedSecurityPermissionKarkuns": [
     {
       "args": {
         "permissions": [
           "SECURITY_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedSecurityQmsPeople": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_RISKS",
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedSecurityRestrictionPeople": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_RESTRICTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedSecurityRestrictions": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_RESTRICTIONS",
+          "SECURITY_MANAGE_RESTRICTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedSecurityRisks": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_RISKS",
         ],
       },
       "directive": "checkPermissions",
@@ -9283,9 +10468,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "SECURITY_VIEW_VISITORS",
-          "SECURITY_CREATE_VISITORS",
-          "SECURITY_EDIT_VISITORS",
+          "SECURITY_VIEW_VISITOR_REPORT",
         ],
       },
       "directive": "checkPermissions",
@@ -9571,6 +10754,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "PURCHASING_VIEW_PERMISSIONS",
           "PURCHASING_MANAGE_PERMISSIONS",
         ],
       },
@@ -9638,6 +10822,42 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.purchasingProjectById": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_VIEW_PROJECTS",
+          "PURCHASING_MANAGE_PROJECTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.purchasingProjectDashboard": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_VIEW_PROJECTS",
+          "PURCHASING_MANAGE_PROJECTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.purchasingProjectOptions": [
+    {
+      "args": {
+        "permissions": [
+          "PURCHASING_VIEW_PROJECTS",
+          "PURCHASING_MANAGE_PROJECTS",
+          "PURCHASING_VIEW_REQUISITIONS",
+          "PURCHASING_MANAGE_REQUISITIONS",
+          "PURCHASING_APPROVE_REQUISITIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.purchasingQuoteById": [
     {
       "args": {
@@ -9698,6 +10918,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "PURCHASING_VIEW_PERMISSIONS",
           "PURCHASING_MANAGE_PERMISSIONS",
         ],
       },
@@ -9843,6 +11064,8 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "SECURITY_MANAGE_PERMISSIONS",
           "MEHFIL_COORDINATION_VIEW_KARKUNS",
           "MEHFIL_COORDINATION_MANAGE_KARKUNS",
+          "MEHFIL_COORDINATION_VIEW_VISITS",
+          "MEHFIL_COORDINATION_MANAGE_VISITS",
         ],
       },
       "directive": "checkPermissions",
@@ -9924,6 +11147,17 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.securityDrillById": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.securityEventById": [
     {
       "args": {
@@ -9942,6 +11176,18 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "SECURITY_VIEW_EVENTS",
           "SECURITY_MANAGE_EVENTS",
           "SECURITY_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityEventIncidentReport": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_VIEW_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
         ],
       },
       "directive": "checkPermissions",
@@ -10000,6 +11246,17 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.securityEventRiskAssessment": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_RISKS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.securityFaceVectorFromImage": [
     {
       "args": {
@@ -10007,6 +11264,74 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "SECURITY_VIEW_VISITORS",
           "SECURITY_CREATE_VISITORS",
           "SECURITY_EDIT_VISITORS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityFileDownload": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_VIEW_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+          "SECURITY_VIEW_RESTRICTIONS",
+          "SECURITY_MANAGE_RESTRICTIONS",
+          "SECURITY_MANAGE_LOST_FOUND",
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityFiles": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_VIEW_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+          "SECURITY_VIEW_RESTRICTIONS",
+          "SECURITY_MANAGE_RESTRICTIONS",
+          "SECURITY_MANAGE_LOST_FOUND",
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityIncidentById": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_VIEW_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityIncidentRiskOptions": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityInspectionById": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_INSPECTIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -10022,11 +11347,67 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.securityLostFoundItemById": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_LOST_FOUND",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityLostFoundMatchCandidates": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_MANAGE_LOST_FOUND",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.securityPermissionAssignments": [
     {
       "args": {
         "permissions": [
+          "SECURITY_VIEW_PERMISSIONS",
           "SECURITY_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityQmsDashboard": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_VIEW_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+          "SECURITY_VIEW_RESTRICTIONS",
+          "SECURITY_MANAGE_RESTRICTIONS",
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_RISKS",
+          "SECURITY_MANAGE_INSPECTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityQmsSettings": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_REPORT_INCIDENTS",
+          "SECURITY_VIEW_INCIDENTS",
+          "SECURITY_MANAGE_INCIDENTS",
+          "SECURITY_VIEW_RESTRICTIONS",
+          "SECURITY_MANAGE_RESTRICTIONS",
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_RISKS",
+          "SECURITY_MANAGE_INSPECTIONS",
+          "SECURITY_MANAGE_SETUP_DATA",
         ],
       },
       "directive": "checkPermissions",
@@ -10051,6 +11432,39 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "SECURITY_VIEW_VISITORS",
           "SECURITY_CREATE_VISITORS",
           "SECURITY_EDIT_VISITORS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityRestrictionById": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_RESTRICTIONS",
+          "SECURITY_MANAGE_RESTRICTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityRestrictionOverrides": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_RESTRICTIONS",
+          "SECURITY_MANAGE_RESTRICTIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityRiskById": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_QMS",
+          "SECURITY_MANAGE_RISKS",
         ],
       },
       "directive": "checkPermissions",
@@ -10110,6 +11524,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "SECURITY_VIEW_PERMISSIONS",
           "SECURITY_MANAGE_PERMISSIONS",
         ],
       },
@@ -10407,6 +11822,18 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkStoreAccess",
     },
   ],
+  "Query.visitorCardByBagLocation": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.visitorCardById": [
     {
       "args": {
@@ -10438,6 +11865,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "SECURITY_VIEW_VISITORS",
           "SECURITY_CREATE_VISITORS",
           "SECURITY_EDIT_VISITORS",
+          "SECURITY_VIEW_VISITOR_REPORT",
         ],
       },
       "directive": "checkPermissions",
@@ -10514,6 +11942,19 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permission": "VIEW",
       },
       "directive": "checkDutiesAttendanceAccess",
+    },
+  ],
+  "Query.workspaceDashboard": [
+    {
+      "args": {
+        "roles": [
+          "COORDINATOR",
+          "MEMBER",
+          "OBSERVER",
+          "GUEST",
+        ],
+      },
+      "directive": "checkCommitteeAccess",
     },
   ],
   "Query.workspaceDiscussionInfo": [

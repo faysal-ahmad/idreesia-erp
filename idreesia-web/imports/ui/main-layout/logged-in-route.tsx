@@ -9,6 +9,7 @@ import HeaderContent from './header-content';
 import SidebarContent from './sidebar-content';
 import MainContent from './main-content';
 import { VideoCallProvider } from '/imports/ui/modules/common/video-call';
+import { PageHelpButton, PageHelpProvider } from '/imports/ui/modules/common/page-help';
 
 interface LayoutRootState {
   breadcrumbs?: unknown[];
@@ -40,7 +41,10 @@ export const LoggedInRoute = ({ location, history }: Props) => {
       });
 
       retVal = (
-        <Breadcrumb style={{ margin: '16px 0' }} items={breadcrumbItems} />
+        <div className="page-header-bar">
+          <Breadcrumb items={breadcrumbItems} />
+          <PageHelpButton />
+        </div>
       );
     }
 
@@ -53,10 +57,12 @@ export const LoggedInRoute = ({ location, history }: Props) => {
         <HeaderContent location={location} history={history} user={user} />
         <Layout className="app-shell-body">
           <SidebarContent history={history} />
-          <Layout className="app-shell-content" style={{ padding: '0 24px 24px' }}>
-            {getBreadcrumbs()}
-            <MainContent />
-          </Layout>
+          <PageHelpProvider>
+            <Layout className="app-shell-content" style={{ padding: '0 24px 24px' }}>
+              {getBreadcrumbs()}
+              <MainContent />
+            </Layout>
+          </PageHelpProvider>
         </Layout>
       </Layout>
     </VideoCallProvider>

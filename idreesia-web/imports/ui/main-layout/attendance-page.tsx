@@ -83,6 +83,18 @@ const TopNoticeStyle: CSSProperties = {
   justifyContent: 'center',
 };
 
+// Camera problems: a red banner across the top, read from a distance like the other messages.
+const CameraBannerStyle: CSSProperties = {
+  ...MessageStyle,
+  width: '100%',
+  maxWidth: CameraWidth * 1.5,
+};
+
+const CameraBannerButtonStyle: CSSProperties = {
+  height: '56px',
+  fontSize: '22px',
+};
+
 const ActionMessageStyle: CSSProperties = {
   ...MessageStyle,
   marginTop: '12px',
@@ -157,6 +169,33 @@ const ResultTimeoutSeconds = 30;
 const NoticeTimeoutMs = 8000;
 const GenericError = 'Something went wrong. Please try again.';
 const NoMatchMessage = 'No matching record was found.';
+
+// Why the camera isn't running, from the getUserMedia error name.
+type CameraProblem = 'denied' | 'not-found' | 'in-use' | 'other';
+
+const CameraBannerTitle = 'This kiosk needs camera access to record attendance.';
+const CameraProblemMessages: Record<CameraProblem, string> = {
+  denied: 'Camera access was not allowed. Tap Try again, then tap Allow when asked.',
+  'not-found': 'No camera was found on this device.',
+  'in-use': 'The camera is being used by another app. Close that app, then tap Try again.',
+  other: 'The camera could not be started. Tap Try again.',
+};
+
+const getCameraProblem = (error: unknown): CameraProblem => {
+  switch ((error as { name?: string } | null)?.name) {
+    case 'NotAllowedError':
+    case 'SecurityError':
+      return 'denied';
+    case 'NotFoundError':
+    case 'OverconstrainedError':
+      return 'not-found';
+    case 'NotReadableError':
+    case 'AbortError':
+      return 'in-use';
+    default:
+      return 'other';
+  }
+};
 
 interface DutyAttendance {
   key: string;
@@ -289,6 +328,31 @@ export const AttendancePage = () => {
   // Seconds until the record goes away by itself.
   const [secondsLeft, setSecondsLeft] = useState(ResultTimeoutSeconds);
   const [acting, setActing] = useState<'check-in' | 'check-out' | null>(null);
+  const [cameraProblem, setCameraProblem] = useState<CameraProblem | null>(null);
+  // Set while Try again is asking for the camera, so a second refusal can fall back to a reload.
+  const retryingCameraRef = useRef(false);
+
+  const handleCameraError = (cameraError: unknown) => {
+    const problem = getCameraProblem(cameraError);
+    // In the iPad's web view, asking again on the same page can be refused without a prompt;
+    // reloading the page brings the prompt back.
+    if (retryingCameraRef.current && problem === 'denied') {
+      window.location.reload();
+      return;
+    }
+    retryingCameraRef.current = false;
+    setCameraProblem(problem);
+  };
+
+  const handleCameraStart = () => {
+    retryingCameraRef.current = false;
+    setCameraProblem(null);
+  };
+
+  const handleCameraRetry = () => {
+    retryingCameraRef.current = true;
+    cameraRef.current?.start();
+  };
 
   const reset = () => {
     setMatch(null);
@@ -481,7 +545,31 @@ export const AttendancePage = () => {
 
   return (
     <div style={PageStyle}>
-      {notice ? (
+      {cameraProblem ? (
+        <div style={TopNoticeStyle}>
+          <Alert
+            style={CameraBannerStyle}
+            type="error"
+            showIcon
+            message={CameraBannerTitle}
+            description={CameraProblemMessages[cameraProblem]}
+            action={
+              cameraProblem === 'not-found' ? null : (
+                <Button
+                  danger
+                  type="primary"
+                  size="large"
+                  style={CameraBannerButtonStyle}
+                  onClick={handleCameraRetry}
+                >
+                  Try again
+                </Button>
+              )
+            }
+          />
+        </div>
+      ) : null}
+      {notice && !cameraProblem ? (
         <div style={TopNoticeStyle}>
           <Alert style={MessageStyle} type="success" showIcon message={notice} />
         </div>
@@ -494,6 +582,8 @@ export const AttendancePage = () => {
           width={CameraWidth}
           height={CameraHeight}
           facingMode="user"
+          onError={handleCameraError}
+          onStart={handleCameraStart}
         />
         {error ? <Alert style={MessageStyle} type="warning" showIcon message={error} /> : null}
         <Button
@@ -502,6 +592,7 @@ export const AttendancePage = () => {
           block
           style={ActionButtonStyle}
           loading={loading}
+          disabled={!!cameraProblem}
           onClick={handleFetchRecord}
         >
           Fetch my record

@@ -13,6 +13,7 @@ export const useMehfilCoordinationAccess = () => {
   const canManageKarkuns = has(Permissions.MEHFIL_COORDINATION_MANAGE_KARKUNS);
   const canManageVisits = has(Permissions.MEHFIL_COORDINATION_MANAGE_VISITS);
   const canManageSetupData = has(Permissions.MEHFIL_COORDINATION_MANAGE_SETUP_DATA);
+  const canManagePermissions = has(Permissions.MEHFIL_COORDINATION_MANAGE_PERMISSIONS);
   return {
     // Managing includes viewing.
     canViewKarkuns: has(Permissions.MEHFIL_COORDINATION_VIEW_KARKUNS) || canManageKarkuns,
@@ -27,6 +28,8 @@ export const useMehfilCoordinationAccess = () => {
       has(Permissions.MEHFIL_COORDINATION_VIEW_SETUP_DATA) || canManageSetupData,
     // Adding, renaming and moving organization locations.
     canManageSetupData,
-    canManagePermissions: has(Permissions.MEHFIL_COORDINATION_MANAGE_PERMISSIONS),
+    canViewPermissions:
+      has(Permissions.MEHFIL_COORDINATION_VIEW_PERMISSIONS) || canManagePermissions,
+    canManagePermissions,
   };
 };

@@ -11,12 +11,14 @@ const ISSUE_BAGGAGE_CARD: TypedDocumentNode<IssueBaggageCardMutation, IssueBagga
     $visitorId: String!
     $boothId: String!
     $baggageDetails: String
+    $bagLocation: String!
     $imageData: String
   ) {
     issueBaggageCard(
       visitorId: $visitorId
       boothId: $boothId
       baggageDetails: $baggageDetails
+      bagLocation: $bagLocation
       imageData: $imageData
     ) {
       _id
@@ -25,6 +27,7 @@ const ISSUE_BAGGAGE_CARD: TypedDocumentNode<IssueBaggageCardMutation, IssueBagga
       boothName
       cardNumber
       baggageDetails
+      bagLocation
       vehicleType
       registrationNumber
       imageUrl

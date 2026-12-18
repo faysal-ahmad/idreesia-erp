@@ -14,6 +14,7 @@ const OUTSTANDING_PARKING_CARDS: TypedDocumentNode<
       _id
       visitorId
       baggageDetails
+      bagLocation
       vehicleType
       registrationNumber
       imageUrl

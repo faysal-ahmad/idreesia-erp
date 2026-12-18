@@ -57,6 +57,17 @@ const VisitorCardsTab = ({ visitorId, cardType }: Props) => {
   };
 
   const columns = [
+    // Where the bags were put away; only baggage cards have one.
+    ...(isBaggage
+      ? [
+          {
+            title: 'Location',
+            key: 'bagLocation',
+            width: 160,
+            render: (_: unknown, card: VisitorCard) => card.bagLocation,
+          },
+        ]
+      : []),
     {
       title: isBaggage ? 'Baggage Details' : 'Vehicle',
       key: 'details',

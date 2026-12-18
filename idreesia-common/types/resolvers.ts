@@ -4245,7 +4245,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   generateSecurityCards?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SecurityCardPersonType']>>>, ParentType, ContextType, RequireFields<Types.MutationGenerateSecurityCardsArgs, 'kind' | 'personIds'>>;
   hardDeletePeople?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationHardDeletePeopleArgs, '_ids'>>;
   hireEmployee?: Resolver<Types.Maybe<ResolversTypes['HrEmployeeType']>, ParentType, ContextType, RequireFields<Types.MutationHireEmployeeArgs, 'jobId' | 'onProbation' | 'personId' | 'salary' | 'startDate'>>;
-  issueBaggageCard?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.MutationIssueBaggageCardArgs, 'boothId' | 'visitorId'>>;
+  issueBaggageCard?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.MutationIssueBaggageCardArgs, 'bagLocation' | 'boothId' | 'visitorId'>>;
   issueParkingCard?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.MutationIssueParkingCardArgs, 'boothId' | 'vehicleType' | 'visitorId'>>;
   liftSecurityRestriction?: Resolver<Types.Maybe<ResolversTypes['SecurityRestrictionType']>, ParentType, ContextType, RequireFields<Types.MutationLiftSecurityRestrictionArgs, '_id' | 'reason'>>;
   linkOrgLocationUser?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationLinkOrgLocationUserArgs, 'karkunId' | 'locationId' | 'userId'>>;
@@ -4499,6 +4499,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   updateAppraisalTemplate?: Resolver<Types.Maybe<ResolversTypes['AppraisalTemplateType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateAppraisalTemplateArgs, '_id' | 'criteria' | 'isActive' | 'name' | 'type'>>;
   updateAttachment?: Resolver<Types.Maybe<ResolversTypes['Attachment']>, ParentType, ContextType, RequireFields<Types.MutationUpdateAttachmentArgs, '_id'>>;
   updateAuditChecklist?: Resolver<Types.Maybe<ResolversTypes['AuditChecklistType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateAuditChecklistArgs, '_id' | 'isActive' | 'items' | 'name'>>;
+  updateBaggageCard?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateBaggageCardArgs, '_id'>>;
   updateBenefitType?: Resolver<Types.Maybe<ResolversTypes['BenefitTypeType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateBenefitTypeArgs, '_id' | 'isActive' | 'name' | 'payment'>>;
   updateBonusLine?: Resolver<Types.Maybe<ResolversTypes['BonusLineType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateBonusLineArgs, '_id' | 'amount'>>;
   updateBonusRun?: Resolver<Types.Maybe<ResolversTypes['BonusRunType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateBonusRunArgs, '_id' | 'name' | 'paymentMode' | 'version'>>;
@@ -4558,6 +4559,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   updateNcr?: Resolver<Types.Maybe<ResolversTypes['NcrType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateNcrArgs, '_id' | 'description' | 'severity' | 'source' | 'title' | 'version'>>;
   updateNcrAction?: Resolver<Types.Maybe<ResolversTypes['NcrType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateNcrActionArgs, 'actionId' | 'description' | 'dueDate' | 'ncrId'>>;
   updateOrgLocation?: Resolver<Types.Maybe<ResolversTypes['OrgLocationType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateOrgLocationArgs, '_id' | 'name'>>;
+  updateParkingCard?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateParkingCardArgs, '_id' | 'imageData'>>;
   updatePeopleTag?: Resolver<Types.Maybe<ResolversTypes['PeopleTagType']>, ParentType, ContextType, RequireFields<Types.MutationUpdatePeopleTagArgs, '_id' | 'color' | 'moduleNames' | 'name' | 'textColor'>>;
   updatePhysicalStore?: Resolver<Types.Maybe<ResolversTypes['PhysicalStore']>, ParentType, ContextType, RequireFields<Types.MutationUpdatePhysicalStoreArgs, 'id' | 'name'>>;
   updatePurchaseForm?: Resolver<Types.Maybe<ResolversTypes['PurchaseForm']>, ParentType, ContextType, RequireFields<Types.MutationUpdatePurchaseFormArgs, '_id' | 'physicalStoreId' | 'purchaseDate' | 'purchasedBy' | 'receivedBy'>>;
@@ -6674,6 +6676,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   userTrustedDevices?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['TrustedDeviceType']>>>, ParentType, ContextType, RequireFields<Types.QueryUserTrustedDevicesArgs, 'userId'>>;
   vendorById?: Resolver<Types.Maybe<ResolversTypes['Vendor']>, ParentType, ContextType, RequireFields<Types.QueryVendorByIdArgs, '_id' | 'physicalStoreId'>>;
   vendorsByPhysicalStoreId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['Vendor']>>>, ParentType, ContextType, RequireFields<Types.QueryVendorsByPhysicalStoreIdArgs, 'physicalStoreId'>>;
+  visitorCardByBagLocation?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.QueryVisitorCardByBagLocationArgs, 'bagLocation' | 'boothId'>>;
   visitorCardById?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.QueryVisitorCardByIdArgs, '_id'>>;
   visitorCardByNumber?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.QueryVisitorCardByNumberArgs, 'cardNumber'>>;
   visitorStayById?: Resolver<Types.Maybe<ResolversTypes['VisitorStayType']>, ParentType, ContextType, RequireFields<Types.QueryVisitorStayByIdArgs, '_id'>>;
@@ -7983,6 +7986,7 @@ export type VendorResolvers<ContextType = any, ParentType extends ResolversParen
 
 export type VisitorCardTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['VisitorCardType'] = ResolversParentTypes['VisitorCardType']> = ResolversObject<{
   _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  bagLocation?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   baggageDetails?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   boothId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   boothName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;

@@ -17,6 +17,7 @@ import { IssuingBoothContext } from '/imports/ui/modules/security/visitor-cards'
 import {
   SECURITY_READ_CARD_BARCODE,
   SEARCH_VISITOR_STAY_BY_ID,
+  VISITOR_CARD_BY_BAG_LOCATION,
   VISITOR_CARD_BY_ID,
   VISITOR_CARD_BY_NUMBER,
   VISITOR_STAY_BY_NUMBER,
@@ -63,8 +64,8 @@ interface Props {
 }
 
 // The Search Card section under the visitor search: finds a card this booth issues by its card
-// number, or by a photo of it, whose QR code (a barcode on older cards) is read on the server.
-// The card is shown in a dialog.
+// number, by a photo of it, whose QR code (a barcode on older cards) is read on the server, or, at
+// a baggage booth, by where its bags are kept. The card is shown in a dialog.
 const SearchCardSection = ({ kind, renderVisitor, visitorOpen }: Props) => {
   const client = useApolloClient();
   const boothId = useContext(IssuingBoothContext) ?? '';
@@ -77,6 +78,8 @@ const SearchCardSection = ({ kind, renderVisitor, visitorOpen }: Props) => {
   const codePrefix = boothCode ? `${boothCode}-` : '';
   // What follows this booth's code, or a whole number pasted from another booth's card.
   const [cardNumber, setCardNumber] = useState('');
+  // Where the bags are kept; baggage booths only. A location holds one card's bags at a time.
+  const [bagLocation, setBagLocation] = useState('');
   // Base64 JPEG of the card, as CapturePhoto hands it back.
   const [imageData, setImageData] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
@@ -86,6 +89,9 @@ const SearchCardSection = ({ kind, renderVisitor, visitorOpen }: Props) => {
 
   const trimmedNumber = cardNumber.trim();
   const isFullNumber = FullCardNumber.test(trimmedNumber);
+  const isBaggage = kind === VisitorCardTypes.BAGGAGE;
+  const trimmedLocation = isBaggage ? bagLocation.trim() : '';
+  const canSearch = Boolean(trimmedNumber || trimmedLocation || imageData);
 
   const handleCardNumberChange = (value: string) => {
     const trimmed = value.trim();
@@ -127,6 +133,16 @@ const SearchCardSection = ({ kind, renderVisitor, visitorOpen }: Props) => {
     return data?.visitorCardByNumber?._id;
   };
 
+  // Only outstanding cards: a returned card's location may hold someone else's bags by now.
+  const findIdByLocation = async () => {
+    const { data } = await client.query({
+      query: VISITOR_CARD_BY_BAG_LOCATION,
+      variables: { boothId, bagLocation: trimmedLocation },
+      fetchPolicy: 'no-cache',
+    });
+    return data?.visitorCardByBagLocation?._id;
+  };
+
   const readIdFromPhoto = async (photo: string) => {
     const { data } = await client.query({
       query: SECURITY_READ_CARD_BARCODE,
@@ -161,20 +177,27 @@ const SearchCardSection = ({ kind, renderVisitor, visitorOpen }: Props) => {
     return { kind: 'card', card };
   };
 
-  // Searches with the card number when there is one, otherwise with the photo.
+  // Searches with the card number when there is one, then the location, then the photo.
   const handleSearch = async () => {
-    if (checking || (!trimmedNumber && !imageData)) return;
-    const by = trimmedNumber ? 'card number' : 'QR code';
+    if (checking || !canSearch) return;
+    let by = 'QR code';
+    if (trimmedNumber) by = 'card number';
+    else if (trimmedLocation) by = 'location';
     setMessage(null);
     setChecking(true);
     try {
-      const id = trimmedNumber ? await findIdByNumber() : await readIdFromPhoto(imageData ?? '');
+      let id: string | null | undefined;
+      if (trimmedNumber) id = await findIdByNumber();
+      else if (trimmedLocation) id = await findIdByLocation();
+      else id = await readIdFromPhoto(imageData ?? '');
       if (!id) {
-        setMessage(
-          trimmedNumber
-            ? notFound(by)
-            : 'The QR code could not be read. Please clear and take the picture again, closer and in focus.'
-        );
+        if (trimmedNumber) setMessage(notFound(by));
+        else if (trimmedLocation) setMessage('No outstanding baggage card has its bags at this location.');
+        else {
+          setMessage(
+            'The QR code could not be read. Please clear and take the picture again, closer and in focus.'
+          );
+        }
         return;
       }
       const result = await lookUp(id, by);
@@ -187,9 +210,10 @@ const SearchCardSection = ({ kind, renderVisitor, visitorOpen }: Props) => {
     }
   };
 
-  // Empties both fields, ready for the next card.
+  // Empties every field, ready for the next card.
   const handleClear = () => {
     setCardNumber('');
+    setBagLocation('');
     setImageData(null);
     setMessage(null);
   };
@@ -228,6 +252,19 @@ const SearchCardSection = ({ kind, renderVisitor, visitorOpen }: Props) => {
                     onChange={event => handleCardNumberChange(event.target.value)}
                   />
                 </Form.Item>
+                {isBaggage ? (
+                  <Form.Item label="Location" {...fieldLayout}>
+                    <Input
+                      aria-label="Location"
+                      placeholder="e.g. Rack 3, Shelf B"
+                      value={bagLocation}
+                      onChange={event => {
+                        setBagLocation(event.target.value);
+                        setMessage(null);
+                      }}
+                    />
+                  </Form.Item>
+                ) : null}
                 <Form.Item label="QR Code" {...fieldLayout}>
                   {imageData ? (
                     <img
@@ -262,7 +299,7 @@ const SearchCardSection = ({ kind, renderVisitor, visitorOpen }: Props) => {
                       htmlType="submit"
                       icon={<SearchOutlined />}
                       loading={checking}
-                      disabled={!trimmedNumber && !imageData}
+                      disabled={!canSearch}
                     >
                       Search
                     </Button>

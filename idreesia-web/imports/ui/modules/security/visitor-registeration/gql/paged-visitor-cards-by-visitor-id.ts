@@ -31,6 +31,7 @@ const PAGED_VISITOR_CARDS_BY_VISITOR_ID: TypedDocumentNode<
         boothName
         cardNumber
         baggageDetails
+        bagLocation
         vehicleType
         registrationNumber
         imageUrl

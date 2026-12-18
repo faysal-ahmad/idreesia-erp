@@ -9,6 +9,10 @@
       "path": "../idreesia-security-server"
     },
     {
+      "name": "idreesia-transcription-server",
+      "path": "../idreesia-transcription-server"
+    },
+    {
       "name": "idreesia-erp.wiki",
       "path": "../idreesia-erp.wiki"
     },

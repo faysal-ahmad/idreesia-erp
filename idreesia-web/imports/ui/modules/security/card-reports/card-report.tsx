@@ -93,6 +93,17 @@ const CardReport = ({ history, cardType, outstandingCards, loading, refetch }: P
         );
       },
     },
+    // Where the bags were put away; only baggage cards have one.
+    ...(isBaggage
+      ? [
+          {
+            title: 'Location',
+            key: 'bagLocation',
+            width: 160,
+            render: (_: unknown, card: Card) => card.bagLocation || '—',
+          },
+        ]
+      : []),
     {
       title: isBaggage ? 'Baggage Details' : 'Vehicle',
       key: 'details',

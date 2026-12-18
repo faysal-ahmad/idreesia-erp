@@ -12,6 +12,8 @@ type VisitorCardType {
   # e.g. 'BAG-2612-0042'
   cardNumber: String
   baggageDetails: String
+  # Where the bags were put away (baggage cards only).
+  bagLocation: String
   # 'bicycle' | 'motorcycle' | 'car' (parking cards only)
   vehicleType: String
   registrationNumber: String
@@ -52,6 +54,10 @@ extend type Query {
   visitorCardByNumber(cardNumber: String!): VisitorCardType
   @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
+  # The outstanding baggage card whose bags are kept at a location of a booth, in any case.
+  visitorCardByBagLocation(boothId: String!, bagLocation: String!): VisitorCardType
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+
   issuedVisitorCardsByVisitorId(visitorId: String!): [VisitorCardType]
   @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
 
@@ -84,6 +90,8 @@ extend type Mutation {
     visitorId: String!
     boothId: String!
     baggageDetails: String
+    # Where the bags were put away, e.g. 'Rack 3, Shelf B'; one card's bags per location.
+    bagLocation: String!
     imageData: String
   ): VisitorCardType
   @checkPermissions(permissions: [SECURITY_ISSUE_BAGGAGE_CARD])
@@ -114,6 +122,14 @@ extend type Mutation {
     returnedToCnicNumber: String
     returnedToImageData: String
   ): VisitorCardType
+  @checkPermissions(permissions: [SECURITY_ISSUE_PARKING_CARD])
+
+  # Adds what was left out when an outstanding card was issued; neither
+  # replaces one already set. imageData is a base64 JPEG.
+  updateBaggageCard(_id: String!, bagLocation: String, imageData: String): VisitorCardType
+  @checkPermissions(permissions: [SECURITY_ISSUE_BAGGAGE_CARD])
+
+  updateParkingCard(_id: String!, imageData: String!): VisitorCardType
   @checkPermissions(permissions: [SECURITY_ISSUE_PARKING_CARD])
 
   # Voids a card issued by mistake; it stays in the history as cancelled.

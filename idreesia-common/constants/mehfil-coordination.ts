@@ -72,9 +72,14 @@ export const MehfilCoordinationPermissionCatalog: MehfilCoordinationPermissionGr
     featureName: 'Administration',
     permissions: [
       {
+        key: Permissions.MEHFIL_COORDINATION_VIEW_PERMISSIONS,
+        name: 'View Permissions',
+        description: 'See who holds each Mehfil Coordination permission, and the user groups and their members',
+      },
+      {
         key: Permissions.MEHFIL_COORDINATION_MANAGE_PERMISSIONS,
-        name: 'Manage Mehfil Coordination Permissions',
-        description: 'See who holds each Mehfil Coordination permission, and add or remove users, groups and committees',
+        name: 'Manage Permissions',
+        description: 'Everything in View Permissions, plus add or remove users, groups and committees, and manage the user groups',
       },
     ],
   },

@@ -281,7 +281,7 @@ const entries: MenuEntry[] = [
     subModuleName: SubModuleNames.permissions,
     basePath: paths.permissionsPath,
     icon: <SafetyCertificateOutlined style={IconStyle} />,
-    permissions: [P.PURCHASING_MANAGE_PERMISSIONS],
+    permissions: [P.PURCHASING_VIEW_PERMISSIONS, P.PURCHASING_MANAGE_PERMISSIONS],
     group: 'administration',
   },
 ];

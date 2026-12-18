@@ -260,7 +260,8 @@ export const PurchasingPermissionCatalog: PurchasingPermissionGroup[] = [
     featureName: 'Administration',
     permissions: [
       { key: Permissions.PURCHASING_VIEW_AUDIT_LOGS, name: 'View Audit Logs', description: 'The Audit Logs page and the History tab of documents' },
-      { key: Permissions.PURCHASING_MANAGE_PERMISSIONS, name: 'Manage Purchasing Permissions', description: 'See who holds each Purchasing permission, and add or remove users' },
+      { key: Permissions.PURCHASING_VIEW_PERMISSIONS, name: 'View Permissions', description: 'See who holds each Purchasing permission, and the user groups and their members' },
+      { key: Permissions.PURCHASING_MANAGE_PERMISSIONS, name: 'Manage Permissions', description: 'Everything in View Permissions, plus add or remove users, groups and committees, and manage the user groups' },
     ],
   },
 ];

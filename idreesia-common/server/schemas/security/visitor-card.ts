@@ -11,7 +11,8 @@ import { identifiable, timestamps } from '../common';
 /**
  * A baggage or parking card printed for a visitor against something Security
  * stored. The card's barcode is its _id. The rules that tie the fields
- * together (vehicle fields only on parking, baggage details only on baggage)
+ * together (vehicle fields only on parking, baggage details and location only
+ * on baggage, a location required on new baggage cards)
  * live in business logic.
  */
 export default new SimpleSchema({
@@ -33,6 +34,11 @@ export default new SimpleSchema({
     optional: true,
   },
   baggageDetails: {
+    type: String,
+    optional: true,
+  },
+  // Where the bags were put away, e.g. `Rack 3, Shelf B`; none on cards from before it was recorded.
+  bagLocation: {
     type: String,
     optional: true,
   },

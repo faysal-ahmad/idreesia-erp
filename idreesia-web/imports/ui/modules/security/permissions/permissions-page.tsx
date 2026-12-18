@@ -3,19 +3,26 @@ import { type RouteComponentProps } from 'react-router-dom';
 import { parse } from 'query-string';
 import { Tabs } from 'antd';
 
-import { useBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
+import { Permissions } from 'meteor/idreesia-common/constants';
+import { useBreadcrumbs, useLoggedInUser } from 'meteor/idreesia-common/hooks/common';
 
 import PermissionsTab from './permissions-tab';
 import UserGroupsTab from './user-groups-tab';
 
-const TABS = [
-  { key: 'permissions', label: 'Permissions', children: <PermissionsTab /> },
-  { key: 'user-groups', label: 'User Groups', children: <UserGroupsTab /> },
+const tabs = (canManage: boolean) => [
+  { key: 'permissions', label: 'Permissions', children: <PermissionsTab canManage={canManage} /> },
+  { key: 'user-groups', label: 'User Groups', children: <UserGroupsTab canManage={canManage} /> },
 ];
 
 /** Who holds the Security permissions, and the Security user groups. */
 const PermissionsPage = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['Security', 'Administration', 'Permissions']);
+  const { user } = useLoggedInUser();
+  // View Permissions alone shows the same tabs, without the controls that change anything.
+  const canManage =
+    !!user?.isSuperAdmin ||
+    ((user?.permissions ?? []) as string[]).includes(Permissions.SECURITY_MANAGE_PERMISSIONS);
+  const TABS = tabs(canManage);
   const requested = String(parse(location.search).tab ?? '');
   const activeKey = TABS.some((t) => t.key === requested) ? requested : TABS[0].key;
 

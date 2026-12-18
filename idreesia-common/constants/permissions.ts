@@ -32,6 +32,7 @@ const Permissions = {
   HR_MANAGE_KARKUNS_SETUP_DATA: 'hr-karkuns-manage-setup-data',
   HR_KARKUNS_VIEW_TIME_ATTENDANCE: 'hr-karkuns-view-time-attendance',
   HR_KARKUNS_VIEW_AUDIT_LOGS: 'hr-karkuns-view-audit-logs',
+  HR_KARKUNS_VIEW_PERMISSIONS: 'hr-karkuns-view-permissions',
   HR_KARKUNS_MANAGE_PERMISSIONS: 'hr-karkuns-manage-permissions',
   HR_KARKUNS_VIEW_QMS: 'hr-karkuns-view-qms',
   HR_KARKUNS_MANAGE_QMS: 'hr-karkuns-manage-qms',
@@ -48,6 +49,7 @@ const Permissions = {
   MEHFIL_COORDINATION_MANAGE_VISITS: 'mehfil-coordination-manage-visits',
   MEHFIL_COORDINATION_VIEW_SETUP_DATA: 'mehfil-coordination-view-setup-data',
   MEHFIL_COORDINATION_MANAGE_SETUP_DATA: 'mehfil-coordination-manage-setup-data',
+  MEHFIL_COORDINATION_VIEW_PERMISSIONS: 'mehfil-coordination-view-permissions',
   MEHFIL_COORDINATION_MANAGE_PERMISSIONS: 'mehfil-coordination-manage-permissions',
 
   // ****************************************************************************************
@@ -78,6 +80,7 @@ const Permissions = {
   HR_USE_AI_ASSISTANT: 'hr-employees-use-ai-assistant',
 
   HR_EMPLOYEES_VIEW_AUDIT_LOGS: 'hr-employees-view-audit-logs',
+  HR_EMPLOYEES_VIEW_PERMISSIONS: 'hr-employees-view-permissions',
   HR_EMPLOYEES_MANAGE_PERMISSIONS: 'hr-employees-manage-permissions',
 
   // ****************************************************************************************
@@ -85,6 +88,7 @@ const Permissions = {
   // ****************************************************************************************
   SECURITY_MANAGE_SETUP_DATA: 'security-manage-setup-data',
   SECURITY_VIEW_AUDIT_LOGS: 'security-view-audit-logs',
+  SECURITY_VIEW_PERMISSIONS: 'security-view-permissions',
   SECURITY_MANAGE_PERMISSIONS: 'security-manage-permissions',
 
   SECURITY_VIEW_VISITORS: 'security-view-visitors',
@@ -163,6 +167,7 @@ const Permissions = {
 
   PURCHASING_VIEW_REPORTS: 'purchasing-view-reports',
   PURCHASING_VIEW_AUDIT_LOGS: 'purchasing-view-audit-logs',
+  PURCHASING_VIEW_PERMISSIONS: 'purchasing-view-permissions',
   PURCHASING_MANAGE_PERMISSIONS: 'purchasing-manage-permissions',
 
   // ****************************************************************************************

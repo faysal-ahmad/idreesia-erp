@@ -144,7 +144,7 @@ const sameKeySet = (a: string[], b: string[]) => {
 
 const Sidebar = ({ history }: SidebarProps) => {
   const { activeSubModuleName, setActiveSubModuleName } = useActiveModule();
-  const { canManagePermissions, canViewKarkuns, canViewSetupData, canViewVisits } =
+  const { canViewPermissions, canViewKarkuns, canViewSetupData, canViewVisits } =
     useMehfilCoordinationAccess();
   const [pathname, setPathname] = useState(history.location.pathname);
   const [openKeys, setOpenKeys] = useState<string[]>([]);
@@ -213,7 +213,7 @@ const Sidebar = ({ history }: SidebarProps) => {
     ...(canViewKarkuns ? [karkunsMenuItem] : []),
     ...(canViewVisits ? visitMenuItems : []),
     ...(canViewSetupData ? [setupMenuItem] : []),
-    ...(canManagePermissions ? [administrationMenuItem] : []),
+    ...(canViewPermissions ? [administrationMenuItem] : []),
   ];
 
   return (

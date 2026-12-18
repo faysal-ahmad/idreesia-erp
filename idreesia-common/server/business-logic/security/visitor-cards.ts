@@ -10,6 +10,8 @@ import {
 } from 'meteor/idreesia-common/constants/security';
 import { Random } from 'meteor/random';
 
+import { escapeRegExp } from 'meteor/idreesia-common/utilities/lodash';
+
 import { afterCommit } from 'meteor/idreesia-common/server/collections';
 import { People } from 'meteor/idreesia-common/server/collections/common';
 import {
@@ -40,6 +42,8 @@ export interface IssueVisitorCardParams {
   /** The booth issuing it; it must issue this type of card. */
   boothId: string;
   baggageDetails?: string | null;
+  /** Where the bags were put away; required on a baggage card. */
+  bagLocation?: string | null;
   vehicleType?: VehicleTypeValue | null;
   registrationNumber?: string | null;
   /** Optional base64 photo of the baggage or the vehicle. */
@@ -155,8 +159,31 @@ const trimToUndefined = (value?: string | null) => {
 };
 
 /**
+ * The outstanding baggage card whose bags are kept at a location of a booth, if any. A location
+ * holds one visitor's bags at a time, so there is at most one; locations match whatever their
+ * case and surrounding spaces.
+ */
+export async function findOutstandingCardByBagLocation(
+  boothId: string,
+  bagLocation?: string | null
+): Promise<VisitorCardDocument | null> {
+  const location = trimToUndefined(bagLocation);
+  if (!boothId || !location) return null;
+  return (
+    (await VisitorCards.findOneAsync({
+      boothId: { $eq: boothId },
+      cardType: VisitorCardTypes.BAGGAGE,
+      status: VisitorCardStatus.ISSUED,
+      bagLocation: { $regex: new RegExp(`^${escapeRegExp(location)}$`, 'i') },
+    })) ?? null
+  );
+}
+
+/**
  * Issues a baggage or parking card to a visitor; the card printed for them carries
- * its card number, and its _id as a QR code. Baggage details belong to baggage cards only; a vehicle
+ * its card number, and its _id as a QR code. Baggage details and the bag location belong to baggage
+ * cards only, and the location is required on them and must not already hold another outstanding
+ * card's bags at the booth; a vehicle
  * type is required on parking cards, and a registration number is only kept
  * for motorcycles and cars. Either card can also carry a photo of the baggage
  * or the vehicle, stored in object storage.
@@ -167,6 +194,7 @@ export async function issueVisitorCard(
 ): Promise<VisitorCardDocument> {
   const { visitorId, cardType, boothId } = params;
   const baggageDetails = trimToUndefined(params.baggageDetails);
+  const bagLocation = trimToUndefined(params.bagLocation);
   const registrationNumber = trimToUndefined(params.registrationNumber);
   const vehicleType = params.vehicleType ?? undefined;
   const imageData = params.imageData || undefined;
@@ -179,8 +207,11 @@ export async function issueVisitorCard(
     if (vehicleType || registrationNumber) {
       throw securityError('BAD_USER_INPUT', 'A baggage card has no vehicle details.');
     }
+    if (!bagLocation) {
+      throw securityError('BAD_USER_INPUT', 'Please enter where the bags are kept.');
+    }
   } else {
-    if (baggageDetails) {
+    if (baggageDetails || bagLocation) {
       throw securityError('BAD_USER_INPUT', 'A parking card has no baggage details.');
     }
     if (!vehicleType || !Object.values(VehicleTypes).includes(vehicleType)) {
@@ -200,6 +231,16 @@ export async function issueVisitorCard(
   }
 
   const boothCode = await requireIssuingBoothCode(boothId, CardBoothTypes[cardType]);
+
+  if (cardType === VisitorCardTypes.BAGGAGE) {
+    const holder = await findOutstandingCardByBagLocation(boothId, bagLocation);
+    if (holder) {
+      throw securityError(
+        'CONFLICT',
+        `${holder.bagLocation} already holds the bags of card ${holder.cardNumber ?? 'still outstanding'}.`
+      );
+    }
+  }
 
   let image: Buffer | undefined;
   if (imageData) {
@@ -227,7 +268,7 @@ export async function issueVisitorCard(
     boothId,
     cardNumber,
     ...(cardType === VisitorCardTypes.BAGGAGE
-      ? { baggageDetails }
+      ? { baggageDetails, bagLocation }
       : {
           vehicleType,
           registrationNumber: RegisteredVehicleTypes.includes(vehicleType as string)
@@ -249,6 +290,105 @@ export async function issueVisitorCard(
     { personId: visitorId, cardKind: cardType, cardId, cardNumber, boothId },
     user
   );
+
+  return (await VisitorCards.findOneAsync(cardId)) as VisitorCardDocument;
+}
+
+/** What can be added to an outstanding card after it was issued, when it isn't already set. */
+export interface CompleteVisitorCardParams {
+  /** Baggage cards only. */
+  bagLocation?: string | null;
+  /** Base64 photo of the baggage or the vehicle. */
+  imageData?: string | null;
+}
+
+/**
+ * Adds what was left out when an outstanding card was issued: the photo of the baggage or the
+ * vehicle, and a baggage card's location. Neither replaces one already set, and the location must
+ * be free at the card's booth, as when issuing. The caller names the type it expects, so that
+ * each type's permission only changes that type's cards.
+ */
+export async function completeVisitorCard(
+  cardId: string,
+  cardType: VisitorCardTypeValue,
+  params: CompleteVisitorCardParams,
+  user: UserRef
+): Promise<VisitorCardDocument> {
+  const bagLocation = trimToUndefined(params.bagLocation);
+  const imageData = params.imageData || undefined;
+
+  const card = await VisitorCards.findOneAsync({ _id: { $eq: cardId } });
+  if (!card || card.cardType !== cardType) {
+    throw securityError('NOT_FOUND', `${CardTypeNames[cardType]} card not found.`);
+  }
+  if (card.status !== VisitorCardStatus.ISSUED) {
+    throw securityError(
+      'CONFLICT',
+      `Only an outstanding ${CardTypeNames[cardType].toLowerCase()} card can be changed.`
+    );
+  }
+  if (!bagLocation && !imageData) {
+    throw securityError('BAD_USER_INPUT', 'There is nothing to add to the card.');
+  }
+  if (bagLocation && cardType !== VisitorCardTypes.BAGGAGE) {
+    throw securityError('BAD_USER_INPUT', 'Only a baggage card has a bag location.');
+  }
+  if (bagLocation && card.bagLocation) {
+    throw securityError('CONFLICT', 'This card already has a bag location.');
+  }
+  if (imageData && card.imageKey) {
+    throw securityError('CONFLICT', 'This card already has a photo.');
+  }
+  if (bagLocation) {
+    const holder = await findOutstandingCardByBagLocation(card.boothId ?? '', bagLocation);
+    if (holder) {
+      throw securityError(
+        'CONFLICT',
+        `${holder.bagLocation} already holds the bags of card ${holder.cardNumber ?? 'still outstanding'}.`
+      );
+    }
+  }
+
+  let image: Buffer | undefined;
+  if (imageData) {
+    try {
+      image = await decodeAndNormalizeImage(imageData);
+    } catch (error) {
+      throw securityError('BAD_USER_INPUT', (error as Error).message);
+    }
+  }
+  const imageKey = image
+    ? (await storeImage(StorageFolders.SecurityVisitorCardImages, cardId, image, 'image/jpeg'))
+        .imageKey
+    : undefined;
+
+  const now = new Date();
+  // Only while the card is still outstanding and what is added is still unset, so two operators
+  // can't both set it.
+  const updated = await VisitorCards.updateAsync(
+    {
+      _id: cardId,
+      status: VisitorCardStatus.ISSUED,
+      ...(bagLocation ? { bagLocation: { $exists: false } } : {}),
+      ...(imageKey ? { imageKey: { $exists: false } } : {}),
+    },
+    {
+      $set: {
+        ...(bagLocation ? { bagLocation } : {}),
+        ...(imageKey ? { imageKey } : {}),
+        updatedAt: now,
+        updatedBy: user._id,
+      },
+    }
+  );
+  if (!updated) {
+    // The photo was stored for nothing.
+    if (imageKey) await removeVisitorCardImageFiles([{ imageKey }]);
+    throw securityError(
+      'CONFLICT',
+      `This ${CardTypeNames[cardType].toLowerCase()} card was changed meanwhile. Please reload it.`
+    );
+  }
 
   return (await VisitorCards.findOneAsync(cardId)) as VisitorCardDocument;
 }

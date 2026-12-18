@@ -23,6 +23,7 @@ import {
 import { message } from '/imports/ui/antd-feedback';
 import { VisitorName } from '/imports/ui/modules/security/common/controls';
 import { useUserNameMap } from '/imports/ui/modules/security/common/hooks';
+import { baggageSummary } from '/imports/ui/modules/security/visitor-cards';
 import { SortableColumnHeader } from '/imports/ui/modules/helpers/controls';
 
 import ListFilter, { VisitorReportFilterChips } from './list-filter';
@@ -77,6 +78,7 @@ interface VisitorStay {
 interface VisitorCard {
   _id: string;
   baggageDetails?: string | null;
+  bagLocation?: string | null;
   vehicleType?: string | null;
   registrationNumber?: string | null;
   status?: string | null;
@@ -365,7 +367,7 @@ class List extends Component<ListProps, ListState> {
     render: (_text: unknown, record: VisitorRow) =>
       record.baggageCards.length === 0
         ? '—'
-        : record.baggageCards.map(card => this.renderCard(card, card.baggageDetails)),
+        : record.baggageCards.map(card => this.renderCard(card, baggageSummary(card))),
   });
 
   getParkingColumn = () => ({

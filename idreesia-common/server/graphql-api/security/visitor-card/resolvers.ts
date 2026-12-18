@@ -8,6 +8,8 @@ import { SecurityBooths, VisitorCards } from 'meteor/idreesia-common/server/coll
 import { findVisitorCardByNumber } from 'meteor/idreesia-common/server/business-logic/security/card-numbers';
 import {
   cancelVisitorCard,
+  completeVisitorCard,
+  findOutstandingCardByBagLocation,
   getPagedVisitorCards,
   getVisitorCardImageUrl,
   issueVisitorCard,
@@ -36,6 +38,9 @@ const resolvers: ResolverMap = {
     visitorCardById: async (obj, { _id }) => VisitorCards.findOneAsync({ _id: { $eq: _id } }),
 
     visitorCardByNumber: async (obj, { cardNumber }) => findVisitorCardByNumber(cardNumber),
+
+    visitorCardByBagLocation: async (obj, { boothId, bagLocation }) =>
+      findOutstandingCardByBagLocation(boothId, bagLocation),
 
     issuedVisitorCardsByVisitorId: async (obj, { visitorId }) =>
       VisitorCards.find(
@@ -66,9 +71,20 @@ const resolvers: ResolverMap = {
   },
 
   Mutation: {
-    issueBaggageCard: async (obj, { visitorId, boothId, baggageDetails, imageData }, { user }) =>
+    issueBaggageCard: async (
+      obj,
+      { visitorId, boothId, baggageDetails, bagLocation, imageData },
+      { user }
+    ) =>
       issueVisitorCard(
-        { visitorId, boothId, cardType: VisitorCardTypes.BAGGAGE, baggageDetails, imageData },
+        {
+          visitorId,
+          boothId,
+          cardType: VisitorCardTypes.BAGGAGE,
+          baggageDetails,
+          bagLocation,
+          imageData,
+        },
         user
       ),
 
@@ -110,6 +126,12 @@ const resolvers: ResolverMap = {
         cnicNumber: returnedToCnicNumber,
         imageData: returnedToImageData,
       }),
+
+    updateBaggageCard: async (obj, { _id, bagLocation, imageData }, { user }) =>
+      completeVisitorCard(_id, VisitorCardTypes.BAGGAGE, { bagLocation, imageData }, user),
+
+    updateParkingCard: async (obj, { _id, imageData }, { user }) =>
+      completeVisitorCard(_id, VisitorCardTypes.PARKING, { imageData }, user),
 
     cancelBaggageCard: async (obj, { _id }, { user }) =>
       cancelVisitorCard(_id, VisitorCardTypes.BAGGAGE, user),

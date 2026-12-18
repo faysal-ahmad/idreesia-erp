@@ -3588,6 +3588,7 @@ export type Mutation = {
   updateAppraisalTemplate?: Maybe<AppraisalTemplateType>;
   updateAttachment?: Maybe<Attachment>;
   updateAuditChecklist?: Maybe<AuditChecklistType>;
+  updateBaggageCard?: Maybe<VisitorCardType>;
   updateBenefitType?: Maybe<BenefitTypeType>;
   updateBonusLine?: Maybe<BonusLineType>;
   updateBonusRun?: Maybe<BonusRunType>;
@@ -3647,6 +3648,7 @@ export type Mutation = {
   updateNcr?: Maybe<NcrType>;
   updateNcrAction?: Maybe<NcrType>;
   updateOrgLocation?: Maybe<OrgLocationType>;
+  updateParkingCard?: Maybe<VisitorCardType>;
   updatePeopleTag?: Maybe<PeopleTagType>;
   updatePhysicalStore?: Maybe<PhysicalStore>;
   updatePurchaseForm?: Maybe<PurchaseForm>;
@@ -5701,6 +5703,7 @@ export type MutationHireEmployeeArgs = {
 
 
 export type MutationIssueBaggageCardArgs = {
+  bagLocation: Scalars['String']['input'];
   baggageDetails?: InputMaybe<Scalars['String']['input']>;
   boothId: Scalars['String']['input'];
   imageData?: InputMaybe<Scalars['String']['input']>;
@@ -7283,6 +7286,13 @@ export type MutationUpdateAuditChecklistArgs = {
 };
 
 
+export type MutationUpdateBaggageCardArgs = {
+  _id: Scalars['String']['input'];
+  bagLocation?: InputMaybe<Scalars['String']['input']>;
+  imageData?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type MutationUpdateBenefitTypeArgs = {
   _id: Scalars['String']['input'];
   isActive: Scalars['Boolean']['input'];
@@ -7811,6 +7821,12 @@ export type MutationUpdateOrgLocationArgs = {
   mehfilDetails?: InputMaybe<OrgLocationMehfilDetailsInput>;
   name: Scalars['String']['input'];
   parentId?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationUpdateParkingCardArgs = {
+  _id: Scalars['String']['input'];
+  imageData: Scalars['String']['input'];
 };
 
 
@@ -9988,11 +10004,13 @@ export enum Permission {
   HrApproveLoanWriteOffs = 'HR_APPROVE_LOAN_WRITE_OFFS',
   HrEmployeesManagePermissions = 'HR_EMPLOYEES_MANAGE_PERMISSIONS',
   HrEmployeesViewAuditLogs = 'HR_EMPLOYEES_VIEW_AUDIT_LOGS',
+  HrEmployeesViewPermissions = 'HR_EMPLOYEES_VIEW_PERMISSIONS',
   HrKarkunsApproveDocuments = 'HR_KARKUNS_APPROVE_DOCUMENTS',
   HrKarkunsManagePermissions = 'HR_KARKUNS_MANAGE_PERMISSIONS',
   HrKarkunsManageQms = 'HR_KARKUNS_MANAGE_QMS',
   HrKarkunsUseAiAssistant = 'HR_KARKUNS_USE_AI_ASSISTANT',
   HrKarkunsViewAuditLogs = 'HR_KARKUNS_VIEW_AUDIT_LOGS',
+  HrKarkunsViewPermissions = 'HR_KARKUNS_VIEW_PERMISSIONS',
   HrKarkunsViewQms = 'HR_KARKUNS_VIEW_QMS',
   HrKarkunsViewRestrictedCapa = 'HR_KARKUNS_VIEW_RESTRICTED_CAPA',
   HrKarkunsViewTimeAttendance = 'HR_KARKUNS_VIEW_TIME_ATTENDANCE',
@@ -10036,6 +10054,7 @@ export enum Permission {
   MehfilCoordinationManageSetupData = 'MEHFIL_COORDINATION_MANAGE_SETUP_DATA',
   MehfilCoordinationManageVisits = 'MEHFIL_COORDINATION_MANAGE_VISITS',
   MehfilCoordinationViewKarkuns = 'MEHFIL_COORDINATION_VIEW_KARKUNS',
+  MehfilCoordinationViewPermissions = 'MEHFIL_COORDINATION_VIEW_PERMISSIONS',
   MehfilCoordinationViewSetupData = 'MEHFIL_COORDINATION_VIEW_SETUP_DATA',
   MehfilCoordinationViewVisits = 'MEHFIL_COORDINATION_VIEW_VISITS',
   PurchasingApproveOrders = 'PURCHASING_APPROVE_ORDERS',
@@ -10056,6 +10075,7 @@ export enum Permission {
   PurchasingViewInvoices = 'PURCHASING_VIEW_INVOICES',
   PurchasingViewOrders = 'PURCHASING_VIEW_ORDERS',
   PurchasingViewPayments = 'PURCHASING_VIEW_PAYMENTS',
+  PurchasingViewPermissions = 'PURCHASING_VIEW_PERMISSIONS',
   PurchasingViewPettyCash = 'PURCHASING_VIEW_PETTY_CASH',
   PurchasingViewReceipts = 'PURCHASING_VIEW_RECEIPTS',
   PurchasingViewReports = 'PURCHASING_VIEW_REPORTS',
@@ -10085,6 +10105,7 @@ export enum Permission {
   SecurityViewEvents = 'SECURITY_VIEW_EVENTS',
   SecurityViewIncidents = 'SECURITY_VIEW_INCIDENTS',
   SecurityViewParkingReport = 'SECURITY_VIEW_PARKING_REPORT',
+  SecurityViewPermissions = 'SECURITY_VIEW_PERMISSIONS',
   SecurityViewQms = 'SECURITY_VIEW_QMS',
   SecurityViewRestrictedIncidents = 'SECURITY_VIEW_RESTRICTED_INCIDENTS',
   SecurityViewRestrictions = 'SECURITY_VIEW_RESTRICTIONS',
@@ -11388,6 +11409,7 @@ export type Query = {
   userTrustedDevices?: Maybe<Array<Maybe<TrustedDeviceType>>>;
   vendorById?: Maybe<Vendor>;
   vendorsByPhysicalStoreId?: Maybe<Array<Maybe<Vendor>>>;
+  visitorCardByBagLocation?: Maybe<VisitorCardType>;
   visitorCardById?: Maybe<VisitorCardType>;
   visitorCardByNumber?: Maybe<VisitorCardType>;
   visitorStayById?: Maybe<VisitorStayType>;
@@ -13491,6 +13513,12 @@ export type QueryVendorsByPhysicalStoreIdArgs = {
 };
 
 
+export type QueryVisitorCardByBagLocationArgs = {
+  bagLocation: Scalars['String']['input'];
+  boothId: Scalars['String']['input'];
+};
+
+
 export type QueryVisitorCardByIdArgs = {
   _id: Scalars['String']['input'];
 };
@@ -15306,6 +15334,7 @@ export type Vendor = {
 export type VisitorCardType = {
   __typename?: 'VisitorCardType';
   _id?: Maybe<Scalars['String']['output']>;
+  bagLocation?: Maybe<Scalars['String']['output']>;
   baggageDetails?: Maybe<Scalars['String']['output']>;
   boothId?: Maybe<Scalars['String']['output']>;
   boothName?: Maybe<Scalars['String']['output']>;

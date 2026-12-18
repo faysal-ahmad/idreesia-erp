@@ -4,7 +4,7 @@ import gql from 'graphql-tag';
 export default gql`
 extend type Query {
   hrEmployeesUserGroups: [HrUserGroup]
-    @checkPermissions(permissions: [HR_EMPLOYEES_MANAGE_PERMISSIONS])
+    @checkPermissions(permissions: [HR_EMPLOYEES_VIEW_PERMISSIONS, HR_EMPLOYEES_MANAGE_PERMISSIONS])
 }
 
 extend type Mutation {

@@ -124,6 +124,10 @@ export const HrKarkunsPermissionsData: PermissionNode = {
       key: PermissionConstants.HR_KARKUNS_VIEW_AUDIT_LOGS,
     },
     {
+      title: 'View HR - Karkuns Permissions',
+      key: PermissionConstants.HR_KARKUNS_VIEW_PERMISSIONS,
+    },
+    {
       title: 'Manage HR - Karkuns Permissions',
       key: PermissionConstants.HR_KARKUNS_MANAGE_PERMISSIONS,
     },
@@ -251,6 +255,10 @@ export const MehfilCoordinationPermissionsData: PermissionNode = {
       key: 'module-mehfil-coordination-administration',
       children: [
         {
+          title: 'View Mehfil Coordination Permissions',
+          key: PermissionConstants.MEHFIL_COORDINATION_VIEW_PERMISSIONS,
+        },
+        {
           title: 'Manage Mehfil Coordination Permissions',
           key: PermissionConstants.MEHFIL_COORDINATION_MANAGE_PERMISSIONS,
         },
@@ -266,6 +274,10 @@ export const HrEmployeesPermissionsData: PermissionNode = {
     {
       title: 'View Audit Logs',
       key: PermissionConstants.HR_EMPLOYEES_VIEW_AUDIT_LOGS,
+    },
+    {
+      title: 'View HR - Employees Permissions',
+      key: PermissionConstants.HR_EMPLOYEES_VIEW_PERMISSIONS,
     },
     {
       title: 'Manage HR - Employees Permissions',
@@ -567,6 +579,10 @@ export const SecurityPermissionsData: PermissionNode = {
       key: 'module-security-administration',
       children: [
         {
+          title: 'View Security Permissions',
+          key: PermissionConstants.SECURITY_VIEW_PERMISSIONS,
+        },
+        {
           title: 'Manage Security Permissions',
           key: PermissionConstants.SECURITY_MANAGE_PERMISSIONS,
         },
@@ -692,6 +708,7 @@ export const PurchasingPermissionsData: PermissionNode = {
       key: 'module-purchasing-administration',
       children: [
         purchasingLeaf('View Audit Logs', PermissionConstants.PURCHASING_VIEW_AUDIT_LOGS),
+        purchasingLeaf('View Purchasing Permissions', PermissionConstants.PURCHASING_VIEW_PERMISSIONS),
         purchasingLeaf('Manage Purchasing Permissions', PermissionConstants.PURCHASING_MANAGE_PERMISSIONS),
       ],
     },

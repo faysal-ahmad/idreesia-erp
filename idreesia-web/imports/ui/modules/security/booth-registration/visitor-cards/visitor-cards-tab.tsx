@@ -3,6 +3,7 @@ import { useMutation, useQuery } from '@apollo/client/react';
 import dayjs from 'dayjs';
 import { Button, Image, Pagination, Popconfirm, Space, Table, Tag, Tooltip } from 'antd';
 import {
+  EditOutlined,
   PlusCircleOutlined,
   PrinterOutlined,
   RollbackOutlined,
@@ -33,6 +34,7 @@ import {
   type PrintedCardData,
   type PrintedCardVisitor,
 } from '/imports/ui/modules/security/visitor-cards';
+import EditCardModal, { canCompleteCard, type EditableCard } from './edit-card-modal';
 import IssueCardModal from './issue-card-modal';
 import ReturnCardModal from './return-card-modal';
 
@@ -53,13 +55,15 @@ interface Props {
 }
 
 // One kind of card for one visitor: every one they've been issued, outstanding ones first,
-// with issuing, printing, returning and cancelling for those allowed to.
+// with issuing, printing, completing, returning and cancelling for those allowed to.
 const VisitorCardsTab = ({ visitorId, visitorName, cardType }: Props) => {
   const isBaggage = cardType === VisitorCardTypes.BAGGAGE;
   const kind = isBaggage ? 'Baggage' : 'Parking';
   const [issuing, setIssuing] = useState(false);
   // The card being returned, in its dialog.
   const [returningId, setReturningId] = useState<string | null>(null);
+  // The card being given what it was issued without, in its dialog.
+  const [editing, setEditing] = useState<EditableCard | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(20);
   const [printing, setPrinting] = useState<{
@@ -68,7 +72,7 @@ const VisitorCardsTab = ({ visitorId, visitorName, cardType }: Props) => {
   } | null>(null);
   const canIssueBaggageCard = useCanIssueBaggageCard();
   const canIssueParkingCard = useCanIssueParkingCard();
-  // The same permission issues, prints, returns and cancels a type of card.
+  // The same permission issues, prints, completes, returns and cancels a type of card.
   const canManage = isBaggage ? canIssueBaggageCard : canIssueParkingCard;
 
   const { data, loading } = useQuery(PAGED_VISITOR_CARDS_BY_VISITOR_ID, {
@@ -108,6 +112,17 @@ const VisitorCardsTab = ({ visitorId, visitorName, cardType }: Props) => {
   };
 
   const columns = [
+    // Where the bags were put away; only baggage cards have one.
+    ...(isBaggage
+      ? [
+          {
+            title: 'Location',
+            key: 'bagLocation',
+            width: 160,
+            render: (_: unknown, card: VisitorCard) => card.bagLocation,
+          },
+        ]
+      : []),
     {
       title: isBaggage ? 'Baggage Details' : 'Vehicle',
       key: 'details',
@@ -195,10 +210,21 @@ const VisitorCardsTab = ({ visitorId, visitorName, cardType }: Props) => {
       ? [
           {
             key: 'action',
-            width: 120,
+            width: 150,
             render: (_: unknown, card: VisitorCard) =>
               card.status === VisitorCardStatus.ISSUED ? (
                 <Space size={4}>
+                  {/* Only while it lacks something it can still be given. */}
+                  {canCompleteCard(cardType, card) ? (
+                    <Tooltip title="Edit">
+                      <Button
+                        size="small"
+                        icon={<EditOutlined />}
+                        aria-label="Edit"
+                        onClick={() => setEditing(card)}
+                      />
+                    </Tooltip>
+                  ) : null}
                   <Tooltip title="Print Card">
                     <Button
                       size="small"
@@ -289,6 +315,9 @@ const VisitorCardsTab = ({ visitorId, visitorName, cardType }: Props) => {
             setPrinting({ card, visitor });
           }}
         />
+      ) : null}
+      {editing ? (
+        <EditCardModal cardType={cardType} card={editing} onClose={() => setEditing(null)} />
       ) : null}
       {returningId ? (
         <ReturnCardModal

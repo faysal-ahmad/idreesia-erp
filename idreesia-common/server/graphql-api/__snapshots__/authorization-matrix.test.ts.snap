@@ -5171,6 +5171,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.updateBaggageCard": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_ISSUE_BAGGAGE_CARD",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.updateBenefitType": [
     {
       "args": {
@@ -5739,6 +5749,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "ADMIN_MANAGE_ORG_LOCATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateParkingCard": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_ISSUE_PARKING_CARD",
         ],
       },
       "directive": "checkPermissions",
@@ -8244,6 +8264,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "HR_EMPLOYEES_VIEW_PERMISSIONS",
           "HR_EMPLOYEES_MANAGE_PERMISSIONS",
         ],
       },
@@ -8254,6 +8275,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "HR_EMPLOYEES_VIEW_PERMISSIONS",
           "HR_EMPLOYEES_MANAGE_PERMISSIONS",
         ],
       },
@@ -8639,6 +8661,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "HR_KARKUNS_VIEW_PERMISSIONS",
           "HR_KARKUNS_MANAGE_PERMISSIONS",
         ],
       },
@@ -8649,6 +8672,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "HR_KARKUNS_VIEW_PERMISSIONS",
           "HR_KARKUNS_MANAGE_PERMISSIONS",
         ],
       },
@@ -9016,6 +9040,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "MEHFIL_COORDINATION_VIEW_PERMISSIONS",
           "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
         ],
       },
@@ -9026,6 +9051,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "MEHFIL_COORDINATION_VIEW_PERMISSIONS",
           "MEHFIL_COORDINATION_MANAGE_PERMISSIONS",
         ],
       },
@@ -10666,6 +10692,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "PURCHASING_VIEW_PERMISSIONS",
           "PURCHASING_MANAGE_PERMISSIONS",
         ],
       },
@@ -10793,6 +10820,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "PURCHASING_VIEW_PERMISSIONS",
           "PURCHASING_MANAGE_PERMISSIONS",
         ],
       },
@@ -11245,6 +11273,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "SECURITY_VIEW_PERMISSIONS",
           "SECURITY_MANAGE_PERMISSIONS",
         ],
       },
@@ -11397,6 +11426,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
+          "SECURITY_VIEW_PERMISSIONS",
           "SECURITY_MANAGE_PERMISSIONS",
         ],
       },
@@ -11692,6 +11722,18 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "returnType": "list",
       },
       "directive": "checkStoreAccess",
+    },
+  ],
+  "Query.visitorCardByBagLocation": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_VIEW_VISITORS",
+          "SECURITY_CREATE_VISITORS",
+          "SECURITY_EDIT_VISITORS",
+        ],
+      },
+      "directive": "checkPermissions",
     },
   ],
   "Query.visitorCardById": [

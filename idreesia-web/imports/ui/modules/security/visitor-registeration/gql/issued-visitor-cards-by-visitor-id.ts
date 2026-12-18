@@ -15,6 +15,7 @@ const ISSUED_VISITOR_CARDS_BY_VISITOR_ID: TypedDocumentNode<
       visitorId
       cardType
       baggageDetails
+      bagLocation
       vehicleType
       registrationNumber
       status

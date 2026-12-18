@@ -66,7 +66,8 @@ export const HrKarkunsPermissionCatalog: HrPermissionGroup[] = [
     featureName: 'Administration',
     permissions: [
       { key: Permissions.HR_KARKUNS_VIEW_AUDIT_LOGS, name: 'View Audit Logs', description: 'The Audit Logs page' },
-      { key: Permissions.HR_KARKUNS_MANAGE_PERMISSIONS, name: 'Manage Permissions', description: 'See who holds each HR - Karkuns permission, and add or remove users and groups' },
+      { key: Permissions.HR_KARKUNS_VIEW_PERMISSIONS, name: 'View Permissions', description: 'See who holds each HR - Karkuns permission, and the user groups and their members' },
+      { key: Permissions.HR_KARKUNS_MANAGE_PERMISSIONS, name: 'Manage Permissions', description: 'Everything in View Permissions, plus add or remove users, groups and committees, and manage the user groups' },
     ],
   },
 ];
@@ -132,7 +133,8 @@ export const HrEmployeesPermissionCatalog: HrPermissionGroup[] = [
     featureName: 'Administration',
     permissions: [
       { key: Permissions.HR_EMPLOYEES_VIEW_AUDIT_LOGS, name: 'View Audit Logs', description: 'The Audit Logs page' },
-      { key: Permissions.HR_EMPLOYEES_MANAGE_PERMISSIONS, name: 'Manage Permissions', description: 'See who holds each HR - Employees permission, and add or remove users and groups' },
+      { key: Permissions.HR_EMPLOYEES_VIEW_PERMISSIONS, name: 'View Permissions', description: 'See who holds each HR - Employees permission, and the user groups and their members' },
+      { key: Permissions.HR_EMPLOYEES_MANAGE_PERMISSIONS, name: 'Manage Permissions', description: 'Everything in View Permissions, plus add or remove users, groups and committees, and manage the user groups' },
     ],
   },
 ];

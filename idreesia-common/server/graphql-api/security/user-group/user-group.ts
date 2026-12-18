@@ -17,7 +17,7 @@ type SecurityUserGroup {
 
 extend type Query {
   securityUserGroups: [SecurityUserGroup]
-    @checkPermissions(permissions: [SECURITY_MANAGE_PERMISSIONS])
+    @checkPermissions(permissions: [SECURITY_VIEW_PERMISSIONS, SECURITY_MANAGE_PERMISSIONS])
 }
 
 extend type Mutation {

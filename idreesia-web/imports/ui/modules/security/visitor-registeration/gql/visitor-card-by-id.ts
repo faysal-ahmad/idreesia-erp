@@ -17,6 +17,7 @@ const VISITOR_CARD_BY_ID: TypedDocumentNode<VisitorCardByIdQuery, VisitorCardByI
         boothName
         cardNumber
         baggageDetails
+        bagLocation
         vehicleType
         registrationNumber
         imageUrl

@@ -11,6 +11,7 @@ import {
 } from 'meteor/idreesia-common/constants/security';
 import { Formats } from 'meteor/idreesia-common/constants';
 import { useUserNameMap } from '/imports/ui/modules/security/common/hooks';
+import { baggageSummary } from '/imports/ui/modules/security/visitor-cards';
 
 import { ISSUED_VISITOR_CARDS_BY_VISITOR_ID } from '/imports/ui/modules/security/visitor-registeration/gql';
 
@@ -36,7 +37,7 @@ const IssuedCardList = ({ visitorId }: Props) => {
       {cards.map(card => {
         const isBaggage = card.cardType === VisitorCardTypes.BAGGAGE;
         const details = isBaggage
-          ? card.baggageDetails
+          ? baggageSummary(card)
           : [VehicleTypeNames[card.vehicleType as VehicleTypeValue], card.registrationNumber]
               .filter(Boolean)
               .join(' · ');

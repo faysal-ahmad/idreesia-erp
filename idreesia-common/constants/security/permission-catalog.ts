@@ -105,7 +105,8 @@ const SecurityPermissionCatalog: SecurityPermissionGroup[] = [
     permissions: [
       { key: Permissions.SECURITY_MANAGE_SETUP_DATA, name: 'Manage Setup Data', description: 'Manage Security setup data, including incident categories and security areas' },
       { key: Permissions.SECURITY_VIEW_AUDIT_LOGS, name: 'View Audit Logs', description: 'The Audit Logs page' },
-      { key: Permissions.SECURITY_MANAGE_PERMISSIONS, name: 'Manage Security Permissions', description: 'See who holds each Security permission, and add or remove users and groups' },
+      { key: Permissions.SECURITY_VIEW_PERMISSIONS, name: 'View Permissions', description: 'See who holds each Security permission, and the user groups and their members' },
+      { key: Permissions.SECURITY_MANAGE_PERMISSIONS, name: 'Manage Permissions', description: 'Everything in View Permissions, plus add or remove users, groups and committees, and manage the user groups' },
     ],
   },
 ];

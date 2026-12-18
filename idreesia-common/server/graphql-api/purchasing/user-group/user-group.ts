@@ -17,7 +17,7 @@ type PurchasingUserGroup {
 
 extend type Query {
   purchasingUserGroups: [PurchasingUserGroup]
-    @checkPermissions(permissions: [PURCHASING_MANAGE_PERMISSIONS])
+    @checkPermissions(permissions: [PURCHASING_VIEW_PERMISSIONS, PURCHASING_MANAGE_PERMISSIONS])
 }
 
 extend type Mutation {

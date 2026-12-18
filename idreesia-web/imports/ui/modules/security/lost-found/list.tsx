@@ -34,8 +34,10 @@ import {
 import type { PagedSecurityLostFoundItemsQuery } from 'meteor/idreesia-common/types/client-operations';
 import { ALL_SECURITY_EVENTS } from '/imports/ui/modules/security/events/gql';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { default as paths } from '../submodule-paths';
+import LostFoundHelp from './list-help';
 import { ALL_SECURITY_AREAS } from '../incidents/setup-gql';
 import { PAGED_SECURITY_LOST_FOUND_ITEMS } from './gql';
 import LostFoundItemModal from './item-modal';
@@ -86,6 +88,7 @@ const toDateVariable = (value: string) =>
 /** Incidents & Quality → Lost & Found: what was lost, what was found, and what went back. */
 const LostFoundList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['Security', 'Incidents & Quality', 'Lost & Found']);
+  usePageHelp(<LostFoundHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManage } = useSecurityLostFoundAccess();
   const [filterForm] = Form.useForm<FilterFormValues>();

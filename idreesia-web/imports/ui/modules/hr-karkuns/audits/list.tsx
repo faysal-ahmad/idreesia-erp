@@ -28,12 +28,14 @@ import {
 import type { PagedHrKarkunAuditsQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { useAllMSDuties } from '../common/hooks';
 import { formatQmsDate, useKarkunQmsAccess } from '../common/qms/qms-display';
 import KarkunAuditModal from './audit-modal';
 import { KarkunAuditStatusTag } from './audit-tags';
 import { ALL_HR_KARKUN_AUDIT_CHECKLISTS, PAGED_HR_KARKUN_AUDITS } from './gql';
+import KarkunAuditsHelp from './list-help';
 
 type AuditRow = NonNullable<
   NonNullable<NonNullable<PagedHrKarkunAuditsQuery['pagedHrKarkunAudits']>['data']>[number]
@@ -62,6 +64,7 @@ const statusLabel = (status: string) =>
 /** Quality → Audits: duty readiness audits and what they found. */
 const KarkunAuditsList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Karkuns', 'Quality', 'Audits']);
+  usePageHelp(<KarkunAuditsHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageCapa } = useKarkunQmsAccess();
   const { allMSDuties } = useAllMSDuties();

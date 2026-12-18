@@ -31,8 +31,10 @@ import {
 } from 'meteor/idreesia-common/constants/security';
 import type { PagedSecurityRestrictionsQuery } from 'meteor/idreesia-common/types/client-operations';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { default as paths } from '../submodule-paths';
+import RestrictionsHelp from './list-help';
 import { PAGED_SECURITY_RESTRICTIONS } from './gql';
 import {
   RestrictionStateTag,
@@ -67,6 +69,7 @@ const formItemLayout = {
 /** Incidents & Quality → Ban / Watch List: who may not come in, and who is watched. */
 const RestrictionsList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['Security', 'Incidents & Quality', 'Ban / Watch List']);
+  usePageHelp(<RestrictionsHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManage } = useSecurityRestrictionAccess();
   const [filterForm] = Form.useForm<FilterFormValues>();

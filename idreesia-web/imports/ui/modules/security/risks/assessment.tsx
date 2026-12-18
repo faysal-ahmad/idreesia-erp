@@ -9,6 +9,7 @@ import { message } from '/imports/ui/antd-feedback';
 import { useBreadcrumbs, useQueryParams } from 'meteor/idreesia-common/hooks/common';
 import type { SecurityEventRiskAssessmentQuery } from 'meteor/idreesia-common/types/client-operations';
 import { ALL_SECURITY_EVENTS } from '/imports/ui/modules/security/events/gql';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { default as paths } from '../submodule-paths';
 import { useSecurityIncidentAccess } from '../incidents/incident-display';
@@ -19,6 +20,7 @@ import {
 } from './gql';
 import RiskModal from './risk-modal';
 import { RiskLevelTag, RiskStatusTag, useSecurityQmsAccess } from './qms-display';
+import RiskAssessmentHelp from './assessment-help';
 
 type Assessment = NonNullable<SecurityEventRiskAssessmentQuery['securityEventRiskAssessment']>;
 type RiskRow = NonNullable<NonNullable<Assessment['risks']>[number]>;
@@ -29,6 +31,7 @@ type RiskRow = NonNullable<NonNullable<Assessment['risks']>[number]>;
  */
 const RiskAssessment = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['Security', 'Incidents & Quality', 'Pre-event Assessment']);
+  usePageHelp(<RiskAssessmentHelp />);
   const { canManageRisks } = useSecurityQmsAccess();
   const { canView: canViewIncidents } = useSecurityIncidentAccess();
   const [adding, setAdding] = useState(false);

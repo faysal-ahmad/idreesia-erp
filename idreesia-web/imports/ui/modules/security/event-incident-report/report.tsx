@@ -11,6 +11,7 @@ import type { SecurityEventIncidentReportQuery } from 'meteor/idreesia-common/ty
 import { downloadReport } from 'meteor/idreesia-common/utilities';
 import { ALL_SECURITY_EVENTS } from '/imports/ui/modules/security/events/gql';
 import { useUserNameMap } from '/imports/ui/modules/security/common/hooks/use-user-name-map';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { default as paths } from '../submodule-paths';
 import {
@@ -21,6 +22,7 @@ import {
   useSecurityIncidentAccess,
 } from '../incidents/incident-display';
 import { SECURITY_EVENT_INCIDENT_REPORT, UPDATE_SECURITY_EVENT_LESSONS_LEARNED } from './gql';
+import EventIncidentReportHelp from './report-help';
 
 type Report = NonNullable<SecurityEventIncidentReportQuery['securityEventIncidentReport']>;
 type CountRow = NonNullable<NonNullable<Report['byCategory']>[number]>;
@@ -57,6 +59,7 @@ const CountTable = ({ title, rows }: { title: string; rows: CountRow[] }) => {
 /** Incidents & Quality → Event Incident Report: one event's incidents in figures. */
 const EventIncidentReport = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['Security', 'Incidents & Quality', 'Event Incident Report']);
+  usePageHelp(<EventIncidentReportHelp />);
   const { canManage } = useSecurityIncidentAccess();
   const { queryParams, setPageParams } = useQueryParams({
     history,

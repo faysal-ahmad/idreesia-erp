@@ -34,6 +34,7 @@ import type { PagedSecurityInspectionsQuery } from 'meteor/idreesia-common/types
 import { ALL_SECURITY_EVENTS } from '/imports/ui/modules/security/events/gql';
 import ALL_SECURITY_BOOTHS from '/imports/ui/modules/security/setup/security-booths/gql/all-security-booths';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { default as paths } from '../submodule-paths';
 import { ALL_SECURITY_AREAS } from '../incidents/setup-gql';
@@ -41,6 +42,7 @@ import { formatIncidentDate } from '../incidents/incident-display';
 import { InspectionStatusTag, qmsPlace, useSecurityQmsAccess } from '../risks/qms-display';
 import { ALL_SECURITY_INSPECTION_CHECKLISTS, PAGED_SECURITY_INSPECTIONS } from './gql';
 import InspectionModal from './inspection-modal';
+import InspectionsHelp from './list-help';
 
 type InspectionRow = NonNullable<
   NonNullable<NonNullable<PagedSecurityInspectionsQuery['pagedSecurityInspections']>['data']>[number]
@@ -102,6 +104,7 @@ const formItemLayout = {
 /** Incidents & Quality → Inspections: booth and area checks against a checklist. */
 const InspectionsList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['Security', 'Incidents & Quality', 'Inspections']);
+  usePageHelp(<InspectionsHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageInspections } = useSecurityQmsAccess();
   const [filterForm] = Form.useForm<FilterFormValues>();

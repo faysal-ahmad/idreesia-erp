@@ -16,10 +16,12 @@ import { useBreadcrumbs, useQueryParams } from 'meteor/idreesia-common/hooks/com
 import type { HrKarkunQmsDashboardQuery } from 'meteor/idreesia-common/types/client-operations';
 import { downloadReport } from 'meteor/idreesia-common/utilities';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { useAllMSDuties } from '../common/hooks';
 import { formatQmsDate } from '../common/qms/qms-display';
 import { HR_KARKUN_QMS_DASHBOARD } from './gql';
+import KarkunQmsDashboardHelp from './qms-dashboard-help';
 
 type Dashboard = NonNullable<HrKarkunQmsDashboardQuery['hrKarkunQmsDashboard']>;
 type DutyRow = NonNullable<NonNullable<Dashboard['perDuty']>[number]>;
@@ -79,6 +81,7 @@ const StatTile = ({ tile }: { tile: Tile }) => {
 /** Quality → Dashboard: the key karkun quality figures and what needs attention now. */
 const KarkunQmsDashboard = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Karkuns', 'Quality', 'Dashboard']);
+  usePageHelp(<KarkunQmsDashboardHelp />);
   const { allMSDuties } = useAllMSDuties();
   const { queryParams, setPageParams } = useQueryParams({
     history,

@@ -47,6 +47,7 @@ import {
 } from '/imports/ui/modules/helpers/controls';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
 import { useUserNameMap } from '/imports/ui/modules/security/common/hooks/use-user-name-map';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { default as paths } from '../submodule-paths';
 import SecurityFilesPanel from './files-panel';
@@ -87,6 +88,7 @@ import {
   useSecurityIncidentAccess,
 } from './incident-display';
 import IncidentModal from './incident-modal';
+import IncidentViewHelp from './incident-view-help';
 import IncidentPersonModal, { type IncidentPersonValues } from './person-modal';
 import RestrictionModal, { type RestrictionPrefill } from '../restrictions/restriction-modal';
 import { useSecurityRestrictionAccess } from '../restrictions/restriction-display';
@@ -220,6 +222,7 @@ const IncidentView = ({ match, history }: Props) => {
     'Incidents',
     incident?.incidentNo ? `${incident.incidentNo}: ${incident.title ?? ''}` : 'Incident',
   ]);
+  usePageHelp(<IncidentViewHelp />);
 
   if (loading) {
     return (

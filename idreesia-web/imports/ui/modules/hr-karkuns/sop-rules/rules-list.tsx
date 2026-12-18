@@ -39,6 +39,7 @@ import type {
   HrKarkunSopRulesQuery,
 } from 'meteor/idreesia-common/types/client-operations';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
 
 import { HR_KARKUN_AI_STATUS } from '../common/ai/gql';
@@ -58,6 +59,7 @@ import ProposalsModal from './proposals-modal';
 import RuleModal, { type EditableRule } from './rule-modal';
 import { KarkunSopRuleStatusTag, describeRuleCheck } from './sop-tags';
 import { useNameLookups } from './use-name-lookups';
+import KarkunSopRulesHelp from './rules-list-help';
 
 type RuleRow = NonNullable<NonNullable<HrKarkunSopRulesQuery['hrKarkunSopRules']>[number]>;
 type Proposals = NonNullable<
@@ -79,6 +81,7 @@ const formItemLayout = {
 /** Quality → SOP Rules: checkable rules taken from SOPs, approved, and checked every night. */
 const SopRulesList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Karkuns', 'Quality', 'SOP Rules']);
+  usePageHelp(<KarkunSopRulesHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageDocuments: canManage, canApproveDocuments: canApprove } = useKarkunQmsAccess();
   const { documents, names } = useNameLookups();

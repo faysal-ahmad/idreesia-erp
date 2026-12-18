@@ -16,6 +16,10 @@ When creating or updating any UI in `idreesia-web` (list pages, edit/new form pa
 
 When creating or updating any UI in `idreesia-mobile` (screens, modules/features, navigation, forms, lists, CSS), read and follow `docs/ui-design-guidelines/mobile-ui-design-guidelines.md` first. It defines the module → feature structure, the `Page` shell and status states, page templates, the theme rules, and anti-patterns to avoid.
 
+## Page help must stay current
+
+Pages that call `usePageHelp(...)` (every page under Quality in HR - Employees and HR - Karkuns, every page under Incidents & Quality in Security, and more over time) show a Help panel written in a `*-help.tsx` file next to the page. Whenever a change alters what a page does, including server or business-logic changes whose effects show up on other pages, update the affected `*-help.tsx` files in the same change. Help is information only: no links. See "Page help" in `docs/ui-design-guidelines/ui-design-guidelines.md`.
+
 ## API design guidelines
 
 When writing or changing backend code (anything under `idreesia-common/server`: collections, business logic, GraphQL schema and resolvers, data loaders, or the REST endpoints in `idreesia-web/imports/startup/server`), read and follow `docs/api-design-guidelines.md` first. It defines the layering (collections → business logic → API), what counts as business logic, thin resolvers, authorization, schema conventions, testing, and anti-patterns to avoid.

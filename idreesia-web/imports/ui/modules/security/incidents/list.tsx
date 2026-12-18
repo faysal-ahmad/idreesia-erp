@@ -36,6 +36,7 @@ import type { PagedSecurityIncidentsQuery } from 'meteor/idreesia-common/types/c
 import { ALL_SECURITY_EVENTS } from '/imports/ui/modules/security/events/gql';
 import ALL_SECURITY_BOOTHS from '/imports/ui/modules/security/setup/security-booths/gql/all-security-booths';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { default as paths } from '../submodule-paths';
 import { PAGED_SECURITY_INCIDENTS } from './gql';
@@ -47,6 +48,7 @@ import {
   useSecurityIncidentAccess,
 } from './incident-display';
 import IncidentModal from './incident-modal';
+import IncidentsHelp from './list-help';
 import { ALL_SECURITY_AREAS, ALL_SECURITY_INCIDENT_CATEGORIES } from './setup-gql';
 
 type IncidentRow = NonNullable<
@@ -121,6 +123,7 @@ const toDateVariable = (value: string) =>
 /** Incidents & Quality → Incidents: everything reported, and where each stands. */
 const IncidentsList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['Security', 'Incidents & Quality', 'Incidents']);
+  usePageHelp(<IncidentsHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canReport, canViewRestricted } = useSecurityIncidentAccess();
   const [filterForm] = Form.useForm<FilterFormValues>();

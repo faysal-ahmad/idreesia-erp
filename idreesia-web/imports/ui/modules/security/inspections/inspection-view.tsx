@@ -34,6 +34,7 @@ import {
 import type { SecurityInspectionByIdQuery } from 'meteor/idreesia-common/types/client-operations';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
 import { useUserNameMap } from '/imports/ui/modules/security/common/hooks/use-user-name-map';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { default as paths } from '../submodule-paths';
 import SecurityFilesPanel from '../incidents/files-panel';
@@ -58,6 +59,7 @@ import {
   START_SECURITY_INSPECTION,
 } from './gql';
 import InspectionModal from './inspection-modal';
+import InspectionViewHelp from './inspection-view-help';
 
 type Props = RouteComponentProps<{ inspectionId: string }>;
 type Inspection = NonNullable<SecurityInspectionByIdQuery['securityInspectionById']>;
@@ -109,6 +111,7 @@ const InspectionView = ({ match, history }: Props) => {
     'Inspections',
     inspection?.inspectionNo ?? 'Inspection',
   ]);
+  usePageHelp(<InspectionViewHelp />);
 
   if (loading) {
     return (

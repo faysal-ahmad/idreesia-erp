@@ -36,6 +36,7 @@ import {
 } from '/imports/ui/modules/helpers/controls';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import HrFilesPanel from '../common/qms/files-panel';
 import {
@@ -61,6 +62,7 @@ import {
   UPDATE_APPRAISAL,
   appraisalReviewerSource,
 } from './gql';
+import AppraisalViewHelp from './appraisal-view-help';
 
 type Props = RouteComponentProps<{ appraisalId: string }>;
 type Appraisal = NonNullable<AppraisalByIdQuery['appraisalById']>;
@@ -121,6 +123,7 @@ const AppraisalView = ({ match, history }: Props) => {
     'Appraisals',
     personName ? `${personName}, ${appraisal?.templateName ?? ''}` : 'Appraisal',
   ]);
+  usePageHelp(<AppraisalViewHelp />);
 
   const status = appraisal?.status;
   const canEdit = canManageAppraisals && status === AppraisalStatus.DRAFT;

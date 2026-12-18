@@ -52,6 +52,60 @@ body {
   min-width: 0;
 }
 
+/* Breadcrumbs with the page's Help button at the right. 11px + 32px + 11px
+   keeps the old 16px + 22px + 16px breadcrumb height on every page. */
+.page-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+  margin: 11px 0;
+}
+
+.page-help-button.ant-btn {
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(22, 119, 255, 0.35);
+}
+
+.page-help-panel {
+  width: 480px;
+  max-width: calc(100vw - 48px);
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 4px 4px 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #344054;
+}
+
+.page-help-section + .page-help-section {
+  margin-top: 14px;
+}
+
+.page-help-section-title {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #667085;
+}
+
+.page-help-section-body p {
+  margin: 0 0 6px;
+}
+
+.page-help-section-body ul,
+.page-help-section-body ol {
+  margin: 0 0 6px;
+  padding-left: 20px;
+}
+
+.page-help-section-body li + li {
+  margin-top: 3px;
+}
+
 .app-shell-sidebar.ant-layout-sider {
   background: #fff;
 }

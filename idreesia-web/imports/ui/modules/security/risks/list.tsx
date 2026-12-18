@@ -33,6 +33,7 @@ import {
 import type { PagedSecurityRisksQuery } from 'meteor/idreesia-common/types/client-operations';
 import { ALL_SECURITY_EVENTS } from '/imports/ui/modules/security/events/gql';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { default as paths } from '../submodule-paths';
 import { ALL_SECURITY_AREAS } from '../incidents/setup-gql';
@@ -40,6 +41,7 @@ import { formatIncidentDate } from '../incidents/incident-display';
 import { PAGED_SECURITY_RISKS } from './gql';
 import RiskModal from './risk-modal';
 import { RiskLevelTag, RiskStatusTag, qmsPlace, useSecurityQmsAccess } from './qms-display';
+import RisksHelp from './list-help';
 
 type RiskRow = NonNullable<
   NonNullable<NonNullable<PagedSecurityRisksQuery['pagedSecurityRisks']>['data']>[number]
@@ -65,6 +67,7 @@ const formItemLayout = {
 /** Incidents & Quality → Risk Register: what could go wrong, how badly, and what is done about it. */
 const RisksList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['Security', 'Incidents & Quality', 'Risk Register']);
+  usePageHelp(<RisksHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageRisks } = useSecurityQmsAccess();
   const [filterForm] = Form.useForm<FilterFormValues>();

@@ -33,6 +33,7 @@ import {
 import type { PagedSecurityDrillsQuery } from 'meteor/idreesia-common/types/client-operations';
 import { ALL_SECURITY_EVENTS } from '/imports/ui/modules/security/events/gql';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { default as paths } from '../submodule-paths';
 import { ALL_SECURITY_AREAS } from '../incidents/setup-gql';
@@ -40,6 +41,7 @@ import { formatIncidentDateTime } from '../incidents/incident-display';
 import { DrillOutcomeTag, drillTypeName, qmsPlace, useSecurityQmsAccess } from '../risks/qms-display';
 import { PAGED_SECURITY_DRILLS } from './gql';
 import DrillModal from './drill-modal';
+import DrillsHelp from './list-help';
 
 type DrillRow = NonNullable<
   NonNullable<NonNullable<PagedSecurityDrillsQuery['pagedSecurityDrills']>['data']>[number]
@@ -71,6 +73,7 @@ const toDateVariable = (value: string) =>
 /** Incidents & Quality → Drills: evacuation, fire, lockdown and medical exercises. */
 const DrillsList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['Security', 'Incidents & Quality', 'Drills']);
+  usePageHelp(<DrillsHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageInspections } = useSecurityQmsAccess();
   const [filterForm] = Form.useForm<FilterFormValues>();

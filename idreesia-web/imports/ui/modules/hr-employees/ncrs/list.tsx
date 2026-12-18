@@ -34,11 +34,13 @@ import {
 import type { PagedNcrsQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { formatQmsDate, useQmsAccess } from '../common/qms/qms-display';
 import { PAGED_NCRS } from './gql';
 import NcrModal from './ncr-modal';
 import { NcrSeverityTag, NcrStatusTag, ncrSourceName } from './ncr-tags';
+import NcrsHelp from './list-help';
 
 type NcrRow = NonNullable<NonNullable<NonNullable<PagedNcrsQuery['pagedNcrs']>['data']>[number]>;
 
@@ -65,6 +67,7 @@ const statusLabel = (status: string) =>
 /** Quality → Corrective Actions: nonconformities and the actions taken on them. */
 const NcrsList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Employees', 'Quality', 'Corrective Actions']);
+  usePageHelp(<NcrsHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageCapa } = useQmsAccess();
   const [filterForm] = Form.useForm<FilterFormValues>();

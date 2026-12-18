@@ -15,10 +15,12 @@ import { useBreadcrumbs, useQueryParams } from 'meteor/idreesia-common/hooks/com
 import type { QmsDashboardQuery } from 'meteor/idreesia-common/types/client-operations';
 import { downloadReport } from 'meteor/idreesia-common/utilities';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { useAllJobs } from '../common/hooks';
 import { formatQmsDate } from '../common/qms/qms-display';
 import { QMS_DASHBOARD } from './gql';
+import QmsDashboardHelp from './qms-dashboard-help';
 
 type Dashboard = NonNullable<QmsDashboardQuery['qmsDashboard']>;
 type JobRow = NonNullable<NonNullable<Dashboard['perJob']>[number]>;
@@ -72,6 +74,7 @@ const StatTile = ({ tile }: { tile: Tile }) => {
  */
 const QmsDashboard = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Employees', 'Quality', 'Dashboard']);
+  usePageHelp(<QmsDashboardHelp />);
   const { allJobs } = useAllJobs();
   const { queryParams, setPageParams } = useQueryParams({
     history,

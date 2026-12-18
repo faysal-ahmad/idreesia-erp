@@ -31,8 +31,10 @@ import type {
 } from 'meteor/idreesia-common/types/client-operations';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
 import { useUserNameMap } from '/imports/ui/modules/security/common/hooks/use-user-name-map';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { default as paths } from '../submodule-paths';
+import RestrictionViewHelp from './restriction-view-help';
 import SecurityFilesPanel from '../incidents/files-panel';
 import {
   IncidentSeverityTag,
@@ -99,6 +101,7 @@ const RestrictionView = ({ match, history }: Props) => {
     'Ban / Watch List',
     personName || 'Entry',
   ]);
+  usePageHelp(<RestrictionViewHelp />);
 
   if (loading) {
     return (

@@ -27,6 +27,7 @@ import {
 } from 'meteor/idreesia-common/constants/security';
 import type { SecurityDrillByIdQuery } from 'meteor/idreesia-common/types/client-operations';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { default as paths } from '../submodule-paths';
 import SecurityFilesPanel from '../incidents/files-panel';
@@ -38,6 +39,7 @@ import {
 import { DrillOutcomeTag, drillTypeName, multiline, useSecurityQmsAccess } from '../risks/qms-display';
 import { RAISE_SECURITY_INCIDENT_FROM_DRILL, SECURITY_DRILL_BY_ID, SECURITY_DRILL_REFETCH_QUERIES } from './gql';
 import DrillModal from './drill-modal';
+import DrillViewHelp from './drill-view-help';
 
 type Props = RouteComponentProps<{ drillId: string }>;
 type Drill = NonNullable<SecurityDrillByIdQuery['securityDrillById']>;
@@ -64,6 +66,7 @@ const DrillView = ({ match, history }: Props) => {
 
   const drill = data?.securityDrillById;
   useDynamicBreadcrumbs(['Security', 'Incidents & Quality', 'Drills', drill?.drillNo ?? 'Drill']);
+  usePageHelp(<DrillViewHelp />);
 
   if (loading) {
     return (

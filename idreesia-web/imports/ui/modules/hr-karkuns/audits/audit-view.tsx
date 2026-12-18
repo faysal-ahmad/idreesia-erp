@@ -38,12 +38,14 @@ import {
 import type { HrKarkunAuditByIdQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import KarkunFilesPanel from '../common/qms/files-panel';
 import { formatQmsDate, useKarkunQmsAccess } from '../common/qms/qms-display';
 import { KarkunNcrStatusTag } from '../ncrs/ncr-tags';
 import KarkunAuditModal from './audit-modal';
 import { KarkunAuditFindingResultTag, KarkunAuditStatusTag } from './audit-tags';
+import KarkunAuditViewHelp from './audit-view-help';
 import {
   CANCEL_HR_KARKUN_AUDIT,
   COMPLETE_HR_KARKUN_AUDIT,
@@ -106,6 +108,7 @@ const KarkunAuditView = ({ match, history }: Props) => {
     'Audits',
     audit?.auditNo ? `${audit.auditNo}: ${audit.title ?? ''}` : 'Audit',
   ]);
+  usePageHelp(<KarkunAuditViewHelp />);
 
   if (loading) {
     return (

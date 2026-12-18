@@ -30,6 +30,7 @@ import {
 import type { SecurityRiskByIdQuery } from 'meteor/idreesia-common/types/client-operations';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
 import { useUserNameMap } from '/imports/ui/modules/security/common/hooks/use-user-name-map';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { default as paths } from '../submodule-paths';
 import {
@@ -48,6 +49,7 @@ import {
 } from './gql';
 import RiskModal from './risk-modal';
 import { RiskLevelTag, RiskStatusTag, multiline, useSecurityQmsAccess } from './qms-display';
+import RiskViewHelp from './risk-view-help';
 
 type Props = RouteComponentProps<{ riskId: string }>;
 type Risk = NonNullable<SecurityRiskByIdQuery['securityRiskById']>;
@@ -77,6 +79,7 @@ const RiskView = ({ match, history }: Props) => {
   const reviews = (risk?.reviews ?? []).filter((row): row is ReviewRow => !!row);
   const userNames = useUserNameMap([risk?.closedBy, ...reviews.map(review => review.by)]);
   useDynamicBreadcrumbs(['Security', 'Incidents & Quality', 'Risk Register', risk?.riskNo ?? 'Risk']);
+  usePageHelp(<RiskViewHelp />);
 
   if (loading) {
     return (

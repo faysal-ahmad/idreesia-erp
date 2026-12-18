@@ -16,11 +16,13 @@ import { useBreadcrumbs, useQueryParams } from 'meteor/idreesia-common/hooks/com
 import type { SecurityQmsDashboardQuery } from 'meteor/idreesia-common/types/client-operations';
 import { downloadReport } from 'meteor/idreesia-common/utilities';
 import { ALL_SECURITY_EVENTS } from '/imports/ui/modules/security/events/gql';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { default as paths } from '../submodule-paths';
 import { formatIncidentDate, useSecurityIncidentAccess } from '../incidents/incident-display';
 import { SECURITY_QMS_DASHBOARD } from './gql';
 import SecurityQmsSettingsButton from './qms-settings';
+import SecurityQmsDashboardHelp from './dashboard-help';
 
 type Dashboard = NonNullable<SecurityQmsDashboardQuery['securityQmsDashboard']>;
 type Figures = NonNullable<Dashboard['incidents']>;
@@ -170,6 +172,7 @@ const HeatMap = ({ cells }: { cells: NonNullable<Figures['heatmap']> }) => {
 /** Incidents & Quality → Dashboard: the figures for a period, and what needs attention now. */
 const SecurityQmsDashboard = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['Security', 'Incidents & Quality', 'Dashboard']);
+  usePageHelp(<SecurityQmsDashboardHelp />);
   const { canManageSetup } = useSecurityIncidentAccess();
   const { queryParams, setPageParams } = useQueryParams({
     history,

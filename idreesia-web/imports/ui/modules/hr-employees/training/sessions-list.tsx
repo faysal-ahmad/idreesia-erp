@@ -36,11 +36,13 @@ import {
 import type { PagedTrainingSessionsQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { formatQmsDate, useQmsAccess } from '../common/qms/qms-display';
 import { ALL_TRAINING_COURSES, PAGED_TRAINING_SESSIONS } from './gql';
 import SessionModal, { type SessionModalTarget } from './session-modal';
 import TrainingNeedsModal from './training-needs-modal';
+import TrainingSessionsHelp from './sessions-list-help';
 
 type SessionRow = NonNullable<
   NonNullable<NonNullable<PagedTrainingSessionsQuery['pagedTrainingSessions']>['data']>[number]
@@ -84,6 +86,7 @@ export const sessionTrainer = (session: {
 /** Quality → Training: training sessions, newest first. */
 const SessionsList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Employees', 'Quality', 'Training']);
+  usePageHelp(<TrainingSessionsHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageTraining } = useQmsAccess();
   const [filterForm] = Form.useForm<FilterFormValues>();

@@ -32,12 +32,14 @@ import type { PagedAppraisalsQuery } from 'meteor/idreesia-common/types/client-o
 import { PersonName } from '/imports/ui/modules/helpers/controls';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { useAllJobs } from '../common/hooks';
 import { formatQmsDate, useQmsAccess } from '../common/qms/qms-display';
 import AppraisalModal, { type AppraisalModalTarget } from './appraisal-modal';
 import AppraisalStatusTag, { formatOverallRating } from './appraisal-status-tag';
 import { PAGED_APPRAISALS } from './gql';
+import AppraisalsHelp from './list-help';
 
 type AppraisalRow = NonNullable<
   NonNullable<NonNullable<PagedAppraisalsQuery['pagedAppraisals']>['data']>[number]
@@ -71,6 +73,7 @@ const statusLabel = (status: string) =>
 /** Quality → Appraisals: employee appraisals and where each one stands. */
 const AppraisalsList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Employees', 'Quality', 'Appraisals']);
+  usePageHelp(<AppraisalsHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageAppraisals } = useQmsAccess();
   const { allJobs } = useAllJobs();

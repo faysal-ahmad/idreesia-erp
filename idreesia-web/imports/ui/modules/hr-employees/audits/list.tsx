@@ -28,11 +28,13 @@ import {
 import type { PagedHrAuditsQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { formatQmsDate, useQmsAccess } from '../common/qms/qms-display';
 import AuditModal from './audit-modal';
 import { HrAuditStatusTag } from './audit-tags';
 import { ALL_AUDIT_CHECKLISTS, PAGED_HR_AUDITS } from './gql';
+import HrAuditsHelp from './list-help';
 
 type AuditRow = NonNullable<
   NonNullable<NonNullable<PagedHrAuditsQuery['pagedHrAudits']>['data']>[number]
@@ -60,6 +62,7 @@ const statusLabel = (status: string) =>
 /** Quality → Audits: internal HR audits and what they found. */
 const HrAuditsList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Employees', 'Quality', 'Audits']);
+  usePageHelp(<HrAuditsHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageCapa } = useQmsAccess();
   const [filterForm] = Form.useForm<FilterFormValues>();

@@ -37,6 +37,7 @@ import useCanCreateVisitors from '/imports/ui/modules/security/visitor-registera
 import useCanEditVisitors from '/imports/ui/modules/security/visitor-registeration/use-can-edit-visitors';
 import type { CardPerson } from './visitor-card';
 import ScanCnicDetailsButton, { type ScannedCnicDetails } from '../scan-cnic-details-button';
+import SecurityRestrictionAlerts from '../../restrictions/restriction-alerts';
 
 interface FormValues {
   name?: string;
@@ -92,6 +93,10 @@ const VisitorQuickEdit = ({ person, prefill, onBack, onCreated }: Props) => {
   const isNew = person == null;
   const visitorId = person?._id ?? '';
   const [form] = Form.useForm<FormValues>();
+  // What is typed or scanned, checked against the ban / watch list as it changes.
+  const watchedCnic = Form.useWatch('cnicNumber', form);
+  const watchedPhone1 = Form.useWatch('contactNumber1', form);
+  const watchedPhone2 = Form.useWatch('contactNumber2', form);
   const [isTouched, setIsTouched] = useState(false);
   const [saving, setSaving] = useState(false);
   // A new visitor's photo waits here until the visitor has been created.
@@ -335,6 +340,15 @@ const VisitorQuickEdit = ({ person, prefill, onBack, onCreated }: Props) => {
                   onFinish={handleFinish}
                   onFieldsChange={() => setIsTouched(true)}
                 >
+                  <SecurityRestrictionAlerts
+                    personId={visitorId || null}
+                    cnicNumber={watchedCnic ?? sharedData?.cnicNumber ?? prefill?.cnicNumber}
+                    phoneNumbers={[
+                      watchedPhone1 ?? sharedData?.contactNumber1 ?? prefill?.contactNumber1,
+                      watchedPhone2 ?? sharedData?.contactNumber2,
+                    ]}
+                    className="visitor-quick-edit-alert"
+                  />
                   {hasCriminalRecord ? (
                     <Alert
                       type="error"

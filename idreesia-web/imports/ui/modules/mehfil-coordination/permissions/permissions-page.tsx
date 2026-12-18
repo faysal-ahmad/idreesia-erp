@@ -9,9 +9,9 @@ import { useMehfilCoordinationAccess } from '../common/use-mehfil-coordination-a
 import PermissionsTab from './permissions-tab';
 import UserGroupsTab from './user-groups-tab';
 
-const TABS = [
-  { key: 'permissions', label: 'Permissions', children: <PermissionsTab /> },
-  { key: 'user-groups', label: 'User Groups', children: <UserGroupsTab /> },
+const tabs = (canManage: boolean) => [
+  { key: 'permissions', label: 'Permissions', children: <PermissionsTab canManage={canManage} /> },
+  { key: 'user-groups', label: 'User Groups', children: <UserGroupsTab canManage={canManage} /> },
 ];
 
 /**
@@ -19,14 +19,16 @@ const TABS = [
  */
 const PermissionsPage = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['Mehfil Coordination', 'Administration', 'Permissions']);
-  const { canManagePermissions } = useMehfilCoordinationAccess();
+  const { canViewPermissions, canManagePermissions } = useMehfilCoordinationAccess();
+  // View Permissions alone shows the same tabs, without the controls that change anything.
+  const TABS = tabs(canManagePermissions);
   const requested = String(parse(location.search).tab ?? '');
   const activeKey = TABS.some((t) => t.key === requested) ? requested : TABS[0].key;
 
-  if (!canManagePermissions) {
+  if (!canViewPermissions) {
     return (
       <Empty
-        description="You do not have permission to manage the Mehfil Coordination permissions."
+        description="You do not have permission to view the Mehfil Coordination permissions."
         style={{ padding: '80px 0' }}
       />
     );

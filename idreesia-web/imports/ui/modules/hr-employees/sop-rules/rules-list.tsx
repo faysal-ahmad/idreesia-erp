@@ -39,6 +39,7 @@ import type {
   HrSopRulesQuery,
 } from 'meteor/idreesia-common/types/client-operations';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
 
 import { HR_AI_STATUS } from '../ai-assistant/gql';
@@ -58,6 +59,7 @@ import ProposalsModal from './proposals-modal';
 import RuleModal, { type EditableRule } from './rule-modal';
 import { SopRuleStatusTag, describeRuleCheck } from './sop-tags';
 import { useNameLookups } from './use-name-lookups';
+import SopRulesHelp from './rules-list-help';
 
 type RuleRow = NonNullable<NonNullable<HrSopRulesQuery['hrSopRules']>[number]>;
 type Proposals = NonNullable<
@@ -79,6 +81,7 @@ const formItemLayout = {
 /** Quality → SOP Rules: checkable rules taken from SOPs, approved, and checked every night. */
 const SopRulesList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Employees', 'Quality', 'SOP Rules']);
+  usePageHelp(<SopRulesHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageDocuments: canManage, canApproveDocuments: canApprove } = useQmsAccess();
   const { documents, names } = useNameLookups();

@@ -34,12 +34,14 @@ import {
 import type { PagedHrKarkunNcrsQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { useAllMSDuties } from '../common/hooks';
 import { formatQmsDate, useKarkunQmsAccess } from '../common/qms/qms-display';
 import { PAGED_HR_KARKUN_NCRS } from './gql';
 import KarkunNcrModal from './ncr-modal';
 import { KarkunNcrSeverityTag, KarkunNcrStatusTag, karkunNcrSourceName } from './ncr-tags';
+import KarkunNcrsHelp from './list-help';
 
 type NcrRow = NonNullable<
   NonNullable<NonNullable<PagedHrKarkunNcrsQuery['pagedHrKarkunNcrs']>['data']>[number]
@@ -79,6 +81,7 @@ const statusLabel = (status: string) =>
 /** Quality → Corrective Actions: nonconformities on duties and the actions taken on them. */
 const KarkunNcrsList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Karkuns', 'Quality', 'Corrective Actions']);
+  usePageHelp(<KarkunNcrsHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageCapa } = useKarkunQmsAccess();
   const { allMSDuties } = useAllMSDuties();

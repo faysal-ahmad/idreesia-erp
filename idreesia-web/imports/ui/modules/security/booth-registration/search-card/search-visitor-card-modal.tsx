@@ -43,6 +43,7 @@ const SearchVisitorCardModal = ({ card, renderVisitor, onClose }: Props) => {
     { label: 'Card No.', value: card.cardNumber },
   ];
   if (isBaggage) {
+    rows.push({ label: 'Location', value: card.bagLocation });
     rows.push({ label: 'Baggage', value: card.baggageDetails });
   } else {
     rows.push({

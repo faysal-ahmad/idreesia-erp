@@ -2,6 +2,7 @@ import React from 'react';
 import { Tag } from 'antd';
 
 const COLORS: Record<string, string> = {
+  active: 'success',
   draft: 'default',
   submitted: 'processing',
   'pending-approval': 'processing',

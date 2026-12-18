@@ -52,6 +52,7 @@ import type {
 import { PersonName } from '/imports/ui/modules/helpers/controls';
 import { HrEmployeesSubModulePaths as paths } from '/imports/ui/modules/hr-employees';
 import AuditInfo from '/imports/ui/modules/common/audit-info/audit-info';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { formatQmsDate, toDateVariable, useQmsAccess } from '../common/qms/qms-display';
 import AssignmentsModal from './assignments-modal';
@@ -70,6 +71,7 @@ import {
   WITHDRAW_HR_DOCUMENT_REVISION,
 } from './gql';
 import { formatAcknowledged } from './list';
+import HrDocumentViewHelp from './document-view-help';
 
 type Props = RouteComponentProps<{ documentId: string }>;
 type RevisionRow = NonNullable<
@@ -140,6 +142,7 @@ const DocumentView = ({ match, history, location }: Props) => {
     'Documents',
     document?.documentNo || 'Document',
   ]);
+  usePageHelp(<HrDocumentViewHelp />);
 
   if (loading) {
     return (

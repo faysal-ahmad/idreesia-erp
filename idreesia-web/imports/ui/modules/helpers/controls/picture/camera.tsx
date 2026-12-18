@@ -14,6 +14,10 @@ interface Props {
   // 'user' = front camera, 'environment' = back camera. Unset leaves the choice to the browser.
   facingMode?: 'user' | 'environment';
   onCropPositionChange?(left: number, top: number): void;
+  // Called when the camera can't be started, e.g. permission refused (NotAllowedError).
+  onError?(error: unknown): void;
+  // Called once the camera is running.
+  onStart?(): void;
 }
 
 interface State {
@@ -29,34 +33,59 @@ export default class Camera extends Component<Props, State> {
   dragStartCropLeft = 0;
   dragStartCropTop = 0;
 
+  unmounted = false;
+
   componentDidMount() {
-    if (navigator.mediaDevices) {
-      const { facingMode } = this.props;
-      navigator.mediaDevices
-        .getUserMedia({
-          video: {
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
-            ...(facingMode ? { facingMode: { ideal: facingMode } } : {}),
-          },
-          audio: false,
-        })
-        .then(mediaStream => {
-          this.setState({ mediaStream });
-          if (this.video) {
-            this.video.srcObject = mediaStream;
-            this.video.play();
-          }
-        })
-        .catch(error => error);
-    }
+    this.start();
   }
 
   componentWillUnmount() {
-    const { mediaStream } = this.state;
-    mediaStream?.getVideoTracks().forEach((track: MediaStreamTrack) => track.stop());
+    this.unmounted = true;
+    this.stopStream();
     this.stopCropDrag();
   }
+
+  // Asks for the camera (again, if it was refused or failed before). Failures go to onError,
+  // a running camera to onStart.
+  start = () => {
+    const { facingMode, onError, onStart } = this.props;
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      onError?.(new DOMException('Camera is not supported', 'NotSupportedError'));
+      return;
+    }
+
+    this.stopStream();
+    navigator.mediaDevices
+      .getUserMedia({
+        video: {
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+          ...(facingMode ? { facingMode: { ideal: facingMode } } : {}),
+        },
+        audio: false,
+      })
+      .then(mediaStream => {
+        if (this.unmounted) {
+          mediaStream.getTracks().forEach(track => track.stop());
+          return;
+        }
+        this.setState({ mediaStream });
+        if (this.video) {
+          this.video.srcObject = mediaStream;
+          this.video.play();
+        }
+        onStart?.();
+      })
+      .catch(error => {
+        if (!this.unmounted) onError?.(error);
+      });
+  };
+
+  stopStream = () => {
+    const { mediaStream } = this.state;
+    mediaStream?.getTracks().forEach((track: MediaStreamTrack) => track.stop());
+  };
 
   handleCropDragStart = (event: React.MouseEvent) => {
     const { cropLeft, cropTop } = this.props;

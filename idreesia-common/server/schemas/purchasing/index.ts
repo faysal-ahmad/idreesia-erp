@@ -2,6 +2,7 @@ export { default as PurchasingVendor } from './vendor';
 export { default as PurchasingCatalogItem } from './catalog-item';
 export { default as PurchasingCounter } from './counter';
 export { default as PurchasingRequisition } from './requisition';
+export { default as PurchasingProject } from './project';
 export { default as PurchasingQuote } from './quote';
 export { default as PurchasingOrder } from './order';
 export { default as PurchasingReceipt } from './receipt';

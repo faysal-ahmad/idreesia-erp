@@ -37,7 +37,7 @@ type SecurityPermissionGroup {
 
 extend type Query {
   securityPermissionAssignments: [SecurityPermissionGroup]
-    @checkPermissions(permissions: [SECURITY_MANAGE_PERMISSIONS])
+    @checkPermissions(permissions: [SECURITY_VIEW_PERMISSIONS, SECURITY_MANAGE_PERMISSIONS])
 
   # Karkuns of Multan (with an unlocked user account) to choose from when giving a permission or adding to a group.
   pagedSecurityPermissionKarkuns(

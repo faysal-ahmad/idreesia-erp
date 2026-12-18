@@ -40,6 +40,7 @@ const PAGED_VISITOR_REPORT: TypedDocumentNode<
         baggageCards {
           _id
           baggageDetails
+          bagLocation
           status
           issuedAt
           issuedBy

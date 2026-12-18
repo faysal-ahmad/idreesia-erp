@@ -1,7 +1,7 @@
 import gql from 'graphql-tag';
 
-// Mehfil Coordination's Permissions page: its own permissions only, for the
-// holders of its Manage Permissions permission.
+// Mehfil Coordination's Permissions page: its own permissions only. View
+// Permissions reads them; Manage Permissions also changes them.
 export default gql`
 type MehfilCoordinationPermissionHolder {
   userId: String!
@@ -39,7 +39,7 @@ type MehfilCoordinationPermissionGroup {
 
 extend type Query {
   mehfilCoordinationPermissionAssignments: [MehfilCoordinationPermissionGroup]
-    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_VIEW_PERMISSIONS, MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
 
   # Karkuns of any city with an unlocked user account, to choose from when
   # giving a permission or adding to a group.

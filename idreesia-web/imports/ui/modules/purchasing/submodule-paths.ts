@@ -12,6 +12,11 @@ export default class SubModulePaths {
     return `${SubModulePaths.requisitionsPath}/${id}`;
   }
 
+  static projectsPath = `${ModulePaths.purchasing}/projects`;
+  static projectViewPath(id = ':projectId') {
+    return `${SubModulePaths.projectsPath}/${id}`;
+  }
+
   static quotesPath = `${ModulePaths.purchasing}/quotes`;
   static quoteNewPath = `${SubModulePaths.quotesPath}/new`;
   static quoteEditPath(id = ':quoteId') {

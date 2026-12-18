@@ -37,7 +37,7 @@ type PurchasingPermissionGroup {
 
 extend type Query {
   purchasingPermissionAssignments: [PurchasingPermissionGroup]
-    @checkPermissions(permissions: [PURCHASING_MANAGE_PERMISSIONS])
+    @checkPermissions(permissions: [PURCHASING_VIEW_PERMISSIONS, PURCHASING_MANAGE_PERMISSIONS])
 
   # Karkuns to choose from when giving a permission or adding to a group.
   pagedPurchasingPermissionKarkuns(

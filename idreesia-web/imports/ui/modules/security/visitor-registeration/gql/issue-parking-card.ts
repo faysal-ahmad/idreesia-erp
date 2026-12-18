@@ -30,6 +30,7 @@ const ISSUE_PARKING_CARD: TypedDocumentNode<
       boothName
       cardNumber
       baggageDetails
+      bagLocation
       vehicleType
       registrationNumber
       imageUrl

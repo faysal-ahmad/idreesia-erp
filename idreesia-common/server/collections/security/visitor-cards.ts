@@ -13,6 +13,7 @@ export interface VisitorCardDocument {
   boothId?: string;
   cardNumber?: string;
   baggageDetails?: string;
+  bagLocation?: string;
   vehicleType?: VehicleTypeValue;
   registrationNumber?: string;
   imageKey?: string;

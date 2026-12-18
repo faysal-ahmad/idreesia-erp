@@ -9,6 +9,7 @@ import { useBreadcrumbs, useQueryParams } from 'meteor/idreesia-common/hooks/com
 import { KarkunCompetencyLevelNames } from 'meteor/idreesia-common/constants/hr/karkun-qms';
 import type { PagedHrKarkunExpiringCompetencesQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 import { PersonName } from '/imports/ui/modules/helpers/controls';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
 
@@ -16,6 +17,7 @@ import { useAllMSDuties } from '../common/hooks';
 import KarkunCompetenceStatusTag from '../common/qms/status-tag';
 import { formatQmsDate, karkunDutyNames } from '../common/qms/qms-display';
 import { HR_KARKUN_QMS_SETTINGS, PAGED_HR_KARKUN_EXPIRING_COMPETENCES } from './gql';
+import KarkunExpiringListHelp from './expiring-list-help';
 
 type ExpiringRow = NonNullable<
   NonNullable<
@@ -44,6 +46,7 @@ const withinOptions = (warningDays: string) =>
 /** Quality → Expiring Competences: what has expired or will soon. */
 const KarkunExpiringList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Karkuns', 'Quality', 'Expiring Competences']);
+  usePageHelp(<KarkunExpiringListHelp />);
   const { containerRef, scrollY } = useListScrollY();
   // Opens on the "Expiry warning (days)" setting.
   const { data: settingsData, loading: settingsLoading } = useQuery(HR_KARKUN_QMS_SETTINGS);

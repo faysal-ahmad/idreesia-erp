@@ -32,6 +32,15 @@ const SecurityPermissionCatalog: SecurityPermissionGroup[] = [
     ],
   },
   {
+    featureKey: 'reports',
+    featureName: 'Security Reports',
+    permissions: [
+      { key: Permissions.SECURITY_VIEW_VISITOR_REPORT, name: 'View Visitor Report', description: 'The Visitor Report: visitors with their night stays and cards in a date range' },
+      { key: Permissions.SECURITY_VIEW_BAGGAGE_REPORT, name: 'View Baggage Report', description: 'The Baggage Report: every outstanding baggage card' },
+      { key: Permissions.SECURITY_VIEW_PARKING_REPORT, name: 'View Parking Report', description: 'The Parking Report: every outstanding parking card' },
+    ],
+  },
+  {
     featureKey: 'events',
     featureName: 'Events',
     permissions: [
@@ -57,12 +66,47 @@ const SecurityPermissionCatalog: SecurityPermissionGroup[] = [
     ],
   },
   {
+    featureKey: 'incidents',
+    featureName: 'Incidents',
+    permissions: [
+      { key: Permissions.SECURITY_REPORT_INCIDENTS, name: 'Report Incidents', description: 'Report incidents, add to their timeline and evidence, and see incidents that are not restricted' },
+      { key: Permissions.SECURITY_VIEW_INCIDENTS, name: 'View Incidents', description: 'See incidents that are not restricted, their investigation and actions' },
+      { key: Permissions.SECURITY_MANAGE_INCIDENTS, name: 'Manage Incidents', description: 'Edit incidents, investigate them, plan and verify corrective actions, close and reopen them' },
+      { key: Permissions.SECURITY_VIEW_RESTRICTED_INCIDENTS, name: 'View Restricted Incidents', description: 'See and mark restricted incidents (e.g. involving minors or misconduct)' },
+    ],
+  },
+  {
+    featureKey: 'restrictions',
+    featureName: 'Ban / Watch List',
+    permissions: [
+      { key: Permissions.SECURITY_VIEW_RESTRICTIONS, name: 'View Ban / Watch List', description: 'See who is banned or watched, why, and the cards issued to them anyway' },
+      { key: Permissions.SECURITY_MANAGE_RESTRICTIONS, name: 'Manage Ban / Watch List', description: 'Ban or watch people, change their entries and lift them' },
+    ],
+  },
+  {
+    featureKey: 'lost-found',
+    featureName: 'Lost & Found',
+    permissions: [
+      { key: Permissions.SECURITY_MANAGE_LOST_FOUND, name: 'Manage Lost & Found', description: 'Record lost and found items, match them, and return or dispose of them' },
+    ],
+  },
+  {
+    featureKey: 'qms',
+    featureName: 'Risks, Inspections & Drills',
+    permissions: [
+      { key: Permissions.SECURITY_VIEW_QMS, name: 'View Risks, Inspections & Drills', description: 'See the risk register, pre-event assessments, inspections and drills' },
+      { key: Permissions.SECURITY_MANAGE_RISKS, name: 'Manage Risks', description: 'Add, review and close risks, and prepare pre-event assessments' },
+      { key: Permissions.SECURITY_MANAGE_INSPECTIONS, name: 'Manage Inspections & Drills', description: 'Manage inspection checklists, carry out inspections, record drills, and raise incidents from what they find' },
+    ],
+  },
+  {
     featureKey: 'administration',
     featureName: 'Administration',
     permissions: [
-      { key: Permissions.SECURITY_MANAGE_SETUP_DATA, name: 'Manage Setup Data', description: 'Manage Security setup data' },
+      { key: Permissions.SECURITY_MANAGE_SETUP_DATA, name: 'Manage Setup Data', description: 'Manage Security setup data, including incident categories and security areas' },
       { key: Permissions.SECURITY_VIEW_AUDIT_LOGS, name: 'View Audit Logs', description: 'The Audit Logs page' },
-      { key: Permissions.SECURITY_MANAGE_PERMISSIONS, name: 'Manage Security Permissions', description: 'See who holds each Security permission, and add or remove users and groups' },
+      { key: Permissions.SECURITY_VIEW_PERMISSIONS, name: 'View Permissions', description: 'See who holds each Security permission, and the user groups and their members' },
+      { key: Permissions.SECURITY_MANAGE_PERMISSIONS, name: 'Manage Permissions', description: 'Everything in View Permissions, plus add or remove users, groups and committees, and manage the user groups' },
     ],
   },
 ];

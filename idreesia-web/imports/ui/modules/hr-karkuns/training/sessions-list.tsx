@@ -35,11 +35,13 @@ import {
 import type { PagedHrKarkunTrainingSessionsQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 
 import { formatQmsDate, useKarkunQmsAccess } from '../common/qms/qms-display';
 import { ALL_HR_KARKUN_TRAINING_COURSES, PAGED_HR_KARKUN_TRAINING_SESSIONS } from './gql';
 import KarkunSessionModal, { type KarkunSessionModalTarget } from './session-modal';
 import KarkunTrainingNeedsModal from './training-needs-modal';
+import KarkunTrainingSessionsHelp from './sessions-help';
 
 type SessionRow = NonNullable<
   NonNullable<
@@ -83,6 +85,7 @@ export const sessionTrainer = (session: {
 /** Quality → Training: training sessions, newest first. */
 const KarkunSessionsList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Karkuns', 'Quality', 'Training']);
+  usePageHelp(<KarkunTrainingSessionsHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageTraining } = useKarkunQmsAccess();
   const [filterForm] = Form.useForm<FilterFormValues>();

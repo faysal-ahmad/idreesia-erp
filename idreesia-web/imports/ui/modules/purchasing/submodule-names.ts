@@ -1,6 +1,7 @@
 const SubModuleNames = {
   dashboard: 'Dashboard',
   requisitions: 'Requisitions',
+  projects: 'Projects',
   quotes: 'Quotes',
   orders: 'Purchase Orders',
   receipts: 'Goods Receipts',

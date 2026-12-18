@@ -19,7 +19,7 @@ type MehfilCoordinationUserGroup {
 
 extend type Query {
   mehfilCoordinationUserGroups: [MehfilCoordinationUserGroup]
-    @checkPermissions(permissions: [MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
+    @checkPermissions(permissions: [MEHFIL_COORDINATION_VIEW_PERMISSIONS, MEHFIL_COORDINATION_MANAGE_PERMISSIONS])
 }
 
 extend type Mutation {

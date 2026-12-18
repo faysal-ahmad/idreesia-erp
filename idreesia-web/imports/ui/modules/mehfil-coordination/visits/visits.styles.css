@@ -1,0 +1,106 @@
+/* Month calendar: each day lists the visits that cover it. */
+.visits-calendar .visits-calendar-day {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.visits-calendar .visits-calendar-item {
+  display: block;
+  width: 100%;
+  margin-bottom: 2px;
+  padding: 1px 6px;
+  overflow: hidden;
+  border: 0;
+  border-left: 3px solid #1570ef;
+  border-radius: 4px;
+  background: #eff8ff;
+  color: #344054;
+  font-size: 12px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.visits-calendar .visits-calendar-item:hover {
+  background: #d1e9ff;
+}
+
+.visits-calendar .visits-calendar-item-in-progress {
+  border-left-color: #0e9384;
+  background: #f0fdf9;
+}
+
+.visits-calendar .visits-calendar-item-to-be-completed {
+  border-left-color: #dc6803;
+  background: #fffaeb;
+}
+
+.visits-calendar .visits-calendar-item-completed {
+  border-left-color: #079455;
+  background: #ecfdf3;
+}
+
+.visits-calendar .visits-calendar-item-cancelled {
+  border-left-color: #98a2b3;
+  background: #f9fafb;
+  color: #98a2b3;
+  text-decoration: line-through;
+}
+
+/* Visit page */
+.visit-page {
+  max-width: 1040px;
+}
+
+.visit-page .visit-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.visit-page .visit-page-date {
+  margin: 16px 0 8px;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.visit-page .visit-block-title {
+  margin: 16px 0 8px;
+  color: #344054;
+  font-weight: 600;
+}
+
+.visit-page .visit-person-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.visit-page .visit-notes-text {
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #f9fafb;
+  white-space: pre-wrap;
+}
+
+.visit-page .visit-notes-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.visit-pre-wrap {
+  white-space: pre-wrap;
+}

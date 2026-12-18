@@ -4,7 +4,7 @@ import gql from 'graphql-tag';
 export default gql`
 extend type Query {
   hrEmployeesPermissionAssignments: [HrPermissionGroup]
-    @checkPermissions(permissions: [HR_EMPLOYEES_MANAGE_PERMISSIONS])
+    @checkPermissions(permissions: [HR_EMPLOYEES_VIEW_PERMISSIONS, HR_EMPLOYEES_MANAGE_PERMISSIONS])
 
   # Karkuns of Multan (with an unlocked user account) to choose from when giving a permission or adding to a group.
   pagedHrEmployeesPermissionKarkuns(

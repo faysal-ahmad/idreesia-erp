@@ -33,4 +33,7 @@ export { default as SECURITY_READ_ID_CARD } from './security-read-id-card';
 export { default as SECURITY_READ_CARD_BARCODE } from './security-read-card-barcode';
 export { default as SEARCH_VISITOR_STAY_BY_ID } from './search-visitor-stay-by-id';
 export { default as VISITOR_CARD_BY_NUMBER } from './visitor-card-by-number';
+export { default as VISITOR_CARD_BY_BAG_LOCATION } from './visitor-card-by-bag-location';
 export { default as VISITOR_STAY_BY_NUMBER } from './visitor-stay-by-number';
+export { default as UPDATE_BAGGAGE_CARD } from './update-baggage-card';
+export { default as UPDATE_PARKING_CARD } from './update-parking-card';

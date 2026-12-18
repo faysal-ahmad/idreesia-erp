@@ -12,6 +12,7 @@ import {
   asReportName,
   canDownloadReport,
   karkunReportNcrAccess,
+  securityReportIncidentAccess,
   REPORT_ACCESS,
   type ReportName,
 } from './report-access';
@@ -129,5 +130,18 @@ describe('karkunReportNcrAccess', () => {
       karkunReportNcrAccess(makeUser({ permissions: [Permissions.HR_KARKUNS_VIEW_RESTRICTED_CAPA] }))
     ).toEqual({ canSeeRestricted: true });
     expect(karkunReportNcrAccess(makeSuperAdmin())).toEqual({ canSeeRestricted: true });
+  });
+});
+
+describe('securityReportIncidentAccess', () => {
+  it('shows restricted incidents only to users who may see them', () => {
+    expect(
+      securityReportIncidentAccess(makeUser({ permissions: [Permissions.SECURITY_VIEW_INCIDENTS] }))
+    ).toEqual({ canSeeRestricted: false });
+    expect(
+      securityReportIncidentAccess(
+        makeUser({ permissions: [Permissions.SECURITY_VIEW_RESTRICTED_INCIDENTS] })
+      )
+    ).toEqual({ canSeeRestricted: true });
   });
 });

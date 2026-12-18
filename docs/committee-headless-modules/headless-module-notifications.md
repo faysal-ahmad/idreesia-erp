@@ -187,7 +187,7 @@ Read and mark-read only; thin resolvers over the functions above. Nothing is pus
 | `myNotificationCounts` | Unread counts, one row per committee and module that has any. |
 | `markNotificationsRead(ids: [String]!)` | Marks them read for the user. Ids the user cannot see are ignored. |
 
-`committeeId` is the stored one (see above), so a client can navigate to the committee the notification belongs to; it is always set. There is no UI that shows notifications yet.
+`committeeId` is the stored one (see above), so a client can navigate to the committee the notification belongs to; it is always set. In `idreesia-web`, the committee dashboard lists the latest ones under "Recent updates" (it does not mark them read).
 
 ## Guidance for modules
 

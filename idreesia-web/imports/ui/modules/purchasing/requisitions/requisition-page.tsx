@@ -33,6 +33,8 @@ import TotalsSummary from '../common/totals-summary';
 import usePurchasingAccess from '../common/use-purchasing-access';
 import VendorSelect from '../common/vendor-select';
 import { PAGED_PURCHASING_ORDERS, CREATE_PURCHASING_ORDER_FROM_REQUISITION } from '../orders/gql';
+import ProjectSelect from '../common/project-select';
+import { SET_PURCHASING_REQUISITION_PROJECT } from '../projects/gql';
 import { PAGED_PURCHASING_QUOTES } from '../quotes/gql';
 import { default as paths } from '../submodule-paths';
 import {
@@ -63,6 +65,7 @@ interface FormValues {
   requestedBy?: { _id?: string } | null;
   requestedFor?: string | null;
   neededBy?: import('dayjs').Dayjs | null;
+  projectId?: string | null;
   lines: LineFormValue[];
 }
 
@@ -75,6 +78,8 @@ const RequisitionPage = ({ match, history }: RouteComponentProps<{ requisitionId
   const [rejecting, setRejecting] = useState(false);
   const [ordering, setOrdering] = useState(false);
   const [orderVendorId, setOrderVendorId] = useState<string | undefined>();
+  const [changingProject, setChangingProject] = useState(false);
+  const [nextProjectId, setNextProjectId] = useState<string | undefined>();
 
   const { data, loading } = useQuery(PURCHASING_REQUISITION_BY_ID, {
     variables: { _id: id ?? '' },
@@ -105,6 +110,9 @@ const RequisitionPage = ({ match, history }: RouteComponentProps<{ requisitionId
   const [cancelRequisition] = useMutation(CANCEL_PURCHASING_REQUISITION, { refetchQueries: REFETCH });
   const [closeRequisition] = useMutation(CLOSE_PURCHASING_REQUISITION, { refetchQueries: REFETCH });
   const [deleteRequisition] = useMutation(DELETE_PURCHASING_REQUISITION, { refetchQueries: REFETCH });
+  const [setRequisitionProject, { loading: settingProject }] = useMutation(SET_PURCHASING_REQUISITION_PROJECT, {
+    refetchQueries: REFETCH,
+  });
   const [createOrder, { loading: creatingOrder }] = useMutation(CREATE_PURCHASING_ORDER_FROM_REQUISITION, {
     refetchQueries: [...REFETCH, 'pagedPurchasingOrders'],
   });
@@ -128,6 +136,17 @@ const RequisitionPage = ({ match, history }: RouteComponentProps<{ requisitionId
   const editable = isNew || (status === 'draft' && !isStore);
   const canManage = can(P.PURCHASING_MANAGE_REQUISITIONS);
   const canApprove = can(P.PURCHASING_APPROVE_REQUISITIONS);
+  // A project only groups documents, so it can be changed in any status.
+  const canChangeProject = can(P.PURCHASING_MANAGE_REQUISITIONS, P.PURCHASING_MANAGE_PROJECTS);
+  const canViewProjects = can(P.PURCHASING_VIEW_PROJECTS, P.PURCHASING_MANAGE_PROJECTS);
+  let projectDisplay: React.ReactNode = <span style={{ color: '#667085' }}>None</span>;
+  if (requisition?.project) {
+    projectDisplay = canViewProjects ? (
+      <Link to={paths.projectViewPath(requisition.project._id!)}>{requisition.project.name}</Link>
+    ) : (
+      requisition.project.name
+    );
+  }
 
   const handleFinish = async (values: FormValues) => {
     const common = {
@@ -136,6 +155,8 @@ const RequisitionPage = ({ match, history }: RouteComponentProps<{ requisitionId
       requestedBy: values.requestedBy?._id,
       requestedFor: values.requestedFor,
       neededBy: toDateInput(values.neededBy),
+      // null takes the requisition out of its project.
+      projectId: values.projectId ?? null,
       lines: toRequisitionLineInput(values.lines),
     };
     if (isNew) {
@@ -218,6 +239,21 @@ const RequisitionPage = ({ match, history }: RouteComponentProps<{ requisitionId
                   disabled={!editable}
                   allowClear
                 />
+                {editable ? (
+                  <Form.Item
+                    name="projectId"
+                    label="Project"
+                    initialValue={requisition?.projectId ?? undefined}
+                    labelCol={{ span: 6 }}
+                    wrapperCol={{ span: 14 }}
+                  >
+                    <ProjectSelect selected={requisition?.project} />
+                  </Form.Item>
+                ) : (
+                  <Form.Item label="Project" labelCol={{ span: 6 }} wrapperCol={{ span: 14 }}>
+                    {projectDisplay}
+                  </Form.Item>
+                )}
               </>
             ),
           },
@@ -267,6 +303,16 @@ const RequisitionPage = ({ match, history }: RouteComponentProps<{ requisitionId
   const actions = !requisition ? null : (
     <div className="purchasing-actions-bar">
       <Space wrap>
+        {!editable && canChangeProject ? (
+          <Button
+            onClick={() => {
+              setNextProjectId(requisition.projectId ?? undefined);
+              setChangingProject(true);
+            }}
+          >
+            Change Project
+          </Button>
+        ) : null}
         {status === 'draft' && canManage && !isStore ? (
           <Button type="primary" onClick={() => runAction(submitRequisition({ variables: { _id: requisition._id! } }), 'Requisition submitted')}>
             Submit for Approval
@@ -440,6 +486,32 @@ const RequisitionPage = ({ match, history }: RouteComponentProps<{ requisitionId
       >
         <p>Choose the vendor. The order starts as a draft with this requisition&apos;s items.</p>
         <VendorSelect value={orderVendorId} onChange={setOrderVendorId} style={{ width: '100%' }} />
+      </Modal>
+      <Modal
+        title="Change Project"
+        open={changingProject}
+        okText="Save"
+        confirmLoading={settingProject}
+        onCancel={() => setChangingProject(false)}
+        onOk={async () => {
+          const ok = await runAction(
+            setRequisitionProject({ variables: { _id: requisition!._id!, projectId: nextProjectId ?? null } }),
+            nextProjectId ? 'Project changed' : 'Requisition taken out of its project'
+          );
+          if (ok) setChangingProject(false);
+        }}
+        destroyOnHidden
+      >
+        <p>
+          Its orders, receipts, invoices and payments move with the requisition. Leave it empty to take the
+          requisition out of its project.
+        </p>
+        <ProjectSelect
+          value={nextProjectId}
+          onChange={setNextProjectId}
+          selected={requisition?.project}
+          style={{ width: '100%' }}
+        />
       </Modal>
     </>
   );

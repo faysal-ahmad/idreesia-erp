@@ -53,7 +53,7 @@ const userLabel = (user: { username?: string | null; displayName?: string | null
 const reportError = (error: Error) => message.error(error.message, 5);
 
 /** Security's user groups and who belongs to each. */
-const UserGroupsTab = () => {
+const UserGroupsTab = ({ canManage }: { canManage: boolean }) => {
   const [form] = Form.useForm<GroupFormValues>();
   // `null` closed, `'new'` creating, otherwise the group being edited.
   const [editing, setEditing] = useState<GroupRow | 'new' | null>(null);
@@ -166,7 +166,7 @@ const UserGroupsTab = () => {
           {record.users.map((user) => (
             <Tag
               key={user.userId}
-              closable
+              closable={canManage}
               onClose={(event) => {
                 event.preventDefault();
                 confirmRemoveMember(record, user);
@@ -197,6 +197,9 @@ const UserGroupsTab = () => {
     },
   ];
 
+  // Holders of View Permissions only see the table, without the action column.
+  const visibleColumns = canManage ? columns : columns.filter((column) => column.key !== 'action');
+
   return (
     <>
       <div className="list-container">
@@ -204,13 +207,15 @@ const UserGroupsTab = () => {
           className="list-table"
           rowKey="_id"
           dataSource={rows}
-          columns={columns}
+          columns={visibleColumns}
           title={() => (
             <div className="list-table-header">
               <Space size={12}>
-                <Button type="primary" icon={<PlusCircleOutlined />} onClick={() => openForm('new')}>
-                  New Group
-                </Button>
+                {canManage && (
+                  <Button type="primary" icon={<PlusCircleOutlined />} onClick={() => openForm('new')}>
+                    New Group
+                  </Button>
+                )}
               </Space>
               <div className="list-table-header-utilities">
                 <Space size={8}>

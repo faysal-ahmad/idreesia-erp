@@ -1,10 +1,14 @@
 import dayjs from 'dayjs';
 
-import { SecurityBoothTypes } from 'meteor/idreesia-common/constants/security';
+import {
+  SecurityBoothTypes,
+  SecurityRestrictionCardKind,
+} from 'meteor/idreesia-common/constants/security';
 import { VisitorStays } from 'meteor/idreesia-common/server/collections/security';
 
 import { nextCardNumber, requireIssuingBoothCode } from './card-numbers';
 import { securityError } from './errors';
+import { recordSecurityRestrictionOverrides } from './restrictions';
 
 interface UserRef {
   _id: string;
@@ -66,10 +70,11 @@ export async function createVisitorStay(
   }
 
   const date = new Date();
+  const cardNumber = await nextCardNumber(boothCode, date);
   const visitorStayId = await VisitorStays.insertAsync({
     visitorId,
     boothId,
-    cardNumber: await nextCardNumber(boothCode, date),
+    cardNumber,
     fromDate: fromDate.startOf('day').toDate(),
     toDate: toDate.endOf('day').toDate(),
     numOfDays,
@@ -82,6 +87,18 @@ export async function createVisitorStay(
     updatedAt: date,
     updatedBy: user._id,
   });
+
+  // The booth was warned if they are on the ban / watch list; this keeps the trail.
+  await recordSecurityRestrictionOverrides(
+    {
+      personId: visitorId,
+      cardKind: SecurityRestrictionCardKind.NIGHT_STAY,
+      cardId: visitorStayId,
+      cardNumber,
+      boothId,
+    },
+    user
+  );
 
   return VisitorStays.findOneAsync(visitorStayId);
 }

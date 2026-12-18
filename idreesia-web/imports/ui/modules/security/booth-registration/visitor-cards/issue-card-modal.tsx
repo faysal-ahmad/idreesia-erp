@@ -32,6 +32,7 @@ interface Props {
 
 interface FormValues {
   baggageDetails?: string;
+  bagLocation?: string;
   vehicleType?: string;
   registrationNumber?: string;
 }
@@ -83,6 +84,7 @@ const IssueCardModal = ({ cardType, visitorId, visitorName, onClose, onIssued }:
                 visitorId,
                 boothId,
                 baggageDetails: values.baggageDetails,
+                bagLocation: values.bagLocation as string,
                 imageData: image,
               },
             })
@@ -131,9 +133,19 @@ const IssueCardModal = ({ cardType, visitorId, visitorName, onClose, onIssued }:
         {...formLayout}
       >
         {isBaggage ? (
-          <Form.Item name="baggageDetails" label="Baggage Details">
-            <Input.TextArea autoFocus rows={3} placeholder="e.g. 1 black suitcase, 1 blue bag" />
-          </Form.Item>
+          <>
+            <Form.Item name="baggageDetails" label="Baggage Details">
+              <Input.TextArea autoFocus rows={3} placeholder="e.g. 1 black suitcase, 1 blue bag" />
+            </Form.Item>
+            {/* Where the bags were put away, so they can be found when the card comes back. */}
+            <Form.Item
+              name="bagLocation"
+              label="Bag Location"
+              rules={[{ required: true, whitespace: true, message: 'Please enter where the bags are kept.' }]}
+            >
+              <Input placeholder="e.g. Rack 3, Shelf B" onPressEnter={handleOk} />
+            </Form.Item>
+          </>
         ) : (
           <>
             <Form.Item name="vehicleType" label="Vehicle Type" rules={[{ required: true }]}>

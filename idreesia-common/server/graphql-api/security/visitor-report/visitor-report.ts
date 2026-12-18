@@ -19,6 +19,6 @@ type PagedVisitorReportType {
 
 extend type Query {
   pagedVisitorReport(queryString: String!): PagedVisitorReportType
-  @checkPermissions(permissions: [SECURITY_VIEW_VISITORS, SECURITY_CREATE_VISITORS, SECURITY_EDIT_VISITORS])
+  @checkPermissions(permissions: [SECURITY_VIEW_VISITOR_REPORT])
 }
 `;

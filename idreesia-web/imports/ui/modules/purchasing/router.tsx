@@ -14,6 +14,7 @@ import {
   VendorLedgerReport,
 } from './reports';
 import { RequisitionsList, RequisitionPage } from './requisitions';
+import { ProjectsList, ProjectDashboard } from './projects';
 import { QuotesList, QuotePage } from './quotes';
 import { OrdersList, OrderPage, OrderPrint } from './orders';
 import { ReceiptsList, NewReceipt, ReceiptPage } from './receipts';
@@ -36,6 +37,9 @@ const Router = () => (
     <Route path={paths.requisitionNewPath} component={RequisitionPage} />
     <Route path={paths.requisitionEditPath()} component={RequisitionPage} />
     <Route path={paths.requisitionsPath} component={RequisitionsList} />
+
+    <Route path={paths.projectViewPath()} component={ProjectDashboard} />
+    <Route path={paths.projectsPath} component={ProjectsList} />
 
     <Route path={paths.quoteNewPath} component={QuotePage} />
     <Route path={paths.quoteEditPath()} component={QuotePage} />

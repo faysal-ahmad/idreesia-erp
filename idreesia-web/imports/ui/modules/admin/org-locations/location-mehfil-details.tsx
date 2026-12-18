@@ -1,14 +1,11 @@
 import React, { useState } from 'react';
-import { useMutation } from '@apollo/client/react';
 import { EnvironmentOutlined } from '@ant-design/icons';
 import { Button, Flex, Form, Input, Space, Tooltip } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
 import { ATTENDANCE_GEOFENCE_METERS } from 'meteor/idreesia-common/constants/duties-attendance';
-import type { OrgLocationByIdQuery } from 'meteor/idreesia-common/types/client-operations';
 import { FormButtonsSaveCancel, SelectField } from '/imports/ui/modules/helpers/fields';
 
-import { UPDATE_ORG_LOCATION } from './gql';
 import { toMehfilDetails } from './helpers';
 import LocationMap from './location-map';
 import LocationPinModal from './location-pin-modal';
@@ -22,7 +19,17 @@ const GEOFENCE_OPTIONS = [
   })),
 ];
 
-type OrgLocation = NonNullable<OrgLocationByIdQuery['orgLocationById']>;
+export interface MehfilDetails {
+  address?: string | null;
+  mehfilStartYear?: string | null;
+  timingDetails?: string | null;
+  lcdAvailability?: boolean | null;
+  tabAvailability?: boolean | null;
+  otherMehfilDetails?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  attendanceGeofenceMeters?: number | null;
+}
 
 interface Pin {
   latitude: number | null;
@@ -30,17 +37,21 @@ interface Pin {
 }
 
 interface Props {
-  orgLocation: OrgLocation;
+  details?: MehfilDetails | null;
+  /** Stores the details through the calling module's API. */
+  onSave(mehfilDetails: ReturnType<typeof toMehfilDetails>): Promise<unknown>;
+  /** Shows the details without letting them be changed. */
+  disabled?: boolean;
   onCancel(): void;
 }
 
 /**
  * The Mehfil Details tab: the form on the left, the map beside it. The
  * location is set from a modal (address lookup or a hand-placed pin); Ok puts
- * it in the form and Save stores it with the other fields.
+ * it in the form and Save stores it with the other fields. Shared by Admin and
+ * Mehfil Coordination.
  */
-const LocationMehfilDetails = ({ orgLocation, onCancel }: Props) => {
-  const details = orgLocation.mehfilDetails;
+const LocationMehfilDetails = ({ details, onSave, disabled, onCancel }: Props) => {
   const [isTouched, setIsTouched] = useState(false);
   // The location in the form: kept outside it, the map is not a form field.
   const [pin, setPin] = useState<Pin>({
@@ -52,19 +63,8 @@ const LocationMehfilDetails = ({ orgLocation, onCancel }: Props) => {
   const [form] = Form.useForm<LocationFormValues>();
   const address = Form.useWatch('address', form);
 
-  const [updateOrgLocation] = useMutation(UPDATE_ORG_LOCATION, {
-    refetchQueries: ['allOrgLocations', 'orgLocationById'],
-  });
-
   const handleFinish = (values: LocationFormValues) => {
-    updateOrgLocation({
-      variables: {
-        _id: orgLocation._id as string,
-        name: orgLocation.name ?? '',
-        parentId: orgLocation.parentId,
-        mehfilDetails: toMehfilDetails({ ...values, ...pin }),
-      },
-    })
+    onSave(toMehfilDetails({ ...values, ...pin }))
       .then(() => {
         message.success('Mehfil details saved', 2);
         setIsTouched(false);
@@ -93,6 +93,7 @@ const LocationMehfilDetails = ({ orgLocation, onCancel }: Props) => {
       <Form
         form={form}
         layout="horizontal"
+        disabled={disabled}
         style={{ flex: '0 1 640px', minWidth: 320 }}
         initialValues={{
           address: details?.address ?? undefined,
@@ -145,10 +146,12 @@ const LocationMehfilDetails = ({ orgLocation, onCancel }: Props) => {
             </>
           }
         />
-        <FormButtonsSaveCancel
-          handleCancel={onCancel}
-          isFieldsTouched={isTouched}
-        />
+        {disabled ? null : (
+          <FormButtonsSaveCancel
+            handleCancel={onCancel}
+            isFieldsTouched={isTouched}
+          />
+        )}
       </Form>
       {hasPin ? (
         <div style={{ flex: '1 1 360px', minWidth: 320 }}>

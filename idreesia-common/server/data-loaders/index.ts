@@ -33,11 +33,23 @@ import {
   stockItemsDataLoader,
   vendorsDataLoader,
 } from './inventory';
+import {
+  visitLocationsDataLoader,
+  visitOpenActionItemCountsDataLoader,
+  visitsDataLoader,
+} from './mehfil-coordination';
 import { citiesDataLoader, cityMehfilsDataLoader } from './outstation';
+import {
+  securityAreasDataLoader,
+  securityBoothsDataLoader,
+  securityEventsDataLoader,
+  securityIncidentCategoriesDataLoader,
+} from './security';
 import {
   purchasingOrdersDataLoader,
   purchasingPettyCashExpenseHeadsDataLoader,
   purchasingPettyCashFundsDataLoader,
+  purchasingProjectsDataLoader,
   purchasingVendorsDataLoader,
 } from './purchasing';
 
@@ -78,15 +90,27 @@ export function getDataLoaders() {
       stockItems: stockItemsDataLoader(),
       vendors: vendorsDataLoader(),
     },
+    mehfilCoordination: {
+      visits: visitsDataLoader(),
+      visitLocations: visitLocationsDataLoader(),
+      visitOpenActionItemCounts: visitOpenActionItemCountsDataLoader(),
+    },
     purchasing: {
       orders: purchasingOrdersDataLoader(),
       pettyCashExpenseHeads: purchasingPettyCashExpenseHeadsDataLoader(),
       pettyCashFunds: purchasingPettyCashFundsDataLoader(),
+      projects: purchasingProjectsDataLoader(),
       vendors: purchasingVendorsDataLoader(),
     },
     outstation: {
       cities: citiesDataLoader(),
       cityMehfils: cityMehfilsDataLoader(),
+    },
+    security: {
+      incidentCategories: securityIncidentCategoriesDataLoader(),
+      areas: securityAreasDataLoader(),
+      events: securityEventsDataLoader(),
+      booths: securityBoothsDataLoader(),
     },
   };
 }

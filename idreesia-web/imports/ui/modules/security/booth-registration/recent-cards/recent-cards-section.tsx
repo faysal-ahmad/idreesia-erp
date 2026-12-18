@@ -17,6 +17,7 @@ import type {
 } from 'meteor/idreesia-common/types/client-operations';
 import { useUserNameMap } from '/imports/ui/modules/security/common/hooks';
 import {
+  baggageSummary,
   IssuingBoothContext,
   PrintCardModal,
   toPrintedCardVisitor,
@@ -69,7 +70,7 @@ const CardStatusTag = ({ status }: { status?: string | null }) => {
 const cardToRow = (card: VisitorCard): RecentCard => {
   const isBaggage = card.cardType === VisitorCardTypes.BAGGAGE;
   const details = isBaggage
-    ? card.baggageDetails
+    ? baggageSummary(card)
     : [VehicleTypeNames[card.vehicleType as VehicleTypeValue], card.registrationNumber]
         .filter(Boolean)
         .join(' · ');

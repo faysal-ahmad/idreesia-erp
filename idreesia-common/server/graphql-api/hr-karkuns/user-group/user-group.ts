@@ -4,7 +4,7 @@ import gql from 'graphql-tag';
 export default gql`
 extend type Query {
   hrKarkunsUserGroups: [HrUserGroup]
-    @checkPermissions(permissions: [HR_KARKUNS_MANAGE_PERMISSIONS])
+    @checkPermissions(permissions: [HR_KARKUNS_VIEW_PERMISSIONS, HR_KARKUNS_MANAGE_PERMISSIONS])
 }
 
 extend type Mutation {

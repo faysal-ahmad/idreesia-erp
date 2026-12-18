@@ -7,6 +7,7 @@ import type { Dayjs } from 'dayjs';
 import { PURCHASING_VENDOR_BY_ID } from '../vendors/gql';
 import { formatDate, toDayjs } from './format';
 import { statusDisplayName, statusOptions } from './status-tag';
+import ProjectSelect, { useProjectName } from './project-select';
 import VendorSelect from './vendor-select';
 
 const { RangePicker } = DatePicker;
@@ -15,6 +16,7 @@ export interface DocumentFilterValues {
   search: string;
   status: string;
   vendorId: string;
+  projectId: string;
   source: string;
   fromDate: string;
   toDate: string;
@@ -25,6 +27,7 @@ export interface DocumentFilterOptions {
   searchPlaceholder: string;
   statuses?: string[];
   showVendorFilter?: boolean;
+  showProjectFilter?: boolean;
   showSourceFilter?: boolean;
   showDateRange?: boolean;
   toggle?: { name: string; label: string };
@@ -40,6 +43,7 @@ interface FormValues {
   search?: string;
   status?: string;
   vendorId?: string;
+  projectId?: string;
   source?: string;
   range?: [Dayjs | null, Dayjs | null] | null;
   toggled?: boolean;
@@ -55,7 +59,7 @@ interface Chip {
 export const SOURCE_LABELS: Record<string, string> = { purchasing: 'Purchasing', store: 'Store' };
 
 const useChips = (
-  { values, statuses, showVendorFilter, showSourceFilter, showDateRange, toggle }: DocumentFilterOptions & {
+  { values, statuses, showVendorFilter, showProjectFilter, showSourceFilter, showDateRange, toggle }: DocumentFilterOptions & {
     values: DocumentFilterValues;
   }
 ): Chip[] => {
@@ -64,6 +68,7 @@ const useChips = (
     skip: !showVendorFilter || !values.vendorId,
     fetchPolicy: 'cache-and-network',
   });
+  const projectName = useProjectName(showProjectFilter ? values.projectId : null);
 
   const chips: Chip[] = [];
   if (values.search) {
@@ -83,6 +88,14 @@ const useChips = (
       label: 'Vendor',
       value: data?.purchasingVendorById?.name ?? 'Selected vendor',
       clear: { vendorId: '' },
+    });
+  }
+  if (showProjectFilter && values.projectId) {
+    chips.push({
+      key: 'projectId',
+      label: 'Project',
+      value: projectName ?? 'Selected project',
+      clear: { projectId: '' },
     });
   }
   if (showSourceFilter && values.source !== 'all') {
@@ -107,7 +120,7 @@ const useChips = (
 
 /** The Filter popover and Reload button, in the style of the Stores lists. */
 export const DocumentListFilter = (props: DocumentListFilterProps) => {
-  const { values, onApply, onRefresh, searchPlaceholder, statuses, showVendorFilter, showSourceFilter, showDateRange, toggle } = props;
+  const { values, onApply, onRefresh, searchPlaceholder, statuses, showVendorFilter, showProjectFilter, showSourceFilter, showDateRange, toggle } = props;
   const [form] = Form.useForm<FormValues>();
   const [open, setOpen] = useState(false);
   const activeCount = useChips(props).length;
@@ -117,6 +130,7 @@ export const DocumentListFilter = (props: DocumentListFilterProps) => {
       search: values.search,
       status: values.status,
       vendorId: values.vendorId || undefined,
+      projectId: values.projectId || undefined,
       source: values.source,
       range: [toDayjs(values.fromDate), toDayjs(values.toDate)],
       toggled: values.toggled,
@@ -127,6 +141,7 @@ export const DocumentListFilter = (props: DocumentListFilterProps) => {
       search: (next.search ?? '').trim(),
       status: next.status ?? 'all',
       vendorId: next.vendorId ?? '',
+      projectId: next.projectId ?? '',
       source: next.source ?? 'all',
       fromDate: next.range?.[0] ? String(next.range[0].startOf('day').valueOf()) : '',
       toDate: next.range?.[1] ? String(next.range[1].endOf('day').valueOf()) : '',
@@ -151,6 +166,11 @@ export const DocumentListFilter = (props: DocumentListFilterProps) => {
         {showVendorFilter ? (
           <Form.Item name="vendorId" label="Vendor" {...layout}>
             <VendorSelect includeInactive placeholder="All vendors" style={{ width: '100%' }} />
+          </Form.Item>
+        ) : null}
+        {showProjectFilter ? (
+          <Form.Item name="projectId" label="Project" {...layout}>
+            <ProjectSelect includeClosed placeholder="All projects" style={{ width: '100%' }} />
           </Form.Item>
         ) : null}
         {showSourceFilter ? (

@@ -32,6 +32,7 @@ import {
 } from 'meteor/idreesia-common/constants/hr/karkun-sop-rules';
 import type { PagedHrKarkunSopFindingsQuery } from 'meteor/idreesia-common/types/client-operations';
 import { HrKarkunsSubModulePaths as paths } from '/imports/ui/modules/hr-karkuns';
+import { usePageHelp } from '/imports/ui/modules/common/page-help';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
 
 import { formatQmsDate, useKarkunQmsAccess } from '../common/qms/qms-display';
@@ -44,6 +45,7 @@ import {
   SOP_REFETCH_QUERIES,
 } from './gql';
 import { useNameLookups } from './use-name-lookups';
+import KarkunSopFindingsHelp from './findings-list-help';
 
 type FindingRow = NonNullable<
   NonNullable<NonNullable<PagedHrKarkunSopFindingsQuery['pagedHrKarkunSopFindings']>['data']>[number]
@@ -69,6 +71,7 @@ const formItemLayout = {
 /** Quality → SOP Findings: what the approved SOP rules found at their last check. */
 const SopFindingsList = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs(['HR - Karkuns', 'Quality', 'SOP Findings']);
+  usePageHelp(<KarkunSopFindingsHelp />);
   const { containerRef, scrollY } = useListScrollY();
   const { canManageCapa: canManage } = useKarkunQmsAccess();
   const { documents, names } = useNameLookups();

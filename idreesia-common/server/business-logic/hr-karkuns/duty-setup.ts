@@ -1,3 +1,4 @@
+import { ATTENDANCE_GEOFENCE_METERS } from 'meteor/idreesia-common/constants/duties-attendance';
 import { KarkunDocumentTargetType } from 'meteor/idreesia-common/constants/hr/karkun-qms';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import {
@@ -205,14 +206,54 @@ export async function removeDutyShift(shiftId: string) {
 export interface DutyLocationInput {
   name: string;
   dutyId: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  /** Attendance geofence radius in metres (50, 100 or 200). */
+  attendanceGeofenceMeters?: number | null;
+}
+
+/**
+ * The location's coordinates and geofence as they are stored: both
+ * coordinates or neither, and a geofence only with coordinates (it checks
+ * against them).
+ */
+function toGeoFields(input: DutyLocationInput) {
+  const { latitude, longitude, attendanceGeofenceMeters } = input;
+  if ((latitude == null) !== (longitude == null)) {
+    throw hrError('BAD_USER_INPUT', 'Both latitude and longitude are needed.');
+  }
+  if (
+    latitude != null &&
+    (!Number.isFinite(latitude) || Math.abs(latitude) > 90 ||
+      !Number.isFinite(longitude!) || Math.abs(longitude!) > 180)
+  ) {
+    throw hrError('BAD_USER_INPUT', 'The coordinates are not valid.');
+  }
+  if (
+    attendanceGeofenceMeters &&
+    !(ATTENDANCE_GEOFENCE_METERS as readonly number[]).includes(attendanceGeofenceMeters)
+  ) {
+    throw hrError(
+      'BAD_USER_INPUT',
+      `The attendance geofence must be one of ${ATTENDANCE_GEOFENCE_METERS.join(', ')} meters.`
+    );
+  }
+  if (latitude == null) return {};
+  return {
+    latitude,
+    longitude: longitude!,
+    ...(attendanceGeofenceMeters ? { attendanceGeofenceMeters } : {}),
+  };
 }
 
 export async function createDutyLocation(input: DutyLocationInput, user: Actor) {
   await requireMsDuty(input.dutyId);
+  const geoFields = toGeoFields(input);
   const date = new Date();
   return DutyLocations.insertAsync({
     name: input.name,
     dutyId: input.dutyId,
+    ...geoFields,
     createdAt: date,
     createdBy: user._id,
     updatedAt: date,
@@ -225,6 +266,7 @@ export async function updateDutyLocation(
   input: DutyLocationInput,
   user: Actor
 ) {
+  const geoFields = toGeoFields(input);
   return runInTransaction(async () => {
     const location = await DutyLocations.findOneAsync({ _id: { $eq: locationId } });
     if (!location) throw hrError('NOT_FOUND', 'Location not found.');
@@ -239,13 +281,20 @@ export async function updateDutyLocation(
       }
     }
 
+    const unset = (['latitude', 'longitude', 'attendanceGeofenceMeters'] as const).filter(
+      field => !(field in geoFields)
+    );
     await DutyLocations.updateAsync(locationId, {
       $set: {
         name: input.name,
         dutyId: input.dutyId,
+        ...geoFields,
         updatedAt: new Date(),
         updatedBy: user._id,
       },
+      ...(unset.length > 0
+        ? { $unset: Object.fromEntries(unset.map(field => [field, ''])) }
+        : {}),
     });
   });
 }

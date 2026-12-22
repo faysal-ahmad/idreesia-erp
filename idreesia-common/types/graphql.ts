@@ -628,11 +628,14 @@ export type DutyAttendanceSheetRowType = {
 export type DutyLocationType = {
   __typename?: 'DutyLocationType';
   _id?: Maybe<Scalars['String']['output']>;
+  attendanceGeofenceMeters?: Maybe<Scalars['Int']['output']>;
   canDelete?: Maybe<Scalars['Boolean']['output']>;
   createdAt?: Maybe<Scalars['String']['output']>;
   createdBy?: Maybe<Scalars['String']['output']>;
   duty?: Maybe<DutyType>;
   dutyId?: Maybe<Scalars['String']['output']>;
+  latitude?: Maybe<Scalars['Float']['output']>;
+  longitude?: Maybe<Scalars['Float']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['String']['output']>;
   updatedBy?: Maybe<Scalars['String']['output']>;
@@ -4651,7 +4654,10 @@ export type MutationCreateDutyArgs = {
 
 
 export type MutationCreateDutyLocationArgs = {
+  attendanceGeofenceMeters?: InputMaybe<Scalars['Int']['input']>;
   dutyId: Scalars['String']['input'];
+  latitude?: InputMaybe<Scalars['Float']['input']>;
+  longitude?: InputMaybe<Scalars['Float']['input']>;
   name: Scalars['String']['input'];
 };
 
@@ -7426,8 +7432,11 @@ export type MutationUpdateDutyArgs = {
 
 
 export type MutationUpdateDutyLocationArgs = {
+  attendanceGeofenceMeters?: InputMaybe<Scalars['Int']['input']>;
   dutyId: Scalars['String']['input'];
   id: Scalars['String']['input'];
+  latitude?: InputMaybe<Scalars['Float']['input']>;
+  longitude?: InputMaybe<Scalars['Float']['input']>;
   name: Scalars['String']['input'];
 };
 

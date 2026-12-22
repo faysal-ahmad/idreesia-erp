@@ -6936,10 +6936,13 @@ export type UpdateHrKarkunMutation = { updateHrKarkun: { _id: string | null, cre
 export type CreateDutyLocationMutationVariables = Exact<{
   name: string;
   dutyId: string;
+  latitude?: number | null | undefined;
+  longitude?: number | null | undefined;
+  attendanceGeofenceMeters?: number | null | undefined;
 }>;
 
 
-export type CreateDutyLocationMutation = { createDutyLocation: { _id: string | null, name: string | null, dutyId: string | null } | null };
+export type CreateDutyLocationMutation = { createDutyLocation: { _id: string | null, name: string | null, dutyId: string | null, latitude: number | null, longitude: number | null, attendanceGeofenceMeters: number | null } | null };
 
 export type CreateDutyShiftMutationVariables = Exact<{
   name: string;
@@ -6970,10 +6973,13 @@ export type UpdateDutyLocationMutationVariables = Exact<{
   id: string;
   name: string;
   dutyId: string;
+  latitude?: number | null | undefined;
+  longitude?: number | null | undefined;
+  attendanceGeofenceMeters?: number | null | undefined;
 }>;
 
 
-export type UpdateDutyLocationMutation = { updateDutyLocation: { _id: string | null, name: string | null, dutyId: string | null } | null };
+export type UpdateDutyLocationMutation = { updateDutyLocation: { _id: string | null, name: string | null, dutyId: string | null, latitude: number | null, longitude: number | null, attendanceGeofenceMeters: number | null } | null };
 
 export type UpdateDutyShiftMutationVariables = Exact<{
   _id: string;
@@ -6990,7 +6996,7 @@ export type UpdateDutyShiftMutation = { updateDutyShift: { _id: string | null, n
 export type ListAllMsDutiesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ListAllMsDutiesQuery = { allMSDuties: Array<{ _id: string | null, name: string | null, urduName: string | null, description: string | null, canDelete: boolean | null, shifts: Array<{ _id: string | null, dutyId: string | null, name: string | null, urduName: string | null, startTime: string | null, endTime: string | null, canDelete: boolean | null } | null> | null, locations: Array<{ _id: string | null, dutyId: string | null, name: string | null, canDelete: boolean | null } | null> | null, requirements: Array<{ competencyId: string | null, requiredLevel: number | null, isMandatory: boolean | null, competency: { _id: string | null, name: string | null } | null } | null> | null } | null> | null };
+export type ListAllMsDutiesQuery = { allMSDuties: Array<{ _id: string | null, name: string | null, urduName: string | null, description: string | null, canDelete: boolean | null, shifts: Array<{ _id: string | null, dutyId: string | null, name: string | null, urduName: string | null, startTime: string | null, endTime: string | null, canDelete: boolean | null } | null> | null, locations: Array<{ _id: string | null, dutyId: string | null, name: string | null, latitude: number | null, longitude: number | null, attendanceGeofenceMeters: number | null, canDelete: boolean | null } | null> | null, requirements: Array<{ competencyId: string | null, requiredLevel: number | null, isMandatory: boolean | null, competency: { _id: string | null, name: string | null } | null } | null> | null } | null> | null };
 
 export type CreateDutyMutationVariables = Exact<{
   name: string;

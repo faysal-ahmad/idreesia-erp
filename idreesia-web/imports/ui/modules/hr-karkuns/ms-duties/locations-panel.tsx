@@ -10,6 +10,9 @@ export interface DutyLocationRow {
   _id: string;
   dutyId?: string | null;
   name: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  attendanceGeofenceMeters?: number | null;
   canDelete?: boolean | null;
 }
 
@@ -55,6 +58,15 @@ const DutyLocationsPanel = ({ canManage, locations, onAdd, onEdit }: Props) => {
         ) : (
           text
         ),
+    },
+    {
+      title: 'Attendance Geofencing',
+      key: 'attendanceGeofenceMeters',
+      width: 200,
+      render: (_text: unknown, record: DutyLocationRow) =>
+        record.attendanceGeofenceMeters
+          ? `${record.attendanceGeofenceMeters} meters`
+          : 'None',
     },
     {
       key: 'action',

@@ -28,13 +28,13 @@ const resolvers: ResolverMap = {
   },
 
   Mutation: {
-    createDutyLocation: async (obj, { name, dutyId }, { user }) => {
-      const dutyLocationId = await createDutyLocation({ name, dutyId }, user);
+    createDutyLocation: async (obj, input, { user }) => {
+      const dutyLocationId = await createDutyLocation(input, user);
       return DutyLocations.findOneAsync(dutyLocationId);
     },
 
-    updateDutyLocation: async (obj, { id, name, dutyId }, { user }) => {
-      await updateDutyLocation(id, { name, dutyId }, user);
+    updateDutyLocation: async (obj, { id, ...input }, { user }) => {
+      await updateDutyLocation(id, input, user);
       return DutyLocations.findOneAsync(id);
     },
 

@@ -75,6 +75,9 @@ const LIST_ALL_MS_DUTIES: TypedDocumentNode<
         _id
         dutyId
         name
+        latitude
+        longitude
+        attendanceGeofenceMeters
         canDelete
       }
       requirements {
@@ -441,6 +444,9 @@ const List = () => {
     setEditingLocation(location);
     locationForm.setFieldsValue({
       name: location.name,
+      latitude: location.latitude ?? null,
+      longitude: location.longitude ?? null,
+      attendanceGeofenceMeters: location.attendanceGeofenceMeters ?? 0,
     });
     setLocationDutyId(dutyId);
   };
@@ -452,12 +458,18 @@ const List = () => {
     return locationForm
       .validateFields()
       .then(values => {
+        const geo = {
+          latitude: values.latitude ?? null,
+          longitude: values.longitude ?? null,
+          attendanceGeofenceMeters: values.attendanceGeofenceMeters || null,
+        };
         if (editingLocation) {
           return updateDutyLocation({
             variables: {
               id: editingLocation._id,
               name: values.name,
               dutyId,
+              ...geo,
             },
           }).then(() => {
             message.success('Location updated', 2);
@@ -469,6 +481,7 @@ const List = () => {
           variables: {
             name: values.name,
             dutyId,
+            ...geo,
           },
         }).then(() => {
           message.success('Location created', 2);
@@ -530,6 +543,9 @@ const List = () => {
         _id: location._id as string,
         dutyId: location.dutyId,
         name: location.name as string,
+        latitude: location.latitude,
+        longitude: location.longitude,
+        attendanceGeofenceMeters: location.attendanceGeofenceMeters,
         canDelete: location.canDelete,
       }));
 

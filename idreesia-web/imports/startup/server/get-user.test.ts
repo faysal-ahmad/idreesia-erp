@@ -69,6 +69,20 @@ describe('getUser', () => {
     expect(await getUser('t')).toBeUndefined();
   });
 
+  it('is undefined for a user marked for another environment', async () => {
+    const env = process.env.ENVIRONMENT;
+    try {
+      process.env.ENVIRONMENT = 'production';
+      returning(userWithToken('t', new Date(), { appEnvironment: 'staging' }));
+      expect(await getUser('t')).toBeUndefined();
+
+      process.env.ENVIRONMENT = 'staging';
+      expect(await getUser('t')).toBeDefined();
+    } finally {
+      process.env.ENVIRONMENT = env;
+    }
+  });
+
   it('does not treat locked: false as locked', async () => {
     returning(userWithToken('t', new Date(), { locked: false }));
     expect(await getUser('t')).toBeDefined();

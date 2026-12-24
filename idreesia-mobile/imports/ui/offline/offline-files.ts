@@ -1,4 +1,4 @@
-import { backendAccounts } from '/imports/startup/backend';
+import { getBackendAccounts } from '/imports/startup/backend';
 
 import {
   isFileStorageAvailable,
@@ -45,7 +45,7 @@ export type NewOfflineFile = Omit<OfflineFileEntry, 'path' | 'savedAt'>;
 /** Whether this device can keep files for offline use (Cordova with the file plugin). */
 export const isOfflineStorageAvailable = isFileStorageAvailable;
 
-const currentUserId = () => backendAccounts?.userId() ?? null;
+const currentUserId = () => getBackendAccounts()?.userId() ?? null;
 
 // --- Manifest ----------------------------------------------------------------
 

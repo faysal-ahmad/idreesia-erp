@@ -1,4 +1,4 @@
-import { chatUrl } from '/imports/startup/chat';
+import { getChatUrl } from '/imports/startup/chat';
 
 // Rocket.Chat's Livechat visitor API. These endpoints need no login: the
 // visitor token (chat-identity.ts) is the credential. Rocket.Chat rate-limits
@@ -58,6 +58,7 @@ const ERROR_TEXT: Record<string, string> = {
 };
 
 const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
+  const chatUrl = getChatUrl();
   if (!chatUrl) {
     throw new ChatApiError(0, 'Messaging is not configured for this app.');
   }
@@ -151,7 +152,7 @@ export const getRoomHistory = async (token: string, rid: string): Promise<ChatAp
  */
 export const visitorFileUrl = (path: string | undefined, rid: string, token: string) => {
   if (!path) return undefined;
-  const base = /^https?:\/\//i.test(path) ? path : `${chatUrl}${path}`;
+  const base = /^https?:\/\//i.test(path) ? path : `${getChatUrl()}${path}`;
   const separator = base.includes('?') ? '&' : '?';
   return `${base}${separator}rc_room_type=l&rc_rid=${encodeURIComponent(
     rid

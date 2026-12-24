@@ -17,6 +17,11 @@ export interface AppUser extends LooseRecord {
   isSuperAdmin?: boolean;
   /** A non-human account (an integration); it can never log in. */
   isServiceAccount?: boolean;
+  /**
+   * The environment the mobile app switches this user to after login
+   * (constants/app-environment.ts). Not set: production.
+   */
+  appEnvironment?: string;
 }
 
 interface UsersCollection extends Mongo.Collection<AppUser> {

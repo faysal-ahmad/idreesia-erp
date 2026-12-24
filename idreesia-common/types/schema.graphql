@@ -89,6 +89,7 @@ enum Permission {
   ADMIN_MANAGE_ORG_LOCATIONS
   ADMIN_VIEW_AI_SETTINGS
   ADMIN_MANAGE_AI_SETTINGS
+  ADMIN_VIEW_CHAT_GROUPS
 
   HR_VIEW_KARKUNS
   HR_MANAGE_KARKUNS
@@ -234,6 +235,33 @@ scalar JSONObject
 
 type Query
 type Mutation
+
+enum ChatGroupStatus {
+  ACTIVE
+  DISCUSSIONS_OFF
+  NOT_IN_ENVIRONMENT
+  MISSING_IN_CHAT
+}
+
+"A private group on the shared chat server, and the committee here that uses it."
+type ChatGroupUsageType {
+  chatGroupId: String!
+  name: String!
+  status: ChatGroupStatus!
+  archived: Boolean!
+  committeeId: String
+  committeeName: String
+  locationName: String
+  memberCount: Int
+  createdAt: String
+  "Total size of the group's files, in bytes. Null when this ERP's chat account can't read them."
+  fileBytes: Float
+}
+
+extend type Query {
+  chatGroupsUsage: [ChatGroupUsageType!]
+    @checkPermissions(permissions: [ADMIN_VIEW_CHAT_GROUPS])
+}
 
 type PersonRelationCountType {
   name: String!
@@ -981,6 +1009,9 @@ type UserType {
   karkun: PersonType
   # A current employee (HR - Employees): opens My Employment Info on mobile.
   isCurrentEmployee: Boolean
+  # The environment the mobile app switches this user to after login, e.g.
+  # 'staging' for an app-store reviewer. Null: production.
+  appEnvironment: String
 }
 
 type TwoFactorSetupType {
@@ -1052,6 +1083,8 @@ extend type Mutation {
     email: String
     displayName: String
     locked: Boolean
+    # Not given: unchanged. Null or empty: production.
+    appEnvironment: String
   ): UserType @checkPermissions(permissions: [ADMIN_MANAGE_USERS_AND_GROUPS])
 
   # Sets a new password for the user. Only a super-admin may call it.
@@ -4773,6 +4806,9 @@ type DutyLocationType {
   _id: String
   dutyId: String
   name: String
+  latitude: Float
+  longitude: Float
+  attendanceGeofenceMeters: Int
 
   duty: DutyType
   canDelete: Boolean
@@ -4789,9 +4825,22 @@ extend type Query {
 }
 
 extend type Mutation {
-  createDutyLocation(name: String!, dutyId: String!): DutyLocationType
+  createDutyLocation(
+    name: String!
+    dutyId: String!
+    latitude: Float
+    longitude: Float
+    attendanceGeofenceMeters: Int
+  ): DutyLocationType
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
-  updateDutyLocation(id: String!, name: String!, dutyId: String!): DutyLocationType
+  updateDutyLocation(
+    id: String!
+    name: String!
+    dutyId: String!
+    latitude: Float
+    longitude: Float
+    attendanceGeofenceMeters: Int
+  ): DutyLocationType
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])
   removeDutyLocation(_id: String!): Int
     @checkPermissions(permissions: [HR_MANAGE_KARKUNS_SETUP_DATA])

@@ -78,6 +78,7 @@ export default class SubModulePaths {
   // *************************************************************************************
   static facialRecognitionPath = `${ModulePaths.admin}/facial-recognition`;
   static aiSettingsPath = `${ModulePaths.admin}/ai-settings`;
+  static chatGroupsPath = `${ModulePaths.admin}/chat-groups`;
 
   // *************************************************************************************
   // Deleted Data Routes

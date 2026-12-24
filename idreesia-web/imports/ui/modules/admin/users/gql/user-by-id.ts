@@ -23,6 +23,7 @@ const USER_BY_ID: TypedDocumentNode<
       isServiceAccount
       loginBlockedAddresses
       untrustedLoginAddressesBlocked
+      appEnvironment
       permissions
       personId
       karkun {

@@ -7,10 +7,30 @@ export const ACCOUNT_LOCKED_MESSAGE =
 export const SERVICE_ACCOUNT_MESSAGE =
   'This is a service account and cannot be used to log in.';
 
+export const wrongEnvironmentMessage = (environment: string) =>
+  `This account can only sign in to the ${environment} environment.`;
+
+/**
+ * The environment a user is refused for: an account marked for an environment
+ * (Admin → Users → Environment) can only sign in to the server whose
+ * ENVIRONMENT env var has that name. Null when the user may sign in here,
+ * which is always the case for an account with no environment set.
+ */
+export const refusedEnvironment = (
+  user: object | null | undefined,
+  serverEnvironment: string | undefined = process.env.ENVIRONMENT
+): string | null => {
+  const environment = (user as { appEnvironment?: unknown } | null | undefined)?.appEnvironment;
+  return typeof environment === 'string' && environment && environment !== serverEnvironment
+    ? environment
+    : null;
+};
+
 export interface LoginCandidate {
   _id: string;
   locked?: boolean;
   isServiceAccount?: boolean;
+  appEnvironment?: string;
   services?: {
     password?: unknown;
     twoFactorAuthentication?: { secret?: string; type?: string };
@@ -44,7 +64,7 @@ export interface LoginDeps {
 
 export type LoginResult =
   | { status: 200; body: TokenGrant }
-  | { status: 400 | 401 | 403 | 429; body?: { error: string } };
+  | { status: 400 | 401 | 403 | 429; body?: { error: string; environment?: string } };
 
 /**
  * Exchanges a username/email and password (plus a two-factor code when the
@@ -56,7 +76,8 @@ export type LoginResult =
  *  4. the lock (403), only *after* the password so a locked account isn't
  *     revealed to someone who doesn't know it;
  *  5. a service account (403), likewise only after the password;
- *  6. two-factor (401), each code usable once.
+ *  6. an account for another environment (403, with its name), likewise;
+ *  7. two-factor (401), each code usable once.
  * Only a fully successful login clears the attempt count.
  */
 export async function passwordLogin(
@@ -84,6 +105,14 @@ export async function passwordLogin(
 
   if (user.isServiceAccount === true) {
     return { status: 403, body: { error: SERVICE_ACCOUNT_MESSAGE } };
+  }
+
+  const environment = refusedEnvironment(user);
+  if (environment) {
+    return {
+      status: 403,
+      body: { error: wrongEnvironmentMessage(environment), environment },
+    };
   }
 
   const secret = user.services.twoFactorAuthentication?.secret;

@@ -36,6 +36,12 @@ export type BenefitLineInput = {
   benefitTypeId: string;
 };
 
+export type ChatGroupStatus =
+  | 'ACTIVE'
+  | 'DISCUSSIONS_OFF'
+  | 'MISSING_IN_CHAT'
+  | 'NOT_IN_ENVIRONMENT';
+
 export type CityFilter = {
   pageIndex?: string | null | undefined;
   pageSize?: string | null | undefined;
@@ -2789,6 +2795,11 @@ export type HrAiUsageUserNamesQueryVariables = Exact<{
 
 export type HrAiUsageUserNamesQuery = { userNames: Array<string | null> | null };
 
+export type ChatGroupsUsageQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ChatGroupsUsageQuery = { chatGroupsUsage: Array<{ chatGroupId: string, name: string, status: Types.ChatGroupStatus, archived: boolean, committeeId: string | null, committeeName: string | null, locationName: string | null, memberCount: number | null, createdAt: string | null, fileBytes: number | null }> | null };
+
 export type CityByIdQueryVariables = Exact<{
   _id: string;
 }>;
@@ -3652,17 +3663,18 @@ export type UpdateUserMutationVariables = Exact<{
   email?: string | null | undefined;
   displayName?: string | null | undefined;
   locked?: boolean | null | undefined;
+  appEnvironment?: string | null | undefined;
 }>;
 
 
-export type UpdateUserMutation = { updateUser: { _id: string | null, username: string | null, email: string | null, displayName: string | null, locked: boolean | null, hasChatAccount: boolean | null, personId: string | null, karkun: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+export type UpdateUserMutation = { updateUser: { _id: string | null, username: string | null, email: string | null, displayName: string | null, locked: boolean | null, appEnvironment: string | null, hasChatAccount: boolean | null, personId: string | null, karkun: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
 
 export type AdminUserByIdQueryVariables = Exact<{
   _id: string;
 }>;
 
 
-export type AdminUserByIdQuery = { userById: { _id: string | null, username: string | null, email: string | null, displayName: string | null, locked: boolean | null, hasChatAccount: boolean | null, chatUserId: string | null, twoFactorEnabled: boolean | null, isSuperAdmin: boolean | null, isServiceAccount: boolean | null, loginBlockedAddresses: number | null, untrustedLoginAddressesBlocked: boolean | null, permissions: Array<string | null> | null, personId: string | null, karkun: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+export type AdminUserByIdQuery = { userById: { _id: string | null, username: string | null, email: string | null, displayName: string | null, locked: boolean | null, hasChatAccount: boolean | null, chatUserId: string | null, twoFactorEnabled: boolean | null, isSuperAdmin: boolean | null, isServiceAccount: boolean | null, loginBlockedAddresses: number | null, untrustedLoginAddressesBlocked: boolean | null, appEnvironment: string | null, permissions: Array<string | null> | null, personId: string | null, karkun: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
 
 export type UserTrustedDevicesQueryVariables = Exact<{
   userId: string;
@@ -6936,10 +6948,13 @@ export type UpdateHrKarkunMutation = { updateHrKarkun: { _id: string | null, cre
 export type CreateDutyLocationMutationVariables = Exact<{
   name: string;
   dutyId: string;
+  latitude?: number | null | undefined;
+  longitude?: number | null | undefined;
+  attendanceGeofenceMeters?: number | null | undefined;
 }>;
 
 
-export type CreateDutyLocationMutation = { createDutyLocation: { _id: string | null, name: string | null, dutyId: string | null } | null };
+export type CreateDutyLocationMutation = { createDutyLocation: { _id: string | null, name: string | null, dutyId: string | null, latitude: number | null, longitude: number | null, attendanceGeofenceMeters: number | null } | null };
 
 export type CreateDutyShiftMutationVariables = Exact<{
   name: string;
@@ -6970,10 +6985,13 @@ export type UpdateDutyLocationMutationVariables = Exact<{
   id: string;
   name: string;
   dutyId: string;
+  latitude?: number | null | undefined;
+  longitude?: number | null | undefined;
+  attendanceGeofenceMeters?: number | null | undefined;
 }>;
 
 
-export type UpdateDutyLocationMutation = { updateDutyLocation: { _id: string | null, name: string | null, dutyId: string | null } | null };
+export type UpdateDutyLocationMutation = { updateDutyLocation: { _id: string | null, name: string | null, dutyId: string | null, latitude: number | null, longitude: number | null, attendanceGeofenceMeters: number | null } | null };
 
 export type UpdateDutyShiftMutationVariables = Exact<{
   _id: string;
@@ -6990,7 +7008,7 @@ export type UpdateDutyShiftMutation = { updateDutyShift: { _id: string | null, n
 export type ListAllMsDutiesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ListAllMsDutiesQuery = { allMSDuties: Array<{ _id: string | null, name: string | null, urduName: string | null, description: string | null, canDelete: boolean | null, shifts: Array<{ _id: string | null, dutyId: string | null, name: string | null, urduName: string | null, startTime: string | null, endTime: string | null, canDelete: boolean | null } | null> | null, locations: Array<{ _id: string | null, dutyId: string | null, name: string | null, canDelete: boolean | null } | null> | null, requirements: Array<{ competencyId: string | null, requiredLevel: number | null, isMandatory: boolean | null, competency: { _id: string | null, name: string | null } | null } | null> | null } | null> | null };
+export type ListAllMsDutiesQuery = { allMSDuties: Array<{ _id: string | null, name: string | null, urduName: string | null, description: string | null, canDelete: boolean | null, shifts: Array<{ _id: string | null, dutyId: string | null, name: string | null, urduName: string | null, startTime: string | null, endTime: string | null, canDelete: boolean | null } | null> | null, locations: Array<{ _id: string | null, dutyId: string | null, name: string | null, latitude: number | null, longitude: number | null, attendanceGeofenceMeters: number | null, canDelete: boolean | null } | null> | null, requirements: Array<{ competencyId: string | null, requiredLevel: number | null, isMandatory: boolean | null, competency: { _id: string | null, name: string | null } | null } | null> | null } | null> | null };
 
 export type CreateDutyMutationVariables = Exact<{
   name: string;

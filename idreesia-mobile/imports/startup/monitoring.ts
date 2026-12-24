@@ -4,7 +4,7 @@
 // is a no-op. Mirrors idreesia-web/imports/ui/monitoring.ts.
 import { Meteor } from 'meteor/meteor';
 
-import { backendUrl } from './backend';
+import { getBackendUrl } from './backend';
 
 type Attributes = Record<string, string | number | boolean>;
 
@@ -45,6 +45,7 @@ export const setMonitoringUser = (userId: string | null): void => {
 };
 
 export const initMonitoring = async (): Promise<void> => {
+  const backendUrl = getBackendUrl();
   if (!backendUrl) return;
   try {
     const response = await fetch(`${backendUrl}/api/monitoring-config`);

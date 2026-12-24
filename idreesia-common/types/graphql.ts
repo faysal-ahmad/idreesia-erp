@@ -243,6 +243,29 @@ export type BonusTypeType = {
   usedCount?: Maybe<Scalars['Int']['output']>;
 };
 
+export enum ChatGroupStatus {
+  Active = 'ACTIVE',
+  DiscussionsOff = 'DISCUSSIONS_OFF',
+  MissingInChat = 'MISSING_IN_CHAT',
+  NotInEnvironment = 'NOT_IN_ENVIRONMENT'
+}
+
+/** A private group on the shared chat server, and the committee here that uses it. */
+export type ChatGroupUsageType = {
+  __typename?: 'ChatGroupUsageType';
+  archived: Scalars['Boolean']['output'];
+  chatGroupId: Scalars['String']['output'];
+  committeeId?: Maybe<Scalars['String']['output']>;
+  committeeName?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  /** Total size of the group's files, in bytes. Null when this ERP's chat account can't read them. */
+  fileBytes?: Maybe<Scalars['Float']['output']>;
+  locationName?: Maybe<Scalars['String']['output']>;
+  memberCount?: Maybe<Scalars['Int']['output']>;
+  name: Scalars['String']['output'];
+  status: ChatGroupStatus;
+};
+
 export type CityFilter = {
   pageIndex?: InputMaybe<Scalars['String']['input']>;
   pageSize?: InputMaybe<Scalars['String']['input']>;
@@ -628,11 +651,14 @@ export type DutyAttendanceSheetRowType = {
 export type DutyLocationType = {
   __typename?: 'DutyLocationType';
   _id?: Maybe<Scalars['String']['output']>;
+  attendanceGeofenceMeters?: Maybe<Scalars['Int']['output']>;
   canDelete?: Maybe<Scalars['Boolean']['output']>;
   createdAt?: Maybe<Scalars['String']['output']>;
   createdBy?: Maybe<Scalars['String']['output']>;
   duty?: Maybe<DutyType>;
   dutyId?: Maybe<Scalars['String']['output']>;
+  latitude?: Maybe<Scalars['Float']['output']>;
+  longitude?: Maybe<Scalars['Float']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['String']['output']>;
   updatedBy?: Maybe<Scalars['String']['output']>;
@@ -4651,7 +4677,10 @@ export type MutationCreateDutyArgs = {
 
 
 export type MutationCreateDutyLocationArgs = {
+  attendanceGeofenceMeters?: InputMaybe<Scalars['Int']['input']>;
   dutyId: Scalars['String']['input'];
+  latitude?: InputMaybe<Scalars['Float']['input']>;
+  longitude?: InputMaybe<Scalars['Float']['input']>;
   name: Scalars['String']['input'];
 };
 
@@ -7426,8 +7455,11 @@ export type MutationUpdateDutyArgs = {
 
 
 export type MutationUpdateDutyLocationArgs = {
+  attendanceGeofenceMeters?: InputMaybe<Scalars['Int']['input']>;
   dutyId: Scalars['String']['input'];
   id: Scalars['String']['input'];
+  latitude?: InputMaybe<Scalars['Float']['input']>;
+  longitude?: InputMaybe<Scalars['Float']['input']>;
   name: Scalars['String']['input'];
 };
 
@@ -8359,6 +8391,7 @@ export type MutationUpdateTrainingSessionArgs = {
 
 
 export type MutationUpdateUserArgs = {
+  appEnvironment?: InputMaybe<Scalars['String']['input']>;
   displayName?: InputMaybe<Scalars['String']['input']>;
   email?: InputMaybe<Scalars['String']['input']>;
   locked?: InputMaybe<Scalars['Boolean']['input']>;
@@ -10041,6 +10074,7 @@ export enum Permission {
   AdminManageScheduledJobs = 'ADMIN_MANAGE_SCHEDULED_JOBS',
   AdminManageUsersAndGroups = 'ADMIN_MANAGE_USERS_AND_GROUPS',
   AdminViewAiSettings = 'ADMIN_VIEW_AI_SETTINGS',
+  AdminViewChatGroups = 'ADMIN_VIEW_CHAT_GROUPS',
   AdminViewCommittees = 'ADMIN_VIEW_COMMITTEES',
   AdminViewOrgLocations = 'ADMIN_VIEW_ORG_LOCATIONS',
   AdminViewSecurityLogs = 'ADMIN_VIEW_SECURITY_LOGS',
@@ -11168,6 +11202,7 @@ export type Query = {
   appraisalsByPersonId?: Maybe<Array<Maybe<HrAppraisalType>>>;
   bonusLinesByPersonId?: Maybe<Array<Maybe<BonusLineType>>>;
   bonusRunById?: Maybe<BonusRunType>;
+  chatGroupsUsage?: Maybe<Array<ChatGroupUsageType>>;
   checkSecurityRestrictions?: Maybe<Array<Maybe<SecurityRestrictionMatchType>>>;
   cityById?: Maybe<CityType>;
   cityMehfilsByCityId?: Maybe<Array<Maybe<CityMehfilType>>>;
@@ -15440,6 +15475,7 @@ export type UserGroupType = {
 export type UserType = {
   __typename?: 'UserType';
   _id?: Maybe<Scalars['String']['output']>;
+  appEnvironment?: Maybe<Scalars['String']['output']>;
   chatUserId?: Maybe<Scalars['String']['output']>;
   displayName?: Maybe<Scalars['String']['output']>;
   email?: Maybe<Scalars['String']['output']>;

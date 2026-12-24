@@ -112,6 +112,16 @@ export const AdminPermissionsData: PermissionNode = {
         },
       ],
     },
+    {
+      title: 'Chat Groups',
+      key: 'module-admin-chat-groups',
+      children: [
+        {
+          title: 'View Chat Groups',
+          key: PermissionConstants.ADMIN_VIEW_CHAT_GROUPS,
+        },
+      ],
+    },
   ],
 };
 

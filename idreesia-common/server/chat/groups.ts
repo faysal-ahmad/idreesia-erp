@@ -358,3 +358,64 @@ export const fetchChatGroupFile = async (
   chatFetchRaw(
     `/file-upload/${encodeURIComponent(fileId)}/${encodeURIComponent(fileName)}`
   );
+
+/**
+ * A private group as the chat server's room administration lists it. The
+ * list covers every private group on the server, whichever ERP (or person)
+ * created it.
+ */
+export interface ChatGroupSummary {
+  _id: string;
+  name?: string;
+  fname?: string;
+  usersCount?: number;
+  archived?: boolean;
+  /** When the group was created. */
+  ts?: string;
+}
+
+/**
+ * Every private group on the chat server. Needs the `view-room-administration`
+ * permission, which the service account has through the admin role.
+ */
+export const listAllChatGroups = async (): Promise<ChatGroupSummary[]> => {
+  const pageSize = 100;
+  const groups: ChatGroupSummary[] = [];
+  let offset = 0;
+  let total = Infinity;
+  while (offset < total) {
+    const result = await chatGet<{ rooms: ChatGroupSummary[]; total: number }>(
+      '/api/v1/rooms.adminRooms',
+      { 'types[]': 'p', offset, count: pageSize }
+    );
+    groups.push(...(result.rooms ?? []));
+    total = result.total ?? 0;
+    if (!result.rooms?.length) break;
+    offset += result.rooms.length;
+  }
+  return groups;
+};
+
+/**
+ * Total size, in bytes, of the files in a private group. Readable only by the
+ * group's members, so it fails (400/403/404) for groups this ERP's service
+ * account is not in.
+ */
+export const getChatGroupFilesSize = async (roomId: string): Promise<number> => {
+  const pageSize = 100;
+  let bytes = 0;
+  let offset = 0;
+  let total = Infinity;
+  while (offset < total) {
+    const result = await chatGet<{
+      files: Array<{ size?: number }>;
+      total: number;
+    }>('/api/v1/groups.files', { roomId, offset, count: pageSize });
+    const files = result.files ?? [];
+    bytes += files.reduce((sum, file) => sum + (file.size ?? 0), 0);
+    total = result.total ?? 0;
+    if (!files.length) break;
+    offset += files.length;
+  }
+  return bytes;
+};

@@ -7903,6 +7903,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.chatGroupsUsage": [
+    {
+      "args": {
+        "permissions": [
+          "ADMIN_VIEW_CHAT_GROUPS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.checkSecurityRestrictions": [
     {
       "args": {

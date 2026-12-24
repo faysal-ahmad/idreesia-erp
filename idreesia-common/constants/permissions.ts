@@ -23,6 +23,8 @@ const Permissions = {
   ADMIN_VIEW_AI_SETTINGS: 'admin-view-ai-settings',
   ADMIN_MANAGE_AI_SETTINGS: 'admin-manage-ai-settings',
 
+  ADMIN_VIEW_CHAT_GROUPS: 'admin-view-chat-groups',
+
   // ****************************************************************************************
   // HR - Karkuns Module
   // ****************************************************************************************

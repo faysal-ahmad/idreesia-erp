@@ -1,5 +1,6 @@
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import { SecurityOperationType } from 'meteor/idreesia-common/constants/audit';
+import { isAppEnvironment } from 'meteor/idreesia-common/constants/app-environment';
 import { createChatUser } from 'meteor/idreesia-common/server/chat';
 import { Users } from 'meteor/idreesia-common/server/collections/admin';
 import { SecurityLogs } from 'meteor/idreesia-common/server/collections/common';
@@ -236,11 +237,16 @@ export async function createServiceAccount(
 }
 
 export async function updateUser(
-  { userId, userName, email, displayName, locked }: LooseRecord,
+  { userId, userName, email, displayName, locked, appEnvironment }: LooseRecord,
   user: UserRef,
   dataSource: string,
   dataSourceDetail: string | null = null
 ): Promise<MappedUser> {
+  // Not given: left as it is. Null or empty: production, the default.
+  if (appEnvironment && !isAppEnvironment(appEnvironment)) {
+    throw new Error(`Unknown app environment: ${appEnvironment}.`);
+  }
+
   return runInTransaction(async () => {
     await assertCanManageUser(userId, user);
     const existingUser = await findOneUser(userId);
@@ -308,6 +314,15 @@ export async function updateUser(
           },
         },
       });
+    }
+
+    if (appEnvironment !== undefined) {
+      await Users.updateAsync(
+        userId,
+        appEnvironment
+          ? { $set: { appEnvironment } }
+          : { $unset: { appEnvironment: '' } }
+      );
     }
 
     return findOneUser(userId);

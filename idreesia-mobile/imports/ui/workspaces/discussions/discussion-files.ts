@@ -1,4 +1,4 @@
-import { backendAccounts, backendUrl } from '/imports/startup/backend';
+import { getBackendAccounts, getBackendUrl } from '/imports/startup/backend';
 
 // Discussion files live in Rocket.Chat and go through the ERP's Workspaces
 // file routes, which take the Meteor login token in the Authorization header
@@ -9,7 +9,7 @@ import { backendAccounts, backendUrl } from '/imports/startup/backend';
 export const MAX_DISCUSSION_FILE_BYTES = 25 * 1024 * 1024;
 
 const authHeaders = (): Record<string, string> => {
-  const token = backendAccounts?._storedLoginToken();
+  const token = getBackendAccounts()?._storedLoginToken();
   return token ? { authorization: token } : {};
 };
 
@@ -25,7 +25,7 @@ const readError = async (response: Response) => {
 
 /** `url` is a message attachment's url: a path on the ERP. */
 export const fetchDiscussionFile = async (url: string): Promise<Blob> => {
-  const response = await fetch(`${backendUrl}${url}`, { headers: authHeaders() });
+  const response = await fetch(`${getBackendUrl()}${url}`, { headers: authHeaders() });
   if (!response.ok) throw new Error(await readError(response));
   return response.blob();
 };
@@ -45,7 +45,7 @@ export const uploadDiscussionFile = async (
   const formData = new FormData();
   if (threadId) formData.append('threadId', threadId);
   formData.append('file', file, fileName);
-  const response = await fetch(`${backendUrl}${uploadPath}`, {
+  const response = await fetch(`${getBackendUrl()}${uploadPath}`, {
     method: 'POST',
     headers: authHeaders(),
     body: formData,

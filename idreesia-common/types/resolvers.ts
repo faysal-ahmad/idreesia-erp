@@ -96,6 +96,8 @@ export type ResolversTypes = ResolversObject<{
   BonusRunType: ResolverTypeWrapper<Types.BonusRunType>;
   BonusTypeType: ResolverTypeWrapper<Types.BonusTypeType>;
   Boolean: ResolverTypeWrapper<Types.Scalars['Boolean']['output']>;
+  ChatGroupStatus: Types.ChatGroupStatus;
+  ChatGroupUsageType: ResolverTypeWrapper<Types.ChatGroupUsageType>;
   CityFilter: Types.CityFilter;
   CityMehfilType: ResolverTypeWrapper<Types.CityMehfilType>;
   CityType: ResolverTypeWrapper<Types.CityType>;
@@ -759,6 +761,7 @@ export type ResolversParentTypes = ResolversObject<{
   BonusRunType: Types.BonusRunType;
   BonusTypeType: Types.BonusTypeType;
   Boolean: Types.Scalars['Boolean']['output'];
+  ChatGroupUsageType: Types.ChatGroupUsageType;
   CityFilter: Types.CityFilter;
   CityMehfilType: Types.CityMehfilType;
   CityType: Types.CityType;
@@ -1632,6 +1635,19 @@ export type BonusTypeTypeResolvers<ContextType = any, ParentType extends Resolve
   usedCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
 }>;
 
+export type ChatGroupUsageTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['ChatGroupUsageType'] = ResolversParentTypes['ChatGroupUsageType']> = ResolversObject<{
+  archived?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  chatGroupId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  committeeId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  committeeName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  fileBytes?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  locationName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  memberCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['ChatGroupStatus'], ParentType, ContextType>;
+}>;
+
 export type CityMehfilTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['CityMehfilType'] = ResolversParentTypes['CityMehfilType']> = ResolversObject<{
   _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   address?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -1970,11 +1986,14 @@ export type DutyAttendanceSheetRowTypeResolvers<ContextType = any, ParentType ex
 
 export type DutyLocationTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['DutyLocationType'] = ResolversParentTypes['DutyLocationType']> = ResolversObject<{
   _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  attendanceGeofenceMeters?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   canDelete?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   duty?: Resolver<Types.Maybe<ResolversTypes['DutyType']>, ParentType, ContextType>;
   dutyId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  latitude?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  longitude?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   name?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -6401,6 +6420,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   appraisalsByPersonId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrAppraisalType']>>>, ParentType, ContextType, RequireFields<Types.QueryAppraisalsByPersonIdArgs, 'personId'>>;
   bonusLinesByPersonId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['BonusLineType']>>>, ParentType, ContextType, RequireFields<Types.QueryBonusLinesByPersonIdArgs, 'personId'>>;
   bonusRunById?: Resolver<Types.Maybe<ResolversTypes['BonusRunType']>, ParentType, ContextType, RequireFields<Types.QueryBonusRunByIdArgs, '_id'>>;
+  chatGroupsUsage?: Resolver<Types.Maybe<Array<ResolversTypes['ChatGroupUsageType']>>, ParentType, ContextType>;
   checkSecurityRestrictions?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SecurityRestrictionMatchType']>>>, ParentType, ContextType, Partial<Types.QueryCheckSecurityRestrictionsArgs>>;
   cityById?: Resolver<Types.Maybe<ResolversTypes['CityType']>, ParentType, ContextType, RequireFields<Types.QueryCityByIdArgs, '_id'>>;
   cityMehfilsByCityId?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['CityMehfilType']>>>, ParentType, ContextType, RequireFields<Types.QueryCityMehfilsByCityIdArgs, 'cityId'>>;
@@ -8032,6 +8052,7 @@ export type UserGroupTypeResolvers<ContextType = any, ParentType extends Resolve
 
 export type UserTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserType'] = ResolversParentTypes['UserType']> = ResolversObject<{
   _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  appEnvironment?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   chatUserId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   displayName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   email?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -8666,6 +8687,7 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   BonusLineType?: BonusLineTypeResolvers<ContextType>;
   BonusRunType?: BonusRunTypeResolvers<ContextType>;
   BonusTypeType?: BonusTypeTypeResolvers<ContextType>;
+  ChatGroupUsageType?: ChatGroupUsageTypeResolvers<ContextType>;
   CityMehfilType?: CityMehfilTypeResolvers<ContextType>;
   CityType?: CityTypeResolvers<ContextType>;
   CommitteeBasicType?: CommitteeBasicTypeResolvers<ContextType>;

@@ -15,9 +15,11 @@ import {
   type MenuProps,
 } from 'antd';
 import { useLoggedInUser } from 'meteor/idreesia-common/hooks/common';
+import { AppEnvironment } from 'meteor/idreesia-common/constants';
 import { message, modal } from '/imports/ui/antd-feedback';
 import {
   InputTextField,
+  SelectField,
   SwitchField,
   FormButtonsSaveCancel,
 } from '/imports/ui/modules/helpers/fields';
@@ -48,7 +50,20 @@ interface FormValues {
   email?: string;
   displayName?: string;
   locked?: boolean;
+  mobileEnvironment?: string;
 }
+
+// Where the mobile app connects after this user logs in. Production is the
+// default and is stored as no value.
+const PRODUCTION = 'production';
+interface MobileEnvironmentOption {
+  value: string;
+  text: string;
+}
+const MOBILE_ENVIRONMENT_OPTIONS: MobileEnvironmentOption[] = [
+  { value: PRODUCTION, text: 'Production' },
+  { value: AppEnvironment.STAGING, text: 'Staging' },
+];
 
 const GeneralInfo = ({ userId, history }: Props) => {
   const [isFieldsTouched, setIsFieldsTouched] = useState(false);
@@ -114,6 +129,7 @@ const GeneralInfo = ({ userId, history }: Props) => {
     email,
     displayName,
     locked,
+    mobileEnvironment,
   }: FormValues) => {
     updateUser({
       variables: {
@@ -123,6 +139,11 @@ const GeneralInfo = ({ userId, history }: Props) => {
         email,
         displayName,
         locked,
+        // Null sends the user back to production.
+        appEnvironment:
+          mobileEnvironment && mobileEnvironment !== PRODUCTION
+            ? mobileEnvironment
+            : null,
       },
     })
       .then(() => {
@@ -505,6 +526,20 @@ const GeneralInfo = ({ userId, history }: Props) => {
                   .map(device => device?.name || 'Device')
                   .join(', ')}
           </Form.Item>
+        )}
+
+        {/* For app-store reviewers: after logging in to the mobile app, it
+            switches to the test environment and logs them in there. A service
+            account can't log in, so it doesn't apply. */}
+        {userById.isServiceAccount ? null : (
+          <SelectField
+            data={MOBILE_ENVIRONMENT_OPTIONS}
+            getDataValue={({ value }: MobileEnvironmentOption) => value}
+            getDataText={({ text }: MobileEnvironmentOption) => text}
+            fieldName="mobileEnvironment"
+            fieldLabel="Environment"
+            initialValue={userById.appEnvironment || PRODUCTION}
+          />
         )}
       </>
     ),

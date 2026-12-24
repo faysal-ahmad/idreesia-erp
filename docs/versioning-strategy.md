@@ -69,7 +69,7 @@ ghcr.io/<owner>/idreesia-rocketchat:staging
 
 The package version itself never has an `-rc` suffix; only the image tags do. The suffix keeps develop images apart from the stable images that `master` publishes for the same version.
 
-`staging` always points at the latest develop build. The staging environment runs the `idreesia-web` and `idreesia-mobile` images at that tag. Staging shares production's Rocket.Chat server, so the Rocket.Chat image is built on develop only so that `master` can promote it with the others.
+`staging` always points at the latest develop build. Develop releases are not serialized, because GitHub would cancel queued runs and lose their version bumps. Instead, just before pushing, a run checks that `develop` still points at its own version commit. If a newer merge has already moved `develop`, the run pushes only its `-rc` tags and leaves `staging` to the newer run, so `staging` never moves back to an older build. The staging environment runs the `idreesia-web` and `idreesia-mobile` images at that tag. Staging shares production's Rocket.Chat server, so the Rocket.Chat image is built on develop only so that `master` can promote it with the others.
 
 Each image carries the label `org.idreesia.source-tree`: the git tree hash (`git rev-parse HEAD^{tree}`) of the code it was built from, taken after the version commit.
 
@@ -91,7 +91,9 @@ Master does not lint, test or build again; the PR checks and the develop release
 
 1. For each image, it reads `org.idreesia.source-tree` from `<image>:<version>-rc` and compares it with the tree of the master commit.
 2. If every image matches, it adds the stable tags to the same image (`docker buildx imagetools create`, a registry-side copy with no rebuild), then deploys production.
-3. If an image is missing or was built from different code, the release fails before anything is tagged or deployed. This happens when the develop release for that version has not finished, or failed. Let it finish (or re-run it), then re-run the master release.
+3. If an image is missing or was built from different code, the release fails before any image is tagged or anything is deployed. The git tag `vX.Y.Z` has already been created at that point. There are two causes:
+   - The develop release for that version is still running, or failed. Let it finish (or re-run it), then re-run the master release.
+   - `develop` was merged into `master` before the develop release pushed its version commit, so `master` has new code under the previous version. A re-run keeps failing. Wait for the develop release to finish, then open a new `develop` → `master` PR, which releases the next version.
 
 Production therefore runs the exact images that were built for staging.
 

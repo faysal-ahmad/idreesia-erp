@@ -269,15 +269,34 @@ jobs:
       - name: Login to GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
 
+      # The moving `staging` tag must only move forward. Runs are not
+      # serialized (GitHub would cancel queued runs and drop their version
+      # bumps), so a run skips `staging` when develop has moved past its own
+      # version commit: the newer run will push `staging` itself. A newer run
+      # pushes its version commit long before its images are ready, so an
+      # older run can't overwrite `staging` after it. <version>-rc is always
+      # pushed.
       - name: Push Docker Containers
         if: ${{ github.ref_name == 'develop' }}
         env:
           OWNER: ghcr.io/${{ github.repository_owner }}
           DOCKER_TAGS: ${{ steps.release-version.outputs.docker_tags }}
         run: |
+          set -euo pipefail
+          git fetch origin develop
+          develop_head=$(git rev-parse FETCH_HEAD)
+          release_commit=$(git rev-parse HEAD)
+          push_staging=true
+          if [ "$develop_head" != "$release_commit" ]; then
+            push_staging=false
+            echo "::notice::develop has moved on to $develop_head (this release is $release_commit); leaving the staging tag to the newer run."
+          fi
           IFS=',' read -ra TAGS <<< "$DOCKER_TAGS"
           for image in idreesia-web idreesia-mobile idreesia-rocketchat; do
             for tag in "${TAGS[@]}"; do
+              if [ "$tag" = "staging" ] && [ "$push_staging" != "true" ]; then
+                continue
+              fi
               docker push "$OWNER/$image:$tag"
             done
           done
@@ -303,7 +322,9 @@ jobs:
             # config per platform (all built from the same tree).
             image_tree=$(echo "$config" | jq -r '(if has("config") then .config else (to_entries[0].value.config) end).Labels["org.idreesia.source-tree"] // empty')
             if [ "$image_tree" != "$SOURCE_TREE" ]; then
-              echo "::error::Image $ref was not built from this code (image tree '${image_tree:-none}', release tree '$SOURCE_TREE'). Let the develop release finish (or re-run it), then re-run this job."
+              echo "::error::Image $ref was not built from this code (image tree '${image_tree:-none}', release tree '$SOURCE_TREE')."
+              echo "::error::If the develop release for $SOURCE_TAG is still running or failed, let it finish (or re-run it), then re-run this job."
+              echo "::error::If develop was merged into master before its version commit was pushed, master has new code under an old version and a re-run will keep failing. Wait for the develop release to finish, then open a new develop -> master PR."
               exit 1
             fi
             echo "$ref matches tree $SOURCE_TREE"

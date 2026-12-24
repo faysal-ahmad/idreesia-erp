@@ -171,6 +171,27 @@ A committee can have **Discussions** turned on from **HR → Committees → (com
   - search, pinned and starred messages from the ⋯ menu; picking one jumps to it in the list, or opens its thread.
 - File attachments other than photos, audio and video open in a full-screen in-app preview (there's no in-app browser plugin), so formats the WebView can't show (e.g. Word) don't open yet.
 
+## Chat groups page (Admin → Configuration → Chat Groups)
+
+One Rocket.Chat server is shared by the production and staging ERPs, and each ERP only knows the groups it created. This read-only page lists every private group on the server, matched to the committee in this ERP that uses it, with how much data it holds.
+
+- **Permission:** `ADMIN_VIEW_CHAT_GROUPS`.
+- **Groups** come from `rooms.adminRooms` (`types[]=p`), which needs `view-room-administration`; the service account has it through the admin role. This gives the name, member count (`usersCount`), created date and archived flag for every group.
+- **Matching:** a group is matched through `DiscussionsWorkspaces.chatGroupId`, then to the committee whose `discussionsWorkspaceId` is that workspace (or the workspace's `metadata.committeeId`). The status is one of:
+  - **Active**
+  - **Discussions off**: the workspace is soft-deleted or the group is archived.
+  - **Not in this environment**: no workspace here uses the group. It belongs to the other ERP, or it was left behind.
+  - **Missing in chat**: a workspace here points at a group the server no longer has.
+- **File size** is the sum of the file sizes from `groups.files`. This only works for groups the service account belongs to, so the other environment's groups show "n/a" unless both ERPs use the same service account. Each group takes one or more calls; the page fetches 5 groups at a time.
+- Livechat (Correspondence inbox) rooms are not included.
+
+| Piece | Location |
+|---|---|
+| Chat calls (`listAllChatGroups`, `getChatGroupFilesSize`) | `idreesia-common/server/chat/groups.ts` |
+| Matching logic | `idreesia-common/server/business-logic/admin/chat-groups.ts` |
+| GraphQL (`chatGroupsUsage`) | `idreesia-common/server/graphql-api/admin/chat-group/` |
+| UI | `idreesia-web/imports/ui/modules/admin/chat-groups/` |
+
 ## Trying it with curl (simulating the mobile app)
 
 ```sh

@@ -24,6 +24,7 @@ import {
 import { MehfilTemplatesList } from './mehfil-templates';
 import { FacialRecognitionSettings } from './facial-recognition';
 import { AiSettingsPage } from './ai-settings';
+import { ChatGroupsList } from './chat-groups';
 
 const Router = () => (
   <Switch>
@@ -72,6 +73,7 @@ const Router = () => (
       component={FacialRecognitionSettings}
     />
     <Route path={paths.aiSettingsPath} component={AiSettingsPage} />
+    <Route path={paths.chatGroupsPath} component={ChatGroupsList} />
 
     <Route
       path={paths.deletedPersonEditFormPath()}

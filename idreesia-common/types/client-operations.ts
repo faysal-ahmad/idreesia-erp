@@ -36,6 +36,12 @@ export type BenefitLineInput = {
   benefitTypeId: string;
 };
 
+export type ChatGroupStatus =
+  | 'ACTIVE'
+  | 'DISCUSSIONS_OFF'
+  | 'MISSING_IN_CHAT'
+  | 'NOT_IN_ENVIRONMENT';
+
 export type CityFilter = {
   pageIndex?: string | null | undefined;
   pageSize?: string | null | undefined;
@@ -2788,6 +2794,11 @@ export type HrAiUsageUserNamesQueryVariables = Exact<{
 
 
 export type HrAiUsageUserNamesQuery = { userNames: Array<string | null> | null };
+
+export type ChatGroupsUsageQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ChatGroupsUsageQuery = { chatGroupsUsage: Array<{ chatGroupId: string, name: string, status: Types.ChatGroupStatus, archived: boolean, committeeId: string | null, committeeName: string | null, locationName: string | null, memberCount: number | null, createdAt: string | null, fileBytes: number | null }> | null };
 
 export type CityByIdQueryVariables = Exact<{
   _id: string;

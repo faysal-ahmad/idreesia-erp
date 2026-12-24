@@ -15,6 +15,7 @@ const SubModuleNames = {
   mehfilTemplates: 'Mehfil Templates',
   facialRecognition: 'Facial Recognition',
   aiSettings: 'AI Settings',
+  chatGroups: 'Chat Groups',
 };
 
 export default SubModuleNames;

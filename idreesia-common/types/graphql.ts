@@ -243,6 +243,29 @@ export type BonusTypeType = {
   usedCount?: Maybe<Scalars['Int']['output']>;
 };
 
+export enum ChatGroupStatus {
+  Active = 'ACTIVE',
+  DiscussionsOff = 'DISCUSSIONS_OFF',
+  MissingInChat = 'MISSING_IN_CHAT',
+  NotInEnvironment = 'NOT_IN_ENVIRONMENT'
+}
+
+/** A private group on the shared chat server, and the committee here that uses it. */
+export type ChatGroupUsageType = {
+  __typename?: 'ChatGroupUsageType';
+  archived: Scalars['Boolean']['output'];
+  chatGroupId: Scalars['String']['output'];
+  committeeId?: Maybe<Scalars['String']['output']>;
+  committeeName?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  /** Total size of the group's files, in bytes. Null when this ERP's chat account can't read them. */
+  fileBytes?: Maybe<Scalars['Float']['output']>;
+  locationName?: Maybe<Scalars['String']['output']>;
+  memberCount?: Maybe<Scalars['Int']['output']>;
+  name: Scalars['String']['output'];
+  status: ChatGroupStatus;
+};
+
 export type CityFilter = {
   pageIndex?: InputMaybe<Scalars['String']['input']>;
   pageSize?: InputMaybe<Scalars['String']['input']>;
@@ -10050,6 +10073,7 @@ export enum Permission {
   AdminManageScheduledJobs = 'ADMIN_MANAGE_SCHEDULED_JOBS',
   AdminManageUsersAndGroups = 'ADMIN_MANAGE_USERS_AND_GROUPS',
   AdminViewAiSettings = 'ADMIN_VIEW_AI_SETTINGS',
+  AdminViewChatGroups = 'ADMIN_VIEW_CHAT_GROUPS',
   AdminViewCommittees = 'ADMIN_VIEW_COMMITTEES',
   AdminViewOrgLocations = 'ADMIN_VIEW_ORG_LOCATIONS',
   AdminViewSecurityLogs = 'ADMIN_VIEW_SECURITY_LOGS',
@@ -11177,6 +11201,7 @@ export type Query = {
   appraisalsByPersonId?: Maybe<Array<Maybe<HrAppraisalType>>>;
   bonusLinesByPersonId?: Maybe<Array<Maybe<BonusLineType>>>;
   bonusRunById?: Maybe<BonusRunType>;
+  chatGroupsUsage?: Maybe<Array<ChatGroupUsageType>>;
   checkSecurityRestrictions?: Maybe<Array<Maybe<SecurityRestrictionMatchType>>>;
   cityById?: Maybe<CityType>;
   cityMehfilsByCityId?: Maybe<Array<Maybe<CityMehfilType>>>;

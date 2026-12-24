@@ -147,83 +147,111 @@ jobs:
             git push origin "$tag"
           fi
 
+      # Develop: lint, test and build, then push release-candidate images
+      # (<version>-rc and the moving `staging` tag). Master does not rebuild;
+      # it promotes those images further down. Both develop and master PRs
+      # are also checked by build.yml before they merge.
       - name: Setup Meteor
+        if: ${{ github.ref_name == 'develop' }}
         uses: meteorengineer/setup-meteor@v3
         with:
           meteor-release: 3.6.3
 
       - run: meteor npm install -g yarn
+        if: ${{ github.ref_name == 'develop' }}
 
       - name: Install Workspace Tooling
+        if: ${{ github.ref_name == 'develop' }}
         run: meteor yarn install
 
       - name: Install OpenCV
+        if: ${{ github.ref_name == 'develop' }}
         run: sudo apt-get update && sudo apt-get install -y libopencv-dev
 
       - name: Install Web Dependencies
+        if: ${{ github.ref_name == 'develop' }}
         run: meteor yarn install
         working-directory: ./idreesia-web
         env:
           OPENCV4NODEJS_DISABLE_AUTOBUILD: "1"
 
       - name: Install Mobile Dependencies
+        if: ${{ github.ref_name == 'develop' }}
         run: meteor yarn install
         working-directory: ./idreesia-mobile
 
       - name: Lint Workspace
+        if: ${{ github.ref_name == 'develop' }}
         run: meteor yarn run lint
 
       - name: Typecheck Workspace
+        if: ${{ github.ref_name == 'develop' }}
         run: meteor yarn run typecheck
 
       - name: Run Unit Tests
+        if: ${{ github.ref_name == 'develop' }}
         run: meteor yarn run test:unit
 
       - name: Build Application
+        if: ${{ github.ref_name == 'develop' }}
         run: meteor yarn run build-for-docker
         working-directory: ./idreesia-web
 
       - name: Build Mobile Server Bundle
-        if: ${{ github.ref_name == 'master' }}
+        if: ${{ github.ref_name == 'develop' }}
         run: meteor yarn run build-for-docker
         working-directory: ./idreesia-mobile
 
+      # The git tree the images are built from (after the version commit).
+      # Every image carries it as a label, and master only promotes an image
+      # whose label matches its own tree.
+      - name: Record Source Tree
+        id: source-tree
+        run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+
       - name: Build Docker Container
-        if: ${{ github.ref_name == 'master' }}
+        if: ${{ github.ref_name == 'develop' }}
         env:
           IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/idreesia-web
           DOCKER_TAGS: ${{ steps.release-version.outputs.docker_tags }}
+          SOURCE_TREE: ${{ steps.source-tree.outputs.tree }}
         run: |
           IFS=',' read -ra TAGS <<< "$DOCKER_TAGS"
           BUILD_ARGS=()
           for tag in "${TAGS[@]}"; do
             BUILD_ARGS+=("-t" "$IMAGE_NAME:$tag")
           done
-          docker build "${BUILD_ARGS[@]}" -f idreesia-web/Dockerfile.production idreesia-web
+          docker build "${BUILD_ARGS[@]}" \
+            --label "org.idreesia.source-tree=$SOURCE_TREE" \
+            -f idreesia-web/Dockerfile.production idreesia-web
 
-      # Mobile server: serves hot code push for the installed mobile apps. Same
-      # release tags as the ERP image.
+      # Mobile server: serves hot code push for the installed mobile apps.
       - name: Build Mobile Docker Container
-        if: ${{ github.ref_name == 'master' }}
+        if: ${{ github.ref_name == 'develop' }}
         env:
           IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/idreesia-mobile
           DOCKER_TAGS: ${{ steps.release-version.outputs.docker_tags }}
+          SOURCE_TREE: ${{ steps.source-tree.outputs.tree }}
         run: |
           IFS=',' read -ra TAGS <<< "$DOCKER_TAGS"
           BUILD_ARGS=()
           for tag in "${TAGS[@]}"; do
             BUILD_ARGS+=("-t" "$IMAGE_NAME:$tag")
           done
-          docker build "${BUILD_ARGS[@]}" -f idreesia-mobile/Dockerfile.production idreesia-mobile
+          docker build "${BUILD_ARGS[@]}" \
+            --label "org.idreesia.source-tree=$SOURCE_TREE" \
+            -f idreesia-mobile/Dockerfile.production idreesia-mobile
 
-      # Rocket.Chat with the ERP's fixed settings baked in. It gets the same
-      # release tags as the ERP image, so each ERP release has a matching
-      # Rocket.Chat image.
+      # Rocket.Chat with the ERP's fixed settings baked in. Staging shares
+      # production's Rocket.Chat server, so this image is only built here so
+      # that master can promote it with the others; each ERP release has a
+      # matching Rocket.Chat image.
       - name: Build Rocket.Chat Container
-        if: ${{ github.ref_name == 'master' }}
+        if: ${{ github.ref_name == 'develop' }}
         env:
           IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/idreesia-rocketchat
           DOCKER_TAGS: ${{ steps.release-version.outputs.docker_tags }}
+          SOURCE_TREE: ${{ steps.source-tree.outputs.tree }}
           SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
           IFS=',' read -ra TAGS <<< "$DOCKER_TAGS"
@@ -235,14 +263,14 @@ jobs:
           # repository's access settings.
           docker build "${BUILD_ARGS[@]}" \
             --label "org.opencontainers.image.source=$SOURCE_URL" \
+            --label "org.idreesia.source-tree=$SOURCE_TREE" \
             containers/rocketchat
 
       - name: Login to GHCR
-        if: ${{ github.ref_name == 'master' }}
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
 
       - name: Push Docker Containers
-        if: ${{ github.ref_name == 'master' }}
+        if: ${{ github.ref_name == 'develop' }}
         env:
           OWNER: ghcr.io/${{ github.repository_owner }}
           DOCKER_TAGS: ${{ steps.release-version.outputs.docker_tags }}
@@ -254,6 +282,53 @@ jobs:
             done
           done
 
+      # Master: promote the develop images instead of rebuilding. Each
+      # <version>-rc image must have been built from exactly this tree;
+      # otherwise the release stops rather than ship untested code.
+      - name: Verify Release Candidate Images
+        if: ${{ github.ref_name == 'master' }}
+        env:
+          OWNER: ghcr.io/${{ github.repository_owner }}
+          SOURCE_TAG: ${{ steps.release-version.outputs.source_tag }}
+          SOURCE_TREE: ${{ steps.source-tree.outputs.tree }}
+        run: |
+          set -euo pipefail
+          for image in idreesia-web idreesia-mobile idreesia-rocketchat; do
+            ref="$OWNER/$image:$SOURCE_TAG"
+            if ! config=$(docker buildx imagetools inspect "$ref" --format '{{ json .Image }}'); then
+              echo "::error::Image $ref could not be read. Let the develop release for this version finish (or re-run it), then re-run this job."
+              exit 1
+            fi
+            # A single image gives its config; a multi-platform index gives a
+            # config per platform (all built from the same tree).
+            image_tree=$(echo "$config" | jq -r '(if has("config") then .config else (to_entries[0].value.config) end).Labels["org.idreesia.source-tree"] // empty')
+            if [ "$image_tree" != "$SOURCE_TREE" ]; then
+              echo "::error::Image $ref was not built from this code (image tree '${image_tree:-none}', release tree '$SOURCE_TREE'). Let the develop release finish (or re-run it), then re-run this job."
+              exit 1
+            fi
+            echo "$ref matches tree $SOURCE_TREE"
+          done
+
+      # Copies the manifests on the registry; no layers are pulled or pushed.
+      - name: Promote Docker Containers
+        if: ${{ github.ref_name == 'master' }}
+        env:
+          OWNER: ghcr.io/${{ github.repository_owner }}
+          SOURCE_TAG: ${{ steps.release-version.outputs.source_tag }}
+          DOCKER_TAGS: ${{ steps.release-version.outputs.docker_tags }}
+        run: |
+          set -euo pipefail
+          IFS=',' read -ra TAGS <<< "$DOCKER_TAGS"
+          for image in idreesia-web idreesia-mobile idreesia-rocketchat; do
+            TAG_ARGS=()
+            for tag in "${TAGS[@]}"; do
+              TAG_ARGS+=("-t" "$OWNER/$image:$tag")
+            done
+            docker buildx imagetools create "${TAG_ARGS[@]}" "$OWNER/$image:$SOURCE_TAG"
+          done
+
+      # Staging is deployed by hand for now; an automatic staging deploy will
+      # be added here later.
       - name: Install doctl
         if: ${{ github.ref_name == 'master' }}
         uses: digitalocean/action-doctl@v2

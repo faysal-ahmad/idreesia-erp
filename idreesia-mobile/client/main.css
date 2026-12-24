@@ -60,6 +60,24 @@ body {
   justify-content: center;
 }
 
+/* Covers the app while it moves a user to the test environment after login
+ * (imports/ui/auth/environment-switch.ts). The login screen stays mounted
+ * underneath, so a failed login there can still show its error. */
+.environment-switch {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--app-color-background);
+  color: var(--app-color-text);
+  text-align: center;
+}
+
 .connection-notice {
   position: fixed;
   z-index: 1000;

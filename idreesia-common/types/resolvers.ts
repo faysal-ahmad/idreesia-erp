@@ -8052,6 +8052,7 @@ export type UserGroupTypeResolvers<ContextType = any, ParentType extends Resolve
 
 export type UserTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['UserType'] = ResolversParentTypes['UserType']> = ResolversObject<{
   _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  appEnvironment?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   chatUserId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   displayName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   email?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;

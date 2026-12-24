@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ErrorBlock, NoticeBar, SpinLoading } from 'antd-mobile';
 
-import { backendUrl } from '/imports/startup/backend';
+import { getBackendUrl } from '/imports/startup/backend';
 import { setMonitoringUser } from '/imports/startup/monitoring';
 import {
   AccountPaths,
@@ -11,6 +11,7 @@ import {
   QuickLoginScreen,
   TwoFactorScreen,
 } from './account';
+import { useEnvironmentSwitchState } from './auth/environment-switch';
 import { ForgotPasswordScreen, LoginScreen } from './auth/screens';
 import { ChatPaths, ChatScreen } from './chat';
 import { HomePaths, HomeScreen } from './home';
@@ -60,6 +61,9 @@ const SignedInRoutes = () => {
 
 const App = () => {
   const { userId, loggingIn, connected, status } = useAuthState();
+  // While a login moves to another environment, the login screen stays up
+  // under the switching message (ui/auth/accounts.ts).
+  const environmentSwitch = useEnvironmentSwitchState();
   // Only the startup resume of a stored session gets the splash. An
   // interactive login also sets loggingIn, and swapping the screen out then
   // would remount the login form and wipe what the user typed.
@@ -77,7 +81,7 @@ const App = () => {
     if (userId) pruneOfflineFiles().catch(() => undefined);
   }, [userId]);
 
-  if (!backendUrl) {
+  if (!getBackendUrl()) {
     return (
       <div className="app-center">
         <ErrorBlock
@@ -98,7 +102,8 @@ const App = () => {
       </div>
     );
   } else {
-    content = userId ? <SignedInRoutes /> : <SignedOutRoutes />;
+    content =
+      userId && environmentSwitch === 'idle' ? <SignedInRoutes /> : <SignedOutRoutes />;
   }
 
   return (
@@ -116,6 +121,12 @@ const App = () => {
         />
       )}
       {content}
+      {environmentSwitch === 'switching' && (
+        <div className="environment-switch" role="status">
+          <SpinLoading color="primary" style={{ '--size': '40px' }} />
+          <div>Switching to Test Environment…</div>
+        </div>
+      )}
     </div>
   );
 };

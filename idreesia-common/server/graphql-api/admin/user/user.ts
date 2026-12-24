@@ -33,6 +33,9 @@ type UserType {
   karkun: PersonType
   # A current employee (HR - Employees): opens My Employment Info on mobile.
   isCurrentEmployee: Boolean
+  # The environment the mobile app switches this user to after login, e.g.
+  # 'staging' for an app-store reviewer. Null: production.
+  appEnvironment: String
 }
 
 type TwoFactorSetupType {
@@ -104,6 +107,8 @@ extend type Mutation {
     email: String
     displayName: String
     locked: Boolean
+    # Not given: unchanged. Null or empty: production.
+    appEnvironment: String
   ): UserType @checkPermissions(permissions: [ADMIN_MANAGE_USERS_AND_GROUPS])
 
   # Sets a new password for the user. Only a super-admin may call it.

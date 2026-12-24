@@ -275,6 +275,35 @@ describe('updateUser', () => {
     ).rejects.toThrow('last super admin');
   });
 
+  it('sets and clears the app environment, and leaves it alone when not given', async () => {
+    await insertUser();
+    const updated = await updateUser(
+      { userId: 'target', appEnvironment: 'staging' },
+      caller,
+      'test'
+    );
+    expect(updated.appEnvironment).toBe('staging');
+
+    await updateUser({ userId: 'target', displayName: 'X' }, caller, 'test');
+    expect((await Users.findOneAsync('target'))?.appEnvironment).toBe('staging');
+
+    const cleared = await updateUser(
+      { userId: 'target', appEnvironment: null },
+      caller,
+      'test'
+    );
+    expect(cleared.appEnvironment).toBeNull();
+    expect((await Users.findOneAsync('target'))?.appEnvironment).toBeUndefined();
+  });
+
+  it('refuses an unknown app environment', async () => {
+    await insertUser();
+    await expect(
+      updateUser({ userId: 'target', appEnvironment: 'qa' }, caller, 'test')
+    ).rejects.toThrow('Unknown app environment');
+    expect((await Users.findOneAsync('target'))?.appEnvironment).toBeUndefined();
+  });
+
   it('rolls everything back when a later write fails', async () => {
     await insertUser();
     // The lock log is written first; the user update that follows fails.

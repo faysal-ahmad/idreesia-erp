@@ -2,7 +2,7 @@ import { ApolloLink } from '@apollo/client';
 import type { InMemoryCache, NormalizedCacheObject } from '@apollo/client';
 import { tap } from 'rxjs';
 
-import { backendAccounts } from './backend';
+import { getBackendAccounts } from './backend';
 
 // Keeps the Apollo cache on the device, so what the user has already browsed
 // can be read offline after the app is closed and reopened.
@@ -102,7 +102,7 @@ const saveNow = async () => {
     clearTimeout(saveTimer);
     saveTimer = null;
   }
-  const userId = backendAccounts?.userId();
+  const userId = getBackendAccounts()?.userId();
   if (!cacheRef || !userId) return;
   const startedIn = generation;
   try {
@@ -121,7 +121,7 @@ const saveNow = async () => {
 };
 
 const scheduleSave = () => {
-  if (saveTimer || !backendAccounts?.userId()) return;
+  if (saveTimer || !getBackendAccounts()?.userId()) return;
   saveTimer = setTimeout(() => {
     saveTimer = null;
     saveNow().catch(() => undefined);
@@ -164,7 +164,7 @@ export const restoreApolloCache = async () => {
       }),
     ]);
     if (!record) return;
-    const userId = backendAccounts?.userId();
+    const userId = getBackendAccounts()?.userId();
     if (!userId || record.userId !== userId || record.schemaVersion !== CACHE_SCHEMA_VERSION) {
       await clearPersistedCache();
       return;

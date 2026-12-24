@@ -4,15 +4,17 @@ import { SetContextLink } from '@apollo/client/link/context';
 import { ErrorLink } from '@apollo/client/link/error';
 
 import { persistLink, startApolloPersistence } from './apollo-persist';
-import { backendAccounts, backendUrl } from './backend';
+import { getBackendAccounts, getBackendUrl } from './backend';
 import { reportError } from './monitoring';
 
-const httpLink = new HttpLink({ uri: `${backendUrl}/graphql` });
+// A function, so requests go to the current backend after a switch of
+// environment (backend.ts).
+const httpLink = new HttpLink({ uri: () => `${getBackendUrl()}/graphql` });
 
 // The server resolves the raw Meteor login token in this header to the user
 // (idreesia-web/imports/startup/server/get-user.ts).
 const authLink = new SetContextLink(prevContext => {
-  const token = backendAccounts?._storedLoginToken();
+  const token = getBackendAccounts()?._storedLoginToken();
   return {
     headers: {
       ...prevContext.headers,

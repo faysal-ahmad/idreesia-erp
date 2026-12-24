@@ -8391,6 +8391,7 @@ export type MutationUpdateTrainingSessionArgs = {
 
 
 export type MutationUpdateUserArgs = {
+  appEnvironment?: InputMaybe<Scalars['String']['input']>;
   displayName?: InputMaybe<Scalars['String']['input']>;
   email?: InputMaybe<Scalars['String']['input']>;
   locked?: InputMaybe<Scalars['Boolean']['input']>;
@@ -15474,6 +15475,7 @@ export type UserGroupType = {
 export type UserType = {
   __typename?: 'UserType';
   _id?: Maybe<Scalars['String']['output']>;
+  appEnvironment?: Maybe<Scalars['String']['output']>;
   chatUserId?: Maybe<Scalars['String']['output']>;
   displayName?: Maybe<Scalars['String']['output']>;
   email?: Maybe<Scalars['String']['output']>;

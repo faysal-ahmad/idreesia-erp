@@ -1,17 +1,23 @@
 import { AccountsClient, type CallLoginMethodOptions } from 'meteor/accounts-base';
 import { DDP, type DDPConnection } from 'meteor/ddp-client';
 import { Meteor } from 'meteor/meteor';
+import { Tracker } from 'meteor/tracker';
+import type { AppEnvironmentValue } from 'meteor/idreesia-common/constants';
+
+import { getBackendUrl, storeAppEnvironment } from './app-environment';
 
 // The mobile app has no database of its own. Accounts go over a dedicated DDP
 // connection to idreesia-web, and data goes over that server's /graphql
 // endpoint (see apollo-client.ts).
+//
+// The backend can change while the app runs: a user marked for the test
+// environment is moved there when they log in, and back to production when
+// they log out (ui/auth/accounts.ts). So the connection and accounts client
+// are replaced by switchAppEnvironment, and code reads them through
+// getBackendConnection() / getBackendAccounts() each time, never keeping its
+// own copy. Both are reactive, so useTracker re-runs after a switch.
 
-const trimTrailingSlash = (value: string): string => value.replace(/\/+$/, '');
-
-const settingsUrl = Meteor.settings.public?.backendUrl;
-const runtimeUrl = globalThis.__meteor_runtime_config__?.DDP_DEFAULT_CONNECTION_URL;
-
-export const backendUrl = trimTrailingSlash(settingsUrl || runtimeUrl || '');
+export { getBackendUrl } from './app-environment';
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
 
@@ -24,6 +30,7 @@ const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
  * Other URLs (Spaces, the CDN) are returned unchanged.
  */
 export const toDeviceUrl = <T extends string | null | undefined>(url: T): T => {
+  const backendUrl = getBackendUrl();
   if (!url || !backendUrl) return url;
   try {
     const backendHost = new URL(backendUrl).hostname;
@@ -72,12 +79,54 @@ class BackendAccountsClient extends AccountsClient {
   }
 }
 
-export const backendConnection: DDPConnection | null = backendUrl
-  ? DDP.connect(backendUrl)
-  : null;
+interface Backend {
+  url: string;
+  connection: DDPConnection | null;
+  accounts: AccountsClient | null;
+}
 
 // Stores its login token in localStorage under keys namespaced by the backend
 // URL, and resumes that session automatically on startup.
-export const backendAccounts: AccountsClient | null = backendConnection
-  ? new BackendAccountsClient({ connection: backendConnection })
-  : null;
+const connect = (url: string): Backend => {
+  if (!url) return { url, connection: null, accounts: null };
+  const connection = DDP.connect(url);
+  return { url, connection, accounts: new BackendAccountsClient({ connection }) };
+};
+
+/** Stops everything the old client runs, so nothing keeps talking to it. */
+const disconnect = ({ connection, accounts }: Backend) => {
+  const internals = accounts as unknown as {
+    _pollIntervalTimer?: ReturnType<typeof setInterval>;
+    _reconnectStopper?: { stop(): void };
+  } | null;
+  if (internals?._pollIntervalTimer) clearInterval(internals._pollIntervalTimer);
+  internals?._reconnectStopper?.stop();
+  connection?.disconnect();
+};
+
+let backend = connect(getBackendUrl());
+const backendChanged = new Tracker.Dependency();
+
+export const getBackendConnection = (): DDPConnection | null => {
+  backendChanged.depend();
+  return backend.connection;
+};
+
+export const getBackendAccounts = (): AccountsClient | null => {
+  backendChanged.depend();
+  return backend.accounts;
+};
+
+/**
+ * Moves the app to another environment (null: production) and reconnects.
+ * The caller logs out of the old backend first; its session stays stored
+ * under the old URL otherwise.
+ */
+export const switchAppEnvironment = (environment: AppEnvironmentValue | null) => {
+  storeAppEnvironment(environment);
+  const url = getBackendUrl();
+  if (url === backend.url) return;
+  disconnect(backend);
+  backend = connect(url);
+  backendChanged.changed();
+};

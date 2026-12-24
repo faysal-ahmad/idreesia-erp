@@ -32,6 +32,7 @@ export const mapUser = (user: AppUser): MappedUser => ({
   twoFactorEnabled: isTwoFactorEnabled(user),
   isSuperAdmin: user.isSuperAdmin === true,
   isServiceAccount: user.isServiceAccount === true,
+  appEnvironment: user.appEnvironment ?? null,
 });
 
 export async function findOneUser(userId: string | null): Promise<MappedUser> {

@@ -1,16 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
 
-type Attempt = { allowed: boolean; user?: { locked?: boolean; isServiceAccount?: boolean } };
-const hooks = vi.hoisted(() => [] as Array<(attempt: { allowed: boolean; user?: { locked?: boolean; isServiceAccount?: boolean } }) => boolean>);
+type AttemptUser = { locked?: boolean; isServiceAccount?: boolean; appEnvironment?: string };
+type Attempt = { allowed: boolean; user?: AttemptUser };
+const hooks = vi.hoisted(() => [] as Array<(attempt: { allowed: boolean; user?: { locked?: boolean; isServiceAccount?: boolean; appEnvironment?: string } }) => boolean>);
 
 vi.mock('meteor/accounts-base', () => ({
   Accounts: { validateLoginAttempt: (fn: (a: Attempt) => boolean) => hooks.push(fn) },
 }));
 (globalThis as unknown as { Meteor: { Error: unknown } }).Meteor.Error = class extends Error {
-  constructor(public error: string, reason: string) {
+  constructor(public error: string, reason: string, public details?: string) {
     super(reason);
   }
 };
+
+import { WRONG_ENVIRONMENT_ERROR } from 'meteor/idreesia-common/constants';
 
 import { ACCOUNT_LOCKED_ERROR, isAccountLocked } from './account-lock';
 
@@ -44,6 +47,32 @@ describe('login validation hook', () => {
       hook({ allowed: true, user: { isServiceAccount: true } })
     ).toThrow(/service account/);
     expect(hook({ allowed: false, user: { isServiceAccount: true } })).toBe(false);
+  });
+
+  it('refuses an account for another environment, naming it, and lets it in on its own', () => {
+    const env = process.env.ENVIRONMENT;
+    try {
+      process.env.ENVIRONMENT = 'production';
+      const user = { appEnvironment: 'staging' };
+      let thrown: { error?: string; details?: string; message?: string } = {};
+      try {
+        hook({ allowed: true, user });
+      } catch (e) {
+        thrown = e as typeof thrown;
+      }
+      expect(thrown).toMatchObject({
+        error: WRONG_ENVIRONMENT_ERROR,
+        details: 'staging',
+        message: 'This account can only sign in to the staging environment.',
+      });
+      // a wrong password must not reveal it
+      expect(hook({ allowed: false, user })).toBe(false);
+
+      process.env.ENVIRONMENT = 'staging';
+      expect(hook({ allowed: true, user })).toBe(true);
+    } finally {
+      process.env.ENVIRONMENT = env;
+    }
   });
 
   it('lets an unlocked login through and leaves a failed login failing quietly', () => {

@@ -352,7 +352,7 @@ export function createRestApp() {
       const result = await passwordLogin(req.body ?? {}, {
         findUser: query =>
           AccountsPrivate._findUserByQuery(query, {
-            fields: { services: 1, locked: 1 },
+            fields: { services: 1, locked: 1, appEnvironment: 1 },
           }),
         reserveAttempt: userId => reserveLoginAttempt(userId, clientAddress),
         checkPassword: (user, password) =>

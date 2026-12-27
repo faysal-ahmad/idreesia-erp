@@ -1,43 +1,16 @@
-# Correspondence Inbox (Rocket.Chat Omnichannel)
+# Rocket.Chat Integration
 
-The **Correspondence → Inbox** page shows customer messages that come in through Rocket.Chat Omnichannel (Livechat) and lets ERP representatives reply.
+The ERP uses Rocket.Chat for **committee discussions** (and the project discussions built on them) in Workspaces. Admins also create users' chat accounts and review chat groups from the ERP.
 
-The ERP stores none of this data: there are no Mongo collections for it. The data stays in Rocket.Chat.
+The **Correspondence** module no longer uses Rocket.Chat. It keeps its conversations in the ERP: see [correspondence-module/design.md](correspondence-module/design.md).
 
-## How it fits together
-
-```
-mobile app ──(Livechat visitor API, token = mobile number)──▶ Rocket.Chat
-                                                                  ▲
-browser ──GraphQL (/graphql, @checkPermissions)──▶ ERP server ────┘ REST, service account
-browser ──/api/correspondence/files/... (ERP auth)──▶ ERP server ─┘ /file-upload proxy
-```
-
-- **The browser never calls Rocket.Chat.** The Rocket.Chat URL and the service account token stay on the ERP server.
-- **One entry per customer.** A Livechat visitor has at most one open room, so each open room is one customer.
-- **Full history.** Opening a customer loads every room they've had, open or closed, merged oldest-first. Closed rooms' messages are cached in memory on the server.
-- **Replies.** They're posted as the service account, with the rep's ERP display name as the message `alias`.
-- **Media.** Files go through the ERP proxy, which checks the ERP login and permission.
-
-| Piece | Location |
-|---|---|
-| Rocket.Chat REST client | `idreesia-common/server/chat/` |
-| GraphQL module | `idreesia-common/server/graphql-api/correspondence/inbox/` |
-| Media proxy route | `idreesia-web/imports/startup/server/setup-correspondence-endpoints.ts` |
-| UI | `idreesia-web/imports/ui/modules/correspondence/inbox/` |
-
-## Permissions
-
-| Permission | Allows |
-|---|---|
-| `CORRESPONDENCE_INBOX_VIEW_MESSAGES` | Seeing the module, the conversation list, the history and media |
-| `CORRESPONDENCE_INBOX_REPLY_TO_MESSAGES` | Sending replies; the reply box only shows for users who have it |
+**The browser never calls Rocket.Chat.** Its URL and the service account token stay on the ERP server. The REST client is `idreesia-common/server/chat/`.
 
 ## One-time Rocket.Chat setup
 
-The ERP talks to Rocket.Chat through one **service account**. It runs the inbox and creates chat accounts for ERP users (see [Chat accounts](#chat-accounts-for-erp-users)). These steps are done by hand once per environment: dev and production.
+The ERP talks to Rocket.Chat through one **service account**. It manages the discussion groups and creates chat accounts for ERP users (see [Chat accounts](#chat-accounts-for-erp-users)). These steps are done by hand once per environment: dev and production.
 
-Settings that are the same everywhere are baked into the image (`containers/rocketchat/Dockerfile`), so there is nothing to configure for them. That includes Omnichannel, accepting chats with no agent online, manual routing, and the locked-down login and profile settings.
+Settings that are the same everywhere are baked into the image (`containers/rocketchat/Dockerfile`), so there is nothing to configure for them. That includes the locked-down login and profile settings. The image also still turns on Omnichannel (Livechat), which now only the mobile app's unlinked `/chat` page uses (see [below](#mobile-app-public-chat-page)).
 
 1. **Sign in as the admin.** The compose file seeds `admin` / `admin`. In production, use the `ADMIN_USERNAME` / `ADMIN_PASS` set on the Rocket.Chat app.
    - The password login form is controlled by `OVERWRITE_SETTING_Accounts_ShowFormLogin`. The image (`containers/rocketchat/Dockerfile`) defaults it to `false`. A value in the rocketchat service's `environment` in `docker-compose.yml` (in production, the App Platform env) overrides it.
@@ -46,27 +19,24 @@ Settings that are the same everywhere are baked into the image (`containers/rock
 2. **Create the service user.** Under **Administration → Users**, create `erp-service`:
    - email `erp-service@users.idreesia.local`, marked **verified**;
    - a password you'll only use for step 4;
-   - roles **admin**, **livechat-agent** and **livechat-manager**.
+   - role **admin**.
 
-   Why these roles:
-   - **admin** covers creating chat accounts with these permissions:
-     - **Create User**
-     - **View Full Other User Info**, used to look up an existing account by user name
-     - **Edit Other User Information**
-     - **Edit Other User Active Status**
-     - **Assign Roles**
-     - **User Generate Access Token**
+   The **admin** role covers creating chat accounts with these permissions:
+   - **Create User**
+   - **View Full Other User Info**, used to look up an existing account by user name
+   - **Edit Other User Information**
+   - **Edit Other User Active Status**
+   - **Assign Roles**
+   - **User Generate Access Token**
 
-     Custom roles need an Enterprise licence on recent Rocket.Chat versions, so built-in roles are used. The account's token never leaves the ERP server.
-   - **livechat-manager** provides **View All Omnichannel Rooms**, which the inbox's room list and room access need.
-3. **Grant the remaining permissions to the `admin` role.** Rocket.Chat grants permissions to roles, not to individual users. `erp-service` gets these three through the **admin** role it was given in step 2.
+   Custom roles need an Enterprise licence on recent Rocket.Chat versions, so built-in roles are used. The account's token never leaves the ERP server.
+3. **Grant the remaining permissions to the `admin` role.** Rocket.Chat grants permissions to roles, not to individual users. `erp-service` gets these two through the **admin** role it was given in step 2.
    - Open **Administration → Workspace → Permissions**. The page is a table with one row per permission and one column per role.
    - For each permission below, type its name in the search box, then tick the checkbox in that row's **admin** column if it isn't already ticked. Leave the other roles' columns as they are.
    - Every user with the admin role gets these permissions too. That's the local `admin` account, which already has full access.
 
    The permissions:
-   - **Impersonate Other Users**, so replies carry the rep's name as the alias.
-   - **Bypass Rate Limit for REST API**. Rocket.Chat allows each account 10 calls per minute per endpoint, and every open inbox polls through this one account, so without it the inbox fails with `error-too-many-requests`.
+   - **Bypass Rate Limit for REST API**. Rocket.Chat allows each account 10 calls per minute per endpoint, and every open discussion reads through this one account, so without it discussions fail with `error-too-many-requests`.
    - **Create Personal Access Tokens**. This is a permission, not a setting.
 4. **Create a token.**
    - Sign out and sign in **as `erp-service`**; tokens can only be created by their own account.
@@ -85,7 +55,6 @@ Settings that are the same everywhere are baked into the image (`containers/rock
    - Remove the `OVERWRITE_SETTING_Accounts_ShowFormLogin` override, or set it to `"false"`, so the image default applies again. Then run `docker compose up -d rocketchat` (in production, update the App Platform env). ERP users never sign in to Rocket.Chat with a password.
    - In production, also remove `ADMIN_PASS` from the Rocket.Chat app's env after its first boot.
    - The other production values (Atlas `MONGO_URL`, `ROOT_URL`, the Spaces `FileUpload_S3_*` settings, tightened CORS origins) are set on the Rocket.Chat app's env, using the compose file's `rocketchat` service as the template.
-7. **File access needs no change.** Rocket.Chat only lets room members download Livechat files, and the service account never joins those rooms. So the ERP's media proxy fetches each file with that room's visitor credentials (`rc_room_type=l&rc_rid=…&rc_token=…`), looked up with the service account, and keeps Rocket.Chat's file-access settings at their defaults.
 
 ## Chat accounts for ERP users
 
@@ -183,7 +152,7 @@ One Rocket.Chat server is shared by the production and staging ERPs, and each ER
   - **Not in this environment**: no workspace here uses the group. It belongs to the other ERP, or it was left behind.
   - **Missing in chat**: a workspace here points at a group the server no longer has.
 - **File size** is the sum of the file sizes from `groups.files`. This only works for groups the service account belongs to, so the other environment's groups show "n/a" unless both ERPs use the same service account. Each group takes one or more calls; the page fetches 5 groups at a time.
-- Livechat (Correspondence inbox) rooms are not included.
+- Livechat rooms are not included.
 
 | Piece | Location |
 |---|---|
@@ -192,44 +161,8 @@ One Rocket.Chat server is shared by the production and staging ERPs, and each ER
 | GraphQL (`chatGroupsUsage`) | `idreesia-common/server/graphql-api/admin/chat-group/` |
 | UI | `idreesia-web/imports/ui/modules/admin/chat-groups/` |
 
-## Trying it with curl (simulating the mobile app)
+## Mobile app: public chat page
 
-```sh
-RC=http://localhost:3100
-TOKEN=03001234567
-curl -s -X POST $RC/api/v1/livechat/visitor -H 'Content-Type: application/json' \
-  -d "{\"visitor\":{\"token\":\"$TOKEN\",\"name\":\"Test Customer\",\"phone\":\"$TOKEN\"}}"
-RID=$(curl -s "$RC/api/v1/livechat/room?token=$TOKEN" | jq -r .room._id)
-curl -s -X POST $RC/api/v1/livechat/message -H 'Content-Type: application/json' \
-  -d "{\"token\":\"$TOKEN\",\"rid\":\"$RID\",\"msg\":\"Hello from the app\"}"
-curl -s -X POST $RC/api/v1/livechat/upload/$RID -H "x-visitor-token: $TOKEN" -F file=@voice-note.mp3
-```
+The mobile app still contains a customer chat page (`idreesia-mobile/imports/ui/chat`, path `/chat`) that calls Rocket.Chat's Livechat visitor API directly. Nothing in the app links to it.
 
-## Known caveats
-
-- **The visitor token is a credential.** Anyone who knows a customer's mobile number could read and send as that customer through the Livechat visitor API. The mobile app should consider a random secret token stored against the number.
-- **Queued rooms stay queued.** `chat.sendMessage` only needs room access, so reps can reply to queued (unassigned) rooms, but Rocket.Chat still shows those rooms as queued. If this causes problems, join or take the room before replying.
-- **The list loads at most 100 conversations** (20 per "Load more"). Search matches the customer name.
-
-## Mobile app: public chat (customer side)
-
-Customers chat from the mobile app's **Messages** page (`idreesia-mobile/imports/ui/chat`), opened from the sign-in screen without logging in.
-
-- **It calls Rocket.Chat's Livechat visitor API directly** (`/api/v1/livechat/*`), not the ERP. These endpoints need no login; the visitor token is the credential.
-  - So Rocket.Chat must be reachable from phones: a public HTTPS URL in production. The app reads it from `public.rocketChatUrl` (the device script sets the Mac's LAN address).
-  - The REST API needs CORS. `docker-compose.yml` sets `API_Enable_CORS` and `API_CORS_Origin: "*"`; tighten the origin list for production. Preflight already allows `x-visitor-token`, which uploads need.
-- **Identity.** The token is random, created once per install (`crypto.randomUUID()`), so typing someone else's number doesn't open their chat. The customer's name and mobile number (normalised to E.164, e.g. `+923001234567`) are sent as the visitor's name and phone.
-  - The inbox shows that phone, looked up with `livechat/visitors.info` because room records don't carry it. It falls back to the token for older visitors whose token was their number.
-  - History stays with the install: a new phone or a reinstall starts a fresh thread, though reps still see the same number. The number isn't verified.
-- **Content.** Customers can send:
-  - text;
-  - camera photos;
-  - attachments from the gallery or files (the paperclip button, up to 25 MB each, several at once);
-  - voice notes, recorded WhatsApp-style (hold the mic to record, release to send, slide left to cancel). They use `MediaRecorder`: `audio/mp4` on iOS, `audio/webm` on Android and Chrome.
-
-  Reps reply with text from the inbox, and replies show in the app.
-- **Media.** Photos and voice notes load in the app through `/file-upload/...?rc_room_type=l&rc_rid=<room>&rc_token=<token>`. Rocket.Chat checks that the visitor belongs to the room.
-- **Rate limits.** Rocket.Chat limits each IP to about 10 calls a minute per endpoint (5 for visitor and room). The app polls every 10 s, backs off to 30 s after a 429, and only asks for a room when it doesn't already know the open one.
-- **History.** The visitor API can't list past conversations, so the app remembers the rooms it has seen and shows them all, with a "Conversation closed" divider when a rep closes one.
-- **Not yet:** push notifications for replies while the app is closed. They're planned separately, and need a paid Apple Developer account and Firebase.
-
+**Messages sent from it can't be read in the ERP**, because Correspondence no longer reads Rocket.Chat. Conversations from before the change also stay in Rocket.Chat only. Removing the page, together with the Livechat settings in `containers/rocketchat/Dockerfile` and `docker-compose.yml`, is a separate follow-up.

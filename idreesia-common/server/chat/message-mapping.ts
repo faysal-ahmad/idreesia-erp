@@ -1,8 +1,8 @@
-import type { ChatAttachment, ChatDate } from './omnichannel';
+import type { ChatAttachment, ChatDate } from './types';
 
 /**
  * Helpers shared by everything that turns Rocket.Chat messages into ERP
- * shapes (the Correspondence inbox, discussions, ...).
+ * shapes (discussions, projects).
  */
 
 export interface MappedChatAttachment {

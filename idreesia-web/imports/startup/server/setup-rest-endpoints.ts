@@ -60,7 +60,6 @@ import {
 } from 'meteor/idreesia-common/server/business-logic/inventory';
 
 import { createSecurityServerRouter } from './setup-security-server-endpoints';
-import { createCorrespondenceRouter } from './setup-correspondence-endpoints';
 import { createWorkspaceDiscussionRouter } from './setup-workspace-discussion-endpoints';
 import { createHrAiRouter } from './setup-hr-ai-endpoints';
 import { createHrKarkunAiRouter } from './setup-hr-karkun-ai-endpoints';
@@ -170,7 +169,7 @@ export function createRestApp() {
   app.get('/api/monitoring-config', limitRequests);
   app.post(['/login', '/upload-file', '/upload-base64-file'], limitRequests);
   app.use(
-    ['/api/correspondence', '/api/workspaces', '/api/hr-ai', '/api/hr-karkun-ai'],
+    ['/api/workspaces', '/api/hr-ai', '/api/hr-karkun-ai'],
     limitRequests
   );
   app.post(
@@ -437,11 +436,6 @@ export function createRestApp() {
    * Endpoints the security server pushes its channels, profiles and alerts to
    */
   app.use('/api/security-server', createSecurityServerRouter());
-
-  /**
-   * Media proxy for the Correspondence inbox (files stored in Rocket.Chat)
-   */
-  app.use('/api/correspondence', createCorrespondenceRouter());
 
   /**
    * Files of committee discussions in Workspaces (stored in Rocket.Chat)

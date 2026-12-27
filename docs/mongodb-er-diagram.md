@@ -495,6 +495,50 @@ erDiagram
 
 ---
 
+## Correspondence
+
+```mermaid
+erDiagram
+  CORRESPONDENCE_CUSTOMERS ||--o{ CORRESPONDENCE_CONVERSATIONS : "customerId (one active per issue category)"
+  CORRESPONDENCE_INBOXES ||--o{ CORRESPONDENCE_CONVERSATIONS : "inboxId"
+  CORRESPONDENCE_ISSUE_CATEGORIES }o--o{ CORRESPONDENCE_CONVERSATIONS : "issueCategoryIds"
+  CORRESPONDENCE_ISSUE_CATEGORIES ||--o{ CORRESPONDENCE_QUESTION_FLOWS : "issueCategoryId (one active, one draft)"
+  CORRESPONDENCE_CONVERSATIONS ||--|{ CORRESPONDENCE_ENTRIES : "conversationId"
+  CORRESPONDENCE_ENTRIES ||--o{ CORRESPONDENCE_FILES : "entryId"
+
+  CORRESPONDENCE_CUSTOMERS {
+    string _id PK
+    string name
+    string mobileNumber
+    string landlineNumber
+    string cnicNumber UK
+  }
+  CORRESPONDENCE_QUESTION_FLOWS {
+    string _id PK
+    string issueCategoryId FK
+    string status
+    int revision
+  }
+  CORRESPONDENCE_CONVERSATIONS {
+    string _id PK
+    string conversationNumber UK
+    string customerId FK
+    string inboxId FK
+    string status
+    int version
+  }
+  CORRESPONDENCE_ENTRIES {
+    string _id PK
+    string conversationId FK
+    int sequence
+    string kind
+    string actorType
+    string createdBy FK
+  }
+```
+
+---
+
 ## Collection name map (active)
 
 | Domain | Mongo collection | Code export |
@@ -540,6 +584,14 @@ erDiagram
 | Purchasing | `purchasing-payments` | `PurchasingPayments` |
 | Purchasing | `purchasing-attachments` | `PurchasingAttachments` |
 | Purchasing | `purchasing-counters` | `PurchasingCounters` |
+| Correspondence | `correspondence-inboxes` | `CorrespondenceInboxes` |
+| Correspondence | `correspondence-issue-categories` | `CorrespondenceIssueCategories` |
+| Correspondence | `correspondence-question-flows` | `CorrespondenceQuestionFlows` |
+| Correspondence | `correspondence-customers` | `CorrespondenceCustomers` |
+| Correspondence | `correspondence-conversations` | `CorrespondenceConversations` |
+| Correspondence | `correspondence-entries` | `CorrespondenceEntries` |
+| Correspondence | `correspondence-files` | `CorrespondenceFiles` |
+| Correspondence | `correspondence-counters` | `CorrespondenceCounters` |
 
 ---
 

@@ -6,7 +6,7 @@ import {
   chatPostMultipart,
   type ChatCredentials,
 } from './client';
-import type { ChatMessage } from './omnichannel';
+import type { ChatMessage } from './types';
 
 /**
  * Private groups (Rocket.Chat `groups.*`). The ERP service account creates

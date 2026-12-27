@@ -72,7 +72,8 @@ import '../imports/ui/modules/security/event-incident-report/event-incident-repo
 import '../imports/ui/modules/security/qms-dashboard/security-qms-dashboard.styles.css';
 import '../imports/ui/modules/admin/deleted-people/relation-counts-table.styles.css';
 import '../imports/ui/modules/admin/jobs/list/jobs-list.styles.css';
-import '../imports/ui/modules/correspondence/inbox/inbox.styles.css';
+import '../imports/ui/modules/correspondence/conversations/conversations.styles.css';
+import '../imports/ui/modules/correspondence/question-flows.styles.css';
 import '../imports/ui/modules/common/discussions/discussion.styles.css';
 import '../imports/ui/modules/common/video-call/video-call.styles.css';
 import '../imports/ui/modules/common/documents/document-library.styles.css';

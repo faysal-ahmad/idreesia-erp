@@ -1,31 +1,33 @@
 import {
-  getInboxConversation,
-  getInboxConversations,
-  replyToInboxConversation,
-} from 'meteor/idreesia-common/server/business-logic/correspondence/inbox';
+  createInbox,
+  getInbox,
+  listInboxes,
+  updateInbox,
+  type InboxValues,
+} from 'meteor/idreesia-common/server/business-logic/correspondence';
 
-type ResolverField = ((...args: any[]) => any) | ResolverMap;
-interface ResolverMap {
-  [key: string]: ResolverField;
+interface ResolverContext {
+  user: { _id: string };
 }
 
-const resolvers: ResolverMap = {
+export default {
   Query: {
-    pagedInboxConversations: async (obj, { filter }) =>
-      getInboxConversations(filter ?? {}),
-
-    inboxConversation: async (obj, { roomId }) =>
-      getInboxConversation(roomId),
+    correspondenceInboxes: async () => listInboxes(),
+    managedCorrespondenceInboxes: async () => listInboxes(),
+    managedCorrespondenceInboxById: async (_obj: unknown, { _id }: { _id: string }) =>
+      getInbox(_id),
   },
 
   Mutation: {
-    sendInboxMessage: async (obj, { roomId, text }, { user }) =>
-      replyToInboxConversation(
-        roomId,
-        text,
-        user?.displayName || user?.username
-      ),
+    createCorrespondenceInbox: async (
+      _obj: unknown,
+      values: InboxValues,
+      { user }: ResolverContext
+    ) => createInbox(values, user),
+    updateCorrespondenceInbox: async (
+      _obj: unknown,
+      { _id, ...values }: InboxValues & { _id: string },
+      { user }: ResolverContext
+    ) => updateInbox(_id, values, user),
   },
 };
-
-export default resolvers;

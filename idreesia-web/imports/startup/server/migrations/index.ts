@@ -33,6 +33,7 @@ import './29-create-security-risks-inspections-drills';
 import './30-create-mehfil-coordination-visits';
 import './31-create-mehfil-coordination-team-members';
 import './32-create-purchasing-projects';
+import './33-create-correspondence';
 
 Migrations.config({
   log: true,

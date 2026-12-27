@@ -135,15 +135,9 @@ export const chatPostMultipart = async <T>(
  * Fetches a raw (non-JSON) resource such as an uploaded file. The caller
  * streams the response body on.
  */
-export const chatFetchRaw = async (
-  path: string,
-  { authenticated = true }: { authenticated?: boolean } = {}
-): Promise<Response> => {
-  // Sending the service account's headers makes Rocket.Chat check access as
-  // that user, so requests made with other credentials (e.g. a visitor's
-  // room token in the query string) must leave them out.
+export const chatFetchRaw = async (path: string): Promise<Response> => {
   const response = await fetchWithTimeout(buildUrl(path), {
-    headers: authenticated ? authHeaders() : {},
+    headers: authHeaders(),
   });
   if (!response.ok) {
     throw new ChatError(

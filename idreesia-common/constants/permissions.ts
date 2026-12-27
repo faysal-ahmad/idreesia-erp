@@ -133,9 +133,12 @@ const Permissions = {
   // ****************************************************************************************
   // Correspondence Module
   // ****************************************************************************************
-  CORRESPONDENCE_INBOX_VIEW_MESSAGES: 'correspondence-inbox-view-messages',
-  CORRESPONDENCE_INBOX_REPLY_TO_MESSAGES:
-    'correspondence-inbox-reply-to-messages',
+  CORRESPONDENCE_VIEW_CONVERSATIONS: 'correspondence-view-conversations',
+  CORRESPONDENCE_MANAGE_CONVERSATIONS: 'correspondence-manage-conversations',
+  CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES: 'correspondence-manage-issue-categories',
+  CORRESPONDENCE_MANAGE_INBOXES: 'correspondence-manage-inboxes',
+  CORRESPONDENCE_VIEW_PERMISSIONS: 'correspondence-view-permissions',
+  CORRESPONDENCE_MANAGE_PERMISSIONS: 'correspondence-manage-permissions',
 
   // ****************************************************************************************
   // Purchasing Module

@@ -187,8 +187,12 @@ enum Permission {
   SECURITY_MANAGE_RISKS
   SECURITY_MANAGE_INSPECTIONS
 
-  CORRESPONDENCE_INBOX_VIEW_MESSAGES
-  CORRESPONDENCE_INBOX_REPLY_TO_MESSAGES
+  CORRESPONDENCE_VIEW_CONVERSATIONS
+  CORRESPONDENCE_MANAGE_CONVERSATIONS
+  CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES
+  CORRESPONDENCE_MANAGE_INBOXES
+  CORRESPONDENCE_VIEW_PERMISSIONS
+  CORRESPONDENCE_MANAGE_PERMISSIONS
 
   PURCHASING_VIEW_VENDORS
   PURCHASING_MANAGE_VENDORS
@@ -1520,73 +1524,433 @@ type PagedSecurityLogType {
   data: [SecurityLogType]
 }
 
-type InboxAttachmentType {
-    # image | audio | video | file
-    kind: String
-    title: String
-    mimeType: String
-    size: Float
-    # ERP media proxy path (/api/correspondence/files/...). Needs the Meteor
-    # login token in the Authorization header.
-    url: String
-  }
+type CorrespondenceConversationType {
+  _id: String!
+  conversationNumber: String!
+  # active | closed
+  status: String!
+  inboxId: String!
+  inboxName: String
+  customerId: String!
+  customer: CorrespondenceCustomerType
+  issueCategoryIds: [String!]!
+  issueCategories: [CorrespondenceIssueCategoryType!]!
+  startedAt: String!
+  lastActivityAt: String!
+  closedAt: String
+  # Goes up with every timeline entry. Pass it back to forward, close or
+  # categorise, which fail if the conversation has changed since.
+  version: Int!
+}
 
-  type InboxMessageType {
-    _id: String
-    roomId: String
-    text: String
-    sentAt: String
-    # visitor | agent | system
-    senderType: String
-    senderName: String
-    attachments: [InboxAttachmentType]
-  }
+type PagedCorrespondenceConversationType {
+  totalResults: Int
+  data: [CorrespondenceConversationType!]
+}
 
-  type InboxConversationType {
-    # The customer's open Rocket.Chat room
-    _id: String
-    visitorId: String
-    customerName: String
-    mobileNumber: String
-    startedAt: String
-    lastMessageAt: String
-    lastMessage: InboxMessageType
-    waitingResponse: Boolean
-    assignedTo: String
-    open: Boolean
-  }
+type CorrespondenceCategoryRefType {
+  _id: String!
+  name: String!
+}
 
-  type PagedInboxConversationType {
-    totalResults: Int
-    data: [InboxConversationType]
-  }
+# One entry of the timeline: a message or an action.
+type CorrespondenceEntryType {
+  _id: String!
+  sequence: Int!
+  # message | action
+  kind: String!
+  # user | system
+  actorType: String!
+  createdAt: String!
+  createdBy: String
+  createdByName: String
 
-  type InboxConversationDetailType {
-    conversation: InboxConversationType
-    # Every message across all of the customer's rooms, oldest first
-    messages: [InboxMessageType]
-  }
+  # Messages. direction: received | sent
+  direction: String
+  text: String
+  messageDate: String
+  files: [CorrespondenceFileType!]!
 
-  input InboxConversationFilter {
-    searchText: String
+  # Actions. actionType: started | forwarded | closed | reopened |
+  # categories-changed | note-added. Names are as they were at the time.
+  actionType: String
+  note: String
+  inboxName: String
+  fromInboxName: String
+  toInboxName: String
+  categoriesAdded: [CorrespondenceCategoryRefType!]
+  categoriesRemoved: [CorrespondenceCategoryRefType!]
+}
+
+type CorrespondenceForwardTargetType {
+  _id: String!
+  name: String!
+  description: String
+}
+
+input CorrespondenceConversationFilter {
+  # Conversation number, customer name, mobile or landline number, or message text.
+  searchText: String
+  status: String
+  issueCategoryId: String
+  activeFrom: String
+  activeTo: String
+  pageIndex: String
+  pageSize: String
+}
+
+input CorrespondenceMessageInput {
+  # received | sent
+  direction: String!
+  text: String
+  # When it was received or sent; now if left out.
+  messageDate: String
+  # Uploads completed beforehand.
+  fileIds: [String!]
+}
+
+extend type Query {
+  pagedCorrespondenceConversations(inboxId: String!, filter: CorrespondenceConversationFilter): PagedCorrespondenceConversationType
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  correspondenceConversationById(_id: String!): CorrespondenceConversationType
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  correspondenceConversationTimeline(conversationId: String!): [CorrespondenceEntryType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  correspondenceForwardTargets(conversationId: String!): [CorrespondenceForwardTargetType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+}
+
+extend type Mutation {
+  startCorrespondenceConversation(
+    inboxId: String!
+    customerId: String!
+    issueCategoryId: String!
+    message: CorrespondenceMessageInput!
+  ): CorrespondenceConversationType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  addCorrespondenceMessage(conversationId: String!, message: CorrespondenceMessageInput!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  addCorrespondenceNote(conversationId: String!, text: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  setCorrespondenceIssueCategories(conversationId: String!, issueCategoryIds: [String!]!, version: Int!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  forwardCorrespondenceConversation(conversationId: String!, inboxId: String!, note: String, version: Int!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  closeCorrespondenceConversation(conversationId: String!, note: String, version: Int!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+}
+
+type CorrespondenceCustomerType {
+  _id: String!
+  name: String!
+  # E.164, e.g. +923001234567. There is a mobile number, a landline, or both.
+  mobileNumber: String
+  # As it was typed.
+  landlineNumber: String
+  # XXXXX-XXXXXXX-X
+  cnicNumber: String
+  city: String
+  country: String
+}
+
+type CorrespondenceCustomerConversationType {
+  _id: String!
+  conversationNumber: String!
+  status: String!
+  inboxId: String!
+  inboxName: String!
+  issueCategories: [CorrespondenceIssueCategoryType!]!
+  startedAt: String!
+  closedAt: String
+}
+
+extend type Query {
+  # Everyone who has any of the numbers given. Only a CNIC is one person's.
+  correspondenceCustomerLookup(mobileNumber: String, cnicNumber: String, landlineNumber: String): [CorrespondenceCustomerType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+
+  # All of a customer's conversations, newest first, across all inboxes.
+  correspondenceCustomerConversations(customerId: String!, issueCategoryId: String): [CorrespondenceCustomerConversationType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+}
+
+extend type Mutation {
+  createCorrespondenceCustomer(name: String!, mobileNumber: String, landlineNumber: String, cnicNumber: String, city: String, country: String): CorrespondenceCustomerType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  updateCorrespondenceCustomer(_id: String!, name: String!, mobileNumber: String, landlineNumber: String, cnicNumber: String, city: String, country: String): CorrespondenceCustomerType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+}
+
+type CorrespondenceFileType {
+  _id: String!
+  fileName: String!
+  mimeType: String!
+  size: Int!
+}
+
+type CorrespondenceFileUploadType {
+  uploadId: String!
+  # PUT the file here with the Content-Type below.
+  url: String!
+  contentType: String!
+}
+
+type CorrespondenceFileDownloadType {
+  url: String!
+  fileName: String!
+  mimeType: String!
+}
+
+extend type Query {
+  correspondenceFileDownload(_id: String!, inline: Boolean): CorrespondenceFileDownloadType
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+}
+
+extend type Mutation {
+  # Files are uploaded before the message is sent: get a URL, PUT the file to
+  # it, complete, then pass the upload's id with the message.
+  createCorrespondenceFileUpload(inboxId: String!, fileName: String!, mimeType: String!, size: Int!): CorrespondenceFileUploadType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  # Only the uploader's own unsent files (checked in business logic).
+  completeCorrespondenceFileUpload(uploadId: String!): CorrespondenceFileType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  discardCorrespondenceFileUpload(uploadId: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+}
+
+type CorrespondenceInboxType {
+  _id: String!
+  name: String!
+  description: String
+  isActive: Boolean!
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+extend type Query {
+  # Every inbox, for reading the conversations in it. Includes inactive ones,
+  # which may still have conversations.
+  correspondenceInboxes: [CorrespondenceInboxType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+
+  # Every inbox, for Administration / Manage Inboxes.
+  managedCorrespondenceInboxes: [CorrespondenceInboxType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_INBOXES])
+  managedCorrespondenceInboxById(_id: String!): CorrespondenceInboxType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_INBOXES])
+}
+
+extend type Mutation {
+  createCorrespondenceInbox(name: String!, description: String, isActive: Boolean!): CorrespondenceInboxType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_INBOXES])
+  updateCorrespondenceInbox(_id: String!, name: String!, description: String, isActive: Boolean!): CorrespondenceInboxType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_INBOXES])
+}
+
+type CorrespondenceIssueCategoryType {
+  _id: String!
+  name: String!
+  description: String
+  isActive: Boolean!
+
+  # Only given by managedCorrespondenceIssueCategories.
+  questionCount: Int
+  hasDraftChanges: Boolean
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+extend type Query {
+  # For picking and filtering, by everyone who can read conversations. Includes
+  # inactive categories, which old conversations may have.
+  correspondenceIssueCategories: [CorrespondenceIssueCategoryType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  managedCorrespondenceIssueCategories: [CorrespondenceIssueCategoryType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+}
+
+extend type Mutation {
+  createCorrespondenceIssueCategory(name: String!, description: String, isActive: Boolean!): CorrespondenceIssueCategoryType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+  updateCorrespondenceIssueCategory(_id: String!, name: String!, description: String, isActive: Boolean!): CorrespondenceIssueCategoryType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+  removeCorrespondenceIssueCategory(_id: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+}
+
+type CorrespondencePermissionHolder {
+  userId: String!
+  personId: String
+  username: String
+  displayName: String
+}
+
+type CorrespondencePermissionGroupHolder {
+  groupId: String!
+  name: String!
+}
+
+type CorrespondencePermissionCommitteeHolder {
+  committeeId: String!
+  name: String!
+  locationName: String
+}
+
+type CorrespondencePermissionAssignment {
+  key: String!
+  name: String!
+  description: String
+  users: [CorrespondencePermissionHolder]
+  groups: [CorrespondencePermissionGroupHolder]
+  # Committees whose members and coordinators hold the permission.
+  committees: [CorrespondencePermissionCommitteeHolder]
+}
+
+type CorrespondencePermissionGroup {
+  featureKey: String!
+  featureName: String!
+  permissions: [CorrespondencePermissionAssignment]
+}
+
+extend type Query {
+  correspondencePermissionAssignments: [CorrespondencePermissionGroup]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_PERMISSIONS, CORRESPONDENCE_MANAGE_PERMISSIONS])
+
+  # Karkuns of Multan with an unlocked user account, to choose from when
+  # giving a permission or adding to a group.
+  pagedCorrespondencePermissionKarkuns(
+    name: String
+    cnicNumber: String
+    phoneNumber: String
     pageIndex: String
     pageSize: String
-  }
+  ): PagedPickerPersonType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PERMISSIONS])
+}
 
-  extend type Query {
-    pagedInboxConversations(
-      filter: InboxConversationFilter
-    ): PagedInboxConversationType
-      @checkPermissions(permissions: [CORRESPONDENCE_INBOX_VIEW_MESSAGES])
+extend type Mutation {
+  addCorrespondencePermissionUser(permissionKey: String!, karkunId: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PERMISSIONS])
 
-    inboxConversation(roomId: String!): InboxConversationDetailType
-      @checkPermissions(permissions: [CORRESPONDENCE_INBOX_VIEW_MESSAGES])
-  }
+  addCorrespondencePermissionGroup(permissionKey: String!, groupId: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PERMISSIONS])
 
-  extend type Mutation {
-    sendInboxMessage(roomId: String!, text: String!): InboxMessageType
-      @checkPermissions(permissions: [CORRESPONDENCE_INBOX_REPLY_TO_MESSAGES])
-  }
+  removeCorrespondencePermissionGroup(permissionKey: String!, groupId: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PERMISSIONS])
+
+  addCorrespondencePermissionCommittee(permissionKey: String!, committeeId: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PERMISSIONS])
+
+  removeCorrespondencePermissionCommittee(permissionKey: String!, committeeId: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PERMISSIONS])
+
+  removeCorrespondencePermissionUser(permissionKey: String!, userId: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PERMISSIONS])
+}
+
+type CorrespondenceQuestionOptionType {
+  _id: String!
+  label: String!
+}
+
+type CorrespondenceQuestionType {
+  _id: String!
+  text: String!
+  # For the agent, not part of the question.
+  helpText: String
+  # yes-no | choice | text | duration
+  type: String!
+  isRequired: Boolean!
+  options: [CorrespondenceQuestionOptionType!]!
+  # For a follow-up: the question it is under, and which of its answers it is
+  # asked for (option ids, or yes / no).
+  parentId: String
+  askWhen: [String!]!
+}
+
+type CorrespondenceQuestionDraftType {
+  _id: String!
+  issueCategoryId: String!
+  questions: [CorrespondenceQuestionType!]!
+  # Goes up each time it is saved. Pass it back with any change, which fails if
+  # someone else changed the draft since.
+  revision: Int!
+  updatedAt: String
+}
+
+input CorrespondenceQuestionOptionInput {
+  _id: String!
+  label: String!
+}
+
+input CorrespondenceQuestionInput {
+  _id: String!
+  text: String!
+  helpText: String
+  type: String!
+  isRequired: Boolean!
+  options: [CorrespondenceQuestionOptionInput!]
+  parentId: String
+  askWhen: [String!]
+}
+
+extend type Query {
+  # The questions used for new conversations; empty when there are none.
+  correspondenceActiveQuestions(issueCategoryId: String!): [CorrespondenceQuestionType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS, CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+  correspondenceQuestionDraft(issueCategoryId: String!): CorrespondenceQuestionDraftType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+}
+
+extend type Mutation {
+  saveCorrespondenceQuestionDraft(issueCategoryId: String!, questions: [CorrespondenceQuestionInput!]!, revision: Int!): CorrespondenceQuestionDraftType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+  # Copies the draft's questions over the active ones. The draft stays.
+  activateCorrespondenceQuestionDraft(issueCategoryId: String!, revision: Int!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+}
+
+type CorrespondenceGroupMember {
+  userId: String!
+  personId: String
+  username: String
+  displayName: String
+}
+
+type CorrespondenceUserGroup {
+  _id: String!
+  name: String!
+  description: String
+  users: [CorrespondenceGroupMember]
+}
+
+extend type Query {
+  correspondenceUserGroups: [CorrespondenceUserGroup]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_PERMISSIONS, CORRESPONDENCE_MANAGE_PERMISSIONS])
+}
+
+extend type Mutation {
+  createCorrespondenceUserGroup(name: String!, description: String): CorrespondenceUserGroup
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PERMISSIONS])
+
+  updateCorrespondenceUserGroup(_id: String!, name: String!, description: String): CorrespondenceUserGroup
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PERMISSIONS])
+
+  deleteCorrespondenceUserGroup(_id: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PERMISSIONS])
+
+  addCorrespondenceGroupMember(groupId: String!, karkunId: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PERMISSIONS])
+
+  removeCorrespondenceGroupMember(groupId: String!, userId: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PERMISSIONS])
+}
 
 type HrPermissionHolder {
   userId: String!

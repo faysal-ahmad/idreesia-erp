@@ -610,16 +610,44 @@ export const CorrespondencePermissionsData: PermissionNode = {
   key: 'module-correspondence',
   children: [
     {
-      title: 'Inbox',
-      key: 'module-correspondence-inbox',
+      title: 'Conversations',
+      key: 'module-correspondence-conversations',
       children: [
         {
-          title: 'View Messages',
-          key: PermissionConstants.CORRESPONDENCE_INBOX_VIEW_MESSAGES,
+          title: 'View Conversations',
+          key: PermissionConstants.CORRESPONDENCE_VIEW_CONVERSATIONS,
         },
         {
-          title: 'Reply to Messages',
-          key: PermissionConstants.CORRESPONDENCE_INBOX_REPLY_TO_MESSAGES,
+          title: 'Manage Conversations',
+          key: PermissionConstants.CORRESPONDENCE_MANAGE_CONVERSATIONS,
+        },
+      ],
+    },
+    {
+      title: 'Setup',
+      key: 'module-correspondence-setup',
+      children: [
+        {
+          title: 'Manage Issue Categories',
+          key: PermissionConstants.CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES,
+        },
+      ],
+    },
+    {
+      title: 'Administration',
+      key: 'module-correspondence-administration',
+      children: [
+        {
+          title: 'Manage Inboxes',
+          key: PermissionConstants.CORRESPONDENCE_MANAGE_INBOXES,
+        },
+        {
+          title: 'View Correspondence Permissions',
+          key: PermissionConstants.CORRESPONDENCE_VIEW_PERMISSIONS,
+        },
+        {
+          title: 'Manage Correspondence Permissions',
+          key: PermissionConstants.CORRESPONDENCE_MANAGE_PERMISSIONS,
         },
       ],
     },

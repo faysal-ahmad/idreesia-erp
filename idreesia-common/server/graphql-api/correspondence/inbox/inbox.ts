@@ -1,73 +1,35 @@
 import gql from 'graphql-tag';
 
-// Inbox data lives in Rocket.Chat (Omnichannel). These types are read from
-// and written to its REST API by the ERP server - nothing is stored in Mongo.
 export default gql`
-  type InboxAttachmentType {
-    # image | audio | video | file
-    kind: String
-    title: String
-    mimeType: String
-    size: Float
-    # ERP media proxy path (/api/correspondence/files/...). Needs the Meteor
-    # login token in the Authorization header.
-    url: String
-  }
+type CorrespondenceInboxType {
+  _id: String!
+  name: String!
+  description: String
+  isActive: Boolean!
 
-  type InboxMessageType {
-    _id: String
-    roomId: String
-    text: String
-    sentAt: String
-    # visitor | agent | system
-    senderType: String
-    senderName: String
-    attachments: [InboxAttachmentType]
-  }
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
 
-  type InboxConversationType {
-    # The customer's open Rocket.Chat room
-    _id: String
-    visitorId: String
-    customerName: String
-    mobileNumber: String
-    startedAt: String
-    lastMessageAt: String
-    lastMessage: InboxMessageType
-    waitingResponse: Boolean
-    assignedTo: String
-    open: Boolean
-  }
+extend type Query {
+  # Every inbox, for reading the conversations in it. Includes inactive ones,
+  # which may still have conversations.
+  correspondenceInboxes: [CorrespondenceInboxType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
 
-  type PagedInboxConversationType {
-    totalResults: Int
-    data: [InboxConversationType]
-  }
+  # Every inbox, for Administration / Manage Inboxes.
+  managedCorrespondenceInboxes: [CorrespondenceInboxType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_INBOXES])
+  managedCorrespondenceInboxById(_id: String!): CorrespondenceInboxType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_INBOXES])
+}
 
-  type InboxConversationDetailType {
-    conversation: InboxConversationType
-    # Every message across all of the customer's rooms, oldest first
-    messages: [InboxMessageType]
-  }
-
-  input InboxConversationFilter {
-    searchText: String
-    pageIndex: String
-    pageSize: String
-  }
-
-  extend type Query {
-    pagedInboxConversations(
-      filter: InboxConversationFilter
-    ): PagedInboxConversationType
-      @checkPermissions(permissions: [CORRESPONDENCE_INBOX_VIEW_MESSAGES])
-
-    inboxConversation(roomId: String!): InboxConversationDetailType
-      @checkPermissions(permissions: [CORRESPONDENCE_INBOX_VIEW_MESSAGES])
-  }
-
-  extend type Mutation {
-    sendInboxMessage(roomId: String!, text: String!): InboxMessageType
-      @checkPermissions(permissions: [CORRESPONDENCE_INBOX_REPLY_TO_MESSAGES])
-  }
+extend type Mutation {
+  createCorrespondenceInbox(name: String!, description: String, isActive: Boolean!): CorrespondenceInboxType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_INBOXES])
+  updateCorrespondenceInbox(_id: String!, name: String!, description: String, isActive: Boolean!): CorrespondenceInboxType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_INBOXES])
+}
 `;

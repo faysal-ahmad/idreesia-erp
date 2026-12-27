@@ -1,5 +1,8 @@
 const SubModuleNames = {
-  inbox: 'Inbox',
+  inboxes: 'Inboxes',
+  manageInboxes: 'Manage Inboxes',
+  permissions: 'Permissions',
+  issueCategories: 'Issue Categories',
 };
 
 export default SubModuleNames;

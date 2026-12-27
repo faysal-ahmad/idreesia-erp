@@ -53,6 +53,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.activateCorrespondenceQuestionDraft": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.addAdminHrEmployeesBaseData": [
     {
       "args": {},
@@ -116,6 +126,66 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "ADMIN_MANAGE_COMMITTEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.addCorrespondenceGroupMember": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.addCorrespondenceMessage": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.addCorrespondenceNote": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.addCorrespondencePermissionCommittee": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.addCorrespondencePermissionGroup": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.addCorrespondencePermissionUser": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -992,6 +1062,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.closeCorrespondenceConversation": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.closeDisciplinaryAction": [
     {
       "args": {
@@ -1067,6 +1147,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_MANAGE_RISKS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.completeCorrespondenceFileUpload": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -1358,6 +1448,56 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createCorrespondenceCustomer": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createCorrespondenceFileUpload": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createCorrespondenceInbox": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_INBOXES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createCorrespondenceIssueCategory": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createCorrespondenceUserGroup": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -2290,6 +2430,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "superAdminOnly",
     },
   ],
+  "Mutation.deleteCorrespondenceUserGroup": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.deleteDuplicatePeople": [
     {
       "args": {
@@ -2640,6 +2790,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.discardCorrespondenceFileUpload": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.dismissHrKarkunSopFinding": [
     {
       "args": {
@@ -2715,6 +2875,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "SECURITY_EDIT_VISITORS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.forwardCorrespondenceConversation": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -3430,6 +3600,56 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeCorrespondenceGroupMember": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeCorrespondenceIssueCategory": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeCorrespondencePermissionCommittee": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeCorrespondencePermissionGroup": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeCorrespondencePermissionUser": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -4633,6 +4853,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.saveCorrespondenceQuestionDraft": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.saveHrDocumentRevisionContent": [
     {
       "args": {
@@ -4663,16 +4893,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.sendInboxMessage": [
-    {
-      "args": {
-        "permissions": [
-          "CORRESPONDENCE_INBOX_REPLY_TO_MESSAGES",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
   "Mutation.setCommitteeMemberDiscussionAccess": [
     {
       "args": {
@@ -4688,6 +4908,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "ADMIN_MANAGE_COMMITTEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.setCorrespondenceIssueCategories": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -5006,6 +5236,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "ADMIN_MANAGE_USERS_AND_GROUPS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.startCorrespondenceConversation": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -5365,6 +5605,46 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_EMPLOYEES_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateCorrespondenceCustomer": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateCorrespondenceInbox": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_INBOXES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateCorrespondenceIssueCategory": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.updateCorrespondenceUserGroup": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -8028,6 +8308,136 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.correspondenceActiveQuestions": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_CONVERSATIONS",
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+          "CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondenceConversationById": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_CONVERSATIONS",
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondenceConversationTimeline": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_CONVERSATIONS",
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondenceCustomerConversations": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_CONVERSATIONS",
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondenceCustomerLookup": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondenceFileDownload": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_CONVERSATIONS",
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondenceForwardTargets": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondenceInboxes": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_CONVERSATIONS",
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondenceIssueCategories": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_CONVERSATIONS",
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondencePermissionAssignments": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_PERMISSIONS",
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondenceQuestionDraft": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondenceUserGroups": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_PERMISSIONS",
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.deletedPersonById": [
     {
       "args": {
@@ -8883,16 +9293,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Query.inboxConversation": [
-    {
-      "args": {
-        "permissions": [
-          "CORRESPONDENCE_INBOX_VIEW_MESSAGES",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
   "Query.isJobProcessorActive": [
     {
       "args": {
@@ -9107,6 +9507,36 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkStoreAccess",
     },
   ],
+  "Query.managedCorrespondenceInboxById": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_INBOXES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.managedCorrespondenceInboxes": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_INBOXES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.managedCorrespondenceIssueCategories": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.managedPhysicalStoreById": [
     {
       "args": {
@@ -9295,6 +9725,27 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_PAYROLL",
           "HR_MANAGE_PAYROLL",
           "HR_APPROVE_BONUSES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedCorrespondenceConversations": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_CONVERSATIONS",
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedCorrespondencePermissionKarkuns": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -9718,16 +10169,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "HR_MANAGE_QMS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Query.pagedInboxConversations": [
-    {
-      "args": {
-        "permissions": [
-          "CORRESPONDENCE_INBOX_VIEW_MESSAGES",
         ],
       },
       "directive": "checkPermissions",

@@ -21,6 +21,69 @@ export type Scalars = {
   UtcOffset: { input: unknown; output: unknown; }
 };
 
+export type AdminHrEmployeesBaseDataInput = {
+  employeeCount?: InputMaybe<Scalars['Int']['input']>;
+  include: Array<AdminHrEmployeesBaseOption>;
+};
+
+export enum AdminHrEmployeesBaseOption {
+  Documents = 'DOCUMENTS',
+  Employees = 'EMPLOYEES',
+  QualitySetup = 'QUALITY_SETUP',
+  Setup = 'SETUP',
+  SopRules = 'SOP_RULES'
+}
+
+export type AdminHrEmployeesTransactionalDataInput = {
+  fromDate: Scalars['String']['input'];
+  include: Array<AdminHrEmployeesTransactionalOption>;
+  toDate: Scalars['String']['input'];
+};
+
+export enum AdminHrEmployeesTransactionalOption {
+  Appraisals = 'APPRAISALS',
+  Attendance = 'ATTENDANCE',
+  Audits = 'AUDITS',
+  Bonuses = 'BONUSES',
+  Inductions = 'INDUCTIONS',
+  Leaves = 'LEAVES',
+  Loans = 'LOANS',
+  Ncrs = 'NCRS',
+  Salaries = 'SALARIES',
+  SopFindings = 'SOP_FINDINGS',
+  Training = 'TRAINING'
+}
+
+export type AdminHrKarkunsBaseDataInput = {
+  include: Array<AdminHrKarkunsBaseOption>;
+  karkunCount?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export enum AdminHrKarkunsBaseOption {
+  Documents = 'DOCUMENTS',
+  Duties = 'DUTIES',
+  Karkuns = 'KARKUNS',
+  QualitySetup = 'QUALITY_SETUP',
+  SopRules = 'SOP_RULES',
+  Teams = 'TEAMS'
+}
+
+export type AdminHrKarkunsTransactionalDataInput = {
+  fromDate: Scalars['String']['input'];
+  include: Array<AdminHrKarkunsTransactionalOption>;
+  toDate: Scalars['String']['input'];
+};
+
+export enum AdminHrKarkunsTransactionalOption {
+  Audits = 'AUDITS',
+  Competences = 'COMPETENCES',
+  DutyAttendance = 'DUTY_ATTENDANCE',
+  Inductions = 'INDUCTIONS',
+  Ncrs = 'NCRS',
+  SopFindings = 'SOP_FINDINGS',
+  Training = 'TRAINING'
+}
+
 export type AdminKarkunLocationType = {
   __typename?: 'AdminKarkunLocationType';
   _id?: Maybe<Scalars['String']['output']>;
@@ -28,6 +91,70 @@ export type AdminKarkunLocationType = {
   parentId?: Maybe<Scalars['String']['output']>;
   type?: Maybe<Scalars['String']['output']>;
 };
+
+export type AdminPurchasingBaseDataInput = {
+  include: Array<AdminPurchasingBaseOption>;
+};
+
+export enum AdminPurchasingBaseOption {
+  Catalog = 'CATALOG',
+  PettyCash = 'PETTY_CASH',
+  Vendors = 'VENDORS'
+}
+
+export type AdminPurchasingTransactionalDataInput = {
+  fromDate: Scalars['String']['input'];
+  include: Array<AdminPurchasingTransactionalOption>;
+  toDate: Scalars['String']['input'];
+};
+
+export enum AdminPurchasingTransactionalOption {
+  PettyCash = 'PETTY_CASH',
+  Requisitions = 'REQUISITIONS',
+  StoreRequisitions = 'STORE_REQUISITIONS'
+}
+
+export type AdminSampleDataCount = {
+  __typename?: 'AdminSampleDataCount';
+  count: Scalars['Int']['output'];
+  label: Scalars['String']['output'];
+};
+
+export type AdminSampleDataResult = {
+  __typename?: 'AdminSampleDataResult';
+  messages: Array<Scalars['String']['output']>;
+  summary: Array<AdminSampleDataCount>;
+};
+
+export type AdminSampleDataStatus = {
+  __typename?: 'AdminSampleDataStatus';
+  allowed: Scalars['Boolean']['output'];
+  environment?: Maybe<Scalars['String']['output']>;
+};
+
+export type AdminStoresBaseDataInput = {
+  name?: InputMaybe<Scalars['String']['input']>;
+  stockLevel?: InputMaybe<AdminStoresStockLevel>;
+};
+
+export enum AdminStoresStockLevel {
+  High = 'HIGH',
+  Low = 'LOW',
+  Normal = 'NORMAL'
+}
+
+export type AdminStoresTransactionalDataInput = {
+  fromDate: Scalars['String']['input'];
+  include: Array<AdminStoresTransactionalOption>;
+  physicalStoreId: Scalars['String']['input'];
+  toDate: Scalars['String']['input'];
+};
+
+export enum AdminStoresTransactionalOption {
+  IssuanceForms = 'ISSUANCE_FORMS',
+  PurchaseForms = 'PURCHASE_FORMS',
+  StockAdjustments = 'STOCK_ADJUSTMENTS'
+}
 
 export type AppraisalCriterionInput = {
   _id?: InputMaybe<Scalars['String']['input']>;
@@ -3097,6 +3224,14 @@ export type Mutation = {
   abortSecurityFileUpload?: Maybe<Scalars['Boolean']['output']>;
   acknowledgeMyAppraisal?: Maybe<MyAppraisalType>;
   acknowledgeMyHrDocument?: Maybe<MyHrDocumentType>;
+  addAdminHrEmployeesBaseData?: Maybe<AdminSampleDataResult>;
+  addAdminHrEmployeesTransactionalData?: Maybe<AdminSampleDataResult>;
+  addAdminHrKarkunsBaseData?: Maybe<AdminSampleDataResult>;
+  addAdminHrKarkunsTransactionalData?: Maybe<AdminSampleDataResult>;
+  addAdminPurchasingBaseData?: Maybe<AdminSampleDataResult>;
+  addAdminPurchasingTransactionalData?: Maybe<AdminSampleDataResult>;
+  addAdminStoresBaseData?: Maybe<AdminSampleDataResult>;
+  addAdminStoresTransactionalData?: Maybe<AdminSampleDataResult>;
   addBonusLine?: Maybe<BonusLineType>;
   addCommitteeMember?: Maybe<CommitteeType>;
   addHrEmployeeAttachment?: Maybe<HrEmployeeType>;
@@ -3866,6 +4001,46 @@ export type MutationAcknowledgeMyAppraisalArgs = {
 
 export type MutationAcknowledgeMyHrDocumentArgs = {
   documentId: Scalars['String']['input'];
+};
+
+
+export type MutationAddAdminHrEmployeesBaseDataArgs = {
+  input: AdminHrEmployeesBaseDataInput;
+};
+
+
+export type MutationAddAdminHrEmployeesTransactionalDataArgs = {
+  input: AdminHrEmployeesTransactionalDataInput;
+};
+
+
+export type MutationAddAdminHrKarkunsBaseDataArgs = {
+  input: AdminHrKarkunsBaseDataInput;
+};
+
+
+export type MutationAddAdminHrKarkunsTransactionalDataArgs = {
+  input: AdminHrKarkunsTransactionalDataInput;
+};
+
+
+export type MutationAddAdminPurchasingBaseDataArgs = {
+  input: AdminPurchasingBaseDataInput;
+};
+
+
+export type MutationAddAdminPurchasingTransactionalDataArgs = {
+  input: AdminPurchasingTransactionalDataInput;
+};
+
+
+export type MutationAddAdminStoresBaseDataArgs = {
+  input: AdminStoresBaseDataInput;
+};
+
+
+export type MutationAddAdminStoresTransactionalDataArgs = {
+  input: AdminStoresTransactionalDataInput;
 };
 
 
@@ -11158,6 +11333,7 @@ export type Query = {
   adminKarkunLocations?: Maybe<Array<Maybe<AdminKarkunLocationType>>>;
   adminPeopleRegistrationImageSettings?: Maybe<PeopleRegistrationImageSettingsType>;
   adminPeopleSearchFaceSettings?: Maybe<PeopleSearchFaceSettingsType>;
+  adminSampleDataStatus?: Maybe<AdminSampleDataStatus>;
   allAccessiblePhysicalStores?: Maybe<Array<Maybe<PhysicalStore>>>;
   allAppraisalTemplates?: Maybe<Array<Maybe<AppraisalTemplateType>>>;
   allAuditChecklists?: Maybe<Array<Maybe<AuditChecklistType>>>;

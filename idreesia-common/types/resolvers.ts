@@ -76,7 +76,26 @@ export type DirectiveResolverFn<TResult = Record<PropertyKey, never>, TParent = 
 
 /** Mapping between all available schema types and the resolvers types */
 export type ResolversTypes = ResolversObject<{
+  AdminHrEmployeesBaseDataInput: Types.AdminHrEmployeesBaseDataInput;
+  AdminHrEmployeesBaseOption: Types.AdminHrEmployeesBaseOption;
+  AdminHrEmployeesTransactionalDataInput: Types.AdminHrEmployeesTransactionalDataInput;
+  AdminHrEmployeesTransactionalOption: Types.AdminHrEmployeesTransactionalOption;
+  AdminHrKarkunsBaseDataInput: Types.AdminHrKarkunsBaseDataInput;
+  AdminHrKarkunsBaseOption: Types.AdminHrKarkunsBaseOption;
+  AdminHrKarkunsTransactionalDataInput: Types.AdminHrKarkunsTransactionalDataInput;
+  AdminHrKarkunsTransactionalOption: Types.AdminHrKarkunsTransactionalOption;
   AdminKarkunLocationType: ResolverTypeWrapper<Types.AdminKarkunLocationType>;
+  AdminPurchasingBaseDataInput: Types.AdminPurchasingBaseDataInput;
+  AdminPurchasingBaseOption: Types.AdminPurchasingBaseOption;
+  AdminPurchasingTransactionalDataInput: Types.AdminPurchasingTransactionalDataInput;
+  AdminPurchasingTransactionalOption: Types.AdminPurchasingTransactionalOption;
+  AdminSampleDataCount: ResolverTypeWrapper<Types.AdminSampleDataCount>;
+  AdminSampleDataResult: ResolverTypeWrapper<Types.AdminSampleDataResult>;
+  AdminSampleDataStatus: ResolverTypeWrapper<Types.AdminSampleDataStatus>;
+  AdminStoresBaseDataInput: Types.AdminStoresBaseDataInput;
+  AdminStoresStockLevel: Types.AdminStoresStockLevel;
+  AdminStoresTransactionalDataInput: Types.AdminStoresTransactionalDataInput;
+  AdminStoresTransactionalOption: Types.AdminStoresTransactionalOption;
   AppraisalCriterionInput: Types.AppraisalCriterionInput;
   AppraisalCriterionType: ResolverTypeWrapper<Types.AppraisalCriterionType>;
   AppraisalRatingInput: Types.AppraisalRatingInput;
@@ -741,7 +760,18 @@ export type ResolversTypes = ResolversObject<{
 
 /** Mapping between all available schema types and the resolvers parents */
 export type ResolversParentTypes = ResolversObject<{
+  AdminHrEmployeesBaseDataInput: Types.AdminHrEmployeesBaseDataInput;
+  AdminHrEmployeesTransactionalDataInput: Types.AdminHrEmployeesTransactionalDataInput;
+  AdminHrKarkunsBaseDataInput: Types.AdminHrKarkunsBaseDataInput;
+  AdminHrKarkunsTransactionalDataInput: Types.AdminHrKarkunsTransactionalDataInput;
   AdminKarkunLocationType: Types.AdminKarkunLocationType;
+  AdminPurchasingBaseDataInput: Types.AdminPurchasingBaseDataInput;
+  AdminPurchasingTransactionalDataInput: Types.AdminPurchasingTransactionalDataInput;
+  AdminSampleDataCount: Types.AdminSampleDataCount;
+  AdminSampleDataResult: Types.AdminSampleDataResult;
+  AdminSampleDataStatus: Types.AdminSampleDataStatus;
+  AdminStoresBaseDataInput: Types.AdminStoresBaseDataInput;
+  AdminStoresTransactionalDataInput: Types.AdminStoresTransactionalDataInput;
   AppraisalCriterionInput: Types.AppraisalCriterionInput;
   AppraisalCriterionType: Types.AppraisalCriterionType;
   AppraisalRatingInput: Types.AppraisalRatingInput;
@@ -1464,6 +1494,21 @@ export type AdminKarkunLocationTypeResolvers<ContextType = any, ParentType exten
   name?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   parentId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   type?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type AdminSampleDataCountResolvers<ContextType = any, ParentType extends ResolversParentTypes['AdminSampleDataCount'] = ResolversParentTypes['AdminSampleDataCount']> = ResolversObject<{
+  count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  label?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+}>;
+
+export type AdminSampleDataResultResolvers<ContextType = any, ParentType extends ResolversParentTypes['AdminSampleDataResult'] = ResolversParentTypes['AdminSampleDataResult']> = ResolversObject<{
+  messages?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
+  summary?: Resolver<Array<ResolversTypes['AdminSampleDataCount']>, ParentType, ContextType>;
+}>;
+
+export type AdminSampleDataStatusResolvers<ContextType = any, ParentType extends ResolversParentTypes['AdminSampleDataStatus'] = ResolversParentTypes['AdminSampleDataStatus']> = ResolversObject<{
+  allowed?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  environment?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
 export type AppraisalCriterionTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['AppraisalCriterionType'] = ResolversParentTypes['AppraisalCriterionType']> = ResolversObject<{
@@ -4015,6 +4060,14 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   abortSecurityFileUpload?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAbortSecurityFileUploadArgs, 'uploadId'>>;
   acknowledgeMyAppraisal?: Resolver<Types.Maybe<ResolversTypes['MyAppraisalType']>, ParentType, ContextType, RequireFields<Types.MutationAcknowledgeMyAppraisalArgs, '_id'>>;
   acknowledgeMyHrDocument?: Resolver<Types.Maybe<ResolversTypes['MyHrDocumentType']>, ParentType, ContextType, RequireFields<Types.MutationAcknowledgeMyHrDocumentArgs, 'documentId'>>;
+  addAdminHrEmployeesBaseData?: Resolver<Types.Maybe<ResolversTypes['AdminSampleDataResult']>, ParentType, ContextType, RequireFields<Types.MutationAddAdminHrEmployeesBaseDataArgs, 'input'>>;
+  addAdminHrEmployeesTransactionalData?: Resolver<Types.Maybe<ResolversTypes['AdminSampleDataResult']>, ParentType, ContextType, RequireFields<Types.MutationAddAdminHrEmployeesTransactionalDataArgs, 'input'>>;
+  addAdminHrKarkunsBaseData?: Resolver<Types.Maybe<ResolversTypes['AdminSampleDataResult']>, ParentType, ContextType, RequireFields<Types.MutationAddAdminHrKarkunsBaseDataArgs, 'input'>>;
+  addAdminHrKarkunsTransactionalData?: Resolver<Types.Maybe<ResolversTypes['AdminSampleDataResult']>, ParentType, ContextType, RequireFields<Types.MutationAddAdminHrKarkunsTransactionalDataArgs, 'input'>>;
+  addAdminPurchasingBaseData?: Resolver<Types.Maybe<ResolversTypes['AdminSampleDataResult']>, ParentType, ContextType, RequireFields<Types.MutationAddAdminPurchasingBaseDataArgs, 'input'>>;
+  addAdminPurchasingTransactionalData?: Resolver<Types.Maybe<ResolversTypes['AdminSampleDataResult']>, ParentType, ContextType, RequireFields<Types.MutationAddAdminPurchasingTransactionalDataArgs, 'input'>>;
+  addAdminStoresBaseData?: Resolver<Types.Maybe<ResolversTypes['AdminSampleDataResult']>, ParentType, ContextType, RequireFields<Types.MutationAddAdminStoresBaseDataArgs, 'input'>>;
+  addAdminStoresTransactionalData?: Resolver<Types.Maybe<ResolversTypes['AdminSampleDataResult']>, ParentType, ContextType, RequireFields<Types.MutationAddAdminStoresTransactionalDataArgs, 'input'>>;
   addBonusLine?: Resolver<Types.Maybe<ResolversTypes['BonusLineType']>, ParentType, ContextType, RequireFields<Types.MutationAddBonusLineArgs, 'personId' | 'runId'>>;
   addCommitteeMember?: Resolver<Types.Maybe<ResolversTypes['CommitteeType']>, ParentType, ContextType, RequireFields<Types.MutationAddCommitteeMemberArgs, 'committeeId' | 'karkunId'>>;
   addHrEmployeeAttachment?: Resolver<Types.Maybe<ResolversTypes['HrEmployeeType']>, ParentType, ContextType, RequireFields<Types.MutationAddHrEmployeeAttachmentArgs, '_id' | 'attachmentId'>>;
@@ -6376,6 +6429,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   adminKarkunLocations?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['AdminKarkunLocationType']>>>, ParentType, ContextType>;
   adminPeopleRegistrationImageSettings?: Resolver<Types.Maybe<ResolversTypes['PeopleRegistrationImageSettingsType']>, ParentType, ContextType>;
   adminPeopleSearchFaceSettings?: Resolver<Types.Maybe<ResolversTypes['PeopleSearchFaceSettingsType']>, ParentType, ContextType>;
+  adminSampleDataStatus?: Resolver<Types.Maybe<ResolversTypes['AdminSampleDataStatus']>, ParentType, ContextType>;
   allAccessiblePhysicalStores?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['PhysicalStore']>>>, ParentType, ContextType>;
   allAppraisalTemplates?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['AppraisalTemplateType']>>>, ParentType, ContextType>;
   allAuditChecklists?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['AuditChecklistType']>>>, ParentType, ContextType>;
@@ -8674,6 +8728,9 @@ export type WorkspaceTaskTypeResolvers<ContextType = any, ParentType extends Res
 
 export type Resolvers<ContextType = any> = ResolversObject<{
   AdminKarkunLocationType?: AdminKarkunLocationTypeResolvers<ContextType>;
+  AdminSampleDataCount?: AdminSampleDataCountResolvers<ContextType>;
+  AdminSampleDataResult?: AdminSampleDataResultResolvers<ContextType>;
+  AdminSampleDataStatus?: AdminSampleDataStatusResolvers<ContextType>;
   AppraisalCriterionType?: AppraisalCriterionTypeResolvers<ContextType>;
   AppraisalRatingType?: AppraisalRatingTypeResolvers<ContextType>;
   AppraisalTemplateType?: AppraisalTemplateTypeResolvers<ContextType>;

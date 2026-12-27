@@ -53,6 +53,54 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.addAdminHrEmployeesBaseData": [
+    {
+      "args": {},
+      "directive": "superAdminOnly",
+    },
+  ],
+  "Mutation.addAdminHrEmployeesTransactionalData": [
+    {
+      "args": {},
+      "directive": "superAdminOnly",
+    },
+  ],
+  "Mutation.addAdminHrKarkunsBaseData": [
+    {
+      "args": {},
+      "directive": "superAdminOnly",
+    },
+  ],
+  "Mutation.addAdminHrKarkunsTransactionalData": [
+    {
+      "args": {},
+      "directive": "superAdminOnly",
+    },
+  ],
+  "Mutation.addAdminPurchasingBaseData": [
+    {
+      "args": {},
+      "directive": "superAdminOnly",
+    },
+  ],
+  "Mutation.addAdminPurchasingTransactionalData": [
+    {
+      "args": {},
+      "directive": "superAdminOnly",
+    },
+  ],
+  "Mutation.addAdminStoresBaseData": [
+    {
+      "args": {},
+      "directive": "superAdminOnly",
+    },
+  ],
+  "Mutation.addAdminStoresTransactionalData": [
+    {
+      "args": {},
+      "directive": "superAdminOnly",
+    },
+  ],
   "Mutation.addBonusLine": [
     {
       "args": {
@@ -7382,6 +7430,12 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         ],
       },
       "directive": "checkPermissions",
+    },
+  ],
+  "Query.adminSampleDataStatus": [
+    {
+      "args": {},
+      "directive": "superAdminOnly",
     },
   ],
   "Query.allAppraisalTemplates": [

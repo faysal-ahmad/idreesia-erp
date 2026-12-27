@@ -55,6 +55,8 @@ import PeopleTagSchema from './admin/people-tag/people-tag';
 import PeopleTagResolvers from './admin/people-tag/resolvers';
 import SystemSettingsSchema from './admin/system-settings/system-settings';
 import SystemSettingsResolvers from './admin/system-settings/resolvers';
+import SampleDataSchema from './admin/sample-data/sample-data';
+import SampleDataResolvers from './admin/sample-data/resolvers';
 import FreeFormDataSchema from './admin/free-form-data/free-form-data';
 import FreeFormDataResolvers from './admin/free-form-data/resolvers';
 import OrgLocationSchema from './admin/org-location/org-location';
@@ -443,6 +445,7 @@ const typeDefs = [
   JobDefinitionSchema,
   PeopleTagSchema,
   SystemSettingsSchema,
+  SampleDataSchema,
   FreeFormDataSchema,
   OrgLocationSchema,
   MehfilTemplateSchema,
@@ -611,6 +614,7 @@ const resolvers = merge(
   JobDefinitionResolvers,
   PeopleTagResolvers,
   SystemSettingsResolvers,
+  SampleDataResolvers,
   FreeFormDataResolvers,
   OrgLocationResolvers,
   MehfilTemplateResolvers,

@@ -16,6 +16,10 @@ const SubModuleNames = {
   facialRecognition: 'Facial Recognition',
   aiSettings: 'AI Settings',
   chatGroups: 'Chat Groups',
+  sampleDataHrKarkuns: 'Sample Data - HR - Karkuns',
+  sampleDataHrEmployees: 'Sample Data - HR - Employees',
+  sampleDataStores: 'Sample Data - Stores',
+  sampleDataPurchasing: 'Sample Data - Purchasing',
 };
 
 export default SubModuleNames;

@@ -22,6 +22,9 @@ Package.onUse(api => {
   api.addFiles('private/models/text_recognition_ppocrv5_en_dict.txt', 'server', {
     isAsset: true,
   });
+  // Stock photos for Admin → Sample Data: server-only, never in the client bundle.
+  api.addFiles('private/sample-data/faces.json', 'server', { isAsset: true });
+  api.addFiles('private/sample-data/items.json', 'server', { isAsset: true });
 
   api.versionsFrom('3.5');
   api.use('ecmascript');

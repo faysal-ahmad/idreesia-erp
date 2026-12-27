@@ -34,6 +34,7 @@ import '../imports/ui/modules/hr-employees/attendance-report/attendance-report.s
 import '../imports/ui/modules/hr-employees/salary-sheets/list/salary-sheets.styles.css';
 import '../imports/ui/modules/hr-employees/qms-dashboard/qms-dashboard.styles.css';
 import '../imports/ui/modules/admin/ai-settings/ai-settings.styles.css';
+import '../imports/ui/modules/admin/sample-data/sample-data.styles.css';
 import '../imports/ui/modules/hr-employees/ai-assistant/ai-assistant.styles.css';
 import '../imports/ui/modules/hr-karkuns/ai-assistant/ai-assistant.styles.css';
 import '@mdxeditor/editor/dist/style.css';

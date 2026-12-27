@@ -177,6 +177,12 @@ declare module 'meteor/mongo' {
       [key: string]: unknown;
     }
 
+    interface RawFindCursor<TDocument> {
+      toArray(): Promise<TDocument[]>;
+      sort(sort: unknown): RawFindCursor<TDocument>;
+      limit(count: number): RawFindCursor<TDocument>;
+    }
+
     interface RawCollection<TDocument> {
       collectionName: string;
       aggregate<TResult = TDocument>(
@@ -207,10 +213,18 @@ declare module 'meteor/mongo' {
       find(
         filter: unknown,
         options?: unknown
-      ): {
-        toArray(): Promise<TDocument[]>;
-      };
+      ): RawFindCursor<TDocument>;
       countDocuments(filter?: unknown): Promise<number>;
+      insertOne(document: unknown, options?: unknown): Promise<{ insertedId: unknown }>;
+      insertMany(
+        documents: readonly unknown[],
+        options?: unknown
+      ): Promise<{ insertedCount: number }>;
+      updateOne(
+        filter: unknown,
+        update: unknown,
+        options?: unknown
+      ): Promise<{ matchedCount: number; modifiedCount: number }>;
       findOneAndUpdate(
         filter: unknown,
         update: unknown,

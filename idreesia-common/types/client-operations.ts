@@ -4,6 +4,107 @@ type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 import type * as Types from './graphql';
 
+export type AdminHrEmployeesBaseDataInput = {
+  employeeCount?: number | null | undefined;
+  include: Array<AdminHrEmployeesBaseOption>;
+};
+
+export type AdminHrEmployeesBaseOption =
+  | 'DOCUMENTS'
+  | 'EMPLOYEES'
+  | 'QUALITY_SETUP'
+  | 'SETUP'
+  | 'SOP_RULES';
+
+export type AdminHrEmployeesTransactionalDataInput = {
+  fromDate: string;
+  include: Array<AdminHrEmployeesTransactionalOption>;
+  toDate: string;
+};
+
+export type AdminHrEmployeesTransactionalOption =
+  | 'APPRAISALS'
+  | 'ATTENDANCE'
+  | 'AUDITS'
+  | 'BONUSES'
+  | 'INDUCTIONS'
+  | 'LEAVES'
+  | 'LOANS'
+  | 'NCRS'
+  | 'SALARIES'
+  | 'SOP_FINDINGS'
+  | 'TRAINING';
+
+export type AdminHrKarkunsBaseDataInput = {
+  include: Array<AdminHrKarkunsBaseOption>;
+  karkunCount?: number | null | undefined;
+};
+
+export type AdminHrKarkunsBaseOption =
+  | 'DOCUMENTS'
+  | 'DUTIES'
+  | 'KARKUNS'
+  | 'QUALITY_SETUP'
+  | 'SOP_RULES'
+  | 'TEAMS';
+
+export type AdminHrKarkunsTransactionalDataInput = {
+  fromDate: string;
+  include: Array<AdminHrKarkunsTransactionalOption>;
+  toDate: string;
+};
+
+export type AdminHrKarkunsTransactionalOption =
+  | 'AUDITS'
+  | 'COMPETENCES'
+  | 'DUTY_ATTENDANCE'
+  | 'INDUCTIONS'
+  | 'NCRS'
+  | 'SOP_FINDINGS'
+  | 'TRAINING';
+
+export type AdminPurchasingBaseDataInput = {
+  include: Array<AdminPurchasingBaseOption>;
+};
+
+export type AdminPurchasingBaseOption =
+  | 'CATALOG'
+  | 'PETTY_CASH'
+  | 'VENDORS';
+
+export type AdminPurchasingTransactionalDataInput = {
+  fromDate: string;
+  include: Array<AdminPurchasingTransactionalOption>;
+  toDate: string;
+};
+
+export type AdminPurchasingTransactionalOption =
+  | 'PETTY_CASH'
+  | 'REQUISITIONS'
+  | 'STORE_REQUISITIONS';
+
+export type AdminStoresBaseDataInput = {
+  name?: string | null | undefined;
+  stockLevel?: AdminStoresStockLevel | null | undefined;
+};
+
+export type AdminStoresStockLevel =
+  | 'HIGH'
+  | 'LOW'
+  | 'NORMAL';
+
+export type AdminStoresTransactionalDataInput = {
+  fromDate: string;
+  include: Array<AdminStoresTransactionalOption>;
+  physicalStoreId: string;
+  toDate: string;
+};
+
+export type AdminStoresTransactionalOption =
+  | 'ISSUANCE_FORMS'
+  | 'PURCHASE_FORMS'
+  | 'STOCK_ADJUSTMENTS';
+
 export type AppraisalCriterionInput = {
   _id?: string | null | undefined;
   description?: string | null | undefined;
@@ -3492,6 +3593,74 @@ export type UpdatePeopleTagMutationVariables = Exact<{
 
 
 export type UpdatePeopleTagMutation = { updatePeopleTag: { _id: string | null, name: string | null, color: string | null, textColor: string | null, moduleNames: Array<string | null> | null } | null };
+
+export type AdminSampleDataStatusQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AdminSampleDataStatusQuery = { adminSampleDataStatus: { environment: string | null, allowed: boolean } | null };
+
+export type AdminSampleDataStoresQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AdminSampleDataStoresQuery = { allAccessiblePhysicalStores: Array<{ _id: string | null, name: string | null } | null> | null };
+
+export type AdminSampleDataResultFieldsFragment = { messages: Array<string>, summary: Array<{ label: string, count: number }> };
+
+export type AddAdminHrKarkunsBaseDataMutationVariables = Exact<{
+  input: Types.AdminHrKarkunsBaseDataInput;
+}>;
+
+
+export type AddAdminHrKarkunsBaseDataMutation = { addAdminHrKarkunsBaseData: { messages: Array<string>, summary: Array<{ label: string, count: number }> } | null };
+
+export type AddAdminHrKarkunsTransactionalDataMutationVariables = Exact<{
+  input: Types.AdminHrKarkunsTransactionalDataInput;
+}>;
+
+
+export type AddAdminHrKarkunsTransactionalDataMutation = { addAdminHrKarkunsTransactionalData: { messages: Array<string>, summary: Array<{ label: string, count: number }> } | null };
+
+export type AddAdminHrEmployeesBaseDataMutationVariables = Exact<{
+  input: Types.AdminHrEmployeesBaseDataInput;
+}>;
+
+
+export type AddAdminHrEmployeesBaseDataMutation = { addAdminHrEmployeesBaseData: { messages: Array<string>, summary: Array<{ label: string, count: number }> } | null };
+
+export type AddAdminHrEmployeesTransactionalDataMutationVariables = Exact<{
+  input: Types.AdminHrEmployeesTransactionalDataInput;
+}>;
+
+
+export type AddAdminHrEmployeesTransactionalDataMutation = { addAdminHrEmployeesTransactionalData: { messages: Array<string>, summary: Array<{ label: string, count: number }> } | null };
+
+export type AddAdminStoresBaseDataMutationVariables = Exact<{
+  input: Types.AdminStoresBaseDataInput;
+}>;
+
+
+export type AddAdminStoresBaseDataMutation = { addAdminStoresBaseData: { messages: Array<string>, summary: Array<{ label: string, count: number }> } | null };
+
+export type AddAdminStoresTransactionalDataMutationVariables = Exact<{
+  input: Types.AdminStoresTransactionalDataInput;
+}>;
+
+
+export type AddAdminStoresTransactionalDataMutation = { addAdminStoresTransactionalData: { messages: Array<string>, summary: Array<{ label: string, count: number }> } | null };
+
+export type AddAdminPurchasingBaseDataMutationVariables = Exact<{
+  input: Types.AdminPurchasingBaseDataInput;
+}>;
+
+
+export type AddAdminPurchasingBaseDataMutation = { addAdminPurchasingBaseData: { messages: Array<string>, summary: Array<{ label: string, count: number }> } | null };
+
+export type AddAdminPurchasingTransactionalDataMutationVariables = Exact<{
+  input: Types.AdminPurchasingTransactionalDataInput;
+}>;
+
+
+export type AddAdminPurchasingTransactionalDataMutation = { addAdminPurchasingTransactionalData: { messages: Array<string>, summary: Array<{ label: string, count: number }> } | null };
 
 export type PagedSecurityLogsQueryVariables = Exact<{
   filter?: Types.SecurityLogFilter | null | undefined;

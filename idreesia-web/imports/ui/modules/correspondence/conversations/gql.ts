@@ -31,12 +31,8 @@ import type {
   ProvideCorrespondenceInformationMutationVariables,
   RecordCorrespondenceCallerFollowUpMutation,
   RecordCorrespondenceCallerFollowUpMutationVariables,
-  ReopenCorrespondenceConversationMutation,
-  ReopenCorrespondenceConversationMutationVariables,
   RequestCorrespondenceInformationMutation,
   RequestCorrespondenceInformationMutationVariables,
-  ReturnCorrespondenceResponseMutation,
-  ReturnCorrespondenceResponseMutationVariables,
   UpdateCorrespondenceCustomerMutation,
   UpdateCorrespondenceCustomerMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
@@ -216,23 +212,6 @@ export const ADD_CORRESPONDENCE_RESPONSE: TypedDocumentNode<
       conversationId: $conversationId
       text: $text
       followUpAfter: $followUpAfter
-      version: $version
-    )
-  }
-`;
-
-export const RETURN_CORRESPONDENCE_RESPONSE: TypedDocumentNode<
-  ReturnCorrespondenceResponseMutation,
-  ReturnCorrespondenceResponseMutationVariables
-> = gql`
-  mutation returnCorrespondenceResponse(
-    $conversationId: String!
-    $note: String!
-    $version: Int!
-  ) {
-    returnCorrespondenceResponse(
-      conversationId: $conversationId
-      note: $note
       version: $version
     )
   }
@@ -443,23 +422,6 @@ export const CLOSE_CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
     $version: Int!
   ) {
     closeCorrespondenceConversation(
-      conversationId: $conversationId
-      note: $note
-      version: $version
-    )
-  }
-`;
-
-export const REOPEN_CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
-  ReopenCorrespondenceConversationMutation,
-  ReopenCorrespondenceConversationMutationVariables
-> = gql`
-  mutation reopenCorrespondenceConversation(
-    $conversationId: String!
-    $note: String
-    $version: Int!
-  ) {
-    reopenCorrespondenceConversation(
       conversationId: $conversationId
       note: $note
       version: $version

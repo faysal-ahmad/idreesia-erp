@@ -25,13 +25,13 @@ type CorrespondenceCustomerType {
 extend type Query {
   # Everyone who has any of the numbers given. Only a CNIC is one person's.
   correspondenceCustomerLookup(mobileNumber: String, cnicNumber: String, landlineNumber: String): [CorrespondenceCustomerType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
 }
 
 extend type Mutation {
   createCorrespondenceCustomer(name: String!, mobileNumber: String, landlineNumber: String, cnicNumber: String, city: String, country: String): CorrespondenceCustomerType
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   updateCorrespondenceCustomer(_id: String!, name: String!, mobileNumber: String, landlineNumber: String, cnicNumber: String, city: String, country: String): CorrespondenceCustomerType
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
 }
 `;

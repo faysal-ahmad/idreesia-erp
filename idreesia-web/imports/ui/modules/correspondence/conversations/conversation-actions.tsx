@@ -7,7 +7,6 @@ import {
   FormOutlined,
   MoreOutlined,
   PhoneOutlined,
-  RedoOutlined,
 } from '@ant-design/icons';
 import {
   Button,
@@ -37,6 +36,7 @@ import type { CorrespondenceConversationQuery } from 'meteor/idreesia-common/typ
 import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
 
 import { CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE } from '../common/gql';
+import useCorrespondenceAccess from '../common/use-correspondence-access';
 import { scriptClass, startsInUrdu } from './display';
 import {
   ADD_CORRESPONDENCE_NOTES,
@@ -47,9 +47,7 @@ import {
   DECLINE_CORRESPONDENCE_INFORMATION_REQUEST,
   DELIVER_CORRESPONDENCE_RESPONSE,
   RECORD_CORRESPONDENCE_CALLER_FOLLOW_UP,
-  REOPEN_CORRESPONDENCE_CONVERSATION,
   REQUEST_CORRESPONDENCE_INFORMATION,
-  RETURN_CORRESPONDENCE_RESPONSE,
 } from './gql';
 
 type Conversation = NonNullable<CorrespondenceConversationQuery['correspondenceConversationById']>;
@@ -81,12 +79,10 @@ type ActionName =
   | 'request'
   | 'decline'
   | 'deliver'
-  | 'return'
   | 'follow-up'
   | 'caller'
   | 'notes'
-  | 'close'
-  | 'reopen';
+  | 'close';
 
 /** What each action is called, on its dialog's button, and when it is done. */
 const ACTIONS: Record<ActionName, { title: string; okText?: string; done: string }> = {
@@ -98,12 +94,10 @@ const ACTIONS: Record<ActionName, { title: string; okText?: string; done: string
   },
   decline: { title: 'Send Back', done: 'Sent back' },
   deliver: { title: 'Response Delivered', okText: 'Confirm', done: 'Response delivered' },
-  return: { title: 'Send Back', done: 'Sent back' },
   'follow-up': { title: 'Record Followup', okText: 'Save', done: 'Followup recorded' },
   caller: { title: 'Caller Followed Up', okText: 'Save', done: 'Recorded' },
   notes: { title: 'Add Notes', okText: 'Save', done: 'Notes added' },
   close: { title: 'Close', done: 'Closed' },
-  reopen: { title: 'Reopen', done: 'Reopened' },
 };
 
 /** The next step of each state first, and then what else can be done. */
@@ -117,32 +111,28 @@ const STATE_ACTIONS: Record<string, ActionName[]> = {
   ],
   // Its next step, filling in the questionnaires, has its own page.
   [ConversationState.INFORMATION_REQUESTED]: ['decline', 'caller', 'notes', 'close'],
-  [ConversationState.RESPONSE_AVAILABLE]: [
-    'deliver',
-    'return',
-    'caller',
-    'notes',
-    'close',
-  ],
+  [ConversationState.RESPONSE_AVAILABLE]: ['deliver', 'caller', 'notes', 'close'],
   [ConversationState.PENDING_FOLLOWUP]: ['follow-up', 'caller', 'notes', 'close'],
-  [ConversationState.CLOSED]: ['reopen', 'caller'],
+  // Reopened only by logging another call about it.
+  [ConversationState.CLOSED]: [],
 };
 
 const ICONS: Partial<Record<ActionName, React.ReactNode>> = {
   respond: <EditOutlined />,
   deliver: <CheckCircleOutlined />,
   'follow-up': <PhoneOutlined />,
-  reopen: <RedoOutlined />,
 };
 
 const NOTE_LABELS: Partial<Record<ActionName, string>> = {
   decline: 'Reason',
-  return: 'What to change',
   'follow-up': 'Followup notes',
   notes: 'Notes',
 };
 
-/** The state's next step as a button, and the rest in a menu, each with its dialog. */
+/**
+ * The state's next step as a button, and the rest in a menu, each with its dialog.
+ * Only what the user has the permission for.
+ */
 const ConversationActions = ({
   conversation,
   answeredIds,
@@ -152,6 +142,17 @@ const ConversationActions = ({
 }: Props) => {
   const { _id: conversationId, version, state, followUpAfter, informationRequest } = conversation;
   const currentCategoryId = conversation.issueCategory?._id;
+  const { canCorrespond, canRespond, canFollowUp } = useCorrespondenceAccess();
+  const isAllowed: Record<ActionName, boolean> = {
+    respond: canRespond,
+    request: canRespond,
+    decline: canCorrespond,
+    deliver: canCorrespond,
+    'follow-up': canFollowUp,
+    caller: canCorrespond,
+    notes: canCorrespond || canRespond || canFollowUp,
+    close: canCorrespond || canRespond,
+  };
   const [form] = Form.useForm<FormValues>();
   const text = Form.useWatch('text', form);
   const note = Form.useWatch('note', form);
@@ -177,25 +178,25 @@ const ConversationActions = ({
   const [requestInformation] = useMutation(REQUEST_CORRESPONDENCE_INFORMATION);
   const [decline] = useMutation(DECLINE_CORRESPONDENCE_INFORMATION_REQUEST);
   const [deliver] = useMutation(DELIVER_CORRESPONDENCE_RESPONSE);
-  const [returnResponse] = useMutation(RETURN_CORRESPONDENCE_RESPONSE);
   const [completeFollowUp] = useMutation(COMPLETE_CORRESPONDENCE_FOLLOW_UP);
   const [recordCaller] = useMutation(RECORD_CORRESPONDENCE_CALLER_FOLLOW_UP);
   const [addNotes] = useMutation(ADD_CORRESPONDENCE_NOTES);
   const [close] = useMutation(CLOSE_CORRESPONDENCE_CONVERSATION);
-  const [reopen] = useMutation(REOPEN_CORRESPONDENCE_CONVERSATION);
 
   const isInformationRequested = state === ConversationState.INFORMATION_REQUESTED;
-  const names = STATE_ACTIONS[state] ?? [];
-  const mainAction = isInformationRequested ? undefined : names[0];
+  const stateActions = STATE_ACTIONS[state] ?? [];
+  const nextStep = isInformationRequested ? undefined : stateActions[0];
+  const names = stateActions.filter(name => isAllowed[name]);
+  const mainAction = names.find(name => name === nextStep);
+  const otherActions = names.filter(name => name !== mainAction);
 
   const open = (name: ActionName) => {
     if (draftOf.current !== name) {
       form.resetFields();
       form.setFieldsValue({
-        // Kept from a response that was sent back.
-        isRequired: !!followUpAfter,
-        count: followUpAfter?.count ?? 1,
-        unit: (followUpAfter?.unit as FollowUpUnitValue | undefined) ?? FollowUpUnit.WEEK,
+        isRequired: false,
+        count: 1,
+        unit: FollowUpUnit.WEEK,
         isClosing: false,
       });
     }
@@ -252,9 +253,6 @@ const ConversationActions = ({
       case 'deliver':
         await deliver({ variables });
         return true;
-      case 'return':
-        await returnResponse({ variables: { ...variables, note: reason } });
-        return true;
       case 'follow-up':
         await completeFollowUp({
           variables: {
@@ -271,15 +269,12 @@ const ConversationActions = ({
         await recordCaller({
           variables: { conversationId, text: escapeMarkdown(values.text?.trim() ?? '') || null },
         });
-        return state === ConversationState.PENDING_FOLLOWUP || state === ConversationState.CLOSED;
+        return state === ConversationState.PENDING_FOLLOWUP;
       case 'notes':
         await addNotes({ variables: { conversationId, notes: reason } });
         return false;
-      case 'close':
-        await close({ variables });
-        return true;
       default:
-        await reopen({ variables });
+        await close({ variables });
         return true;
     }
   };
@@ -320,12 +315,11 @@ const ConversationActions = ({
               .format('DD MMM YYYY')}.`
           : 'Confirm that the response was given to the person. This will then be closed, as no followup is required.';
       case 'caller':
-        if (state === ConversationState.CLOSED) return 'This is closed. It will be reopened.';
         return state === ConversationState.PENDING_FOLLOWUP
           ? 'This will wait for a response again, instead of the followup.'
           : null;
       case 'close':
-        return 'Nothing more can be added until it is reopened. That also happens when the person calls about it again.';
+        return 'Nothing more can be added until the person calls about it again. Logging that call reopens it.';
       default:
         return null;
     }
@@ -333,18 +327,17 @@ const ConversationActions = ({
 
   const description = describe();
   const isNoteRequired =
-    action === 'decline' || action === 'return' || action === 'follow-up' || action === 'notes';
+    action === 'decline' || action === 'follow-up' || action === 'notes';
   const hasNote =
     isNoteRequired ||
     action === 'request' ||
     action === 'deliver' ||
-    action === 'close' ||
-    action === 'reopen';
+    action === 'close';
 
   return (
     <>
       <Space size={8}>
-        {isInformationRequested ? (
+        {isInformationRequested && canCorrespond ? (
           <Button type="primary" icon={<FormOutlined />} onClick={onFill}>
             Fill Questionnaires
           </Button>
@@ -354,18 +347,18 @@ const ConversationActions = ({
             {ACTIONS[mainAction].title}
           </Button>
         ) : null}
-        <Dropdown
-          trigger={['click']}
-          placement="bottomRight"
-          menu={{
-            items: names
-              .filter(name => name !== mainAction)
-              .map(name => ({ key: name, label: ACTIONS[name].title })),
-            onClick: ({ key }) => open(key as ActionName),
-          }}
-        >
-          <Button icon={<MoreOutlined />}>More</Button>
-        </Dropdown>
+        {otherActions.length ? (
+          <Dropdown
+            trigger={['click']}
+            placement="bottomRight"
+            menu={{
+              items: otherActions.map(name => ({ key: name, label: ACTIONS[name].title })),
+              onClick: ({ key }) => open(key as ActionName),
+            }}
+          >
+            <Button icon={<MoreOutlined />}>More</Button>
+          </Dropdown>
+        ) : null}
       </Space>
       <Modal
         title={action ? `${ACTIONS[action].title}: ${conversation.issueCategory?.name}` : ''}

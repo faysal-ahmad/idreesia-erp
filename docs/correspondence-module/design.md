@@ -54,8 +54,8 @@ Staff record received and sent messages by hand. The ERP doesn't deliver or rece
 
 ```
 new or reopened ─▶ Pending Response ─addResponse─▶ Response Available ─deliverResponse─┬▶ Closed
-                      ▲     │  ▲                         │                             │    ▲
-                      │     │  └─────returnResponse──────┘          followup required  │    │ no next date
+                      ▲     │                                                          │    ▲
+                      │     │                                        followup required  │    │ no next date
                       │     ▼                                                          └▶ Pending Followup ◀─┐
                 Information Requested                                                         └──next date───┘
 ```
@@ -66,15 +66,15 @@ new or reopened ─▶ Pending Response ─addResponse─▶ Response Available 
 | Post Answers | `provideInformation` | Information Requested | Pending Response |
 | Send Back, without the information | `declineInformationRequest` | Information Requested | Pending Response |
 | Add Response | `addResponse` | Pending Response | Response Available |
-| Send Back, to change the response | `returnResponse` | Response Available | Pending Response |
 | Response Delivered | `deliverResponse` | Response Available | Closed, or Pending Followup if one is required |
 | Record Followup | `completeFollowUp` | Pending Followup | Pending Followup with another date, or Closed |
-| Caller Followed Up | `recordCallerFollowUp`, `logCall` | Pending Followup, Closed | Pending Response |
-| | | Any other | No change; sets `callerFollowedUpAt` |
+| Caller Followed Up | `recordCallerFollowUp`, `logCall` | Pending Followup | Pending Response |
+| | | Any other but Closed | No change; sets `callerFollowedUpAt` |
+| Reopened | `logCall` only | Closed | Pending Response |
 | Add Notes | `addNotes` | Any but Closed | No change |
 | Close | `closeConversation` | Any but Closed | Closed |
-| Reopen | `reopenConversation` | Closed | Pending Response |
 
+- A closed conversation is reopened only by logging another call about it. Nothing can be done from its own page.
 - A conversation's issue category can't be changed. There is no way to add a message by itself: what the person says is recorded by logging a call, Caller Followed Up or posting answers, and what they are told by the response.
 - Every action checks the state with `requireState`. `moveToState` makes every change of state, and allows only those in `ALLOWED_STATE_CHANGES`. It clears what belongs to the state being left: `informationRequest`, `followUpDate`, `callerFollowedUpAt`, and `closedAt`.
 
@@ -172,7 +172,7 @@ Conversations don't write to the general audit log. Issue categories, questionna
 - The questions asked are the active ones when the page is opened. A questionnaire made inactive since the request is still asked; one that was deleted or has no active questions left is not.
 
 **Responses** (`responses.ts`)
-- Markdown up to 10,000 characters. Written in the shared `MarkdownEditor` and shown by `common/markdown-text.tsx`, which gives each paragraph, list and table its own direction. Sending one back needs a reason, and both stay on the timeline.
+- Markdown up to 10,000 characters. Written in the shared `MarkdownEditor` and shown by `common/markdown-text.tsx`, which gives each paragraph, list and table its own direction. It can't be changed or sent back once added.
 
 **Response library** (`library-responses.ts`)
 - When responding, the active ones for the conversation's category are offered first, then those without a category. Those for other categories aren't.
@@ -181,7 +181,7 @@ Conversations don't write to the general audit log. Issue categories, questionna
 
 **Followups** (`follow-ups.ts`)
 - Whether a followup is required is part of adding the response: `followUpAfter`, 1 to 365 days, weeks or months. Delivering the response turns it into `followUpDate`, counted from that day, and clears it.
-- It can't be changed by itself. If the response is sent back it is kept, only to fill in the dialog of the next response, which replaces or removes it.
+- It can't be changed once the response is added.
 - Recording a followup needs notes, and either a date in the future or closing. It never asks for another response.
 - Nobody is alerted on the date.
 
@@ -216,12 +216,16 @@ All permissions apply to the **whole module**. A state has no permissions of its
 | Permission | Allows |
 |---|---|
 | `CORRESPONDENCE_VIEW_CONVERSATIONS` (View Conversations) | Read all conversations, with their people |
-| `CORRESPONDENCE_MANAGE_CONVERSATIONS` (Manage Conversations) | The above, plus log calls, every action on a conversation, and add and edit people |
+| `CORRESPONDENCE_CORRESPOND_WITH_CALLERS` (Correspond with Callers) | Log calls and add new people, record that a caller followed up, fill in requested questionnaires or send them back, deliver responses, close conversations, add notes and edit people |
+| `CORRESPONDENCE_RESPOND_TO_CONVERSATIONS` (Respond to Conversations) | Add responses, request more information first, close conversations, add notes and edit people |
+| `CORRESPONDENCE_FOLLOW_UP` (Follow Up) | Record followups on responses that were delivered, which sets another date or closes the conversation, add notes and edit people |
 | `CORRESPONDENCE_VIEW_SETUP_DATA` | See the issue categories, the questionnaires with their drafts, and the response library |
 | `CORRESPONDENCE_MANAGE_SETUP_DATA` | The above, plus create, edit and delete them, and design the questions |
 | `CORRESPONDENCE_VIEW_PERMISSIONS` | See who holds each permission, and the user groups |
 | `CORRESPONDENCE_MANAGE_PERMISSIONS` | The above, plus give and remove permissions, and manage the user groups |
 
+- The permissions follow who does the work: whoever is in touch with the person, whoever works out the response, and whoever follows up. An action that doesn't change the state (Add Notes, editing a person) is in all three. Each also allows reading all conversations, so every read lists all of them; `read-permissions.test.ts` checks that. What an action leads to is part of it: Record Followup can close the conversation, although Follow Up doesn't include Close.
+- The page of a conversation offers only the actions the user has the permission for (`isAllowed` in `conversation-actions.tsx`).
 - They work as in the other modules: a user holds them directly, through a user group, or through a committee. They are given on the module's Permissions page or in Admin.
 - The Permissions page is built from `CorrespondencePermissionCatalog` in the constants. Keep it in step with `CorrespondencePermissionsData` in the Admin permission picker.
 - User groups are the shared `user-groups` collection, limited to `moduleName: 'Correspondence'`. A group can only be deleted once it has no members.
@@ -230,7 +234,7 @@ All permissions apply to the **whole module**. A state has no permissions of its
 
 ## GraphQL API
 
-`graphql-api/correspondence/`. Every field is protected with `@checkPermissions`. Reads accept both the View and the Manage permission.
+`graphql-api/correspondence/`. Every field is protected with `@checkPermissions`. Reads accept the View permission and all those that include it.
 
 | Folder | Operations |
 |---|---|
@@ -284,6 +288,7 @@ All permissions apply to the **whole module**. A state has no permissions of its
 | `business-logic/correspondence/library-responses.test.ts` | The response library: what is offered for a category, categories in use |
 | `business-logic/correspondence/questionnaires.test.ts` | Drafts, activating, simultaneous changes, what is asked for categories |
 | `utilities/correspondence-questions.test.ts` | Which questions are asked, required ones, the message text, checking a list |
+| `graphql-api/correspondence/read-permissions.test.ts` | Every permission for conversations allows reading them |
 | `business-logic/correspondence/permissions.test.ts`, `user-groups.test.ts` | Giving and removing permissions, user groups |
 | `utilities/mobile-number.test.ts` | Number formats |
 | `graphql-api/authorization-matrix.test.ts`, `unprotected-fields.test.ts` | Every field is protected as intended |

@@ -3871,7 +3871,6 @@ export type Mutation = {
   removeWorkspaceMonitoringProfilePhoto?: Maybe<WorkspaceMonitoringProfileType>;
   renameFreeFormCity?: Maybe<Scalars['Int']['output']>;
   renameFreeFormCountry?: Maybe<Scalars['Int']['output']>;
-  reopenCorrespondenceConversation?: Maybe<Scalars['Boolean']['output']>;
   reopenHrKarkunInductionItem?: Maybe<HrKarkunInductionType>;
   reopenHrKarkunSopFinding?: Maybe<HrKarkunSopFindingType>;
   reopenHrSopFinding?: Maybe<HrSopFindingType>;
@@ -3901,7 +3900,6 @@ export type Mutation = {
   returnAppraisal?: Maybe<HrAppraisalType>;
   returnBaggageCard?: Maybe<VisitorCardType>;
   returnBonusRun?: Maybe<BonusRunType>;
-  returnCorrespondenceResponse?: Maybe<Scalars['Boolean']['output']>;
   returnHrDocumentRevision?: Maybe<HrDocumentRevisionType>;
   returnHrKarkunDocumentRevision?: Maybe<HrKarkunDocumentRevisionType>;
   returnParkingCard?: Maybe<VisitorCardType>;
@@ -7240,13 +7238,6 @@ export type MutationRenameFreeFormCountryArgs = {
 };
 
 
-export type MutationReopenCorrespondenceConversationArgs = {
-  conversationId: Scalars['String']['input'];
-  note?: InputMaybe<Scalars['String']['input']>;
-  version: Scalars['Int']['input'];
-};
-
-
 export type MutationReopenHrKarkunInductionItemArgs = {
   _id: Scalars['String']['input'];
   itemId: Scalars['String']['input'];
@@ -7423,13 +7414,6 @@ export type MutationReturnBaggageCardArgs = {
 export type MutationReturnBonusRunArgs = {
   _id: Scalars['String']['input'];
   returnReason: Scalars['String']['input'];
-};
-
-
-export type MutationReturnCorrespondenceResponseArgs = {
-  conversationId: Scalars['String']['input'];
-  note: Scalars['String']['input'];
-  version: Scalars['Int']['input'];
 };
 
 
@@ -10708,9 +10692,11 @@ export enum Permission {
   AdminViewOrgLocations = 'ADMIN_VIEW_ORG_LOCATIONS',
   AdminViewSecurityLogs = 'ADMIN_VIEW_SECURITY_LOGS',
   AdminViewUsersAndGroups = 'ADMIN_VIEW_USERS_AND_GROUPS',
-  CorrespondenceManageConversations = 'CORRESPONDENCE_MANAGE_CONVERSATIONS',
+  CorrespondenceCorrespondWithCallers = 'CORRESPONDENCE_CORRESPOND_WITH_CALLERS',
+  CorrespondenceFollowUp = 'CORRESPONDENCE_FOLLOW_UP',
   CorrespondenceManagePermissions = 'CORRESPONDENCE_MANAGE_PERMISSIONS',
   CorrespondenceManageSetupData = 'CORRESPONDENCE_MANAGE_SETUP_DATA',
+  CorrespondenceRespondToConversations = 'CORRESPONDENCE_RESPOND_TO_CONVERSATIONS',
   CorrespondenceViewConversations = 'CORRESPONDENCE_VIEW_CONVERSATIONS',
   CorrespondenceViewPermissions = 'CORRESPONDENCE_VIEW_PERMISSIONS',
   CorrespondenceViewSetupData = 'CORRESPONDENCE_VIEW_SETUP_DATA',

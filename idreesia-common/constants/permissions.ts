@@ -133,7 +133,9 @@ const Permissions = {
   // Correspondence Module
   // ****************************************************************************************
   CORRESPONDENCE_VIEW_CONVERSATIONS: 'correspondence-view-conversations',
-  CORRESPONDENCE_MANAGE_CONVERSATIONS: 'correspondence-manage-conversations',
+  CORRESPONDENCE_CORRESPOND_WITH_CALLERS: 'correspondence-correspond-with-callers',
+  CORRESPONDENCE_RESPOND_TO_CONVERSATIONS: 'correspondence-respond-to-conversations',
+  CORRESPONDENCE_FOLLOW_UP: 'correspondence-follow-up',
   CORRESPONDENCE_VIEW_SETUP_DATA: 'correspondence-view-setup-data',
   CORRESPONDENCE_MANAGE_SETUP_DATA: 'correspondence-manage-setup-data',
   CORRESPONDENCE_VIEW_PERMISSIONS: 'correspondence-view-permissions',

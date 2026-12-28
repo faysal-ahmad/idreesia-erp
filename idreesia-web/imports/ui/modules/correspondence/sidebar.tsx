@@ -144,7 +144,7 @@ const sameKeySet = (a: string[], b: string[]) => {
 /** Log a Call, the conversations by state, then Setup and Administration. */
 const Sidebar = ({ history }: SidebarProps) => {
   const { activeSubModuleName, setActiveSubModuleName } = useActiveModule();
-  const { canManageConversations, canViewConversations, canViewSetupData, canViewPermissions } =
+  const { canCorrespond, canViewConversations, canViewSetupData, canViewPermissions } =
     useCorrespondenceAccess();
   const [pathname, setPathname] = useState(history.location.pathname);
   const [openKeys, setOpenKeys] = useState<string[]>(['conversations']);
@@ -175,7 +175,7 @@ const Sidebar = ({ history }: SidebarProps) => {
   }, [activeMenu, activeSubModuleName, setActiveSubModuleName]);
 
   const menuItems = [
-    ...(canManageConversations ? [logCallMenuItem] : []),
+    ...(canCorrespond ? [logCallMenuItem] : []),
     ...(canViewConversations ? [conversationsMenuItem] : []),
     ...(canViewSetupData ? [setupMenuItem] : []),
     ...(canViewPermissions

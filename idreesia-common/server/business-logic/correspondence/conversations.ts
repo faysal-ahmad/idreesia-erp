@@ -27,7 +27,7 @@ import { boundedText, correspondenceError, type ActingUser } from './internal';
 /*
  * Conversations: everything between us and one person about one issue
  * category. There is only one for both. When the person gets in touch about it
- * again, it is reopened and continues.
+ * again, it is reopened and continues. Only logging a call reopens it.
  *
  * A conversation's state says what it is waiting for. Its timeline is made of messages and of the actions taken on
  * it, and is the full record of how it was handled. So:
@@ -55,7 +55,6 @@ const ALLOWED_STATE_CHANGES: Record<ConversationStateValue, ConversationStateVal
     ConversationState.CLOSED,
   ],
   [ConversationState.RESPONSE_AVAILABLE]: [
-    ConversationState.PENDING_RESPONSE,
     ConversationState.PENDING_FOLLOWUP,
     ConversationState.CLOSED,
   ],
@@ -199,9 +198,6 @@ export async function moveToState(
     );
   }
   const now = new Date();
-  // A followup is set for one response.
-  const endsResponse =
-    state === ConversationState.CLOSED || state === ConversationState.PENDING_FOLLOWUP;
   return recordEntry(
     conversation,
     {
@@ -217,7 +213,7 @@ export async function moveToState(
       callerFollowedUpAt: null,
       informationRequest: null,
       followUpDate: null,
-      ...(endsResponse ? { followUpAfter: null } : {}),
+      followUpAfter: null,
       ...changes,
     }
   );
@@ -314,30 +310,6 @@ export async function closeConversation(
   });
 }
 
-/** Makes a closed conversation wait for a response again. */
-export async function reopenConversation(
-  { conversationId, note, version }: ConversationActionInput,
-  user: ActingUser
-) {
-  const cleanedNote = cleanNote(note);
-  return runInTransaction(async () => {
-    const conversation = await getUnchangedConversation(conversationId, version);
-    if (conversation.state !== ConversationState.CLOSED) {
-      throw correspondenceError('CONFLICT', 'This conversation is already open.');
-    }
-    await moveToState(
-      conversation,
-      ConversationState.PENDING_RESPONSE,
-      {
-        actionType: ConversationActionType.REOPENED,
-        ...(cleanedNote ? { note: cleanedNote } : {}),
-      },
-      { type: 'user', user }
-    );
-    return getConversation(conversationId);
-  });
-}
-
 /** What the person said when they called, if anything. */
 export const cleanCallText = (text?: string | null) => (text?.trim() ? cleanMessage(text) : null);
 
@@ -375,14 +347,16 @@ export async function applyCallerFollowUp(
   if (message) await recordMessage(await getConversation(conversation._id), message, user);
 }
 
-/** The same, for one conversation. */
+/** The same, for one conversation that isn't closed. Only logging a call reopens one. */
 export async function recordCallerFollowUp(
   { conversationId, text }: { conversationId: string; text?: string | null },
   user: ActingUser
 ) {
   const message = cleanCallText(text);
   return runInTransaction(async () => {
-    await applyCallerFollowUp(await getConversation(conversationId), message, user);
+    const conversation = await getConversation(conversationId);
+    requireActive(conversation);
+    await applyCallerFollowUp(conversation, message, user);
     return getConversation(conversationId);
   });
 }

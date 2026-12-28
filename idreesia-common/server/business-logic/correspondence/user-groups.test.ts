@@ -98,7 +98,7 @@ describe('correspondence user groups', () => {
 
   it('gives a permission to a group, lists it on the permission, and takes it away', async () => {
     const group = await createUserGroup({ name: 'Buyers' }, admin);
-    const key = Permissions.CORRESPONDENCE_MANAGE_CONVERSATIONS;
+    const key = Permissions.CORRESPONDENCE_CORRESPOND_WITH_CALLERS;
     const holders = async () =>
       (await listPermissionAssignments()).flatMap((g) => g.permissions).find((p) => p.key === key)!.groups;
 
@@ -120,7 +120,7 @@ describe('correspondence user groups', () => {
     });
     const otherId = await UserGroups.insertAsync({ name: 'Store keepers', moduleName: ModuleNames.stores } as any);
     await expect(
-      addGroupPermission(otherId, Permissions.CORRESPONDENCE_MANAGE_CONVERSATIONS, admin)
+      addGroupPermission(otherId, Permissions.CORRESPONDENCE_CORRESPOND_WITH_CALLERS, admin)
     ).rejects.toMatchObject({ extensions: { code: 'NOT_FOUND' } });
   });
 });

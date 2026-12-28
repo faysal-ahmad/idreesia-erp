@@ -16,8 +16,6 @@ import {
   getTimeline,
   logCall,
   recordCallerFollowUp,
-  reopenConversation,
-  returnResponse,
 } from './index';
 
 const ali = { _id: 'ali' };
@@ -143,17 +141,6 @@ describe('a response', () => {
     ]);
   });
 
-  it('can be sent back to be changed, with a reason', async () => {
-    const { _id } = await start();
-    await respond(_id);
-    await expect(returnResponse(await act(_id, ' '), ali)).rejects.toMatchObject(
-      code('BAD_USER_INPUT')
-    );
-    expect(await returnResponse(await act(_id, 'Which card?'), ali)).toMatchObject({
-      state: 'pending-response',
-    });
-  });
-
   it('needs a text', async () => {
     const { _id, version } = await start();
     await expect(
@@ -182,7 +169,7 @@ describe('a required followup', () => {
     expect(conversation.followUpAfter).toBeUndefined();
   });
 
-  it('is replaced by that of the next response, or removed without one', async () => {
+  it('needs a whole number of days, weeks or months, and goes when it is closed', async () => {
     const { _id } = await start();
     for (const after of [
       { count: 0, unit: 'day' },
@@ -192,18 +179,7 @@ describe('a required followup', () => {
       await expect(respond(_id, after)).rejects.toMatchObject(code('BAD_USER_INPUT'));
     }
     await respond(_id, { count: 1, unit: 'day' });
-    // Still known when sent back, to start the next response with.
-    expect((await returnResponse(await act(_id, 'x'), ali)).followUpAfter).toEqual({
-      count: 1,
-      unit: 'day',
-    });
-    expect((await respond(_id, { count: 2, unit: 'week' })).followUpAfter).toEqual({
-      count: 2,
-      unit: 'week',
-    });
-    await returnResponse(await act(_id, 'x'), ali);
-    expect((await respond(_id)).followUpAfter).toBeUndefined();
-    expect((await deliverResponse(await act(_id), ali)).state).toBe('closed');
+    expect((await closeConversation(await act(_id), byAli)).followUpAfter).toBeUndefined();
   });
 
   it('ends with another date, any number of times, or with closing', async () => {
@@ -236,7 +212,7 @@ describe('a required followup', () => {
 });
 
 describe('when the caller follows up', () => {
-  it('a closed conversation and a pending followup wait for a response', async () => {
+  it('a pending followup waits for a response, and a closed one only when a call is logged', async () => {
     const { _id } = await pendingFollowUp();
     const conversation = await recordCallerFollowUp(
       { conversationId: _id, text: 'One more thing' },
@@ -248,15 +224,17 @@ describe('when the caller follows up', () => {
     });
     expect(conversation.followUpDate).toBeUndefined();
     await closeConversation(await act(_id), byAli);
-    expect(await recordCallerFollowUp({ conversationId: _id }, ali)).toMatchObject({
-      state: 'pending-response',
-    });
-    expect((await kinds(_id)).slice(-5)).toEqual([
+    await expect(recordCallerFollowUp({ conversationId: _id }, ali)).rejects.toThrow(
+      /has been closed/
+    );
+    expect((await call())[0]).toMatchObject({ _id, state: 'pending-response' });
+    expect((await kinds(_id)).slice(-6)).toEqual([
       'caller-followed-up',
       'received',
       'closed',
       'caller-followed-up',
       'reopened',
+      'received',
     ]);
   });
 
@@ -278,17 +256,12 @@ describe('what each state allows', () => {
     const { _id } = await start();
     const conflict = code('CONFLICT');
     await expect(deliverResponse(await act(_id), ali)).rejects.toMatchObject(conflict);
-    await expect(returnResponse(await act(_id, 'x'), ali)).rejects.toMatchObject(conflict);
     await expect(completeFollowUp(await act(_id, 'x'), ali)).rejects.toMatchObject(conflict);
-    await expect(reopenConversation(await act(_id), ali)).rejects.toMatchObject(conflict);
     await respond(_id);
     await expect(respond(_id)).rejects.toMatchObject(conflict);
     await closeConversation(await act(_id), byAli);
     await expect(respond(_id)).rejects.toThrow(/has been closed/);
     await expect(closeConversation(await act(_id), byAli)).rejects.toMatchObject(conflict);
-    expect(await reopenConversation(await act(_id, 'By mistake'), ali)).toMatchObject({
-      state: 'pending-response',
-    });
   });
 
   it('refuses an action on a conversation that changed since it was opened', async () => {

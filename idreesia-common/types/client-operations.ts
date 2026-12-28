@@ -3955,15 +3955,6 @@ export type AddCorrespondenceResponseMutationVariables = Exact<{
 
 export type AddCorrespondenceResponseMutation = { addCorrespondenceResponse: boolean | null };
 
-export type ReturnCorrespondenceResponseMutationVariables = Exact<{
-  conversationId: string;
-  note: string;
-  version: number;
-}>;
-
-
-export type ReturnCorrespondenceResponseMutation = { returnCorrespondenceResponse: boolean | null };
-
 export type DeliverCorrespondenceResponseMutationVariables = Exact<{
   conversationId: string;
   note?: string | null | undefined;
@@ -4051,15 +4042,6 @@ export type CloseCorrespondenceConversationMutationVariables = Exact<{
 
 
 export type CloseCorrespondenceConversationMutation = { closeCorrespondenceConversation: boolean | null };
-
-export type ReopenCorrespondenceConversationMutationVariables = Exact<{
-  conversationId: string;
-  note?: string | null | undefined;
-  version: number;
-}>;
-
-
-export type ReopenCorrespondenceConversationMutation = { reopenCorrespondenceConversation: boolean | null };
 
 export type ManagedCorrespondenceIssueCategoriesQueryVariables = Exact<{ [key: string]: never; }>;
 

@@ -35,7 +35,7 @@ type Props = RouteComponentProps<{ state?: string; conversationId: string }>;
  */
 const FillQuestionnairesPage = ({ match, history, location }: Props) => {
   const { state, conversationId } = match.params;
-  const { canManageConversations } = useCorrespondenceAccess();
+  const { canCorrespond, canEditPeople } = useCorrespondenceAccess();
   // By questionnaire id.
   const [answers, setAnswers] = useState<Record<string, QuestionAnswers>>({});
   const [showMissing, setShowMissing] = useState(false);
@@ -50,7 +50,7 @@ const FillQuestionnairesPage = ({ match, history, location }: Props) => {
     loading: questionsLoading,
     error,
   } = useQuery(CORRESPONDENCE_REQUESTED_QUESTIONNAIRES, {
-    skip: !canManageConversations,
+    skip: !canCorrespond,
     variables: { conversationId },
     fetchPolicy: 'no-cache',
   });
@@ -96,7 +96,7 @@ const FillQuestionnairesPage = ({ match, history, location }: Props) => {
   }
   // Answers already typed stay on the page, to copy them, if the request is
   // answered or sent back by someone else.
-  if (!canManageConversations || !conversation || (!request && !answered.length)) {
+  if (!canCorrespond || !conversation || (!request && !answered.length)) {
     return (
       <Empty description={error?.message ?? 'There is no information to get here'}>
         <Button onClick={goBack}>Back to the Conversation</Button>
@@ -159,7 +159,7 @@ const FillQuestionnairesPage = ({ match, history, location }: Props) => {
       {prompt}
       {conversation.customer ? (
         <div className="correspondence-new-person">
-          <CustomerPanel customer={conversation.customer} canEdit />
+          <CustomerPanel customer={conversation.customer} canEdit={canEditPeople} />
         </div>
       ) : null}
       {error ? <Alert type="error" showIcon title={error.message} /> : null}

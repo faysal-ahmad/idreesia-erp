@@ -187,7 +187,9 @@ enum Permission {
   SECURITY_MANAGE_INSPECTIONS
 
   CORRESPONDENCE_VIEW_CONVERSATIONS
-  CORRESPONDENCE_MANAGE_CONVERSATIONS
+  CORRESPONDENCE_CORRESPOND_WITH_CALLERS
+  CORRESPONDENCE_RESPOND_TO_CONVERSATIONS
+  CORRESPONDENCE_FOLLOW_UP
   CORRESPONDENCE_VIEW_SETUP_DATA
   CORRESPONDENCE_MANAGE_SETUP_DATA
   CORRESPONDENCE_VIEW_PERMISSIONS
@@ -1615,61 +1617,56 @@ input CorrespondenceFollowUpAfterInput {
 extend type Query {
   # Every conversation, latest activity first.
   pagedCorrespondenceConversations(filter: CorrespondenceConversationFilter): PagedCorrespondenceConversationType
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   # The conversations in one state: longest waiting first, followups by date, closed
   # ones latest first.
   pagedCorrespondenceConversationsInState(state: String!, filter: CorrespondenceConversationFilter): PagedCorrespondenceConversationType
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   correspondenceConversationById(_id: String!): CorrespondenceConversationType
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   correspondenceCustomerConversations(customerId: String!): [CorrespondenceConversationType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   correspondenceConversationTimeline(conversationId: String!): [CorrespondenceEntryType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   # The questionnaires that can be requested.
   correspondenceQuestionnaireOptions: [CorrespondenceQuestionnaireNameType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
   # What to ask the person for the conversation's information request.
   correspondenceRequestedQuestionnaires(conversationId: String!): [CorrespondenceRequestedQuestionnaireType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
 }
 
 extend type Mutation {
   # Starts, reopens or continues the person's conversation of each issue category.
   # The answers are kept with the person, to reuse later.
   logCorrespondenceCall(customerId: String!, conversations: [CorrespondenceCallConversationInput!]!, questionnaireAnswers: [CorrespondenceQuestionnaireAnswerInput!]): [CorrespondenceConversationType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  # The person called again. The message (Markdown) is optional. A closed conversation, and one
-  # with a pending followup, then waits for a response.
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
+  # The person called again. The message (Markdown) is optional. A conversation with a
+  # pending followup then waits for a response. A closed one is refused: log a call.
   recordCorrespondenceCallerFollowUp(conversationId: String!, text: String): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # Notes for the team. The state stays the same.
   addCorrespondenceNotes(conversationId: String!, notes: String!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   requestCorrespondenceInformation(conversationId: String!, questionnaireIds: [String!]!, note: String, version: Int!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
   # Posts the answers as one message.
   provideCorrespondenceInformation(conversationId: String!, requestId: String!, answers: [CorrespondenceQuestionnaireAnswerInput!]!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # Ends the request without answers. The note says why.
   declineCorrespondenceInformationRequest(conversationId: String!, requestId: String!, note: String!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # The text is Markdown. Without followUpAfter, no followup is required.
   addCorrespondenceResponse(conversationId: String!, text: String!, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  # Sends the response back to be changed. The note says why.
-  returnCorrespondenceResponse(conversationId: String!, note: String!, version: Int!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
   # Closes the conversation, or sets the followup date if a followup is required.
   deliverCorrespondenceResponse(conversationId: String!, note: String, version: Int!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # Without a next date, the conversation is closed.
   completeCorrespondenceFollowUp(conversationId: String!, note: String!, nextDate: String, version: Int!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_FOLLOW_UP])
   closeCorrespondenceConversation(conversationId: String!, note: String, version: Int!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  reopenCorrespondenceConversation(conversationId: String!, note: String, version: Int!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
 }
 
 # The latest answers to a questionnaire, as text.
@@ -1696,14 +1693,14 @@ type CorrespondenceCustomerType {
 extend type Query {
   # Everyone who has any of the numbers given. Only a CNIC is one person's.
   correspondenceCustomerLookup(mobileNumber: String, cnicNumber: String, landlineNumber: String): [CorrespondenceCustomerType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
 }
 
 extend type Mutation {
   createCorrespondenceCustomer(name: String!, mobileNumber: String, landlineNumber: String, cnicNumber: String, city: String, country: String): CorrespondenceCustomerType
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   updateCorrespondenceCustomer(_id: String!, name: String!, mobileNumber: String, landlineNumber: String, cnicNumber: String, city: String, country: String): CorrespondenceCustomerType
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
 }
 
 # A questionnaire of an issue category.
@@ -1732,7 +1729,7 @@ extend type Query {
   # For picking and filtering, by everyone who can read conversations. Includes
   # inactive categories, which old conversations may have.
   correspondenceIssueCategories: [CorrespondenceIssueCategoryType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   managedCorrespondenceIssueCategories: [CorrespondenceIssueCategoryType!]
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
 }
@@ -1771,7 +1768,7 @@ extend type Query {
   # What to offer when responding: the active ones for the category, then those for
   # every category.
   correspondenceLibraryResponsesToUse(issueCategoryId: String!): [CorrespondenceLibraryResponseType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
 }
 
 extend type Mutation {
@@ -1923,7 +1920,7 @@ input CorrespondenceQuestionInput {
 extend type Query {
   # What to ask for issue categories, in order, each only once.
   correspondenceQuestionnairesToAsk(issueCategoryIds: [String!]!): [CorrespondenceQuestionnaireToAskType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   correspondenceQuestionnaires: [CorrespondenceQuestionnaireType!]
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
   correspondenceQuestionnaireById(_id: String!): CorrespondenceQuestionnaireType

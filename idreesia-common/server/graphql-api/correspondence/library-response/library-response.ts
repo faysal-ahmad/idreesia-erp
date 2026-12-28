@@ -26,7 +26,7 @@ extend type Query {
   # What to offer when responding: the active ones for the category, then those for
   # every category.
   correspondenceLibraryResponsesToUse(issueCategoryId: String!): [CorrespondenceLibraryResponseType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
 }
 
 extend type Mutation {

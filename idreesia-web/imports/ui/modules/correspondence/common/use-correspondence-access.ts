@@ -9,14 +9,22 @@ const useCorrespondenceAccess = () => {
   const { user } = useLoggedInUser();
   const has = (permission: string) =>
     !!user && (!!user.isSuperAdmin || (user.permissions ?? []).includes(permission));
-  const canManageConversations = has(Permissions.CORRESPONDENCE_MANAGE_CONVERSATIONS);
+  const canCorrespond = has(Permissions.CORRESPONDENCE_CORRESPOND_WITH_CALLERS);
+  const canRespond = has(Permissions.CORRESPONDENCE_RESPOND_TO_CONVERSATIONS);
+  const canFollowUp = has(Permissions.CORRESPONDENCE_FOLLOW_UP);
   const canManagePermissions = has(Permissions.CORRESPONDENCE_MANAGE_PERMISSIONS);
   const canManageSetupData = has(Permissions.CORRESPONDENCE_MANAGE_SETUP_DATA);
   return {
-    // Managing includes viewing.
+    canCorrespond,
+    canRespond,
+    canFollowUp,
+    canEditPeople: canCorrespond || canRespond || canFollowUp,
+    // Managing and the like include viewing.
     canViewConversations:
-      has(Permissions.CORRESPONDENCE_VIEW_CONVERSATIONS) || canManageConversations,
-    canManageConversations,
+      has(Permissions.CORRESPONDENCE_VIEW_CONVERSATIONS) ||
+      canCorrespond ||
+      canRespond ||
+      canFollowUp,
     canViewSetupData: has(Permissions.CORRESPONDENCE_VIEW_SETUP_DATA) || canManageSetupData,
     canManageSetupData,
     canViewPermissions:

@@ -4704,7 +4704,6 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   removeWorkspaceMonitoringProfilePhoto?: Resolver<Types.Maybe<ResolversTypes['WorkspaceMonitoringProfileType']>, ParentType, ContextType, RequireFields<Types.MutationRemoveWorkspaceMonitoringProfilePhotoArgs, 'committeeId' | 'photoId' | 'profileId'>>;
   renameFreeFormCity?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationRenameFreeFormCityArgs, 'existingSpelling' | 'newSpelling'>>;
   renameFreeFormCountry?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationRenameFreeFormCountryArgs, 'existingSpelling' | 'newSpelling'>>;
-  reopenCorrespondenceConversation?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationReopenCorrespondenceConversationArgs, 'conversationId' | 'version'>>;
   reopenHrKarkunInductionItem?: Resolver<Types.Maybe<ResolversTypes['HrKarkunInductionType']>, ParentType, ContextType, RequireFields<Types.MutationReopenHrKarkunInductionItemArgs, '_id' | 'itemId' | 'version'>>;
   reopenHrKarkunSopFinding?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopFindingType']>, ParentType, ContextType, RequireFields<Types.MutationReopenHrKarkunSopFindingArgs, '_id'>>;
   reopenHrSopFinding?: Resolver<Types.Maybe<ResolversTypes['HrSopFindingType']>, ParentType, ContextType, RequireFields<Types.MutationReopenHrSopFindingArgs, '_id'>>;
@@ -4734,7 +4733,6 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   returnAppraisal?: Resolver<Types.Maybe<ResolversTypes['HrAppraisalType']>, ParentType, ContextType, RequireFields<Types.MutationReturnAppraisalArgs, '_id' | 'returnReason'>>;
   returnBaggageCard?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.MutationReturnBaggageCardArgs, '_id'>>;
   returnBonusRun?: Resolver<Types.Maybe<ResolversTypes['BonusRunType']>, ParentType, ContextType, RequireFields<Types.MutationReturnBonusRunArgs, '_id' | 'returnReason'>>;
-  returnCorrespondenceResponse?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationReturnCorrespondenceResponseArgs, 'conversationId' | 'note' | 'version'>>;
   returnHrDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationReturnHrDocumentRevisionArgs, '_id' | 'returnReason'>>;
   returnHrKarkunDocumentRevision?: Resolver<Types.Maybe<ResolversTypes['HrKarkunDocumentRevisionType']>, ParentType, ContextType, RequireFields<Types.MutationReturnHrKarkunDocumentRevisionArgs, '_id' | 'returnReason'>>;
   returnParkingCard?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.MutationReturnParkingCardArgs, '_id'>>;

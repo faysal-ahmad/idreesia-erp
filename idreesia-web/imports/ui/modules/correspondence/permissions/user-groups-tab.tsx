@@ -4,7 +4,6 @@ import {
   DeleteOutlined,
   EditOutlined,
   PlusCircleOutlined,
-  SyncOutlined,
   UserAddOutlined,
 } from '@ant-design/icons';
 import { Button, Form, Input, Modal, Space, Table, Tag, Tooltip } from 'antd';
@@ -61,7 +60,7 @@ const UserGroupsTab = ({ canManage }: { canManage: boolean }) => {
   const [adding, setAdding] = useState<GroupRow | null>(null);
   const [addingId, setAddingId] = useState<string | null>(null);
 
-  const { data, loading, refetch } = useQuery(USER_GROUPS, {
+  const { data, loading } = useQuery(USER_GROUPS, {
     fetchPolicy: 'cache-and-network',
   });
   const [createGroup] = useMutation(CREATE_USER_GROUP, { refetchQueries: REFETCH });
@@ -208,26 +207,17 @@ const UserGroupsTab = ({ canManage }: { canManage: boolean }) => {
           rowKey="_id"
           dataSource={rows}
           columns={visibleColumns}
-          title={() => (
-            <div className="list-table-header">
-              <Space size={12}>
-                {canManage && (
-                  <Button type="primary" icon={<PlusCircleOutlined />} onClick={() => openForm('new')}>
-                    New Group
-                  </Button>
-                )}
-              </Space>
-              <div className="list-table-header-utilities">
-                <Space size={8}>
-                  <Button
-                    icon={<SyncOutlined />}
-                    title="Reload Data"
-                    onClick={() => refetch().then(() => message.success('Data Reloaded', 2))}
-                  />
-                </Space>
-              </div>
-            </div>
-          )}
+          title={
+            canManage
+              ? () => (
+                  <div className="list-table-header">
+                    <Button type="primary" icon={<PlusCircleOutlined />} onClick={() => openForm('new')}>
+                      New Group
+                    </Button>
+                  </div>
+                )
+              : undefined
+          }
           loading={loading && !data}
           bordered
           size="middle"

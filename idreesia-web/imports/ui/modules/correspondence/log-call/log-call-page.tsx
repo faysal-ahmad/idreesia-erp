@@ -67,7 +67,7 @@ const CallSteps = ({ person, step, onStep, onLogged }: CallStepsProps) => {
 
 /** Logs a call: who called, what it is about, and what they said. */
 const LogCallPage = ({ history }: RouteComponentProps) => {
-  const { canManageConversations } = useCorrespondenceAccess();
+  const { canCorrespond, canEditPeople } = useCorrespondenceAccess();
   const [step, setStep] = useState(PERSON);
   const [person, setPerson] = useState<Customer | null>(null);
   useBreadcrumbs([ModuleNames.correspondence, SubModuleNames.logCall]);
@@ -78,7 +78,7 @@ const LogCallPage = ({ history }: RouteComponentProps) => {
     setStep(CATEGORIES);
   };
 
-  if (!canManageConversations) {
+  if (!canCorrespond) {
     return (
       <Empty description="You can't log calls">
         <Button onClick={goToList}>Back to the List</Button>
@@ -96,7 +96,7 @@ const LogCallPage = ({ history }: RouteComponentProps) => {
       {person ? (
         <>
           <div className="correspondence-new-person">
-            <CustomerPanel customer={person} canEdit onSaved={setPerson} />
+            <CustomerPanel customer={person} canEdit={canEditPeople} onSaved={setPerson} />
           </div>
           <CallSteps
             key={person._id}

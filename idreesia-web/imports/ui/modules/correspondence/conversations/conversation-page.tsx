@@ -58,7 +58,7 @@ const ConversationTimeline = ({ conversationId }: { conversationId: string }) =>
 const ConversationPage = ({ match, history, location }: Props) => {
   const { state, conversationId } = match.params;
   const client = useApolloClient();
-  const { canManageConversations } = useCorrespondenceAccess();
+  const { canEditPeople } = useCorrespondenceAccess();
   const { data, loading, error } = useQuery(CORRESPONDENCE_CONVERSATION, {
     variables: { _id: conversationId },
     fetchPolicy: 'cache-and-network',
@@ -128,20 +128,18 @@ const ConversationPage = ({ match, history, location }: Props) => {
               ) : null}
             </div>
           </div>
-          {canManageConversations ? (
-            <ConversationActions
-              key={conversation._id}
-              conversation={conversation}
-              answeredIds={(customer?.questionnaireAnswers ?? []).map(
-                answer => answer.questionnaireId
-              )}
-              onChanged={reload}
-              onStateChanged={state ? goToList : reload}
-              onFill={() =>
-                history.push(paths.fillQuestionnairesPath(conversation._id, state), location.state)
-              }
-            />
-          ) : null}
+          <ConversationActions
+            key={conversation._id}
+            conversation={conversation}
+            answeredIds={(customer?.questionnaireAnswers ?? []).map(
+              answer => answer.questionnaireId
+            )}
+            onChanged={reload}
+            onStateChanged={state ? goToList : reload}
+            onFill={() =>
+              history.push(paths.fillQuestionnairesPath(conversation._id, state), location.state)
+            }
+          />
           <Button icon={<SyncOutlined />} title="Reload Data" onClick={reload} />
         </div>
         {informationRequest ? (
@@ -164,7 +162,7 @@ const ConversationPage = ({ match, history, location }: Props) => {
       </div>
       {customer ? (
         <aside className="correspondence-side">
-          <CustomerPanel customer={customer} canEdit={canManageConversations} />
+          <CustomerPanel customer={customer} canEdit={canEditPeople} />
           <OtherConversations customerId={customer._id} conversationId={conversation._id} />
         </aside>
       ) : null}

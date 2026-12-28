@@ -27,7 +27,7 @@ extend type Query {
   # For picking and filtering, by everyone who can read conversations. Includes
   # inactive categories, which old conversations may have.
   correspondenceIssueCategories: [CorrespondenceIssueCategoryType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   managedCorrespondenceIssueCategories: [CorrespondenceIssueCategoryType!]
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
 }

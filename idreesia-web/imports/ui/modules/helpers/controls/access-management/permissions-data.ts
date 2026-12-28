@@ -608,8 +608,16 @@ export const CorrespondencePermissionsData: PermissionNode = {
           key: PermissionConstants.CORRESPONDENCE_VIEW_CONVERSATIONS,
         },
         {
-          title: 'Manage Conversations',
-          key: PermissionConstants.CORRESPONDENCE_MANAGE_CONVERSATIONS,
+          title: 'Correspond with Callers',
+          key: PermissionConstants.CORRESPONDENCE_CORRESPOND_WITH_CALLERS,
+        },
+        {
+          title: 'Respond to Conversations',
+          key: PermissionConstants.CORRESPONDENCE_RESPOND_TO_CONVERSATIONS,
+        },
+        {
+          title: 'Follow Up',
+          key: PermissionConstants.CORRESPONDENCE_FOLLOW_UP,
         },
       ],
     },

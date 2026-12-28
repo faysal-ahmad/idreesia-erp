@@ -12,13 +12,13 @@ import {
   getConversation,
   getUnchangedConversation,
   moveToState,
-  requireNote,
   requireState,
   type ConversationActionInput,
 } from './conversations';
 
 /*
- * The response to a person. The team that handles the matter adds it, and
+ * The response to a person. The team that handles the matter adds it, after
+ * which it can't be changed or taken back, and
  * whoever is in touch with the person delivers it. Delivering it closes the
  * conversation, or sets the date of the followup if one is required.
  *
@@ -55,27 +55,7 @@ export async function addResponse(
         ...(cleanedAfter ? { details: { followUpAfter: cleanedAfter } } : {}),
       },
       { type: 'user', user },
-      // Also replaces that of a response that was sent back.
       { followUpAfter: cleanedAfter }
-    );
-    return getConversation(conversationId);
-  });
-}
-
-/** Sends the response back to be changed, saying why. */
-export async function returnResponse(
-  { conversationId, note, version }: ConversationActionInput,
-  user: ActingUser
-) {
-  const reason = requireNote(note, 'Enter why the response needs changing.');
-  return runInTransaction(async () => {
-    const conversation = await getUnchangedConversation(conversationId, version);
-    requireState(conversation, ConversationState.RESPONSE_AVAILABLE);
-    await moveToState(
-      conversation,
-      ConversationState.PENDING_RESPONSE,
-      { actionType: ConversationActionType.RESPONSE_RETURNED, note: reason },
-      { type: 'user', user }
     );
     return getConversation(conversationId);
   });

@@ -1,7 +1,10 @@
 import React from 'react';
 import { type RouteComponentProps } from 'react-router-dom';
 import { parse } from 'query-string';
-import { Empty, Tabs } from 'antd';
+import { useApolloClient } from '@apollo/client/react';
+import { SyncOutlined } from '@ant-design/icons';
+import { Button, Empty, Tabs } from 'antd';
+import { message } from '/imports/ui/antd-feedback';
 
 import { ModuleNames } from 'meteor/idreesia-common/constants';
 import { useBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
@@ -9,6 +12,12 @@ import { useBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
 import PermissionsTab from './permissions-tab';
 import UserGroupsTab from './user-groups-tab';
+
+// The query behind each tab, for the refresh button.
+const TAB_QUERIES: Record<string, string> = {
+  permissions: 'correspondencePermissionAssignments',
+  'user-groups': 'correspondenceUserGroups',
+};
 
 const tabs = (canManage: boolean) => [
   { key: 'permissions', label: 'Permissions', children: <PermissionsTab canManage={canManage} /> },
@@ -20,11 +29,18 @@ const tabs = (canManage: boolean) => [
  */
 const PermissionsPage = ({ history, location }: RouteComponentProps) => {
   useBreadcrumbs([ModuleNames.correspondence, 'Administration', 'Permissions']);
+  const client = useApolloClient();
   const { canViewPermissions, canManagePermissions } = useCorrespondenceAccess();
   // View Permissions alone shows the same tabs, without the controls that change anything.
   const TABS = tabs(canManagePermissions);
   const requested = String(parse(location.search).tab ?? '');
   const activeKey = TABS.some((t) => t.key === requested) ? requested : TABS[0].key;
+
+  const handleRefresh = () => {
+    client.refetchQueries({ include: [TAB_QUERIES[activeKey]] }).then(() => {
+      message.success('Data Reloaded', 2);
+    });
+  };
 
   if (!canViewPermissions) {
     return (
@@ -40,6 +56,9 @@ const PermissionsPage = ({ history, location }: RouteComponentProps) => {
       activeKey={activeKey}
       items={TABS}
       destroyOnHidden
+      tabBarExtraContent={
+        <Button icon={<SyncOutlined />} onClick={handleRefresh} title="Reload Data" />
+      }
       onChange={(key) => history.replace(`${location.pathname}?tab=${key}`)}
     />
   );

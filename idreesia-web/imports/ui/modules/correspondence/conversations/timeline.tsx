@@ -56,8 +56,6 @@ const describeAction = (entry: TimelineEntry) => {
       return entry.followUpAfter
         ? `${who} added the response, with a followup ${durationText(entry.followUpAfter)} after it is delivered`
         : `${who} added the response`;
-    case ConversationActionType.RESPONSE_RETURNED:
-      return `${who} sent the response back`;
     case ConversationActionType.RESPONSE_DELIVERED:
       return `${who} delivered the response`;
     case ConversationActionType.FOLLOW_UP_DONE:

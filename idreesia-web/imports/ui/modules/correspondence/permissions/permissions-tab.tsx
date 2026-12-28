@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { ApartmentOutlined, SyncOutlined, TeamOutlined, UserAddOutlined } from '@ant-design/icons';
+import { ApartmentOutlined, TeamOutlined, UserAddOutlined } from '@ant-design/icons';
 import { Button, Drawer, Modal, Space, Table, Tag, Tooltip } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
@@ -77,7 +77,7 @@ const PermissionsTab = ({ canManage }: { canManage: boolean }) => {
   const [addingCommittee, setAddingCommittee] = useState<PermissionRow | null>(null);
   const [addingCommitteeId, setAddingCommitteeId] = useState<string | null>(null);
 
-  const { data, loading, refetch } = useQuery(PERMISSION_ASSIGNMENTS, {
+  const { data, loading } = useQuery(PERMISSION_ASSIGNMENTS, {
     fetchPolicy: 'cache-and-network',
   });
   const [addUser] = useMutation(ADD_PERMISSION_USER, { refetchQueries: REFETCH });
@@ -298,20 +298,6 @@ const PermissionsTab = ({ canManage }: { canManage: boolean }) => {
           rowKey="key"
           dataSource={rows}
           columns={visibleColumns}
-          title={() => (
-            <div className="list-table-header">
-              <div />
-              <div className="list-table-header-utilities">
-                <Space size={8}>
-                  <Button
-                    icon={<SyncOutlined />}
-                    title="Reload Data"
-                    onClick={() => refetch().then(() => message.success('Data Reloaded', 2))}
-                  />
-                </Space>
-              </div>
-            </div>
-          )}
           loading={loading && !data}
           bordered
           size="middle"

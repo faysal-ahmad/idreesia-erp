@@ -48,7 +48,7 @@ Open **381-A Operations > Correspondence**. The menu on the left has:
 
 Click a conversation's number to open it:
 
-- **At the top** are its issue category and state. The blue button is the next step, and **More** has everything else you can do.
+- **At the top** are its issue category and state. The blue button is the next step, and **More** has everything else you can do. You only see what you have the permission for.
 - **In the middle** is everything that happened, oldest first. What the person said is on the left, with the questions they were asked in bold. Actions and responses are in the middle. A line marks each time the conversation was reopened.
 - **On the right** are the person's details and their other conversations.
 
@@ -85,7 +85,7 @@ Click **Log a Call** at the top of the menu. There are three steps.
 
 Click **Log Call**. New conversations start in **Pending Response**, and closed ones are reopened there. A conversation that was waiting for a followup also goes back to **Pending Response**. Any other conversation stays in its state, and is marked **Caller followed up** in the lists.
 
-**A quicker way for a repeat call:** open the conversation, and click **More > Caller Followed Up**. Type what the person said, or leave it empty to record only that they called.
+**A quicker way for a repeat call** about a conversation that isn't closed: open it, and click **More > Caller Followed Up**. Type what the person said, or leave it empty to record only that they called.
 
 ## 4. Finding a conversation
 
@@ -110,13 +110,11 @@ The filters in use appear below the button. Click the × on one to remove it, or
 
 **To add the response** to a conversation in Pending Response, click **Add Response**. Type it. You can format it with the buttons above the box. Then choose whether a followup is required (see [Following up](#7-following-up)). The conversation moves to **Response Available**.
 - To start from a ready-made response, pick one under **Response library**. Those for the conversation's issue category come first. Then change it as needed. This doesn't change the library.
-- A response can't be changed once it is added. If it is wrong, send it back as below and add another.
+- **A response can't be changed or sent back once it is added**, so check it first. If you notice a mistake before it is delivered, use **More > Add Notes** to tell your colleagues what to say to the person instead.
 
 **To deliver it**, tell the person, then click **Response Delivered**. Before you confirm, it says what happens next:
 - The conversation is closed, or
 - if a followup is required, it goes to **Pending Followup** until the date shown.
-
-**If the response needs changing**, click **More > Send Back** and say what to change. The conversation returns to **Pending Response**. Both responses stay in the conversation.
 
 ## 6. Getting more information from the person
 
@@ -135,7 +133,7 @@ If you can't get the answers, click **More > Send Back** and give the reason.
 
 Use this when someone should check with the person some time after they got the response.
 
-**To require a followup**, choose **Followup required** when you add the response, and how many days, weeks or months after the delivery it should be. To change this later, click **More > Send Back** before the response is delivered, and add the response again.
+**To require a followup**, choose **Followup required** when you add the response, and how many days, weeks or months after the delivery it should be. This can't be changed after the response is added.
 
 When the response is delivered, the conversation goes to **Pending Followup** with the date. **Conversations > Pending Followup** lists the earliest date first and marks those that are **Overdue**. Nobody is alerted on the date, so check it every day.
 
@@ -147,7 +145,7 @@ When the response is delivered, the conversation goes to **Pending Followup** wi
 
 A conversation closes by itself when the response is delivered and no followup is required. To close it at any other time, click **More > Close**.
 
-A closed conversation is reopened when you log another call about it. If it was closed by mistake, open it and click **Reopen**. It goes to **Pending Response**.
+A closed conversation is reopened only when the person calls again and you [log the call](#3-logging-a-call) under the same issue category. It goes to **Pending Response**. There is no other way to reopen one, so check before you close it.
 
 ## 9. Adding notes
 
@@ -219,19 +217,23 @@ Click a response's name to change it. To stop offering it, make it inactive or d
 | Permission | Allows |
 |---|---|
 | **View Conversations** | Reading all conversations and people's details, in every state |
-| **Manage Conversations** | All of that, and logging calls and doing everything else with conversations |
+| **Correspond with Callers** | Log calls and add new people, record that a caller followed up, fill in requested questionnaires or send them back, deliver responses, close conversations, add notes and edit people |
+| **Respond to Conversations** | Add responses, request more information first, close conversations, add notes and edit people |
+| **Follow Up** | Record followups on responses that were delivered, which sets another date or closes the conversation, add notes and edit people |
 | **View Setup Data** | Seeing the issue categories, questionnaires and response library |
 | **Manage Setup Data** | All of that, and adding, changing and deleting them |
 | **View Permissions** | Seeing who has which permission, and the user groups |
 | **Manage Permissions** | All of that, and giving and removing permissions, and managing user groups |
 
-The last four don't allow reading conversations by themselves.
+**Correspond with Callers**, **Respond to Conversations** and **Follow Up** also allow reading all conversations, so there is no need to give View Conversations as well. The last four don't. Someone who does more than one of these jobs needs the permission for each.
+
+You only see the buttons and menu items you have the permission for, so yours may have fewer than this manual describes.
 
 ## 13. Common questions
 
 **Correspondence isn't in my menu.** You haven't been given a Correspondence permission. Ask whoever manages them.
 
-**I can read conversations but not add to them.** You have View Conversations only.
+**I can read conversations but not add to them.** Logging, responding and following up each need a permission. See [Who can do what](#12-who-can-do-what), and ask whoever manages them for the ones you need.
 
 **It says this was changed by someone else.** Someone added to it while you had it open. Read what is new, then try again.
 

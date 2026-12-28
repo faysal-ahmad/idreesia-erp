@@ -59,7 +59,6 @@ export const ConversationActionType = {
   INFORMATION_PROVIDED: 'information-provided',
   INFORMATION_NOT_PROVIDED: 'information-not-provided',
   RESPONSE_ADDED: 'response-added',
-  RESPONSE_RETURNED: 'response-returned',
   RESPONSE_DELIVERED: 'response-delivered',
   // Our own follow-up, after the response was delivered.
   FOLLOW_UP_DONE: 'follow-up-done',
@@ -99,7 +98,8 @@ export interface CorrespondencePermissionGroup {
 
 /*
  * The permissions of the Correspondence module, grouped as its Permissions
- * page shows them. They cover the whole module, not one state. Keep them in
+ * page shows them. They cover the whole module, not one state. Each of the
+ * conversations group also allows reading conversations. Keep them in
  * step with `CorrespondencePermissionsData` in the Admin permission picker.
  */
 export const CorrespondencePermissionCatalog: CorrespondencePermissionGroup[] = [
@@ -110,13 +110,25 @@ export const CorrespondencePermissionCatalog: CorrespondencePermissionGroup[] = 
       {
         key: Permissions.CORRESPONDENCE_VIEW_CONVERSATIONS,
         name: 'View Conversations',
-        description: 'Read every conversation, with its files and person',
+        description: 'Read every conversation, with its person',
       },
       {
-        key: Permissions.CORRESPONDENCE_MANAGE_CONVERSATIONS,
-        name: 'Manage Conversations',
+        key: Permissions.CORRESPONDENCE_CORRESPOND_WITH_CALLERS,
+        name: 'Correspond with Callers',
         description:
-          'Everything in View Conversations, plus log calls, add messages, notes and responses, request information, do follow-ups, close and reopen conversations, and edit the details of people',
+          'Log calls and add new people, record that a caller followed up, fill in requested questionnaires or send them back, deliver responses, close conversations, add notes and edit people',
+      },
+      {
+        key: Permissions.CORRESPONDENCE_RESPOND_TO_CONVERSATIONS,
+        name: 'Respond to Conversations',
+        description:
+          'Add responses, request more information first, close conversations, add notes and edit people',
+      },
+      {
+        key: Permissions.CORRESPONDENCE_FOLLOW_UP,
+        name: 'Follow Up',
+        description:
+          'Record followups on responses that were delivered, which sets another date or closes the conversation, add notes and edit people',
       },
     ],
   },

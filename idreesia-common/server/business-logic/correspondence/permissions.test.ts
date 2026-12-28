@@ -13,7 +13,7 @@ import {
 } from './permissions';
 
 const admin = { _id: 'admin' };
-const KEY = Permissions.CORRESPONDENCE_MANAGE_CONVERSATIONS;
+const KEY = Permissions.CORRESPONDENCE_CORRESPOND_WITH_CALLERS;
 
 const holdersOf = async (key: string) => {
   const groups = await listPermissionAssignments();

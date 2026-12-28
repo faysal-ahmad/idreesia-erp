@@ -18,7 +18,6 @@ export {
   getTimeline,
   listCustomerConversations,
   recordCallerFollowUp,
-  reopenConversation,
   type ConversationActionInput,
   type ConversationActor,
 } from './conversations';

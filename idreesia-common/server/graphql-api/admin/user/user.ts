@@ -16,9 +16,6 @@ type UserType {
   # Whether the user holds a permission on at least one store (Stores module).
   hasStoreAccess: Boolean
   groups: [String]
-  hasChatAccount: Boolean
-  # The user's id on the chat server, once a chat account is created.
-  chatUserId: String
   twoFactorEnabled: Boolean
   isSuperAdmin: Boolean
   # A non-human account (an integration); it can never log in.
@@ -124,10 +121,6 @@ extend type Mutation {
   setPermissions(
     userId: String!
     permissions: [String]!
-  ): UserType @checkPermissions(permissions: [ADMIN_MANAGE_USERS_AND_GROUPS])
-
-  createChatAccount(
-    userId: String!
   ): UserType @checkPermissions(permissions: [ADMIN_MANAGE_USERS_AND_GROUPS])
 
   # Two-factor authentication for the logged-in user's own account.

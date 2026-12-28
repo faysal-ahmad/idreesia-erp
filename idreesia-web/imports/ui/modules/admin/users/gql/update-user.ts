@@ -31,7 +31,6 @@ const UPDATE_USER: TypedDocumentNode<
       displayName
       locked
       appEnvironment
-      hasChatAccount
       personId
       karkun {
         _id

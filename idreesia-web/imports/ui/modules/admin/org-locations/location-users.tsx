@@ -24,8 +24,6 @@ import { message, modal } from '/imports/ui/antd-feedback';
 import { noop } from 'meteor/idreesia-common/utilities/lodash';
 import { Formats } from 'meteor/idreesia-common/constants';
 import type {
-  CreateOrgLocationUserChatAccountMutation,
-  CreateOrgLocationUserChatAccountMutationVariables,
   ResetOrgLocationUserPasswordMutation,
   ResetOrgLocationUserPasswordMutationVariables,
   SetOrgLocationUserLockedMutation,
@@ -55,7 +53,6 @@ const LOCATION_USERS: TypedDocumentNode<
         email
         locked
         lastActiveAt
-        hasChatAccount
         twoFactorEnabled
         karkun {
           _id
@@ -109,21 +106,6 @@ const SET_LOCKED: TypedDocumentNode<
   }
 `;
 
-const CREATE_CHAT_ACCOUNT: TypedDocumentNode<
-  CreateOrgLocationUserChatAccountMutation,
-  CreateOrgLocationUserChatAccountMutationVariables
-> = gql`
-  mutation createOrgLocationUserChatAccount(
-    $locationId: String!
-    $userId: String!
-  ) {
-    createOrgLocationUserChatAccount(locationId: $locationId, userId: $userId) {
-      _id
-      hasChatAccount
-    }
-  }
-`;
-
 type UserRow = NonNullable<
   NonNullable<
     NonNullable<LocationUsersQuery['pagedOrgLocationUsers']>['data']
@@ -133,7 +115,6 @@ type UserRow = NonNullable<
 interface RowActions {
   onResetPassword(user: UserRow): void;
   onToggleLocked(user: UserRow): void;
-  onCreateChatAccount(user: UserRow): void;
 }
 
 // The columns of the Users list under Access Management, without the display
@@ -167,14 +148,6 @@ const getColumns = (actions: RowActions): any[] => [
       if (!text) return '';
       return dayjs(Number(text)).format(Formats.DATE_TIME_FORMAT);
     },
-  },
-  {
-    title: 'Chat Account',
-    key: 'hasChatAccount',
-    width: 120,
-    align: 'center',
-    render: (_text: unknown, record: UserRow) =>
-      record.hasChatAccount ? <CheckOutlined /> : null,
   },
   {
     title: 'Two-Factor',
@@ -222,15 +195,6 @@ const getColumns = (actions: RowActions): any[] => [
               label: record.locked ? 'Unlock Account' : 'Lock Account',
               onClick: () => actions.onToggleLocked(record),
             },
-            ...(record.hasChatAccount
-              ? []
-              : [
-                  {
-                    key: 'create-chat-account',
-                    label: 'Create Chat Account',
-                    onClick: () => actions.onCreateChatAccount(record),
-                  },
-                ]),
           ],
         }}
       >
@@ -269,10 +233,6 @@ const LocationUsers = ({ locationId }: Props) => {
   const [setLocked] = useMutation(SET_LOCKED, {
     refetchQueries: ['locationUsers'],
   });
-  const [createChatAccount] = useMutation(
-    CREATE_CHAT_ACCOUNT,
-    { refetchQueries: ['locationUsers'] }
-  );
 
   const paged = data?.pagedOrgLocationUsers;
   const users = (paged?.data ?? []).filter(
@@ -312,13 +272,6 @@ const LocationUsers = ({ locationId }: Props) => {
     });
   };
 
-  const handleCreateChatAccount = (user: UserRow) => {
-    if (!user._id) return;
-    createChatAccount({ variables: { locationId, userId: user._id } })
-      .then(() => message.success('Chat account created', 2))
-      .catch(reportError);
-  };
-
   return (
     <div className="list-container" ref={containerRef}>
       <Table
@@ -328,7 +281,6 @@ const LocationUsers = ({ locationId }: Props) => {
         columns={getColumns({
           onResetPassword: setResetFor,
           onToggleLocked: handleToggleLocked,
-          onCreateChatAccount: handleCreateChatAccount,
         })}
         loading={loading && !data}
         bordered

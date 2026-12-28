@@ -89,7 +89,6 @@ enum Permission {
   ADMIN_MANAGE_ORG_LOCATIONS
   ADMIN_VIEW_AI_SETTINGS
   ADMIN_MANAGE_AI_SETTINGS
-  ADMIN_VIEW_CHAT_GROUPS
 
   HR_VIEW_KARKUNS
   HR_MANAGE_KARKUNS
@@ -240,33 +239,6 @@ scalar JSONObject
 
 type Query
 type Mutation
-
-enum ChatGroupStatus {
-  ACTIVE
-  DISCUSSIONS_OFF
-  NOT_IN_ENVIRONMENT
-  MISSING_IN_CHAT
-}
-
-"A private group on the shared chat server, and the committee here that uses it."
-type ChatGroupUsageType {
-  chatGroupId: String!
-  name: String!
-  status: ChatGroupStatus!
-  archived: Boolean!
-  committeeId: String
-  committeeName: String
-  locationName: String
-  memberCount: Int
-  createdAt: String
-  "Total size of the group's files, in bytes. Null when this ERP's chat account can't read them."
-  fileBytes: Float
-}
-
-extend type Query {
-  chatGroupsUsage: [ChatGroupUsageType!]
-    @checkPermissions(permissions: [ADMIN_VIEW_CHAT_GROUPS])
-}
 
 type PersonRelationCountType {
   name: String!
@@ -610,11 +582,6 @@ extend type Mutation {
     locationId: String!
     userId: String!
     locked: Boolean!
-  ): UserType @checkPermissions(permissions: [ADMIN_MANAGE_ORG_LOCATIONS])
-
-  createOrgLocationUserChatAccount(
-    locationId: String!
-    userId: String!
   ): UserType @checkPermissions(permissions: [ADMIN_MANAGE_ORG_LOCATIONS])
 
   addOrgLocationObserver(locationId: String!, karkunId: String!): OrgLocationType
@@ -1136,9 +1103,6 @@ type UserType {
   # Whether the user holds a permission on at least one store (Stores module).
   hasStoreAccess: Boolean
   groups: [String]
-  hasChatAccount: Boolean
-  # The user's id on the chat server, once a chat account is created.
-  chatUserId: String
   twoFactorEnabled: Boolean
   isSuperAdmin: Boolean
   # A non-human account (an integration); it can never log in.
@@ -1244,10 +1208,6 @@ extend type Mutation {
   setPermissions(
     userId: String!
     permissions: [String]!
-  ): UserType @checkPermissions(permissions: [ADMIN_MANAGE_USERS_AND_GROUPS])
-
-  createChatAccount(
-    userId: String!
   ): UserType @checkPermissions(permissions: [ADMIN_MANAGE_USERS_AND_GROUPS])
 
   # Two-factor authentication for the logged-in user's own account.
@@ -8684,11 +8644,6 @@ type CommitteeMemberType {
   karkun: PersonBasicType
   # The person has an ERP user.
   hasLoginAccount: Boolean
-  # That user has a chat account.
-  hasChatAccount: Boolean
-  # That chat account is in the committee's discussion group. Null when
-  # Discussions is not enabled (or chat could not be reached).
-  hasDiscussionAccess: Boolean
 }
 
 type CommitteeFeatureType {
@@ -8783,12 +8738,6 @@ extend type Mutation {
   enableCommitteeFeature(committeeId: String!, featureKey: String!): Boolean!
     @checkPermissions(permissions: [ADMIN_MANAGE_COMMITTEES])
   disableCommitteeFeature(committeeId: String!, featureKey: String!): Boolean!
-    @checkPermissions(permissions: [ADMIN_MANAGE_COMMITTEES])
-  setCommitteeMemberDiscussionAccess(
-    committeeId: String!
-    karkunId: String!
-    hasAccess: Boolean!
-  ): Boolean
     @checkPermissions(permissions: [ADMIN_MANAGE_COMMITTEES])
 }
 
@@ -13000,11 +12949,6 @@ type WorkspaceCommitteeMemberType {
   contactNumber2: String
   # The person has an ERP user.
   hasLoginAccount: Boolean
-  # That user has a chat account.
-  hasChatAccount: Boolean
-  # That chat account is in the committee's discussion group. Null when
-  # Discussions is not enabled (or chat could not be reached).
-  hasDiscussionAccess: Boolean
 }
 
 type WorkspaceCommitteeType {
@@ -13069,14 +13013,6 @@ extend type Mutation {
     committeeId: String!
     karkunId: String!
   ): WorkspaceCommitteeType
-    @checkCommitteeAccess(roles: [COORDINATOR])
-  # Adds a member's chat account to the committee's discussion group, or
-  # removes it. The member must have a chat account.
-  workspaceSetCommitteeMemberDiscussionAccess(
-    committeeId: String!
-    karkunId: String!
-    hasAccess: Boolean!
-  ): Boolean
     @checkCommitteeAccess(roles: [COORDINATOR])
   # Makes a member a coordinator, or a regular member again. The last
   # coordinator cannot be demoted.
@@ -13168,11 +13104,18 @@ type DiscussionMessagePageType {
 }
 
 type DiscussionMemberType {
-  # Chat username, used in @mentions.
+  # User name, used in @mentions.
   username: String
   name: String
   imageUrl: String
   imageThumbnailUrl: String
+}
+
+# Unread messages in a committee's discussion.
+type DiscussionUnreadCountType {
+  committeeId: String
+  # Counting stops at 100; shown as "99+".
+  unreadCount: Int
 }
 
 type DiscussionInfoType {
@@ -13195,6 +13138,8 @@ type DiscussionVideoCallInfoType {
 }
 
 extend type Query {
+  # One row per committee of the user with unread discussion messages.
+  myDiscussionUnreadCounts: [DiscussionUnreadCountType]
   workspaceDiscussionVideoCallInfo(committeeId: String!): DiscussionVideoCallInfoType
     @checkCommitteeAccess(roles: [COORDINATOR, MEMBER])
   workspaceDiscussionInfo(committeeId: String!): DiscussionInfoType
@@ -13221,7 +13166,7 @@ extend type Query {
     before: String!
   ): DiscussionMessagePageType
     @checkCommitteeAccess(roles: [COORDINATOR, MEMBER, OBSERVER])
-  # Messages matching the search (words or a /regex/), newest page first;
+  # Messages containing the search text, newest page first;
   # 'offset' is the number of matches already shown.
   workspaceDiscussionSearchMessages(
     committeeId: String!
@@ -13232,6 +13177,9 @@ extend type Query {
 }
 
 extend type Mutation {
+  # Records that the user has read the discussion up to a message's 'sentAt'.
+  workspaceMarkDiscussionRead(committeeId: String!, upTo: String!): Boolean!
+    @checkCommitteeAccess(roles: [COORDINATOR, MEMBER, OBSERVER])
   # The link that joins the discussion's video call. When nobody is in the
   # call yet, it also posts "started a video call" in the discussion.
   workspaceJoinDiscussionVideoCall(committeeId: String!): DiscussionVideoCallType

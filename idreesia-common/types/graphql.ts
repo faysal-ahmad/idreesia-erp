@@ -370,29 +370,6 @@ export type BonusTypeType = {
   usedCount?: Maybe<Scalars['Int']['output']>;
 };
 
-export enum ChatGroupStatus {
-  Active = 'ACTIVE',
-  DiscussionsOff = 'DISCUSSIONS_OFF',
-  MissingInChat = 'MISSING_IN_CHAT',
-  NotInEnvironment = 'NOT_IN_ENVIRONMENT'
-}
-
-/** A private group on the shared chat server, and the committee here that uses it. */
-export type ChatGroupUsageType = {
-  __typename?: 'ChatGroupUsageType';
-  archived: Scalars['Boolean']['output'];
-  chatGroupId: Scalars['String']['output'];
-  committeeId?: Maybe<Scalars['String']['output']>;
-  committeeName?: Maybe<Scalars['String']['output']>;
-  createdAt?: Maybe<Scalars['String']['output']>;
-  /** Total size of the group's files, in bytes. Null when this ERP's chat account can't read them. */
-  fileBytes?: Maybe<Scalars['Float']['output']>;
-  locationName?: Maybe<Scalars['String']['output']>;
-  memberCount?: Maybe<Scalars['Int']['output']>;
-  name: Scalars['String']['output'];
-  status: ChatGroupStatus;
-};
-
 export type CityFilter = {
   pageIndex?: InputMaybe<Scalars['String']['input']>;
   pageSize?: InputMaybe<Scalars['String']['input']>;
@@ -453,8 +430,6 @@ export type CommitteeFeatureType = {
 
 export type CommitteeMemberType = {
   __typename?: 'CommitteeMemberType';
-  hasChatAccount?: Maybe<Scalars['Boolean']['output']>;
-  hasDiscussionAccess?: Maybe<Scalars['Boolean']['output']>;
   hasLoginAccount?: Maybe<Scalars['Boolean']['output']>;
   isCoordinator?: Maybe<Scalars['Boolean']['output']>;
   karkun?: Maybe<PersonBasicType>;
@@ -1024,6 +999,12 @@ export type DiscussionSyncType = {
   hasOlder?: Maybe<Scalars['Boolean']['output']>;
   messages?: Maybe<Array<Maybe<DiscussionMessageType>>>;
   syncedAt?: Maybe<Scalars['String']['output']>;
+};
+
+export type DiscussionUnreadCountType = {
+  __typename?: 'DiscussionUnreadCountType';
+  committeeId?: Maybe<Scalars['String']['output']>;
+  unreadCount?: Maybe<Scalars['Int']['output']>;
 };
 
 export type DiscussionVideoCallInfoType = {
@@ -3624,7 +3605,6 @@ export type Mutation = {
   createBenefitType?: Maybe<BenefitTypeType>;
   createBonusRun?: Maybe<BonusRunType>;
   createBonusType?: Maybe<BonusTypeType>;
-  createChatAccount?: Maybe<UserType>;
   createCity?: Maybe<CityType>;
   createCityMehfil?: Maybe<CityMehfilType>;
   createCommittee?: Maybe<CommitteeType>;
@@ -3676,7 +3656,6 @@ export type Mutation = {
   createMissingSecurityServerProfileThumbnails?: Maybe<Scalars['Int']['output']>;
   createNcr?: Maybe<NcrType>;
   createOrgLocation?: Maybe<OrgLocationType>;
-  createOrgLocationUserChatAccount?: Maybe<UserType>;
   createPeopleTag?: Maybe<PeopleTagType>;
   createPhysicalStore?: Maybe<PhysicalStore>;
   createPurchaseForm?: Maybe<PurchaseForm>;
@@ -3983,7 +3962,6 @@ export type Mutation = {
   saveHrDocumentRevisionContent?: Maybe<HrDocumentRevisionType>;
   saveHrKarkunDocumentRevisionContent?: Maybe<HrKarkunDocumentRevisionType>;
   selectPurchasingQuote?: Maybe<PurchasingQuote>;
-  setCommitteeMemberDiscussionAccess?: Maybe<Scalars['Boolean']['output']>;
   setCommitteeMemberRole?: Maybe<CommitteeType>;
   setDutyDayOverride?: Maybe<Scalars['Boolean']['output']>;
   setDutyDetail?: Maybe<Array<Maybe<SecurityEventKarkunType>>>;
@@ -4227,6 +4205,7 @@ export type Mutation = {
   workspaceForceUnlockDocument?: Maybe<Scalars['Boolean']['output']>;
   workspaceJoinDiscussionVideoCall?: Maybe<DiscussionVideoCallType>;
   workspaceJoinMeetingVideoCall?: Maybe<WorkspaceMeetingVideoCallType>;
+  workspaceMarkDiscussionRead: Scalars['Boolean']['output'];
   workspaceMarkMeetingAttendance?: Maybe<WorkspaceMeetingType>;
   workspaceMeetingAttachmentDownloadUrl?: Maybe<WorkspaceMeetingDownloadType>;
   workspaceMoveDocument?: Maybe<Scalars['Boolean']['output']>;
@@ -4247,7 +4226,6 @@ export type Mutation = {
   workspaceRestoreDocumentVersion?: Maybe<Scalars['Boolean']['output']>;
   workspaceSendDiscussionMessage: Scalars['Boolean']['output'];
   workspaceSetCommitteeMemberCoordinator?: Maybe<Scalars['Boolean']['output']>;
-  workspaceSetCommitteeMemberDiscussionAccess?: Maybe<Scalars['Boolean']['output']>;
   workspaceSetDiscussionMessagePinned: Scalars['Boolean']['output'];
   workspaceSetDiscussionMessageStarred: Scalars['Boolean']['output'];
   workspaceSetMeetingActionItemStatus?: Maybe<WorkspaceMeetingActionItemType>;
@@ -5156,11 +5134,6 @@ export type MutationCreateBonusTypeArgs = {
 };
 
 
-export type MutationCreateChatAccountArgs = {
-  userId: Scalars['String']['input'];
-};
-
-
 export type MutationCreateCityArgs = {
   country: Scalars['String']['input'];
   name: Scalars['String']['input'];
@@ -5598,12 +5571,6 @@ export type MutationCreateOrgLocationArgs = {
   name: Scalars['String']['input'];
   parentId?: InputMaybe<Scalars['String']['input']>;
   type: Scalars['String']['input'];
-};
-
-
-export type MutationCreateOrgLocationUserChatAccountArgs = {
-  locationId: Scalars['String']['input'];
-  userId: Scalars['String']['input'];
 };
 
 
@@ -7623,13 +7590,6 @@ export type MutationSelectPurchasingQuoteArgs = {
 };
 
 
-export type MutationSetCommitteeMemberDiscussionAccessArgs = {
-  committeeId: Scalars['String']['input'];
-  hasAccess: Scalars['Boolean']['input'];
-  karkunId: Scalars['String']['input'];
-};
-
-
 export type MutationSetCommitteeMemberRoleArgs = {
   committeeId: Scalars['String']['input'];
   karkunId: Scalars['String']['input'];
@@ -9579,6 +9539,12 @@ export type MutationWorkspaceJoinMeetingVideoCallArgs = {
 };
 
 
+export type MutationWorkspaceMarkDiscussionReadArgs = {
+  committeeId: Scalars['String']['input'];
+  upTo: Scalars['String']['input'];
+};
+
+
 export type MutationWorkspaceMarkMeetingAttendanceArgs = {
   committeeId: Scalars['String']['input'];
   entries: Array<InputMaybe<WorkspaceMeetingAttendanceInput>>;
@@ -9718,13 +9684,6 @@ export type MutationWorkspaceSendDiscussionMessageArgs = {
 export type MutationWorkspaceSetCommitteeMemberCoordinatorArgs = {
   committeeId: Scalars['String']['input'];
   isCoordinator: Scalars['Boolean']['input'];
-  karkunId: Scalars['String']['input'];
-};
-
-
-export type MutationWorkspaceSetCommitteeMemberDiscussionAccessArgs = {
-  committeeId: Scalars['String']['input'];
-  hasAccess: Scalars['Boolean']['input'];
   karkunId: Scalars['String']['input'];
 };
 
@@ -10800,7 +10759,6 @@ export enum Permission {
   AdminManageScheduledJobs = 'ADMIN_MANAGE_SCHEDULED_JOBS',
   AdminManageUsersAndGroups = 'ADMIN_MANAGE_USERS_AND_GROUPS',
   AdminViewAiSettings = 'ADMIN_VIEW_AI_SETTINGS',
-  AdminViewChatGroups = 'ADMIN_VIEW_CHAT_GROUPS',
   AdminViewCommittees = 'ADMIN_VIEW_COMMITTEES',
   AdminViewOrgLocations = 'ADMIN_VIEW_ORG_LOCATIONS',
   AdminViewSecurityLogs = 'ADMIN_VIEW_SECURITY_LOGS',
@@ -11934,7 +11892,6 @@ export type Query = {
   appraisalsByPersonId?: Maybe<Array<Maybe<HrAppraisalType>>>;
   bonusLinesByPersonId?: Maybe<Array<Maybe<BonusLineType>>>;
   bonusRunById?: Maybe<BonusRunType>;
-  chatGroupsUsage?: Maybe<Array<ChatGroupUsageType>>;
   checkSecurityRestrictions?: Maybe<Array<Maybe<SecurityRestrictionMatchType>>>;
   cityById?: Maybe<CityType>;
   cityMehfilsByCityId?: Maybe<Array<Maybe<CityMehfilType>>>;
@@ -12071,6 +12028,7 @@ export type Query = {
   myCommitteeLocations?: Maybe<Array<Maybe<WorkspaceLocationType>>>;
   myCommittees?: Maybe<Array<Maybe<WorkspaceCommitteeType>>>;
   myCompetences?: Maybe<Array<Maybe<MyCompetenceType>>>;
+  myDiscussionUnreadCounts?: Maybe<Array<Maybe<DiscussionUnreadCountType>>>;
   myDuties: Array<Maybe<DaMyDutyType>>;
   myDutiesAttendanceLocations: Array<Maybe<DaMyLocationType>>;
   myEmploymentDetails?: Maybe<MyEmploymentDetailsType>;
@@ -16291,12 +16249,10 @@ export type UserType = {
   __typename?: 'UserType';
   _id?: Maybe<Scalars['String']['output']>;
   appEnvironment?: Maybe<Scalars['String']['output']>;
-  chatUserId?: Maybe<Scalars['String']['output']>;
   displayName?: Maybe<Scalars['String']['output']>;
   email?: Maybe<Scalars['String']['output']>;
   emailVerified?: Maybe<Scalars['Boolean']['output']>;
   groups?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
-  hasChatAccount?: Maybe<Scalars['Boolean']['output']>;
   hasStoreAccess?: Maybe<Scalars['Boolean']['output']>;
   isCurrentEmployee?: Maybe<Scalars['Boolean']['output']>;
   isServiceAccount?: Maybe<Scalars['Boolean']['output']>;
@@ -16421,8 +16377,6 @@ export type WorkspaceCommitteeMemberType = {
   __typename?: 'WorkspaceCommitteeMemberType';
   contactNumber1?: Maybe<Scalars['String']['output']>;
   contactNumber2?: Maybe<Scalars['String']['output']>;
-  hasChatAccount?: Maybe<Scalars['Boolean']['output']>;
-  hasDiscussionAccess?: Maybe<Scalars['Boolean']['output']>;
   hasLoginAccount?: Maybe<Scalars['Boolean']['output']>;
   imageThumbnailUrl?: Maybe<Scalars['String']['output']>;
   imageUrl?: Maybe<Scalars['String']['output']>;

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Badge, Popup, SearchBar } from 'antd-mobile';
 import { CheckOutline, CloseOutline, DownOutline, LocationOutline, SearchOutline } from 'antd-mobile-icons';
 
+import { unreadText } from './unread-text';
 import type { LocationRow } from './use-workspace-locations';
 
 // Same type names as the web's Locations screen.
@@ -16,7 +17,7 @@ interface Props {
   locations: LocationRow[];
   selectedId: string;
   onChange: (locationId: string) => void;
-  /** Unread notifications per location id; locations without any are omitted. */
+  /** Unread notifications and discussion messages per location id; locations without any are omitted. */
   unreadByLocation: Map<string, number>;
 }
 
@@ -126,7 +127,7 @@ export const LocationPicker = ({ locations, selectedId, onChange, unreadByLocati
                     {TYPE_LABELS[location.type]}
                   </span>
                 ) : null}
-                {unread ? <Badge className="workspaces-badge" content={unread} /> : null}
+                {unread ? <Badge className="workspaces-badge" content={unreadText(unread)} /> : null}
               </button>
             );
           })}

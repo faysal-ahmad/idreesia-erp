@@ -2,30 +2,24 @@ import { GraphQLError } from 'graphql';
 
 import { CommitteeFeatureKeys } from 'meteor/idreesia-common/constants/organization';
 import {
+  countUnreadDiscussionMessages,
   discussionsModule,
   DISCUSSIONS_MODULE,
   findDiscussionsWorkspace,
-  getDiscussionChatGroupId,
-  getDiscussionsWorkspaceChatUserIds,
+  getDiscussionUsers,
+  markDiscussionRead,
+  parseDiscussionTime,
   restoreDiscussionsWorkspace,
+  type DiscussionUser,
 } from 'meteor/idreesia-common/server/business-logic/discussions';
 import {
   findUsersByPersonIds,
 } from 'meteor/idreesia-common/server/business-logic/admin/users';
+import { Committees } from 'meteor/idreesia-common/server/collections/admin';
+import { markNotificationsReadUpTo } from 'meteor/idreesia-common/server/headless';
 
-import { hasDiscussionRole } from './discussion-roles';
+import { canReadDiscussion, hasDiscussionRole } from './discussion-roles';
 import type { CommitteeDoc, CommitteeFeatureHandler } from './types';
-
-// ERP user ids of the committee members. Members are karkuns (people); only
-// those with an ERP user can take part.
-const memberUserIds = async (committee: CommitteeDoc) => {
-  const personIds = (committee.members ?? [])
-    .filter(member => hasDiscussionRole(member.role))
-    .map(member => member.karkunId);
-  if (personIds.length === 0) return [];
-  const users = await findUsersByPersonIds(personIds);
-  return users.map(user => user._id as string);
-};
 
 // The ERP user of one person, if they have one.
 const personUserId = async (personId: string) => {
@@ -40,11 +34,12 @@ const workspaceRef = (workspaceId: string) => ({
 
 /**
  * Discussions: the committee members talk in a discussions workspace.
- * - Enable restores the committee's previous workspace when it still exists
- *   (unarchiving its chat group), otherwise creates a new one. Either way
- *   the current members are added.
+ * - Enable restores the committee's previous workspace when it still exists,
+ *   otherwise creates a new one.
  * - Disable archives the workspace, keeping its history for a later
  *   re-enable.
+ * Who may take part follows the members' roles, so nothing is kept per
+ * member; joining or leaving only leaves a notice in the discussion.
  */
 export const discussionsHandler: CommitteeFeatureHandler = {
   async enable(committee, userId) {
@@ -70,9 +65,6 @@ export const discussionsHandler: CommitteeFeatureHandler = {
       ).workspaceId;
     }
 
-    for (const memberUserId of await memberUserIds(committee)) {
-      await discussionsModule.addUser(workspaceRef(workspaceId), memberUserId);
-    }
     return { discussionsWorkspaceId: workspaceId };
   },
 
@@ -86,7 +78,6 @@ export const discussionsHandler: CommitteeFeatureHandler = {
     }
   },
 
-  // Keep the workspace's membership in step with the committee's.
   async memberAdded(committee, karkunId, role) {
     if (!committee.discussionsWorkspaceId) return;
     if (!hasDiscussionRole(role)) return;
@@ -101,6 +92,8 @@ export const discussionsHandler: CommitteeFeatureHandler = {
 
   async memberRemoved(committee, karkunId) {
     if (!committee.discussionsWorkspaceId) return;
+    const member = (committee.members ?? []).find(m => m.karkunId === karkunId);
+    if (!hasDiscussionRole(member?.role)) return;
     const userId = await personUserId(karkunId);
     if (userId) {
       await discussionsModule.removeUser(
@@ -114,60 +107,6 @@ export const discussionsHandler: CommitteeFeatureHandler = {
 const isDiscussionsEnabled = (committee: CommitteeDoc) =>
   !!committee.discussionsWorkspaceId &&
   !!committee.features?.includes(CommitteeFeatureKeys.DISCUSSIONS);
-
-/**
- * Chat user ids currently in the committee's discussion, or null when the
- * committee doesn't have Discussions enabled.
- */
-export const getCommitteeDiscussionChatUserIds = async (
-  committee: CommitteeDoc
-): Promise<Set<string> | null> => {
-  if (!isDiscussionsEnabled(committee)) return null;
-  return getDiscussionsWorkspaceChatUserIds(committee.discussionsWorkspaceId!);
-};
-
-/**
- * Gives a committee member access to the committee's discussion or takes it
- * away.
- */
-export const setCommitteeMemberDiscussionAccess = async (
-  committee: CommitteeDoc,
-  karkunId: string,
-  hasAccess: boolean
-): Promise<true> => {
-  if (!isDiscussionsEnabled(committee)) {
-    throw new GraphQLError('Discussions are not enabled for this committee.', {
-      extensions: { code: 'BAD_USER_INPUT' },
-    });
-  }
-  const member = (committee.members ?? []).find(
-    entry => entry.karkunId === karkunId
-  );
-  if (!member) {
-    throw new GraphQLError('This person is not a member of the committee.', {
-      extensions: { code: 'BAD_USER_INPUT' },
-    });
-  }
-  if (!hasDiscussionRole(member.role)) {
-    throw new GraphQLError('Guests and observers cannot take part in discussions.', {
-      extensions: { code: 'BAD_USER_INPUT' },
-    });
-  }
-  const [user] = await findUsersByPersonIds([karkunId]);
-  if (!user?.chatUserId) {
-    throw new GraphQLError('This member does not have a chat account.', {
-      extensions: { code: 'BAD_USER_INPUT' },
-    });
-  }
-
-  const workspace = workspaceRef(committee.discussionsWorkspaceId!);
-  if (hasAccess) {
-    await discussionsModule.addUser(workspace, user._id as string);
-  } else {
-    await discussionsModule.removeUser(workspace, user._id as string);
-  }
-  return true;
-};
 
 /**
  * The discussions workspace behind a committee's discussions. Throws when
@@ -185,11 +124,79 @@ export const getCommitteeDiscussionsWorkspaceId = (
 };
 
 /**
- * The chat group behind a committee's discussions: resolved from the
- * workspace, for the message functions that work on a chat group. Never
- * leaves the server.
+ * The people taking part in the committee's discussion: its coordinators and
+ * members who have an ERP user, by name. They are who can be mentioned.
  */
-export const getCommitteeChatGroupId = async (
+export const getCommitteeDiscussionMembers = async (
   committee: CommitteeDoc
-): Promise<string> =>
-  getDiscussionChatGroupId(getCommitteeDiscussionsWorkspaceId(committee));
+): Promise<DiscussionUser[]> => {
+  const personIds = (committee.members ?? [])
+    .filter(member => hasDiscussionRole(member.role))
+    .map(member => member.karkunId);
+  if (personIds.length === 0) return [];
+  const users = await findUsersByPersonIds(personIds);
+  const members = await getDiscussionUsers(
+    users.filter(user => !user.locked).map(user => user._id)
+  );
+  return [...members.values()].sort((a, b) =>
+    (a.name ?? '').localeCompare(b.name ?? '')
+  );
+};
+
+/**
+ * Records that the user has read the committee's discussion up to a time (an
+ * ISO string), and with it the mentions they were notified about.
+ */
+export const markCommitteeDiscussionRead = async (
+  committee: CommitteeDoc,
+  userId: string,
+  upTo: string
+): Promise<true> => {
+  const readUpTo = parseDiscussionTime(upTo, 'The time');
+  await markDiscussionRead(
+    getCommitteeDiscussionsWorkspaceId(committee),
+    userId,
+    readUpTo
+  );
+  await markNotificationsReadUpTo(
+    userId,
+    { committeeId: committee._id, module: DISCUSSIONS_MODULE },
+    readUpTo
+  );
+  return true;
+};
+
+export interface DiscussionUnreadCount {
+  committeeId: string;
+  unreadCount: number;
+}
+
+/**
+ * Unread discussion messages of the user, one row per committee that has any:
+ * the committees they are on with a role that may read the discussion.
+ */
+export const getMyDiscussionUnreadCounts = async (
+  user: { _id?: string; personId?: string } | null | undefined
+): Promise<DiscussionUnreadCount[]> => {
+  if (!user?._id || !user.personId) return [];
+  const committees = (await Committees.find({
+    'members.karkunId': user.personId,
+    features: CommitteeFeatureKeys.DISCUSSIONS,
+  }).fetchAsync()) as unknown as CommitteeDoc[];
+  const readable = committees.filter(
+    committee =>
+      isDiscussionsEnabled(committee) &&
+      (committee.members ?? []).some(
+        member => member.karkunId === user.personId && canReadDiscussion(member.role)
+      )
+  );
+
+  const counts = await countUnreadDiscussionMessages(
+    readable.map(committee => committee.discussionsWorkspaceId!),
+    user._id
+  );
+  return readable.flatMap(committee => {
+    const unreadCount = counts.get(committee.discussionsWorkspaceId!);
+    return unreadCount ? [{ committeeId: committee._id, unreadCount }] : [];
+  });
+};

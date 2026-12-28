@@ -69,7 +69,7 @@ export interface DiscussionMessagePage {
 }
 
 export interface DiscussionMember {
-  /** Chat username, inserted as @username when mentioned. */
+  /** Inserted as @username when mentioned. */
   username: string;
   name: string | null;
   avatarUrl: string | null;
@@ -124,6 +124,12 @@ export interface DiscussionDataProvider {
   /** A thread: the parent message first, then its replies, oldest first. */
   loadThreadMessages(threadId: string): Promise<DiscussionMessage[]>;
 
+  /**
+   * Records that the current user has read everything sent up to a time (an
+   * ISO timestamp). Leave it out when the host doesn't track unread messages.
+   */
+  markRead?(upTo: string): Promise<void>;
+
   /** Pinned messages, oldest first. */
   loadPinnedMessages(): Promise<DiscussionMessage[]>;
 
@@ -172,5 +178,7 @@ export interface DiscussionDataProvider {
   fetchFile(url: string): Promise<Blob>;
 }
 
-export const MAX_DISCUSSION_MESSAGE_LENGTH = 5000;
-export const MAX_DISCUSSION_FILE_SIZE = 25 * 1024 * 1024;
+export {
+  MAX_DISCUSSION_FILE_SIZE,
+  MAX_DISCUSSION_MESSAGE_LENGTH,
+} from 'meteor/idreesia-common/constants/discussions';

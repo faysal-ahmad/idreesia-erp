@@ -1,19 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SecurityOperationType } from 'meteor/idreesia-common/constants/audit';
-import { createChatUser } from 'meteor/idreesia-common/server/chat';
 import { Users } from 'meteor/idreesia-common/server/collections/admin';
 import { People, SecurityLogs } from 'meteor/idreesia-common/server/collections/common';
 
 import {
-  createOrgLocationUserChatAccount,
   resetOrgLocationUserPassword,
   setOrgLocationUserLocked,
 } from './org-location-user-actions';
-
-vi.mock('meteor/idreesia-common/server/chat', () => ({
-  createChatUser: vi.fn(),
-}));
 
 const accounts = { setPasswordAsync: vi.fn() };
 (globalThis as { Accounts?: unknown }).Accounts = accounts;
@@ -26,9 +20,6 @@ const caller = { _id: 'manager' };
 
 beforeEach(async () => {
   accounts.setPasswordAsync.mockReset().mockResolvedValue(undefined);
-  (createChatUser as unknown as ReturnType<typeof vi.fn>)
-    .mockReset()
-    .mockResolvedValue('chat-1');
   await insert(People, {
     _id: 'k1',
     isKarkun: true,
@@ -98,16 +89,6 @@ describe('actions on the account of a karkun of the location', () => {
     ).rejects.toThrow('your own account');
   });
 
-  it('creates the chat account', async () => {
-    await createOrgLocationUserChatAccount(
-      { locationId: 'm1', userId: 'u1' },
-      caller,
-      'test'
-    );
-    expect((await Users.findOneAsync('u1'))?.chatUserId).toBe('chat-1');
-    expect(await logTypes('u1')).toEqual([SecurityOperationType.CHAT_ACCOUNT_CREATED]);
-  });
-
   it('refuses accounts outside the location, service accounts and super-admins', async () => {
     for (const userId of ['u2', 'bot', 'admin', 'nobody']) {
       await expect(
@@ -119,9 +100,6 @@ describe('actions on the account of a karkun of the location', () => {
       ).rejects.toThrow();
       await expect(
         setOrgLocationUserLocked({ locationId: 'm1', userId, locked: true }, caller, 'test')
-      ).rejects.toThrow();
-      await expect(
-        createOrgLocationUserChatAccount({ locationId: 'm1', userId }, caller, 'test')
       ).rejects.toThrow();
     }
     expect(accounts.setPasswordAsync).not.toHaveBeenCalled();

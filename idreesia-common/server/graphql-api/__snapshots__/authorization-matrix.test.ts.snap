@@ -1423,16 +1423,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.createChatAccount": [
-    {
-      "args": {
-        "permissions": [
-          "ADMIN_MANAGE_USERS_AND_GROUPS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
   "Mutation.createCity": [
     {
       "args": {
@@ -1938,16 +1928,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     },
   ],
   "Mutation.createOrgLocation": [
-    {
-      "args": {
-        "permissions": [
-          "ADMIN_MANAGE_ORG_LOCATIONS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Mutation.createOrgLocationUserChatAccount": [
     {
       "args": {
         "permissions": [
@@ -4983,16 +4963,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.setCommitteeMemberDiscussionAccess": [
-    {
-      "args": {
-        "permissions": [
-          "ADMIN_MANAGE_COMMITTEES",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
   "Mutation.setCommitteeMemberRole": [
     {
       "args": {
@@ -7362,6 +7332,18 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkCommitteeAccess",
     },
   ],
+  "Mutation.workspaceMarkDiscussionRead": [
+    {
+      "args": {
+        "roles": [
+          "COORDINATOR",
+          "MEMBER",
+          "OBSERVER",
+        ],
+      },
+      "directive": "checkCommitteeAccess",
+    },
+  ],
   "Mutation.workspaceMarkMeetingAttendance": [
     {
       "args": {
@@ -7563,16 +7545,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     },
   ],
   "Mutation.workspaceSetCommitteeMemberCoordinator": [
-    {
-      "args": {
-        "roles": [
-          "COORDINATOR",
-        ],
-      },
-      "directive": "checkCommitteeAccess",
-    },
-  ],
-  "Mutation.workspaceSetCommitteeMemberDiscussionAccess": [
     {
       "args": {
         "roles": [
@@ -8322,16 +8294,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "HR_VIEW_PAYROLL",
           "HR_MANAGE_PAYROLL",
           "HR_APPROVE_BONUSES",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Query.chatGroupsUsage": [
-    {
-      "args": {
-        "permissions": [
-          "ADMIN_VIEW_CHAT_GROUPS",
         ],
       },
       "directive": "checkPermissions",

@@ -178,11 +178,6 @@ extend type Mutation {
     locked: Boolean!
   ): UserType @checkPermissions(permissions: [ADMIN_MANAGE_ORG_LOCATIONS])
 
-  createOrgLocationUserChatAccount(
-    locationId: String!
-    userId: String!
-  ): UserType @checkPermissions(permissions: [ADMIN_MANAGE_ORG_LOCATIONS])
-
   addOrgLocationObserver(locationId: String!, karkunId: String!): OrgLocationType
     @checkPermissions(permissions: [ADMIN_MANAGE_ORG_LOCATIONS])
 

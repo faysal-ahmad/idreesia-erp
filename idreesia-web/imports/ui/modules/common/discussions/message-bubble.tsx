@@ -25,7 +25,7 @@ interface Props {
   message: DiscussionMessage;
   /**
    * Continues the previous message's run from the same sender: shown
-   * without the avatar and name header (Rocket.Chat "sequential" message).
+   * without the avatar and name header.
    */
   grouped: boolean;
   /** Shown inside a thread panel: no thread actions or summary. */

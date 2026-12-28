@@ -12,6 +12,11 @@ import {
   uploadDocument,
 } from 'meteor/idreesia-common/server/business-logic/dms';
 import {
+  reactToDiscussionMessage,
+  sendDiscussionMessage,
+  setDiscussionMessagePinned,
+} from 'meteor/idreesia-common/server/business-logic/discussions';
+import {
   completeMeeting,
   createActionItem,
   createMeeting,
@@ -30,7 +35,7 @@ import type { CommitteeDoc } from './types';
  * Sample records for a newly created committee, so its features have
  * something to show. Everything is created by the user creating the
  * committee; no people are added, so nothing is assigned to anyone and no
- * one is notified. Members and Discussions get no sample data.
+ * one is notified. Members gets no sample data.
  */
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -41,6 +46,31 @@ const dayAt = (days: number, hour: number) => {
   const date = new Date(Date.now() + days * DAY);
   date.setHours(hour, 0, 0, 0);
   return date;
+};
+
+const addDiscussions = async (committee: CommitteeDoc, userId: string) => {
+  const workspaceId = committee.discussionsWorkspaceId!;
+  const user = { _id: userId };
+
+  const welcome = await sendDiscussionMessage(
+    workspaceId,
+    user,
+    `Welcome to the *${committee.name}* discussion. Use it for anything the committee needs to talk about.`
+  );
+  await setDiscussionMessagePinned(workspaceId, user, welcome, true);
+
+  const question = await sendDiscussionMessage(
+    workspaceId,
+    user,
+    'Which day works best for our regular meeting?'
+  );
+  await sendDiscussionMessage(workspaceId, user, 'Weekends are easiest for me.', {
+    threadId: question,
+  });
+  await sendDiscussionMessage(workspaceId, user, 'Sunday morning, then.', {
+    threadId: question,
+  });
+  await reactToDiscussionMessage(workspaceId, user, question, '👍', true);
 };
 
 const addMeetings = async (committee: CommitteeDoc, userId: string) => {
@@ -274,6 +304,7 @@ const addDocuments = async (committee: CommitteeDoc, userId: string) => {
 const sampleDataAdders: Partial<
   Record<CommitteeFeatureKey, (committee: CommitteeDoc, userId: string) => Promise<void>>
 > = {
+  [CommitteeFeatureKeys.DISCUSSIONS]: addDiscussions,
   [CommitteeFeatureKeys.MEETINGS]: addMeetings,
   [CommitteeFeatureKeys.POLLS]: addPolls,
   [CommitteeFeatureKeys.PROJECTS]: addProjects,

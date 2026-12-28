@@ -7,14 +7,14 @@ vi.mock('./newrelic', () => ({ noticeError: vi.fn() }));
 vi.mock(
   'meteor/idreesia-common/server/graphql-api/workspaces/discussions/access',
   () => ({
-    getReaderCommitteeChatGroupId: vi.fn(),
-    getWriterCommitteeChatGroupId: vi.fn(),
+    getReaderDiscussionsWorkspaceId: vi.fn(),
+    getWriterDiscussionsWorkspaceId: vi.fn(),
   })
 );
 
 import {
-  getReaderCommitteeChatGroupId,
-  getWriterCommitteeChatGroupId,
+  getReaderDiscussionsWorkspaceId,
+  getWriterDiscussionsWorkspaceId,
 } from 'meteor/idreesia-common/server/graphql-api/workspaces/discussions/access';
 
 import { getUser } from './get-user';
@@ -23,14 +23,14 @@ import {
   requireCommitteeDiscussion,
   requireLogin,
   requirePermission,
-  type RequestWithChatGroup,
+  type RequestWithDiscussion,
 } from './rest-guards';
 
 const getUserMock = getUser as unknown as ReturnType<typeof vi.fn>;
-const readerMock = getReaderCommitteeChatGroupId as unknown as ReturnType<
+const readerMock = getReaderDiscussionsWorkspaceId as unknown as ReturnType<
   typeof vi.fn
 >;
-const writerMock = getWriterCommitteeChatGroupId as unknown as ReturnType<
+const writerMock = getWriterDiscussionsWorkspaceId as unknown as ReturnType<
   typeof vi.fn
 >;
 
@@ -144,23 +144,23 @@ describe('requireCommitteeDiscussion', () => {
     expect(next).not.toHaveBeenCalled();
   });
 
-  it('uses the reader check for read and keeps the chat group', async () => {
-    readerMock.mockResolvedValue('chat-1');
+  it('uses the reader check for read and keeps the workspace', async () => {
+    readerMock.mockResolvedValue('ws-1');
     const req = reqFor('c1');
     const { next } = await run(requireCommitteeDiscussion('read'), req);
     expect(readerMock).toHaveBeenCalledWith({ _id: 'u1' }, 'c1');
     expect(writerMock).not.toHaveBeenCalled();
-    expect((req as RequestWithChatGroup).chatGroupId).toBe('chat-1');
+    expect((req as RequestWithDiscussion).discussionsWorkspaceId).toBe('ws-1');
     expect(next).toHaveBeenCalled();
   });
 
   it('uses the writer check for write', async () => {
-    writerMock.mockResolvedValue('chat-2');
+    writerMock.mockResolvedValue('ws-2');
     const req = reqFor('c1');
     await run(requireCommitteeDiscussion('write'), req);
     expect(writerMock).toHaveBeenCalledWith({ _id: 'u1' }, 'c1');
     expect(readerMock).not.toHaveBeenCalled();
-    expect((req as RequestWithChatGroup).chatGroupId).toBe('chat-2');
+    expect((req as RequestWithDiscussion).discussionsWorkspaceId).toBe('ws-2');
   });
 
   it.each([

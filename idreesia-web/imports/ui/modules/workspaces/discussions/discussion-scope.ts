@@ -13,6 +13,7 @@ import {
   WORKSPACE_DISCUSSION_VIDEO_CALL_INFO,
   WORKSPACE_EDIT_DISCUSSION_MESSAGE,
   WORKSPACE_JOIN_DISCUSSION_VIDEO_CALL,
+  WORKSPACE_MARK_DISCUSSION_READ,
   WORKSPACE_REACT_TO_DISCUSSION_MESSAGE,
   WORKSPACE_SEND_DISCUSSION_MESSAGE,
   WORKSPACE_SET_DISCUSSION_MESSAGE_PINNED,
@@ -55,6 +56,8 @@ export interface DiscussionScope {
     pin: DiscussionOp;
     edit: DiscussionOp;
     delete: DiscussionOp;
+    /** Records how far the user has read. */
+    markRead: DiscussionOp;
     /** Returns the link that joins the video call; announces a new call. */
     joinVideoCall: DiscussionOp;
   };
@@ -121,6 +124,10 @@ export const committeeDiscussionScope = (
     delete: {
       document: WORKSPACE_DELETE_DISCUSSION_MESSAGE,
       field: 'workspaceDeleteDiscussionMessage',
+    },
+    markRead: {
+      document: WORKSPACE_MARK_DISCUSSION_READ,
+      field: 'workspaceMarkDiscussionRead',
     },
     joinVideoCall: {
       document: WORKSPACE_JOIN_DISCUSSION_VIDEO_CALL,

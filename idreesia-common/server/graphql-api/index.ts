@@ -75,8 +75,6 @@ import DuplicatePeopleResolvers from './admin/duplicate-people/resolvers';
 import AdminSecurityLogSchema from './admin/security-log/security-log';
 import AdminSecurityLogResolvers from './admin/security-log/resolvers';
 
-import ChatGroupSchema from './admin/chat-group/chat-group';
-import ChatGroupResolvers from './admin/chat-group/resolvers';
 
 /**
  * Schema and Resolvers for the Security module
@@ -469,7 +467,6 @@ const typeDefs = [
   UserKarkunSchema,
   DuplicatePeopleSchema,
   AdminSecurityLogSchema,
-  ChatGroupSchema,
 
   SecurityAuditLogSchema,
   SecurityEventSchema,
@@ -646,7 +643,6 @@ const resolvers = merge(
   UserKarkunResolvers,
   DuplicatePeopleResolvers,
   AdminSecurityLogResolvers,
-  ChatGroupResolvers,
 
   SecurityAuditLogResolvers,
   SecurityEventResolvers,

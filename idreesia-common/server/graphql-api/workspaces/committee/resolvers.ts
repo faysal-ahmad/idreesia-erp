@@ -10,7 +10,6 @@ import {
   removeCommitteeMember,
   searchCommitteeKarkuns,
   setCommitteeMemberCoordinator,
-  setCommitteeMemberDiscussionAccess,
   type CommitteeDoc,
 } from 'meteor/idreesia-common/server/business-logic/admin/committee';
 
@@ -83,8 +82,6 @@ const resolvers: ResolverMap = {
           isCoordinator: member.role === 'coordinator',
           role: member.role ?? 'member',
           hasLoginAccount: memberAccess?.hasLoginAccount ?? false,
-          hasChatAccount: memberAccess?.hasChatAccount ?? false,
-          hasDiscussionAccess: memberAccess?.hasDiscussionAccess ?? null,
           name: shared?.name,
           ...getPersonImageUrls(shared),
           contactNumber1: shared?.contactNumber1,
@@ -180,19 +177,6 @@ const resolvers: ResolverMap = {
 
       await removeCommitteeMember(committeeId, karkunId, context.user._id);
       return Committees.findOneAsync(committeeId);
-    },
-
-    workspaceSetCommitteeMemberDiscussionAccess: async (
-      obj,
-      { committeeId, karkunId, hasAccess },
-      context
-    ) => {
-      const { committee } = getCommitteeAccess(context, committeeId);
-      return setCommitteeMemberDiscussionAccess(
-        committee as unknown as CommitteeDoc,
-        karkunId,
-        hasAccess
-      );
     },
 
     // Coordinators make members coordinators, or regular members again.

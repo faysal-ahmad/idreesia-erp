@@ -1,13 +1,11 @@
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import { SecurityOperationType } from 'meteor/idreesia-common/constants/audit';
 import { isAppEnvironment } from 'meteor/idreesia-common/constants/app-environment';
-import { createChatUser } from 'meteor/idreesia-common/server/chat';
 import { Users } from 'meteor/idreesia-common/server/collections/admin';
 import { SecurityLogs } from 'meteor/idreesia-common/server/collections/common';
 import {
   difference,
   escapeRegExp,
-  get,
 } from 'meteor/idreesia-common/utilities/lodash';
 
 import { findOneUser, type MappedUser } from './map-user';
@@ -30,8 +28,8 @@ declare const Accounts: {
   setUsername(userId: string, newUsername: string): Promise<void>;
 };
 
-// Letters, digits, '.', '-' and '_' only - the characters the chat server
-// accepts, so every ERP user name can also be used for a chat account.
+// Letters, digits, '.', '-' and '_' only - what an @mention in Discussions can
+// hold (business-logic/discussions/mentions.ts).
 const USER_NAME_PATTERN = /^[0-9a-zA-Z._-]+$/;
 
 export interface UserNameAvailability {
@@ -259,8 +257,8 @@ export async function updateUser(
       await assertNotLastSuperAdmin(userId);
     }
 
-    // A user name can only be set once. After that it is fixed, because the
-    // chat account (if any) is keyed on it.
+    // A user name can only be set once. After that it is fixed, because
+    // @mentions in Discussions are written with it.
     if (userName && !existingUser.username) {
       const newUserName = await assertUserNameAvailable(userName, userId);
       await Accounts.setUsername(userId, newUserName);
@@ -454,68 +452,6 @@ export async function setUserPermissions(
     });
 
     return findOneUser(userId);
-  });
-}
-
-/**
- * Creates (or links) the chat account for an ERP user. Needs a saved user
- * name and display name: the user name becomes the chat user name and the
- * display name the chat display name.
- */
-export async function createChatAccount(
-  { userId }: { userId: string },
-  user: UserRef,
-  dataSource: string,
-  dataSourceDetail: string | null = null
-): Promise<MappedUser> {
-  return runInTransaction(async () => {
-    await assertCanManageUser(userId, user);
-    await applyChatAccountCreation(userId, user, dataSource, dataSourceDetail);
-    return findOneUser(userId);
-  });
-}
-
-/**
- * Creates the user's chat account and logs it. The caller has checked who may
- * do this, and runs it in a transaction.
- */
-export async function applyChatAccountCreation(
-  userId: string,
-  user: UserRef,
-  dataSource: string,
-  dataSourceDetail: string | null = null
-) {
-  const existingUser = await Users.findOneAsync(userId);
-  if (!existingUser) {
-    throw new Error('User not found.');
-  }
-  if (existingUser.chatUserId) {
-    throw new Error('This user already has a chat account.');
-  }
-
-  const username = existingUser.username?.trim();
-  const name = existingUser.profile?.name?.trim();
-  if (!username || !name) {
-    throw new Error(
-      'A user name and display name are required to create a chat account.'
-    );
-  }
-
-  const chatUserId = await createChatUser({
-    username,
-    name,
-    email: get(existingUser, 'emails.0.address', null),
-  });
-
-  await Users.updateAsync(userId, { $set: { chatUserId } });
-
-  await SecurityLogs.insertAsync({
-    userId,
-    operationType: SecurityOperationType.CHAT_ACCOUNT_CREATED,
-    operationBy: user._id,
-    operationTime: new Date(),
-    dataSource,
-    dataSourceDetail,
   });
 }
 

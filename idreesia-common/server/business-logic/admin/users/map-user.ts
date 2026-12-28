@@ -28,7 +28,6 @@ export const mapUser = (user: AppUser): MappedUser => ({
   lastActiveAt: user.lastActiveAt,
   permissions: user.permissions || [],
   groups: user.groups || [],
-  chatUserId: user.chatUserId,
   twoFactorEnabled: isTwoFactorEnabled(user),
   isSuperAdmin: user.isSuperAdmin === true,
   isServiceAccount: user.isServiceAccount === true,

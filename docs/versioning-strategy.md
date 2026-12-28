@@ -56,20 +56,18 @@ During migration away from release candidate versions, an existing `-rc.N` packa
 
 ## Develop: Release Candidate Images
 
-After the version bump, the `develop` release lints, typechecks, tests and builds the app, then builds and pushes three images with two tags each:
+After the version bump, the `develop` release lints, typechecks, tests and builds the app, then builds and pushes two images with two tags each:
 
 ```text
 ghcr.io/<owner>/idreesia-web:1.2.0-rc
 ghcr.io/<owner>/idreesia-web:staging
 ghcr.io/<owner>/idreesia-mobile:1.2.0-rc
 ghcr.io/<owner>/idreesia-mobile:staging
-ghcr.io/<owner>/idreesia-rocketchat:1.2.0-rc
-ghcr.io/<owner>/idreesia-rocketchat:staging
 ```
 
 The package version itself never has an `-rc` suffix; only the image tags do. The suffix keeps develop images apart from the stable images that `master` publishes for the same version.
 
-`staging` always points at the latest develop build. Develop releases are not serialized, because GitHub would cancel queued runs and lose their version bumps. Instead, just before pushing, a run checks that `develop` still points at its own version commit. If a newer merge has already moved `develop`, the run pushes only its `-rc` tags and leaves `staging` to the newer run, so `staging` never moves back to an older build. The staging environment runs the `idreesia-web` and `idreesia-mobile` images at that tag. Staging shares production's Rocket.Chat server, so the Rocket.Chat image is built on develop only so that `master` can promote it with the others.
+`staging` always points at the latest develop build. Develop releases are not serialized, because GitHub would cancel queued runs and lose their version bumps. Instead, just before pushing, a run checks that `develop` still points at its own version commit. If a newer merge has already moved `develop`, the run pushes only its `-rc` tags and leaves `staging` to the newer run, so `staging` never moves back to an older build. The staging environment runs the `idreesia-web` and `idreesia-mobile` images at that tag.
 
 Each image carries the label `org.idreesia.source-tree`: the git tree hash (`git rev-parse HEAD^{tree}`) of the code it was built from, taken after the version commit.
 
@@ -108,13 +106,11 @@ ghcr.io/<owner>/idreesia-web:latest
 
 The mobile server image (`idreesia-mobile/Dockerfile.production`) is published with the same tags as `ghcr.io/<owner>/idreesia-mobile`. It serves hot code push to installed mobile apps and is deployed as its own App Platform component. It takes all of its configuration at runtime (`ROOT_URL`, `METEOR_SETTINGS`, `MONGO_URL`), so the same image runs on staging and production.
 
-The Rocket.Chat image (`containers/rocketchat/Dockerfile`) is published with the same tags as `ghcr.io/<owner>/idreesia-rocketchat`, so each ERP release has a matching Rocket.Chat image.
-
 ## Staging Environment
 
 The staging App Platform app is set up by hand in DigitalOcean, with two components that both use the `staging` tag:
 
-- Web: `ghcr.io/<owner>/idreesia-web:staging`, with `ENVIRONMENT=staging`, its own MongoDB and Spaces settings, and the shared Rocket.Chat URL.
+- Web: `ghcr.io/<owner>/idreesia-web:staging`, with `ENVIRONMENT=staging`, and its own MongoDB and Spaces settings.
 - Mobile server: `ghcr.io/<owner>/idreesia-mobile:staging`, with the staging `ROOT_URL`, `METEOR_SETTINGS` pointing at the staging backend, and `MONGO_URL`.
 
 ## Implementation

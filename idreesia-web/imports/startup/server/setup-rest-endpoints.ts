@@ -438,7 +438,7 @@ export function createRestApp() {
   app.use('/api/security-server', createSecurityServerRouter());
 
   /**
-   * Files of committee discussions in Workspaces (stored in Rocket.Chat)
+   * Files of committee discussions in Workspaces
    */
   app.use('/api/workspaces', createWorkspaceDiscussionRouter());
 

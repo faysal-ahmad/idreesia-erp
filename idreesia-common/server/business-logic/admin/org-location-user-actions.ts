@@ -4,7 +4,6 @@ import { People } from 'meteor/idreesia-common/server/collections/common';
 
 import { findOneUser } from './users/map-user';
 import {
-  applyChatAccountCreation,
   applyPasswordReset,
   applyUserLocked,
 } from './users/user-mutations';
@@ -71,18 +70,6 @@ export async function setOrgLocationUserLocked(
   return runInTransaction(async () => {
     await assertUserOfLocation(locationId, userId);
     await applyUserLocked(userId, locked, user, dataSource, DATA_SOURCE_DETAIL);
-    return findOneUser(userId);
-  });
-}
-
-export async function createOrgLocationUserChatAccount(
-  { locationId, userId }: { locationId: string; userId: string },
-  user: UserRef,
-  dataSource: string
-) {
-  return runInTransaction(async () => {
-    await assertUserOfLocation(locationId, userId);
-    await applyChatAccountCreation(userId, user, dataSource, DATA_SOURCE_DETAIL);
     return findOneUser(userId);
   });
 }

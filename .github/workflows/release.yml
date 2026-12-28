@@ -10,7 +10,6 @@ on:
 env:
   MOBILE_BACKEND_URL: https://idreesia.app
   MOBILE_SERVER_URL: https://mobile.idreesia.app
-  MOBILE_ROCKETCHAT_URL: https://rocketchat.idreesia.app
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.sha }}
@@ -242,30 +241,6 @@ jobs:
             --label "org.idreesia.source-tree=$SOURCE_TREE" \
             -f idreesia-mobile/Dockerfile.production idreesia-mobile
 
-      # Rocket.Chat with the ERP's fixed settings baked in. Staging shares
-      # production's Rocket.Chat server, so this image is only built here so
-      # that master can promote it with the others; each ERP release has a
-      # matching Rocket.Chat image.
-      - name: Build Rocket.Chat Container
-        if: ${{ github.ref_name == 'develop' }}
-        env:
-          IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/idreesia-rocketchat
-          DOCKER_TAGS: ${{ steps.release-version.outputs.docker_tags }}
-          SOURCE_TREE: ${{ steps.source-tree.outputs.tree }}
-          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
-        run: |
-          IFS=',' read -ra TAGS <<< "$DOCKER_TAGS"
-          BUILD_ARGS=()
-          for tag in "${TAGS[@]}"; do
-            BUILD_ARGS+=("-t" "$IMAGE_NAME:$tag")
-          done
-          # Links the new GHCR package to this repository so it inherits the
-          # repository's access settings.
-          docker build "${BUILD_ARGS[@]}" \
-            --label "org.opencontainers.image.source=$SOURCE_URL" \
-            --label "org.idreesia.source-tree=$SOURCE_TREE" \
-            containers/rocketchat
-
       - name: Login to GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
 
@@ -292,7 +267,7 @@ jobs:
             echo "::notice::develop has moved on to $develop_head (this release is $release_commit); leaving the staging tag to the newer run."
           fi
           IFS=',' read -ra TAGS <<< "$DOCKER_TAGS"
-          for image in idreesia-web idreesia-mobile idreesia-rocketchat; do
+          for image in idreesia-web idreesia-mobile; do
             for tag in "${TAGS[@]}"; do
               if [ "$tag" = "staging" ] && [ "$push_staging" != "true" ]; then
                 continue
@@ -312,7 +287,7 @@ jobs:
           SOURCE_TREE: ${{ steps.source-tree.outputs.tree }}
         run: |
           set -euo pipefail
-          for image in idreesia-web idreesia-mobile idreesia-rocketchat; do
+          for image in idreesia-web idreesia-mobile; do
             ref="$OWNER/$image:$SOURCE_TAG"
             if ! config=$(docker buildx imagetools inspect "$ref" --format '{{ json .Image }}'); then
               echo "::error::Image $ref could not be read. Let the develop release for this version finish (or re-run it), then re-run this job."
@@ -340,7 +315,7 @@ jobs:
         run: |
           set -euo pipefail
           IFS=',' read -ra TAGS <<< "$DOCKER_TAGS"
-          for image in idreesia-web idreesia-mobile idreesia-rocketchat; do
+          for image in idreesia-web idreesia-mobile; do
             TAG_ARGS=()
             for tag in "${TAGS[@]}"; do
               TAG_ARGS+=("-t" "$OWNER/$image:$tag")
@@ -405,8 +380,7 @@ jobs:
         run: |
           jq -n \
             --arg backend "${{ env.MOBILE_BACKEND_URL }}" \
-            --arg chat "${{ env.MOBILE_ROCKETCHAT_URL }}" \
-            '{public: {backendUrl: $backend, rocketChatUrl: $chat}}' > "$RUNNER_TEMP/mobile-settings.json"
+            '{public: {backendUrl: $backend}}' > "$RUNNER_TEMP/mobile-settings.json"
 
       # Meteor 3.5 can't create the Cordova project from scratch while
       # .meteor/cordova-plugins lists file:// plugins, so create it first
@@ -572,8 +546,7 @@ jobs:
         run: |
           jq -n \
             --arg backend "${{ env.MOBILE_BACKEND_URL }}" \
-            --arg chat "${{ env.MOBILE_ROCKETCHAT_URL }}" \
-            '{public: {backendUrl: $backend, rocketChatUrl: $chat}}' > "$RUNNER_TEMP/mobile-settings.json"
+            '{public: {backendUrl: $backend}}' > "$RUNNER_TEMP/mobile-settings.json"
 
       # Meteor 3.5 can't create the Cordova project from scratch while
       # .meteor/cordova-plugins lists file:// plugins, so create it first

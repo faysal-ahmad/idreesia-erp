@@ -2,6 +2,8 @@ import gql from 'graphql-tag';
 import type { TypedDocumentNode } from '@apollo/client';
 
 import type {
+  MyDiscussionUnreadCountsQuery,
+  MyDiscussionUnreadCountsQueryVariables,
   WorkspaceDeleteDiscussionMessageMutation,
   WorkspaceDeleteDiscussionMessageMutationVariables,
   WorkspaceDiscussionInfoQuery,
@@ -26,6 +28,8 @@ import type {
   WorkspaceEditDiscussionMessageMutationVariables,
   WorkspaceJoinDiscussionVideoCallMutation,
   WorkspaceJoinDiscussionVideoCallMutationVariables,
+  WorkspaceMarkDiscussionReadMutation,
+  WorkspaceMarkDiscussionReadMutationVariables,
   WorkspaceReactToDiscussionMessageMutation,
   WorkspaceReactToDiscussionMessageMutationVariables,
   WorkspaceSendDiscussionMessageMutation,
@@ -314,6 +318,28 @@ export const WORKSPACE_JOIN_DISCUSSION_VIDEO_CALL: TypedDocumentNode<
   mutation workspaceJoinDiscussionVideoCall($committeeId: String!) {
     workspaceJoinDiscussionVideoCall(committeeId: $committeeId) {
       url
+    }
+  }
+`;
+
+export const WORKSPACE_MARK_DISCUSSION_READ: TypedDocumentNode<
+  WorkspaceMarkDiscussionReadMutation,
+  WorkspaceMarkDiscussionReadMutationVariables
+> = gql`
+  mutation workspaceMarkDiscussionRead($committeeId: String!, $upTo: String!) {
+    workspaceMarkDiscussionRead(committeeId: $committeeId, upTo: $upTo)
+  }
+`;
+
+/** Unread messages per committee; only committees with any are returned. */
+export const MY_DISCUSSION_UNREAD_COUNTS: TypedDocumentNode<
+  MyDiscussionUnreadCountsQuery,
+  MyDiscussionUnreadCountsQueryVariables
+> = gql`
+  query myDiscussionUnreadCounts {
+    myDiscussionUnreadCounts {
+      committeeId
+      unreadCount
     }
   }
 `;

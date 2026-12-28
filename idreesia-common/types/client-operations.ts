@@ -137,12 +137,6 @@ export type BenefitLineInput = {
   benefitTypeId: string;
 };
 
-export type ChatGroupStatus =
-  | 'ACTIVE'
-  | 'DISCUSSIONS_OFF'
-  | 'MISSING_IN_CHAT'
-  | 'NOT_IN_ENVIRONMENT';
-
 export type CityFilter = {
   pageIndex?: string | null | undefined;
   pageSize?: string | null | undefined;
@@ -1578,6 +1572,14 @@ export type MobileWorkspaceJoinDiscussionVideoCallMutationVariables = Exact<{
 
 export type MobileWorkspaceJoinDiscussionVideoCallMutation = { workspaceJoinDiscussionVideoCall: { url: string } | null };
 
+export type MobileWorkspaceMarkDiscussionReadMutationVariables = Exact<{
+  committeeId: string;
+  upTo: string;
+}>;
+
+
+export type MobileWorkspaceMarkDiscussionReadMutation = { workspaceMarkDiscussionRead: boolean };
+
 export type MobileWorkspaceDiscussionThreadMessagesQueryVariables = Exact<{
   committeeId: string;
   threadId: string;
@@ -2046,6 +2048,11 @@ export type MobileMyCommitteesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type MobileMyCommitteesQuery = { myCommittees: Array<{ _id: string | null, name: string | null, description: string | null, features: Array<string | null> | null, locationId: string | null } | null> | null };
+
+export type MobileMyDiscussionUnreadCountsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MobileMyDiscussionUnreadCountsQuery = { myDiscussionUnreadCounts: Array<{ committeeId: string | null, unreadCount: number | null } | null> | null };
 
 export type MobileMyCommitteeLocationsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2946,11 +2953,6 @@ export type HrAiUsageUserNamesQueryVariables = Exact<{
 
 export type HrAiUsageUserNamesQuery = { userNames: Array<string | null> | null };
 
-export type ChatGroupsUsageQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type ChatGroupsUsageQuery = { chatGroupsUsage: Array<{ chatGroupId: string, name: string, status: Types.ChatGroupStatus, archived: boolean, committeeId: string | null, committeeName: string | null, locationName: string | null, memberCount: number | null, createdAt: string | null, fileBytes: number | null }> | null };
-
 export type CityByIdQueryVariables = Exact<{
   _id: string;
 }>;
@@ -3117,15 +3119,6 @@ export type SetCommitteeMemberRoleMutationVariables = Exact<{
 
 export type SetCommitteeMemberRoleMutation = { setCommitteeMemberRole: { _id: string | null } | null };
 
-export type SetCommitteeMemberDiscussionAccessMutationVariables = Exact<{
-  committeeId: string;
-  karkunId: string;
-  hasAccess: boolean;
-}>;
-
-
-export type SetCommitteeMemberDiscussionAccessMutation = { setCommitteeMemberDiscussionAccess: boolean | null };
-
 export type CommitteeMembersQueryVariables = Exact<{
   committeeId: string;
   roles: Array<string> | string;
@@ -3134,7 +3127,7 @@ export type CommitteeMembersQueryVariables = Exact<{
 }>;
 
 
-export type CommitteeMembersQuery = { committeeMembers: { totalResults: number | null, data: Array<{ karkunId: string | null, role: string | null, hasLoginAccount: boolean | null, hasChatAccount: boolean | null, hasDiscussionAccess: boolean | null, karkun: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, contactNumber1: string | null, contactNumber2: string | null } | null } | null } | null> | null } | null };
+export type CommitteeMembersQuery = { committeeMembers: { totalResults: number | null, data: Array<{ karkunId: string | null, role: string | null, hasLoginAccount: boolean | null, karkun: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, contactNumber1: string | null, contactNumber2: string | null } | null } | null } | null> | null } | null };
 
 export type MoveCommitteeMutationVariables = Exact<{
   committeeId: string;
@@ -3583,7 +3576,7 @@ export type LocationUsersQueryVariables = Exact<{
 }>;
 
 
-export type LocationUsersQuery = { pagedOrgLocationUsers: { totalResults: number | null, data: Array<{ _id: string | null, username: string | null, email: string | null, locked: boolean | null, lastActiveAt: string | null, hasChatAccount: boolean | null, twoFactorEnabled: boolean | null, karkun: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null } | null };
+export type LocationUsersQuery = { pagedOrgLocationUsers: { totalResults: number | null, data: Array<{ _id: string | null, username: string | null, email: string | null, locked: boolean | null, lastActiveAt: string | null, twoFactorEnabled: boolean | null, karkun: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null } | null };
 
 export type ResetOrgLocationUserPasswordMutationVariables = Exact<{
   locationId: string;
@@ -3602,14 +3595,6 @@ export type SetOrgLocationUserLockedMutationVariables = Exact<{
 
 
 export type SetOrgLocationUserLockedMutation = { setOrgLocationUserLocked: { _id: string | null, locked: boolean | null } | null };
-
-export type CreateOrgLocationUserChatAccountMutationVariables = Exact<{
-  locationId: string;
-  userId: string;
-}>;
-
-
-export type CreateOrgLocationUserChatAccountMutation = { createOrgLocationUserChatAccount: { _id: string | null, hasChatAccount: boolean | null } | null };
 
 export type AllPeopleTagsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -3794,13 +3779,6 @@ export type ClearLoginBlocksMutationVariables = Exact<{
 
 export type ClearLoginBlocksMutation = { clearLoginBlocks: { _id: string | null, loginBlockedAddresses: number | null, untrustedLoginAddressesBlocked: boolean | null } | null };
 
-export type CreateChatAccountMutationVariables = Exact<{
-  userId: string;
-}>;
-
-
-export type CreateChatAccountMutation = { createChatAccount: { _id: string | null, username: string | null, hasChatAccount: boolean | null } | null };
-
 export type CreateServiceAccountMutationVariables = Exact<{
   userName: string;
   displayName?: string | null | undefined;
@@ -3836,7 +3814,7 @@ export type PagedUsersQueryVariables = Exact<{
 }>;
 
 
-export type PagedUsersQuery = { pagedUsers: { totalResults: number | null, data: Array<{ _id: string | null, username: string | null, email: string | null, displayName: string | null, locked: boolean | null, lastActiveAt: string | null, hasChatAccount: boolean | null, twoFactorEnabled: boolean | null, karkun: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null } | null };
+export type PagedUsersQuery = { pagedUsers: { totalResults: number | null, data: Array<{ _id: string | null, username: string | null, email: string | null, displayName: string | null, locked: boolean | null, lastActiveAt: string | null, twoFactorEnabled: boolean | null, karkun: { _id: string | null, sharedData: { name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null } | null } | null } | null> | null } | null };
 
 export type ResetTwoFactorMutationVariables = Exact<{
   userId: string;
@@ -3886,14 +3864,14 @@ export type UpdateUserMutationVariables = Exact<{
 }>;
 
 
-export type UpdateUserMutation = { updateUser: { _id: string | null, username: string | null, email: string | null, displayName: string | null, locked: boolean | null, appEnvironment: string | null, hasChatAccount: boolean | null, personId: string | null, karkun: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+export type UpdateUserMutation = { updateUser: { _id: string | null, username: string | null, email: string | null, displayName: string | null, locked: boolean | null, appEnvironment: string | null, personId: string | null, karkun: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
 
 export type AdminUserByIdQueryVariables = Exact<{
   _id: string;
 }>;
 
 
-export type AdminUserByIdQuery = { userById: { _id: string | null, username: string | null, email: string | null, displayName: string | null, locked: boolean | null, hasChatAccount: boolean | null, chatUserId: string | null, twoFactorEnabled: boolean | null, isSuperAdmin: boolean | null, isServiceAccount: boolean | null, loginBlockedAddresses: number | null, untrustedLoginAddressesBlocked: boolean | null, appEnvironment: string | null, permissions: Array<string | null> | null, personId: string | null, karkun: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
+export type AdminUserByIdQuery = { userById: { _id: string | null, username: string | null, email: string | null, displayName: string | null, locked: boolean | null, twoFactorEnabled: boolean | null, isSuperAdmin: boolean | null, isServiceAccount: boolean | null, loginBlockedAddresses: number | null, untrustedLoginAddressesBlocked: boolean | null, appEnvironment: string | null, permissions: Array<string | null> | null, personId: string | null, karkun: { _id: string | null, sharedData: { name: string | null } | null } | null } | null };
 
 export type UserTrustedDevicesQueryVariables = Exact<{
   userId: string;
@@ -12694,6 +12672,19 @@ export type WorkspaceJoinDiscussionVideoCallMutationVariables = Exact<{
 
 export type WorkspaceJoinDiscussionVideoCallMutation = { workspaceJoinDiscussionVideoCall: { url: string } | null };
 
+export type WorkspaceMarkDiscussionReadMutationVariables = Exact<{
+  committeeId: string;
+  upTo: string;
+}>;
+
+
+export type WorkspaceMarkDiscussionReadMutation = { workspaceMarkDiscussionRead: boolean };
+
+export type MyDiscussionUnreadCountsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MyDiscussionUnreadCountsQuery = { myDiscussionUnreadCounts: Array<{ committeeId: string | null, unreadCount: number | null } | null> | null };
+
 export type WorkspaceDocumentFolderFieldsFragment = { _id: string | null, name: string | null, parentId: string | null, createdAt: string | null, createdByName: string | null, updatedAt: string | null, updatedByName: string | null, deletedAt: string | null, deletedByName: string | null };
 
 export type WorkspaceDocumentFieldsFragment = { _id: string | null, name: string | null, folderId: string | null, folderName: string | null, description: string | null, tags: Array<string | null> | null, fileName: string | null, mimeType: string | null, size: number | null, currentVersionNumber: number | null, createdAt: string | null, createdByName: string | null, updatedAt: string | null, updatedByName: string | null, deletedAt: string | null, deletedByName: string | null, lock: { userName: string | null, lockedAt: string | null, expiresAt: string | null, note: string | null, isMine: boolean | null } | null };
@@ -13468,7 +13459,7 @@ export type WorkspaceCommitteeMembersQueryVariables = Exact<{
 }>;
 
 
-export type WorkspaceCommitteeMembersQuery = { workspaceCommitteeById: { _id: string | null, canManageMembers: boolean | null, features: Array<string | null> | null, memberCount: number | null, guestCount: number | null, observerCount: number | null, members: Array<{ karkunId: string | null, role: string | null, isCoordinator: boolean | null, name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, contactNumber1: string | null, contactNumber2: string | null, hasChatAccount: boolean | null, hasDiscussionAccess: boolean | null } | null> | null } | null };
+export type WorkspaceCommitteeMembersQuery = { workspaceCommitteeById: { _id: string | null, canManageMembers: boolean | null, features: Array<string | null> | null, memberCount: number | null, guestCount: number | null, observerCount: number | null, members: Array<{ karkunId: string | null, role: string | null, isCoordinator: boolean | null, name: string | null, imageUrl: string | null, imageThumbnailUrl: string | null, contactNumber1: string | null, contactNumber2: string | null } | null> | null } | null };
 
 export type PagedWorkspaceCommitteeKarkunsQueryVariables = Exact<{
   committeeId: string;
@@ -13498,15 +13489,6 @@ export type WorkspaceRemoveCommitteeMemberMutationVariables = Exact<{
 
 
 export type WorkspaceRemoveCommitteeMemberMutation = { workspaceRemoveCommitteeMember: { _id: string | null } | null };
-
-export type WorkspaceSetCommitteeMemberDiscussionAccessMutationVariables = Exact<{
-  committeeId: string;
-  karkunId: string;
-  hasAccess: boolean;
-}>;
-
-
-export type WorkspaceSetCommitteeMemberDiscussionAccessMutation = { workspaceSetCommitteeMemberDiscussionAccess: boolean | null };
 
 export type WorkspaceSetCommitteeMemberCoordinatorMutationVariables = Exact<{
   committeeId: string;

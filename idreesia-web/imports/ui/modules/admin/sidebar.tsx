@@ -41,7 +41,6 @@ const menuItems = [
     children: [
       { key: 'facial-recognition', label: 'Facial Recognition' },
       { key: 'ai-settings', label: 'AI Settings' },
-      { key: 'chat-groups', label: 'Chat Groups' },
     ],
   },
   {
@@ -159,12 +158,6 @@ const menuRouteMatches: MenuRouteMatch[] = [
     openKeys: ['configuration'],
     subModuleName: SubModuleNames.aiSettings,
     matches: (pathname) => isPath(pathname, paths.aiSettingsPath),
-  },
-  {
-    key: 'chat-groups',
-    openKeys: ['configuration'],
-    subModuleName: SubModuleNames.chatGroups,
-    matches: (pathname) => isPath(pathname, paths.chatGroupsPath),
   },
   {
     key: 'deleted-people',
@@ -335,10 +328,6 @@ const Sidebar = ({ history }: SidebarProps) => {
 
       case 'ai-settings':
         history.push(paths.aiSettingsPath);
-        break;
-
-      case 'chat-groups':
-        history.push(paths.chatGroupsPath);
         break;
 
       case 'job-definitions':

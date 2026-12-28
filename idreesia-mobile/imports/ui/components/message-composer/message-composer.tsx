@@ -32,8 +32,8 @@ const MAX_SUGGESTIONS = 5;
 const MIN_RECORDING_MS = 700;
 const CANCEL_DISTANCE_PX = 90;
 
-// Attachments picked from the gallery or files. Kept well under Rocket.Chat's
-// upload limit, and reasonable over mobile data.
+// Attachments picked from the gallery or files. The server's
+// limit for discussion files, and reasonable over mobile data.
 const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
 
 const dataUrlToBlob = async (dataUrl: string) => (await fetch(dataUrl)).blob();

@@ -7,7 +7,7 @@ import type { DiscussionScope } from './discussion-scope';
 import { type Discussion, useDiscussion } from './use-discussion';
 
 export interface DiscussionMember {
-  /** Chat username, inserted as @username. */
+  /** Inserted as @username. */
   username: string;
   name: string | null;
   avatarUrl: string | null;

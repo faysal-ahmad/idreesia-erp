@@ -66,14 +66,6 @@ const columns: any[] = [
     },
   },
   {
-    title: 'Chat Account',
-    key: 'hasChatAccount',
-    width: 120,
-    align: 'center',
-    render: (_text: unknown, record: UserRow) =>
-      record.hasChatAccount ? <CheckOutlined /> : null,
-  },
-  {
     title: 'Two-Factor',
     key: 'twoFactorEnabled',
     width: 110,

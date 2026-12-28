@@ -37,7 +37,6 @@
     "dayjs": "1.11.13",
     "dotenv": "^16.5.0",
     "emoji-picker-react": "4.22.3",
-    "emojibase-data": "16.0.3",
     "exceljs": "^4.4.0",
     "express": "^4.21.2",
     "express-rate-limit": "^8.7.4",

@@ -316,8 +316,7 @@ Images, audio, video, PDF, Office documents and plain text, up to 25 MB each. Fi
 
 ## Known limitations
 
-- Conversations from the earlier Rocket.Chat inbox were not imported. They remain in Rocket.Chat.
-- The mobile app's unlinked `/chat` page still sends to Rocket.Chat, where the ERP no longer reads. See [rocket-chat-integration.md](../rocket-chat-integration.md#mobile-app-public-chat-page).
+- Conversations from the earlier Rocket.Chat inbox were not imported.
 - Two records of the same person can't be merged. Only a CNIC prevents adding someone twice.
 - Nobody is notified of new or forwarded threads or of information requests, and they aren't assigned to a person.
 - Viewing a conversation isn't recorded.

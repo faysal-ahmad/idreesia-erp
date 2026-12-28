@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { getDirective } from '@graphql-tools/utils';
 import { makeExecutableSchema } from '@graphql-tools/schema';
 
-// access.ts only needs the roles here, not the chat service.
+// access.ts only needs the roles here, not the business logic.
 vi.mock('meteor/idreesia-common/server/business-logic/admin/committee', () => ({
-  getCommitteeChatGroupId: vi.fn(),
+  getCommitteeDiscussionsWorkspaceId: vi.fn(),
 }));
 
 import CheckCommitteeAccessSchema from '../../_directives/check-committee-access';
@@ -21,10 +21,13 @@ const schema = makeExecutableSchema({
 
 type Root = 'Query' | 'Mutation';
 
+// Not about one committee: limited to the caller's own committees instead.
+const CALLER_SCOPED = ['myDiscussionUnreadCounts'];
+
 const fieldsOf = (root: Root) =>
   Object.entries(
     (root === 'Query' ? schema.getQueryType() : schema.getMutationType())!.getFields()
-  ).filter(([name]) => name !== '_placeholder');
+  ).filter(([name]) => name !== '_placeholder' && !CALLER_SCOPED.includes(name));
 
 const rolesOf = (root: Root, name: string) => {
   const field = fieldsOf(root).find(([n]) => n === name)![1];
@@ -56,6 +59,7 @@ const expected: Array<[Root, string, string[]]> = [
     'workspaceEditDiscussionMessage',
     'workspaceDeleteDiscussionMessage',
   ].map((name): [Root, string, string[]] => ['Mutation', name, WRITE]),
+  ['Mutation', 'workspaceMarkDiscussionRead', READ],
   ['Query', 'workspaceDiscussionVideoCallInfo', WRITE],
   ['Mutation', 'workspaceJoinDiscussionVideoCall', WRITE],
   ['Mutation', 'workspaceSetDiscussionMessagePinned', C],

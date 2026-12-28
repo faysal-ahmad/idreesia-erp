@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { sendConversationMessage, getVideoConfig } = vi.hoisted(() => ({
-  sendConversationMessage: vi.fn(),
+const { sendDiscussionMessage, getVideoConfig } = vi.hoisted(() => ({
+  sendDiscussionMessage: vi.fn(),
   getVideoConfig: vi.fn(),
 }));
 
-vi.mock('meteor/idreesia-common/server/business-logic/rocket-chat', () => ({
-  sendConversationMessage,
+vi.mock('./messages', () => ({
+  sendDiscussionMessage,
 }));
 vi.mock('meteor/idreesia-common/server/video/config', () => ({
   getVideoConfig,
@@ -23,19 +23,19 @@ import {
 } from './video-call';
 
 describe('buildRoomName', () => {
-  it('is stable for the same secret and chat group', () => {
-    expect(buildRoomName('s', 'group1')).toBe(buildRoomName('s', 'group1'));
+  it('is stable for the same secret and workspace', () => {
+    expect(buildRoomName('s', 'space1')).toBe(buildRoomName('s', 'space1'));
   });
 
-  it('differs per chat group and per secret', () => {
-    expect(buildRoomName('s', 'group1')).not.toBe(buildRoomName('s', 'group2'));
-    expect(buildRoomName('s1', 'group1')).not.toBe(buildRoomName('s2', 'group1'));
+  it('differs per workspace and per secret', () => {
+    expect(buildRoomName('s', 'space1')).not.toBe(buildRoomName('s', 'space2'));
+    expect(buildRoomName('s1', 'space1')).not.toBe(buildRoomName('s2', 'space1'));
   });
 
-  it('is URL-safe and does not contain the chat group id', () => {
-    const room = buildRoomName('s', 'group1');
+  it('is URL-safe and does not contain the workspace id', () => {
+    const room = buildRoomName('s', 'space1');
     expect(room).toMatch(/^[0-9a-f]{32}$/);
-    expect(room).not.toContain('group1');
+    expect(room).not.toContain('space1');
   });
 });
 
@@ -87,7 +87,7 @@ describe('joinDiscussionVideoCall', () => {
   const config = { url: 'http://j', roomSecret: 's', censusUrl: 'http://c' };
 
   beforeEach(() => {
-    sendConversationMessage.mockReset().mockResolvedValue(true);
+    sendDiscussionMessage.mockReset().mockResolvedValue(true);
     getVideoConfig.mockReset().mockReturnValue(config);
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -96,13 +96,13 @@ describe('joinDiscussionVideoCall', () => {
     vi.stubGlobal('fetch', census([]));
     const result = await joinDiscussionVideoCall('g', actor);
     expect(result.url).toBe(buildVideoCallUrl('http://j', 's', 'g'));
-    expect(sendConversationMessage).toHaveBeenCalledWith('g', actor, VIDEO_CALL_ANNOUNCEMENT);
+    expect(sendDiscussionMessage).toHaveBeenCalledWith('g', actor, VIDEO_CALL_ANNOUNCEMENT);
   });
 
   it('does not announce when someone is already in the call', async () => {
     vi.stubGlobal('fetch', census([{ room_name: `${room}@muc.meet.jitsi`, participants: 1 }]));
     await joinDiscussionVideoCall('g', actor);
-    expect(sendConversationMessage).not.toHaveBeenCalled();
+    expect(sendDiscussionMessage).not.toHaveBeenCalled();
   });
 
   it('does not announce when the census is unreadable or not configured', async () => {
@@ -110,12 +110,12 @@ describe('joinDiscussionVideoCall', () => {
     await joinDiscussionVideoCall('g', actor);
     getVideoConfig.mockReturnValue({ ...config, censusUrl: undefined });
     await joinDiscussionVideoCall('g', actor);
-    expect(sendConversationMessage).not.toHaveBeenCalled();
+    expect(sendDiscussionMessage).not.toHaveBeenCalled();
   });
 
   it('still returns the link when the announcement fails', async () => {
     vi.stubGlobal('fetch', census([]));
-    sendConversationMessage.mockRejectedValue(new Error('chat down'));
+    sendDiscussionMessage.mockRejectedValue(new Error('database down'));
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const result = await joinDiscussionVideoCall('g', actor);
     expect(result.url).toContain(room);

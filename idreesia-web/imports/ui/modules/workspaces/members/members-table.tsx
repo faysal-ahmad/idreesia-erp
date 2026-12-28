@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useMutation } from '@apollo/client/react';
 import {
   Alert,
-  Checkbox,
   Flex,
   Pagination,
   Popconfirm,
@@ -23,7 +22,6 @@ import { message } from '/imports/ui/antd-feedback';
 import {
   WORKSPACE_REMOVE_COMMITTEE_MEMBER,
   WORKSPACE_SET_COMMITTEE_MEMBER_COORDINATOR,
-  WORKSPACE_SET_COMMITTEE_MEMBER_DISCUSSION_ACCESS,
 } from './gql';
 
 export type Member = NonNullable<
@@ -39,9 +37,6 @@ interface Props {
   /** The people shown on this tab. */
   members: Member[];
   canManageMembers: boolean;
-  discussionsEnabled: boolean;
-  /** Hides the discussion access column (guests and observers have none). */
-  hideDiscussionAccess?: boolean;
   /** Members tab only: coordinator pill and the member/coordinator toggle. */
   allowRoleChange?: boolean;
   /** Whether people can be removed from this tab (not for observers). */
@@ -56,8 +51,6 @@ const MembersTable = ({
   committeeId,
   members,
   canManageMembers,
-  discussionsEnabled,
-  hideDiscussionAccess = false,
   allowRoleChange = false,
   allowRemove,
   emptyText,
@@ -67,11 +60,7 @@ const MembersTable = ({
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [removeMember] = useMutation(WORKSPACE_REMOVE_COMMITTEE_MEMBER);
-  const [setDiscussionAccess] = useMutation(
-    WORKSPACE_SET_COMMITTEE_MEMBER_DISCUSSION_ACCESS
-  );
   const [setCoordinator] = useMutation(WORKSPACE_SET_COMMITTEE_MEMBER_COORDINATOR);
-  const [savingAccessId, setSavingAccessId] = useState<string | null>(null);
 
   const showActions = canManageMembers && (allowRoleChange || allowRemove);
 
@@ -89,18 +78,6 @@ const MembersTable = ({
       .catch((error: Error) => {
         message.error(error.message, 5);
       });
-  };
-
-  const handleDiscussionAccessChange = (karkunId: string, hasAccess: boolean) => {
-    setSavingAccessId(karkunId);
-    setDiscussionAccess({
-      variables: { committeeId, karkunId, hasAccess },
-    })
-      .then(() => refetch())
-      .catch((error: Error) => {
-        message.error(error.message, 5);
-      })
-      .finally(() => setSavingAccessId(null));
   };
 
   const handleToggleCoordinator = (karkunId: string, isCoordinator: boolean) => {
@@ -149,32 +126,6 @@ const MembersTable = ({
         </Flex>
       ),
     },
-    ...(hideDiscussionAccess
-      ? []
-      : [
-        {
-          title: 'Has Discussion Access',
-          key: 'hasDiscussionAccess',
-          width: 180,
-          align: 'center' as const,
-          // Editable by coordinators, for members with a chat account, while
-          // Discussions is enabled.
-          render: (_text: unknown, record: Member) => (
-            <Checkbox
-              checked={!!record.hasDiscussionAccess}
-              disabled={
-                !canManageMembers ||
-                !discussionsEnabled ||
-                !record.hasChatAccount ||
-                savingAccessId != null
-              }
-              onChange={event =>
-                handleDiscussionAccessChange(record.karkunId!, event.target.checked)
-              }
-            />
-          ),
-        },
-        ]),
     ...(showActions
       ? [
           {

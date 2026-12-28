@@ -2,8 +2,8 @@ import type { NextFunction, Request, RequestHandler, Response } from 'express';
 
 import { decideApiAccess } from 'meteor/idreesia-common/server/rest-api/api-access';
 import {
-  getReaderCommitteeChatGroupId,
-  getWriterCommitteeChatGroupId,
+  getReaderDiscussionsWorkspaceId,
+  getWriterDiscussionsWorkspaceId,
 } from 'meteor/idreesia-common/server/graphql-api/workspaces/discussions/access';
 
 import { getUser } from './get-user';
@@ -26,11 +26,10 @@ export interface RestUser {
   isSuperAdmin?: boolean;
   permissions?: string[];
   groups?: string[];
-  chatUserId?: string | null;
 }
 
 export type RequestWithUser = Request & { user: RestUser };
-export type RequestWithChatGroup = RequestWithUser & { chatGroupId: string };
+export type RequestWithDiscussion = RequestWithUser & { discussionsWorkspaceId: string };
 
 export type RestGuard = RequestHandler & { isRestGuard: true };
 
@@ -41,7 +40,7 @@ export const isRestGuard = (handler: unknown): handler is RestGuard =>
 const markGuard = (handler: RequestHandler): RestGuard =>
   Object.assign(handler, { isRestGuard: true as const });
 
-// Committee and Rocket.Chat ids are alphanumeric.
+// Committee ids are alphanumeric.
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
 /**
@@ -99,7 +98,7 @@ export const requirePermission = (...permissions: string[]) =>
  * For routes under /committees/:committeeId: after requireLogin, the user must
  * hold a committee role that may read (download) or write (upload) the
  * committee's discussion, and Discussions must be enabled. Puts the
- * discussion's chat group on `req.chatGroupId`. The REST counterpart of
+ * discussions workspace on `req.discussionsWorkspaceId`. The REST counterpart of
  * @checkCommitteeAccess.
  */
 export const requireCommitteeDiscussion = (mode: 'read' | 'write') =>
@@ -118,10 +117,10 @@ export const requireCommitteeDiscussion = (mode: 'read' | 'write') =>
           return;
         }
         try {
-          (req as RequestWithChatGroup).chatGroupId =
+          (req as RequestWithDiscussion).discussionsWorkspaceId =
             mode === 'write'
-              ? await getWriterCommitteeChatGroupId(user, committeeId)
-              : await getReaderCommitteeChatGroupId(user, committeeId);
+              ? await getWriterDiscussionsWorkspaceId(user, committeeId)
+              : await getReaderDiscussionsWorkspaceId(user, committeeId);
           next();
         } catch (error) {
           sendError(req, res, error, 'workspace-discussion-files');

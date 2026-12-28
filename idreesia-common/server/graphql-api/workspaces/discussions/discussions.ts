@@ -58,11 +58,18 @@ type DiscussionMessagePageType {
 }
 
 type DiscussionMemberType {
-  # Chat username, used in @mentions.
+  # User name, used in @mentions.
   username: String
   name: String
   imageUrl: String
   imageThumbnailUrl: String
+}
+
+# Unread messages in a committee's discussion.
+type DiscussionUnreadCountType {
+  committeeId: String
+  # Counting stops at 100; shown as "99+".
+  unreadCount: Int
 }
 
 type DiscussionInfoType {
@@ -85,6 +92,8 @@ type DiscussionVideoCallInfoType {
 }
 
 extend type Query {
+  # One row per committee of the user with unread discussion messages.
+  myDiscussionUnreadCounts: [DiscussionUnreadCountType]
   workspaceDiscussionVideoCallInfo(committeeId: String!): DiscussionVideoCallInfoType
     @checkCommitteeAccess(roles: [COORDINATOR, MEMBER])
   workspaceDiscussionInfo(committeeId: String!): DiscussionInfoType
@@ -111,7 +120,7 @@ extend type Query {
     before: String!
   ): DiscussionMessagePageType
     @checkCommitteeAccess(roles: [COORDINATOR, MEMBER, OBSERVER])
-  # Messages matching the search (words or a /regex/), newest page first;
+  # Messages containing the search text, newest page first;
   # 'offset' is the number of matches already shown.
   workspaceDiscussionSearchMessages(
     committeeId: String!
@@ -122,6 +131,9 @@ extend type Query {
 }
 
 extend type Mutation {
+  # Records that the user has read the discussion up to a message's 'sentAt'.
+  workspaceMarkDiscussionRead(committeeId: String!, upTo: String!): Boolean!
+    @checkCommitteeAccess(roles: [COORDINATOR, MEMBER, OBSERVER])
   # The link that joins the discussion's video call. When nobody is in the
   # call yet, it also posts "started a video call" in the discussion.
   workspaceJoinDiscussionVideoCall(committeeId: String!): DiscussionVideoCallType

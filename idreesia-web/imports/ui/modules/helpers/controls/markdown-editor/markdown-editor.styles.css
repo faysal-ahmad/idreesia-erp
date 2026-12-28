@@ -68,6 +68,12 @@
   overflow-wrap: anywhere;
 }
 
+/* The placeholder has the same class as the text, but isn't editable. Same
+   grey as antd's inputs. */
+.md-editor .md-editor-content:not([contenteditable]) {
+  color: rgba(0, 0, 0, 0.25);
+}
+
 .md-editor .md-editor-content > :first-child {
   margin-top: 0;
 }

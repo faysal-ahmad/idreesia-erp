@@ -4,7 +4,6 @@ import {
   FOLLOW_UP_UNITS,
   MAX_FOLLOW_UP_COUNT,
   ConversationActionType,
-  ConversationEntryKind,
   ConversationState,
   type FollowUpUnitValue,
 } from 'meteor/idreesia-common/constants/correspondence';
@@ -16,7 +15,6 @@ import {
   getConversation,
   getUnchangedConversation,
   moveToState,
-  recordEntry,
   requireNote,
   requireState,
   type ConversationActionInput,
@@ -24,8 +22,8 @@ import {
 
 /*
  * Our followups with a person, some time after the response was delivered. That
- * one is required, and after how long, is set beforehand. Delivering the
- * response then sets the date (see responses.ts). A followup ends with another
+ * one is required, and after how long, is part of the response. Delivering it
+ * then sets the date (see responses.ts). A followup ends with another
  * date or with closing the conversation; it never asks for another response.
  *
  * When the person calls us instead, see `recordCallerFollowUp` in conversations.ts.
@@ -36,7 +34,13 @@ import {
 export const followUpDateAfter = ({ count, unit }: CorrespondenceFollowUpAfter): Date =>
   dayjs().add(count, unit).toDate();
 
-function cleanAfter({ count, unit }: { count: number; unit: string }) {
+/** How long after the delivery to follow up, as it was entered. */
+export interface FollowUpAfterInput {
+  count: number;
+  unit: string;
+}
+
+export function cleanFollowUpAfter({ count, unit }: FollowUpAfterInput) {
   if (!FOLLOW_UP_UNITS.includes(unit as FollowUpUnitValue)) {
     throw correspondenceError('BAD_USER_INPUT', 'Choose days, weeks or months.');
   }
@@ -47,42 +51,6 @@ function cleanAfter({ count, unit }: { count: number; unit: string }) {
     );
   }
   return { count, unit: unit as FollowUpUnitValue };
-}
-
-/** Sets after how long to follow up, or that it isn't needed (null). */
-export async function setFollowUpRequired(
-  {
-    conversationId,
-    after,
-  }: { conversationId: string; after?: { count: number; unit: string } | null },
-  user: ActingUser
-) {
-  const followUpAfter = after ? cleanAfter(after) : null;
-  return runInTransaction(async () => {
-    const conversation = await getConversation(conversationId);
-    requireState(
-      conversation,
-      ConversationState.PENDING_RESPONSE,
-      ConversationState.INFORMATION_REQUESTED,
-      ConversationState.RESPONSE_AVAILABLE
-    );
-    const current = conversation.followUpAfter;
-    if (current?.count === followUpAfter?.count && current?.unit === followUpAfter?.unit) {
-      return conversation;
-    }
-    await recordEntry(
-      conversation,
-      {
-        kind: ConversationEntryKind.ACTION,
-        ...(followUpAfter
-          ? { actionType: ConversationActionType.FOLLOW_UP_SET, details: { followUpAfter } }
-          : { actionType: ConversationActionType.FOLLOW_UP_REMOVED }),
-      },
-      { type: 'user', user },
-      { followUpAfter }
-    );
-    return getConversation(conversationId);
-  });
 }
 
 /** Records a followup with its notes. Sets the next date, or closes the conversation without one. */

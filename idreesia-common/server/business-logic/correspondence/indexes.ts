@@ -1,8 +1,6 @@
 import {
   CorrespondenceCustomers,
   CorrespondenceEntries,
-  CorrespondenceFiles,
-  CorrespondenceInboxes,
   CorrespondenceConversations,
 } from 'meteor/idreesia-common/server/collections/correspondence';
 
@@ -16,11 +14,6 @@ export async function createCorrespondenceIndexes() {
   await conversations.createIndex({ state: 1, followUpDate: 1 });
   await conversations.createIndex({ lastActivityAt: -1 });
   await conversations.createIndex({ issueCategoryId: 1 });
-  // One inbox for each state.
-  await CorrespondenceInboxes.rawCollection().createIndex(
-    { state: 1 },
-    { unique: true, partialFilterExpression: { state: { $type: 'string' } } }
-  );
   const customers = CorrespondenceCustomers.rawCollection();
   await customers.createIndex({ mobileNumber: 1 });
   await customers.createIndex({ landlineDigits: 1 });
@@ -32,9 +25,6 @@ export async function createCorrespondenceIndexes() {
     { conversationId: 1, sequence: 1 },
     { unique: true }
   );
-  const files = CorrespondenceFiles.rawCollection();
-  await files.createIndex({ conversationId: 1 });
-  await files.createIndex({ createdBy: 1, status: 1 });
 }
 
 let indexesReady: Promise<void> | null = null;

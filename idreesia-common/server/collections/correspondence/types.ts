@@ -16,17 +16,18 @@ interface Stamped {
   updatedBy?: string;
 }
 
-export interface CorrespondenceInboxDocument extends Stamped {
-  name: string;
-  description?: string;
-  state: ConversationStateValue;
-}
-
 export interface CorrespondenceIssueCategoryDocument extends Stamped {
   name: string;
   description?: string;
   isActive: boolean;
   questionnaireIds: string[];
+}
+
+export interface CorrespondenceLibraryResponseDocument extends Stamped {
+  name: string;
+  text: string;
+  issueCategoryId?: string;
+  isActive: boolean;
 }
 
 export interface CorrespondenceCustomerDocument extends Stamped {
@@ -101,17 +102,6 @@ export interface CorrespondenceEntryDocument {
   details?: Record<string, unknown>;
   createdAt: Date;
   createdBy?: string;
-}
-
-export interface CorrespondenceFileDocument extends Stamped {
-  conversationId?: string;
-  entryId?: string;
-  fileName: string;
-  mimeType: string;
-  size: number;
-  fileKey: string;
-  status: string;
-  uploadExpiresAt?: Date;
 }
 
 export interface CorrespondenceCounterDocument {

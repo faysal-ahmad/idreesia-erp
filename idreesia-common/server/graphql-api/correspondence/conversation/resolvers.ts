@@ -1,8 +1,6 @@
 import {
-  addMessage,
-  addNote,
+  addNotes,
   addResponse,
-  changeConversationCategory,
   closeConversation,
   completeFollowUp,
   declineInformationRequest,
@@ -18,11 +16,9 @@ import {
   reopenConversation,
   requestInformation,
   returnResponse,
-  searchInboxConversations,
   searchConversations,
-  setFollowUpRequired,
+  searchConversationsInState,
   type CallInput,
-  type MessageInput,
   type ConversationActionInput,
   type ConversationFilter,
 } from 'meteor/idreesia-common/server/business-logic/correspondence';
@@ -34,7 +30,13 @@ interface Loader<T> {
 
 interface ResolverContext {
   user: { _id: string };
-  loaders: { correspondence: { customers: Loader<unknown>; issueCategories: Loader<unknown> } };
+  loaders: {
+    correspondence: {
+      conversationCounts: Loader<number>;
+      customers: Loader<unknown>;
+      issueCategories: Loader<unknown>;
+    };
+  };
 }
 
 /** A mutation that passes its arguments on, and only says that it was done. */
@@ -52,6 +54,11 @@ export default {
       _args: unknown,
       { loaders }: ResolverContext
     ) => loaders.correspondence.customers.load(customerId),
+    otherConversationCount: async (
+      { customerId }: CorrespondenceConversationDocument,
+      _args: unknown,
+      { loaders }: ResolverContext
+    ) => Math.max(((await loaders.correspondence.conversationCounts.load(customerId)) ?? 0) - 1, 0),
     issueCategory: async (
       { issueCategoryId }: CorrespondenceConversationDocument,
       _args: unknown,
@@ -64,10 +71,10 @@ export default {
       _obj: unknown,
       { filter }: { filter?: (ConversationFilter & { states?: string[] | null }) | null }
     ) => searchConversations(filter ?? {}),
-    pagedCorrespondenceInboxConversations: async (
+    pagedCorrespondenceConversationsInState: async (
       _obj: unknown,
-      { inboxId, filter }: { inboxId: string; filter?: ConversationFilter | null }
-    ) => searchInboxConversations({ ...filter, inboxId }),
+      { state, filter }: { state: string; filter?: ConversationFilter | null }
+    ) => searchConversationsInState({ ...filter, state }),
     correspondenceConversationById: async (_obj: unknown, { _id }: { _id: string }) =>
       getConversation(_id),
     correspondenceCustomerConversations: async (
@@ -88,26 +95,17 @@ export default {
   Mutation: {
     logCorrespondenceCall: async (_obj: unknown, input: CallInput, { user }: ResolverContext) =>
       logCall(input, user),
-    addCorrespondenceMessage: done(
-      ({ conversationId, message }: { conversationId: string; message: MessageInput }, user) =>
-        addMessage(conversationId, message, user)
-    ),
-    addCorrespondenceNote: done(
-      ({ conversationId, text }: { conversationId: string; text: string }, user) =>
-        addNote(conversationId, text, user)
-    ),
     closeCorrespondenceConversation: done((args: ConversationActionInput, user) =>
       closeConversation(args, { type: 'user', user })
     ),
     recordCorrespondenceCallerFollowUp: done(recordCallerFollowUp),
-    changeCorrespondenceConversationCategory: done(changeConversationCategory),
+    addCorrespondenceNotes: done(addNotes),
     requestCorrespondenceInformation: done(requestInformation),
     provideCorrespondenceInformation: done(provideInformation),
     declineCorrespondenceInformationRequest: done(declineInformationRequest),
     addCorrespondenceResponse: done(addResponse),
     returnCorrespondenceResponse: done(returnResponse),
     deliverCorrespondenceResponse: done(deliverResponse),
-    setCorrespondenceFollowUpRequired: done(setFollowUpRequired),
     completeCorrespondenceFollowUp: done(completeFollowUp),
     reopenCorrespondenceConversation: done(reopenConversation),
   },

@@ -1,4 +1,5 @@
 import {
+  CONVERSATION_STATES,
   ConversationState,
   type ConversationStateValue,
 } from 'meteor/idreesia-common/constants/correspondence';
@@ -10,13 +11,15 @@ import {
 import { escapeRegExp } from 'meteor/idreesia-common/utilities/lodash';
 import { toMobileSearchDigits } from 'meteor/idreesia-common/utilities/mobile-number';
 
-import { getInbox } from './inboxes';
-import { parseDate } from './internal';
+import { correspondenceError, parseDate } from './internal';
 
-/* The lists of conversations: all of them, and those of an inbox. */
+/* The lists of conversations: all of them, and those in one state. */
 
 export interface ConversationFilter {
-  /** Conversation number, person's name, phone number or CNIC, or text of the conversation. */
+  /**
+   * Conversation number, person's name, phone number or CNIC. Among all conversations also
+   * text of the conversation.
+   */
   searchText?: string | null;
   issueCategoryIds?: string[] | null;
   /** Dates are on or after / before. */
@@ -49,10 +52,19 @@ const cnicPattern = (text: string) => {
   return /^\d{4,13}$/.test(digits) ? { $regex: digits.split('').join('-?') } : null;
 };
 
+/** The text as part of an entry's text, also where a message has it escaped as Markdown. */
+const entryPattern = (text: string) => ({
+  $regex: [...text]
+    .map(char => (/[!-/:-@[-`{-~]/.test(char) ? `\\\\?${escapeRegExp(char)}` : escapeRegExp(char)))
+    .join(''),
+  $options: 'i',
+});
+
 async function findPage(
   states: ConversationStateValue[],
   filter: ConversationFilter,
-  sort: Record<string, 1 | -1>
+  sort: Record<string, 1 | -1>,
+  { searchEntries }: { searchEntries: boolean }
 ) {
   const pageIndex = Math.max(toInt(filter.pageIndex, 0), 0);
   const pageSize = Math.min(Math.max(toInt(filter.pageSize, 20), 1), 100);
@@ -71,7 +83,7 @@ async function findPage(
     const pattern = { $regex: escapeRegExp(text), $options: 'i' };
     const digits = toMobileSearchDigits(text);
     const cnicNumber = cnicPattern(text);
-    // Only the people and messages of the conversations being searched.
+    // Only the people and entries of the conversations being searched.
     const candidates = await CorrespondenceConversations.find(selector, {
       fields: { customerId: 1 },
     }).fetchAsync();
@@ -88,10 +100,12 @@ async function findPage(
       },
       { fields: { _id: 1 } }
     ).fetchAsync();
-    const conversationIds = await CorrespondenceEntries.rawCollection().distinct('conversationId', {
-      conversationId: { $in: candidates.map(conversation => conversation._id as string) },
-      text: pattern,
-    });
+    const conversationIds = searchEntries
+      ? await CorrespondenceEntries.rawCollection().distinct('conversationId', {
+          conversationId: { $in: candidates.map(conversation => conversation._id as string) },
+          text: entryPattern(text),
+        })
+      : [];
     selector = {
       ...selector,
       $or: [
@@ -118,22 +132,28 @@ export const searchConversations = ({
   states,
   ...filter
 }: ConversationFilter & { states?: string[] | null }) =>
-  findPage((states ?? []) as ConversationStateValue[], filter, { lastActivityAt: -1 });
-
-/**
- * The conversations in an inbox: those in its state. The one waiting longest first;
- * for followups, the one due first.
- */
-export async function searchInboxConversations({
-  inboxId,
-  ...filter
-}: ConversationFilter & { inboxId: string }) {
-  const { state } = await getInbox(inboxId);
-  // One from before inboxes had states.
-  if (!state) return { data: [], totalResults: 0 };
-  return findPage(
-    [state],
+  findPage(
+    (states ?? []) as ConversationStateValue[],
     filter,
-    state === ConversationState.PENDING_FOLLOWUP ? { followUpDate: 1 } : { stateSince: 1 }
+    { lastActivityAt: -1 },
+    { searchEntries: true }
   );
+
+const STATE_ORDER: Partial<Record<ConversationStateValue, Record<string, 1 | -1>>> = {
+  // Due first.
+  [ConversationState.PENDING_FOLLOWUP]: { followUpDate: 1 },
+  // Closed last.
+  [ConversationState.CLOSED]: { closedAt: -1 },
+};
+
+/** The conversations in one state, for working through: the one waiting longest first. */
+export async function searchConversationsInState({
+  state,
+  ...filter
+}: ConversationFilter & { state: string }) {
+  const known = CONVERSATION_STATES.find(item => item === state);
+  if (!known) throw correspondenceError('BAD_USER_INPUT', 'There is no such state.');
+  return findPage([known], filter, STATE_ORDER[known] ?? { stateSince: 1 }, {
+    searchEntries: false,
+  });
 }

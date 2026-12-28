@@ -17,7 +17,6 @@ const useCorrespondenceAccess = () => {
     canViewConversations:
       has(Permissions.CORRESPONDENCE_VIEW_CONVERSATIONS) || canManageConversations,
     canManageConversations,
-    canManageInboxes: has(Permissions.CORRESPONDENCE_MANAGE_INBOXES),
     canViewSetupData: has(Permissions.CORRESPONDENCE_VIEW_SETUP_DATA) || canManageSetupData,
     canManageSetupData,
     canViewPermissions:

@@ -1,24 +1,16 @@
 import gql from 'graphql-tag';
 import type { TypedDocumentNode } from '@apollo/client';
 import type {
-  AddCorrespondenceMessageMutation,
-  AddCorrespondenceMessageMutationVariables,
-  AddCorrespondenceNoteMutation,
-  AddCorrespondenceNoteMutationVariables,
+  AddCorrespondenceNotesMutation,
+  AddCorrespondenceNotesMutationVariables,
   AddCorrespondenceResponseMutation,
   AddCorrespondenceResponseMutationVariables,
-  ChangeCorrespondenceConversationCategoryMutation,
-  ChangeCorrespondenceConversationCategoryMutationVariables,
   CloseCorrespondenceConversationMutation,
   CloseCorrespondenceConversationMutationVariables,
-  CompleteCorrespondenceFileUploadMutation,
-  CompleteCorrespondenceFileUploadMutationVariables,
   CompleteCorrespondenceFollowUpMutation,
   CompleteCorrespondenceFollowUpMutationVariables,
   CorrespondenceCustomerConversationsQuery,
   CorrespondenceCustomerConversationsQueryVariables,
-  CorrespondenceFileDownloadQuery,
-  CorrespondenceFileDownloadQueryVariables,
   CorrespondenceQuestionnaireOptionsQuery,
   CorrespondenceQuestionnaireOptionsQueryVariables,
   CorrespondenceRequestedQuestionnairesQuery,
@@ -27,16 +19,12 @@ import type {
   CorrespondenceConversationQueryVariables,
   CorrespondenceConversationTimelineQuery,
   CorrespondenceConversationTimelineQueryVariables,
-  CreateCorrespondenceFileUploadMutation,
-  CreateCorrespondenceFileUploadMutationVariables,
   DeclineCorrespondenceInformationRequestMutation,
   DeclineCorrespondenceInformationRequestMutationVariables,
   DeliverCorrespondenceResponseMutation,
   DeliverCorrespondenceResponseMutationVariables,
-  DiscardCorrespondenceFileUploadMutation,
-  DiscardCorrespondenceFileUploadMutationVariables,
-  PagedCorrespondenceInboxConversationsQuery,
-  PagedCorrespondenceInboxConversationsQueryVariables,
+  PagedCorrespondenceConversationsInStateQuery,
+  PagedCorrespondenceConversationsInStateQueryVariables,
   PagedCorrespondenceConversationsQuery,
   PagedCorrespondenceConversationsQueryVariables,
   ProvideCorrespondenceInformationMutation,
@@ -49,8 +37,6 @@ import type {
   RequestCorrespondenceInformationMutationVariables,
   ReturnCorrespondenceResponseMutation,
   ReturnCorrespondenceResponseMutationVariables,
-  SetCorrespondenceFollowUpRequiredMutation,
-  SetCorrespondenceFollowUpRequiredMutationVariables,
   UpdateCorrespondenceCustomerMutation,
   UpdateCorrespondenceCustomerMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
@@ -112,6 +98,7 @@ export const CORRESPONDENCE_CUSTOMER_CONVERSATIONS: TypedDocumentNode<
       state
       startedAt
       lastActivityAt
+      callerFollowedUpAt
       issueCategoryId
       issueCategory {
         _id
@@ -136,6 +123,7 @@ export const PAGED_CORRESPONDENCE_CONVERSATIONS: TypedDocumentNode<
         lastActivityAt
         callerFollowedUpAt
         followUpDate
+        otherConversationCount
         customer {
           _id
           name
@@ -151,15 +139,15 @@ export const PAGED_CORRESPONDENCE_CONVERSATIONS: TypedDocumentNode<
   }
 `;
 
-export const PAGED_CORRESPONDENCE_INBOX_CONVERSATIONS: TypedDocumentNode<
-  PagedCorrespondenceInboxConversationsQuery,
-  PagedCorrespondenceInboxConversationsQueryVariables
+export const PAGED_CORRESPONDENCE_CONVERSATIONS_IN_STATE: TypedDocumentNode<
+  PagedCorrespondenceConversationsInStateQuery,
+  PagedCorrespondenceConversationsInStateQueryVariables
 > = gql`
-  query pagedCorrespondenceInboxConversations(
-    $inboxId: String!
+  query pagedCorrespondenceConversationsInState(
+    $state: String!
     $filter: CorrespondenceConversationFilter
   ) {
-    pagedCorrespondenceInboxConversations(inboxId: $inboxId, filter: $filter) {
+    pagedCorrespondenceConversationsInState(state: $state, filter: $filter) {
       totalResults
       data {
         _id
@@ -199,20 +187,35 @@ export const RECORD_CORRESPONDENCE_CALLER_FOLLOW_UP: TypedDocumentNode<
   }
 `;
 
+export const ADD_CORRESPONDENCE_NOTES: TypedDocumentNode<
+  AddCorrespondenceNotesMutation,
+  AddCorrespondenceNotesMutationVariables
+> = gql`
+  mutation addCorrespondenceNotes(
+    $conversationId: String!
+    $notes: String!
+  ) {
+    addCorrespondenceNotes(
+      conversationId: $conversationId
+      notes: $notes
+    )
+  }
+`;
+
 export const ADD_CORRESPONDENCE_RESPONSE: TypedDocumentNode<
   AddCorrespondenceResponseMutation,
   AddCorrespondenceResponseMutationVariables
 > = gql`
   mutation addCorrespondenceResponse(
     $conversationId: String!
-    $text: String
-    $fileIds: [String!]
+    $text: String!
+    $followUpAfter: CorrespondenceFollowUpAfterInput
     $version: Int!
   ) {
     addCorrespondenceResponse(
       conversationId: $conversationId
       text: $text
-      fileIds: $fileIds
+      followUpAfter: $followUpAfter
       version: $version
     )
   }
@@ -252,21 +255,6 @@ export const DELIVER_CORRESPONDENCE_RESPONSE: TypedDocumentNode<
   }
 `;
 
-export const SET_CORRESPONDENCE_FOLLOW_UP_REQUIRED: TypedDocumentNode<
-  SetCorrespondenceFollowUpRequiredMutation,
-  SetCorrespondenceFollowUpRequiredMutationVariables
-> = gql`
-  mutation setCorrespondenceFollowUpRequired(
-    $conversationId: String!
-    $after: CorrespondenceFollowUpAfterInput
-  ) {
-    setCorrespondenceFollowUpRequired(
-      conversationId: $conversationId
-      after: $after
-    )
-  }
-`;
-
 export const COMPLETE_CORRESPONDENCE_FOLLOW_UP: TypedDocumentNode<
   CompleteCorrespondenceFollowUpMutation,
   CompleteCorrespondenceFollowUpMutationVariables
@@ -301,19 +289,11 @@ export const CORRESPONDENCE_CONVERSATION_TIMELINE: TypedDocumentNode<
       direction
       text
       messageDate
-      files {
-        _id
-        fileName
-        mimeType
-        size
-      }
       actionType
       note
       fromState
       toState
       categoryName
-      fromCategoryName
-      toCategoryName
       questionnaireNames
       followUpAfter {
         count
@@ -359,53 +339,6 @@ export const UPDATE_CORRESPONDENCE_CUSTOMER: TypedDocumentNode<
         answeredAt
       }
     }
-  }
-`;
-
-export const ADD_CORRESPONDENCE_MESSAGE: TypedDocumentNode<
-  AddCorrespondenceMessageMutation,
-  AddCorrespondenceMessageMutationVariables
-> = gql`
-  mutation addCorrespondenceMessage(
-    $conversationId: String!
-    $message: CorrespondenceMessageInput!
-  ) {
-    addCorrespondenceMessage(
-      conversationId: $conversationId
-      message: $message
-    )
-  }
-`;
-
-export const ADD_CORRESPONDENCE_NOTE: TypedDocumentNode<
-  AddCorrespondenceNoteMutation,
-  AddCorrespondenceNoteMutationVariables
-> = gql`
-  mutation addCorrespondenceNote(
-    $conversationId: String!
-    $text: String!
-  ) {
-    addCorrespondenceNote(
-      conversationId: $conversationId
-      text: $text
-    )
-  }
-`;
-
-export const CHANGE_CORRESPONDENCE_CONVERSATION_CATEGORY: TypedDocumentNode<
-  ChangeCorrespondenceConversationCategoryMutation,
-  ChangeCorrespondenceConversationCategoryMutationVariables
-> = gql`
-  mutation changeCorrespondenceConversationCategory(
-    $conversationId: String!
-    $issueCategoryId: String!
-    $version: Int!
-  ) {
-    changeCorrespondenceConversationCategory(
-      conversationId: $conversationId
-      issueCategoryId: $issueCategoryId
-      version: $version
-    )
   }
 `;
 
@@ -530,72 +463,6 @@ export const REOPEN_CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
       conversationId: $conversationId
       note: $note
       version: $version
-    )
-  }
-`;
-
-export const CORRESPONDENCE_FILE_DOWNLOAD: TypedDocumentNode<
-  CorrespondenceFileDownloadQuery,
-  CorrespondenceFileDownloadQueryVariables
-> = gql`
-  query correspondenceFileDownload(
-    $_id: String!
-    $inline: Boolean
-  ) {
-    correspondenceFileDownload(
-      _id: $_id
-      inline: $inline
-    ) {
-      url
-    }
-  }
-`;
-
-export const CREATE_CORRESPONDENCE_FILE_UPLOAD: TypedDocumentNode<
-  CreateCorrespondenceFileUploadMutation,
-  CreateCorrespondenceFileUploadMutationVariables
-> = gql`
-  mutation createCorrespondenceFileUpload(
-    $fileName: String!
-    $mimeType: String!
-    $size: Int!
-  ) {
-    createCorrespondenceFileUpload(
-      fileName: $fileName
-      mimeType: $mimeType
-      size: $size
-    ) {
-      uploadId
-      url
-      contentType
-    }
-  }
-`;
-
-export const COMPLETE_CORRESPONDENCE_FILE_UPLOAD: TypedDocumentNode<
-  CompleteCorrespondenceFileUploadMutation,
-  CompleteCorrespondenceFileUploadMutationVariables
-> = gql`
-  mutation completeCorrespondenceFileUpload(
-    $uploadId: String!
-  ) {
-    completeCorrespondenceFileUpload(
-      uploadId: $uploadId
-    ) {
-      _id
-    }
-  }
-`;
-
-export const DISCARD_CORRESPONDENCE_FILE_UPLOAD: TypedDocumentNode<
-  DiscardCorrespondenceFileUploadMutation,
-  DiscardCorrespondenceFileUploadMutationVariables
-> = gql`
-  mutation discardCorrespondenceFileUpload(
-    $uploadId: String!
-  ) {
-    discardCorrespondenceFileUpload(
-      uploadId: $uploadId
     )
   }
 `;

@@ -1,17 +1,14 @@
 import { Random } from 'meteor/random';
 
 import {
-  CorrespondenceFileStatus,
   MAX_CONVERSATION_MESSAGE_LENGTH,
   MAX_CONVERSATION_NOTE_LENGTH,
-  MESSAGE_DIRECTIONS,
   MessageDirection,
   ConversationActionType,
   ConversationActorType,
   ConversationEntryKind,
   ConversationState,
   ConversationStateNames,
-  type MessageDirectionValue,
   type ConversationActionTypeValue,
   type ConversationStateValue,
 } from 'meteor/idreesia-common/constants/correspondence';
@@ -19,30 +16,20 @@ import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import { Users } from 'meteor/idreesia-common/server/collections/admin';
 import {
   CorrespondenceEntries,
-  CorrespondenceFiles,
   CorrespondenceConversations,
   type CorrespondenceEntryDocument,
   type CorrespondenceConversationDocument,
 } from 'meteor/idreesia-common/server/collections/correspondence';
 import { userNameResolver } from 'meteor/idreesia-common/server/business-logic/hr-common/user-names';
 
-import { attachFiles, cleanFileIds } from './files';
-import {
-  boundedText,
-  correspondenceError,
-  isDuplicateKey,
-  parseDate,
-  type ActingUser,
-} from './internal';
-import { resolveIssueCategories } from './issue-categories';
+import { boundedText, correspondenceError, type ActingUser } from './internal';
 
 /*
  * Conversations: everything between us and one person about one issue
  * category. There is only one for both. When the person gets in touch about it
  * again, it is reopened and continues.
  *
- * A conversation's state says what it is waiting for, and an inbox lists the conversations
- * in its state. Its timeline is made of messages and of the actions taken on
+ * A conversation's state says what it is waiting for. Its timeline is made of messages and of the actions taken on
  * it, and is the full record of how it was handled. So:
  * - every change goes through `recordEntry`, which saves the change and its
  *   entry together, in one transaction;
@@ -143,9 +130,7 @@ type Removable =
   'closedAt' | 'callerFollowedUpAt' | 'informationRequest' | 'followUpAfter' | 'followUpDate';
 
 /** Null removes a value. */
-export type ConversationChanges = Partial<
-  Pick<Conversation, 'issueCategoryId' | 'state' | 'stateSince'>
-> & {
+export type ConversationChanges = Partial<Pick<Conversation, 'state' | 'stateSince'>> & {
   [Key in Removable]?: Conversation[Key] | null;
 };
 
@@ -242,56 +227,24 @@ export async function moveToState(
 // Messages
 // ---------------------------------------------------------------------------
 
-export interface MessageInput {
-  direction: MessageDirectionValue;
-  text?: string | null;
-  /** When it was received or sent; now if left out. */
-  messageDate?: string | number | Date | null;
-  /** Files uploaded beforehand (see files.ts). */
-  fileIds?: string[] | null;
-}
-
-export function cleanMessage(input: MessageInput) {
-  if (!MESSAGE_DIRECTIONS.includes(input.direction)) {
-    throw correspondenceError('BAD_USER_INPUT', 'Say whether the message was received or sent.');
-  }
-  const text = boundedText(input.text, 'The message', MAX_CONVERSATION_MESSAGE_LENGTH);
-  const fileIds = cleanFileIds(input.fileIds);
-  if (!text && !fileIds.length) {
-    throw correspondenceError('BAD_USER_INPUT', 'Enter a message or add a file.');
-  }
-  const messageDate = parseDate(input.messageDate) ?? new Date();
-  // A minute's grace, for a browser clock that runs slightly ahead.
-  if (messageDate.getTime() > Date.now() + 60_000) {
-    throw correspondenceError('BAD_USER_INPUT', "The message date can't be in the future.");
-  }
-  return { direction: input.direction, text, messageDate, fileIds };
+/** Something the person said, as Markdown (see `escapeMarkdown`). */
+export function cleanMessage(messageText: string) {
+  const text = boundedText(messageText, 'The message', MAX_CONVERSATION_MESSAGE_LENGTH);
+  if (!text) throw correspondenceError('BAD_USER_INPUT', 'Enter a message.');
+  return { direction: MessageDirection.RECEIVED, text, messageDate: new Date() };
 }
 
 /** Adds a message to a conversation. Runs in the caller's transaction. */
-export async function recordMessage(
+export const recordMessage = (
   conversation: Conversation,
-  { fileIds, ...message }: ReturnType<typeof cleanMessage>,
+  message: ReturnType<typeof cleanMessage>,
   user: ActingUser
-) {
-  const entryId = await recordEntry(
+) =>
+  recordEntry(
     conversation,
     { kind: ConversationEntryKind.MESSAGE, ...message },
     { type: 'user', user }
   );
-  await attachFiles(fileIds, { conversationId: conversation._id, entryId }, user);
-}
-
-/** Adds a message to an active conversation. Doesn't change its state. */
-export async function addMessage(conversationId: string, input: MessageInput, user: ActingUser) {
-  const message = cleanMessage(input);
-  return runInTransaction(async () => {
-    const conversation = await getConversation(conversationId);
-    requireActive(conversation);
-    await recordMessage(conversation, message, user);
-    return getConversation(conversationId);
-  });
-}
 
 // ---------------------------------------------------------------------------
 // Actions
@@ -307,15 +260,18 @@ export function requireNote(note: string | null | undefined, problem: string): s
   return cleaned;
 }
 
-/** Adds an internal note to an active conversation. */
-export async function addNote(conversationId: string, text: string, user: ActingUser) {
-  const note = requireNote(text, 'Enter a note.');
+/** Adds notes for the team to an active conversation. Doesn't change its state. */
+export async function addNotes(
+  { conversationId, notes }: { conversationId: string; notes: string },
+  user: ActingUser
+) {
+  const note = requireNote(notes, 'Enter the notes.');
   return runInTransaction(async () => {
     const conversation = await getConversation(conversationId);
     requireActive(conversation);
     await recordEntry(
       conversation,
-      { kind: ConversationEntryKind.ACTION, actionType: ConversationActionType.NOTE_ADDED, note },
+      { kind: ConversationEntryKind.ACTION, actionType: ConversationActionType.NOTES_ADDED, note },
       { type: 'user', user }
     );
     return getConversation(conversationId);
@@ -383,8 +339,7 @@ export async function reopenConversation(
 }
 
 /** What the person said when they called, if anything. */
-export const cleanCallText = (text?: string | null) =>
-  text?.trim() ? cleanMessage({ direction: MessageDirection.RECEIVED, text }) : null;
+export const cleanCallText = (text?: string | null) => (text?.trim() ? cleanMessage(text) : null);
 
 /**
  * Records on a conversation that the person called again, with what they said, if
@@ -432,74 +387,15 @@ export async function recordCallerFollowUp(
   });
 }
 
-/**
- * Corrects what a conversation is about, also once it is closed. The person can't
- * already have a conversation about that.
- */
-export async function changeConversationCategory(
-  {
-    conversationId,
-    issueCategoryId,
-    version,
-  }: { conversationId: string; issueCategoryId: string; version: number },
-  user: ActingUser
-) {
-  try {
-    return await runInTransaction(async () => {
-      const conversation = await getUnchangedConversation(conversationId, version);
-      if (conversation.issueCategoryId === issueCategoryId) return conversation;
-      const [from] = await resolveIssueCategories(
-        [conversation.issueCategoryId],
-        [conversation.issueCategoryId]
-      );
-      const [to] = await resolveIssueCategories([issueCategoryId]);
-      const existing = await CorrespondenceConversations.findOneAsync({
-        customerId: conversation.customerId,
-        issueCategoryId,
-      });
-      if (existing) {
-        throw correspondenceError(
-          'CONFLICT',
-          `This person already has a conversation about ${to.name} (${existing.conversationNumber}). Record it there, and close this one with a note.`
-        );
-      }
-      await recordEntry(
-        conversation,
-        {
-          kind: ConversationEntryKind.ACTION,
-          actionType: ConversationActionType.CATEGORY_CHANGED,
-          details: {
-            fromCategoryId: from._id,
-            fromCategoryName: from.name,
-            toCategoryId: to._id,
-            toCategoryName: to.name,
-          },
-        },
-        { type: 'user', user },
-        { issueCategoryId }
-      );
-      return getConversation(conversationId);
-    });
-  } catch (error) {
-    // A conversation about it was started at the same moment.
-    if (isDuplicateKey(error)) throw changedByOthers();
-    throw error;
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Reading
 // ---------------------------------------------------------------------------
 
-/** The whole timeline, oldest first, with each entry's files and who it is by. */
+/** The whole timeline, oldest first, with who each entry is by. */
 export async function getTimeline(conversationId: string) {
   const entries = await CorrespondenceEntries.find(
     { conversationId },
     { sort: { sequence: 1 } }
-  ).fetchAsync();
-  const files = await CorrespondenceFiles.find(
-    { conversationId, status: CorrespondenceFileStatus.ATTACHED },
-    { sort: { createdAt: 1, _id: 1 } }
   ).fetchAsync();
 
   const userIds = [
@@ -513,6 +409,5 @@ export async function getTimeline(conversationId: string) {
     ...entry,
     ...(entry.details ?? {}),
     createdByName: entry.createdBy ? names.get(entry.createdBy) : undefined,
-    files: files.filter(file => file.entryId === entry._id),
   }));
 }

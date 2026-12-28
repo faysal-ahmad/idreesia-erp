@@ -21,7 +21,7 @@ import {
   Select,
   Space,
 } from 'antd';
-import { message } from '/imports/ui/antd-feedback';
+import { message, modal } from '/imports/ui/antd-feedback';
 
 import {
   FOLLOW_UP_UNITS,
@@ -32,13 +32,15 @@ import {
   ConversationState,
   type FollowUpUnitValue,
 } from 'meteor/idreesia-common/constants/correspondence';
+import { escapeMarkdown } from 'meteor/idreesia-common/utilities/correspondence-questions';
 import type { CorrespondenceConversationQuery } from 'meteor/idreesia-common/types/client-operations';
+import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
 
-import { CORRESPONDENCE_ISSUE_CATEGORIES } from '../common/gql';
-import { scriptClass } from './display';
+import { CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE } from '../common/gql';
+import { scriptClass, startsInUrdu } from './display';
 import {
+  ADD_CORRESPONDENCE_NOTES,
   ADD_CORRESPONDENCE_RESPONSE,
-  CHANGE_CORRESPONDENCE_CONVERSATION_CATEGORY,
   CLOSE_CORRESPONDENCE_CONVERSATION,
   COMPLETE_CORRESPONDENCE_FOLLOW_UP,
   CORRESPONDENCE_QUESTIONNAIRE_OPTIONS,
@@ -48,10 +50,7 @@ import {
   REOPEN_CORRESPONDENCE_CONVERSATION,
   REQUEST_CORRESPONDENCE_INFORMATION,
   RETURN_CORRESPONDENCE_RESPONSE,
-  SET_CORRESPONDENCE_FOLLOW_UP_REQUIRED,
 } from './gql';
-import MessageFilesInput from './message-files-input';
-import useMessageFiles from './use-message-files';
 
 type Conversation = NonNullable<CorrespondenceConversationQuery['correspondenceConversationById']>;
 
@@ -69,7 +68,6 @@ interface Props {
 interface FormValues {
   text?: string;
   note?: string;
-  issueCategoryId?: string;
   questionnaireIds?: string[];
   isRequired?: boolean;
   count?: number;
@@ -85,9 +83,8 @@ type ActionName =
   | 'deliver'
   | 'return'
   | 'follow-up'
-  | 'follow-up-required'
   | 'caller'
-  | 'category'
+  | 'notes'
   | 'close'
   | 'reopen';
 
@@ -103,9 +100,8 @@ const ACTIONS: Record<ActionName, { title: string; okText?: string; done: string
   deliver: { title: 'Response Delivered', okText: 'Confirm', done: 'Response delivered' },
   return: { title: 'Send Back', done: 'Sent back' },
   'follow-up': { title: 'Record Followup', okText: 'Save', done: 'Followup recorded' },
-  'follow-up-required': { title: 'Followup Required', okText: 'Save', done: 'Saved' },
   caller: { title: 'Caller Followed Up', okText: 'Save', done: 'Recorded' },
-  category: { title: 'Change Category', okText: 'Save', done: 'Issue category changed' },
+  notes: { title: 'Add Notes', okText: 'Save', done: 'Notes added' },
   close: { title: 'Close', done: 'Closed' },
   reopen: { title: 'Reopen', done: 'Reopened' },
 };
@@ -115,29 +111,21 @@ const STATE_ACTIONS: Record<string, ActionName[]> = {
   [ConversationState.PENDING_RESPONSE]: [
     'respond',
     'request',
-    'follow-up-required',
     'caller',
-    'category',
+    'notes',
     'close',
   ],
   // Its next step, filling in the questionnaires, has its own page.
-  [ConversationState.INFORMATION_REQUESTED]: [
-    'decline',
-    'follow-up-required',
-    'caller',
-    'category',
-    'close',
-  ],
+  [ConversationState.INFORMATION_REQUESTED]: ['decline', 'caller', 'notes', 'close'],
   [ConversationState.RESPONSE_AVAILABLE]: [
     'deliver',
     'return',
-    'follow-up-required',
     'caller',
-    'category',
+    'notes',
     'close',
   ],
-  [ConversationState.PENDING_FOLLOWUP]: ['follow-up', 'caller', 'category', 'close'],
-  [ConversationState.CLOSED]: ['reopen', 'caller', 'category'],
+  [ConversationState.PENDING_FOLLOWUP]: ['follow-up', 'caller', 'notes', 'close'],
+  [ConversationState.CLOSED]: ['reopen', 'caller'],
 };
 
 const ICONS: Partial<Record<ActionName, React.ReactNode>> = {
@@ -151,6 +139,7 @@ const NOTE_LABELS: Partial<Record<ActionName, string>> = {
   decline: 'Reason',
   return: 'What to change',
   'follow-up': 'Followup notes',
+  notes: 'Notes',
 };
 
 /** The state's next step as a button, and the rest in a menu, each with its dialog. */
@@ -162,38 +151,39 @@ const ConversationActions = ({
   onFill,
 }: Props) => {
   const { _id: conversationId, version, state, followUpAfter, informationRequest } = conversation;
+  const currentCategoryId = conversation.issueCategory?._id;
   const [form] = Form.useForm<FormValues>();
   const text = Form.useWatch('text', form);
+  const note = Form.useWatch('note', form);
   const isRequired = Form.useWatch('isRequired', form);
   const isClosing = Form.useWatch('isClosing', form);
-  const messageFiles = useMessageFiles();
   const [action, setAction] = useState<ActionName | null>(null);
   // Apart from the action, so that the dialog keeps its content while it closes.
   const [isOpen, setIsOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   // The action whose dialog was cancelled: what was typed is still there.
   const draftOf = useRef<ActionName | null>(null);
-  const { data: categoriesData } = useQuery(CORRESPONDENCE_ISSUE_CATEGORIES, {
-    skip: action !== 'category',
-    fetchPolicy: 'cache-and-network',
-  });
   const { data: optionsData, loading: optionsLoading } = useQuery(
     CORRESPONDENCE_QUESTIONNAIRE_OPTIONS,
     { skip: action !== 'request', fetchPolicy: 'cache-and-network' }
   );
+  const { data: libraryData } = useQuery(CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE, {
+    skip: action !== 'respond' || !currentCategoryId,
+    variables: { issueCategoryId: currentCategoryId ?? '' },
+    fetchPolicy: 'cache-and-network',
+  });
+  const libraryResponses = libraryData?.correspondenceLibraryResponsesToUse ?? [];
   const [respond] = useMutation(ADD_CORRESPONDENCE_RESPONSE);
   const [requestInformation] = useMutation(REQUEST_CORRESPONDENCE_INFORMATION);
   const [decline] = useMutation(DECLINE_CORRESPONDENCE_INFORMATION_REQUEST);
   const [deliver] = useMutation(DELIVER_CORRESPONDENCE_RESPONSE);
   const [returnResponse] = useMutation(RETURN_CORRESPONDENCE_RESPONSE);
   const [completeFollowUp] = useMutation(COMPLETE_CORRESPONDENCE_FOLLOW_UP);
-  const [setFollowUpRequired] = useMutation(SET_CORRESPONDENCE_FOLLOW_UP_REQUIRED);
   const [recordCaller] = useMutation(RECORD_CORRESPONDENCE_CALLER_FOLLOW_UP);
-  const [changeCategory] = useMutation(CHANGE_CORRESPONDENCE_CONVERSATION_CATEGORY);
+  const [addNotes] = useMutation(ADD_CORRESPONDENCE_NOTES);
   const [close] = useMutation(CLOSE_CORRESPONDENCE_CONVERSATION);
   const [reopen] = useMutation(REOPEN_CORRESPONDENCE_CONVERSATION);
 
-  const currentCategoryId = conversation.issueCategory?._id;
   const isInformationRequested = state === ConversationState.INFORMATION_REQUESTED;
   const names = STATE_ACTIONS[state] ?? [];
   const mainAction = isInformationRequested ? undefined : names[0];
@@ -202,17 +192,33 @@ const ConversationActions = ({
     if (draftOf.current !== name) {
       form.resetFields();
       form.setFieldsValue({
-        issueCategoryId: currentCategoryId,
-        isRequired: true,
+        // Kept from a response that was sent back.
+        isRequired: !!followUpAfter,
         count: followUpAfter?.count ?? 1,
         unit: (followUpAfter?.unit as FollowUpUnitValue | undefined) ?? FollowUpUnit.WEEK,
         isClosing: false,
       });
-      messageFiles.reset();
     }
     draftOf.current = name;
     setAction(name);
     setIsOpen(true);
+  };
+
+  /** Copies it into the response, to change it from there. */
+  const pickFromLibrary = (responseId: string | null) => {
+    const picked = libraryResponses.find(response => response._id === responseId);
+    if (!picked) return;
+    const use = () => form.setFieldsValue({ text: picked.text });
+    if (!form.getFieldValue('text')?.trim()) {
+      use();
+      return;
+    }
+    modal.confirm({
+      title: `Replace the response with "${picked.name}"?`,
+      content: 'What is in the box now will be lost.',
+      okText: 'Replace',
+      onOk: use,
+    });
   };
 
   /** Saves it, and returns whether the state changed. */
@@ -222,7 +228,15 @@ const ConversationActions = ({
     switch (name) {
       case 'respond':
         await respond({
-          variables: { conversationId, text: values.text, fileIds: messageFiles.fileIds, version },
+          variables: {
+            conversationId,
+            text: values.text ?? '',
+            followUpAfter:
+              values.isRequired && values.count && values.unit
+                ? { count: values.count, unit: values.unit }
+                : null,
+            version,
+          },
         });
         return true;
       case 'request':
@@ -253,24 +267,13 @@ const ConversationActions = ({
           },
         });
         return !!values.isClosing;
-      case 'follow-up-required':
-        await setFollowUpRequired({
-          variables: {
-            conversationId,
-            after:
-              values.isRequired && values.count && values.unit
-                ? { count: values.count, unit: values.unit }
-                : null,
-          },
-        });
-        return false;
       case 'caller':
-        await recordCaller({ variables: { conversationId, text: values.text?.trim() || null } });
-        return state === ConversationState.PENDING_FOLLOWUP || state === ConversationState.CLOSED;
-      case 'category':
-        await changeCategory({
-          variables: { conversationId, issueCategoryId: values.issueCategoryId ?? '', version },
+        await recordCaller({
+          variables: { conversationId, text: escapeMarkdown(values.text?.trim() ?? '') || null },
         });
+        return state === ConversationState.PENDING_FOLLOWUP || state === ConversationState.CLOSED;
+      case 'notes':
+        await addNotes({ variables: { conversationId, notes: reason } });
         return false;
       case 'close':
         await close({ variables });
@@ -287,10 +290,6 @@ const ConversationActions = ({
     try {
       values = await form.validateFields();
     } catch {
-      return;
-    }
-    if (action === 'respond' && !values.text?.trim() && !messageFiles.fileIds.length) {
-      message.error('Please enter the response, or add a file.', 5);
       return;
     }
     setSaving(true);
@@ -333,7 +332,8 @@ const ConversationActions = ({
   };
 
   const description = describe();
-  const isNoteRequired = action === 'decline' || action === 'return' || action === 'follow-up';
+  const isNoteRequired =
+    action === 'decline' || action === 'return' || action === 'follow-up' || action === 'notes';
   const hasNote =
     isNoteRequired ||
     action === 'request' ||
@@ -370,9 +370,8 @@ const ConversationActions = ({
       <Modal
         title={action ? `${ACTIONS[action].title}: ${conversation.issueCategory?.name}` : ''}
         open={isOpen}
-        width={action === 'respond' ? 640 : undefined}
+        width={action === 'respond' ? 760 : undefined}
         okText={action ? (ACTIONS[action].okText ?? ACTIONS[action].title) : 'Save'}
-        okButtonProps={{ disabled: action === 'respond' && messageFiles.uploading }}
         confirmLoading={saving}
         onOk={handleOk}
         onCancel={() => setIsOpen(false)}
@@ -382,18 +381,84 @@ const ConversationActions = ({
           {description ? <p>{description}</p> : null}
           {action === 'respond' ? (
             <>
-              <Form.Item name="text" label="Response">
-                <Input.TextArea
-                  dir="auto"
-                  className={scriptClass(text)}
+              {libraryResponses.length ? (
+                <Form.Item label="Response library">
+                  <Select
+                    aria-label="Response library"
+                    showSearch={{
+                      filterOption: (input, option) =>
+                        !!option?.search.includes(input.trim().toLowerCase()),
+                    }}
+                    value={null}
+                    placeholder="Start from a response in the library"
+                    options={libraryResponses.map(response => ({
+                      value: response._id,
+                      label: response.name,
+                      search: `${response.name}\n${response.text}`.toLowerCase(),
+                      excerpt: response.text.replace(/[\\*#>`|~]/g, '').slice(0, 100),
+                    }))}
+                    optionRender={({ data }) => (
+                      <>
+                        <div dir="auto">{data.label}</div>
+                        <div
+                          dir="auto"
+                          className={`correspondence-meta correspondence-excerpt ${scriptClass(data.excerpt)}`}
+                        >
+                          {data.excerpt}
+                        </div>
+                      </>
+                    )}
+                    onChange={pickFromLibrary}
+                  />
+                </Form.Item>
+              ) : null}
+              <Form.Item
+                name="text"
+                label="Response"
+                rules={[
+                  { required: true, whitespace: true, message: 'Please enter the response.' },
+                ]}
+              >
+                <MarkdownEditor
+                  className="correspondence-response-editor"
                   placeholder="What to tell the person"
-                  autoSize={{ minRows: 5, maxRows: 14 }}
-                  maxLength={MAX_CONVERSATION_MESSAGE_LENGTH}
+                  minHeight={140}
+                  rtl={startsInUrdu(text)}
                 />
               </Form.Item>
-              <Form.Item>
-                <MessageFilesInput messageFiles={messageFiles} />
+              <Form.Item name="isRequired" label="After the response is delivered">
+                <Radio.Group
+                  options={[
+                    { value: false, label: 'No followup required' },
+                    { value: true, label: 'Followup required' },
+                  ]}
+                />
               </Form.Item>
+              {isRequired ? (
+                <Form.Item label="How long after the delivery" required>
+                  <Space>
+                    <Form.Item
+                      name="count"
+                      noStyle
+                      rules={[{ required: true, message: 'Please enter a number.' }]}
+                    >
+                      <InputNumber
+                        aria-label="Number"
+                        min={1}
+                        max={MAX_FOLLOW_UP_COUNT}
+                        precision={0}
+                      />
+                    </Form.Item>
+                    <Form.Item name="unit" noStyle>
+                      <Select
+                        aria-label="Unit"
+                        style={{ width: 120 }}
+                        options={FOLLOW_UP_UNITS.map(unit => ({ value: unit, label: `${unit}s` }))}
+                      />
+                    </Form.Item>
+                  </Space>
+                </Form.Item>
+              ) : null}
             </>
           ) : null}
           {action === 'request' ? (
@@ -437,43 +502,6 @@ const ConversationActions = ({
               />
             </Form.Item>
           ) : null}
-          {action === 'follow-up-required' ? (
-            <>
-              <Form.Item name="isRequired">
-                <Radio.Group
-                  options={[
-                    { value: true, label: 'Follow up with the person' },
-                    { value: false, label: 'No followup required' },
-                  ]}
-                />
-              </Form.Item>
-              {isRequired ? (
-                <Form.Item label="How long after the response is delivered" required>
-                  <Space>
-                    <Form.Item
-                      name="count"
-                      noStyle
-                      rules={[{ required: true, message: 'Please enter a number.' }]}
-                    >
-                      <InputNumber
-                        aria-label="Number"
-                        min={1}
-                        max={MAX_FOLLOW_UP_COUNT}
-                        precision={0}
-                      />
-                    </Form.Item>
-                    <Form.Item name="unit" noStyle>
-                      <Select
-                        aria-label="Unit"
-                        style={{ width: 120 }}
-                        options={FOLLOW_UP_UNITS.map(unit => ({ value: unit, label: `${unit}s` }))}
-                      />
-                    </Form.Item>
-                  </Space>
-                </Form.Item>
-              ) : null}
-            </>
-          ) : null}
           {hasNote ? (
             <Form.Item
               name="note"
@@ -484,7 +512,12 @@ const ConversationActions = ({
                   : []
               }
             >
-              <Input.TextArea dir="auto" rows={3} maxLength={MAX_CONVERSATION_NOTE_LENGTH} />
+              <Input.TextArea
+                dir="auto"
+                className={scriptClass(note)}
+                rows={action === 'notes' ? 5 : 3}
+                maxLength={MAX_CONVERSATION_NOTE_LENGTH}
+              />
             </Form.Item>
           ) : null}
           {action === 'follow-up' ? (
@@ -511,22 +544,6 @@ const ConversationActions = ({
                 </Form.Item>
               )}
             </>
-          ) : null}
-          {action === 'category' ? (
-            <Form.Item
-              name="issueCategoryId"
-              label="What this is about"
-              rules={[{ required: true, message: 'Please pick an issue category.' }]}
-            >
-              <Select
-                showSearch
-                optionFilterProp="label"
-                options={(categoriesData?.correspondenceIssueCategories ?? [])
-                  // An inactive category can stay, but not be picked.
-                  .filter(category => category.isActive || category._id === currentCategoryId)
-                  .map(category => ({ value: category._id, label: category.name }))}
-              />
-            </Form.Item>
           ) : null}
         </Form>
       </Modal>

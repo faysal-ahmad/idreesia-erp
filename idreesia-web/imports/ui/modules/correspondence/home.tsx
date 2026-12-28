@@ -8,15 +8,13 @@ import { useBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 import useCorrespondenceAccess from './common/use-correspondence-access';
 import { default as paths } from './submodule-paths';
 
-/** Opens the first page in the sidebar that the user has access to. */
+/** Opens the first list in the sidebar that the user has access to. */
 const Home = () => {
   useBreadcrumbs([ModuleNames.correspondence]);
-  const { canViewConversations, canManageInboxes, canViewSetupData, canViewPermissions } =
-    useCorrespondenceAccess();
+  const { canViewConversations, canViewSetupData, canViewPermissions } = useCorrespondenceAccess();
 
   if (canViewConversations) return <Redirect to={paths.conversationsPath} />;
   if (canViewSetupData) return <Redirect to={paths.issueCategoriesPath} />;
-  if (canManageInboxes) return <Redirect to={paths.manageInboxesPath} />;
   if (canViewPermissions) return <Redirect to={paths.permissionsPath} />;
   return <Empty description="You don't have access to any page here." />;
 };

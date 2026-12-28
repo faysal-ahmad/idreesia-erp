@@ -632,10 +632,6 @@ export const CorrespondencePermissionsData: PermissionNode = {
       key: 'module-correspondence-administration',
       children: [
         {
-          title: 'Manage Inboxes',
-          key: PermissionConstants.CORRESPONDENCE_MANAGE_INBOXES,
-        },
-        {
           title: 'View Correspondence Permissions',
           key: PermissionConstants.CORRESPONDENCE_VIEW_PERMISSIONS,
         },

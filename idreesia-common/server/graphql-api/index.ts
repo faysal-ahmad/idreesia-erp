@@ -190,18 +190,16 @@ import StoreOrderSchema from './stores/purchasing/store-order/store-order';
 import StoreOrderResolvers from './stores/purchasing/store-order/resolvers';
 import StoreReceiptSchema from './stores/purchasing/store-receipt/store-receipt';
 import StoreReceiptResolvers from './stores/purchasing/store-receipt/resolvers';
-import CorrespondenceInboxSchema from './correspondence/inbox/inbox';
-import CorrespondenceInboxResolvers from './correspondence/inbox/resolvers';
 import CorrespondenceIssueCategorySchema from './correspondence/issue-category/issue-category';
 import CorrespondenceIssueCategoryResolvers from './correspondence/issue-category/resolvers';
 import CorrespondenceQuestionnaireSchema from './correspondence/questionnaire/questionnaire';
 import CorrespondenceQuestionnaireResolvers from './correspondence/questionnaire/resolvers';
+import CorrespondenceLibraryResponseSchema from './correspondence/library-response/library-response';
+import CorrespondenceLibraryResponseResolvers from './correspondence/library-response/resolvers';
 import CorrespondenceCustomerSchema from './correspondence/customer/customer';
 import CorrespondenceCustomerResolvers from './correspondence/customer/resolvers';
 import CorrespondenceConversationSchema from './correspondence/conversation/conversation';
 import CorrespondenceConversationResolvers from './correspondence/conversation/resolvers';
-import CorrespondenceFileSchema from './correspondence/file/file';
-import CorrespondenceFileResolvers from './correspondence/file/resolvers';
 import CorrespondencePermissionSchema from './correspondence/permission/permission';
 import CorrespondencePermissionResolvers from './correspondence/permission/resolvers';
 import CorrespondenceUserGroupSchema from './correspondence/user-group/user-group';
@@ -495,12 +493,11 @@ const typeDefs = [
   SecurityQmsDashboardSchema,
   SecurityEventIncidentReportSchema,
 
-  CorrespondenceInboxSchema,
   CorrespondenceIssueCategorySchema,
   CorrespondenceQuestionnaireSchema,
+  CorrespondenceLibraryResponseSchema,
   CorrespondenceCustomerSchema,
   CorrespondenceConversationSchema,
-  CorrespondenceFileSchema,
   CorrespondencePermissionSchema,
   CorrespondenceUserGroupSchema,
 
@@ -670,12 +667,11 @@ const resolvers = merge(
   SecurityQmsDashboardResolvers,
   SecurityEventIncidentReportResolvers,
 
-  CorrespondenceInboxResolvers,
   CorrespondenceIssueCategoryResolvers,
   CorrespondenceQuestionnaireResolvers,
+  CorrespondenceLibraryResponseResolvers,
   CorrespondenceCustomerResolvers,
   CorrespondenceConversationResolvers,
-  CorrespondenceFileResolvers,
   CorrespondencePermissionResolvers,
   CorrespondenceUserGroupResolvers,
 

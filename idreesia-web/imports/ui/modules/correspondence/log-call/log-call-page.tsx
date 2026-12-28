@@ -53,6 +53,7 @@ const CallSteps = ({ person, step, onStep, onLogged }: CallStepsProps) => {
           person={person}
           conversations={conversations}
           categoryIds={categoryIds}
+          onAddCategory={categoryId => setCategoryIds(current => [...current, categoryId])}
           onBack={() => onStep(CATEGORIES)}
           onRefused={() => {
             refetch().catch(() => undefined);
@@ -69,7 +70,7 @@ const LogCallPage = ({ history }: RouteComponentProps) => {
   const { canManageConversations } = useCorrespondenceAccess();
   const [step, setStep] = useState(PERSON);
   const [person, setPerson] = useState<Customer | null>(null);
-  useBreadcrumbs([ModuleNames.correspondence, SubModuleNames.conversations, 'Log a Call']);
+  useBreadcrumbs([ModuleNames.correspondence, SubModuleNames.logCall]);
 
   const goToList = () => history.push(paths.conversationsPath);
   const pick = (picked: Customer) => {

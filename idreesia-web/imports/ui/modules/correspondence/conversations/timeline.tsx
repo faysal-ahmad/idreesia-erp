@@ -8,15 +8,16 @@ import {
 } from 'meteor/idreesia-common/constants/correspondence';
 import type { CorrespondenceConversationTimelineQuery } from 'meteor/idreesia-common/types/client-operations';
 
+import MarkdownText from '../common/markdown-text';
 import {
   durationText,
   formatDate,
   formatDateTime,
   formatTime,
+  MessageText,
   PlainText,
   stateName,
 } from './display';
-import FileAttachment from './file-attachment';
 
 export type TimelineEntry = NonNullable<
   CorrespondenceConversationTimelineQuery['correspondenceConversationTimeline']
@@ -41,12 +42,10 @@ const describeAction = (entry: TimelineEntry) => {
       return `${who} closed this`;
     case ConversationActionType.REOPENED:
       return `${who} reopened this`;
-    case ConversationActionType.CATEGORY_CHANGED:
-      return `${who} changed the issue category from ${entry.fromCategoryName} to ${entry.toCategoryName}`;
     case ConversationActionType.CALLER_FOLLOWED_UP:
       return `The caller followed up, recorded by ${who}`;
-    case ConversationActionType.NOTE_ADDED:
-      return `${who} added a note`;
+    case ConversationActionType.NOTES_ADDED:
+      return `${who} added notes`;
     case ConversationActionType.INFORMATION_REQUESTED:
       return `${who} requested information: ${questionnaires}`;
     case ConversationActionType.INFORMATION_PROVIDED:
@@ -54,15 +53,13 @@ const describeAction = (entry: TimelineEntry) => {
     case ConversationActionType.INFORMATION_NOT_PROVIDED:
       return `${who} sent this back without ${questionnaires}`;
     case ConversationActionType.RESPONSE_ADDED:
-      return `${who} added the response`;
+      return entry.followUpAfter
+        ? `${who} added the response, with a followup ${durationText(entry.followUpAfter)} after it is delivered`
+        : `${who} added the response`;
     case ConversationActionType.RESPONSE_RETURNED:
       return `${who} sent the response back`;
     case ConversationActionType.RESPONSE_DELIVERED:
       return `${who} delivered the response`;
-    case ConversationActionType.FOLLOW_UP_SET:
-      return `${who} set a followup for ${entry.followUpAfter ? durationText(entry.followUpAfter) : 'some time'} after the response is delivered`;
-    case ConversationActionType.FOLLOW_UP_REMOVED:
-      return `${who} removed the followup, as none is required`;
     case ConversationActionType.FOLLOW_UP_DONE:
       return `${who} followed up`;
     default:
@@ -91,12 +88,9 @@ const Action = ({ entry }: { entry: TimelineEntry }) => (
         {describeAction(entry)}
         {describeOutcome(entry)} · {formatTime(entry.createdAt)}
       </div>
-      {entry.text || entry.files.length ? (
+      {entry.text ? (
         <div className="correspondence-response">
-          {entry.text ? <PlainText text={entry.text} /> : null}
-          {entry.files.map(file => (
-            <FileAttachment key={file._id} file={file} />
-          ))}
+          <MarkdownText text={entry.text} />
         </div>
       ) : null}
       {entry.note ? <PlainText text={entry.note} className="correspondence-note" /> : null}
@@ -114,10 +108,7 @@ const Message = ({ entry }: { entry: TimelineEntry }) => {
       className={`correspondence-message-row ${isSent ? 'correspondence-message-row-sent' : ''}`}
     >
       <div className="correspondence-message">
-        {entry.text ? <PlainText text={entry.text} /> : null}
-        {entry.files.map(file => (
-          <FileAttachment key={file._id} file={file} />
-        ))}
+        {entry.text ? <MessageText text={entry.text} /> : null}
         <div className="correspondence-message-meta">
           {recordedLate
             ? `${verb} ${formatDateTime(entry.messageDate)} · recorded by ${actorName(entry)}, ${formatDateTime(entry.createdAt)}`

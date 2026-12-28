@@ -5,6 +5,6 @@ export interface ListState {
   listSearch?: string;
 }
 
-/** The list a conversation was opened from, with its filters. */
-export const pathToList = (inboxId: string | undefined, state: unknown) =>
-  `${inboxId ? paths.inboxPath(inboxId) : paths.conversationsPath}${(state as ListState | undefined)?.listSearch ?? ''}`;
+/** The list a conversation was opened from, with its filters: all, or those in one state. */
+export const pathToList = (state: string | undefined, historyState: unknown) =>
+  `${state ? paths.statePath(state) : paths.conversationsPath}${(historyState as ListState | undefined)?.listSearch ?? ''}`;

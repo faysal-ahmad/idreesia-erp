@@ -7,8 +7,8 @@ import {
   Users,
 } from 'meteor/idreesia-common/server/collections/admin';
 import {
-  CorrespondenceInboxes,
   CorrespondenceIssueCategories,
+  CorrespondenceLibraryResponses,
   CorrespondenceQuestionnaires,
 } from 'meteor/idreesia-common/server/collections/correspondence';
 
@@ -25,15 +25,15 @@ Migrations.add({
   version: 33,
   name: 'Create the Correspondence indexes; remove the old inbox permissions',
   async up() {
-    await CorrespondenceInboxes.rawCollection().createIndex(
-      { name: 1 },
-      { unique: true, collation: CASE_INSENSITIVE }
-    );
     await CorrespondenceIssueCategories.rawCollection().createIndex(
       { name: 1 },
       { unique: true, collation: CASE_INSENSITIVE }
     );
     await CorrespondenceQuestionnaires.rawCollection().createIndex(
+      { name: 1 },
+      { unique: true, collation: CASE_INSENSITIVE }
+    );
+    await CorrespondenceLibraryResponses.rawCollection().createIndex(
       { name: 1 },
       { unique: true, collation: CASE_INSENSITIVE }
     );

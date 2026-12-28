@@ -500,11 +500,10 @@ erDiagram
 ```mermaid
 erDiagram
   CORRESPONDENCE_CUSTOMERS ||--o{ CORRESPONDENCE_CONVERSATIONS : "customerId (one per issue category)"
-  CORRESPONDENCE_INBOXES |o--o{ CORRESPONDENCE_CONVERSATIONS : "by state, not stored"
   CORRESPONDENCE_ISSUE_CATEGORIES ||--o{ CORRESPONDENCE_CONVERSATIONS : "issueCategoryId"
   CORRESPONDENCE_QUESTIONNAIRES }o--o{ CORRESPONDENCE_ISSUE_CATEGORIES : "questionnaireIds"
+  CORRESPONDENCE_ISSUE_CATEGORIES |o--o{ CORRESPONDENCE_LIBRARY_RESPONSES : "issueCategoryId (optional)"
   CORRESPONDENCE_CONVERSATIONS ||--|{ CORRESPONDENCE_ENTRIES : "conversationId"
-  CORRESPONDENCE_ENTRIES ||--o{ CORRESPONDENCE_FILES : "entryId"
 
   CORRESPONDENCE_CUSTOMERS {
     string _id PK
@@ -514,11 +513,6 @@ erDiagram
     string cnicNumber UK
     array questionnaireAnswers
   }
-  CORRESPONDENCE_INBOXES {
-    string _id PK
-    string name UK
-    string state UK
-  }
   CORRESPONDENCE_QUESTIONNAIRES {
     string _id PK
     string name UK
@@ -526,6 +520,13 @@ erDiagram
     array activeQuestions
     array draftQuestions
     int draftRevision
+  }
+  CORRESPONDENCE_LIBRARY_RESPONSES {
+    string _id PK
+    string name UK
+    string text
+    string issueCategoryId FK
+    bool isActive
   }
   CORRESPONDENCE_CONVERSATIONS {
     string _id PK
@@ -594,13 +595,12 @@ erDiagram
 | Purchasing | `purchasing-payments` | `PurchasingPayments` |
 | Purchasing | `purchasing-attachments` | `PurchasingAttachments` |
 | Purchasing | `purchasing-counters` | `PurchasingCounters` |
-| Correspondence | `correspondence-inboxes` | `CorrespondenceInboxes` |
 | Correspondence | `correspondence-issue-categories` | `CorrespondenceIssueCategories` |
 | Correspondence | `correspondence-questionnaires` | `CorrespondenceQuestionnaires` |
+| Correspondence | `correspondence-library-responses` | `CorrespondenceLibraryResponses` |
 | Correspondence | `correspondence-customers` | `CorrespondenceCustomers` |
 | Correspondence | `correspondence-conversations` | `CorrespondenceConversations` |
 | Correspondence | `correspondence-entries` | `CorrespondenceEntries` |
-| Correspondence | `correspondence-files` | `CorrespondenceFiles` |
 | Correspondence | `correspondence-counters` | `CorrespondenceCounters` |
 
 ---

@@ -1,5 +1,6 @@
 import React from 'react';
 import dayjs from 'dayjs';
+import MarkdownIt from 'markdown-it';
 import { Tag } from 'antd';
 
 import {
@@ -55,6 +56,12 @@ const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 export const scriptClass = (text?: string | null) =>
   text && ARABIC_SCRIPT.test(text) ? 'correspondence-urdu' : '';
 
+/** Whether it is mainly Urdu, going by its first letter. */
+export const startsInUrdu = (text?: string | null) => {
+  const firstLetter = text?.match(/[A-Za-z\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/);
+  return !!firstLetter && ARABIC_SCRIPT.test(firstLetter[0]);
+};
+
 /** Text as it was typed. Each line gets the direction and font of its own language. */
 export const PlainText = ({ text, className = '' }: { text: string; className?: string }) => (
   <div className={`correspondence-text ${className}`}>
@@ -64,5 +71,28 @@ export const PlainText = ({ text, className = '' }: { text: string; className?: 
         {line || <br />}
       </div>
     ))}
+  </div>
+);
+
+// Bold and italics only. Everything else, HTML included, is shown as it is.
+const markdown = new MarkdownIt('zero').enable(['emphasis', 'escape']);
+
+/** The text of a message. Like PlainText, each line has its own direction and font. */
+export const MessageText = ({ text }: { text: string }) => (
+  <div className="correspondence-text">
+    {text
+      .split('\n')
+      .map((line, index) =>
+        line ? (
+          <div
+            key={index}
+            dir="auto"
+            className={scriptClass(line)}
+            dangerouslySetInnerHTML={{ __html: markdown.renderInline(line) }}
+          />
+        ) : (
+          <br key={index} />
+        )
+      )}
   </div>
 );

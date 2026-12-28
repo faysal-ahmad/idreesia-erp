@@ -9,6 +9,7 @@ import {
   usersDataLoader,
 } from './common';
 import {
+  correspondenceConversationCountsDataLoader,
   correspondenceCustomersDataLoader,
   correspondenceIssueCategoriesDataLoader,
 } from './correspondence';
@@ -70,6 +71,7 @@ export function getDataLoaders() {
       users: usersDataLoader(),
     },
     correspondence: {
+      conversationCounts: correspondenceConversationCountsDataLoader(),
       customers: correspondenceCustomersDataLoader(),
       issueCategories: correspondenceIssueCategoriesDataLoader(),
     },

@@ -5,25 +5,11 @@ import type {
   CorrespondenceCitiesQueryVariables,
   CorrespondenceIssueCategoriesQuery,
   CorrespondenceIssueCategoriesQueryVariables,
-  CorrespondenceInboxesQuery,
-  CorrespondenceInboxesQueryVariables,
+  CorrespondenceLibraryResponsesToUseQuery,
+  CorrespondenceLibraryResponsesToUseQueryVariables,
   CorrespondenceQuestionnairesToAskQuery,
   CorrespondenceQuestionnairesToAskQueryVariables,
 } from 'meteor/idreesia-common/types/client-operations';
-
-export const CORRESPONDENCE_INBOXES: TypedDocumentNode<
-  CorrespondenceInboxesQuery,
-  CorrespondenceInboxesQueryVariables
-> = gql`
-  query correspondenceInboxes {
-    correspondenceInboxes {
-      _id
-      name
-      description
-      state
-    }
-  }
-`;
 
 export const CORRESPONDENCE_ISSUE_CATEGORIES: TypedDocumentNode<
   CorrespondenceIssueCategoriesQuery,
@@ -34,6 +20,20 @@ export const CORRESPONDENCE_ISSUE_CATEGORIES: TypedDocumentNode<
       _id
       name
       isActive
+    }
+  }
+`;
+
+export const CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE: TypedDocumentNode<
+  CorrespondenceLibraryResponsesToUseQuery,
+  CorrespondenceLibraryResponsesToUseQueryVariables
+> = gql`
+  query correspondenceLibraryResponsesToUse($issueCategoryId: String!) {
+    correspondenceLibraryResponsesToUse(issueCategoryId: $issueCategoryId) {
+      _id
+      name
+      text
+      issueCategoryId
     }
   }
 `;

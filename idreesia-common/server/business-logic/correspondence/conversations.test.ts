@@ -3,10 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { Users } from 'meteor/idreesia-common/server/collections/admin';
 
 import {
-  addMessage,
-  addNote,
+  addNotes,
   addResponse,
-  changeConversationCategory,
   closeConversation,
   completeFollowUp,
   createCorrespondenceIndexes,
@@ -20,8 +18,6 @@ import {
   recordCallerFollowUp,
   reopenConversation,
   returnResponse,
-  setFollowUpRequired,
-  updateIssueCategory,
 } from './index';
 
 const ali = { _id: 'ali' };
@@ -30,7 +26,6 @@ const byAli = { type: 'user' as const, user: ali };
 const code = (value: string) => ({ extensions: { code: value } });
 
 let donations: string;
-let complaints: string;
 
 /** The customer with the number, added on first use. */
 const person = async (mobileNumber = '0300 1234567', name = 'Bilal') =>
@@ -63,8 +58,6 @@ beforeEach(async () => {
   await Users.insertAsync({ _id: 'ali', username: 'ali', profile: { name: 'Ali' } } as never);
   await Users.insertAsync({ _id: 'sara', username: 'sara', profile: { name: 'Sara' } } as never);
   donations = (await createIssueCategory({ name: 'Donations', isActive: true }, ali))._id as string;
-  complaints = (await createIssueCategory({ name: 'Complaints', isActive: true }, ali))
-    ._id as string;
 });
 
 const day = 24 * 60 * 60 * 1000;
@@ -74,32 +67,25 @@ const act = async (conversationId: string, note?: string) => ({
   note,
   version: (await getConversation(conversationId)).version,
 });
-const respond = async (_id: string) => addResponse({ ...(await act(_id)), text: 'Yes' }, ali);
+const respond = async (_id: string, followUpAfter?: { count: number; unit: string }) =>
+  addResponse({ ...(await act(_id)), text: 'Yes', followUpAfter }, ali);
 /** A conversation whose response was delivered, with a followup in a week. */
 const pendingFollowUp = async () => {
   const { _id } = await start();
-  await setFollowUpRequired({ conversationId: _id, after: { count: 1, unit: 'week' } }, ali);
-  await respond(_id);
+  await respond(_id, { count: 1, unit: 'week' });
   return deliverResponse(await act(_id), ali);
 };
 
 describe('the timeline', () => {
   it('records every step with who did it', async () => {
     const { _id } = await start();
-    await addMessage(_id, { direction: 'sent', text: 'Wa alaikum assalam' }, ali);
-    await addNote(_id, 'Called as well', ali);
-    await changeConversationCategory({ ...(await act(_id)), issueCategoryId: complaints }, ali);
+    await recordCallerFollowUp({ conversationId: _id, text: 'Any news?' }, ali);
     await closeConversation(await act(_id, 'Done'), { type: 'user', user: sara });
     const timeline = await getTimeline(_id);
-    expect(timeline.map(entry => entry.sequence)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(timeline.map(entry => entry.sequence)).toEqual([1, 2, 3, 4, 5]);
     expect(timeline.slice(2)).toMatchObject([
-      { direction: 'sent', createdByName: 'Ali' },
-      { actionType: 'note-added', note: 'Called as well' },
-      {
-        actionType: 'category-changed',
-        fromCategoryName: 'Donations',
-        toCategoryName: 'Complaints',
-      },
+      { actionType: 'caller-followed-up', createdByName: 'Ali' },
+      { direction: 'received', text: 'Any news?', createdByName: 'Ali' },
       {
         actionType: 'closed',
         note: 'Done',
@@ -108,6 +94,22 @@ describe('the timeline', () => {
         createdByName: 'Sara',
       },
     ]);
+  });
+
+  it('takes notes in any state but closed, which stays the same', async () => {
+    const { _id } = await start();
+    const add = (notes: string) => addNotes({ conversationId: _id, notes }, sara);
+    await expect(add(' ')).rejects.toMatchObject(code('BAD_USER_INPUT'));
+    expect(await add('Checked the records')).toMatchObject({ state: 'pending-response' });
+    expect((await getTimeline(_id)).at(-1)).toMatchObject({
+      actionType: 'notes-added',
+      note: 'Checked the records',
+      createdByName: 'Sara',
+    });
+    await respond(_id);
+    expect(await add('Phone was off')).toMatchObject({ state: 'response-available' });
+    await closeConversation(await act(_id), byAli);
+    await expect(add('Late')).rejects.toMatchObject(code('CONFLICT'));
   });
 
   it('names the system for what no user did', async () => {
@@ -121,7 +123,7 @@ describe('the timeline', () => {
   it('stays in order when several people add at the same moment', async () => {
     const { _id } = await start();
     await Promise.allSettled(
-      ['a', 'b', 'c'].map(text => addMessage(_id, { direction: 'received', text }, ali))
+      ['a', 'b', 'c'].map(text => recordCallerFollowUp({ conversationId: _id, text }, ali))
     );
     const timeline = await getTimeline(_id);
     expect(timeline.map(entry => entry.sequence)).toEqual(timeline.map((_e, index) => index + 1));
@@ -152,7 +154,7 @@ describe('a response', () => {
     });
   });
 
-  it('needs a text or a file', async () => {
+  it('needs a text', async () => {
     const { _id, version } = await start();
     await expect(
       addResponse({ conversationId: _id, text: ' ', version }, ali)
@@ -167,12 +169,11 @@ describe('a required followup', () => {
     ['month', 1, 28, 31],
   ])('is due from the day of delivery, in %ss', async (unit, count, min, max) => {
     const { _id } = await start();
-    const { followUpDate } = await setFollowUpRequired(
-      { conversationId: _id, after: { count, unit } },
-      ali
-    );
-    expect(followUpDate).toBeUndefined();
-    await respond(_id);
+    expect((await respond(_id, { count, unit })).followUpDate).toBeUndefined();
+    expect((await getTimeline(_id)).at(-1)).toMatchObject({
+      actionType: 'response-added',
+      followUpAfter: { count, unit },
+    });
     const conversation = await deliverResponse(await act(_id), ali);
     expect(conversation.state).toBe('pending-followup');
     expect(daysFromNow(conversation.followUpDate)).toBeGreaterThanOrEqual(min);
@@ -181,30 +182,28 @@ describe('a required followup', () => {
     expect(conversation.followUpAfter).toBeUndefined();
   });
 
-  it('can be changed and removed until the response is delivered', async () => {
+  it('is replaced by that of the next response, or removed without one', async () => {
     const { _id } = await start();
-    const set = (after: { count: number; unit: string } | null) =>
-      setFollowUpRequired({ conversationId: _id, after }, ali);
-    await set({ count: 1, unit: 'day' });
-    await set({ count: 1, unit: 'day' });
-    await respond(_id);
-    await set({ count: 2, unit: 'day' });
-    expect((await set(null)).followUpAfter).toBeUndefined();
-    // Setting the same again is not a change.
-    expect((await kinds(_id)).filter(kind => kind?.startsWith('follow-up'))).toEqual([
-      'follow-up-set',
-      'follow-up-set',
-      'follow-up-removed',
-    ]);
     for (const after of [
       { count: 0, unit: 'day' },
       { count: 1.5, unit: 'day' },
       { count: 1, unit: 'year' },
     ]) {
-      await expect(set(after)).rejects.toMatchObject(code('BAD_USER_INPUT'));
+      await expect(respond(_id, after)).rejects.toMatchObject(code('BAD_USER_INPUT'));
     }
-    await deliverResponse(await act(_id), ali);
-    await expect(set({ count: 1, unit: 'day' })).rejects.toMatchObject(code('CONFLICT'));
+    await respond(_id, { count: 1, unit: 'day' });
+    // Still known when sent back, to start the next response with.
+    expect((await returnResponse(await act(_id, 'x'), ali)).followUpAfter).toEqual({
+      count: 1,
+      unit: 'day',
+    });
+    expect((await respond(_id, { count: 2, unit: 'week' })).followUpAfter).toEqual({
+      count: 2,
+      unit: 'week',
+    });
+    await returnResponse(await act(_id, 'x'), ali);
+    expect((await respond(_id)).followUpAfter).toBeUndefined();
+    expect((await deliverResponse(await act(_id), ali)).state).toBe('closed');
   });
 
   it('ends with another date, any number of times, or with closing', async () => {
@@ -287,10 +286,6 @@ describe('what each state allows', () => {
     await closeConversation(await act(_id), byAli);
     await expect(respond(_id)).rejects.toThrow(/has been closed/);
     await expect(closeConversation(await act(_id), byAli)).rejects.toMatchObject(conflict);
-    await expect(addNote(_id, 'x', ali)).rejects.toMatchObject(conflict);
-    await expect(addMessage(_id, { direction: 'received', text: 'x' }, ali)).rejects.toMatchObject(
-      conflict
-    );
     expect(await reopenConversation(await act(_id, 'By mistake'), ali)).toMatchObject({
       state: 'pending-response',
     });
@@ -298,7 +293,7 @@ describe('what each state allows', () => {
 
   it('refuses an action on a conversation that changed since it was opened', async () => {
     const { _id, version } = await start();
-    await addMessage(_id, { direction: 'received', text: 'One more thing' }, ali);
+    await recordCallerFollowUp({ conversationId: _id, text: 'One more thing' }, ali);
     const conflict = code('CONFLICT');
     await expect(
       addResponse({ conversationId: _id, text: 'Yes', version }, ali)
@@ -317,22 +312,5 @@ describe('what each state allows', () => {
       deliverResponse(input, sara),
     ]);
     expect(results.map(result => result.status).sort()).toEqual(['fulfilled', 'rejected']);
-  });
-});
-
-describe('changing the issue category', () => {
-  it('refuses an inactive one and one the person has a conversation about', async () => {
-    const [{ _id, version }, other] = await call([donations, complaints]);
-    const to = (issueCategoryId: string) =>
-      changeConversationCategory({ conversationId: _id, issueCategoryId, version }, ali);
-    await expect(to(complaints)).rejects.toThrow(`about Complaints (${other.conversationNumber})`);
-    const cards = (await createIssueCategory({ name: 'Cards', isActive: false }, ali))
-      ._id as string;
-    await expect(to(cards)).rejects.toThrow(/Cards is inactive/);
-    // Keeping it is not a change, so nothing is recorded.
-    await to(donations);
-    expect(await kinds(_id)).toEqual(['started', 'received']);
-    await updateIssueCategory(cards, { name: 'Cards', isActive: true }, ali);
-    expect(await to(cards)).toMatchObject({ issueCategoryId: cards });
   });
 });

@@ -3,19 +3,22 @@ import { type History } from 'history';
 import {
   CommentOutlined,
   FormOutlined,
-  InboxOutlined,
   LaptopOutlined,
-  MailOutlined,
+  PhoneOutlined,
+  ReadOutlined,
   SafetyCertificateOutlined,
   TagsOutlined,
   ToolOutlined,
 } from '@ant-design/icons';
 import { Menu } from 'antd';
 
+import {
+  CONVERSATION_STATES,
+  ConversationStateNames,
+} from 'meteor/idreesia-common/constants/correspondence';
 import { useActiveModule } from 'meteor/idreesia-common/hooks/common';
 
 import useCorrespondenceAccess from './common/use-correspondence-access';
-import useInboxes, { type Inbox } from './common/use-inboxes';
 import SubModuleNames from './submodule-names';
 import { default as paths } from './submodule-paths';
 
@@ -37,10 +40,24 @@ interface MenuEntry {
 const isPath = (pathname: string, basePath: string) =>
   pathname === basePath || pathname.startsWith(`${basePath}/`);
 
+const logCallMenuItem = {
+  key: 'log-call',
+  icon: <PhoneOutlined style={IconStyle} />,
+  label: SubModuleNames.logCall,
+};
+
 const conversationsMenuItem = {
   key: 'conversations',
   icon: <CommentOutlined style={IconStyle} />,
   label: SubModuleNames.conversations,
+  // Without icons, for which the names are too long.
+  children: [
+    { key: 'all-conversations', label: 'All Conversations' },
+    ...CONVERSATION_STATES.map(state => ({
+      key: `state:${state}`,
+      label: ConversationStateNames[state],
+    })),
+  ],
 };
 
 const setupMenuItem = {
@@ -58,13 +75,12 @@ const setupMenuItem = {
       icon: <FormOutlined style={IconStyle} />,
       label: SubModuleNames.questionnaires,
     },
+    {
+      key: 'response-library',
+      icon: <ReadOutlined style={IconStyle} />,
+      label: SubModuleNames.responseLibrary,
+    },
   ],
-};
-
-const manageInboxesMenuItem = {
-  key: 'manage-inboxes',
-  icon: <InboxOutlined style={IconStyle} />,
-  label: SubModuleNames.manageInboxes,
 };
 
 const permissionsMenuItem = {
@@ -73,18 +89,25 @@ const permissionsMenuItem = {
   label: SubModuleNames.permissions,
 };
 
-const fixedEntries: MenuEntry[] = [
+const entries: MenuEntry[] = [
   {
-    key: 'conversations',
+    key: 'log-call',
     openKeys: [],
+    subModuleName: SubModuleNames.logCall,
+    path: paths.logCallPath,
+  },
+  ...CONVERSATION_STATES.map(state => ({
+    key: `state:${state}`,
+    openKeys: ['conversations'],
+    subModuleName: SubModuleNames.conversations,
+    path: paths.statePath(state),
+  })),
+  // After the states, whose paths are under it. Also for a conversation opened by itself.
+  {
+    key: 'all-conversations',
+    openKeys: ['conversations'],
     subModuleName: SubModuleNames.conversations,
     path: paths.conversationsPath,
-  },
-  {
-    key: 'manage-inboxes',
-    openKeys: ['administration'],
-    subModuleName: SubModuleNames.manageInboxes,
-    path: paths.manageInboxesPath,
   },
   {
     key: 'permissions',
@@ -104,15 +127,13 @@ const fixedEntries: MenuEntry[] = [
     subModuleName: SubModuleNames.questionnaires,
     path: paths.questionnairesPath,
   },
+  {
+    key: 'response-library',
+    openKeys: ['setup'],
+    subModuleName: SubModuleNames.responseLibrary,
+    path: paths.responseLibraryPath,
+  },
 ];
-
-const inboxEntries = (inboxes: Inbox[]): MenuEntry[] =>
-  inboxes.map(inbox => ({
-    key: `inbox:${inbox._id}`,
-    openKeys: ['inboxes'],
-    subModuleName: SubModuleNames.inboxes,
-    path: paths.inboxPath(inbox._id),
-  }));
 
 const sameKeySet = (a: string[], b: string[]) => {
   if (a.length !== b.length) return false;
@@ -120,14 +141,13 @@ const sameKeySet = (a: string[], b: string[]) => {
   return a.every(key => setB.has(key));
 };
 
-/** Message Conversations, the inboxes under Inbox, then Setup and Administration. */
+/** Log a Call, the conversations by state, then Setup and Administration. */
 const Sidebar = ({ history }: SidebarProps) => {
   const { activeSubModuleName, setActiveSubModuleName } = useActiveModule();
-  const { inboxes } = useInboxes();
-  const { canViewConversations, canManageInboxes, canViewSetupData, canViewPermissions } =
+  const { canManageConversations, canViewConversations, canViewSetupData, canViewPermissions } =
     useCorrespondenceAccess();
   const [pathname, setPathname] = useState(history.location.pathname);
-  const [openKeys, setOpenKeys] = useState<string[]>(['inboxes']);
+  const [openKeys, setOpenKeys] = useState<string[]>(['conversations']);
 
   useEffect(() => {
     const unlisten = history.listen(location => {
@@ -136,10 +156,9 @@ const Sidebar = ({ history }: SidebarProps) => {
     return unlisten;
   }, [history]);
 
-  const entries = useMemo(() => [...inboxEntries(inboxes), ...fixedEntries], [inboxes]);
   const activeMenu = useMemo(
     () => entries.find(entry => isPath(pathname, entry.path)) ?? null,
-    [entries, pathname]
+    [pathname]
   );
 
   useEffect(() => {
@@ -155,34 +174,17 @@ const Sidebar = ({ history }: SidebarProps) => {
     });
   }, [activeMenu, activeSubModuleName, setActiveSubModuleName]);
 
-  const administrationItems = [
-    ...(canManageInboxes ? [manageInboxesMenuItem] : []),
-    ...(canViewPermissions ? [permissionsMenuItem] : []),
-  ];
   const menuItems = [
+    ...(canManageConversations ? [logCallMenuItem] : []),
     ...(canViewConversations ? [conversationsMenuItem] : []),
-    ...(inboxes.length > 0
-      ? [
-          {
-            key: 'inboxes',
-            icon: <MailOutlined style={IconStyle} />,
-            label: 'Inbox',
-            children: inboxes.map(inbox => ({
-              key: `inbox:${inbox._id}`,
-              icon: <InboxOutlined style={IconStyle} />,
-              label: inbox.name,
-            })),
-          },
-        ]
-      : []),
     ...(canViewSetupData ? [setupMenuItem] : []),
-    ...(administrationItems.length > 0
+    ...(canViewPermissions
       ? [
           {
             key: 'administration',
             icon: <ToolOutlined style={IconStyle} />,
             label: 'Administration',
-            children: administrationItems,
+            children: [permissionsMenuItem],
           },
         ]
       : []),

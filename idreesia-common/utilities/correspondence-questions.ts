@@ -117,8 +117,22 @@ export const missingRequired = (questions: FlowQuestion[], answers: QuestionAnsw
   );
 
 /**
- * The answers as the text of a message: each question with its answer below,
- * and several choices on a line each.
+ * Text as it was typed, for use in a message. Messages are Markdown, of which only
+ * bold and italics are used, so nothing else has a meaning to take away.
+ */
+export const escapeMarkdown = (text: string) => text.replace(/[\\*_]/g, '\\$&');
+
+const toBold = (text: string) =>
+  text
+    .split('\n')
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map(line => `**${escapeMarkdown(line)}**`)
+    .join('\n');
+
+/**
+ * The answers as the Markdown of a message: each question in bold with its answer
+ * below, and several choices on a line each.
  */
 export const answersToMessage = (questions: FlowQuestion[], answers: QuestionAnswers): string =>
   visibleQuestions(questions, answers)
@@ -132,7 +146,7 @@ export const answersToMessage = (questions: FlowQuestion[], answers: QuestionAns
             .map(choice => choice.label)
             .join('\n')
         : value;
-      return answer ? [`${question.text}\n${answer}`] : [];
+      return answer ? [`${toBold(question.text)}\n${escapeMarkdown(answer)}`] : [];
     })
     .join('\n\n');
 

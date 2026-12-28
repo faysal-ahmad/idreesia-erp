@@ -4,7 +4,6 @@ import { Users } from 'meteor/idreesia-common/server/collections/admin';
 
 import {
   activateQuestionnaireDraft,
-  addMessage,
   closeConversation,
   createCorrespondenceIndexes,
   createCustomer,
@@ -216,7 +215,7 @@ describe('sending it back without answers', () => {
 describe('a conversation with a request', () => {
   it('loses it when closed', async () => {
     const _id = await requestId();
-    await addMessage(conversationId, { direction: 'received', text: 'Never mind' }, sara);
+    await recordCallerFollowUp({ conversationId, text: 'Never mind' }, sara);
     const conversation = await closeConversation({ conversationId }, { type: 'system' });
     expect(conversation.informationRequest).toBeUndefined();
     await expect(

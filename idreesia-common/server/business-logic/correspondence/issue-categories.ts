@@ -3,6 +3,7 @@ import { EntityType, OperationType } from 'meteor/idreesia-common/constants/audi
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import {
   CorrespondenceIssueCategories,
+  CorrespondenceLibraryResponses,
   CorrespondenceQuestionnaires,
   CorrespondenceConversations,
 } from 'meteor/idreesia-common/server/collections/correspondence';
@@ -115,7 +116,7 @@ export async function listManagedIssueCategories() {
   }));
 }
 
-/** Deletes a category no conversation has. One in use can only be made inactive. */
+/** Deletes a category no conversation or library response has. One in use can only be made inactive. */
 export async function removeIssueCategory(_id: string, user: ActingUser): Promise<true> {
   return runInTransaction(async () => {
     const existing = await getIssueCategory(_id);
@@ -123,6 +124,13 @@ export async function removeIssueCategory(_id: string, user: ActingUser): Promis
       throw correspondenceError(
         'CONFLICT',
         `${existing.name} is used by conversations. Make it inactive instead.`
+      );
+    }
+    // Without its category, such a response would be offered for every conversation.
+    if (await CorrespondenceLibraryResponses.findOneAsync({ issueCategoryId: _id })) {
+      throw correspondenceError(
+        'CONFLICT',
+        `${existing.name} is used in the response library. Change those responses first, or make it inactive instead.`
       );
     }
     await CorrespondenceIssueCategories.removeAsync({ _id });

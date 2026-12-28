@@ -5,8 +5,7 @@ import {
 } from 'meteor/idreesia-common/constants/correspondence';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 
-import { attachFiles, cleanFileIds } from './files';
-import { followUpDateAfter } from './follow-ups';
+import { cleanFollowUpAfter, followUpDateAfter, type FollowUpAfterInput } from './follow-ups';
 import { boundedText, correspondenceError, type ActingUser } from './internal';
 import {
   cleanNote,
@@ -26,34 +25,39 @@ import {
  * Who may do what is checked by the callers (@checkPermissions).
  */
 
-/** Adds the response, to be delivered to the person. */
+export interface ResponseInput {
+  conversationId: string;
+  text: string;
+  /** Left out: no followup is required. */
+  followUpAfter?: FollowUpAfterInput | null;
+  version: number;
+}
+
+/** Adds the response, to be delivered to the person, and says whether to follow up on it. */
 export async function addResponse(
-  {
-    conversationId,
-    text,
-    fileIds,
-    version,
-  }: { conversationId: string; text?: string | null; fileIds?: string[] | null; version: number },
+  { conversationId, text, followUpAfter, version }: ResponseInput,
   user: ActingUser
 ) {
   const cleanedText = boundedText(text, 'The response', MAX_CONVERSATION_MESSAGE_LENGTH);
-  const cleanedFileIds = cleanFileIds(fileIds);
-  if (!cleanedText && !cleanedFileIds.length) {
-    throw correspondenceError('BAD_USER_INPUT', 'Enter the response or add a file.');
+  if (!cleanedText) {
+    throw correspondenceError('BAD_USER_INPUT', 'Enter the response.');
   }
+  const cleanedAfter = followUpAfter ? cleanFollowUpAfter(followUpAfter) : null;
   return runInTransaction(async () => {
     const conversation = await getUnchangedConversation(conversationId, version);
     requireState(conversation, ConversationState.PENDING_RESPONSE);
-    const entryId = await moveToState(
+    await moveToState(
       conversation,
       ConversationState.RESPONSE_AVAILABLE,
       {
         actionType: ConversationActionType.RESPONSE_ADDED,
-        ...(cleanedText ? { text: cleanedText } : {}),
+        text: cleanedText,
+        ...(cleanedAfter ? { details: { followUpAfter: cleanedAfter } } : {}),
       },
-      { type: 'user', user }
+      { type: 'user', user },
+      // Also replaces that of a response that was sent back.
+      { followUpAfter: cleanedAfter }
     );
-    await attachFiles(cleanedFileIds, { conversationId, entryId }, user);
     return getConversation(conversationId);
   });
 }

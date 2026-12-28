@@ -4,6 +4,7 @@ import {
   answersToMessage,
   choicesToAnswer,
   durationToText,
+  escapeMarkdown,
   missingRequired,
   structureProblem,
   textToDuration,
@@ -77,13 +78,23 @@ describe('the message', () => {
   it('has the questions asked with their answers, without unanswered ones', () => {
     expect(
       answersToMessage(flow, { stolen: 'yes', reported: 'no', fir: 'left over', city: 'lhr' })
-    ).toBe('stolen?\nYes\n\nreported?\nNo\n\ncity?\nLahore');
+    ).toBe('**stolen?**\nYes\n\n**reported?**\nNo\n\n**city?**\nLahore');
   });
 
   it('keeps Urdu as it was typed', () => {
     expect(
-      answersToMessage([question('q', { type: 'text', text: 'کیا ہوا؟' })], { q: ' کارڈ گم ہو گیا ' })
-    ).toBe('کیا ہوا؟\nکارڈ گم ہو گیا');
+      answersToMessage([question('q', { type: 'text', text: 'کیا ہوا؟' })], {
+        q: ' کارڈ گم ہو گیا ',
+      })
+    ).toBe('**کیا ہوا؟**\nکارڈ گم ہو گیا');
+  });
+});
+
+describe('Markdown', () => {
+  it('has no effect in what was typed', () => {
+    expect(escapeMarkdown('a_b *c* \\ 1. #d')).toBe('a\\_b \\*c\\* \\\\ 1. #d');
+    const asked = question('q', { type: 'text', text: 'Form *A* ' });
+    expect(answersToMessage([asked], { q: '**none**' })).toBe('**Form \\*A\\***\n\\*\\*none\\*\\*');
   });
 });
 
@@ -106,7 +117,7 @@ describe('choosing multiple', () => {
 
   it('goes in the message in the order of the options, and none picked is no answer', () => {
     expect(answersToMessage([symptoms], { symptoms: choicesToAnswer(['mul', 'khi']) })).toBe(
-      'symptoms?\nKarachi\nMultan'
+      '**symptoms?**\nKarachi\nMultan'
     );
     expect(ids(missingRequired([symptoms], { symptoms: choicesToAnswer([]) }))).toEqual([
       'symptoms',
@@ -131,7 +142,7 @@ describe('durations', () => {
 
   it('go in the message, and an empty one is no answer', () => {
     const since = question('since', { type: 'duration', isRequired: true });
-    expect(answersToMessage([since], { since: '2 years' })).toBe('since?\n2 years');
+    expect(answersToMessage([since], { since: '2 years' })).toBe('**since?**\n2 years');
     expect(ids(missingRequired([since], { since: durationToText({ day: 0 }) }))).toEqual(['since']);
   });
 });

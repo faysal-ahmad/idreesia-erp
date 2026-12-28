@@ -9,19 +9,24 @@ import { ConversationState } from 'meteor/idreesia-common/constants/corresponden
 import { useDynamicBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 
 import useCorrespondenceAccess from '../common/use-correspondence-access';
-import useInboxes from '../common/use-inboxes';
 import SubModuleNames from '../submodule-names';
 import { default as paths } from '../submodule-paths';
-import Composer from './composer';
 import CustomerPanel from './customer-panel';
-import { CallerFollowedUpTag, durationText, FollowUpDate, PlainText, StateTag } from './display';
+import {
+  CallerFollowedUpTag,
+  durationText,
+  FollowUpDate,
+  PlainText,
+  stateName,
+  StateTag,
+} from './display';
 import { CORRESPONDENCE_CONVERSATION, CORRESPONDENCE_CONVERSATION_TIMELINE } from './gql';
 import { pathToList } from './list-path';
 import OtherConversations from './other-conversations';
 import ConversationActions from './conversation-actions';
 import Timeline from './timeline';
 
-type Props = RouteComponentProps<{ inboxId?: string; conversationId: string }>;
+type Props = RouteComponentProps<{ state?: string; conversationId: string }>;
 
 const ConversationTimeline = ({ conversationId }: { conversationId: string }) => {
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -48,12 +53,11 @@ const ConversationTimeline = ({ conversationId }: { conversationId: string }) =>
 
 /**
  * One conversation: its timeline, what can be done next, and the person's other
- * conversations. Opened from an inbox, it returns there once it has left the inbox.
+ * conversations. Opened from the list of a state, it returns there once it has left the state.
  */
 const ConversationPage = ({ match, history, location }: Props) => {
-  const { inboxId, conversationId } = match.params;
+  const { state, conversationId } = match.params;
   const client = useApolloClient();
-  const { inboxes } = useInboxes();
   const { canManageConversations } = useCorrespondenceAccess();
   const { data, loading, error } = useQuery(CORRESPONDENCE_CONVERSATION, {
     variables: { _id: conversationId },
@@ -63,13 +67,12 @@ const ConversationPage = ({ match, history, location }: Props) => {
 
   useDynamicBreadcrumbs([
     ModuleNames.correspondence,
-    inboxId
-      ? (inboxes.find(item => item._id === inboxId)?.name ?? 'Inbox')
-      : SubModuleNames.conversations,
+    SubModuleNames.conversations,
+    ...(state ? [stateName(state)] : []),
     conversation?.conversationNumber ?? 'Conversation',
   ]);
 
-  const goToList = () => history.push(pathToList(inboxId, location.state));
+  const goToList = () => history.push(pathToList(state, location.state));
   const reload = () => {
     // A failure shows through the queries' own errors.
     client
@@ -114,7 +117,7 @@ const ConversationPage = ({ match, history, location }: Props) => {
             </div>
             <div className="correspondence-meta">
               {conversation.conversationNumber} · <span dir="auto">{customer?.name}</span>
-              {followUpAfter
+              {conversation.state === ConversationState.RESPONSE_AVAILABLE && followUpAfter
                 ? ` · Followup required ${durationText(followUpAfter)} after the response is delivered`
                 : null}
               {conversation.followUpDate ? (
@@ -133,12 +136,9 @@ const ConversationPage = ({ match, history, location }: Props) => {
                 answer => answer.questionnaireId
               )}
               onChanged={reload}
-              onStateChanged={inboxId ? goToList : reload}
+              onStateChanged={state ? goToList : reload}
               onFill={() =>
-                history.push(
-                  paths.fillQuestionnairesPath(conversation._id, inboxId),
-                  location.state
-                )
+                history.push(paths.fillQuestionnairesPath(conversation._id, state), location.state)
               }
             />
           ) : null}
@@ -161,13 +161,6 @@ const ConversationPage = ({ match, history, location }: Props) => {
           key={`timeline-${conversation._id}`}
           conversationId={conversation._id}
         />
-        {canManageConversations && conversation.state !== ConversationState.CLOSED ? (
-          <Composer
-            key={`composer-${conversation._id}`}
-            conversationId={conversation._id}
-            onChanged={reload}
-          />
-        ) : null}
       </div>
       {customer ? (
         <aside className="correspondence-side">

@@ -1,7 +1,6 @@
 import { Random } from 'meteor/random';
 
 import {
-  MessageDirection,
   ConversationActionType,
   ConversationState,
 } from 'meteor/idreesia-common/constants/correspondence';
@@ -103,10 +102,7 @@ export async function provideInformation(
   if (!cleaned.length) {
     throw correspondenceError('BAD_USER_INPUT', 'Answer at least one question.');
   }
-  const message = cleanMessage({
-    direction: MessageDirection.RECEIVED,
-    text: cleaned.map(answer => answer.text).join('\n\n'),
-  });
+  const message = cleanMessage(cleaned.map(answer => answer.text).join('\n\n'));
   return runInTransaction(async () => {
     const conversation = await getConversation(conversationId);
     const { questionnaires } = requireRequest(conversation, requestId);

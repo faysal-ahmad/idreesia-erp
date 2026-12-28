@@ -4,9 +4,9 @@ import { Switch, Route } from 'react-router-dom';
 import Home from './home';
 import { IssueCategoriesList, IssueCategoryEditForm } from './issue-categories';
 import { LogCallPage } from './log-call';
-import { InboxEditForm, InboxesList } from './manage-inboxes';
 import { PermissionsPage } from './permissions';
 import { QuestionnaireEditForm, QuestionnairesList } from './questionnaires';
+import { LibraryResponseForm, ResponseLibraryList } from './response-library';
 import { default as paths } from './submodule-paths';
 import { FillQuestionnairesPage, ConversationPage, ConversationsList } from './conversations';
 
@@ -16,13 +16,22 @@ const Router = () => (
     <Route path={paths.issueCategoriesPath} component={IssueCategoriesList} />
     <Route path={paths.questionnairePath()} component={QuestionnaireEditForm} />
     <Route path={paths.questionnairesPath} component={QuestionnairesList} />
-    <Route path={paths.manageInboxPath()} component={InboxEditForm} />
-    <Route path={paths.manageInboxesPath} component={InboxesList} />
+    <Route path={paths.newLibraryResponsePath} component={LibraryResponseForm} />
+    <Route path={paths.libraryResponsePath()} component={LibraryResponseForm} />
+    <Route path={paths.responseLibraryPath} component={ResponseLibraryList} />
     <Route path={paths.permissionsPath} component={PermissionsPage} />
-    <Route path={paths.logCallPath} component={LogCallPage} />
+    {/* Clicking Log a Call in the sidebar always starts a new one. */}
+    <Route
+      path={paths.logCallPath}
+      render={props => <LogCallPage key={props.location.key} {...props} />}
+    />
+    <Route
+      exact
+      path={[paths.conversationsPath, paths.statePath()]}
+      component={ConversationsList}
+    />
     <Route path={paths.fillQuestionnairesPaths} component={FillQuestionnairesPage} />
     <Route path={paths.conversationPaths} component={ConversationPage} />
-    <Route path={[paths.conversationsPath, paths.inboxPath()]} component={ConversationsList} />
     <Route component={Home} />
   </Switch>
 );

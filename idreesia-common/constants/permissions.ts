@@ -136,7 +136,6 @@ const Permissions = {
   CORRESPONDENCE_MANAGE_CONVERSATIONS: 'correspondence-manage-conversations',
   CORRESPONDENCE_VIEW_SETUP_DATA: 'correspondence-view-setup-data',
   CORRESPONDENCE_MANAGE_SETUP_DATA: 'correspondence-manage-setup-data',
-  CORRESPONDENCE_MANAGE_INBOXES: 'correspondence-manage-inboxes',
   CORRESPONDENCE_VIEW_PERMISSIONS: 'correspondence-view-permissions',
   CORRESPONDENCE_MANAGE_PERMISSIONS: 'correspondence-manage-permissions',
 

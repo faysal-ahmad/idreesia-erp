@@ -2,12 +2,11 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { type RouteComponentProps } from 'react-router';
 import { useQuery } from '@apollo/client/react';
-import { FilterOutlined, PhoneOutlined, SyncOutlined } from '@ant-design/icons';
+import { FilterOutlined, SyncOutlined } from '@ant-design/icons';
 import {
   Badge,
   Button,
   DatePicker,
-  Empty,
   Flex,
   Form,
   Input,
@@ -32,8 +31,6 @@ import { formatMobileNumber } from 'meteor/idreesia-common/utilities/mobile-numb
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
 
 import { CORRESPONDENCE_ISSUE_CATEGORIES } from '../common/gql';
-import useCorrespondenceAccess from '../common/use-correspondence-access';
-import useInboxes from '../common/use-inboxes';
 import SubModuleNames from '../submodule-names';
 import { default as paths } from '../submodule-paths';
 import {
@@ -46,13 +43,18 @@ import {
 } from './date-params';
 import { CallerFollowedUpTag, FollowUpDate, formatDateTime, stateName, StateTag } from './display';
 import {
-  PAGED_CORRESPONDENCE_INBOX_CONVERSATIONS,
   PAGED_CORRESPONDENCE_CONVERSATIONS,
+  PAGED_CORRESPONDENCE_CONVERSATIONS_IN_STATE,
 } from './gql';
+import PersonConversationsPanel from './person-conversations-panel';
+import SearchBox from './search-box';
 
-type ConversationRow = NonNullable<
+type AnyConversation = NonNullable<
   NonNullable<PagedCorrespondenceConversationsQuery['pagedCorrespondenceConversations']>['data']
 >[number];
+// The count is only there on All Conversations.
+type ConversationRow = Omit<AnyConversation, 'otherConversationCount'> &
+  Partial<Pick<AnyConversation, 'otherConversationCount'>>;
 
 interface FilterFormValues {
   searchText?: string;
@@ -88,45 +90,40 @@ const formItemLayout = {
   wrapperCol: { span: 18 },
 };
 
-/**
- * Conversations: all of them, latest activity first, or those in the state
- * of the inbox in the URL, longest waiting first. Calls are logged from the
- * list of all conversations.
- */
+/** All conversations, latest activity first, or those in the state in the URL, longest waiting first. */
 const ConversationsList = ({
   match,
   history,
   location,
-}: RouteComponentProps<{ inboxId?: string }>) => {
-  const { inboxId } = match.params;
-  const { inboxes, loading: inboxesLoading } = useInboxes();
-  const { canManageConversations } = useCorrespondenceAccess();
-  const inbox = inboxes.find(item => item._id === inboxId);
+}: RouteComponentProps<{ state?: string }>) => {
+  const { state } = match.params;
   useDynamicBreadcrumbs([
     ModuleNames.correspondence,
-    inboxId ? (inbox?.name ?? 'Inbox') : SubModuleNames.conversations,
+    SubModuleNames.conversations,
+    state ? stateName(state) : 'All Conversations',
   ]);
 
   const { containerRef, scrollY } = useListScrollY();
   const [filterForm] = Form.useForm<FilterFormValues>();
   const [filterOpen, setFilterOpen] = useState(false);
+  // Reloading also reloads what is under the expanded rows.
+  const [reloadCount, setReloadCount] = useState(0);
   const { queryParams, setPageParams } = useQueryParams({
     history,
     location,
     paramNames: PARAM_NAMES,
   });
 
-  const isFollowUps = inbox?.state === ConversationState.PENDING_FOLLOWUP;
-  // An inbox has conversations of one state, which decides what its dates can be.
-  const dateFilters = DATE_FILTERS.filter(
-    ({ name }) => !inboxId || name === 'started' || (name === 'followUp' && isFollowUps)
-  );
+  const isFollowUps = state === ConversationState.PENDING_FOLLOWUP;
+  const isClosed = state === ConversationState.CLOSED;
+  // The page of a state only has the search box; the other filters are for all conversations.
+  const dateFilters = state ? [] : DATE_FILTERS;
 
   const param = (name: string) => String(queryParams[name] ?? '');
   const listParam = (name: string) => param(name).split(',').filter(Boolean);
   const searchText = param('searchText');
-  const states = inboxId ? [] : listParam('states');
-  const issueCategoryIds = listParam('issueCategoryIds');
+  const states = state ? [] : listParam('states');
+  const issueCategoryIds = state ? [] : listParam('issueCategoryIds');
   const pageIndex = Number(queryParams.pageIndex ?? 0) || 0;
   const pageSize = Number(queryParams.pageSize ?? 20) || 20;
 
@@ -144,33 +141,21 @@ const ConversationsList = ({
   };
   const { data: categoriesData } = useQuery(CORRESPONDENCE_ISSUE_CATEGORIES);
   const all = useQuery(PAGED_CORRESPONDENCE_CONVERSATIONS, {
-    skip: !!inboxId,
+    skip: !!state,
     fetchPolicy: 'cache-and-network',
     variables: { filter: { ...filter, states } },
   });
-  const ofInbox = useQuery(PAGED_CORRESPONDENCE_INBOX_CONVERSATIONS, {
-    skip: !inbox?.state,
+  const inState = useQuery(PAGED_CORRESPONDENCE_CONVERSATIONS_IN_STATE, {
+    skip: !state,
     fetchPolicy: 'cache-and-network',
-    variables: { inboxId: inboxId ?? '', filter },
+    variables: { state: state ?? '', filter },
   });
-  const { loading, refetch } = inboxId ? ofInbox : all;
-  const page = inboxId
-    ? ofInbox.data?.pagedCorrespondenceInboxConversations
+  const { loading, refetch } = state ? inState : all;
+  // While searching, the previous rows stay, and with them the search box and its focus.
+  const inStateData = inState.data ?? (inState.loading ? inState.previousData : undefined);
+  const page = state
+    ? inStateData?.pagedCorrespondenceConversationsInState
     : all.data?.pagedCorrespondenceConversations;
-
-  if (inboxId && inboxesLoading) {
-    return (
-      <div style={{ textAlign: 'center', padding: '80px 0' }}>
-        <Spin size="large" />
-      </div>
-    );
-  }
-  if (inboxId && !inbox) return <Empty description="Inbox not found" />;
-  if (inbox && !inbox.state) {
-    return (
-      <Empty description="This inbox has no state yet, so it lists nothing. It is chosen in Manage Inboxes." />
-    );
-  }
 
   const categories = categoriesData?.correspondenceIssueCategories ?? [];
 
@@ -234,29 +219,39 @@ const ConversationsList = ({
     setFilterOpen(false);
   };
 
+  // Replaces the URL, so that going back doesn't go through everything typed.
+  const handleSearch = (value: string) => {
+    const { pathname, search } = history.location;
+    const params = new URLSearchParams(search);
+    params.set('searchText', value);
+    params.set('pageIndex', '0');
+    history.replace(`${pathname}?${params.toString()}`);
+  };
+
+  const conversationColumn = {
+    title: 'Conversation',
+    key: 'conversationNumber',
+    width: 150,
+    render: (_t: unknown, record: ConversationRow) => (
+      <Link
+        to={{
+          pathname: paths.conversationPath(record._id, state),
+          state: { listSearch: location.search },
+        }}
+      >
+        {record.conversationNumber}
+      </Link>
+    ),
+  };
+  const personColumn = {
+    title: 'Person',
+    key: 'customer',
+    render: (_t: unknown, record: ConversationRow) => (
+      <span dir="auto">{record.customer?.name}</span>
+    ),
+  };
   const columns = [
-    {
-      title: 'Conversation',
-      key: 'conversationNumber',
-      width: 150,
-      render: (_t: unknown, record: ConversationRow) => (
-        <Link
-          to={{
-            pathname: paths.conversationPath(record._id, inboxId),
-            state: { listSearch: location.search },
-          }}
-        >
-          {record.conversationNumber}
-        </Link>
-      ),
-    },
-    {
-      title: 'Person',
-      key: 'customer',
-      render: (_t: unknown, record: ConversationRow) => (
-        <span dir="auto">{record.customer?.name}</span>
-      ),
-    },
+    ...(state ? [conversationColumn, personColumn] : [personColumn, conversationColumn]),
     {
       title: 'Phone Number',
       key: 'phoneNumber',
@@ -274,7 +269,7 @@ const ConversationsList = ({
         </Space>
       ),
     },
-    ...(inboxId
+    ...(state
       ? []
       : [
           {
@@ -284,10 +279,10 @@ const ConversationsList = ({
             render: (_t: unknown, record: ConversationRow) => <StateTag value={record.state} />,
           },
         ]),
-    ...(inboxId && !isFollowUps
+    ...(state && !isFollowUps
       ? [
           {
-            title: 'Waiting Since',
+            title: isClosed ? 'Closed' : 'Waiting Since',
             key: 'stateSince',
             width: 190,
             render: (_t: unknown, record: ConversationRow) => formatDateTime(record.stateSince),
@@ -325,16 +320,14 @@ const ConversationsList = ({
         >
           <Input allowClear dir="auto" />
         </Form.Item>
-        {inboxId ? null : (
-          <Form.Item name="states" label="State" {...formItemLayout}>
-            <Select
-              mode="multiple"
-              allowClear
-              optionFilterProp="label"
-              options={CONVERSATION_STATES.map(value => ({ value, label: stateName(value) }))}
-            />
-          </Form.Item>
-        )}
+        <Form.Item name="states" label="State" {...formItemLayout}>
+          <Select
+            mode="multiple"
+            allowClear
+            optionFilterProp="label"
+            options={CONVERSATION_STATES.map(value => ({ value, label: stateName(value) }))}
+          />
+        </Form.Item>
         <Form.Item name="issueCategoryIds" label="Issue Category" {...formItemLayout}>
           <Select
             mode="multiple"
@@ -363,39 +356,37 @@ const ConversationsList = ({
     </div>
   );
 
+  const handleReload = async () => {
+    setReloadCount(count => count + 1);
+    await refetch();
+    message.success('Data Reloaded', 2);
+  };
+
   const getTableHeader = () => (
     <div className="list-table-header">
-      <Space size={12}>
-        {canManageConversations && !inboxId ? (
-          <Button
-            type="primary"
-            icon={<PhoneOutlined />}
-            onClick={() => history.push(paths.logCallPath)}
-          >
-            Log a Call
-          </Button>
-        ) : null}
-      </Space>
+      {state ? (
+        <SearchBox value={searchText} loading={loading} onSearch={handleSearch} />
+      ) : (
+        <div />
+      )}
       <div className="list-table-header-utilities">
         <Space size={8}>
-          <Popover
-            trigger="click"
-            placement="bottomRight"
-            open={filterOpen}
-            onOpenChange={openFilter}
-            content={filterPanel}
-          >
-            <Badge count={chips.length} size="small" offset={[-2, 2]}>
-              <Button icon={<FilterOutlined />}>Filter</Button>
-            </Badge>
-          </Popover>
-          <Button
-            icon={<SyncOutlined />}
-            onClick={() => refetch().then(() => message.success('Data Reloaded', 2))}
-            title="Reload Data"
-          />
+          {state ? null : (
+            <Popover
+              trigger="click"
+              placement="bottomRight"
+              open={filterOpen}
+              onOpenChange={openFilter}
+              content={filterPanel}
+            >
+              <Badge count={chips.length} size="small" offset={[-2, 2]}>
+                <Button icon={<FilterOutlined />}>Filter</Button>
+              </Badge>
+            </Popover>
+          )}
+          <Button icon={<SyncOutlined />} onClick={handleReload} title="Reload Data" />
         </Space>
-        {chips.length > 0 ? (
+        {!state && chips.length > 0 ? (
           <Flex wrap="wrap" gap={8} align="center" justify="flex-end" className="list-filter-chips">
             {chips.map(chip => (
               <Tag
@@ -440,6 +431,23 @@ const ConversationsList = ({
           tableLayout="fixed"
           pagination={false}
           scroll={{ y: scrollY }}
+          expandable={
+            state
+              ? undefined
+              : {
+                  expandedRowRender: (record: ConversationRow) =>
+                    record.customer ? (
+                      <PersonConversationsPanel
+                        key={reloadCount}
+                        customerId={record.customer._id}
+                        conversationId={record._id}
+                        listSearch={location.search}
+                      />
+                    ) : null,
+                  rowExpandable: (record: ConversationRow) =>
+                    (record.otherConversationCount ?? 0) > 0,
+                }
+          }
           locale={{ emptyText: 'No conversations' }}
           footer={() => (
             <Pagination
@@ -448,7 +456,11 @@ const ConversationsList = ({
               showSizeChanger
               showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
               onChange={(pageNumber, size) =>
-                setPageParams({ pageIndex: pageNumber - 1, pageSize: size })
+                setPageParams({
+                  pageIndex: pageNumber - 1,
+                  pageSize: size,
+                  searchText: encodeURIComponent(searchText),
+                })
               }
               total={page?.totalResults ?? 0}
             />
@@ -459,4 +471,9 @@ const ConversationsList = ({
   );
 };
 
-export default ConversationsList;
+/** Starts afresh for each state, so that one never shows the rows of another. */
+const ConversationsListPage = (props: RouteComponentProps<{ state?: string }>) => (
+  <ConversationsList key={props.match.params.state ?? 'all'} {...props} />
+);
+
+export default ConversationsListPage;

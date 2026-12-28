@@ -4,24 +4,13 @@ import {
   ConversationActionType,
   ConversationActorType,
   ConversationEntryKind,
-  CorrespondenceFileStatus,
   FOLLOW_UP_UNITS,
-  INBOX_STATES,
   MESSAGE_DIRECTIONS,
   QUESTION_TYPES,
   CONVERSATION_STATES,
 } from 'meteor/idreesia-common/constants/correspondence';
 
 import { identifiable, timestamps } from '../common';
-
-export const CorrespondenceInbox = new SimpleSchema({
-  name: { type: String },
-  description: { type: String, optional: true },
-  // It lists the conversations in this state. Unique, so that each is in one inbox.
-  state: { type: String, allowedValues: [...INBOX_STATES] },
-})
-  .extend(identifiable)
-  .extend(timestamps);
 
 export const CorrespondenceIssueCategory = new SimpleSchema({
   name: { type: String },
@@ -30,6 +19,18 @@ export const CorrespondenceIssueCategory = new SimpleSchema({
   // In the order they are asked.
   questionnaireIds: { type: Array },
   'questionnaireIds.$': { type: String },
+})
+  .extend(identifiable)
+  .extend(timestamps);
+
+// A response written beforehand, to start from when responding.
+export const CorrespondenceLibraryResponse = new SimpleSchema({
+  name: { type: String },
+  // Markdown.
+  text: { type: String, trim: false },
+  // Only offered for conversations of this category; without one, for all.
+  issueCategoryId: { type: String, optional: true },
+  isActive: { type: Boolean },
 })
   .extend(identifiable)
   .extend(timestamps);
@@ -160,21 +161,6 @@ export const CorrespondenceEntry = new SimpleSchema({
   // Not set for an entry by the system.
   createdBy: { type: String, optional: true },
 }).extend(identifiable);
-
-// The file itself is in object storage, under StorageFolders.CorrespondenceFiles.
-export const CorrespondenceFile = new SimpleSchema({
-  // Set once the message or response it was uploaded for is saved.
-  conversationId: { type: String, optional: true },
-  entryId: { type: String, optional: true },
-  fileName: { type: String },
-  mimeType: { type: String },
-  size: { type: SimpleSchema.Integer, min: 0 },
-  fileKey: { type: String },
-  status: { type: String, allowedValues: Object.values(CorrespondenceFileStatus) },
-  uploadExpiresAt: { type: Date, optional: true },
-})
-  .extend(identifiable)
-  .extend(timestamps);
 
 // One running sequence of conversation numbers per year (COR-2026-0001).
 export const CorrespondenceCounter = new SimpleSchema({

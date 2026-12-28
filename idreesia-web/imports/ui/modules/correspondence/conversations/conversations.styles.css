@@ -1,5 +1,5 @@
 /*
- * A conversation: header, timeline and composer on the left, the person and
+ * A conversation: header and timeline on the left, the person and
  * their other conversations on the right. Uses the shared
  * chrome tokens from docs/ui-design-guidelines.
  */
@@ -119,29 +119,6 @@
   line-height: 2.1;
 }
 
-.correspondence-file {
-  margin-top: 6px;
-}
-
-.correspondence-file-image {
-  max-width: 280px;
-  max-height: 280px;
-  border-radius: 6px;
-}
-
-.correspondence-file-audio {
-  display: block;
-  width: 280px;
-  max-width: 100%;
-}
-
-.correspondence-file-video {
-  display: block;
-  width: 100%;
-  max-width: 360px;
-  border-radius: 6px;
-}
-
 /* Where a closed conversation was opened again */
 .correspondence-reopened {
   display: flex;
@@ -170,26 +147,75 @@
   font-size: 14px;
 }
 
-/* ------------------------------------------------------------ Composer */
-
-.correspondence-composer {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  padding: 12px 16px;
-  border-top: 1px solid #d0d5dd;
+/* A response, written in the Markdown editor (see MarkdownText) */
+.correspondence-markdown {
+  overflow-wrap: anywhere;
+  text-align: start;
 }
 
-.correspondence-composer > .ant-segmented {
-  align-self: flex-start;
+.correspondence-markdown > :last-child {
+  margin-bottom: 0;
 }
 
-.correspondence-composer-actions {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+.correspondence-markdown p,
+.correspondence-markdown blockquote,
+.correspondence-markdown pre {
+  margin: 0 0 8px;
+}
+
+.correspondence-markdown ul,
+.correspondence-markdown ol {
+  margin: 0 0 8px;
+  padding-inline-start: 24px;
+}
+
+.correspondence-markdown h1,
+.correspondence-markdown h2,
+.correspondence-markdown h3,
+.correspondence-markdown h4 {
+  margin: 0 0 8px;
+  color: #101828;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.correspondence-markdown .correspondence-urdu:is(h1, h2, h3, h4) {
+  font-size: 18px;
+}
+
+.correspondence-markdown blockquote {
+  padding: 2px 12px;
+  border-inline-start: 3px solid #a6d8b8;
+}
+
+.correspondence-markdown pre {
+  white-space: pre-wrap;
+}
+
+.correspondence-markdown table {
+  margin: 0 0 8px;
+  border-collapse: collapse;
+}
+
+.correspondence-markdown th,
+.correspondence-markdown td {
+  padding: 4px 10px;
+  border: 1px solid #a6d8b8;
+  text-align: start;
+  vertical-align: top;
+}
+
+/* The start of a library response, below its name in the picker */
+.correspondence-excerpt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In a dialog a long response scrolls in its box, under the toolbar. */
+.correspondence-response-editor .mdxeditor {
+  max-height: 45vh;
+  overflow-y: auto;
 }
 
 /* ---------------------------------------------------------- Side panel */

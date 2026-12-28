@@ -12,8 +12,8 @@ This manual explains how to use **Correspondence**, found under **381-A Operatio
 6. [Getting more information from the person](#6-getting-more-information-from-the-person)
 7. [Following up](#7-following-up)
 8. [Closing and reopening](#8-closing-and-reopening)
-9. [Adding messages and notes](#9-adding-messages-and-notes)
-10. [Correcting a category or a person](#10-correcting-a-category-or-a-person)
+9. [Adding notes](#9-adding-notes)
+10. [Correcting a person's details](#10-correcting-a-persons-details)
 11. [Setup and administration](#11-setup-and-administration)
 12. [Who can do what](#12-who-can-do-what)
 13. [Common questions](#13-common-questions)
@@ -32,7 +32,7 @@ A conversation is always in one **state**, which says what it is waiting for:
 | **Pending Followup** | Someone contacts the person again on a set date |
 | **Closed** | Nothing, unless the person calls again |
 
-An **inbox** lists all the conversations in one state, for the team that does that step. A conversation moves from inbox to inbox by itself when its state changes.
+Under **Conversations** in the menu, each state has its own page, which lists the conversations in it for the team that does that step. A conversation moves from one page to the next by itself when its state changes.
 
 Everything that happens is listed in the conversation, with who did it and when. **Nothing can be edited or deleted afterwards.**
 
@@ -42,24 +42,23 @@ Everything that happens is listed in the conversation, with who did it and when.
 
 Open **381-A Operations > Correspondence**. The menu on the left has:
 
-- **Conversations**: every conversation, in any state. This is also where calls are logged.
-- **Inbox**: the inboxes.
+- **Log a Call**: where every call is recorded.
+- **Conversations**: first **All Conversations**, with every conversation in any state. Below it is a page for each state.
 - **Setup** and **Administration**, if you help to set up the module.
 
 Click a conversation's number to open it:
 
 - **At the top** are its issue category and state. The blue button is the next step, and **More** has everything else you can do.
-- **In the middle** is everything that happened, oldest first. Messages from the person are on the left and messages to them on the right. Actions and responses are in between. A line marks each time the conversation was reopened.
-- **At the bottom** is where you add messages and notes.
+- **In the middle** is everything that happened, oldest first. What the person said is on the left, with the questions they were asked in bold. Actions and responses are in the middle. A line marks each time the conversation was reopened.
 - **On the right** are the person's details and their other conversations.
 
-You can do the same things whether you open a conversation from an inbox or from **Conversations**. If you opened it from an inbox, you return there when it moves on to another state.
+If you opened the conversation from the page of a state, you return there when it moves on to another state. Otherwise it stays open.
 
-Pages don't update by themselves. Click the circular arrow button to see the latest. **Nobody is alerted** when a conversation reaches their inbox, so tell them if it is urgent.
+Pages don't update by themselves. Click the circular arrow button to see the latest. **Nobody is alerted** when a conversation reaches their page, so tell them if it is urgent.
 
 ## 3. Logging a call
 
-Click **Conversations** in the menu, then **Log a Call**. There are three steps.
+Click **Log a Call** at the top of the menu. There are three steps.
 
 **1. Person.** Enter their mobile, CNIC or landline number and click **Find**. One is enough.
 - With a CNIC you go straight to that person. Phone numbers can be shared, so with those you get a list. Click **Select** next to the right person, or **Add New Person** if they aren't there.
@@ -81,7 +80,8 @@ Click **Conversations** in the menu, then **Log a Call**. There are three steps.
 - More questions may appear depending on the answers. Those marked with a red * must be answered.
 - Questions that several categories share appear only once.
 - If the person has answered the same questions before, you see their answers and the date. Keep them with **Use Earlier Answers**, or click **Ask Again** if they may have changed.
-- Click **Back** to change the categories. What you filled in stays.
+- If the person brings up something else, click **Add another issue** and pick it. Its questions are added to the page.
+- Click **Back** to take a category off. What you filled in stays.
 
 Click **Log Call**. New conversations start in **Pending Response**, and closed ones are reopened there. A conversation that was waiting for a followup also goes back to **Pending Response**. Any other conversation stays in its state, and is marked **Caller followed up** in the lists.
 
@@ -89,22 +89,28 @@ Click **Log Call**. New conversations start in **Pending Response**, and closed 
 
 ## 4. Finding a conversation
 
-**Conversations** lists all of them, with the latest activity at the top. An inbox lists only the conversations in its state, with the one that has waited longest at the top.
+**All Conversations** lists every one, with the latest activity at the top. The page of a state lists only the conversations in it, with the one that has waited longest at the top. **Closed** has the latest at the top.
 
-Click **Filter** to narrow the list:
+In **All Conversations**, click the **+** at the start of a row to see that person's other conversations, in any state, with the latest activity at the top. They are all shown, even if you have filtered the list. A row without a **+** is the person's only conversation.
+
+On the page of a state, use the **search box** above the list. The list changes as you type. Enter a conversation number, person name, phone number or CNIC. You can type a phone number any way you like.
+
+In **All Conversations**, click **Filter** to narrow the list:
 
 - **Search**: a conversation number, person name, phone number, CNIC, or words from a message or response, in Urdu or English. You can type a phone number any way you like.
-- **State**, only under Conversations. You can choose several.
+- **State**. You can choose several.
 - **Issue Category**. You can choose several.
-- **Followup Date**, **Started** and **Closed**: ranges of dates. An inbox has only those that make sense for it.
+- **Followup Date**, **Started** and **Closed**: ranges of dates.
 
 The filters in use appear below the button. Click the × on one to remove it, or **Clear all**.
 
-**If your team handles only some issue categories**, filter the inbox by them and bookmark the page in your browser. The bookmark opens it with the same filter.
+**If your team handles only some issue categories**, filter **All Conversations** by them and by the state, and bookmark the page in your browser. The bookmark opens it with the same filter.
 
 ## 5. Responding
 
-**To add the response** to a conversation in Pending Response, click **Add Response**. Type it, attach files, or both. The conversation moves to **Response Available**.
+**To add the response** to a conversation in Pending Response, click **Add Response**. Type it. You can format it with the buttons above the box. Then choose whether a followup is required (see [Following up](#7-following-up)). The conversation moves to **Response Available**.
+- To start from a ready-made response, pick one under **Response library**. Those for the conversation's issue category come first. Then change it as needed. This doesn't change the library.
+- A response can't be changed once it is added. If it is wrong, send it back as below and add another.
 
 **To deliver it**, tell the person, then click **Response Delivered**. Before you confirm, it says what happens next:
 - The conversation is closed, or
@@ -129,9 +135,9 @@ If you can't get the answers, click **More > Send Back** and give the reason.
 
 Use this when someone should check with the person some time after they got the response.
 
-**To require a followup**, click **More > Followup Required** at any time before the response is delivered. Choose how many days, weeks or months after the delivery it should be. You can change it there, or choose **No followup required**.
+**To require a followup**, choose **Followup required** when you add the response, and how many days, weeks or months after the delivery it should be. To change this later, click **More > Send Back** before the response is delivered, and add the response again.
 
-When the response is delivered, the conversation goes to **Pending Followup** with the date. That inbox lists the earliest date first and marks those that are **Overdue**. Nobody is alerted on the date, so check the inbox every day.
+When the response is delivered, the conversation goes to **Pending Followup** with the date. **Conversations > Pending Followup** lists the earliest date first and marks those that are **Overdue**. Nobody is alerted on the date, so check it every day.
 
 **After contacting the person**, open the conversation and click **Record Followup**. Write down what was said, then choose:
 - **Follow up again**, with another date. You can do this as often as needed.
@@ -143,49 +149,28 @@ A conversation closes by itself when the response is delivered and no followup i
 
 A closed conversation is reopened when you log another call about it. If it was closed by mistake, open it and click **Reopen**. It goes to **Pending Response**.
 
-## 9. Adding messages and notes
+## 9. Adding notes
 
-At the bottom of a conversation that isn't closed, choose what you are adding:
+To write something down for your colleagues, click **More > Add Notes**, type it and click **Save**. The state stays the same. Notes can't be changed afterwards.
 
-| Choice | Use it for |
-|---|---|
-| **Message Received** | Something the person wrote or said |
-| **Message Sent** | Something else you sent or told the person. For the response, use **Add Response**. |
-| **Note** | A comment for the team |
+You can add them in any state but **Closed**. For something the person said, use **Caller Followed Up** instead.
 
-Type the text and click **Add Message** or **Add Note**. The state stays the same.
+## 10. Correcting a person's details
 
-- **Files.** Click **Add Files** to attach photos, voice notes, videos, PDF or Office documents: up to 10 at a time, 25 MB each. Wait until they finish uploading.
-- **Date.** For something received or sent earlier, set the date. The conversation shows both when it happened and when you recorded it.
-- **Mistakes.** What you add can't be changed. Add a note to correct it.
-
-## 10. Correcting a category or a person
-
-**Wrong category.** Click **More > Change Category**. If the person already has a conversation about the right category, this is refused and you are shown its number. Record it there instead, and close this one with a note.
-
-**A person's details.** Click the pencil next to **Person**.
+Click the pencil next to **Person**.
 
 ## 11. Setup and administration
-
-### Administration > Manage Inboxes
-
-Click **New Inbox** to add one, or an inbox's name to change it. Each inbox is for one **state**, and lists all the conversations in it.
-
-- A state can have only one inbox, so there can be up to four. **Closed** can't have one.
-- A state doesn't need an inbox. Its conversations are then only under **Conversations**. The page says which states have none.
-- You can change an inbox's state or delete the inbox at any time. The conversations stay as they are.
-- An inbox without a state lists nothing until you choose one.
 
 ### Administration > Permissions
 
 - **Permissions** shows who has each permission. Use the icons on the right to add a person, a user group or a committee. Click the × on a name to remove it.
 - **User Groups** are groups of people, so that you can give a permission to a whole team at once. Remove a group's members before deleting it.
 
-Permissions apply to all conversations and inboxes. **You can't give someone access to only one inbox.**
+Permissions apply to all conversations. **You can't give someone access to only one state.**
 
 ### Setup > Issue Categories
 
-Click **New Category** to add one, or a category's name to open and change it. A category that has been used can't be deleted. Make it inactive instead: its conversations can still be continued, but no new ones can be started.
+Click **New Category** to add one, or a category's name to open and change it. A category that conversations or library responses use can't be deleted. Make it inactive instead: its conversations can still be continued, but no new ones can be started.
 
 Under **Questionnaires**, choose what agents should ask for the category. You can add several and use the arrows to put them in order. Agents go through all of them. Without any, agents type the message themselves.
 
@@ -218,19 +203,29 @@ Then add the questionnaire to an issue category, if you haven't yet.
 - To stop asking a questionnaire everywhere, make it inactive. To stop it for one category, remove it from that category.
 - A questionnaire that a category uses can't be deleted.
 
+### Setup > Response Library
+
+These are ready-made responses that agents can start from in **Add Response**.
+
+1. Click **New Response** and enter a **Name**, which is what agents look for. They can also search for words in the text.
+2. Choose an **Issue Category** to offer the response only for conversations about it. Leave it empty to offer it for all.
+3. Type the response. The buttons above the box add bold, lists, links and tables.
+4. Click **Save**.
+
+Click a response's name to change it. To stop offering it, make it inactive or delete it. Responses already given never change.
+
 ## 12. Who can do what
 
 | Permission | Allows |
 |---|---|
-| **View Conversations** | Reading all conversations and people's details, in every inbox |
+| **View Conversations** | Reading all conversations and people's details, in every state |
 | **Manage Conversations** | All of that, and logging calls and doing everything else with conversations |
-| **View Setup Data** | Seeing the issue categories and questionnaires |
+| **View Setup Data** | Seeing the issue categories, questionnaires and response library |
 | **Manage Setup Data** | All of that, and adding, changing and deleting them |
-| **Manage Inboxes** | Adding, changing and deleting inboxes |
 | **View Permissions** | Seeing who has which permission, and the user groups |
 | **Manage Permissions** | All of that, and giving and removing permissions, and managing user groups |
 
-The last five don't allow reading conversations by themselves.
+The last four don't allow reading conversations by themselves.
 
 ## 13. Common questions
 
@@ -240,9 +235,9 @@ The last five don't allow reading conversations by themselves.
 
 **It says this was changed by someone else.** Someone added to it while you had it open. Read what is new, then try again.
 
-**A conversation is gone from my inbox.** Its state has changed. Look for it under **Conversations**.
+**A conversation is gone from the list I was working on.** Its state has changed. Look for it under **All Conversations**.
 
-**An inbox says it has no state yet.** Someone with the Manage Inboxes permission has to choose one.
+**A call was logged under the wrong issue category.** The category of a conversation can't be changed. Close it with a note, and log the call again under the right one.
 
 **The person has two different problems in the same category.** Both go into the same conversation. Close it only when both are settled.
 

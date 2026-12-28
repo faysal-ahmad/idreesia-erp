@@ -1,15 +1,20 @@
 import React, { useRef, useState } from 'react';
 import { Prompt } from 'react-router';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { Alert, Button, Input, Segmented, Space, Spin } from 'antd';
+import { DownOutlined } from '@ant-design/icons';
+import { Alert, Button, Dropdown, Input, Segmented, Space, Spin } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
 import {
+  MAX_CALL_CATEGORIES,
   MAX_CONVERSATION_MESSAGE_LENGTH,
   ConversationState,
+  ConversationStateNames,
+  type ConversationStateValue,
 } from 'meteor/idreesia-common/constants/correspondence';
 import {
   answersToMessage,
+  escapeMarkdown,
   missingRequired,
   type FlowQuestion,
   type QuestionAnswers,
@@ -21,7 +26,7 @@ import {
 } from '../common/gql';
 import QuestionForm from '../common/question-form';
 import type { Customer } from '../conversations/customer-panel';
-import { formatDate, PlainText, scriptClass, StateTag } from '../conversations/display';
+import { formatDate, MessageText, scriptClass, StateTag } from '../conversations/display';
 import type { PersonConversation } from './categories-step';
 import { LOG_CORRESPONDENCE_CALL } from './gql';
 
@@ -30,6 +35,8 @@ interface Props {
   /** The person's conversations. */
   conversations: PersonConversation[];
   categoryIds: string[];
+  /** Something else came up during the call. */
+  onAddCategory: (categoryId: string) => void;
   onBack: () => void;
   onRefused: () => void;
   onLogged: (conversationIds: string[]) => void;
@@ -50,6 +57,7 @@ const QuestionsStep = ({
   person,
   conversations,
   categoryIds,
+  onAddCategory,
   onBack,
   onRefused,
   onLogged,
@@ -83,6 +91,23 @@ const QuestionsStep = ({
     categoriesData?.correspondenceIssueCategories?.find(item => item._id === categoryId)?.name ??
     '';
 
+  // Active ones, and those the person already has a conversation about.
+  const otherCategories = (categoriesData?.correspondenceIssueCategories ?? [])
+    .filter(item => !categoryIds.includes(item._id) && (item.isActive || stateOf(item._id)))
+    .map(item => {
+      const state = stateOf(item._id) as ConversationStateValue | undefined;
+      return {
+        key: item._id,
+        label: state ? `${item.name} (${ConversationStateNames[state]})` : item.name,
+      };
+    });
+
+  const addCategory = (categoryId: string) => {
+    // Its questions haven't been asked yet, so they aren't missing.
+    setShowMissing(false);
+    onAddCategory(categoryId);
+  };
+
   const questionnaires = (
     askedIds.length ? ((data ?? previousData)?.correspondenceQuestionnairesToAsk ?? []) : []
   )
@@ -107,7 +132,7 @@ const QuestionsStep = ({
       let text = '';
       if (mode === 'ask') text = answersToMessage(questions, itemAnswers);
       if (mode === 'earlier' && earlier) {
-        text = `(Answered on ${formatDate(earlier.answeredAt)})\n${earlier.text}`;
+        text = `_(Answered on ${formatDate(earlier.answeredAt)})_\n${earlier.text}`;
       }
       return { ...item, questions, answers: itemAnswers, earlier, available, mode, text };
     });
@@ -122,7 +147,10 @@ const QuestionsStep = ({
       categoryId,
       state,
       hasBox,
-      text: [...own.map(item => item.text), hasBox ? (texts[categoryId] ?? '').trim() : '']
+      text: [
+        ...own.map(item => item.text),
+        hasBox ? escapeMarkdown((texts[categoryId] ?? '').trim()) : '',
+      ]
         .filter(Boolean)
         .join('\n\n'),
     };
@@ -228,7 +256,9 @@ const QuestionsStep = ({
               showMissing={showMissing}
             />
           ) : null}
-          {item.mode === 'earlier' && item.earlier ? <PlainText text={item.earlier.text} /> : null}
+          {item.mode === 'earlier' && item.earlier ? (
+            <MessageText text={item.earlier.text} />
+          ) : null}
         </section>
       ))}
       {loading ? <Spin /> : null}
@@ -261,6 +291,22 @@ const QuestionsStep = ({
           <Button disabled={saving} onClick={onBack}>
             Back
           </Button>
+          {otherCategories.length && categoryIds.length < MAX_CALL_CATEGORIES ? (
+            <Dropdown
+              trigger={['click']}
+              placement="topRight"
+              disabled={saving}
+              menu={{
+                items: otherCategories,
+                onClick: ({ key }) => addCategory(key),
+                style: { maxHeight: 320, overflowY: 'auto' },
+              }}
+            >
+              <Button>
+                Add another issue <DownOutlined />
+              </Button>
+            </Dropdown>
+          ) : null}
           <Button
             type="primary"
             disabled={!isReady || !categoryIds.length}

@@ -16,11 +16,10 @@ import {
 
 import QuestionForm from '../common/question-form';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
-import useInboxes from '../common/use-inboxes';
 import SubModuleNames from '../submodule-names';
 import { default as paths } from '../submodule-paths';
 import CustomerPanel from './customer-panel';
-import { PlainText, scriptClass } from './display';
+import { PlainText, scriptClass, stateName } from './display';
 import {
   CORRESPONDENCE_REQUESTED_QUESTIONNAIRES,
   CORRESPONDENCE_CONVERSATION,
@@ -28,15 +27,14 @@ import {
 } from './gql';
 import { pathToList } from './list-path';
 
-type Props = RouteComponentProps<{ inboxId?: string; conversationId: string }>;
+type Props = RouteComponentProps<{ state?: string; conversationId: string }>;
 
 /**
  * Fills in the questionnaires that were requested, with the person. The answers
  * become a message, and the conversation then waits for a response again.
  */
 const FillQuestionnairesPage = ({ match, history, location }: Props) => {
-  const { inboxId, conversationId } = match.params;
-  const { inboxes } = useInboxes();
+  const { state, conversationId } = match.params;
   const { canManageConversations } = useCorrespondenceAccess();
   // By questionnaire id.
   const [answers, setAnswers] = useState<Record<string, QuestionAnswers>>({});
@@ -61,15 +59,13 @@ const FillQuestionnairesPage = ({ match, history, location }: Props) => {
   const request = conversation?.informationRequest;
   useDynamicBreadcrumbs([
     ModuleNames.correspondence,
-    inboxId
-      ? (inboxes.find(item => item._id === inboxId)?.name ?? 'Inbox')
-      : SubModuleNames.conversations,
+    SubModuleNames.conversations,
+    ...(state ? [stateName(state)] : []),
     conversation?.conversationNumber ?? 'Conversation',
     'Fill Questionnaires',
   ]);
 
-  const goBack = () =>
-    history.push(paths.conversationPath(conversationId, inboxId), location.state);
+  const goBack = () => history.push(paths.conversationPath(conversationId, state), location.state);
 
   const questionnaires = (questionsData?.correspondenceRequestedQuestionnaires ?? []).map(item => {
     const questions = item.questions as FlowQuestion[];
@@ -143,8 +139,8 @@ const FillQuestionnairesPage = ({ match, history, location }: Props) => {
       });
       isSaved.current = true;
       message.success('Answers posted', 3);
-      // In an inbox, it is no longer there.
-      if (inboxId) history.push(pathToList(inboxId, location.state));
+      // It is no longer in the list of the state it was opened from.
+      if (state) history.push(pathToList(state, location.state));
       else goBack();
     } catch (submitError) {
       message.error((submitError as Error).message, 5);

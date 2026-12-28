@@ -26,6 +26,8 @@ type CorrespondenceConversationType {
   conversationNumber: String!
   customerId: String!
   customer: CorrespondenceCustomerType
+  # How many other conversations the person has, in any state.
+  otherConversationCount: Int!
   issueCategoryId: String!
   issueCategory: CorrespondenceIssueCategoryType
   # pending-response | information-requested | response-available |
@@ -72,11 +74,11 @@ type CorrespondenceEntryType {
   createdBy: String
   createdByName: String
 
-  # Messages, and the response. direction: received | sent
+  # Messages, and the response. direction: received | sent. The text is
+  # Markdown; that of a message has only bold and italics.
   direction: String
   text: String
   messageDate: String
-  files: [CorrespondenceFileType!]!
 
   # Actions. See ConversationActionType in constants/correspondence. Names are as they
   # were at the time.
@@ -86,17 +88,16 @@ type CorrespondenceEntryType {
   fromState: String
   toState: String
   categoryName: String
-  fromCategoryName: String
-  toCategoryName: String
   questionnaireNames: [String!]
   followUpAfter: CorrespondenceFollowUpAfterType
   followUpDate: String
 }
 
 input CorrespondenceConversationFilter {
-  # Conversation number, person's name, phone number or CNIC, or text of the conversation.
+  # Conversation number, person's name, phone number or CNIC. Among all conversations also
+  # text of the conversation.
   searchText: String
-  # Only used for all conversations, not for an inbox.
+  # Only used for all conversations, not for those in one state.
   states: [String!]
   issueCategoryIds: [String!]
   followUpFrom: String
@@ -112,12 +113,13 @@ input CorrespondenceConversationFilter {
 # What was said about one issue category.
 input CorrespondenceCallConversationInput {
   issueCategoryId: String!
-  # Needed if the person has no conversation about it yet.
+  # Markdown. Needed if the person has no conversation about it yet.
   text: String
 }
 
 input CorrespondenceQuestionnaireAnswerInput {
   questionnaireId: String!
+  # The questions with their answers, as Markdown.
   text: String!
 }
 
@@ -127,22 +129,13 @@ input CorrespondenceFollowUpAfterInput {
   unit: String!
 }
 
-input CorrespondenceMessageInput {
-  # received | sent
-  direction: String!
-  text: String
-  # When it was received or sent; now if left out.
-  messageDate: String
-  # Uploads completed beforehand.
-  fileIds: [String!]
-}
-
 extend type Query {
   # Every conversation, latest activity first.
   pagedCorrespondenceConversations(filter: CorrespondenceConversationFilter): PagedCorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  # The conversations in an inbox's state, longest waiting first.
-  pagedCorrespondenceInboxConversations(inboxId: String!, filter: CorrespondenceConversationFilter): PagedCorrespondenceConversationType
+  # The conversations in one state: longest waiting first, followups by date, closed
+  # ones latest first.
+  pagedCorrespondenceConversationsInState(state: String!, filter: CorrespondenceConversationFilter): PagedCorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
   correspondenceConversationById(_id: String!): CorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
@@ -163,15 +156,12 @@ extend type Mutation {
   # The answers are kept with the person, to reuse later.
   logCorrespondenceCall(customerId: String!, conversations: [CorrespondenceCallConversationInput!]!, questionnaireAnswers: [CorrespondenceQuestionnaireAnswerInput!]): [CorrespondenceConversationType!]
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  # The person called again. The message is optional. A closed conversation, and one
+  # The person called again. The message (Markdown) is optional. A closed conversation, and one
   # with a pending followup, then waits for a response.
   recordCorrespondenceCallerFollowUp(conversationId: String!, text: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  addCorrespondenceMessage(conversationId: String!, message: CorrespondenceMessageInput!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  addCorrespondenceNote(conversationId: String!, text: String!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  changeCorrespondenceConversationCategory(conversationId: String!, issueCategoryId: String!, version: Int!): Boolean
+  # Notes for the team. The state stays the same.
+  addCorrespondenceNotes(conversationId: String!, notes: String!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
   requestCorrespondenceInformation(conversationId: String!, questionnaireIds: [String!]!, note: String, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
@@ -181,16 +171,14 @@ extend type Mutation {
   # Ends the request without answers. The note says why.
   declineCorrespondenceInformationRequest(conversationId: String!, requestId: String!, note: String!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  addCorrespondenceResponse(conversationId: String!, text: String, fileIds: [String!], version: Int!): Boolean
+  # The text is Markdown. Without followUpAfter, no followup is required.
+  addCorrespondenceResponse(conversationId: String!, text: String!, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
   # Sends the response back to be changed. The note says why.
   returnCorrespondenceResponse(conversationId: String!, note: String!, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
   # Closes the conversation, or sets the followup date if a followup is required.
   deliverCorrespondenceResponse(conversationId: String!, note: String, version: Int!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  # Left out: no followup is required.
-  setCorrespondenceFollowUpRequired(conversationId: String!, after: CorrespondenceFollowUpAfterInput): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
   # Without a next date, the conversation is closed.
   completeCorrespondenceFollowUp(conversationId: String!, note: String!, nextDate: String, version: Int!): Boolean

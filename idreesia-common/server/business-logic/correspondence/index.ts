@@ -8,8 +8,27 @@ export {
   type FileUploadInput,
 } from './files';
 export * from './inboxes';
+export * from './information-requests';
 export * from './issue-categories';
 export * from './permission-karkuns';
 export * from './permissions';
-export * from './question-flows';
+export * from './questionnaires';
+export {
+  addMessage,
+  addNote,
+  changeThreadCategory,
+  closeThread,
+  forwardThread,
+  getConversation,
+  getThread,
+  getTimeline,
+  listForwardTargets,
+  listThreads,
+  recordFollowUp,
+  reopenThread,
+  type ConversationActor,
+  type MessageInput,
+  type QuestionnaireAnswerInput,
+  type ThreadActionInput,
+} from './threads';
 export * from './user-groups';

@@ -189,7 +189,8 @@ enum Permission {
 
   CORRESPONDENCE_VIEW_CONVERSATIONS
   CORRESPONDENCE_MANAGE_CONVERSATIONS
-  CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES
+  CORRESPONDENCE_VIEW_SETUP_DATA
+  CORRESPONDENCE_MANAGE_SETUP_DATA
   CORRESPONDENCE_MANAGE_INBOXES
   CORRESPONDENCE_VIEW_PERMISSIONS
   CORRESPONDENCE_MANAGE_PERMISSIONS
@@ -1524,23 +1525,25 @@ type PagedSecurityLogType {
   data: [SecurityLogType]
 }
 
+# The latest answers to a questionnaire in a conversation, as text.
+type CorrespondenceQuestionnaireAnswerType {
+  questionnaireId: String!
+  text: String!
+}
+
+# A container for threads, one for each issue category.
 type CorrespondenceConversationType {
   _id: String!
   conversationNumber: String!
-  # active | closed
+  # active | closed. Closed with its last active thread.
   status: String!
-  inboxId: String!
-  inboxName: String
   customerId: String!
   customer: CorrespondenceCustomerType
-  issueCategoryIds: [String!]!
-  issueCategories: [CorrespondenceIssueCategoryType!]!
+  threads: [CorrespondenceThreadType!]!
+  questionnaireAnswers: [CorrespondenceQuestionnaireAnswerType!]!
   startedAt: String!
   lastActivityAt: String!
   closedAt: String
-  # Goes up with every timeline entry. Pass it back to forward, close or
-  # categorise, which fail if the conversation has changed since.
-  version: Int!
 }
 
 type PagedCorrespondenceConversationType {
@@ -1548,50 +1551,10 @@ type PagedCorrespondenceConversationType {
   data: [CorrespondenceConversationType!]
 }
 
-type CorrespondenceCategoryRefType {
-  _id: String!
-  name: String!
-}
-
-# One entry of the timeline: a message or an action.
-type CorrespondenceEntryType {
-  _id: String!
-  sequence: Int!
-  # message | action
-  kind: String!
-  # user | system
-  actorType: String!
-  createdAt: String!
-  createdBy: String
-  createdByName: String
-
-  # Messages. direction: received | sent
-  direction: String
-  text: String
-  messageDate: String
-  files: [CorrespondenceFileType!]!
-
-  # Actions. actionType: started | forwarded | closed | reopened |
-  # categories-changed | note-added. Names are as they were at the time.
-  actionType: String
-  note: String
-  inboxName: String
-  fromInboxName: String
-  toInboxName: String
-  categoriesAdded: [CorrespondenceCategoryRefType!]
-  categoriesRemoved: [CorrespondenceCategoryRefType!]
-}
-
-type CorrespondenceForwardTargetType {
-  _id: String!
-  name: String!
-  description: String
-}
-
 input CorrespondenceConversationFilter {
-  # Conversation number, customer name, mobile or landline number, or message text.
+  # Conversation number, customer name, phone number or CNIC, or message text.
   searchText: String
-  status: String
+  # Of an active thread in the inbox.
   issueCategoryId: String
   activeFrom: String
   activeTo: String
@@ -1599,44 +1562,58 @@ input CorrespondenceConversationFilter {
   pageSize: String
 }
 
-input CorrespondenceMessageInput {
-  # received | sent
-  direction: String!
-  text: String
-  # When it was received or sent; now if left out.
-  messageDate: String
-  # Uploads completed beforehand.
-  fileIds: [String!]
+input CorrespondenceAllConversationsFilter {
+  # Conversation number, customer name, phone number or CNIC, or message text.
+  searchText: String
+  # active | closed
+  status: String
+  # The inbox a thread is in, or was in when it was closed.
+  inboxId: String
+  issueCategoryId: String
+  startedFrom: String
+  startedTo: String
+  closedFrom: String
+  closedTo: String
+  pageIndex: String
+  pageSize: String
+}
+
+input CorrespondenceNewThreadInput {
+  issueCategoryId: String!
+  # The inbox it is sent to.
+  inboxId: String!
+  message: CorrespondenceMessageInput!
+}
+
+input CorrespondenceQuestionnaireAnswerInput {
+  questionnaireId: String!
+  text: String!
 }
 
 extend type Query {
+  # The conversations with an active thread in the inbox.
   pagedCorrespondenceConversations(inboxId: String!, filter: CorrespondenceConversationFilter): PagedCorrespondenceConversationType
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  # The conversations of every inbox, active and closed.
+  pagedAllCorrespondenceConversations(filter: CorrespondenceAllConversationsFilter): PagedCorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
   correspondenceConversationById(_id: String!): CorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  correspondenceConversationTimeline(conversationId: String!): [CorrespondenceEntryType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  correspondenceForwardTargets(conversationId: String!): [CorrespondenceForwardTargetType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
 }
 
 extend type Mutation {
   startCorrespondenceConversation(
-    inboxId: String!
     customerId: String!
-    issueCategoryId: String!
-    message: CorrespondenceMessageInput!
+    threads: [CorrespondenceNewThreadInput!]!
+    questionnaireAnswers: [CorrespondenceQuestionnaireAnswerInput!]
   ): CorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  addCorrespondenceMessage(conversationId: String!, message: CorrespondenceMessageInput!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  addCorrespondenceNote(conversationId: String!, text: String!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  setCorrespondenceIssueCategories(conversationId: String!, issueCategoryIds: [String!]!, version: Int!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  forwardCorrespondenceConversation(conversationId: String!, inboxId: String!, note: String, version: Int!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-  closeCorrespondenceConversation(conversationId: String!, note: String, version: Int!): Boolean
+  # Adds issue categories to an active conversation.
+  addCorrespondenceThreads(
+    conversationId: String!
+    threads: [CorrespondenceNewThreadInput!]!
+    questionnaireAnswers: [CorrespondenceQuestionnaireAnswerInput!]
+  ): CorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
 }
 
@@ -1653,24 +1630,13 @@ type CorrespondenceCustomerType {
   country: String
 }
 
-type CorrespondenceCustomerConversationType {
-  _id: String!
-  conversationNumber: String!
-  status: String!
-  inboxId: String!
-  inboxName: String!
-  issueCategories: [CorrespondenceIssueCategoryType!]!
-  startedAt: String!
-  closedAt: String
-}
-
 extend type Query {
   # Everyone who has any of the numbers given. Only a CNIC is one person's.
   correspondenceCustomerLookup(mobileNumber: String, cnicNumber: String, landlineNumber: String): [CorrespondenceCustomerType!]
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
 
   # All of a customer's conversations, newest first, across all inboxes.
-  correspondenceCustomerConversations(customerId: String!, issueCategoryId: String): [CorrespondenceCustomerConversationType!]
+  correspondenceCustomerConversations(customerId: String!, issueCategoryId: String): [CorrespondenceConversationType!]
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
 }
 
@@ -1750,6 +1716,13 @@ extend type Mutation {
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_INBOXES])
 }
 
+# A questionnaire of an issue category.
+type CorrespondenceCategoryQuestionnaireType {
+  _id: String!
+  name: String!
+  isActive: Boolean!
+}
+
 type CorrespondenceIssueCategoryType {
   _id: String!
   name: String!
@@ -1757,8 +1730,7 @@ type CorrespondenceIssueCategoryType {
   isActive: Boolean!
 
   # Only given by managedCorrespondenceIssueCategories.
-  questionCount: Int
-  hasDraftChanges: Boolean
+  questionnaires: [CorrespondenceCategoryQuestionnaireType!]
 
   createdAt: String
   createdBy: String
@@ -1772,16 +1744,16 @@ extend type Query {
   correspondenceIssueCategories: [CorrespondenceIssueCategoryType!]
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
   managedCorrespondenceIssueCategories: [CorrespondenceIssueCategoryType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
 }
 
 extend type Mutation {
-  createCorrespondenceIssueCategory(name: String!, description: String, isActive: Boolean!): CorrespondenceIssueCategoryType
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
-  updateCorrespondenceIssueCategory(_id: String!, name: String!, description: String, isActive: Boolean!): CorrespondenceIssueCategoryType
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+  createCorrespondenceIssueCategory(name: String!, description: String, isActive: Boolean!, questionnaireIds: [String!]): CorrespondenceIssueCategoryType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
+  updateCorrespondenceIssueCategory(_id: String!, name: String!, description: String, isActive: Boolean!, questionnaireIds: [String!]): CorrespondenceIssueCategoryType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
   removeCorrespondenceIssueCategory(_id: String!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
 }
 
 type CorrespondencePermissionHolder {
@@ -1874,14 +1846,35 @@ type CorrespondenceQuestionType {
   askWhen: [String!]!
 }
 
-type CorrespondenceQuestionDraftType {
+type CorrespondenceQuestionnaireType {
   _id: String!
-  issueCategoryId: String!
-  questions: [CorrespondenceQuestionType!]!
-  # Goes up each time it is saved. Pass it back with any change, which fails if
-  # someone else changed the draft since.
-  revision: Int!
+  name: String!
+  description: String
+  isActive: Boolean!
+  # Used for new conversations.
+  activeQuestions: [CorrespondenceQuestionType!]!
+  # Being designed; copied over the active ones by activating the draft.
+  draftQuestions: [CorrespondenceQuestionType!]!
+  # Goes up each time the draft is saved. Pass it back when saving or activating
+  # it, which fails if someone else saved it since.
+  draftRevision: Int!
+  hasDraftChanges: Boolean!
+
+  # Only given by correspondenceQuestionnaires.
+  issueCategoryNames: [String!]
+
+  createdAt: String
+  createdBy: String
   updatedAt: String
+  updatedBy: String
+}
+
+# What an agent asks from one questionnaire, and for which of the categories.
+type CorrespondenceQuestionnaireToAskType {
+  _id: String!
+  name: String!
+  questions: [CorrespondenceQuestionType!]!
+  issueCategoryIds: [String!]!
 }
 
 input CorrespondenceQuestionOptionInput {
@@ -1901,19 +1894,158 @@ input CorrespondenceQuestionInput {
 }
 
 extend type Query {
-  # The questions used for new conversations; empty when there are none.
-  correspondenceActiveQuestions(issueCategoryId: String!): [CorrespondenceQuestionType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS, CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
-  correspondenceQuestionDraft(issueCategoryId: String!): CorrespondenceQuestionDraftType
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+  # What to ask for issue categories, in order, each only once.
+  correspondenceQuestionnairesToAsk(issueCategoryIds: [String!]!): [CorrespondenceQuestionnaireToAskType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  correspondenceQuestionnaires: [CorrespondenceQuestionnaireType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
+  correspondenceQuestionnaireById(_id: String!): CorrespondenceQuestionnaireType
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
 }
 
 extend type Mutation {
-  saveCorrespondenceQuestionDraft(issueCategoryId: String!, questions: [CorrespondenceQuestionInput!]!, revision: Int!): CorrespondenceQuestionDraftType
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
-  # Copies the draft's questions over the active ones. The draft stays.
-  activateCorrespondenceQuestionDraft(issueCategoryId: String!, revision: Int!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+  createCorrespondenceQuestionnaire(name: String!, description: String, isActive: Boolean!): CorrespondenceQuestionnaireType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
+  updateCorrespondenceQuestionnaire(_id: String!, name: String!, description: String, isActive: Boolean!): CorrespondenceQuestionnaireType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
+  removeCorrespondenceQuestionnaire(_id: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
+  saveCorrespondenceQuestionnaireDraft(_id: String!, questions: [CorrespondenceQuestionInput!]!, revision: Int!): CorrespondenceQuestionnaireType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
+  # Copies the draft over the active questions. The draft stays.
+  activateCorrespondenceQuestionnaireDraft(_id: String!, revision: Int!): CorrespondenceQuestionnaireType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
+}
+
+# The messages and actions about one issue category of a conversation.
+type CorrespondenceThreadType {
+  _id: String!
+  conversationId: String!
+  issueCategoryId: String!
+  issueCategory: CorrespondenceIssueCategoryType
+  inboxId: String!
+  inboxName: String
+  # active | closed
+  status: String!
+  startedAt: String!
+  lastActivityAt: String!
+  closedAt: String
+  # Only while another inbox is getting information from the person.
+  informationRequest: CorrespondenceInformationRequestType
+  # Goes up with every timeline entry. Pass it back to forward, close, reopen
+  # or change the category, which fail if the thread has changed since.
+  version: Int!
+}
+
+type CorrespondenceQuestionnaireNameType {
+  _id: String!
+  name: String!
+}
+
+# Questionnaires the thread's inbox was asked to get answered by the person.
+type CorrespondenceInformationRequestType {
+  _id: String!
+  questionnaires: [CorrespondenceQuestionnaireNameType!]!
+  # The inbox that asked, which the thread goes back to.
+  inboxId: String!
+  inboxName: String
+  note: String
+}
+
+type CorrespondenceRequestedQuestionnaireType {
+  _id: String!
+  name: String!
+  questions: [CorrespondenceQuestionType!]!
+}
+
+# One entry of the timeline: a message or an action.
+type CorrespondenceEntryType {
+  _id: String!
+  sequence: Int!
+  # message | action
+  kind: String!
+  # user | system
+  actorType: String!
+  createdAt: String!
+  createdBy: String
+  createdByName: String
+
+  # Messages. direction: received | sent
+  direction: String
+  text: String
+  messageDate: String
+  files: [CorrespondenceFileType!]!
+
+  # Actions. actionType: started | forwarded | closed | reopened |
+  # category-changed | followed-up | note-added | information-requested |
+  # information-provided | information-not-provided. Names are as they were at the time.
+  actionType: String
+  note: String
+  inboxName: String
+  fromInboxName: String
+  toInboxName: String
+  categoryName: String
+  fromCategoryName: String
+  toCategoryName: String
+  questionnaireNames: [String!]
+}
+
+type CorrespondenceForwardTargetType {
+  _id: String!
+  name: String!
+  description: String
+}
+
+input CorrespondenceMessageInput {
+  # received | sent
+  direction: String!
+  text: String
+  # When it was received or sent; now if left out.
+  messageDate: String
+  # Uploads completed beforehand.
+  fileIds: [String!]
+}
+
+extend type Query {
+  correspondenceThreadTimeline(threadId: String!): [CorrespondenceEntryType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  # For forwarding, and for requesting information.
+  correspondenceForwardTargets(threadId: String!): [CorrespondenceForwardTargetType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  # The questionnaires that can be requested.
+  correspondenceQuestionnaireOptions: [CorrespondenceQuestionnaireNameType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  # What to ask the person for the thread's information request.
+  correspondenceRequestedQuestionnaires(threadId: String!): [CorrespondenceRequestedQuestionnaireType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+}
+
+extend type Mutation {
+  addCorrespondenceMessage(threadId: String!, message: CorrespondenceMessageInput!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  # The person got in touch again. The message is optional. Reopens the thread
+  # if it is closed; fails if the whole conversation is.
+  recordCorrespondenceFollowUp(threadId: String!, text: String): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  addCorrespondenceNote(threadId: String!, text: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  changeCorrespondenceThreadCategory(threadId: String!, issueCategoryId: String!, version: Int!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  forwardCorrespondenceThread(threadId: String!, inboxId: String!, note: String, version: Int!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  # Moves the thread to an inbox that gets the questionnaires answered.
+  requestCorrespondenceInformation(threadId: String!, questionnaireIds: [String!]!, inboxId: String!, note: String, version: Int!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  # Posts the answers as one message and moves the thread back.
+  provideCorrespondenceInformation(threadId: String!, requestId: String!, answers: [CorrespondenceQuestionnaireAnswerInput!]!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  # Moves the thread back without answers. The note says why.
+  declineCorrespondenceInformationRequest(threadId: String!, requestId: String!, note: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  closeCorrespondenceThread(threadId: String!, note: String, version: Int!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  reopenCorrespondenceThread(threadId: String!, note: String, version: Int!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
 }
 
 type CorrespondenceGroupMember {

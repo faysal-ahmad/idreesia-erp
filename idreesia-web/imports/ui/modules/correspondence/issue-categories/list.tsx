@@ -23,12 +23,14 @@ import { useBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 import type { ManagedCorrespondenceIssueCategoriesQuery } from 'meteor/idreesia-common/types/client-operations';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
 
+import useCorrespondenceAccess from '../common/use-correspondence-access';
 import { default as paths } from '../submodule-paths';
 import {
   MANAGED_CORRESPONDENCE_ISSUE_CATEGORIES,
   CREATE_CORRESPONDENCE_ISSUE_CATEGORY,
   REMOVE_CORRESPONDENCE_ISSUE_CATEGORY,
 } from './gql';
+import QuestionnairesInput from './questionnaires-input';
 
 type CategoryRow = NonNullable<
   NonNullable<ManagedCorrespondenceIssueCategoriesQuery['managedCorrespondenceIssueCategories']>[number]
@@ -38,6 +40,7 @@ interface FormValues {
   name: string;
   description?: string;
   isActive: boolean;
+  questionnaireIds: string[];
 }
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -50,6 +53,7 @@ const formItemLayout = {
 /** Setup → Issue Categories: what a conversation can be about. */
 const IssueCategoriesList = () => {
   useBreadcrumbs([ModuleNames.correspondence, 'Setup', 'Issue Categories']);
+  const { canManageSetupData } = useCorrespondenceAccess();
   const { containerRef, scrollY } = useListScrollY();
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
@@ -58,7 +62,13 @@ const IssueCategoriesList = () => {
   const { data, loading, refetch } = useQuery(MANAGED_CORRESPONDENCE_ISSUE_CATEGORIES, {
     fetchPolicy: 'cache-and-network',
   });
-  const options = { refetchQueries: ['managedCorrespondenceIssueCategories', 'correspondenceIssueCategories'] };
+  const options = {
+    refetchQueries: [
+      'managedCorrespondenceIssueCategories',
+      'correspondenceIssueCategories',
+      'correspondenceQuestionnaires',
+    ],
+  };
   const [createCategory, { loading: creating }] = useMutation(CREATE_CORRESPONDENCE_ISSUE_CATEGORY, options);
   const [removeCategory] = useMutation(REMOVE_CORRESPONDENCE_ISSUE_CATEGORY, options);
 
@@ -67,7 +77,7 @@ const IssueCategoriesList = () => {
   );
 
   const openForm = () => {
-    form.setFieldsValue({ name: '', description: '', isActive: true });
+    form.setFieldsValue({ name: '', description: '', isActive: true, questionnaireIds: [] });
     setOpen(true);
   };
 
@@ -82,6 +92,7 @@ const IssueCategoriesList = () => {
       name: values.name,
       description: values.description || null,
       isActive: values.isActive,
+      questionnaireIds: values.questionnaireIds,
     };
     try {
       await createCategory({ variables });
@@ -121,19 +132,10 @@ const IssueCategoriesList = () => {
     },
     { title: 'Description', dataIndex: 'description', key: 'description' },
     {
-      title: 'Questions',
-      key: 'questions',
-      width: 190,
-      render: (_t: unknown, record: CategoryRow) => (
-        <Space size={8}>
-          <span>
-            {record.questionCount
-              ? `${record.questionCount} question${record.questionCount === 1 ? '' : 's'}`
-              : 'No questions'}
-          </span>
-          {record.hasDraftChanges ? <Tag color="gold">Draft changes</Tag> : null}
-        </Space>
-      ),
+      title: 'Questionnaires',
+      key: 'questionnaires',
+      render: (_t: unknown, record: CategoryRow) =>
+        (record.questionnaires ?? []).map(item => item.name).join(', '),
     },
     {
       title: 'Status',
@@ -142,36 +144,42 @@ const IssueCategoriesList = () => {
       render: (_t: unknown, record: CategoryRow) =>
         record.isActive ? <Tag color="green">Active</Tag> : <Tag>Inactive</Tag>,
     },
-    {
-      key: 'action',
-      width: 60,
-      render: (_t: unknown, record: CategoryRow) => (
-          <div className="list-actions-column">
-            <Popconfirm
-              title="Are you sure you want to delete this category?"
-              onConfirm={() =>
-                removeCategory({ variables: { _id: record._id } })
-                  .then(() => message.success('Category deleted', 2))
-                  .catch((error: Error) => message.error(error.message, 5))
-              }
-              okText="Yes"
-              cancelText="No"
-            >
-              <Tooltip title="Delete">
-                <DeleteOutlined className="list-actions-icon" />
-              </Tooltip>
-            </Popconfirm>
-          </div>
-        ),
-    },
+    ...(canManageSetupData
+      ? [
+          {
+            key: 'action',
+            width: 60,
+            render: (_t: unknown, record: CategoryRow) => (
+                <div className="list-actions-column">
+                  <Popconfirm
+                    title="Are you sure you want to delete this category?"
+                    onConfirm={() =>
+                      removeCategory({ variables: { _id: record._id } })
+                        .then(() => message.success('Category deleted', 2))
+                        .catch((error: Error) => message.error(error.message, 5))
+                    }
+                    okText="Yes"
+                    cancelText="No"
+                  >
+                    <Tooltip title="Delete">
+                      <DeleteOutlined className="list-actions-icon" />
+                    </Tooltip>
+                  </Popconfirm>
+                </div>
+              ),
+          },
+        ]
+      : []),
   ];
 
   const getTableHeader = () => (
     <div className="list-table-header">
       <Space size={12}>
-        <Button type="primary" icon={<PlusCircleOutlined />} onClick={openForm}>
-          New Category
-        </Button>
+        {canManageSetupData ? (
+          <Button type="primary" icon={<PlusCircleOutlined />} onClick={openForm}>
+            New Category
+          </Button>
+        ) : null}
       </Space>
       <div className="list-table-header-utilities">
         <Space size={8}>
@@ -241,6 +249,9 @@ const IssueCategoriesList = () => {
             {...formItemLayout}
           >
             <Switch />
+          </Form.Item>
+          <Form.Item name="questionnaireIds" label="Questionnaires" {...formItemLayout}>
+            <QuestionnairesInput />
           </Form.Item>
         </Form>
       </Modal>

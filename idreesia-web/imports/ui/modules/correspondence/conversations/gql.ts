@@ -5,8 +5,10 @@ import type {
   AddCorrespondenceMessageMutationVariables,
   AddCorrespondenceNoteMutation,
   AddCorrespondenceNoteMutationVariables,
-  CloseCorrespondenceConversationMutation,
-  CloseCorrespondenceConversationMutationVariables,
+  ChangeCorrespondenceThreadCategoryMutation,
+  ChangeCorrespondenceThreadCategoryMutationVariables,
+  CloseCorrespondenceThreadMutation,
+  CloseCorrespondenceThreadMutationVariables,
   CompleteCorrespondenceFileUploadMutation,
   CompleteCorrespondenceFileUploadMutationVariables,
   CorrespondenceConversationQuery,
@@ -17,25 +19,37 @@ import type {
   CorrespondenceFileDownloadQueryVariables,
   CorrespondenceForwardTargetsQuery,
   CorrespondenceForwardTargetsQueryVariables,
+  CorrespondenceQuestionnaireOptionsQuery,
+  CorrespondenceQuestionnaireOptionsQueryVariables,
+  CorrespondenceRequestedQuestionnairesQuery,
+  CorrespondenceRequestedQuestionnairesQueryVariables,
+  CorrespondenceThreadTimelineQuery,
+  CorrespondenceThreadTimelineQueryVariables,
   CreateCorrespondenceFileUploadMutation,
   CreateCorrespondenceFileUploadMutationVariables,
+  DeclineCorrespondenceInformationRequestMutation,
+  DeclineCorrespondenceInformationRequestMutationVariables,
   DiscardCorrespondenceFileUploadMutation,
   DiscardCorrespondenceFileUploadMutationVariables,
-  ForwardCorrespondenceConversationMutation,
-  ForwardCorrespondenceConversationMutationVariables,
+  ForwardCorrespondenceThreadMutation,
+  ForwardCorrespondenceThreadMutationVariables,
+  PagedAllCorrespondenceConversationsQuery,
+  PagedAllCorrespondenceConversationsQueryVariables,
   PagedCorrespondenceConversationsQuery,
   PagedCorrespondenceConversationsQueryVariables,
-  SetCorrespondenceIssueCategoriesMutation,
-  SetCorrespondenceIssueCategoriesMutationVariables,
+  ProvideCorrespondenceInformationMutation,
+  ProvideCorrespondenceInformationMutationVariables,
+  RecordCorrespondenceFollowUpMutation,
+  RecordCorrespondenceFollowUpMutationVariables,
+  ReopenCorrespondenceThreadMutation,
+  ReopenCorrespondenceThreadMutationVariables,
+  RequestCorrespondenceInformationMutation,
+  RequestCorrespondenceInformationMutationVariables,
   UpdateCorrespondenceCustomerMutation,
   UpdateCorrespondenceCustomerMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
 
-/**
- * A conversation with its whole timeline, for its page. The timeline's category
- * ids are left out: with them, Apollo would merge a category's old name in one
- * entry with its newer name in another.
- */
+/** A conversation with its threads, for its page. */
 export const CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
   CorrespondenceConversationQuery,
   CorrespondenceConversationQueryVariables
@@ -45,8 +59,6 @@ export const CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
       _id
       conversationNumber
       status
-      inboxId
-      inboxName
       customer {
         _id
         name
@@ -56,16 +68,43 @@ export const CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
         city
         country
       }
-      issueCategories {
+      threads {
         _id
-        name
+        status
+        inboxId
+        inboxName
+        issueCategory {
+          _id
+          name
+        }
+        version
+        informationRequest {
+          _id
+          questionnaires {
+            _id
+            name
+          }
+          inboxId
+          inboxName
+          note
+        }
       }
-      lastActivityAt
+      questionnaireAnswers {
+        questionnaireId
+        text
+      }
       startedAt
       closedAt
-      version
     }
-    correspondenceConversationTimeline(conversationId: $_id) {
+  }
+`;
+
+export const CORRESPONDENCE_THREAD_TIMELINE: TypedDocumentNode<
+  CorrespondenceThreadTimelineQuery,
+  CorrespondenceThreadTimelineQueryVariables
+> = gql`
+  query correspondenceThreadTimeline($threadId: String!) {
+    correspondenceThreadTimeline(threadId: $threadId) {
       _id
       sequence
       kind
@@ -86,12 +125,10 @@ export const CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
       inboxName
       fromInboxName
       toInboxName
-      categoriesAdded {
-        name
-      }
-      categoriesRemoved {
-        name
-      }
+      categoryName
+      fromCategoryName
+      toCategoryName
+      questionnaireNames
     }
   }
 `;
@@ -113,19 +150,64 @@ export const PAGED_CORRESPONDENCE_CONVERSATIONS: TypedDocumentNode<
         _id
         conversationNumber
         status
-        inboxId
-        inboxName
         customer {
           _id
           name
           mobileNumber
           landlineNumber
         }
-        issueCategories {
+        threads {
           _id
-          name
+          status
+          inboxId
+          inboxName
+          issueCategory {
+            _id
+            name
+          }
+          informationRequest {
+            _id
+          }
         }
         lastActivityAt
+      }
+    }
+  }
+`;
+
+export const PAGED_ALL_CORRESPONDENCE_CONVERSATIONS: TypedDocumentNode<
+  PagedAllCorrespondenceConversationsQuery,
+  PagedAllCorrespondenceConversationsQueryVariables
+> = gql`
+  query pagedAllCorrespondenceConversations(
+    $filter: CorrespondenceAllConversationsFilter
+  ) {
+    pagedAllCorrespondenceConversations(
+      filter: $filter
+    ) {
+      totalResults
+      data {
+        _id
+        conversationNumber
+        status
+        customer {
+          _id
+          name
+          mobileNumber
+          landlineNumber
+        }
+        threads {
+          _id
+          status
+          inboxId
+          inboxName
+          issueCategory {
+            _id
+            name
+          }
+        }
+        startedAt
+        closedAt
       }
     }
   }
@@ -136,10 +218,10 @@ export const CORRESPONDENCE_FORWARD_TARGETS: TypedDocumentNode<
   CorrespondenceForwardTargetsQueryVariables
 > = gql`
   query correspondenceForwardTargets(
-    $conversationId: String!
+    $threadId: String!
   ) {
     correspondenceForwardTargets(
-      conversationId: $conversationId
+      threadId: $threadId
     ) {
       _id
       name
@@ -163,11 +245,15 @@ export const CORRESPONDENCE_CUSTOMER_CONVERSATIONS: TypedDocumentNode<
       _id
       conversationNumber
       status
-      inboxId
-      inboxName
-      issueCategories {
+      threads {
         _id
-        name
+        status
+        inboxId
+        inboxName
+        issueCategory {
+          _id
+          name
+        }
       }
       startedAt
       closedAt
@@ -213,12 +299,27 @@ export const ADD_CORRESPONDENCE_MESSAGE: TypedDocumentNode<
   AddCorrespondenceMessageMutationVariables
 > = gql`
   mutation addCorrespondenceMessage(
-    $conversationId: String!
+    $threadId: String!
     $message: CorrespondenceMessageInput!
   ) {
     addCorrespondenceMessage(
-      conversationId: $conversationId
+      threadId: $threadId
       message: $message
+    )
+  }
+`;
+
+export const RECORD_CORRESPONDENCE_FOLLOW_UP: TypedDocumentNode<
+  RecordCorrespondenceFollowUpMutation,
+  RecordCorrespondenceFollowUpMutationVariables
+> = gql`
+  mutation recordCorrespondenceFollowUp(
+    $threadId: String!
+    $text: String
+  ) {
+    recordCorrespondenceFollowUp(
+      threadId: $threadId
+      text: $text
     )
   }
 `;
@@ -228,45 +329,45 @@ export const ADD_CORRESPONDENCE_NOTE: TypedDocumentNode<
   AddCorrespondenceNoteMutationVariables
 > = gql`
   mutation addCorrespondenceNote(
-    $conversationId: String!
+    $threadId: String!
     $text: String!
   ) {
     addCorrespondenceNote(
-      conversationId: $conversationId
+      threadId: $threadId
       text: $text
     )
   }
 `;
 
-export const SET_CORRESPONDENCE_ISSUE_CATEGORIES: TypedDocumentNode<
-  SetCorrespondenceIssueCategoriesMutation,
-  SetCorrespondenceIssueCategoriesMutationVariables
+export const CHANGE_CORRESPONDENCE_THREAD_CATEGORY: TypedDocumentNode<
+  ChangeCorrespondenceThreadCategoryMutation,
+  ChangeCorrespondenceThreadCategoryMutationVariables
 > = gql`
-  mutation setCorrespondenceIssueCategories(
-    $conversationId: String!
-    $issueCategoryIds: [String!]!
+  mutation changeCorrespondenceThreadCategory(
+    $threadId: String!
+    $issueCategoryId: String!
     $version: Int!
   ) {
-    setCorrespondenceIssueCategories(
-      conversationId: $conversationId
-      issueCategoryIds: $issueCategoryIds
+    changeCorrespondenceThreadCategory(
+      threadId: $threadId
+      issueCategoryId: $issueCategoryId
       version: $version
     )
   }
 `;
 
-export const FORWARD_CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
-  ForwardCorrespondenceConversationMutation,
-  ForwardCorrespondenceConversationMutationVariables
+export const FORWARD_CORRESPONDENCE_THREAD: TypedDocumentNode<
+  ForwardCorrespondenceThreadMutation,
+  ForwardCorrespondenceThreadMutationVariables
 > = gql`
-  mutation forwardCorrespondenceConversation(
-    $conversationId: String!
+  mutation forwardCorrespondenceThread(
+    $threadId: String!
     $inboxId: String!
     $note: String
     $version: Int!
   ) {
-    forwardCorrespondenceConversation(
-      conversationId: $conversationId
+    forwardCorrespondenceThread(
+      threadId: $threadId
       inboxId: $inboxId
       note: $note
       version: $version
@@ -274,17 +375,127 @@ export const FORWARD_CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
   }
 `;
 
-export const CLOSE_CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
-  CloseCorrespondenceConversationMutation,
-  CloseCorrespondenceConversationMutationVariables
+export const CORRESPONDENCE_QUESTIONNAIRE_OPTIONS: TypedDocumentNode<
+  CorrespondenceQuestionnaireOptionsQuery,
+  CorrespondenceQuestionnaireOptionsQueryVariables
 > = gql`
-  mutation closeCorrespondenceConversation(
-    $conversationId: String!
+  query correspondenceQuestionnaireOptions {
+    correspondenceQuestionnaireOptions {
+      _id
+      name
+    }
+  }
+`;
+
+/** Read it with fetchPolicy "no-cache", as the questions may have changed. */
+export const CORRESPONDENCE_REQUESTED_QUESTIONNAIRES: TypedDocumentNode<
+  CorrespondenceRequestedQuestionnairesQuery,
+  CorrespondenceRequestedQuestionnairesQueryVariables
+> = gql`
+  query correspondenceRequestedQuestionnaires($threadId: String!) {
+    correspondenceRequestedQuestionnaires(threadId: $threadId) {
+      _id
+      name
+      questions {
+        _id
+        text
+        helpText
+        type
+        isRequired
+        options {
+          _id
+          label
+        }
+        parentId
+        askWhen
+      }
+    }
+  }
+`;
+
+export const REQUEST_CORRESPONDENCE_INFORMATION: TypedDocumentNode<
+  RequestCorrespondenceInformationMutation,
+  RequestCorrespondenceInformationMutationVariables
+> = gql`
+  mutation requestCorrespondenceInformation(
+    $threadId: String!
+    $questionnaireIds: [String!]!
+    $inboxId: String!
     $note: String
     $version: Int!
   ) {
-    closeCorrespondenceConversation(
-      conversationId: $conversationId
+    requestCorrespondenceInformation(
+      threadId: $threadId
+      questionnaireIds: $questionnaireIds
+      inboxId: $inboxId
+      note: $note
+      version: $version
+    )
+  }
+`;
+
+export const PROVIDE_CORRESPONDENCE_INFORMATION: TypedDocumentNode<
+  ProvideCorrespondenceInformationMutation,
+  ProvideCorrespondenceInformationMutationVariables
+> = gql`
+  mutation provideCorrespondenceInformation(
+    $threadId: String!
+    $requestId: String!
+    $answers: [CorrespondenceQuestionnaireAnswerInput!]!
+  ) {
+    provideCorrespondenceInformation(
+      threadId: $threadId
+      requestId: $requestId
+      answers: $answers
+    )
+  }
+`;
+
+export const DECLINE_CORRESPONDENCE_INFORMATION_REQUEST: TypedDocumentNode<
+  DeclineCorrespondenceInformationRequestMutation,
+  DeclineCorrespondenceInformationRequestMutationVariables
+> = gql`
+  mutation declineCorrespondenceInformationRequest(
+    $threadId: String!
+    $requestId: String!
+    $note: String!
+  ) {
+    declineCorrespondenceInformationRequest(
+      threadId: $threadId
+      requestId: $requestId
+      note: $note
+    )
+  }
+`;
+
+export const CLOSE_CORRESPONDENCE_THREAD: TypedDocumentNode<
+  CloseCorrespondenceThreadMutation,
+  CloseCorrespondenceThreadMutationVariables
+> = gql`
+  mutation closeCorrespondenceThread(
+    $threadId: String!
+    $note: String
+    $version: Int!
+  ) {
+    closeCorrespondenceThread(
+      threadId: $threadId
+      note: $note
+      version: $version
+    )
+  }
+`;
+
+export const REOPEN_CORRESPONDENCE_THREAD: TypedDocumentNode<
+  ReopenCorrespondenceThreadMutation,
+  ReopenCorrespondenceThreadMutationVariables
+> = gql`
+  mutation reopenCorrespondenceThread(
+    $threadId: String!
+    $note: String
+    $version: Int!
+  ) {
+    reopenCorrespondenceThread(
+      threadId: $threadId
       note: $note
       version: $version
     )

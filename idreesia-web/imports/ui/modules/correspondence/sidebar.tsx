@@ -1,8 +1,11 @@
 import React, { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { type History } from 'history';
 import {
+  CommentOutlined,
+  FormOutlined,
   InboxOutlined,
   LaptopOutlined,
+  MailOutlined,
   SafetyCertificateOutlined,
   TagsOutlined,
   ToolOutlined,
@@ -34,6 +37,12 @@ interface MenuEntry {
 const isPath = (pathname: string, basePath: string) =>
   pathname === basePath || pathname.startsWith(`${basePath}/`);
 
+const conversationsMenuItem = {
+  key: 'conversations',
+  icon: <CommentOutlined style={IconStyle} />,
+  label: SubModuleNames.conversations,
+};
+
 const setupMenuItem = {
   key: 'setup',
   icon: <LaptopOutlined style={IconStyle} />,
@@ -43,6 +52,11 @@ const setupMenuItem = {
       key: 'issue-categories',
       icon: <TagsOutlined style={IconStyle} />,
       label: SubModuleNames.issueCategories,
+    },
+    {
+      key: 'questionnaires',
+      icon: <FormOutlined style={IconStyle} />,
+      label: SubModuleNames.questionnaires,
     },
   ],
 };
@@ -61,6 +75,12 @@ const permissionsMenuItem = {
 
 const fixedEntries: MenuEntry[] = [
   {
+    key: 'conversations',
+    openKeys: [],
+    subModuleName: SubModuleNames.conversations,
+    path: paths.allConversationsPath,
+  },
+  {
     key: 'manage-inboxes',
     openKeys: ['administration'],
     subModuleName: SubModuleNames.manageInboxes,
@@ -78,12 +98,18 @@ const fixedEntries: MenuEntry[] = [
     subModuleName: SubModuleNames.issueCategories,
     path: paths.issueCategoriesPath,
   },
+  {
+    key: 'questionnaires',
+    openKeys: ['setup'],
+    subModuleName: SubModuleNames.questionnaires,
+    path: paths.questionnairesPath,
+  },
 ];
 
 const inboxEntries = (inboxes: Inbox[]): MenuEntry[] =>
   inboxes.map(inbox => ({
     key: `inbox:${inbox._id}`,
-    openKeys: [],
+    openKeys: ['inboxes'],
     subModuleName: SubModuleNames.inboxes,
     path: paths.inboxPath(inbox._id),
   }));
@@ -94,14 +120,14 @@ const sameKeySet = (a: string[], b: string[]) => {
   return a.every(key => setB.has(key));
 };
 
-/** One item per inbox, then Setup and Administration. */
+/** Conversations, the inboxes under Inbox, then Setup and Administration. */
 const Sidebar = ({ history }: SidebarProps) => {
   const { activeSubModuleName, setActiveSubModuleName } = useActiveModule();
   const { inboxes } = useInboxes();
-  const { canManageInboxes, canManageIssueCategories, canViewPermissions } =
+  const { canViewConversations, canManageInboxes, canViewSetupData, canViewPermissions } =
     useCorrespondenceAccess();
   const [pathname, setPathname] = useState(history.location.pathname);
-  const [openKeys, setOpenKeys] = useState<string[]>([]);
+  const [openKeys, setOpenKeys] = useState<string[]>(['inboxes']);
 
   useEffect(() => {
     const unlisten = history.listen(location => {
@@ -134,12 +160,22 @@ const Sidebar = ({ history }: SidebarProps) => {
     ...(canViewPermissions ? [permissionsMenuItem] : []),
   ];
   const menuItems = [
-    ...inboxes.map(inbox => ({
-      key: `inbox:${inbox._id}`,
-      icon: <InboxOutlined style={IconStyle} />,
-      label: inbox.name,
-    })),
-    ...(canManageIssueCategories ? [setupMenuItem] : []),
+    ...(canViewConversations ? [conversationsMenuItem] : []),
+    ...(inboxes.length > 0
+      ? [
+          {
+            key: 'inboxes',
+            icon: <MailOutlined style={IconStyle} />,
+            label: 'Inbox',
+            children: inboxes.map(inbox => ({
+              key: `inbox:${inbox._id}`,
+              icon: <InboxOutlined style={IconStyle} />,
+              label: inbox.name,
+            })),
+          },
+        ]
+      : []),
+    ...(canViewSetupData ? [setupMenuItem] : []),
     ...(administrationItems.length > 0
       ? [
           {

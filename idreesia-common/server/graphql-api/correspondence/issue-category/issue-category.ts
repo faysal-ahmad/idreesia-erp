@@ -1,6 +1,13 @@
 import gql from 'graphql-tag';
 
 export default gql`
+# A questionnaire of an issue category.
+type CorrespondenceCategoryQuestionnaireType {
+  _id: String!
+  name: String!
+  isActive: Boolean!
+}
+
 type CorrespondenceIssueCategoryType {
   _id: String!
   name: String!
@@ -8,8 +15,7 @@ type CorrespondenceIssueCategoryType {
   isActive: Boolean!
 
   # Only given by managedCorrespondenceIssueCategories.
-  questionCount: Int
-  hasDraftChanges: Boolean
+  questionnaires: [CorrespondenceCategoryQuestionnaireType!]
 
   createdAt: String
   createdBy: String
@@ -23,15 +29,15 @@ extend type Query {
   correspondenceIssueCategories: [CorrespondenceIssueCategoryType!]
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
   managedCorrespondenceIssueCategories: [CorrespondenceIssueCategoryType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
 }
 
 extend type Mutation {
-  createCorrespondenceIssueCategory(name: String!, description: String, isActive: Boolean!): CorrespondenceIssueCategoryType
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
-  updateCorrespondenceIssueCategory(_id: String!, name: String!, description: String, isActive: Boolean!): CorrespondenceIssueCategoryType
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+  createCorrespondenceIssueCategory(name: String!, description: String, isActive: Boolean!, questionnaireIds: [String!]): CorrespondenceIssueCategoryType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
+  updateCorrespondenceIssueCategory(_id: String!, name: String!, description: String, isActive: Boolean!, questionnaireIds: [String!]): CorrespondenceIssueCategoryType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
   removeCorrespondenceIssueCategory(_id: String!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES])
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
 }
 `;

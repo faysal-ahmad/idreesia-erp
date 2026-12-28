@@ -6,7 +6,7 @@ import type {
   QuestionAnswers,
 } from 'meteor/idreesia-common/utilities/correspondence-questions';
 
-import QuestionForm from '../../common/question-form';
+import QuestionForm from '../common/question-form';
 
 interface Props {
   questions: FlowQuestion[];

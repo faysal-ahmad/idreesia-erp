@@ -100,6 +100,41 @@
   color: #d92d20;
 }
 
+.correspondence-questionnaire {
+  margin-bottom: 16px;
+}
+
+.correspondence-questionnaire > h3 {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 15px;
+  color: #344054;
+  text-align: start;
+  background: #f3f4f6;
+  border-radius: 6px;
+}
+
+.correspondence-earlier-answers {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+/* The questionnaires of an issue category */
+.correspondence-questionnaire-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.correspondence-questionnaire-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* ------------------------------------------------------------ Designer */
 
 .correspondence-designer {

@@ -1,18 +1,25 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
-import { Users } from 'meteor/idreesia-common/server/collections/admin';
-import { AuditLogs } from 'meteor/idreesia-common/server/collections/common';
+import {
+  Users,
+} from 'meteor/idreesia-common/server/collections/admin';
 import {
   CorrespondenceConversations,
   CorrespondenceCustomers,
   CorrespondenceEntries,
   CorrespondenceFiles,
+  CorrespondenceThreads,
 } from 'meteor/idreesia-common/server/collections/correspondence';
 
 import {
   addMessage,
-  addNote,
-  closeConversation,
+  closeThread,
   completeFileUpload,
   createCorrespondenceIndexes,
   createCustomer,
@@ -21,19 +28,18 @@ import {
   createIssueCategory,
   discardFileUpload,
   findCustomers,
-  forwardConversation,
-  getConversation,
+  forwardThread,
   getFileDownload,
   getTimeline,
   listCustomerConversations,
-  listForwardTargets,
+  listThreads,
+  reopenThread,
   removeIssueCategory,
+  searchAllConversations,
   searchConversations,
-  setIssueCategories,
   startConversation,
   updateCustomer,
   updateInbox,
-  updateIssueCategory,
 } from './index';
 
 vi.mock('meteor/idreesia-common/server/file-storage', async () =>
@@ -53,29 +59,45 @@ const person = async (mobileNumber: string, name: string) =>
   ((await findCustomers({ mobileNumber }))[0] ??
     (await createCustomer({ mobileNumber, name }, ali)))._id as string;
 
+const hello = { direction: 'received' as const, text: 'Assalam o alaikum' };
+
 const start = async ({
   mobileNumber = '0300 1234567',
   customerName = 'Bilal',
+  issueCategoryIds = [donations],
+  message = hello,
+  inboxId = general,
   ...overrides
 }: Record<string, unknown> = {}) =>
   startConversation(
     {
-      inboxId: general,
       customerId: await person(mobileNumber as string, customerName as string),
-      issueCategoryId: donations,
-      message: { direction: 'received', text: 'Assalam o alaikum' },
+      threads: (issueCategoryIds as string[]).map(issueCategoryId => ({
+        issueCategoryId,
+        inboxId: inboxId as string,
+        message: message as typeof hello,
+      })),
       ...overrides,
     },
     ali
   );
 
+/** The first (or only) thread of a new conversation. */
+const startThread = async (overrides?: Record<string, unknown>) =>
+  (await listThreads((await start(overrides))._id))[0];
+
+const byAli = { type: 'user' as const, user: ali };
+
 const code = (value: string) => ({ extensions: { code: value } });
 
-const kinds = async (conversationId: string) =>
-  (await getTimeline(conversationId)).map(entry => entry.actionType ?? entry.direction);
+const kinds = async (threadId: string) =>
+  (await getTimeline(threadId)).map(entry => entry.actionType ?? entry.direction);
 
-const close = async (_id: string) =>
-  closeConversation({ conversationId: _id }, { type: 'user', user: ali });
+const closeAll = async (conversationId: string) => {
+  for (const { _id, status } of await listThreads(conversationId)) {
+    if (status === 'active') await closeThread({ threadId: _id }, byAli);
+  }
+};
 
 beforeEach(async () => {
   // Every test starts with an empty database, without its indexes.
@@ -92,273 +114,108 @@ beforeEach(async () => {
 });
 
 describe('starting a conversation', () => {
-  it('adds the conversation and its first two entries', async () => {
-    const conversation = await start({ issueCategoryId: donations });
-    expect(conversation).toMatchObject({
-      inboxId: general,
-      status: 'active',
-      issueCategoryIds: [donations],
-      version: 2,
-    });
+  it('adds a thread for each issue category, with its first two entries', async () => {
+    const conversation = await start({ issueCategoryIds: [complaints, donations] });
+    expect(conversation).toMatchObject({ status: 'active', questionnaireAnswers: [] });
     expect(conversation.conversationNumber).toMatch(/^COR-\d{4}-0001$/);
-    const timeline = await getTimeline(conversation._id);
-    expect(timeline).toMatchObject([
-      { sequence: 1, actionType: 'started', inboxName: 'General', createdBy: 'ali' },
+    const threads = await listThreads(conversation._id);
+    expect(threads).toMatchObject([
+      { issueCategoryId: complaints, inboxId: general, status: 'active', version: 2 },
+      { issueCategoryId: donations, inboxId: general, status: 'active', version: 2 },
+    ]);
+    expect(await getTimeline(threads[0]._id)).toMatchObject([
+      {
+        sequence: 1,
+        actionType: 'started',
+        inboxName: 'General',
+        categoryName: 'Complaints',
+        createdBy: 'ali',
+      },
       { sequence: 2, direction: 'received', text: 'Assalam o alaikum', createdByName: 'Ali' },
     ]);
   });
 
-  it('refuses a second active one about the same category, naming the first', async () => {
-    await start({ inboxId: finance });
-    await expect(start({ mobileNumber: '+92 300 1234567' })).rejects.toThrow(
-      /Bilal already has an active conversation about Donations .* in Finance/
-    );
-    expect(await CorrespondenceConversations.find({}).countAsync()).toBe(1);
+  it('sends each issue category to its own inbox', async () => {
+    const { _id } = await start({
+      threads: [
+        { issueCategoryId: donations, inboxId: finance, message: hello },
+        { issueCategoryId: complaints, inboxId: general, message: hello },
+      ],
+    });
+    expect(await listThreads(_id)).toMatchObject([
+      { issueCategoryId: donations, inboxId: finance },
+      { issueCategoryId: complaints, inboxId: general },
+    ]);
   });
 
-  it('allows several active ones about different categories', async () => {
-    const first = await start();
-    const second = await start({ issueCategoryId: complaints });
-    expect(second.customerId).toBe(first.customerId);
-    expect(await CorrespondenceConversations.find({ status: 'active' }).countAsync()).toBe(2);
+  it('is refused while the person has an active one, naming it', async () => {
+    const { conversationNumber } = await start({ inboxId: finance });
+    await expect(
+      start({ mobileNumber: '+92 300 1234567', issueCategoryIds: [complaints] })
+    ).rejects.toThrow(`Bilal already has an active conversation (${conversationNumber})`);
+    expect(await CorrespondenceConversations.find({}).countAsync()).toBe(1);
   });
 
   it('lets only one of two started at the same moment through', async () => {
     await person('0300 1234567', 'Bilal');
-    const results = await Promise.allSettled([start(), start({ inboxId: finance })]);
+    const results = await Promise.allSettled([
+      start(),
+      start({ inboxId: finance, issueCategoryIds: [complaints] }),
+    ]);
     expect(results.filter(result => result.status === 'fulfilled')).toHaveLength(1);
-    expect(await CorrespondenceConversations.find({ status: 'active' }).countAsync()).toBe(1);
-    expect(await CorrespondenceCustomers.find({}).countAsync()).toBe(1);
+    expect(results.find(result => result.status === 'rejected')).toMatchObject({
+      reason: code('CONFLICT'),
+    });
+    expect(await CorrespondenceConversations.find({}).countAsync()).toBe(1);
+    expect(await CorrespondenceThreads.find({}).countAsync()).toBe(1);
   });
 
-  it('allows a new one once the last is closed, keeping the customer', async () => {
+  it('is allowed again once the last is closed, keeping the customer', async () => {
     const first = await start();
-    await close(first._id);
+    await closeAll(first._id);
     const second = await start();
     expect(second.customerId).toBe(first.customerId);
     expect(second.conversationNumber).toMatch(/0002$/);
   });
 
   it('saves nothing when it is refused', async () => {
-    await expect(start({ message: { direction: 'received', text: '  ' } })).rejects.toMatchObject(
+    await expect(start({ message: { ...hello, text: '  ' } })).rejects.toMatchObject(
       code('BAD_USER_INPUT')
     );
     await expect(start({ customerId: 'nope' })).rejects.toMatchObject(code('NOT_FOUND'));
-    await expect(start({ issueCategoryId: 'nope' })).rejects.toThrow(/category was not found/);
+    await expect(start({ issueCategoryIds: [] })).rejects.toThrow(/needs an issue category/);
+    await expect(start({ issueCategoryIds: [donations, donations] })).rejects.toThrow(/twice/);
+    await expect(start({ issueCategoryIds: [donations, 'nope'] })).rejects.toThrow(
+      /category was not found/
+    );
+    // The first thread is fine; the second is not.
     await expect(
-      start({ message: { direction: 'received', text: 'Hi', fileIds: ['nope'] } })
+      start({
+        threads: [
+          { issueCategoryId: donations, inboxId: general, message: hello },
+          {
+            issueCategoryId: complaints,
+            inboxId: finance,
+            message: { ...hello, fileIds: ['nope'] },
+          },
+        ],
+      })
     ).rejects.toThrow(/file could not be added/);
     await updateInbox(general, { name: 'General', isActive: false }, ali);
     await expect(start()).rejects.toThrow(/General is inactive/);
-    expect(await CorrespondenceConversations.find({}).countAsync()).toBe(0);
-    expect(await CorrespondenceEntries.find({}).countAsync()).toBe(0);
-  });
-});
-
-describe('the timeline', () => {
-  it('records every step with who did it', async () => {
-    const { _id } = await start();
-    await addMessage(_id, { direction: 'sent', text: 'Wa alaikum assalam' }, ali);
-    await addNote(_id, 'Called as well', ali);
-    let { version } = await getConversation(_id);
-    await setIssueCategories(
-      { conversationId: _id, issueCategoryIds: [complaints], version },
-      ali
-    );
-    ({ version } = await getConversation(_id));
-    await forwardConversation(
-      { conversationId: _id, inboxId: finance, note: 'For you', version },
-      ali
-    );
-    ({ version } = await getConversation(_id));
-    await closeConversation(
-      { conversationId: _id, note: 'Done', version },
-      { type: 'user', user: sara }
-    );
-
-    const timeline = await getTimeline(_id);
-    expect(timeline.map(entry => entry.sequence)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(timeline.slice(2)).toMatchObject([
-      { direction: 'sent', createdByName: 'Ali' },
-      { actionType: 'note-added', note: 'Called as well' },
-      { actionType: 'categories-changed', categoriesAdded: [{ name: 'Complaints' }] },
-      {
-        actionType: 'forwarded',
-        fromInboxName: 'General',
-        toInboxName: 'Finance',
-        note: 'For you',
-      },
-      { actionType: 'closed', note: 'Done', createdByName: 'Sara' },
-    ]);
-    // Conversations don't write to the general audit log.
-    expect(await AuditLogs.find({ entityId: _id }).countAsync()).toBe(0);
-  });
-
-  it('keeps the names as they were when an inbox is renamed', async () => {
-    const { _id, version } = await start();
-    await forwardConversation({ conversationId: _id, inboxId: finance, version }, ali);
-    await updateInbox(finance, { name: 'Accounts', isActive: true }, ali);
-    expect((await getTimeline(_id)).at(-1)).toMatchObject({ toInboxName: 'Finance' });
-  });
-
-  it('does not save the change when its entry cannot be saved', async () => {
-    const { _id, version } = await start();
-    const insert = vi
-      .spyOn(CorrespondenceEntries, 'insertAsync')
-      .mockRejectedValue(new Error('disk full'));
-    await expect(
-      forwardConversation({ conversationId: _id, inboxId: finance, version }, ali)
-    ).rejects.toThrow('disk full');
-    insert.mockRestore();
-    expect(await getConversation(_id)).toMatchObject({ inboxId: general, version });
-  });
-
-  it('refuses a date in the future', async () => {
-    const { _id } = await start();
-    await expect(
-      addMessage(
-        _id,
-        { direction: 'sent', text: 'Hi', messageDate: String(Date.now() + 3_600_000) },
-        ali
-      )
-    ).rejects.toThrow(/future/);
-  });
-});
-
-describe('closing', () => {
-  it('can be done by the system', async () => {
-    const { _id } = await start();
-    await closeConversation({ conversationId: _id }, { type: 'system' });
-    const conversation = await getConversation(_id);
-    expect(conversation.status).toBe('closed');
-    expect(conversation.closedAt).toBeInstanceOf(Date);
-    const last = (await getTimeline(_id)).at(-1);
-    expect(last).toMatchObject({ actionType: 'closed', actorType: 'system' });
-    expect(last?.createdBy).toBeUndefined();
-  });
-
-  it('leaves only the issue categories changeable', async () => {
-    const { _id } = await start();
-    const { version } = await close(_id);
-    await expect(addMessage(_id, { direction: 'sent', text: 'Hi' }, ali)).rejects.toMatchObject(
-      code('CONFLICT')
-    );
-    await expect(addNote(_id, 'Hi', ali)).rejects.toMatchObject(code('CONFLICT'));
-    await expect(
-      forwardConversation({ conversationId: _id, inboxId: finance, version }, ali)
-    ).rejects.toMatchObject(code('CONFLICT'));
-    await expect(close(_id)).rejects.toMatchObject(code('CONFLICT'));
-    await setIssueCategories(
-      { conversationId: _id, issueCategoryIds: [complaints], version },
-      ali
-    );
-    expect(await kinds(_id)).toEqual(['started', 'received', 'closed', 'categories-changed']);
-  });
-});
-
-describe('forwarding', () => {
-  it('refuses the same, an inactive and a missing inbox', async () => {
-    const { _id, version } = await start();
-    const to = (inboxId: string) =>
-      forwardConversation({ conversationId: _id, inboxId, version }, ali);
-    await expect(to(general)).rejects.toThrow(/already in that inbox/);
-    await expect(to('gone')).rejects.toMatchObject(code('NOT_FOUND'));
-    await updateInbox(finance, { name: 'Finance', isActive: false }, ali);
-    await expect(to(finance)).rejects.toThrow(/Finance is inactive/);
-    expect(await listForwardTargets(_id)).toEqual([]);
-  });
-
-  it('fails when the conversation changed since it was opened', async () => {
-    const { _id, version } = await start();
-    await addMessage(_id, { direction: 'received', text: 'One more thing' }, ali);
-    await expect(
-      forwardConversation({ conversationId: _id, inboxId: finance, version }, ali)
-    ).rejects.toMatchObject(code('CONFLICT'));
-    await expect(
-      closeConversation({ conversationId: _id, version }, { type: 'user', user: ali })
-    ).rejects.toMatchObject(code('CONFLICT'));
-  });
-
-  it('never loses an entry to simultaneous changes', async () => {
-    const { _id } = await start();
-    const results = await Promise.allSettled([
-      addMessage(_id, { direction: 'sent', text: 'A' }, ali),
-      addMessage(_id, { direction: 'sent', text: 'B' }, sara),
-    ]);
-    const saved = results.filter(result => result.status === 'fulfilled').length;
-    const timeline = await getTimeline(_id);
-    expect(timeline).toHaveLength(2 + saved);
-    expect((await getConversation(_id)).version).toBe(timeline.length);
+    for (const collection of [
+      CorrespondenceConversations,
+      CorrespondenceThreads,
+      CorrespondenceEntries,
+    ]) {
+      expect(await collection.find({}).countAsync()).toBe(0);
+    }
   });
 });
 
 describe('issue categories', () => {
-  it('cannot be newly assigned when inactive, but stay where they are', async () => {
-    const { _id, version } = await start({ issueCategoryId: donations });
-    await updateIssueCategory(donations, { name: 'Donations', isActive: false }, ali);
-    await updateIssueCategory(complaints, { name: 'Complaints', isActive: false }, ali);
-    await expect(
-      setIssueCategories(
-        { conversationId: _id, issueCategoryIds: [donations, complaints], version },
-        ali
-      )
-    ).rejects.toThrow(/Complaints is inactive/);
-    // Keeping it is not a change, so nothing is recorded.
-    await setIssueCategories(
-      { conversationId: _id, issueCategoryIds: [donations], version },
-      ali
-    );
-    expect(await kinds(_id)).toEqual(['started', 'received']);
-  });
-
-  it('cannot be added when another active conversation has them', async () => {
-    const first = await start();
-    const { _id, version } = await start({ issueCategoryId: complaints });
-    const both = {
-      conversationId: _id,
-      issueCategoryIds: [donations, complaints],
-      version,
-    };
-    await expect(setIssueCategories(both, ali)).rejects.toThrow(/about Donations/);
-    expect(await getConversation(_id)).toMatchObject({ issueCategoryIds: [complaints], version });
-    await close(first._id);
-    await setIssueCategories(both, ali);
-    // A closed one can have a category that an active one has.
-    await setIssueCategories(
-      {
-        conversationId: first._id,
-        issueCategoryIds: [complaints],
-        version: (await getConversation(first._id)).version,
-      },
-      ali
-    );
-  });
-
-  it('are never shared by two active ones when added at the same moment', async () => {
-    const third = (await createIssueCategory({ name: 'Cards', isActive: true }, ali))
-      ._id as string;
-    const first = await start();
-    const second = await start({ issueCategoryId: complaints });
-    const results = await Promise.allSettled(
-      [first, second].map(({ _id, version, issueCategoryIds }) =>
-        setIssueCategories(
-          { conversationId: _id, issueCategoryIds: [...issueCategoryIds, third], version },
-          ali
-        )
-      )
-    );
-    expect(results.filter(result => result.status === 'fulfilled')).toHaveLength(1);
-  });
-
-  it('cannot all be removed', async () => {
-    const { _id, version } = await start();
-    await expect(
-      setIssueCategories({ conversationId: _id, issueCategoryIds: [], version }, ali)
-    ).rejects.toThrow(/needs an issue category/);
-  });
-
   it('cannot be deleted once used', async () => {
-    await start({ issueCategoryId: donations });
+    await start();
     await expect(removeIssueCategory(donations, ali)).rejects.toThrow(/Make it inactive/);
     await expect(removeIssueCategory(complaints, ali)).resolves.toBe(true);
   });
@@ -372,14 +229,14 @@ describe('issue categories', () => {
 
 describe("a customer's history", () => {
   it('lists conversations of every inbox, optionally of one issue category', async () => {
-    const first = await start({ issueCategoryId: complaints });
-    await close(first._id);
-    const second = await start({ inboxId: finance, issueCategoryId: donations });
+    const first = await start({ issueCategoryIds: [complaints] });
+    await closeAll(first._id);
+    const second = await start({ inboxId: finance });
 
     const history = await listCustomerConversations(second.customerId);
-    expect(history.map(item => [item.inboxName, item.status])).toEqual([
-      ['Finance', 'active'],
-      ['General', 'closed'],
+    expect(history.map(item => [item._id, item.status])).toEqual([
+      [second._id, 'active'],
+      [first._id, 'closed'],
     ]);
     const filtered = await listCustomerConversations(second.customerId, {
       issueCategoryId: complaints,
@@ -508,15 +365,78 @@ describe('search', () => {
     expect(await find('.*')).toEqual([]);
   });
 
-  it('filters by status and issue category', async () => {
-    const { _id } = await start({ issueCategoryId: donations });
-    await close(_id);
+  it('lists a conversation once, while a thread in the inbox is active', async () => {
+    const { _id } = await start({ issueCategoryIds: [donations, complaints] });
+    const [donation, complaint] = await listThreads(_id);
+    const count = async (inboxId: string, issueCategoryId?: string) => {
+      const { data, totalResults } = await searchConversations({ inboxId, issueCategoryId });
+      expect(data).toHaveLength(totalResults);
+      return totalResults;
+    };
+    expect(await count(general)).toBe(1);
+    await forwardThread({ threadId: complaint._id, inboxId: finance, version: 2 }, ali);
+    expect([await count(general), await count(finance)]).toEqual([1, 1]);
+    expect(await count(general, donations)).toBe(1);
+    expect(await count(general, complaints)).toBe(0);
+
+    // Finance is still working on it, but General is done.
+    const { version } = await closeThread({ threadId: donation._id }, byAli);
+    expect([await count(general), await count(finance)]).toEqual([0, 1]);
+    await reopenThread({ threadId: donation._id, version }, ali);
+    expect(await count(general)).toBe(1);
+  });
+});
+
+describe('all conversations', () => {
+  it('are listed together, last started first, also when they left every inbox', async () => {
+    const first = await start({ issueCategoryIds: [donations, complaints] });
+    const [donation, complaint] = await listThreads(first._id);
+    await forwardThread({ threadId: complaint._id, inboxId: finance, version: 2 }, ali);
+    const inInbox = async (inboxId: string) => (await searchConversations({ inboxId })).totalResults;
+    const all = async (filter = {}) =>
+      (await searchAllConversations(filter)).data.map(item => item._id);
+    await closeThread({ threadId: donation._id }, byAli);
+    // Finance is still working on it.
+    expect([await inInbox(general), await inInbox(finance)]).toEqual([0, 1]);
+    await closeThread({ threadId: complaint._id }, byAli);
+    expect([await inInbox(general), await inInbox(finance)]).toEqual([0, 0]);
+
+    const second = await start({ mobileNumber: '0300 7654321', customerName: 'Hamza' });
+    expect(await all()).toEqual([second._id, first._id]);
+    expect(await all({ status: 'active' })).toEqual([second._id]);
+    expect(await all({ status: 'closed' })).toEqual([first._id]);
+    expect(await all({ pageSize: '1', pageIndex: '1' })).toEqual([first._id]);
+  });
+
+  it('are found by text, inbox, issue category and dates', async () => {
+    const customer = await createCustomer(
+      { name: 'Omar', mobileNumber: '03001112223', cnicNumber: '3520212345671' },
+      ali
+    );
+    const { _id, conversationNumber } = await start({
+      customerId: customer._id,
+      issueCategoryIds: [donations, complaints],
+      message: { ...hello, text: 'رسید چاہیے' },
+    });
+    const complaint = (await listThreads(_id))[1];
+    await forwardThread({ threadId: complaint._id, inboxId: finance, version: 2 }, ali);
+    await closeAll(_id);
     const count = async (filter: Record<string, string>) =>
-      (await searchConversations({ inboxId: general, ...filter })).totalResults;
-    expect(await count({ status: 'closed' })).toBe(1);
-    expect(await count({ status: 'active' })).toBe(0);
-    expect(await count({ issueCategoryId: donations })).toBe(1);
-    expect(await count({ issueCategoryId: complaints })).toBe(0);
+      (await searchAllConversations(filter)).totalResults;
+
+    for (const searchText of [conversationNumber, 'omar', '0300-111', '35202-1234', '3520212', 'رسید']) {
+      expect(await count({ searchText }), searchText).toBe(1);
+    }
+    expect(await count({ searchText: 'Hamza' })).toBe(0);
+    expect(await count({ inboxId: finance })).toBe(1);
+    // Both must be true of the same thread.
+    expect(await count({ inboxId: finance, issueCategoryId: complaints })).toBe(1);
+    expect(await count({ inboxId: finance, issueCategoryId: donations })).toBe(0);
+    const before = String(Date.now() - 60_000);
+    const after = String(Date.now() + 60_000);
+    expect(await count({ closedFrom: before, closedTo: after })).toBe(1);
+    expect(await count({ closedTo: before })).toBe(0);
+    expect(await count({ startedFrom: after })).toBe(0);
   });
 });
 
@@ -529,20 +449,20 @@ describe('files', () => {
     return uploadId;
   };
 
-  it('are attached with the message and follow the conversation', async () => {
+  it('are attached with the message and follow the thread', async () => {
     const fileId = await upload();
     await completeFileUpload(fileId, ali);
     // Until it is sent, only its uploader can open it.
     await expect(getFileDownload(fileId, sara)).rejects.toMatchObject(code('NOT_FOUND'));
     expect(await getFileDownload(fileId, ali)).toMatchObject({ fileName: 'receipt.pdf' });
-    const { _id, version } = await start({
+    const { _id, version } = await startThread({
       message: { direction: 'received', fileIds: [fileId] },
     });
     expect((await getTimeline(_id)).at(-1)?.files).toMatchObject([
       { _id: fileId, fileName: 'receipt.pdf' },
     ]);
     await expect(discardFileUpload(fileId, ali)).rejects.toMatchObject(code('NOT_FOUND'));
-    await forwardConversation({ conversationId: _id, inboxId: finance, version }, ali);
+    await forwardThread({ threadId: _id, inboxId: finance, version }, ali);
     expect(await getFileDownload(fileId, sara)).toMatchObject({ fileName: 'receipt.pdf' });
   });
 
@@ -550,7 +470,7 @@ describe('files', () => {
     const pending = await upload();
     const theirs = await upload(sara);
     await completeFileUpload(theirs, sara);
-    const { _id } = await start();
+    const { _id } = await startThread();
     for (const fileId of [pending, theirs]) {
       await expect(
         addMessage(_id, { direction: 'received', text: 'Hi', fileIds: [fileId] }, ali)

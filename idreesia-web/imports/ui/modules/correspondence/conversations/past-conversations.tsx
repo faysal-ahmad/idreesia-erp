@@ -6,16 +6,21 @@ import { Empty, Select, Spin } from 'antd';
 import { ConversationStatus } from 'meteor/idreesia-common/constants/correspondence';
 
 import { CORRESPONDENCE_ISSUE_CATEGORIES } from '../common/gql';
-import { default as paths } from '../submodule-paths';
-import { CategoryTags, ConversationStatusTag, formatDate } from './display';
+import {
+  CategoryTags,
+  ConversationStatusTag,
+  formatDate,
+  inboxNames,
+  pathToConversation,
+} from './display';
 import { CORRESPONDENCE_CUSTOMER_CONVERSATIONS } from './gql';
 
 interface Props {
   customerId: string;
   /** The conversation being shown, which is left out. */
   conversationId: string;
-  /** The inbox being browsed, which past conversations are opened in. */
-  inboxId: string;
+  /** The inbox being browsed, if any. */
+  inboxId?: string;
 }
 
 /** The customer's other conversations, whichever inbox handled them. */
@@ -58,16 +63,16 @@ const PastConversations = ({ customerId, conversationId, inboxId }: Props) => {
           return (
             <div className="correspondence-past-item" key={item._id}>
               <div className="correspondence-past-title">
-                <Link to={paths.conversationPath(isActive ? item.inboxId : inboxId, item._id)}>
+                <Link to={pathToConversation(item, inboxId)}>
                   {item.conversationNumber}
                 </Link>
                 {isActive ? <ConversationStatusTag value={item.status} /> : null}
               </div>
               <div className="correspondence-past-meta">
                 {formatDate(item.startedAt)}
-                {item.closedAt ? ` – ${formatDate(item.closedAt)}` : ''} · {item.inboxName}
+                {item.closedAt ? ` – ${formatDate(item.closedAt)}` : ''} · {inboxNames(item.threads)}
               </div>
-              <CategoryTags categories={item.issueCategories} />
+              <CategoryTags conversation={item} />
             </div>
           );
         })}

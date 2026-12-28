@@ -1,12 +1,17 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useHistory } from 'react-router-dom';
 import { useQuery } from '@apollo/client/react';
 import { Alert, Button, Space, Spin, Table } from 'antd';
 
 import { ConversationStatus } from 'meteor/idreesia-common/constants/correspondence';
 import type { CorrespondenceCustomerConversationsQuery } from 'meteor/idreesia-common/types/client-operations';
 
-import { CategoryTags, ConversationStatusTag, formatDate } from '../conversations/display';
+import {
+  CategoryTags,
+  ConversationStatusTag,
+  formatDate,
+  inboxNames,
+} from '../conversations/display';
 import { CORRESPONDENCE_CUSTOMER_CONVERSATIONS } from '../conversations/gql';
 import { default as paths } from '../submodule-paths';
 
@@ -16,23 +21,18 @@ type ConversationRow = NonNullable<
 
 interface Props {
   personId: string;
-  /** The inbox being browsed, which closed conversations are opened in. */
-  inboxId: string;
   onNew: () => void;
 }
 
-/** The person's conversations: add to an active one, or start a new one. */
-const ConversationsStep = ({ personId, inboxId, onNew }: Props) => {
+/** The person's conversations: go on with the active one, or start a new one. */
+const ConversationsStep = ({ personId, onNew }: Props) => {
+  const history = useHistory();
   const { data, loading, error } = useQuery(CORRESPONDENCE_CUSTOMER_CONVERSATIONS, {
     variables: { customerId: personId, issueCategoryId: null },
     fetchPolicy: 'network-only',
   });
   const conversations = data?.correspondenceCustomerConversations ?? [];
-  const pathOf = (item: ConversationRow) =>
-    paths.conversationPath(
-      item.status === ConversationStatus.ACTIVE ? item.inboxId : inboxId,
-      item._id
-    );
+  const active = conversations.find(item => item.status === ConversationStatus.ACTIVE);
 
   if (loading && !data) return <Spin />;
   if (error) return <Alert type="error" showIcon title={error.message} />;
@@ -43,17 +43,21 @@ const ConversationsStep = ({ personId, inboxId, onNew }: Props) => {
       key: 'conversationNumber',
       width: 150,
       render: (_t: unknown, record: ConversationRow) => (
-        <Link to={pathOf(record)}>{record.conversationNumber}</Link>
+        <Link to={paths.conversationPath(record._id)}>{record.conversationNumber}</Link>
       ),
     },
     {
       title: 'Issue Categories',
       key: 'issueCategories',
       render: (_t: unknown, record: ConversationRow) => (
-        <CategoryTags categories={record.issueCategories} />
+        <CategoryTags conversation={record} />
       ),
     },
-    { title: 'Inbox', dataIndex: 'inboxName', key: 'inboxName' },
+    {
+      title: 'Inboxes',
+      key: 'inboxes',
+      render: (_t: unknown, record: ConversationRow) => inboxNames(record.threads),
+    },
     {
       title: 'Dates',
       key: 'dates',
@@ -68,14 +72,6 @@ const ConversationsStep = ({ personId, inboxId, onNew }: Props) => {
       render: (_t: unknown, record: ConversationRow) => (
         <ConversationStatusTag value={record.status} />
       ),
-    },
-    {
-      key: 'action',
-      width: 130,
-      render: (_t: unknown, record: ConversationRow) =>
-        record.status === ConversationStatus.ACTIVE ? (
-          <Link to={pathOf(record)}>Add Message</Link>
-        ) : null,
     },
   ];
 
@@ -93,9 +89,23 @@ const ConversationsStep = ({ personId, inboxId, onNew }: Props) => {
         locale={{ emptyText: 'No conversations yet' }}
       />
       <div className="correspondence-step-actions">
-        <Button type="primary" onClick={onNew}>
-          New Conversation
-        </Button>
+        {active ? (
+          <Space>
+            <Button onClick={() => history.push(paths.conversationPath(active._id))}>
+              Open Active Conversation
+            </Button>
+            <Button
+              type="primary"
+              onClick={() => history.push(paths.addIssueCategoryPath(active._id))}
+            >
+              Add Issue Category
+            </Button>
+          </Space>
+        ) : (
+          <Button type="primary" onClick={onNew}>
+            New Conversation
+          </Button>
+        )}
       </div>
     </Space>
   );

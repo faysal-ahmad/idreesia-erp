@@ -1,10 +1,7 @@
 import { EntityType, OperationType } from 'meteor/idreesia-common/constants/audit';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import {
-  CorrespondenceConversations,
   CorrespondenceCustomers,
-  CorrespondenceInboxes,
-  CorrespondenceIssueCategories,
   type CorrespondenceCustomerDocument,
 } from 'meteor/idreesia-common/server/collections/correspondence';
 import { toCnic } from 'meteor/idreesia-common/utilities/cnic';
@@ -216,35 +213,4 @@ export async function findCustomers(numbers: CustomerNumbers): Promise<Customer[
     { $or: conditions },
     { sort: { name: 1, _id: 1 } }
   ).fetchAsync()) as Customer[];
-}
-
-/**
- * All of a customer's conversations, newest first, optionally only those with
- * an issue category, whichever inbox handled them.
- */
-export async function listCustomerConversations(
-  customerId: string,
-  { issueCategoryId }: { issueCategoryId?: string | null } = {}
-) {
-  const conversations = await CorrespondenceConversations.find(
-    { customerId, ...(issueCategoryId ? { issueCategoryIds: issueCategoryId } : {}) },
-    { sort: { startedAt: -1, _id: 1 } }
-  ).fetchAsync();
-  if (!conversations.length) return [];
-
-  const inboxes = await CorrespondenceInboxes.find({
-    _id: { $in: [...new Set(conversations.map(item => item.inboxId))] },
-  }).fetchAsync();
-  const inboxNames = new Map(inboxes.map(inbox => [inbox._id as string, inbox.name]));
-  const categories = await CorrespondenceIssueCategories.find({
-    _id: { $in: [...new Set(conversations.flatMap(item => item.issueCategoryIds))] },
-  }).fetchAsync();
-
-  return conversations.map(conversation => ({
-    ...conversation,
-    inboxName: inboxNames.get(conversation.inboxId) ?? '',
-    issueCategories: categories.filter(category =>
-      conversation.issueCategoryIds.includes(category._id as string)
-    ),
-  }));
 }

@@ -6,25 +6,25 @@ import { PlusOutlined, SyncOutlined } from '@ant-design/icons';
 import { Button, Empty, Popconfirm, Space, Spin, Tabs } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
-import {
-  MAX_QUESTIONS,
-  QuestionFlowStatus,
-} from 'meteor/idreesia-common/constants/correspondence';
+import { MAX_QUESTIONS } from 'meteor/idreesia-common/constants/correspondence';
 import {
   validateQuestions,
   type FlowQuestion,
 } from 'meteor/idreesia-common/utilities/correspondence-questions';
 
-import { CORRESPONDENCE_ACTIVE_QUESTIONS } from '../../common/gql';
 import { newQuestion } from './edit-questions';
 import {
-  ACTIVATE_CORRESPONDENCE_QUESTION_DRAFT,
-  CORRESPONDENCE_QUESTION_DRAFT,
-  SAVE_CORRESPONDENCE_QUESTION_DRAFT,
+  ACTIVATE_CORRESPONDENCE_QUESTIONNAIRE_DRAFT,
+  CORRESPONDENCE_QUESTIONNAIRE_QUESTIONS,
+  QUESTIONNAIRE_QUERIES,
+  SAVE_CORRESPONDENCE_QUESTIONNAIRE_DRAFT,
 } from './gql';
 import PreviewModal from './preview-modal';
 import QuestionEditor from './question-editor';
 import QuestionOutline from './question-outline';
+
+const ACTIVE_TAB = 'active';
+const DRAFT_TAB = 'draft';
 
 const UNSAVED_MESSAGE = 'The draft has unsaved changes. Leave without saving?';
 
@@ -41,63 +41,63 @@ const toInput = (questions: FlowQuestion[]) =>
     askWhen,
   }));
 
+interface Props {
+  questionnaireId: string;
+  /** Without it, the draft can only be read too. */
+  canManage: boolean;
+}
+
 /**
- * The questions of an issue category, in two tabs. The active ones can only be
+ * The questions of a questionnaire, in two tabs. The active ones can only be
  * read. Changes are made in the draft, which is copied over them by Make Active.
  */
-const CategoryQuestions = ({ categoryId }: { categoryId: string }) => {
+const QuestionnaireQuestions = ({ questionnaireId, canManage }: Props) => {
   const history = useHistory();
   const location = useLocation();
-  // The list shows how many questions there are and whether the draft differs.
-  const refetchQueries = ['managedCorrespondenceIssueCategories'];
-  const options = { variables: { issueCategoryId: categoryId }, fetchPolicy: 'no-cache' as const };
-  const active = useQuery(CORRESPONDENCE_ACTIVE_QUESTIONS, options);
-  const draftQuery = useQuery(CORRESPONDENCE_QUESTION_DRAFT, options);
-  const [saveDraft, { loading: saving }] = useMutation(SAVE_CORRESPONDENCE_QUESTION_DRAFT, {
+  const { data, loading, error, refetch } = useQuery(CORRESPONDENCE_QUESTIONNAIRE_QUESTIONS, {
+    variables: { _id: questionnaireId },
     fetchPolicy: 'no-cache',
-    refetchQueries,
   });
-  const [activateDraft] = useMutation(ACTIVATE_CORRESPONDENCE_QUESTION_DRAFT, { refetchQueries });
+  const options = { fetchPolicy: 'no-cache' as const, refetchQueries: QUESTIONNAIRE_QUERIES };
+  const [saveDraft, { loading: saving }] = useMutation(
+    SAVE_CORRESPONDENCE_QUESTIONNAIRE_DRAFT,
+    options
+  );
+  const [activateDraft] = useMutation(ACTIVATE_CORRESPONDENCE_QUESTIONNAIRE_DRAFT, options);
 
   const [edited, setEdited] = useState<FlowQuestion[]>([]);
   const [dirty, setDirty] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState(false);
 
-  const draft = draftQuery.data?.correspondenceQuestionDraft;
+  const questionnaire = data?.correspondenceQuestionnaireById;
   useEffect(() => {
-    setEdited((draft?.questions ?? []) as FlowQuestion[]);
+    setEdited((questionnaire?.draftQuestions ?? []) as FlowQuestion[]);
     setDirty(false);
-  }, [draft]);
+  }, [questionnaire]);
 
-  if ((active.loading && !active.data) || (draftQuery.loading && !draftQuery.data)) {
+  if (loading && !data) {
     return (
       <div style={{ textAlign: 'center', padding: '40px 0' }}>
         <Spin />
       </div>
     );
   }
-  const error = active.error ?? draftQuery.error;
-  if (error || !draft) {
+  if (error || !questionnaire) {
     return <Empty description={error?.message ?? 'The questions were not found'} />;
   }
 
-  const activeQuestions = (active.data?.correspondenceActiveQuestions ?? []) as FlowQuestion[];
   const problems = validateQuestions(edited);
   const selected = edited.find(question => question._id === selectedId);
   const tab =
-    parse(location.search)['default-active-tab'] === QuestionFlowStatus.DRAFT
-      ? QuestionFlowStatus.DRAFT
-      : QuestionFlowStatus.ACTIVE;
+    parse(location.search)['default-active-tab'] === DRAFT_TAB ? DRAFT_TAB : ACTIVE_TAB;
   const showTab = (key: string) => history.replace(`${location.pathname}?default-active-tab=${key}`);
-
-  const reload = () => Promise.all([active.refetch(), draftQuery.refetch()]);
 
   /** Runs a change and reloads; says so when it is refused. */
   const run = async (change: () => Promise<unknown>, done: string) => {
     try {
       await change();
-      await reload();
+      await refetch();
       message.success(done, 2);
       return true;
     } catch (changeError) {
@@ -107,14 +107,14 @@ const CategoryQuestions = ({ categoryId }: { categoryId: string }) => {
   };
 
   const save = async () => {
-    const { data } = await saveDraft({
+    const { data: saved } = await saveDraft({
       variables: {
-        issueCategoryId: categoryId,
+        _id: questionnaireId,
         questions: toInput(edited),
-        revision: draft.revision,
+        revision: questionnaire.draftRevision,
       },
     });
-    return data?.saveCorrespondenceQuestionDraft?.revision ?? 0;
+    return saved?.saveCorrespondenceQuestionnaireDraft?.draftRevision ?? 0;
   };
 
   const handleActivate = async () => {
@@ -124,16 +124,16 @@ const CategoryQuestions = ({ categoryId }: { categoryId: string }) => {
       return;
     }
     const activated = await run(async () => {
-      const revision = dirty ? await save() : draft.revision;
+      const revision = dirty ? await save() : questionnaire.draftRevision;
       try {
-        await activateDraft({ variables: { issueCategoryId: categoryId, revision } });
+        await activateDraft({ variables: { _id: questionnaireId, revision } });
       } catch (activateError) {
         // The draft may just have been saved, with a new revision.
-        await draftQuery.refetch();
+        await refetch();
         throw activateError;
       }
     }, 'The questions are now active');
-    if (activated) showTab(QuestionFlowStatus.ACTIVE);
+    if (activated) showTab(ACTIVE_TAB);
   };
 
   const handleChange = (next: FlowQuestion[]) => {
@@ -149,7 +149,20 @@ const CategoryQuestions = ({ categoryId }: { categoryId: string }) => {
 
   const activeTab = (
     <div className="correspondence-designer correspondence-designer-outline">
-      <QuestionOutline questions={activeQuestions} />
+      <QuestionOutline questions={questionnaire.activeQuestions as FlowQuestion[]} />
+    </div>
+  );
+
+  const readOnlyDraftTab = (
+    <div className="correspondence-designer">
+      <div className="correspondence-designer-toolbar">
+        <Button disabled={!edited.length} onClick={() => setPreviewing(true)}>
+          Preview
+        </Button>
+      </div>
+      <div className="correspondence-designer-outline">
+        <QuestionOutline questions={edited} />
+      </div>
     </div>
   );
 
@@ -167,7 +180,7 @@ const CategoryQuestions = ({ categoryId }: { categoryId: string }) => {
             title={
               edited.length
                 ? 'Use these questions for new conversations from now on?'
-                : 'The draft has no questions. Stop asking questions for this category?'
+                : 'The draft has no questions. Stop asking the questions of this questionnaire?'
             }
             okText="Yes"
             cancelText="No"
@@ -244,11 +257,11 @@ const CategoryQuestions = ({ categoryId }: { categoryId: string }) => {
         activeKey={tab}
         onChange={showTab}
         items={[
-          { key: QuestionFlowStatus.ACTIVE, label: 'Active Questions', children: activeTab },
+          { key: ACTIVE_TAB, label: 'Active Questions', children: activeTab },
           {
-            key: QuestionFlowStatus.DRAFT,
+            key: DRAFT_TAB,
             label: dirty ? 'Draft Questions (not saved)' : 'Draft Questions',
-            children: draftTab,
+            children: canManage ? draftTab : readOnlyDraftTab,
           },
         ]}
       />
@@ -259,4 +272,4 @@ const CategoryQuestions = ({ categoryId }: { categoryId: string }) => {
   );
 };
 
-export default CategoryQuestions;
+export default QuestionnaireQuestions;

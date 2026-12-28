@@ -4,6 +4,7 @@ import Permissions from '../permissions';
 // Conversations
 // ---------------------------------------------------------------------------
 
+/** Of a conversation, and of each of its threads. */
 export const ConversationStatus = {
   ACTIVE: 'active',
   CLOSED: 'closed',
@@ -38,11 +39,16 @@ export const ConversationActionType = {
   STARTED: 'started',
   FORWARDED: 'forwarded',
   CLOSED: 'closed',
-  // Nothing reopens a conversation yet: when it is allowed is still to be
-  // defined, together with the criteria for closing automatically.
   REOPENED: 'reopened',
-  CATEGORIES_CHANGED: 'categories-changed',
+  CATEGORY_CHANGED: 'category-changed',
+  // The person got in touch again about something already logged.
+  FOLLOWED_UP: 'followed-up',
   NOTE_ADDED: 'note-added',
+  // One inbox asked another to get questionnaires answered by the person. It
+  // ends when they are answered, or when it is sent back without answers.
+  INFORMATION_REQUESTED: 'information-requested',
+  INFORMATION_PROVIDED: 'information-provided',
+  INFORMATION_NOT_PROVIDED: 'information-not-provided',
 } as const;
 export type ConversationActionTypeValue =
   (typeof ConversationActionType)[keyof typeof ConversationActionType];
@@ -55,6 +61,8 @@ export const ConversationActorType = {
 export type ConversationActorTypeValue =
   (typeof ConversationActorType)[keyof typeof ConversationActorType];
 
+/** Issue categories, each with its own thread, in one conversation. */
+export const MAX_CONVERSATION_THREADS = 10;
 export const MAX_CONVERSATION_MESSAGE_LENGTH = 10_000;
 export const MAX_CONVERSATION_NOTE_LENGTH = 2_000;
 export const MAX_FILES_PER_MESSAGE = 10;
@@ -136,9 +144,15 @@ export const CorrespondencePermissionCatalog: CorrespondencePermissionGroup[] = 
     featureName: 'Setup',
     permissions: [
       {
-        key: Permissions.CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES,
-        name: 'Manage Issue Categories',
-        description: 'Add, edit and delete issue categories',
+        key: Permissions.CORRESPONDENCE_VIEW_SETUP_DATA,
+        name: 'View Setup Data',
+        description: 'See the issue categories and questionnaires',
+      },
+      {
+        key: Permissions.CORRESPONDENCE_MANAGE_SETUP_DATA,
+        name: 'Manage Setup Data',
+        description:
+          'Everything in View Setup Data, plus add, edit and delete issue categories and questionnaires',
       },
     ],
   },
@@ -168,7 +182,7 @@ export const CorrespondencePermissionCatalog: CorrespondencePermissionGroup[] = 
 ];
 
 // ---------------------------------------------------------------------------
-// The questions of an issue category
+// Questionnaires
 // ---------------------------------------------------------------------------
 
 export const QuestionType = {
@@ -192,15 +206,8 @@ export const YesNoAnswerNames = {
   [YesNoAnswer.NO]: 'No',
 } as const;
 
-export const QuestionFlowStatus = {
-  /** Being designed. Agents never see it. */
-  DRAFT: 'draft',
-  /** Used for new conversations. */
-  ACTIVE: 'active',
-} as const;
-export type QuestionFlowStatusValue =
-  (typeof QuestionFlowStatus)[keyof typeof QuestionFlowStatus];
-
+/** How many questionnaires an issue category can have. */
+export const MAX_CATEGORY_QUESTIONNAIRES = 20;
 export const MAX_QUESTIONS = 100;
 export const MAX_QUESTION_OPTIONS = 30;
 export const MAX_QUESTION_DEPTH = 5;

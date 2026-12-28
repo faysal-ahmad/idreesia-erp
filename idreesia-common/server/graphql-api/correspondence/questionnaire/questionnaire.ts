@@ -1,0 +1,94 @@
+import gql from 'graphql-tag';
+
+export default gql`
+type CorrespondenceQuestionOptionType {
+  _id: String!
+  label: String!
+}
+
+type CorrespondenceQuestionType {
+  _id: String!
+  text: String!
+  # For the agent, not part of the question.
+  helpText: String
+  # yes-no | choice | text | duration
+  type: String!
+  isRequired: Boolean!
+  options: [CorrespondenceQuestionOptionType!]!
+  # For a follow-up: the question it is under, and which of its answers it is
+  # asked for (option ids, or yes / no).
+  parentId: String
+  askWhen: [String!]!
+}
+
+type CorrespondenceQuestionnaireType {
+  _id: String!
+  name: String!
+  description: String
+  isActive: Boolean!
+  # Used for new conversations.
+  activeQuestions: [CorrespondenceQuestionType!]!
+  # Being designed; copied over the active ones by activating the draft.
+  draftQuestions: [CorrespondenceQuestionType!]!
+  # Goes up each time the draft is saved. Pass it back when saving or activating
+  # it, which fails if someone else saved it since.
+  draftRevision: Int!
+  hasDraftChanges: Boolean!
+
+  # Only given by correspondenceQuestionnaires.
+  issueCategoryNames: [String!]
+
+  createdAt: String
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
+}
+
+# What an agent asks from one questionnaire, and for which of the categories.
+type CorrespondenceQuestionnaireToAskType {
+  _id: String!
+  name: String!
+  questions: [CorrespondenceQuestionType!]!
+  issueCategoryIds: [String!]!
+}
+
+input CorrespondenceQuestionOptionInput {
+  _id: String!
+  label: String!
+}
+
+input CorrespondenceQuestionInput {
+  _id: String!
+  text: String!
+  helpText: String
+  type: String!
+  isRequired: Boolean!
+  options: [CorrespondenceQuestionOptionInput!]
+  parentId: String
+  askWhen: [String!]
+}
+
+extend type Query {
+  # What to ask for issue categories, in order, each only once.
+  correspondenceQuestionnairesToAsk(issueCategoryIds: [String!]!): [CorrespondenceQuestionnaireToAskType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
+  correspondenceQuestionnaires: [CorrespondenceQuestionnaireType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
+  correspondenceQuestionnaireById(_id: String!): CorrespondenceQuestionnaireType
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
+}
+
+extend type Mutation {
+  createCorrespondenceQuestionnaire(name: String!, description: String, isActive: Boolean!): CorrespondenceQuestionnaireType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
+  updateCorrespondenceQuestionnaire(_id: String!, name: String!, description: String, isActive: Boolean!): CorrespondenceQuestionnaireType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
+  removeCorrespondenceQuestionnaire(_id: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
+  saveCorrespondenceQuestionnaireDraft(_id: String!, questions: [CorrespondenceQuestionInput!]!, revision: Int!): CorrespondenceQuestionnaireType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
+  # Copies the draft over the active questions. The draft stays.
+  activateCorrespondenceQuestionnaireDraft(_id: String!, revision: Int!): CorrespondenceQuestionnaireType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
+}
+`;

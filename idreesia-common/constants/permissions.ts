@@ -135,7 +135,8 @@ const Permissions = {
   // ****************************************************************************************
   CORRESPONDENCE_VIEW_CONVERSATIONS: 'correspondence-view-conversations',
   CORRESPONDENCE_MANAGE_CONVERSATIONS: 'correspondence-manage-conversations',
-  CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES: 'correspondence-manage-issue-categories',
+  CORRESPONDENCE_VIEW_SETUP_DATA: 'correspondence-view-setup-data',
+  CORRESPONDENCE_MANAGE_SETUP_DATA: 'correspondence-manage-setup-data',
   CORRESPONDENCE_MANAGE_INBOXES: 'correspondence-manage-inboxes',
   CORRESPONDENCE_VIEW_PERMISSIONS: 'correspondence-view-permissions',
   CORRESPONDENCE_MANAGE_PERMISSIONS: 'correspondence-manage-permissions',

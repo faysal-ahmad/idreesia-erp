@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { type RouteComponentProps } from 'react-router';
-import dayjs, { type Dayjs } from 'dayjs';
 import { useQuery } from '@apollo/client/react';
-import { FilterOutlined, PlusCircleOutlined, SyncOutlined } from '@ant-design/icons';
+import { FilterOutlined, SyncOutlined } from '@ant-design/icons';
 import {
   Badge,
   Button,
@@ -23,22 +22,23 @@ import {
 import { message } from '/imports/ui/antd-feedback';
 
 import { ModuleNames } from 'meteor/idreesia-common/constants';
-import {
-  CONVERSATION_STATUSES,
-  ConversationStatus,
-  ConversationStatusNames,
-  type ConversationStatusValue,
-} from 'meteor/idreesia-common/constants/correspondence';
 import { useDynamicBreadcrumbs, useQueryParams } from 'meteor/idreesia-common/hooks/common';
 import type { PagedCorrespondenceConversationsQuery } from 'meteor/idreesia-common/types/client-operations';
 import { formatMobileNumber } from 'meteor/idreesia-common/utilities/mobile-number';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
 
 import { CORRESPONDENCE_ISSUE_CATEGORIES } from '../common/gql';
-import useCorrespondenceAccess from '../common/use-correspondence-access';
 import useInboxes from '../common/use-inboxes';
 import { default as paths } from '../submodule-paths';
-import { CategoryTags, ConversationStatusTag, formatDateTime } from './display';
+import {
+  dateRangeLabel,
+  endOfDay,
+  startOfDay,
+  toDateParam,
+  toDateRange,
+  type DateRange,
+} from './date-params';
+import { CategoryTags, formatDateTime } from './display';
 import { PAGED_CORRESPONDENCE_CONVERSATIONS } from './gql';
 
 type ConversationRow = NonNullable<
@@ -49,37 +49,29 @@ type ConversationRow = NonNullable<
 
 interface FilterFormValues {
   searchText?: string;
-  status?: string;
   issueCategoryId?: string;
-  dates?: [Dayjs | null, Dayjs | null] | null;
+  dates?: DateRange;
 }
 
 const PARAM_NAMES = [
   'searchText',
-  'status',
   'issueCategoryId',
   'from',
   'to',
   'pageIndex',
   'pageSize',
 ];
-const ALL = 'all';
-const DATE_PARAM = 'YYYY-MM-DD';
-const CLEARED = { searchText: '', status: ALL, issueCategoryId: '', from: '', to: '' };
+const CLEARED = { searchText: '', issueCategoryId: '', from: '', to: '' };
 
 const formItemLayout = {
   labelCol: { span: 6 },
   wrapperCol: { span: 18 },
 };
 
-const toDateParam = (value?: Dayjs | null) => (value ? value.format(DATE_PARAM) : '');
-const fromDateParam = (value: string) => (value ? dayjs(value, DATE_PARAM) : null);
-
-/** The conversations in an inbox, latest activity first. Shows the active ones by default. */
+/** The conversations with something left to do in an inbox, latest activity first. */
 const ConversationsList = ({ match, history, location }: RouteComponentProps<{ inboxId: string }>) => {
   const { inboxId } = match.params;
   const { inboxes, loading: inboxesLoading } = useInboxes();
-  const { canManageConversations } = useCorrespondenceAccess();
   const inbox = inboxes.find(item => item._id === inboxId);
   useDynamicBreadcrumbs([ModuleNames.correspondence, inbox?.name ?? 'Inbox']);
 
@@ -90,12 +82,10 @@ const ConversationsList = ({ match, history, location }: RouteComponentProps<{ i
     history,
     location,
     paramNames: PARAM_NAMES,
-    paramDefaultValues: { status: ConversationStatus.ACTIVE },
   });
 
   const param = (name: string) => String(queryParams[name] ?? '');
   const searchText = param('searchText');
-  const status = param('status');
   const issueCategoryId = param('issueCategoryId');
   const from = param('from');
   const to = param('to');
@@ -110,10 +100,9 @@ const ConversationsList = ({ match, history, location }: RouteComponentProps<{ i
       inboxId,
       filter: {
         searchText: searchText || null,
-        status: status === ALL ? null : status,
         issueCategoryId: issueCategoryId || null,
-        activeFrom: from ? String(dayjs(from, DATE_PARAM).startOf('day').valueOf()) : null,
-        activeTo: to ? String(dayjs(to, DATE_PARAM).endOf('day').valueOf()) : null,
+        activeFrom: startOfDay(from),
+        activeTo: endOfDay(to),
         pageIndex: String(pageIndex),
         pageSize: String(pageSize),
       },
@@ -136,13 +125,6 @@ const ConversationsList = ({ match, history, location }: RouteComponentProps<{ i
   if (searchText) {
     chips.push({ key: 'searchText', label: `Search: ${searchText}`, clear: { searchText: '' } });
   }
-  if (status !== ALL) {
-    chips.push({
-      key: 'status',
-      label: `Status: ${ConversationStatusNames[status as ConversationStatusValue] ?? status}`,
-      clear: { status: ALL },
-    });
-  }
   if (issueCategoryId) {
     chips.push({
       key: 'issueCategoryId',
@@ -151,10 +133,9 @@ const ConversationsList = ({ match, history, location }: RouteComponentProps<{ i
     });
   }
   if (from || to) {
-    const label = [from, to].map(value => fromDateParam(value)?.format('DD MMM YYYY') ?? '…');
     chips.push({
       key: 'dates',
-      label: `Last activity: ${label.join(' – ')}`,
+      label: `Last activity: ${dateRangeLabel(from, to)}`,
       clear: { from: '', to: '' },
     });
   }
@@ -163,9 +144,8 @@ const ConversationsList = ({ match, history, location }: RouteComponentProps<{ i
     if (nextOpen) {
       filterForm.setFieldsValue({
         searchText: searchText || undefined,
-        status,
         issueCategoryId: issueCategoryId || undefined,
-        dates: from || to ? [fromDateParam(from), fromDateParam(to)] : null,
+        dates: toDateRange(from, to),
       });
     }
     setFilterOpen(nextOpen);
@@ -175,7 +155,6 @@ const ConversationsList = ({ match, history, location }: RouteComponentProps<{ i
     setPageParams({
       pageIndex: 0,
       searchText: values.searchText?.trim() || '',
-      status: values.status || ALL,
       issueCategoryId: values.issueCategoryId || '',
       from: toDateParam(values.dates?.[0]),
       to: toDateParam(values.dates?.[1]),
@@ -189,7 +168,7 @@ const ConversationsList = ({ match, history, location }: RouteComponentProps<{ i
       key: 'conversationNumber',
       width: 160,
       render: (_t: unknown, record: ConversationRow) => (
-        <Link to={paths.conversationPath(inboxId, record._id)}>{record.conversationNumber}</Link>
+        <Link to={paths.conversationPath(record._id, inboxId)}>{record.conversationNumber}</Link>
       ),
     },
     {
@@ -210,7 +189,14 @@ const ConversationsList = ({ match, history, location }: RouteComponentProps<{ i
       title: 'Issue Categories',
       key: 'issueCategories',
       render: (_t: unknown, record: ConversationRow) => (
-        <CategoryTags categories={record.issueCategories} />
+        <Space size={[4, 4]} wrap>
+          <CategoryTags conversation={record} />
+          {record.threads.some(
+            thread => thread.inboxId === inboxId && thread.informationRequest
+          ) ? (
+            <Tag color="orange">Information requested</Tag>
+          ) : null}
+        </Space>
       ),
     },
     {
@@ -218,14 +204,6 @@ const ConversationsList = ({ match, history, location }: RouteComponentProps<{ i
       key: 'lastActivityAt',
       width: 190,
       render: (_t: unknown, record: ConversationRow) => formatDateTime(record.lastActivityAt),
-    },
-    {
-      title: 'Status',
-      key: 'status',
-      width: 100,
-      render: (_t: unknown, record: ConversationRow) => (
-        <ConversationStatusTag value={record.status} />
-      ),
     },
   ];
 
@@ -235,21 +213,10 @@ const ConversationsList = ({ match, history, location }: RouteComponentProps<{ i
         <Form.Item
           name="searchText"
           label="Search"
-          extra="Conversation number, person name, phone number or message text"
+          extra="Conversation number, person name, phone number, CNIC or message text"
           {...formItemLayout}
         >
           <Input allowClear dir="auto" />
-        </Form.Item>
-        <Form.Item name="status" label="Status" {...formItemLayout}>
-          <Select
-            options={[
-              { value: ALL, label: 'All' },
-              ...CONVERSATION_STATUSES.map(value => ({
-                value,
-                label: ConversationStatusNames[value],
-              })),
-            ]}
-          />
         </Form.Item>
         <Form.Item name="issueCategoryId" label="Issue Category" {...formItemLayout}>
           <Select
@@ -279,17 +246,7 @@ const ConversationsList = ({ match, history, location }: RouteComponentProps<{ i
 
   const getTableHeader = () => (
     <div className="list-table-header">
-      <Space size={12}>
-        {canManageConversations && inbox.isActive ? (
-          <Button
-            type="primary"
-            icon={<PlusCircleOutlined />}
-            onClick={() => history.push(paths.newConversationPath(inboxId))}
-          >
-            New Conversation
-          </Button>
-        ) : null}
-      </Space>
+      <span />
       <div className="list-table-header-utilities">
         <Space size={8}>
           <Popover

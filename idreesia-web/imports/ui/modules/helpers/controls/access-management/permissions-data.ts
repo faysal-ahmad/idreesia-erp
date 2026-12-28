@@ -628,8 +628,12 @@ export const CorrespondencePermissionsData: PermissionNode = {
       key: 'module-correspondence-setup',
       children: [
         {
-          title: 'Manage Issue Categories',
-          key: PermissionConstants.CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES,
+          title: 'View Setup Data',
+          key: PermissionConstants.CORRESPONDENCE_VIEW_SETUP_DATA,
+        },
+        {
+          title: 'Manage Setup Data',
+          key: PermissionConstants.CORRESPONDENCE_MANAGE_SETUP_DATA,
         },
       ],
     },

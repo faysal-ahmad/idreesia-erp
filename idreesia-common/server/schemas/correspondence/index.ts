@@ -8,7 +8,6 @@ import {
   CorrespondenceFileStatus,
   MESSAGE_DIRECTIONS,
   QUESTION_TYPES,
-  QuestionFlowStatus,
 } from 'meteor/idreesia-common/constants/correspondence';
 
 import { identifiable, timestamps } from '../common';
@@ -26,6 +25,9 @@ export const CorrespondenceIssueCategory = new SimpleSchema({
   name: { type: String },
   description: { type: String, optional: true },
   isActive: { type: Boolean },
+  // In the order they are asked.
+  questionnaireIds: { type: Array },
+  'questionnaireIds.$': { type: String },
 })
   .extend(identifiable)
   .extend(timestamps);
@@ -48,53 +50,97 @@ export const CorrespondenceCustomer = new SimpleSchema({
   .extend(identifiable)
   .extend(timestamps);
 
-// The questions agents ask for an issue category. A category has at most one
-// active flow and one draft; a draft may be unfinished, so its texts are
-// optional. See utilities/correspondence-questions.ts for the rules.
-export const CorrespondenceQuestionFlow = new SimpleSchema({
-  issueCategoryId: { type: String },
-  status: { type: String, allowedValues: Object.values(QuestionFlowStatus) },
+// A draft may be unfinished, so its texts are optional. See
+// utilities/correspondence-questions.ts for the rules.
+const question = new SimpleSchema({
+  _id: { type: String },
+  text: { type: String, optional: true },
+  helpText: { type: String, optional: true },
+  type: { type: String, allowedValues: [...QUESTION_TYPES] },
+  isRequired: { type: Boolean },
+  options: { type: Array, optional: true },
+  'options.$': { type: Object },
+  'options.$._id': { type: String },
+  'options.$.label': { type: String, optional: true },
+  parentId: { type: String, optional: true },
+  askWhen: { type: Array, optional: true },
+  'askWhen.$': { type: String },
+});
+
+// Questions agents ask, for any number of issue categories.
+export const CorrespondenceQuestionnaire = new SimpleSchema({
+  name: { type: String },
+  description: { type: String, optional: true },
+  // The questions of an inactive one are not asked.
+  isActive: { type: Boolean },
+  // Used for new conversations.
+  activeQuestions: { type: Array },
+  'activeQuestions.$': { type: question },
+  // Being designed. Agents never see them.
+  draftQuestions: { type: Array },
+  'draftQuestions.$': { type: question },
   // Goes up by one each time the draft is saved.
-  revision: { type: SimpleSchema.Integer },
-  questions: { type: Array },
-  'questions.$': { type: Object },
-  'questions.$._id': { type: String },
-  'questions.$.text': { type: String, optional: true },
-  'questions.$.helpText': { type: String, optional: true },
-  'questions.$.type': { type: String, allowedValues: [...QUESTION_TYPES] },
-  'questions.$.isRequired': { type: Boolean },
-  'questions.$.options': { type: Array, optional: true },
-  'questions.$.options.$': { type: Object },
-  'questions.$.options.$._id': { type: String },
-  'questions.$.options.$.label': { type: String, optional: true },
-  'questions.$.parentId': { type: String, optional: true },
-  'questions.$.askWhen': { type: Array, optional: true },
-  'questions.$.askWhen.$': { type: String },
+  draftRevision: { type: SimpleSchema.Integer },
 })
   .extend(identifiable)
   .extend(timestamps);
 
+// A container for threads, one for each issue category.
 export const CorrespondenceConversation = new SimpleSchema({
   conversationNumber: { type: String },
   customerId: { type: String },
-  // The inbox it is in now; the timeline has where it was before.
-  inboxId: { type: String },
-  issueCategoryIds: { type: Array },
-  'issueCategoryIds.$': { type: String },
+  // Closed when its last active thread is.
   status: { type: String, allowedValues: [...CONVERSATION_STATUSES] },
   startedAt: { type: Date },
   lastActivityAt: { type: Date },
   closedAt: { type: Date, optional: true },
+  // The latest answers to each questionnaire, as text, for issue categories
+  // added later that ask the same one.
+  questionnaireAnswers: { type: Array },
+  'questionnaireAnswers.$': { type: Object },
+  'questionnaireAnswers.$.questionnaireId': { type: String },
+  'questionnaireAnswers.$.text': { type: String, trim: false },
+})
+  .extend(identifiable)
+  .extend(timestamps);
+
+// Questionnaires that another inbox is getting answered by the person.
+const CorrespondenceInformationRequest = new SimpleSchema({
+  _id: { type: String },
+  questionnaires: { type: Array, minCount: 1 },
+  'questionnaires.$': { type: Object },
+  'questionnaires.$._id': { type: String },
+  // As it was when it was requested.
+  'questionnaires.$.name': { type: String },
+  // The inbox that asked, which the thread goes back to.
+  inboxId: { type: String },
+  note: { type: String, optional: true },
+});
+
+export const CorrespondenceThread = new SimpleSchema({
+  conversationId: { type: String },
+  issueCategoryId: { type: String },
+  // The inbox it is in now; the timeline has where it was before.
+  inboxId: { type: String },
+  status: { type: String, allowedValues: [...CONVERSATION_STATUSES] },
+  // Its place among the threads of the conversation.
+  position: { type: SimpleSchema.Integer },
+  startedAt: { type: Date },
+  lastActivityAt: { type: Date },
+  closedAt: { type: Date, optional: true },
+  // Only while it is waiting for the answers.
+  informationRequest: { type: CorrespondenceInformationRequest, optional: true },
   // Goes up by one with every timeline entry; also that entry's sequence.
   version: { type: SimpleSchema.Integer },
 })
   .extend(identifiable)
   .extend(timestamps);
 
-// One entry of a conversation's timeline. Entries are only ever added: they
+// One entry of a thread's timeline. Entries are only ever added: they
 // are the record of what happened, who did it and when.
 export const CorrespondenceEntry = new SimpleSchema({
   conversationId: { type: String },
+  threadId: { type: String },
   sequence: { type: SimpleSchema.Integer },
   kind: { type: String, allowedValues: Object.values(ConversationEntryKind) },
   actorType: { type: String, allowedValues: Object.values(ConversationActorType) },
@@ -124,6 +170,7 @@ export const CorrespondenceFile = new SimpleSchema({
   inboxId: { type: String },
   // Set once the message it was uploaded for is saved.
   conversationId: { type: String, optional: true },
+  threadId: { type: String, optional: true },
   entryId: { type: String, optional: true },
   fileName: { type: String },
   mimeType: { type: String },

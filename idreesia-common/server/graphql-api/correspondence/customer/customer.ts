@@ -14,24 +14,13 @@ type CorrespondenceCustomerType {
   country: String
 }
 
-type CorrespondenceCustomerConversationType {
-  _id: String!
-  conversationNumber: String!
-  status: String!
-  inboxId: String!
-  inboxName: String!
-  issueCategories: [CorrespondenceIssueCategoryType!]!
-  startedAt: String!
-  closedAt: String
-}
-
 extend type Query {
   # Everyone who has any of the numbers given. Only a CNIC is one person's.
   correspondenceCustomerLookup(mobileNumber: String, cnicNumber: String, landlineNumber: String): [CorrespondenceCustomerType!]
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
 
   # All of a customer's conversations, newest first, across all inboxes.
-  correspondenceCustomerConversations(customerId: String!, issueCategoryId: String): [CorrespondenceCustomerConversationType!]
+  correspondenceCustomerConversations(customerId: String!, issueCategoryId: String): [CorrespondenceConversationType!]
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
 }
 

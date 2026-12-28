@@ -1,6 +1,8 @@
 import gql from 'graphql-tag';
 import type { TypedDocumentNode } from '@apollo/client';
 import type {
+  AddCorrespondenceThreadsMutation,
+  AddCorrespondenceThreadsMutationVariables,
   CorrespondenceCustomerLookupQuery,
   CorrespondenceCustomerLookupQueryVariables,
   CreateCorrespondenceCustomerMutation,
@@ -70,18 +72,39 @@ export const START_CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
   StartCorrespondenceConversationMutationVariables
 > = gql`
   mutation startCorrespondenceConversation(
-    $inboxId: String!
     $customerId: String!
-    $issueCategoryId: String!
-    $message: CorrespondenceMessageInput!
+    $threads: [CorrespondenceNewThreadInput!]!
+    $questionnaireAnswers: [CorrespondenceQuestionnaireAnswerInput!]
   ) {
     startCorrespondenceConversation(
-      inboxId: $inboxId
       customerId: $customerId
-      issueCategoryId: $issueCategoryId
-      message: $message
+      threads: $threads
+      questionnaireAnswers: $questionnaireAnswers
     ) {
       _id
+    }
+  }
+`;
+
+export const ADD_CORRESPONDENCE_THREADS: TypedDocumentNode<
+  AddCorrespondenceThreadsMutation,
+  AddCorrespondenceThreadsMutationVariables
+> = gql`
+  mutation addCorrespondenceThreads(
+    $conversationId: String!
+    $threads: [CorrespondenceNewThreadInput!]!
+    $questionnaireAnswers: [CorrespondenceQuestionnaireAnswerInput!]
+  ) {
+    addCorrespondenceThreads(
+      conversationId: $conversationId
+      threads: $threads
+      questionnaireAnswers: $questionnaireAnswers
+    ) {
+      _id
+      threads {
+        _id
+        issueCategoryId
+      }
     }
   }
 `;

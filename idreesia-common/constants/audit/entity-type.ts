@@ -80,7 +80,7 @@ const EntityType = {
   SECURITY_DRILL: 'security-drill',
   CORRESPONDENCE_INBOX: 'correspondence-inbox',
   CORRESPONDENCE_ISSUE_CATEGORY: 'correspondence-issue-category',
-  CORRESPONDENCE_QUESTION_FLOW: 'correspondence-question-flow',
+  CORRESPONDENCE_QUESTIONNAIRE: 'correspondence-questionnaire',
   CORRESPONDENCE_CUSTOMER: 'correspondence-customer',
   MEHFIL_COORDINATION_VISIT: 'mehfil-coordination-visit',
   MEHFIL_COORDINATION_VISIT_LOCATION: 'mehfil-coordination-visit-location',

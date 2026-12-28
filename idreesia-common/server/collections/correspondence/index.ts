@@ -1,8 +1,9 @@
 export { default as CorrespondenceInboxes } from './inboxes';
 export { default as CorrespondenceIssueCategories } from './issue-categories';
-export { default as CorrespondenceQuestionFlows } from './question-flows';
+export { default as CorrespondenceQuestionnaires } from './questionnaires';
 export { default as CorrespondenceCustomers } from './customers';
 export { default as CorrespondenceConversations } from './conversations';
+export { default as CorrespondenceThreads } from './threads';
 export { default as CorrespondenceEntries } from './entries';
 export { default as CorrespondenceFiles } from './files';
 export { default as CorrespondenceCounters } from './counters';
@@ -14,5 +15,8 @@ export type {
   CorrespondenceFileDocument,
   CorrespondenceInboxDocument,
   CorrespondenceIssueCategoryDocument,
-  CorrespondenceQuestionFlowDocument,
+  CorrespondenceQuestionDocument,
+  CorrespondenceQuestionnaireDocument,
+  CorrespondenceInformationRequest,
+  CorrespondenceThreadDocument,
 } from './types';

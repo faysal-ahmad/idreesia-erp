@@ -521,9 +521,23 @@ export type CompetencyType = {
   validityMonths?: Maybe<Scalars['Int']['output']>;
 };
 
-export type CorrespondenceCategoryRefType = {
-  __typename?: 'CorrespondenceCategoryRefType';
+export type CorrespondenceAllConversationsFilter = {
+  closedFrom?: InputMaybe<Scalars['String']['input']>;
+  closedTo?: InputMaybe<Scalars['String']['input']>;
+  inboxId?: InputMaybe<Scalars['String']['input']>;
+  issueCategoryId?: InputMaybe<Scalars['String']['input']>;
+  pageIndex?: InputMaybe<Scalars['String']['input']>;
+  pageSize?: InputMaybe<Scalars['String']['input']>;
+  searchText?: InputMaybe<Scalars['String']['input']>;
+  startedFrom?: InputMaybe<Scalars['String']['input']>;
+  startedTo?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type CorrespondenceCategoryQuestionnaireType = {
+  __typename?: 'CorrespondenceCategoryQuestionnaireType';
   _id: Scalars['String']['output'];
+  isActive: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
 };
 
@@ -534,7 +548,6 @@ export type CorrespondenceConversationFilter = {
   pageIndex?: InputMaybe<Scalars['String']['input']>;
   pageSize?: InputMaybe<Scalars['String']['input']>;
   searchText?: InputMaybe<Scalars['String']['input']>;
-  status?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CorrespondenceConversationType = {
@@ -544,26 +557,11 @@ export type CorrespondenceConversationType = {
   conversationNumber: Scalars['String']['output'];
   customer?: Maybe<CorrespondenceCustomerType>;
   customerId: Scalars['String']['output'];
-  inboxId: Scalars['String']['output'];
-  inboxName?: Maybe<Scalars['String']['output']>;
-  issueCategories: Array<CorrespondenceIssueCategoryType>;
-  issueCategoryIds: Array<Scalars['String']['output']>;
   lastActivityAt: Scalars['String']['output'];
+  questionnaireAnswers: Array<CorrespondenceQuestionnaireAnswerType>;
   startedAt: Scalars['String']['output'];
   status: Scalars['String']['output'];
-  version: Scalars['Int']['output'];
-};
-
-export type CorrespondenceCustomerConversationType = {
-  __typename?: 'CorrespondenceCustomerConversationType';
-  _id: Scalars['String']['output'];
-  closedAt?: Maybe<Scalars['String']['output']>;
-  conversationNumber: Scalars['String']['output'];
-  inboxId: Scalars['String']['output'];
-  inboxName: Scalars['String']['output'];
-  issueCategories: Array<CorrespondenceIssueCategoryType>;
-  startedAt: Scalars['String']['output'];
-  status: Scalars['String']['output'];
+  threads: Array<CorrespondenceThreadType>;
 };
 
 export type CorrespondenceCustomerType = {
@@ -582,20 +580,22 @@ export type CorrespondenceEntryType = {
   _id: Scalars['String']['output'];
   actionType?: Maybe<Scalars['String']['output']>;
   actorType: Scalars['String']['output'];
-  categoriesAdded?: Maybe<Array<CorrespondenceCategoryRefType>>;
-  categoriesRemoved?: Maybe<Array<CorrespondenceCategoryRefType>>;
+  categoryName?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['String']['output'];
   createdBy?: Maybe<Scalars['String']['output']>;
   createdByName?: Maybe<Scalars['String']['output']>;
   direction?: Maybe<Scalars['String']['output']>;
   files: Array<CorrespondenceFileType>;
+  fromCategoryName?: Maybe<Scalars['String']['output']>;
   fromInboxName?: Maybe<Scalars['String']['output']>;
   inboxName?: Maybe<Scalars['String']['output']>;
   kind: Scalars['String']['output'];
   messageDate?: Maybe<Scalars['String']['output']>;
   note?: Maybe<Scalars['String']['output']>;
+  questionnaireNames?: Maybe<Array<Scalars['String']['output']>>;
   sequence: Scalars['Int']['output'];
   text?: Maybe<Scalars['String']['output']>;
+  toCategoryName?: Maybe<Scalars['String']['output']>;
   toInboxName?: Maybe<Scalars['String']['output']>;
 };
 
@@ -648,16 +648,24 @@ export type CorrespondenceInboxType = {
   updatedBy?: Maybe<Scalars['String']['output']>;
 };
 
+export type CorrespondenceInformationRequestType = {
+  __typename?: 'CorrespondenceInformationRequestType';
+  _id: Scalars['String']['output'];
+  inboxId: Scalars['String']['output'];
+  inboxName?: Maybe<Scalars['String']['output']>;
+  note?: Maybe<Scalars['String']['output']>;
+  questionnaires: Array<CorrespondenceQuestionnaireNameType>;
+};
+
 export type CorrespondenceIssueCategoryType = {
   __typename?: 'CorrespondenceIssueCategoryType';
   _id: Scalars['String']['output'];
   createdAt?: Maybe<Scalars['String']['output']>;
   createdBy?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
-  hasDraftChanges?: Maybe<Scalars['Boolean']['output']>;
   isActive: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
-  questionCount?: Maybe<Scalars['Int']['output']>;
+  questionnaires?: Maybe<Array<CorrespondenceCategoryQuestionnaireType>>;
   updatedAt?: Maybe<Scalars['String']['output']>;
   updatedBy?: Maybe<Scalars['String']['output']>;
 };
@@ -667,6 +675,12 @@ export type CorrespondenceMessageInput = {
   fileIds?: InputMaybe<Array<Scalars['String']['input']>>;
   messageDate?: InputMaybe<Scalars['String']['input']>;
   text?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type CorrespondenceNewThreadInput = {
+  inboxId: Scalars['String']['input'];
+  issueCategoryId: Scalars['String']['input'];
+  message: CorrespondenceMessageInput;
 };
 
 export type CorrespondencePermissionAssignment = {
@@ -707,15 +721,6 @@ export type CorrespondencePermissionHolder = {
   username?: Maybe<Scalars['String']['output']>;
 };
 
-export type CorrespondenceQuestionDraftType = {
-  __typename?: 'CorrespondenceQuestionDraftType';
-  _id: Scalars['String']['output'];
-  issueCategoryId: Scalars['String']['output'];
-  questions: Array<CorrespondenceQuestionType>;
-  revision: Scalars['Int']['output'];
-  updatedAt?: Maybe<Scalars['String']['output']>;
-};
-
 export type CorrespondenceQuestionInput = {
   _id: Scalars['String']['input'];
   askWhen?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -748,6 +753,71 @@ export type CorrespondenceQuestionType = {
   parentId?: Maybe<Scalars['String']['output']>;
   text: Scalars['String']['output'];
   type: Scalars['String']['output'];
+};
+
+export type CorrespondenceQuestionnaireAnswerInput = {
+  questionnaireId: Scalars['String']['input'];
+  text: Scalars['String']['input'];
+};
+
+export type CorrespondenceQuestionnaireAnswerType = {
+  __typename?: 'CorrespondenceQuestionnaireAnswerType';
+  questionnaireId: Scalars['String']['output'];
+  text: Scalars['String']['output'];
+};
+
+export type CorrespondenceQuestionnaireNameType = {
+  __typename?: 'CorrespondenceQuestionnaireNameType';
+  _id: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+};
+
+export type CorrespondenceQuestionnaireToAskType = {
+  __typename?: 'CorrespondenceQuestionnaireToAskType';
+  _id: Scalars['String']['output'];
+  issueCategoryIds: Array<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  questions: Array<CorrespondenceQuestionType>;
+};
+
+export type CorrespondenceQuestionnaireType = {
+  __typename?: 'CorrespondenceQuestionnaireType';
+  _id: Scalars['String']['output'];
+  activeQuestions: Array<CorrespondenceQuestionType>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  draftQuestions: Array<CorrespondenceQuestionType>;
+  draftRevision: Scalars['Int']['output'];
+  hasDraftChanges: Scalars['Boolean']['output'];
+  isActive: Scalars['Boolean']['output'];
+  issueCategoryNames?: Maybe<Array<Scalars['String']['output']>>;
+  name: Scalars['String']['output'];
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  updatedBy?: Maybe<Scalars['String']['output']>;
+};
+
+export type CorrespondenceRequestedQuestionnaireType = {
+  __typename?: 'CorrespondenceRequestedQuestionnaireType';
+  _id: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  questions: Array<CorrespondenceQuestionType>;
+};
+
+export type CorrespondenceThreadType = {
+  __typename?: 'CorrespondenceThreadType';
+  _id: Scalars['String']['output'];
+  closedAt?: Maybe<Scalars['String']['output']>;
+  conversationId: Scalars['String']['output'];
+  inboxId: Scalars['String']['output'];
+  inboxName?: Maybe<Scalars['String']['output']>;
+  informationRequest?: Maybe<CorrespondenceInformationRequestType>;
+  issueCategory?: Maybe<CorrespondenceIssueCategoryType>;
+  issueCategoryId: Scalars['String']['output'];
+  lastActivityAt: Scalars['String']['output'];
+  startedAt: Scalars['String']['output'];
+  status: Scalars['String']['output'];
+  version: Scalars['Int']['output'];
 };
 
 export type CorrespondenceUserGroup = {
@@ -3415,7 +3485,7 @@ export type Mutation = {
   abortSecurityFileUpload?: Maybe<Scalars['Boolean']['output']>;
   acknowledgeMyAppraisal?: Maybe<MyAppraisalType>;
   acknowledgeMyHrDocument?: Maybe<MyHrDocumentType>;
-  activateCorrespondenceQuestionDraft?: Maybe<Scalars['Boolean']['output']>;
+  activateCorrespondenceQuestionnaireDraft?: Maybe<CorrespondenceQuestionnaireType>;
   addAdminHrEmployeesBaseData?: Maybe<AdminSampleDataResult>;
   addAdminHrEmployeesTransactionalData?: Maybe<AdminSampleDataResult>;
   addAdminHrKarkunsBaseData?: Maybe<AdminSampleDataResult>;
@@ -3432,6 +3502,7 @@ export type Mutation = {
   addCorrespondencePermissionCommittee?: Maybe<Scalars['Boolean']['output']>;
   addCorrespondencePermissionGroup?: Maybe<Scalars['Boolean']['output']>;
   addCorrespondencePermissionUser?: Maybe<Scalars['Boolean']['output']>;
+  addCorrespondenceThreads?: Maybe<CorrespondenceConversationType>;
   addHrEmployeeAttachment?: Maybe<HrEmployeeType>;
   addHrEmployeesGroupMember?: Maybe<Scalars['Boolean']['output']>;
   addHrEmployeesPermissionCommittee?: Maybe<Scalars['Boolean']['output']>;
@@ -3512,6 +3583,7 @@ export type Mutation = {
   cancelStoreRequisition?: Maybe<PurchasingRequisition>;
   cancelTrainingSession?: Maybe<TrainingSessionType>;
   cancelVisitorStay?: Maybe<VisitorStayType>;
+  changeCorrespondenceThreadCategory?: Maybe<Scalars['Boolean']['output']>;
   changeEmployeeJob?: Maybe<HrEmployeeType>;
   changeEmployeePay?: Maybe<HrPayChangeResultType>;
   checkHrKarkunSopRules?: Maybe<HrKarkunSopRuleCheckRunType>;
@@ -3519,7 +3591,7 @@ export type Mutation = {
   clearJobDefinitionSchedule?: Maybe<JobDefinitionType>;
   clearLoginBlocks?: Maybe<UserType>;
   closeAppraisal?: Maybe<HrAppraisalType>;
-  closeCorrespondenceConversation?: Maybe<Scalars['Boolean']['output']>;
+  closeCorrespondenceThread?: Maybe<Scalars['Boolean']['output']>;
   closeDisciplinaryAction?: Maybe<DisciplinaryActionType>;
   closeHrKarkunNcr?: Maybe<HrKarkunNcrType>;
   closeNcr?: Maybe<NcrType>;
@@ -3561,6 +3633,7 @@ export type Mutation = {
   createCorrespondenceFileUpload?: Maybe<CorrespondenceFileUploadType>;
   createCorrespondenceInbox?: Maybe<CorrespondenceInboxType>;
   createCorrespondenceIssueCategory?: Maybe<CorrespondenceIssueCategoryType>;
+  createCorrespondenceQuestionnaire?: Maybe<CorrespondenceQuestionnaireType>;
   createCorrespondenceUserGroup?: Maybe<CorrespondenceUserGroup>;
   createDisciplinaryAction?: Maybe<DisciplinaryActionType>;
   createDuty?: Maybe<DutyType>;
@@ -3652,6 +3725,7 @@ export type Mutation = {
   createUserGroup?: Maybe<UserGroupType>;
   createVendor?: Maybe<Vendor>;
   createVisitorStay?: Maybe<VisitorStayType>;
+  declineCorrespondenceInformationRequest?: Maybe<Scalars['Boolean']['output']>;
   deleteAllSalaries?: Maybe<Scalars['Int']['output']>;
   deleteCorrespondenceUserGroup?: Maybe<Scalars['Boolean']['output']>;
   deleteDuplicatePeople?: Maybe<Scalars['Int']['output']>;
@@ -3701,7 +3775,7 @@ export type Mutation = {
   extractHrKarkunSopRules?: Maybe<HrKarkunSopRuleExtractionType>;
   extractHrSopRules?: Maybe<HrSopRuleExtractionType>;
   fixNameSpelling?: Maybe<Scalars['Int']['output']>;
-  forwardCorrespondenceConversation?: Maybe<Scalars['Boolean']['output']>;
+  forwardCorrespondenceThread?: Maybe<Scalars['Boolean']['output']>;
   generateSecurityCards?: Maybe<Array<Maybe<SecurityCardPersonType>>>;
   hardDeletePeople?: Maybe<Scalars['Int']['output']>;
   hireEmployee?: Maybe<HrEmployeeType>;
@@ -3731,6 +3805,7 @@ export type Mutation = {
   postStoreReceipt?: Maybe<StoreReceipt>;
   promoteHrKarkun?: Maybe<PersonType>;
   promoteMehfilCoordinationKarkun?: Maybe<PersonType>;
+  provideCorrespondenceInformation?: Maybe<Scalars['Boolean']['output']>;
   raiseHrKarkunNcrFromAuditFinding?: Maybe<HrKarkunNcrType>;
   raiseKarkunNcrFromSopFinding?: Maybe<HrKarkunNcrType>;
   raiseNcrFromAuditFinding?: Maybe<NcrType>;
@@ -3743,6 +3818,7 @@ export type Mutation = {
   recordAppraisalAcknowledgement?: Maybe<HrAppraisalType>;
   recordAuditFinding?: Maybe<HrAuditType>;
   recordCompetence?: Maybe<EmployeeCompetenceType>;
+  recordCorrespondenceFollowUp?: Maybe<Scalars['Boolean']['output']>;
   recordHrDocumentAcknowledgements?: Maybe<Scalars['Int']['output']>;
   recordHrDocumentReview?: Maybe<HrDocumentType>;
   recordHrKarkunAuditFinding?: Maybe<HrKarkunAuditType>;
@@ -3780,6 +3856,7 @@ export type Mutation = {
   removeCorrespondencePermissionCommittee?: Maybe<Scalars['Boolean']['output']>;
   removeCorrespondencePermissionGroup?: Maybe<Scalars['Boolean']['output']>;
   removeCorrespondencePermissionUser?: Maybe<Scalars['Boolean']['output']>;
+  removeCorrespondenceQuestionnaire?: Maybe<Scalars['Boolean']['output']>;
   removeDisciplinaryAction?: Maybe<Scalars['Int']['output']>;
   removeDuty?: Maybe<Scalars['Int']['output']>;
   removeDutyLocation?: Maybe<Scalars['Int']['output']>;
@@ -3860,6 +3937,7 @@ export type Mutation = {
   removeWorkspaceMonitoringProfilePhoto?: Maybe<WorkspaceMonitoringProfileType>;
   renameFreeFormCity?: Maybe<Scalars['Int']['output']>;
   renameFreeFormCountry?: Maybe<Scalars['Int']['output']>;
+  reopenCorrespondenceThread?: Maybe<Scalars['Boolean']['output']>;
   reopenHrKarkunInductionItem?: Maybe<HrKarkunInductionType>;
   reopenHrKarkunSopFinding?: Maybe<HrKarkunSopFindingType>;
   reopenHrSopFinding?: Maybe<HrSopFindingType>;
@@ -3869,6 +3947,7 @@ export type Mutation = {
   reopenSecurityIncident?: Maybe<SecurityIncidentType>;
   reopenSecurityRisk?: Maybe<SecurityRiskType>;
   reopenStoreRequisition?: Maybe<PurchasingRequisition>;
+  requestCorrespondenceInformation?: Maybe<Scalars['Boolean']['output']>;
   requestHrLoan?: Maybe<HrLoanType>;
   requestHrLoanWriteOff?: Maybe<HrLoanWriteOffType>;
   requestPurchasingPettyCashReplenishment?: Maybe<PurchasingPettyCashReplenishment>;
@@ -3900,13 +3979,12 @@ export type Mutation = {
   runAuditAutoChecks?: Maybe<HrAuditType>;
   runHrKarkunAuditAutoChecks?: Maybe<HrKarkunAuditType>;
   runScheduledJobNow?: Maybe<Scalars['Boolean']['output']>;
-  saveCorrespondenceQuestionDraft?: Maybe<CorrespondenceQuestionDraftType>;
+  saveCorrespondenceQuestionnaireDraft?: Maybe<CorrespondenceQuestionnaireType>;
   saveHrDocumentRevisionContent?: Maybe<HrDocumentRevisionType>;
   saveHrKarkunDocumentRevisionContent?: Maybe<HrKarkunDocumentRevisionType>;
   selectPurchasingQuote?: Maybe<PurchasingQuote>;
   setCommitteeMemberDiscussionAccess?: Maybe<Scalars['Boolean']['output']>;
   setCommitteeMemberRole?: Maybe<CommitteeType>;
-  setCorrespondenceIssueCategories?: Maybe<Scalars['Boolean']['output']>;
   setDutyDayOverride?: Maybe<Scalars['Boolean']['output']>;
   setDutyDetail?: Maybe<Array<Maybe<SecurityEventKarkunType>>>;
   setHrDocumentAssignments?: Maybe<HrDocumentType>;
@@ -3982,6 +4060,7 @@ export type Mutation = {
   updateCorrespondenceCustomer?: Maybe<CorrespondenceCustomerType>;
   updateCorrespondenceInbox?: Maybe<CorrespondenceInboxType>;
   updateCorrespondenceIssueCategory?: Maybe<CorrespondenceIssueCategoryType>;
+  updateCorrespondenceQuestionnaire?: Maybe<CorrespondenceQuestionnaireType>;
   updateCorrespondenceUserGroup?: Maybe<CorrespondenceUserGroup>;
   updateDisciplinaryAction?: Maybe<DisciplinaryActionType>;
   updateDuty?: Maybe<DutyType>;
@@ -4223,8 +4302,8 @@ export type MutationAcknowledgeMyHrDocumentArgs = {
 };
 
 
-export type MutationActivateCorrespondenceQuestionDraftArgs = {
-  issueCategoryId: Scalars['String']['input'];
+export type MutationActivateCorrespondenceQuestionnaireDraftArgs = {
+  _id: Scalars['String']['input'];
   revision: Scalars['Int']['input'];
 };
 
@@ -4291,14 +4370,14 @@ export type MutationAddCorrespondenceGroupMemberArgs = {
 
 
 export type MutationAddCorrespondenceMessageArgs = {
-  conversationId: Scalars['String']['input'];
   message: CorrespondenceMessageInput;
+  threadId: Scalars['String']['input'];
 };
 
 
 export type MutationAddCorrespondenceNoteArgs = {
-  conversationId: Scalars['String']['input'];
   text: Scalars['String']['input'];
+  threadId: Scalars['String']['input'];
 };
 
 
@@ -4317,6 +4396,13 @@ export type MutationAddCorrespondencePermissionGroupArgs = {
 export type MutationAddCorrespondencePermissionUserArgs = {
   karkunId: Scalars['String']['input'];
   permissionKey: Scalars['String']['input'];
+};
+
+
+export type MutationAddCorrespondenceThreadsArgs = {
+  conversationId: Scalars['String']['input'];
+  questionnaireAnswers?: InputMaybe<Array<CorrespondenceQuestionnaireAnswerInput>>;
+  threads: Array<CorrespondenceNewThreadInput>;
 };
 
 
@@ -4806,6 +4892,13 @@ export type MutationCancelVisitorStayArgs = {
 };
 
 
+export type MutationChangeCorrespondenceThreadCategoryArgs = {
+  issueCategoryId: Scalars['String']['input'];
+  threadId: Scalars['String']['input'];
+  version: Scalars['Int']['input'];
+};
+
+
 export type MutationChangeEmployeeJobArgs = {
   effectiveDate: Scalars['String']['input'];
   jobId: Scalars['String']['input'];
@@ -4848,9 +4941,9 @@ export type MutationCloseAppraisalArgs = {
 };
 
 
-export type MutationCloseCorrespondenceConversationArgs = {
-  conversationId: Scalars['String']['input'];
+export type MutationCloseCorrespondenceThreadArgs = {
   note?: InputMaybe<Scalars['String']['input']>;
+  threadId: Scalars['String']['input'];
   version: Scalars['Int']['input'];
 };
 
@@ -5133,6 +5226,14 @@ export type MutationCreateCorrespondenceInboxArgs = {
 
 
 export type MutationCreateCorrespondenceIssueCategoryArgs = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  isActive: Scalars['Boolean']['input'];
+  name: Scalars['String']['input'];
+  questionnaireIds?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+
+export type MutationCreateCorrespondenceQuestionnaireArgs = {
   description?: InputMaybe<Scalars['String']['input']>;
   isActive: Scalars['Boolean']['input'];
   name: Scalars['String']['input'];
@@ -5963,6 +6064,13 @@ export type MutationCreateVisitorStayArgs = {
 };
 
 
+export type MutationDeclineCorrespondenceInformationRequestArgs = {
+  note: Scalars['String']['input'];
+  requestId: Scalars['String']['input'];
+  threadId: Scalars['String']['input'];
+};
+
+
 export type MutationDeleteAllSalariesArgs = {
   month: Scalars['String']['input'];
 };
@@ -6224,10 +6332,10 @@ export type MutationFixNameSpellingArgs = {
 };
 
 
-export type MutationForwardCorrespondenceConversationArgs = {
-  conversationId: Scalars['String']['input'];
+export type MutationForwardCorrespondenceThreadArgs = {
   inboxId: Scalars['String']['input'];
   note?: InputMaybe<Scalars['String']['input']>;
+  threadId: Scalars['String']['input'];
   version: Scalars['Int']['input'];
 };
 
@@ -6424,6 +6532,13 @@ export type MutationPromoteMehfilCoordinationKarkunArgs = {
 };
 
 
+export type MutationProvideCorrespondenceInformationArgs = {
+  answers: Array<CorrespondenceQuestionnaireAnswerInput>;
+  requestId: Scalars['String']['input'];
+  threadId: Scalars['String']['input'];
+};
+
+
 export type MutationRaiseHrKarkunNcrFromAuditFindingArgs = {
   auditId: Scalars['String']['input'];
   description?: InputMaybe<Scalars['String']['input']>;
@@ -6508,6 +6623,12 @@ export type MutationRecordCompetenceArgs = {
   level: Scalars['Int']['input'];
   personId: Scalars['String']['input'];
   remarks?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationRecordCorrespondenceFollowUpArgs = {
+  text?: InputMaybe<Scalars['String']['input']>;
+  threadId: Scalars['String']['input'];
 };
 
 
@@ -6744,6 +6865,11 @@ export type MutationRemoveCorrespondencePermissionGroupArgs = {
 export type MutationRemoveCorrespondencePermissionUserArgs = {
   permissionKey: Scalars['String']['input'];
   userId: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveCorrespondenceQuestionnaireArgs = {
+  _id: Scalars['String']['input'];
 };
 
 
@@ -7202,6 +7328,13 @@ export type MutationRenameFreeFormCountryArgs = {
 };
 
 
+export type MutationReopenCorrespondenceThreadArgs = {
+  note?: InputMaybe<Scalars['String']['input']>;
+  threadId: Scalars['String']['input'];
+  version: Scalars['Int']['input'];
+};
+
+
 export type MutationReopenHrKarkunInductionItemArgs = {
   _id: Scalars['String']['input'];
   itemId: Scalars['String']['input'];
@@ -7250,6 +7383,15 @@ export type MutationReopenSecurityRiskArgs = {
 export type MutationReopenStoreRequisitionArgs = {
   _id: Scalars['String']['input'];
   physicalStoreId: Scalars['String']['input'];
+};
+
+
+export type MutationRequestCorrespondenceInformationArgs = {
+  inboxId: Scalars['String']['input'];
+  note?: InputMaybe<Scalars['String']['input']>;
+  questionnaireIds: Array<Scalars['String']['input']>;
+  threadId: Scalars['String']['input'];
+  version: Scalars['Int']['input'];
 };
 
 
@@ -7451,8 +7593,8 @@ export type MutationRunScheduledJobNowArgs = {
 };
 
 
-export type MutationSaveCorrespondenceQuestionDraftArgs = {
-  issueCategoryId: Scalars['String']['input'];
+export type MutationSaveCorrespondenceQuestionnaireDraftArgs = {
+  _id: Scalars['String']['input'];
   questions: Array<CorrespondenceQuestionInput>;
   revision: Scalars['Int']['input'];
 };
@@ -7492,13 +7634,6 @@ export type MutationSetCommitteeMemberRoleArgs = {
   committeeId: Scalars['String']['input'];
   karkunId: Scalars['String']['input'];
   role: Scalars['String']['input'];
-};
-
-
-export type MutationSetCorrespondenceIssueCategoriesArgs = {
-  conversationId: Scalars['String']['input'];
-  issueCategoryIds: Array<Scalars['String']['input']>;
-  version: Scalars['Int']['input'];
 };
 
 
@@ -7715,9 +7850,8 @@ export type MutationSetUserGroupPermissionsArgs = {
 
 export type MutationStartCorrespondenceConversationArgs = {
   customerId: Scalars['String']['input'];
-  inboxId: Scalars['String']['input'];
-  issueCategoryId: Scalars['String']['input'];
-  message: CorrespondenceMessageInput;
+  questionnaireAnswers?: InputMaybe<Array<CorrespondenceQuestionnaireAnswerInput>>;
+  threads: Array<CorrespondenceNewThreadInput>;
 };
 
 
@@ -8006,6 +8140,15 @@ export type MutationUpdateCorrespondenceInboxArgs = {
 
 
 export type MutationUpdateCorrespondenceIssueCategoryArgs = {
+  _id: Scalars['String']['input'];
+  description?: InputMaybe<Scalars['String']['input']>;
+  isActive: Scalars['Boolean']['input'];
+  name: Scalars['String']['input'];
+  questionnaireIds?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+
+export type MutationUpdateCorrespondenceQuestionnaireArgs = {
   _id: Scalars['String']['input'];
   description?: InputMaybe<Scalars['String']['input']>;
   isActive: Scalars['Boolean']['input'];
@@ -10664,10 +10807,11 @@ export enum Permission {
   AdminViewUsersAndGroups = 'ADMIN_VIEW_USERS_AND_GROUPS',
   CorrespondenceManageConversations = 'CORRESPONDENCE_MANAGE_CONVERSATIONS',
   CorrespondenceManageInboxes = 'CORRESPONDENCE_MANAGE_INBOXES',
-  CorrespondenceManageIssueCategories = 'CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES',
   CorrespondenceManagePermissions = 'CORRESPONDENCE_MANAGE_PERMISSIONS',
+  CorrespondenceManageSetupData = 'CORRESPONDENCE_MANAGE_SETUP_DATA',
   CorrespondenceViewConversations = 'CORRESPONDENCE_VIEW_CONVERSATIONS',
   CorrespondenceViewPermissions = 'CORRESPONDENCE_VIEW_PERMISSIONS',
+  CorrespondenceViewSetupData = 'CORRESPONDENCE_VIEW_SETUP_DATA',
   HrApproveBonuses = 'HR_APPROVE_BONUSES',
   HrApproveDocuments = 'HR_APPROVE_DOCUMENTS',
   HrApproveLeaves = 'HR_APPROVE_LEAVES',
@@ -11798,17 +11942,20 @@ export type Query = {
   committeeMembers?: Maybe<CommitteeMembersPageType>;
   committeesByLocationId?: Maybe<Array<Maybe<CommitteeType>>>;
   competenceGaps?: Maybe<Array<Maybe<CompetenceCellType>>>;
-  correspondenceActiveQuestions?: Maybe<Array<CorrespondenceQuestionType>>;
   correspondenceConversationById?: Maybe<CorrespondenceConversationType>;
-  correspondenceConversationTimeline?: Maybe<Array<CorrespondenceEntryType>>;
-  correspondenceCustomerConversations?: Maybe<Array<CorrespondenceCustomerConversationType>>;
+  correspondenceCustomerConversations?: Maybe<Array<CorrespondenceConversationType>>;
   correspondenceCustomerLookup?: Maybe<Array<CorrespondenceCustomerType>>;
   correspondenceFileDownload?: Maybe<CorrespondenceFileDownloadType>;
   correspondenceForwardTargets?: Maybe<Array<CorrespondenceForwardTargetType>>;
   correspondenceInboxes?: Maybe<Array<CorrespondenceInboxType>>;
   correspondenceIssueCategories?: Maybe<Array<CorrespondenceIssueCategoryType>>;
   correspondencePermissionAssignments?: Maybe<Array<Maybe<CorrespondencePermissionGroup>>>;
-  correspondenceQuestionDraft?: Maybe<CorrespondenceQuestionDraftType>;
+  correspondenceQuestionnaireById?: Maybe<CorrespondenceQuestionnaireType>;
+  correspondenceQuestionnaireOptions?: Maybe<Array<CorrespondenceQuestionnaireNameType>>;
+  correspondenceQuestionnaires?: Maybe<Array<CorrespondenceQuestionnaireType>>;
+  correspondenceQuestionnairesToAsk?: Maybe<Array<CorrespondenceQuestionnaireToAskType>>;
+  correspondenceRequestedQuestionnaires?: Maybe<Array<CorrespondenceRequestedQuestionnaireType>>;
+  correspondenceThreadTimeline?: Maybe<Array<CorrespondenceEntryType>>;
   correspondenceUserGroups?: Maybe<Array<Maybe<CorrespondenceUserGroup>>>;
   currentUser?: Maybe<UserType>;
   deletedPersonById?: Maybe<PersonType>;
@@ -11947,6 +12094,7 @@ export type Query = {
   outstandingBaggageCards?: Maybe<Array<Maybe<VisitorCardType>>>;
   outstandingParkingCards?: Maybe<Array<Maybe<VisitorCardType>>>;
   pagedAdminUserKarkuns?: Maybe<PagedPickerPersonType>;
+  pagedAllCorrespondenceConversations?: Maybe<PagedCorrespondenceConversationType>;
   pagedAppraisalEmployees?: Maybe<PagedPickerPersonType>;
   pagedAppraisalReviewers?: Maybe<PagedPickerPersonType>;
   pagedAppraisals?: Maybe<PagedHrAppraisalType>;
@@ -12302,18 +12450,8 @@ export type QueryCompetenceGapsArgs = {
 };
 
 
-export type QueryCorrespondenceActiveQuestionsArgs = {
-  issueCategoryId: Scalars['String']['input'];
-};
-
-
 export type QueryCorrespondenceConversationByIdArgs = {
   _id: Scalars['String']['input'];
-};
-
-
-export type QueryCorrespondenceConversationTimelineArgs = {
-  conversationId: Scalars['String']['input'];
 };
 
 
@@ -12337,12 +12475,27 @@ export type QueryCorrespondenceFileDownloadArgs = {
 
 
 export type QueryCorrespondenceForwardTargetsArgs = {
-  conversationId: Scalars['String']['input'];
+  threadId: Scalars['String']['input'];
 };
 
 
-export type QueryCorrespondenceQuestionDraftArgs = {
-  issueCategoryId: Scalars['String']['input'];
+export type QueryCorrespondenceQuestionnaireByIdArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type QueryCorrespondenceQuestionnairesToAskArgs = {
+  issueCategoryIds: Array<Scalars['String']['input']>;
+};
+
+
+export type QueryCorrespondenceRequestedQuestionnairesArgs = {
+  threadId: Scalars['String']['input'];
+};
+
+
+export type QueryCorrespondenceThreadTimelineArgs = {
+  threadId: Scalars['String']['input'];
 };
 
 
@@ -12843,6 +12996,11 @@ export type QueryPagedAdminUserKarkunsArgs = {
   pageIndex?: InputMaybe<Scalars['String']['input']>;
   pageSize?: InputMaybe<Scalars['String']['input']>;
   phoneNumber?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryPagedAllCorrespondenceConversationsArgs = {
+  filter?: InputMaybe<CorrespondenceAllConversationsFilter>;
 };
 
 

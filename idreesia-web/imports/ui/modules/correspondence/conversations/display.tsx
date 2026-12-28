@@ -8,6 +8,8 @@ import {
   type ConversationStatusValue,
 } from 'meteor/idreesia-common/constants/correspondence';
 
+import { default as paths } from '../submodule-paths';
+
 const toDate = (value?: string | null) => (value ? dayjs(Number(value)) : null);
 
 export const formatDateTime = (value?: string | null) =>
@@ -21,19 +23,71 @@ export const ConversationStatusTag = ({ value }: { value: string }) => (
   </Tag>
 );
 
+interface ThreadSummary {
+  _id: string;
+  status: string;
+  inboxName?: string | null;
+  issueCategory?: { name: string } | null;
+}
+
+/** What a conversation is about. While it is active, says which are closed. */
 export const CategoryTags = ({
-  categories,
+  conversation,
 }: {
-  categories: Array<{ _id: string; name: string }>;
+  conversation: { status: string; threads: ThreadSummary[] };
 }) => (
   <Space size={[4, 4]} wrap>
-    {categories.map(category => (
-      <Tag key={category._id} color="blue">
-        {category.name}
-      </Tag>
-    ))}
+    {conversation.threads.map(thread => {
+      const isClosed =
+        conversation.status === ConversationStatus.ACTIVE &&
+        thread.status === ConversationStatus.CLOSED;
+      return (
+        <Tag
+          key={thread._id}
+          color={isClosed ? undefined : 'blue'}
+          title={thread.inboxName ?? undefined}
+        >
+          {thread.issueCategory?.name}
+          {isClosed ? ' (closed)' : ''}
+        </Tag>
+      );
+    })}
   </Space>
 );
+
+/** The inboxes the threads are in, each once. */
+export const inboxNames = (threads: ThreadSummary[]) =>
+  [...new Set(threads.map(thread => thread.inboxName).filter(Boolean))].join(', ');
+
+/**
+ * Where a conversation opens: an active one in the inbox being browsed, if
+ * any. A closed one is in no inbox.
+ */
+export const pathToConversation = (
+  conversation: { _id: string; status: string },
+  inboxId?: string
+) =>
+  paths.conversationPath(
+    conversation._id,
+    conversation.status === ConversationStatus.ACTIVE ? inboxId : undefined
+  );
+
+/**
+ * Whether the inbox being browsed still has something to do in a conversation
+ * after one of its threads moved to another inbox.
+ */
+export const staysInInbox = (
+  threads: Array<{ _id: string; status: string; inboxId: string }>,
+  moved: { threadId: string; toInboxId: string },
+  inboxId?: string
+) =>
+  moved.toInboxId === inboxId ||
+  threads.some(
+    thread =>
+      thread._id !== moved.threadId &&
+      thread.inboxId === inboxId &&
+      thread.status === ConversationStatus.ACTIVE
+  );
 
 const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 

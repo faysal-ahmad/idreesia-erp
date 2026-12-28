@@ -10,7 +10,7 @@ import {
 } from 'meteor/idreesia-common/constants/correspondence';
 
 /*
- * The rules of the question flows of issue categories, shared by the server,
+ * The rules of the questions of a questionnaire, shared by the server,
  * the designer and the form agents answer, so that they always agree.
  *
  * Questions are one list. A follow-up names the question it is under

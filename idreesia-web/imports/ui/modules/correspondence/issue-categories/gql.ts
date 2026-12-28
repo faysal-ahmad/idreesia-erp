@@ -21,8 +21,11 @@ export const MANAGED_CORRESPONDENCE_ISSUE_CATEGORIES: TypedDocumentNode<
       name
       description
       isActive
-      questionCount
-      hasDraftChanges
+      questionnaires {
+        _id
+        name
+        isActive
+      }
       createdAt
       createdBy
       updatedAt
@@ -39,11 +42,13 @@ export const CREATE_CORRESPONDENCE_ISSUE_CATEGORY: TypedDocumentNode<
     $name: String!
     $description: String
     $isActive: Boolean!
+    $questionnaireIds: [String!]
   ) {
     createCorrespondenceIssueCategory(
       name: $name
       description: $description
       isActive: $isActive
+      questionnaireIds: $questionnaireIds
     ) {
       _id
     }
@@ -59,12 +64,14 @@ export const UPDATE_CORRESPONDENCE_ISSUE_CATEGORY: TypedDocumentNode<
     $name: String!
     $description: String
     $isActive: Boolean!
+    $questionnaireIds: [String!]
   ) {
     updateCorrespondenceIssueCategory(
       _id: $_id
       name: $name
       description: $description
       isActive: $isActive
+      questionnaireIds: $questionnaireIds
     ) {
       _id
       name

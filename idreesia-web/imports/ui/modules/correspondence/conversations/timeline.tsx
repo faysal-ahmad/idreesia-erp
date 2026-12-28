@@ -6,13 +6,13 @@ import {
   ConversationEntryKind,
   MessageDirection,
 } from 'meteor/idreesia-common/constants/correspondence';
-import type { CorrespondenceConversationQuery } from 'meteor/idreesia-common/types/client-operations';
+import type { CorrespondenceThreadTimelineQuery } from 'meteor/idreesia-common/types/client-operations';
 
 import { PlainText, formatDate, formatDateTime, formatTime } from './display';
 import FileAttachment from './file-attachment';
 
 export type TimelineEntry = NonNullable<
-  CorrespondenceConversationQuery['correspondenceConversationTimeline']
+  CorrespondenceThreadTimelineQuery['correspondenceThreadTimeline']
 >[number];
 
 // Up to this long after it was received or sent, a message was simply recorded
@@ -24,30 +24,30 @@ const actorName = (entry: TimelineEntry) =>
     ? 'The system'
     : (entry.createdByName ?? 'Someone');
 
-const names = (categories?: Array<{ name: string }> | null) =>
-  (categories ?? []).map(category => category.name).join(', ');
-
 const describeAction = (entry: TimelineEntry) => {
   const who = actorName(entry);
-  const added = names(entry.categoriesAdded);
-  const removed = names(entry.categoriesRemoved);
+  const questionnaires = entry.questionnaireNames?.join(', ');
   switch (entry.actionType) {
     case ConversationActionType.STARTED:
-      return `${who} started the conversation in ${entry.inboxName}${
-        added ? ` under ${added}` : ''
-      }`;
+      return `${who} started this in ${entry.inboxName} under ${entry.categoryName}`;
     case ConversationActionType.FORWARDED:
       return `${who} forwarded this from ${entry.fromInboxName} to ${entry.toInboxName}`;
     case ConversationActionType.CLOSED:
-      return `${who} closed the conversation`;
+      return `${who} closed this`;
     case ConversationActionType.REOPENED:
-      return `${who} reopened the conversation`;
-    case ConversationActionType.CATEGORIES_CHANGED:
-      return `${who} ${[added && `added ${added}`, removed && `removed ${removed}`]
-        .filter(Boolean)
-        .join(' and ')}`;
+      return `${who} reopened this`;
+    case ConversationActionType.CATEGORY_CHANGED:
+      return `${who} changed the issue category from ${entry.fromCategoryName} to ${entry.toCategoryName}`;
+    case ConversationActionType.FOLLOWED_UP:
+      return `The caller followed up, recorded by ${who}`;
     case ConversationActionType.NOTE_ADDED:
       return `${who} added a note`;
+    case ConversationActionType.INFORMATION_REQUESTED:
+      return `${who} asked ${entry.toInboxName} to get information for ${entry.fromInboxName}: ${questionnaires}`;
+    case ConversationActionType.INFORMATION_PROVIDED:
+      return `${who} filled in ${questionnaires} and sent this back from ${entry.fromInboxName} to ${entry.toInboxName}`;
+    case ConversationActionType.INFORMATION_NOT_PROVIDED:
+      return `${who} sent this back from ${entry.fromInboxName} to ${entry.toInboxName} without ${questionnaires}`;
     default:
       return `${who}: ${entry.actionType}`;
   }
@@ -86,7 +86,7 @@ const Message = ({ entry }: { entry: TimelineEntry }) => {
   );
 };
 
-/** Everything that happened in a conversation, in order, with a line per day. */
+/** Everything that happened in a thread, in order, with a line per day. */
 const Timeline = ({ entries }: { entries: TimelineEntry[] }) => (
   <>
     {entries.map((entry, index) => {

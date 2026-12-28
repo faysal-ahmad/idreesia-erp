@@ -206,7 +206,7 @@ export function cleanFileIds(fileIds: string[] | null | undefined): string[] {
  */
 export async function attachFiles(
   fileIds: string[],
-  target: { inboxId: string; conversationId: string; entryId: string },
+  target: { inboxId: string; conversationId: string; threadId: string; entryId: string },
   user: ActingUser
 ) {
   for (const fileId of fileIds) {
@@ -221,6 +221,7 @@ export async function attachFiles(
         $set: {
           status: CorrespondenceFileStatus.ATTACHED,
           conversationId: target.conversationId,
+          threadId: target.threadId,
           entryId: target.entryId,
           updatedAt: new Date(),
           updatedBy: user._id,

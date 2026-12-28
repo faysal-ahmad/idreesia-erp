@@ -1,59 +1,137 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { type RouteComponentProps } from 'react-router';
-import { useQuery } from '@apollo/client/react';
-import { ArrowLeftOutlined, SyncOutlined } from '@ant-design/icons';
-import { Button, Empty, Spin } from 'antd';
+import { useApolloClient, useQuery } from '@apollo/client/react';
+import { ArrowLeftOutlined, PlusCircleOutlined, SyncOutlined } from '@ant-design/icons';
+import { Button, Empty, Spin, Tabs } from 'antd';
 
 import { ModuleNames } from 'meteor/idreesia-common/constants';
 import { ConversationStatus } from 'meteor/idreesia-common/constants/correspondence';
 import { useDynamicBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
+import type { CorrespondenceConversationQuery } from 'meteor/idreesia-common/types/client-operations';
 
 import useCorrespondenceAccess from '../common/use-correspondence-access';
 import useInboxes from '../common/use-inboxes';
+import SubModuleNames from '../submodule-names';
 import { default as paths } from '../submodule-paths';
-import Composer from './composer';
-import ConversationActions from './conversation-actions';
 import CustomerPanel from './customer-panel';
-import { CategoryTags, ConversationStatusTag } from './display';
+import { ConversationStatusTag, staysInInbox } from './display';
 import { CORRESPONDENCE_CONVERSATION } from './gql';
 import PastConversations from './past-conversations';
-import Timeline from './timeline';
+import ThreadView from './thread-view';
 
-type Props = RouteComponentProps<{ inboxId: string; conversationId: string }>;
+type Conversation = NonNullable<
+  CorrespondenceConversationQuery['correspondenceConversationById']
+>;
+type Props = RouteComponentProps<{ inboxId?: string; conversationId: string }>;
+
+/** The first thread there is something to do in, preferably for this inbox. */
+const threadToOpen = ({ threads }: Conversation, inboxId?: string) => {
+  const active = threads.filter(thread => thread.status === ConversationStatus.ACTIVE);
+  const here = (thread: { inboxId: string }) => thread.inboxId === inboxId;
+  return (active.find(here) ?? active[0] ?? threads.find(here) ?? threads[0])?._id;
+};
+
+interface ThreadTabsProps extends Pick<Props, 'history' | 'location'> {
+  conversation: Conversation;
+  inboxId?: string;
+  canManage: boolean;
+  onChanged: () => void;
+  onLeave: () => void;
+}
+
+/** A tab for each thread. What is typed in one stays when another is opened. */
+const ThreadTabs = ({
+  conversation,
+  inboxId,
+  canManage,
+  onChanged,
+  onLeave,
+  history,
+  location,
+}: ThreadTabsProps) => {
+  const { threads } = conversation;
+  // Picked once, so that closing the open thread doesn't open another.
+  const [firstId] = useState(() => threadToOpen(conversation, inboxId));
+  const tabInUrl = new URLSearchParams(location.search).get('default-active-tab');
+  const activeId = threads.some(thread => thread._id === tabInUrl) ? tabInUrl : firstId;
+
+  // Leave the inbox when there is nothing else for it in the conversation.
+  const handleMoved = (threadId: string, toInboxId: string) => {
+    if (staysInInbox(threads, { threadId, toInboxId }, inboxId)) onChanged();
+    else onLeave();
+  };
+
+  return (
+    <Tabs
+      className="correspondence-threads"
+      activeKey={activeId ?? undefined}
+      onChange={key => history.replace(`${location.pathname}?default-active-tab=${key}`)}
+      items={threads.map(thread => ({
+        key: thread._id,
+        label: `${thread.issueCategory?.name}${
+          thread.status === ConversationStatus.CLOSED ? ' (closed)' : ''
+        }`,
+        children: (
+          <ThreadView
+            thread={thread}
+            conversation={conversation}
+            isShown={thread._id === activeId}
+            // Teams handle threads in their inboxes. From all conversations, the
+            // front desk can only add issue categories and record follow-ups.
+            canManage={canManage && !!inboxId}
+            canFollowUp={canManage && !inboxId}
+            onChanged={onChanged}
+            onMoved={toInboxId => handleMoved(thread._id, toInboxId)}
+            onFill={() =>
+              history.push(paths.fillQuestionnairesPath(inboxId, conversation._id, thread._id))
+            }
+          />
+        ),
+      }))}
+    />
+  );
+};
 
 /**
- * One conversation: its timeline, what can be done to it, and the customer's
- * other conversations. A past conversation may have been handled by another
- * inbox than the one in the URL, which is the one being browsed.
+ * One conversation: a tab for each issue category, and the person's other
+ * conversations. Its threads may be in other inboxes than the one in the URL,
+ * which is the one being browsed. Opened from all conversations, there is none,
+ * and its threads can't be handled, only followed up. A closed conversation is in no inbox.
  */
-const ConversationView = ({ match, history }: Props) => {
+const ConversationView = ({ match, history, location }: Props) => {
   const { inboxId, conversationId } = match.params;
-  const timelineRef = useRef<HTMLDivElement>(null);
+  const client = useApolloClient();
   const { inboxes } = useInboxes();
   const { canManageConversations } = useCorrespondenceAccess();
-  const { data, loading, error, refetch } = useQuery(CORRESPONDENCE_CONVERSATION, {
+  const { data, loading, error } = useQuery(CORRESPONDENCE_CONVERSATION, {
     variables: { _id: conversationId },
     fetchPolicy: 'cache-and-network',
   });
   const conversation = data?.correspondenceConversationById;
-  const entries = data?.correspondenceConversationTimeline ?? [];
+  const inbox = inboxes.find(item => item._id === inboxId);
 
   useDynamicBreadcrumbs([
     ModuleNames.correspondence,
-    inboxes.find(inbox => inbox._id === inboxId)?.name ?? 'Inbox',
+    inboxId ? (inbox?.name ?? 'Inbox') : SubModuleNames.conversations,
     conversation?.conversationNumber ?? 'Conversation',
   ]);
 
-  // Start at the latest entry, and go to a new one when it is added.
-  useLayoutEffect(() => {
-    const timeline = timelineRef.current;
-    if (timeline) timeline.scrollTop = timeline.scrollHeight;
-  }, [conversationId, entries.length]);
+  // Also when it has just been closed on this page.
+  const hasLeftInbox = !!inboxId && conversation?.status === ConversationStatus.CLOSED;
+  useEffect(() => {
+    if (hasLeftInbox) {
+      history.replace(`${paths.conversationPath(conversationId)}${location.search}`);
+    }
+  }, [hasLeftInbox, history, conversationId, location.search]);
 
-  const goToInbox = () => history.push(paths.inboxPath(inboxId));
+  const goToList = () =>
+    history.push(inboxId ? paths.inboxPath(inboxId) : paths.allConversationsPath);
   const reload = () => {
-    // A failure shows through the query's own error.
-    refetch().catch(() => undefined);
+    // The conversation and its opened threads. A failure shows through the
+    // queries' own errors.
+    client
+      .refetchQueries({ include: ['correspondenceConversation', 'correspondenceThreadTimeline'] })
+      .catch(() => undefined);
   };
 
   if (loading && !data) {
@@ -66,12 +144,13 @@ const ConversationView = ({ match, history }: Props) => {
   if (!conversation) {
     return (
       <Empty description={error?.message ?? 'Conversation not found'}>
-        <Button onClick={goToInbox}>Back to the Inbox</Button>
+        <Button onClick={goToList}>Back to the List</Button>
       </Empty>
     );
   }
 
-  const isActive = conversation.status === ConversationStatus.ACTIVE;
+  const canAdd =
+    canManageConversations && conversation.status === ConversationStatus.ACTIVE;
 
   return (
     <div className="correspondence-conversation">
@@ -80,40 +159,38 @@ const ConversationView = ({ match, history }: Props) => {
           <Button
             type="text"
             icon={<ArrowLeftOutlined />}
-            title="Back to the inbox"
-            onClick={goToInbox}
+            title="Back to the list"
+            onClick={goToList}
           />
           <div className="correspondence-header-title">
             <div>
               <strong dir="auto">{conversation.customer?.name}</strong>{' '}
               <ConversationStatusTag value={conversation.status} />
-              <CategoryTags categories={conversation.issueCategories} />
             </div>
-            <div className="correspondence-past-meta">
-              {conversation.conversationNumber} · {conversation.inboxName}
-            </div>
+            <div className="correspondence-past-meta">{conversation.conversationNumber}</div>
           </div>
-          {canManageConversations ? (
-            <ConversationActions
-              key={conversation._id}
-              conversation={conversation}
-              onChanged={reload}
-              onForwarded={goToInbox}
-            />
+          {canAdd ? (
+            <Button
+              icon={<PlusCircleOutlined />}
+              onClick={() =>
+                history.push(paths.addIssueCategoryPath(conversation._id, inboxId))
+              }
+            >
+              Add Issue Category
+            </Button>
           ) : null}
           <Button icon={<SyncOutlined />} title="Reload Data" onClick={reload} />
         </div>
-        <div className="correspondence-timeline" ref={timelineRef}>
-          <Timeline entries={entries} />
-        </div>
-        {isActive && canManageConversations ? (
-          <Composer
-            key={conversation._id}
-            conversationId={conversation._id}
-            inboxId={conversation.inboxId}
-            onChanged={reload}
-          />
-        ) : null}
+        <ThreadTabs
+          key={conversation._id}
+          conversation={conversation}
+          inboxId={inboxId}
+          canManage={canManageConversations}
+          onChanged={reload}
+          onLeave={goToList}
+          history={history}
+          location={location}
+        />
       </div>
       {conversation.customer ? (
         <aside className="correspondence-side">

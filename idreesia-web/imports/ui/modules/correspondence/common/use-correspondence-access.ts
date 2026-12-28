@@ -11,13 +11,15 @@ const useCorrespondenceAccess = () => {
     !!user && (!!user.isSuperAdmin || (user.permissions ?? []).includes(permission));
   const canManageConversations = has(Permissions.CORRESPONDENCE_MANAGE_CONVERSATIONS);
   const canManagePermissions = has(Permissions.CORRESPONDENCE_MANAGE_PERMISSIONS);
+  const canManageSetupData = has(Permissions.CORRESPONDENCE_MANAGE_SETUP_DATA);
   return {
     // Managing includes viewing.
     canViewConversations:
       has(Permissions.CORRESPONDENCE_VIEW_CONVERSATIONS) || canManageConversations,
     canManageConversations,
     canManageInboxes: has(Permissions.CORRESPONDENCE_MANAGE_INBOXES),
-    canManageIssueCategories: has(Permissions.CORRESPONDENCE_MANAGE_ISSUE_CATEGORIES),
+    canViewSetupData: has(Permissions.CORRESPONDENCE_VIEW_SETUP_DATA) || canManageSetupData,
+    canManageSetupData,
     canViewPermissions:
       has(Permissions.CORRESPONDENCE_VIEW_PERMISSIONS) || canManagePermissions,
     canManagePermissions,

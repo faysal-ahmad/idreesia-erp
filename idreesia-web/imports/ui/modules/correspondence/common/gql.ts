@@ -1,14 +1,14 @@
 import gql from 'graphql-tag';
 import type { TypedDocumentNode } from '@apollo/client';
 import type {
-  CorrespondenceActiveQuestionsQuery,
-  CorrespondenceActiveQuestionsQueryVariables,
   CorrespondenceCitiesQuery,
   CorrespondenceCitiesQueryVariables,
   CorrespondenceIssueCategoriesQuery,
   CorrespondenceIssueCategoriesQueryVariables,
   CorrespondenceInboxesQuery,
   CorrespondenceInboxesQueryVariables,
+  CorrespondenceQuestionnairesToAskQuery,
+  CorrespondenceQuestionnairesToAskQueryVariables,
 } from 'meteor/idreesia-common/types/client-operations';
 
 export const CORRESPONDENCE_INBOXES: TypedDocumentNode<
@@ -19,6 +19,7 @@ export const CORRESPONDENCE_INBOXES: TypedDocumentNode<
     correspondenceInboxes {
       _id
       name
+      description
       isActive
     }
   }
@@ -50,31 +51,29 @@ export const CORRESPONDENCE_CITIES: TypedDocumentNode<
   }
 `;
 
-/**
- * Read it with fetchPolicy "no-cache": the draft has the same question ids, so
- * Apollo's cache would mix the texts of the two.
- */
-export const CORRESPONDENCE_ACTIVE_QUESTIONS: TypedDocumentNode<
-  CorrespondenceActiveQuestionsQuery,
-  CorrespondenceActiveQuestionsQueryVariables
+/** Read it with fetchPolicy "no-cache", as the questions may have changed. */
+export const CORRESPONDENCE_QUESTIONNAIRES_TO_ASK: TypedDocumentNode<
+  CorrespondenceQuestionnairesToAskQuery,
+  CorrespondenceQuestionnairesToAskQueryVariables
 > = gql`
-  query correspondenceActiveQuestions(
-    $issueCategoryId: String!
-  ) {
-    correspondenceActiveQuestions(
-      issueCategoryId: $issueCategoryId
-    ) {
+  query correspondenceQuestionnairesToAsk($issueCategoryIds: [String!]!) {
+    correspondenceQuestionnairesToAsk(issueCategoryIds: $issueCategoryIds) {
       _id
-      text
-      helpText
-      type
-      isRequired
-      options {
+      name
+      questions {
         _id
-        label
+        text
+        helpText
+        type
+        isRequired
+        options {
+          _id
+          label
+        }
+        parentId
+        askWhen
       }
-      parentId
-      askWhen
+      issueCategoryIds
     }
   }
 `;

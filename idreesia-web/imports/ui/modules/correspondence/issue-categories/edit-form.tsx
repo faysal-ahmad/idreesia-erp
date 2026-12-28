@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { type RouteComponentProps } from 'react-router';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { Empty, Form, Spin, Switch } from 'antd';
+import { ConfigProvider, Empty, Form, Spin, Switch } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
 import { ModuleNames } from 'meteor/idreesia-common/constants';
@@ -13,31 +13,38 @@ import {
   InputTextField,
 } from '/imports/ui/modules/helpers/fields';
 
+import useCorrespondenceAccess from '../common/use-correspondence-access';
 import { default as paths } from '../submodule-paths';
 import {
   MANAGED_CORRESPONDENCE_ISSUE_CATEGORIES,
   UPDATE_CORRESPONDENCE_ISSUE_CATEGORY,
 } from './gql';
-import CategoryQuestions from './questions/category-questions';
+import QuestionnairesInput from './questionnaires-input';
 
 interface FormValues {
   name: string;
   description?: string;
   isActive: boolean;
+  questionnaireIds: string[];
 }
 
 type Props = RouteComponentProps<{ categoryId: string }>;
 
-/** An issue category's own details, with its active and draft questions below. */
+/** An issue category's details, and the questionnaires asked for it. */
 const IssueCategoryEditForm = ({ match, history }: Props) => {
   const { categoryId } = match.params;
+  const { canManageSetupData } = useCorrespondenceAccess();
   const [form] = Form.useForm<FormValues>();
   const [isFieldsTouched, setIsFieldsTouched] = useState(false);
   const { data, loading, error } = useQuery(MANAGED_CORRESPONDENCE_ISSUE_CATEGORIES, {
     fetchPolicy: 'cache-and-network',
   });
   const [updateCategory] = useMutation(UPDATE_CORRESPONDENCE_ISSUE_CATEGORY, {
-    refetchQueries: ['managedCorrespondenceIssueCategories', 'correspondenceIssueCategories'],
+    refetchQueries: [
+      'managedCorrespondenceIssueCategories',
+      'correspondenceIssueCategories',
+      'correspondenceQuestionnaires',
+    ],
   });
   const category = data?.managedCorrespondenceIssueCategories?.find(
     item => item._id === categoryId
@@ -66,6 +73,7 @@ const IssueCategoryEditForm = ({ match, history }: Props) => {
         name: values.name,
         description: values.description || null,
         isActive: values.isActive,
+        questionnaireIds: values.questionnaireIds,
       },
     })
       .then(() => {
@@ -83,35 +91,47 @@ const IssueCategoryEditForm = ({ match, history }: Props) => {
         onFinish={handleFinish}
         onFieldsChange={() => setIsFieldsTouched(true)}
       >
-        <InputTextField
-          fieldName="name"
-          fieldLabel="Name"
-          initialValue={category.name}
-          required
-          requiredMessage="Please enter a name."
-        />
-        <InputTextAreaField
-          fieldName="description"
-          fieldLabel="Description"
-          initialValue={category.description}
-          required={false}
-        />
-        <Form.Item
-          name="isActive"
-          label="Active"
-          valuePropName="checked"
-          initialValue={category.isActive}
-          labelCol={{ span: 6 }}
-          wrapperCol={{ span: 14 }}
-        >
-          <Switch />
-        </Form.Item>
+        <ConfigProvider componentDisabled={!canManageSetupData}>
+          <InputTextField
+            fieldName="name"
+            fieldLabel="Name"
+            initialValue={category.name}
+            required
+            requiredMessage="Please enter a name."
+          />
+          <InputTextAreaField
+            fieldName="description"
+            fieldLabel="Description"
+            initialValue={category.description}
+            required={false}
+          />
+          <Form.Item
+            name="isActive"
+            label="Active"
+            valuePropName="checked"
+            initialValue={category.isActive}
+            labelCol={{ span: 6 }}
+            wrapperCol={{ span: 14 }}
+          >
+            <Switch />
+          </Form.Item>
+          <Form.Item
+            name="questionnaireIds"
+            label="Questionnaires"
+            initialValue={(category.questionnaires ?? []).map(item => item._id)}
+            extra="Agents ask them in this order. Without any, they type the message themselves."
+            labelCol={{ span: 6 }}
+            wrapperCol={{ span: 14 }}
+          >
+            <QuestionnairesInput />
+          </Form.Item>
+        </ConfigProvider>
         <FormButtonsSaveCancel
           handleCancel={() => history.push(paths.issueCategoriesPath)}
           isFieldsTouched={isFieldsTouched}
+          hideSave={!canManageSetupData}
         />
       </Form>
-      <CategoryQuestions key={categoryId} categoryId={categoryId} />
       <AuditInfo record={category} />
     </>
   );

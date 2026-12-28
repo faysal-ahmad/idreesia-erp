@@ -1,10 +1,10 @@
-import { QuestionFlowStatus } from 'meteor/idreesia-common/constants/correspondence';
+import { MAX_CATEGORY_QUESTIONNAIRES } from 'meteor/idreesia-common/constants/correspondence';
 import { EntityType, OperationType } from 'meteor/idreesia-common/constants/audit';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import {
   CorrespondenceIssueCategories,
-  CorrespondenceConversations,
-  CorrespondenceQuestionFlows,
+  CorrespondenceQuestionnaires,
+  CorrespondenceThreads,
 } from 'meteor/idreesia-common/server/collections/correspondence';
 
 import {
@@ -20,13 +20,29 @@ export interface IssueCategoryValues {
   name: string;
   description?: string | null;
   isActive: boolean;
+  /** In the order they are asked. */
+  questionnaireIds?: string[] | null;
 }
 
 const clean = (values: IssueCategoryValues) => ({
   name: requireText(values.name, 'The name'),
   description: boundedText(values.description, 'The description', 1000),
   isActive: !!values.isActive,
+  questionnaireIds: [...new Set(values.questionnaireIds ?? [])],
 });
+
+async function requireQuestionnaires(ids: string[]) {
+  if (ids.length > MAX_CATEGORY_QUESTIONNAIRES) {
+    throw correspondenceError(
+      'BAD_USER_INPUT',
+      `An issue category can have at most ${MAX_CATEGORY_QUESTIONNAIRES} questionnaires.`
+    );
+  }
+  const found = await CorrespondenceQuestionnaires.find({ _id: { $in: ids } }).countAsync();
+  if (found !== ids.length) {
+    throw correspondenceError('BAD_USER_INPUT', 'A questionnaire was not found.');
+  }
+}
 
 export async function getIssueCategory(_id: string) {
   const existing = await CorrespondenceIssueCategories.findOneAsync({ _id: { $eq: _id } });
@@ -34,11 +50,11 @@ export async function getIssueCategory(_id: string) {
   return existing;
 }
 
-/** Creates the category, with empty lists of active and draft questions. */
 export async function createIssueCategory(values: IssueCategoryValues, user: ActingUser) {
   const doc = clean(values);
   return runInTransaction(async () => {
     await assertUniqueName(CorrespondenceIssueCategories, doc.name, 'an issue category');
+    await requireQuestionnaires(doc.questionnaireIds);
     const now = new Date();
     const _id = await CorrespondenceIssueCategories.insertAsync({
       ...doc,
@@ -47,18 +63,6 @@ export async function createIssueCategory(values: IssueCategoryValues, user: Act
       updatedAt: now,
       updatedBy: user._id,
     });
-    for (const status of [QuestionFlowStatus.ACTIVE, QuestionFlowStatus.DRAFT]) {
-      await CorrespondenceQuestionFlows.insertAsync({
-        issueCategoryId: _id,
-        status,
-        revision: 1,
-        questions: [],
-        createdAt: now,
-        createdBy: user._id,
-        updatedAt: now,
-        updatedBy: user._id,
-      });
-    }
     await auditSetup(EntityType.CORRESPONDENCE_ISSUE_CATEGORY, _id, OperationType.CREATE, user, doc);
     return getIssueCategory(_id);
   });
@@ -69,6 +73,7 @@ export async function updateIssueCategory(_id: string, values: IssueCategoryValu
   return runInTransaction(async () => {
     const existing = await getIssueCategory(_id);
     await assertUniqueName(CorrespondenceIssueCategories, doc.name, 'an issue category', _id);
+    await requireQuestionnaires(doc.questionnaireIds);
     const changes = { ...doc, updatedAt: new Date(), updatedBy: user._id };
     await CorrespondenceIssueCategories.updateAsync(
       { _id },
@@ -92,37 +97,34 @@ export async function updateIssueCategory(_id: string, values: IssueCategoryValu
 export const listIssueCategories = () =>
   CorrespondenceIssueCategories.find({}, { sort: { name: 1 } }).fetchAsync();
 
-/** The categories for managing them: with how many questions each has, and whether its draft differs from them. */
+/** The categories for the setup pages: with the names of their questionnaires. */
 export async function listManagedIssueCategories() {
-  const [categories, flows] = await Promise.all([
+  const [categories, questionnaires] = await Promise.all([
     listIssueCategories(),
-    CorrespondenceQuestionFlows.find({}).fetchAsync(),
+    CorrespondenceQuestionnaires.find(
+      {},
+      { fields: { name: 1, isActive: 1 } }
+    ).fetchAsync(),
   ]);
-  const questionsOf = (categoryId: string, status: string) =>
-    flows.find(flow => flow.issueCategoryId === categoryId && flow.status === status)?.questions ??
-    [];
-  return categories.map(category => {
-    const active = questionsOf(category._id as string, QuestionFlowStatus.ACTIVE);
-    const draft = questionsOf(category._id as string, QuestionFlowStatus.DRAFT);
-    return {
-      ...category,
-      questionCount: active.length,
-      hasDraftChanges: JSON.stringify(draft) !== JSON.stringify(active),
-    };
-  });
+  return categories.map(category => ({
+    ...category,
+    questionnaires: category.questionnaireIds.flatMap(_id => {
+      const questionnaire = questionnaires.find(item => item._id === _id);
+      return questionnaire ? [questionnaire] : [];
+    }),
+  }));
 }
 
 /** Deletes a category no conversation has. One in use can only be made inactive. */
 export async function removeIssueCategory(_id: string, user: ActingUser): Promise<true> {
   return runInTransaction(async () => {
     const existing = await getIssueCategory(_id);
-    if (await CorrespondenceConversations.findOneAsync({ issueCategoryIds: _id })) {
+    if (await CorrespondenceThreads.findOneAsync({ issueCategoryId: _id })) {
       throw correspondenceError(
         'CONFLICT',
         `${existing.name} is used by conversations. Make it inactive instead.`
       );
     }
-    await CorrespondenceQuestionFlows.removeAsync({ issueCategoryId: _id });
     await CorrespondenceIssueCategories.removeAsync({ _id });
     await auditSetup(EntityType.CORRESPONDENCE_ISSUE_CATEGORY, _id, OperationType.DELETE, user, {
       name: existing.name,
@@ -132,8 +134,8 @@ export async function removeIssueCategory(_id: string, user: ActingUser): Promis
 }
 
 /**
- * The categories to put on a conversation, checked: each must exist, and an
- * inactive one is only accepted if the conversation already has it.
+ * The categories for a conversation's threads, checked: each must exist, and an
+ * inactive one is only accepted if it is already in use there.
  */
 export async function resolveIssueCategories(ids: string[], alreadyOn: string[] = []) {
   const uniqueIds = [...new Set(ids)];

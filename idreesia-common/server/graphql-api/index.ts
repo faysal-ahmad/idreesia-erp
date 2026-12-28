@@ -196,12 +196,14 @@ import CorrespondenceInboxSchema from './correspondence/inbox/inbox';
 import CorrespondenceInboxResolvers from './correspondence/inbox/resolvers';
 import CorrespondenceIssueCategorySchema from './correspondence/issue-category/issue-category';
 import CorrespondenceIssueCategoryResolvers from './correspondence/issue-category/resolvers';
-import CorrespondenceQuestionFlowSchema from './correspondence/question-flow/question-flow';
-import CorrespondenceQuestionFlowResolvers from './correspondence/question-flow/resolvers';
+import CorrespondenceQuestionnaireSchema from './correspondence/questionnaire/questionnaire';
+import CorrespondenceQuestionnaireResolvers from './correspondence/questionnaire/resolvers';
 import CorrespondenceCustomerSchema from './correspondence/customer/customer';
 import CorrespondenceCustomerResolvers from './correspondence/customer/resolvers';
 import CorrespondenceConversationSchema from './correspondence/conversation/conversation';
 import CorrespondenceConversationResolvers from './correspondence/conversation/resolvers';
+import CorrespondenceThreadSchema from './correspondence/thread/thread';
+import CorrespondenceThreadResolvers from './correspondence/thread/resolvers';
 import CorrespondenceFileSchema from './correspondence/file/file';
 import CorrespondenceFileResolvers from './correspondence/file/resolvers';
 import CorrespondencePermissionSchema from './correspondence/permission/permission';
@@ -500,9 +502,10 @@ const typeDefs = [
 
   CorrespondenceInboxSchema,
   CorrespondenceIssueCategorySchema,
-  CorrespondenceQuestionFlowSchema,
+  CorrespondenceQuestionnaireSchema,
   CorrespondenceCustomerSchema,
   CorrespondenceConversationSchema,
+  CorrespondenceThreadSchema,
   CorrespondenceFileSchema,
   CorrespondencePermissionSchema,
   CorrespondenceUserGroupSchema,
@@ -676,9 +679,10 @@ const resolvers = merge(
 
   CorrespondenceInboxResolvers,
   CorrespondenceIssueCategoryResolvers,
-  CorrespondenceQuestionFlowResolvers,
+  CorrespondenceQuestionnaireResolvers,
   CorrespondenceCustomerResolvers,
   CorrespondenceConversationResolvers,
+  CorrespondenceThreadResolvers,
   CorrespondenceFileResolvers,
   CorrespondencePermissionResolvers,
   CorrespondenceUserGroupResolvers,

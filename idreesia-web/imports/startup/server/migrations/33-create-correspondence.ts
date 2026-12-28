@@ -9,6 +9,7 @@ import {
 import {
   CorrespondenceInboxes,
   CorrespondenceIssueCategories,
+  CorrespondenceQuestionnaires,
 } from 'meteor/idreesia-common/server/collections/correspondence';
 
 const CASE_INSENSITIVE = { locale: 'en', strength: 2 } as const;
@@ -29,6 +30,10 @@ Migrations.add({
       { unique: true, collation: CASE_INSENSITIVE }
     );
     await CorrespondenceIssueCategories.rawCollection().createIndex(
+      { name: 1 },
+      { unique: true, collation: CASE_INSENSITIVE }
+    );
+    await CorrespondenceQuestionnaires.rawCollection().createIndex(
       { name: 1 },
       { unique: true, collation: CASE_INSENSITIVE }
     );

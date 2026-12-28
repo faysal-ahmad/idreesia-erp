@@ -29,7 +29,7 @@ import {
   type QuestionProblem,
 } from 'meteor/idreesia-common/utilities/correspondence-questions';
 
-import { scriptClass } from '../../conversations/display';
+import { scriptClass } from '../conversations/display';
 import { moveQuestion, neighbourOf, newQuestion, removeQuestion } from './edit-questions';
 
 interface Props {

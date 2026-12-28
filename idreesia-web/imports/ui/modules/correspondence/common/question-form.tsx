@@ -107,7 +107,7 @@ const AnswerInput = ({ question, value, isMissing, onChange }: AnswerInputProps)
 };
 
 /**
- * The questions of an issue category, asked according to the answers. Only
+ * The questions of a questionnaire, asked according to the answers. Only
  * the answers to questions still being asked are kept.
  */
 const QuestionForm = ({ questions, answers, onChange, showMissing }: Props) => {

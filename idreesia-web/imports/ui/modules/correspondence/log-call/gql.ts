@@ -1,14 +1,12 @@
 import gql from 'graphql-tag';
 import type { TypedDocumentNode } from '@apollo/client';
 import type {
-  AddCorrespondenceThreadsMutation,
-  AddCorrespondenceThreadsMutationVariables,
   CorrespondenceCustomerLookupQuery,
   CorrespondenceCustomerLookupQueryVariables,
   CreateCorrespondenceCustomerMutation,
   CreateCorrespondenceCustomerMutationVariables,
-  StartCorrespondenceConversationMutation,
-  StartCorrespondenceConversationMutationVariables,
+  LogCorrespondenceCallMutation,
+  LogCorrespondenceCallMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
 
 export const CORRESPONDENCE_CUSTOMER_LOOKUP: TypedDocumentNode<
@@ -32,6 +30,11 @@ export const CORRESPONDENCE_CUSTOMER_LOOKUP: TypedDocumentNode<
       cnicNumber
       city
       country
+      questionnaireAnswers {
+        questionnaireId
+        text
+        answeredAt
+      }
     }
   }
 `;
@@ -63,48 +66,30 @@ export const CREATE_CORRESPONDENCE_CUSTOMER: TypedDocumentNode<
       cnicNumber
       city
       country
-    }
-  }
-`;
-
-export const START_CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
-  StartCorrespondenceConversationMutation,
-  StartCorrespondenceConversationMutationVariables
-> = gql`
-  mutation startCorrespondenceConversation(
-    $customerId: String!
-    $threads: [CorrespondenceNewThreadInput!]!
-    $questionnaireAnswers: [CorrespondenceQuestionnaireAnswerInput!]
-  ) {
-    startCorrespondenceConversation(
-      customerId: $customerId
-      threads: $threads
-      questionnaireAnswers: $questionnaireAnswers
-    ) {
-      _id
-    }
-  }
-`;
-
-export const ADD_CORRESPONDENCE_THREADS: TypedDocumentNode<
-  AddCorrespondenceThreadsMutation,
-  AddCorrespondenceThreadsMutationVariables
-> = gql`
-  mutation addCorrespondenceThreads(
-    $conversationId: String!
-    $threads: [CorrespondenceNewThreadInput!]!
-    $questionnaireAnswers: [CorrespondenceQuestionnaireAnswerInput!]
-  ) {
-    addCorrespondenceThreads(
-      conversationId: $conversationId
-      threads: $threads
-      questionnaireAnswers: $questionnaireAnswers
-    ) {
-      _id
-      threads {
-        _id
-        issueCategoryId
+      questionnaireAnswers {
+        questionnaireId
+        text
+        answeredAt
       }
+    }
+  }
+`;
+
+export const LOG_CORRESPONDENCE_CALL: TypedDocumentNode<
+  LogCorrespondenceCallMutation,
+  LogCorrespondenceCallMutationVariables
+> = gql`
+  mutation logCorrespondenceCall(
+    $customerId: String!
+    $conversations: [CorrespondenceCallConversationInput!]!
+    $questionnaireAnswers: [CorrespondenceQuestionnaireAnswerInput!]
+  ) {
+    logCorrespondenceCall(
+      customerId: $customerId
+      conversations: $conversations
+      questionnaireAnswers: $questionnaireAnswers
+    ) {
+      _id
     }
   }
 `;

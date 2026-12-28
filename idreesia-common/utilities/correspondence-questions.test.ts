@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   answersToMessage,
+  choicesToAnswer,
   durationToText,
   missingRequired,
   structureProblem,
@@ -83,6 +84,38 @@ describe('the message', () => {
     expect(
       answersToMessage([question('q', { type: 'text', text: 'کیا ہوا؟' })], { q: ' کارڈ گم ہو گیا ' })
     ).toBe('کیا ہوا؟\nکارڈ گم ہو گیا');
+  });
+});
+
+describe('choosing multiple', () => {
+  const symptoms = question('symptoms', {
+    type: 'multiple-choice',
+    isRequired: true,
+    options: cities,
+  });
+  const more = question('more', { type: 'text', parentId: 'symptoms', askWhen: ['khi', 'lhr'] });
+
+  it('asks a follow-up once if any of its answers is picked', () => {
+    const asked = (...picked: string[]) =>
+      ids(visibleQuestions([symptoms, more], { symptoms: choicesToAnswer(picked) }));
+    expect(asked('mul', 'lhr')).toEqual(['symptoms', 'more']);
+    expect(asked('khi', 'lhr')).toEqual(['symptoms', 'more']);
+    expect(asked('mul')).toEqual(['symptoms']);
+    expect(asked()).toEqual(['symptoms']);
+  });
+
+  it('goes in the message in the order of the options, and none picked is no answer', () => {
+    expect(answersToMessage([symptoms], { symptoms: choicesToAnswer(['mul', 'khi']) })).toBe(
+      'symptoms?\nKarachi\nMultan'
+    );
+    expect(ids(missingRequired([symptoms], { symptoms: choicesToAnswer([]) }))).toEqual([
+      'symptoms',
+    ]);
+  });
+
+  it('needs options, and can have follow-ups', () => {
+    expect(validateQuestions([symptoms, more])).toEqual([]);
+    expect(validateQuestions([{ ...symptoms, options: [] }])).toHaveLength(1);
   });
 });
 

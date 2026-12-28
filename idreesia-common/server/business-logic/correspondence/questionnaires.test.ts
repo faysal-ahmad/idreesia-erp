@@ -130,6 +130,15 @@ describe('the draft', () => {
     expect(await activeIds()).toEqual([]);
   });
 
+  it('keeps the options of a question with several answers', async () => {
+    const options = [
+      { _id: 'a', label: 'Dizzy' },
+      { _id: 'b', label: 'Unwell' },
+    ];
+    const saved = await draft([{ ...stolen, type: 'multiple-choice', options }]);
+    expect(saved.draftQuestions[0]).toMatchObject({ type: 'multiple-choice', options });
+  });
+
   it('refuses questions that make no sense', async () => {
     await expect(draft([fir])).rejects.toThrow(/not there/);
     await expect(draft([{ ...stolen, type: 'date' }])).rejects.toThrow(/unknown type/);

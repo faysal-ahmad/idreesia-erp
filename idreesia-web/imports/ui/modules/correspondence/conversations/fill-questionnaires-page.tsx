@@ -17,23 +17,25 @@ import {
 import QuestionForm from '../common/question-form';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
 import useInboxes from '../common/use-inboxes';
+import SubModuleNames from '../submodule-names';
 import { default as paths } from '../submodule-paths';
 import CustomerPanel from './customer-panel';
-import { PlainText, scriptClass, staysInInbox } from './display';
+import { PlainText, scriptClass } from './display';
 import {
-  CORRESPONDENCE_CONVERSATION,
   CORRESPONDENCE_REQUESTED_QUESTIONNAIRES,
+  CORRESPONDENCE_CONVERSATION,
   PROVIDE_CORRESPONDENCE_INFORMATION,
 } from './gql';
+import { pathToList } from './list-path';
 
-type Props = RouteComponentProps<{ inboxId: string; conversationId: string; threadId: string }>;
+type Props = RouteComponentProps<{ inboxId?: string; conversationId: string }>;
 
 /**
- * Fills in the questionnaires another inbox asked for, with the person. The
- * answers become a message, and the thread goes back to that inbox.
+ * Fills in the questionnaires that were requested, with the person. The answers
+ * become a message, and the conversation then waits for a response again.
  */
-const FillQuestionnairesPage = ({ match, history }: Props) => {
-  const { inboxId, conversationId, threadId } = match.params;
+const FillQuestionnairesPage = ({ match, history, location }: Props) => {
+  const { inboxId, conversationId } = match.params;
   const { inboxes } = useInboxes();
   const { canManageConversations } = useCorrespondenceAccess();
   // By questionnaire id.
@@ -51,21 +53,23 @@ const FillQuestionnairesPage = ({ match, history }: Props) => {
     error,
   } = useQuery(CORRESPONDENCE_REQUESTED_QUESTIONNAIRES, {
     skip: !canManageConversations,
-    variables: { threadId },
+    variables: { conversationId },
     fetchPolicy: 'no-cache',
   });
   const [provide] = useMutation(PROVIDE_CORRESPONDENCE_INFORMATION);
   const conversation = data?.correspondenceConversationById;
-  const thread = conversation?.threads.find(item => item._id === threadId);
-  const request = thread?.informationRequest;
+  const request = conversation?.informationRequest;
   useDynamicBreadcrumbs([
     ModuleNames.correspondence,
-    inboxes.find(item => item._id === inboxId)?.name ?? 'Inbox',
+    inboxId
+      ? (inboxes.find(item => item._id === inboxId)?.name ?? 'Inbox')
+      : SubModuleNames.conversations,
     conversation?.conversationNumber ?? 'Conversation',
     'Fill Questionnaires',
   ]);
 
-  const goBack = () => history.push(paths.threadPath(conversationId, threadId, inboxId));
+  const goBack = () =>
+    history.push(paths.conversationPath(conversationId, inboxId), location.state);
 
   const questionnaires = (questionsData?.correspondenceRequestedQuestionnaires ?? []).map(item => {
     const questions = item.questions as FlowQuestion[];
@@ -81,7 +85,9 @@ const FillQuestionnairesPage = ({ match, history }: Props) => {
   const prompt = (
     <Prompt
       when={answered.length > 0}
-      message={() => isSaved.current || 'The answers have not been posted. Leave without posting them?'}
+      message={() =>
+        isSaved.current || 'The answers have not been posted. Leave without posting them?'
+      }
     />
   );
 
@@ -94,7 +100,7 @@ const FillQuestionnairesPage = ({ match, history }: Props) => {
   }
   // Answers already typed stay on the page, to copy them, if the request is
   // answered or sent back by someone else.
-  if (!canManageConversations || !conversation || !thread || (!request && !answered.length)) {
+  if (!canManageConversations || !conversation || (!request && !answered.length)) {
     return (
       <Empty description={error?.message ?? 'There is no information to get here'}>
         <Button onClick={goBack}>Back to the Conversation</Button>
@@ -130,19 +136,16 @@ const FillQuestionnairesPage = ({ match, history }: Props) => {
     try {
       await provide({
         variables: {
-          threadId,
+          conversationId,
           requestId: request._id,
           answers: answered.map(item => ({ questionnaireId: item._id, text: item.text })),
         },
       });
       isSaved.current = true;
-      message.success(`Answers posted and sent back to ${request.inboxName}`, 3);
-      const moved = { threadId, toInboxId: request.inboxId };
-      history.push(
-        staysInInbox(conversation.threads, moved, inboxId)
-          ? paths.threadPath(conversationId, threadId, inboxId)
-          : paths.inboxPath(inboxId)
-      );
+      message.success('Answers posted', 3);
+      // In an inbox, it is no longer there.
+      if (inboxId) history.push(pathToList(inboxId, location.state));
+      else goBack();
     } catch (submitError) {
       message.error((submitError as Error).message, 5);
       setSaving(false);
@@ -169,7 +172,7 @@ const FillQuestionnairesPage = ({ match, history }: Props) => {
         style={{ marginBottom: 16 }}
         title={
           request
-            ? `${request.inboxName} asked for this about ${thread.issueCategory?.name}`
+            ? `Requested about ${conversation.issueCategory?.name}`
             : 'This request has already been answered or sent back by someone else.'
         }
         description={request?.note ? <PlainText text={request.note} /> : undefined}
@@ -205,7 +208,7 @@ const FillQuestionnairesPage = ({ match, history }: Props) => {
           loading={saving}
           onClick={handleSubmit}
         >
-          Post Answers and Send Back
+          Post Answers
         </Button>
       </div>
     </div>

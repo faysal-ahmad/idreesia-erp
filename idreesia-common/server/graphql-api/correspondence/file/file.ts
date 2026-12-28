@@ -27,9 +27,9 @@ extend type Query {
 }
 
 extend type Mutation {
-  # Files are uploaded before the message is sent: get a URL, PUT the file to
-  # it, complete, then pass the upload's id with the message.
-  createCorrespondenceFileUpload(inboxId: String!, fileName: String!, mimeType: String!, size: Int!): CorrespondenceFileUploadType
+  # Files are uploaded before the message or response is saved: get a URL, PUT the file to
+  # it, complete, then pass the upload's id with it.
+  createCorrespondenceFileUpload(fileName: String!, mimeType: String!, size: Int!): CorrespondenceFileUploadType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
   # Only the uploader's own unsent files (checked in business logic).
   completeCorrespondenceFileUpload(uploadId: String!): CorrespondenceFileType

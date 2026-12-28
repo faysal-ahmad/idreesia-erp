@@ -3,7 +3,6 @@ import {
   MAX_QUESTION_HELP_LENGTH,
   MAX_QUESTION_LENGTH,
   MAX_QUESTION_OPTION_LENGTH,
-  QuestionType,
 } from 'meteor/idreesia-common/constants/correspondence';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import {
@@ -13,6 +12,7 @@ import {
   type CorrespondenceQuestionnaireDocument,
 } from 'meteor/idreesia-common/server/collections/correspondence';
 import {
+  hasOptions,
   structureProblem,
   validateQuestions,
   type FlowQuestion,
@@ -29,10 +29,10 @@ import {
 import { getIssueCategory } from './issue-categories';
 
 /*
- * Questions agents ask when they start a conversation. Issue categories have
+ * Questions agents ask when they log a call, or when information is requested. Issue categories have
  * any number of questionnaires, and several categories can share one.
  *
- * The active questions are used for new conversations and can't be edited.
+ * The active questions are the ones asked and can't be edited.
  * Changes are made in the draft, which is copied over the active questions
  * when it is made active. Conversations keep no link to the questions, so the
  * replaced ones are not kept.
@@ -254,14 +254,13 @@ async function changeQuestions(
 
 function cleanQuestions(input: QuestionInput[]): FlowQuestion[] {
   const questions = input.map((question): FlowQuestion => {
-    const isChoice = question.type === QuestionType.CHOICE;
     return {
       _id: question._id,
       text: boundedText(question.text, 'A question', MAX_QUESTION_LENGTH) ?? '',
       helpText: boundedText(question.helpText, 'The help text', MAX_QUESTION_HELP_LENGTH),
       type: question.type as FlowQuestion['type'],
       isRequired: !!question.isRequired,
-      options: isChoice
+      options: hasOptions(question.type)
         ? (question.options ?? []).map(option => ({
             _id: option._id,
             label: boundedText(option.label, 'An option', MAX_QUESTION_OPTION_LENGTH) ?? '',

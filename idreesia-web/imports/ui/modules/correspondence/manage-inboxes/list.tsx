@@ -1,18 +1,41 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { PlusCircleOutlined, SyncOutlined } from '@ant-design/icons';
-import { Button, Form, Input, Modal, Pagination, Space, Spin, Table, Tag } from 'antd';
+import { DeleteOutlined, PlusCircleOutlined, SyncOutlined } from '@ant-design/icons';
+import {
+  Alert,
+  Button,
+  Form,
+  Input,
+  Modal,
+  Pagination,
+  Popconfirm,
+  Select,
+  Space,
+  Spin,
+  Table,
+  Tooltip,
+} from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
 import { ModuleNames } from 'meteor/idreesia-common/constants';
+import {
+  INBOX_STATES,
+  ConversationStateNames,
+} from 'meteor/idreesia-common/constants/correspondence';
 import { useBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 import type { ManagedCorrespondenceInboxesQuery } from 'meteor/idreesia-common/types/client-operations';
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
 
 import { default as paths } from '../submodule-paths';
-import { CREATE_CORRESPONDENCE_INBOX, MANAGED_CORRESPONDENCE_INBOXES } from './gql';
+import { StateTag } from '../conversations/display';
+import {
+  CREATE_CORRESPONDENCE_INBOX,
+  MANAGED_CORRESPONDENCE_INBOXES,
+  REMOVE_CORRESPONDENCE_INBOX,
+} from './gql';
 import { INBOX_LIST_QUERIES } from './inbox-queries';
+import { stateOptions } from './state-options';
 
 const DEFAULT_PAGE_SIZE = 20;
 
@@ -28,6 +51,7 @@ type InboxRow = NonNullable<
 interface NewInboxValues {
   name: string;
   description?: string;
+  state: string;
 }
 
 /** Administration → Manage Inboxes: every inbox, with a new one created in a modal. */
@@ -46,7 +70,12 @@ const InboxesList = () => {
     refetchQueries: INBOX_LIST_QUERIES,
   });
 
+  const [removeInbox] = useMutation(REMOVE_CORRESPONDENCE_INBOX, {
+    refetchQueries: INBOX_LIST_QUERIES,
+  });
+
   const inboxes = data?.managedCorrespondenceInboxes ?? [];
+  const withoutInbox = INBOX_STATES.filter(state => !inboxes.some(inbox => inbox.state === state));
 
   const handleCreate = async () => {
     let values: NewInboxValues;
@@ -57,7 +86,11 @@ const InboxesList = () => {
     }
     try {
       await createInbox({
-        variables: { name: values.name, description: values.description || null, isActive: true },
+        variables: {
+          name: values.name,
+          description: values.description || null,
+          state: values.state,
+        },
       });
       message.success('Inbox created', 2);
       setShowNewForm(false);
@@ -90,16 +123,51 @@ const InboxesList = () => {
     },
     { title: 'Description', dataIndex: 'description', key: 'description' },
     {
-      title: 'Status',
-      key: 'isActive',
-      width: 110,
+      title: 'State',
+      key: 'state',
+      width: 200,
       render: (_text: unknown, record: InboxRow) =>
-        record.isActive ? <Tag color="green">Active</Tag> : <Tag>Inactive</Tag>,
+        record.state ? <StateTag value={record.state} /> : 'None yet: lists nothing',
+    },
+    {
+      key: 'action',
+      width: 60,
+      render: (_text: unknown, record: InboxRow) => (
+        <div className="list-actions-column">
+          <Popconfirm
+            title="Are you sure you want to delete this inbox?"
+            description="Its conversations stay, under Conversations."
+            onConfirm={() =>
+              removeInbox({ variables: { _id: record._id } })
+                .then(() => message.success('Inbox deleted', 2))
+                .catch((error: Error) => message.error(error.message, 5))
+            }
+            okText="Yes"
+            cancelText="No"
+          >
+            <Tooltip title="Delete">
+              <DeleteOutlined className="list-actions-icon" />
+            </Tooltip>
+          </Popconfirm>
+        </div>
+      ),
     },
   ];
 
   return (
     <>
+      {withoutInbox.length ? (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 12 }}
+          title={`Without an inbox: ${withoutInbox
+            .map(state => ConversationStateNames[state])
+            .join(', ')}. Conversations in ${
+            withoutInbox.length === 1 ? 'this state' : 'these states'
+          } are only listed under Conversations.`}
+        />
+      ) : null}
       <div className="list-container" ref={containerRef}>
         <Table
           className="list-table"
@@ -118,6 +186,7 @@ const InboxesList = () => {
                 <Button
                   type="primary"
                   icon={<PlusCircleOutlined />}
+                  disabled={!withoutInbox.length}
                   onClick={() => {
                     form.resetFields();
                     setShowNewForm(true);
@@ -173,9 +242,17 @@ const InboxesList = () => {
             <Input maxLength={255} />
           </Form.Item>
           <Form.Item
+            name="state"
+            label="State"
+            extra="The inbox lists the conversations in this state."
+            rules={[{ required: true, message: 'Please pick a state.' }]}
+            {...formItemLayout}
+          >
+            <Select options={stateOptions(inboxes)} />
+          </Form.Item>
+          <Form.Item
             name="description"
             label="Description"
-            extra="Shown when a conversation is forwarded, to help pick the right inbox."
             {...formItemLayout}
           >
             <Input.TextArea rows={3} maxLength={1000} />

@@ -4,18 +4,31 @@ import Permissions from '../permissions';
 // Conversations
 // ---------------------------------------------------------------------------
 
-/** Of a conversation, and of each of its threads. */
-export const ConversationStatus = {
-  ACTIVE: 'active',
+/** What a conversation is waiting for. */
+export const ConversationState = {
+  PENDING_RESPONSE: 'pending-response',
+  INFORMATION_REQUESTED: 'information-requested',
+  RESPONSE_AVAILABLE: 'response-available',
+  PENDING_FOLLOWUP: 'pending-followup',
   CLOSED: 'closed',
 } as const;
-export type ConversationStatusValue =
-  (typeof ConversationStatus)[keyof typeof ConversationStatus];
-export const CONVERSATION_STATUSES = Object.values(ConversationStatus);
-export const ConversationStatusNames: Record<ConversationStatusValue, string> = {
-  [ConversationStatus.ACTIVE]: 'Active',
-  [ConversationStatus.CLOSED]: 'Closed',
+export type ConversationStateValue = (typeof ConversationState)[keyof typeof ConversationState];
+export const CONVERSATION_STATES = Object.values(ConversationState);
+/** The states an inbox can be for. Each has at most one inbox. */
+export const INBOX_STATES = CONVERSATION_STATES.filter(state => state !== ConversationState.CLOSED);
+export const ConversationStateNames: Record<ConversationStateValue, string> = {
+  [ConversationState.PENDING_RESPONSE]: 'Pending Response',
+  [ConversationState.INFORMATION_REQUESTED]: 'Information Requested',
+  [ConversationState.RESPONSE_AVAILABLE]: 'Response Available',
+  [ConversationState.PENDING_FOLLOWUP]: 'Pending Followup',
+  [ConversationState.CLOSED]: 'Closed',
 };
+
+/** How long after the response is delivered to follow up. */
+export const FollowUpUnit = { DAY: 'day', WEEK: 'week', MONTH: 'month' } as const;
+export type FollowUpUnitValue = (typeof FollowUpUnit)[keyof typeof FollowUpUnit];
+export const FOLLOW_UP_UNITS = Object.values(FollowUpUnit);
+export const MAX_FOLLOW_UP_COUNT = 365;
 
 /** What a timeline entry is: something said, or something done. */
 export const ConversationEntryKind = {
@@ -37,18 +50,24 @@ export const MESSAGE_DIRECTIONS = Object.values(MessageDirection);
 
 export const ConversationActionType = {
   STARTED: 'started',
-  FORWARDED: 'forwarded',
   CLOSED: 'closed',
   REOPENED: 'reopened',
   CATEGORY_CHANGED: 'category-changed',
   // The person got in touch again about something already logged.
-  FOLLOWED_UP: 'followed-up',
+  CALLER_FOLLOWED_UP: 'caller-followed-up',
   NOTE_ADDED: 'note-added',
-  // One inbox asked another to get questionnaires answered by the person. It
-  // ends when they are answered, or when it is sent back without answers.
+  // Questionnaires to get answered by the person. It ends when they are
+  // answered, or when it is sent back without answers.
   INFORMATION_REQUESTED: 'information-requested',
   INFORMATION_PROVIDED: 'information-provided',
   INFORMATION_NOT_PROVIDED: 'information-not-provided',
+  RESPONSE_ADDED: 'response-added',
+  RESPONSE_RETURNED: 'response-returned',
+  RESPONSE_DELIVERED: 'response-delivered',
+  // Our own follow-up, after the response was delivered.
+  FOLLOW_UP_SET: 'follow-up-set',
+  FOLLOW_UP_REMOVED: 'follow-up-removed',
+  FOLLOW_UP_DONE: 'follow-up-done',
 } as const;
 export type ConversationActionTypeValue =
   (typeof ConversationActionType)[keyof typeof ConversationActionType];
@@ -61,8 +80,8 @@ export const ConversationActorType = {
 export type ConversationActorTypeValue =
   (typeof ConversationActorType)[keyof typeof ConversationActorType];
 
-/** Issue categories, each with its own thread, in one conversation. */
-export const MAX_CONVERSATION_THREADS = 10;
+/** How many issue categories one call can be about. */
+export const MAX_CALL_CATEGORIES = 10;
 export const MAX_CONVERSATION_MESSAGE_LENGTH = 10_000;
 export const MAX_CONVERSATION_NOTE_LENGTH = 2_000;
 export const MAX_FILES_PER_MESSAGE = 10;
@@ -129,13 +148,13 @@ export const CorrespondencePermissionCatalog: CorrespondencePermissionGroup[] = 
       {
         key: Permissions.CORRESPONDENCE_VIEW_CONVERSATIONS,
         name: 'View Conversations',
-        description: 'Read the conversations in every inbox, with their files and people',
+        description: 'Read every conversation, with its files and person',
       },
       {
         key: Permissions.CORRESPONDENCE_MANAGE_CONVERSATIONS,
         name: 'Manage Conversations',
         description:
-          'Everything in View Conversations, plus start, forward and close conversations, add messages and notes, set issue categories and edit the details of people',
+          'Everything in View Conversations, plus log calls, add messages, notes and responses, request information, do follow-ups, close and reopen conversations, and edit the details of people',
       },
     ],
   },
@@ -163,7 +182,7 @@ export const CorrespondencePermissionCatalog: CorrespondencePermissionGroup[] = 
       {
         key: Permissions.CORRESPONDENCE_MANAGE_INBOXES,
         name: 'Manage Inboxes',
-        description: 'Add and edit inboxes',
+        description: 'Add, edit and delete inboxes',
       },
       {
         key: Permissions.CORRESPONDENCE_VIEW_PERMISSIONS,
@@ -188,16 +207,18 @@ export const CorrespondencePermissionCatalog: CorrespondencePermissionGroup[] = 
 export const QuestionType = {
   YES_NO: 'yes-no',
   CHOICE: 'choice',
-  TEXT: 'text',
+  MULTIPLE_CHOICE: 'multiple-choice',
   DURATION: 'duration',
+  TEXT: 'text',
 } as const;
 export type QuestionTypeValue = (typeof QuestionType)[keyof typeof QuestionType];
 export const QUESTION_TYPES = Object.values(QuestionType);
 export const QuestionTypeNames: Record<QuestionTypeValue, string> = {
   [QuestionType.YES_NO]: 'Yes/No',
   [QuestionType.CHOICE]: 'Choose one',
-  [QuestionType.TEXT]: 'Text',
+  [QuestionType.MULTIPLE_CHOICE]: 'Choose multiple',
   [QuestionType.DURATION]: 'Duration',
+  [QuestionType.TEXT]: 'Text',
 };
 
 export const YesNoAnswer = { YES: 'yes', NO: 'no' } as const;

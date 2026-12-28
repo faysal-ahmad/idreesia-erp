@@ -29,14 +29,17 @@ export interface FlowQuestion {
   helpText?: string | null;
   type: QuestionTypeValue;
   isRequired: boolean;
-  /** Only for "Choose one". */
+  /** Only for "Choose one" and "Choose multiple". */
   options: QuestionOption[];
   parentId?: string | null;
   /** The answers of the parent it is asked for: option ids, or yes / no. */
   askWhen: string[];
 }
 
-/** By question id: yes / no, an option's id, the text, or a duration as text. */
+/**
+ * By question id: yes / no, an option's id, several options' ids (see
+ * `choicesToAnswer`), the text, or a duration as text.
+ */
 export type QuestionAnswers = Record<string, string | undefined>;
 
 export const DURATION_UNITS = ['year', 'month', 'day'] as const;
@@ -57,9 +60,13 @@ export const textToDuration = (text?: string): Duration =>
     })
   );
 
+/** Whether questions of this type list their own options. */
+export const hasOptions = (type: string) =>
+  type === QuestionType.CHOICE || type === QuestionType.MULTIPLE_CHOICE;
+
 /** Follow-ups depend on the answer picked, so there must be answers to pick from. */
 export const canHaveFollowUps = (question: FlowQuestion) =>
-  question.type === QuestionType.YES_NO || question.type === QuestionType.CHOICE;
+  question.type === QuestionType.YES_NO || hasOptions(question.type);
 
 /** The answers to pick from; none for text and durations. */
 export const answerChoices = (question: FlowQuestion): QuestionOption[] => {
@@ -69,7 +76,17 @@ export const answerChoices = (question: FlowQuestion): QuestionOption[] => {
       label: YesNoAnswerNames[value],
     }));
   }
-  return question.type === QuestionType.CHOICE ? question.options : [];
+  return hasOptions(question.type) ? question.options : [];
+};
+
+/** The options picked for a "Choose multiple" question as its answer; undefined for none. */
+export const choicesToAnswer = (choiceIds: string[]): string | undefined =>
+  choiceIds.join(',') || undefined;
+
+/** The ids of the choices picked: at most one, except for "Choose multiple". */
+export const answerToChoices = (question: FlowQuestion, answer?: string): string[] => {
+  if (!answer) return [];
+  return question.type === QuestionType.MULTIPLE_CHOICE ? answer.split(',') : [answer];
 };
 
 export const childrenOf = (questions: FlowQuestion[], parentId: string | null) =>
@@ -84,14 +101,12 @@ export const visibleQuestions = (
   questions: FlowQuestion[],
   answers: QuestionAnswers
 ): FlowQuestion[] => {
-  const visit = (parentId: string | null): FlowQuestion[] =>
-    childrenOf(questions, parentId)
-      .filter(question => {
-        if (!parentId) return true;
-        const answer = answers[parentId];
-        return !!answer && question.askWhen.includes(answer);
-      })
-      .flatMap(question => [question, ...visit(question._id)]);
+  const visit = (parent: FlowQuestion | null): FlowQuestion[] => {
+    const picked = parent ? answerToChoices(parent, answers[parent._id]) : [];
+    return childrenOf(questions, parent?._id ?? null)
+      .filter(question => !parent || picked.some(answer => question.askWhen.includes(answer)))
+      .flatMap(question => [question, ...visit(question)]);
+  };
   return visit(null);
 };
 
@@ -101,16 +116,22 @@ export const missingRequired = (questions: FlowQuestion[], answers: QuestionAnsw
     question => question.isRequired && !answers[question._id]?.trim()
   );
 
-/** The answers as the text of a message: each question with its answer below. */
+/**
+ * The answers as the text of a message: each question with its answer below,
+ * and several choices on a line each.
+ */
 export const answersToMessage = (questions: FlowQuestion[], answers: QuestionAnswers): string =>
   visibleQuestions(questions, answers)
     .flatMap(question => {
       const value = answers[question._id]?.trim();
       if (!value) return [];
-      const answer =
-        canHaveFollowUps(question)
-          ? answerChoices(question).find(choice => choice._id === value)?.label
-          : value;
+      const picked = answerToChoices(question, value);
+      const answer = canHaveFollowUps(question)
+        ? answerChoices(question)
+            .filter(choice => picked.includes(choice._id))
+            .map(choice => choice.label)
+            .join('\n')
+        : value;
       return answer ? [`${question.text}\n${answer}`] : [];
     })
     .join('\n\n');
@@ -162,7 +183,7 @@ export const validateQuestions = (questions: FlowQuestion[]): QuestionProblem[] 
     const messages: string[] = [];
     if (!question.text.trim()) messages.push('Enter the question.');
 
-    if (question.type === QuestionType.CHOICE) {
+    if (hasOptions(question.type)) {
       const labels = question.options.map(option => option.label.trim().toLowerCase());
       if (labels.length < 2) messages.push('Add at least two options.');
       if (labels.some(label => !label)) messages.push('Name every option.');
@@ -174,7 +195,7 @@ export const validateQuestions = (questions: FlowQuestion[]): QuestionProblem[] 
     if (parent) {
       const choices = answerChoices(parent).map(choice => choice._id);
       if (!canHaveFollowUps(parent)) {
-        messages.push('Only Yes/No and Choose one questions can have follow-ups.');
+        messages.push('Only Yes/No, Choose one and Choose multiple questions can have follow-ups.');
       } else if (!question.askWhen.length) {
         messages.push('Pick the answers it is asked for.');
       } else if (question.askWhen.some(answer => !choices.includes(answer))) {

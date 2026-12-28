@@ -9,7 +9,14 @@ import { formatMobileNumber } from 'meteor/idreesia-common/utilities/mobile-numb
 import PersonForm, { type PersonFormValues } from '../common/person-form';
 import { UPDATE_CORRESPONDENCE_CUSTOMER } from './gql';
 
-export type Customer = PersonFormValues & { _id: string };
+export type Customer = PersonFormValues & {
+  _id: string;
+  questionnaireAnswers?: Array<{
+    questionnaireId: string;
+    text: string;
+    answeredAt: string;
+  }> | null;
+};
 
 interface Props {
   customer: Customer;
@@ -67,16 +74,16 @@ const CustomerPanel = ({ customer, canEdit, onSaved }: Props) => {
       </h4>
       <div dir="auto">{customer.name}</div>
       {customer.mobileNumber ? (
-        <div className="correspondence-past-meta">{formatMobileNumber(customer.mobileNumber)}</div>
+        <div className="correspondence-meta">{formatMobileNumber(customer.mobileNumber)}</div>
       ) : null}
       {customer.landlineNumber ? (
-        <div className="correspondence-past-meta">Landline {customer.landlineNumber}</div>
+        <div className="correspondence-meta">Landline {customer.landlineNumber}</div>
       ) : null}
       {customer.cnicNumber ? (
-        <div className="correspondence-past-meta">CNIC {customer.cnicNumber}</div>
+        <div className="correspondence-meta">CNIC {customer.cnicNumber}</div>
       ) : null}
       {place ? (
-        <div dir="auto" className="correspondence-past-meta">
+        <div dir="auto" className="correspondence-meta">
           {place}
         </div>
       ) : null}

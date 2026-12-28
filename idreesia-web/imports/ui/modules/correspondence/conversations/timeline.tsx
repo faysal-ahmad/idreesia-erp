@@ -6,13 +6,20 @@ import {
   ConversationEntryKind,
   MessageDirection,
 } from 'meteor/idreesia-common/constants/correspondence';
-import type { CorrespondenceThreadTimelineQuery } from 'meteor/idreesia-common/types/client-operations';
+import type { CorrespondenceConversationTimelineQuery } from 'meteor/idreesia-common/types/client-operations';
 
-import { PlainText, formatDate, formatDateTime, formatTime } from './display';
+import {
+  durationText,
+  formatDate,
+  formatDateTime,
+  formatTime,
+  PlainText,
+  stateName,
+} from './display';
 import FileAttachment from './file-attachment';
 
 export type TimelineEntry = NonNullable<
-  CorrespondenceThreadTimelineQuery['correspondenceThreadTimeline']
+  CorrespondenceConversationTimelineQuery['correspondenceConversationTimeline']
 >[number];
 
 // Up to this long after it was received or sent, a message was simply recorded
@@ -29,37 +36,72 @@ const describeAction = (entry: TimelineEntry) => {
   const questionnaires = entry.questionnaireNames?.join(', ');
   switch (entry.actionType) {
     case ConversationActionType.STARTED:
-      return `${who} started this in ${entry.inboxName} under ${entry.categoryName}`;
-    case ConversationActionType.FORWARDED:
-      return `${who} forwarded this from ${entry.fromInboxName} to ${entry.toInboxName}`;
+      return `${who} started this under ${entry.categoryName}`;
     case ConversationActionType.CLOSED:
       return `${who} closed this`;
     case ConversationActionType.REOPENED:
       return `${who} reopened this`;
     case ConversationActionType.CATEGORY_CHANGED:
       return `${who} changed the issue category from ${entry.fromCategoryName} to ${entry.toCategoryName}`;
-    case ConversationActionType.FOLLOWED_UP:
+    case ConversationActionType.CALLER_FOLLOWED_UP:
       return `The caller followed up, recorded by ${who}`;
     case ConversationActionType.NOTE_ADDED:
       return `${who} added a note`;
     case ConversationActionType.INFORMATION_REQUESTED:
-      return `${who} asked ${entry.toInboxName} to get information for ${entry.fromInboxName}: ${questionnaires}`;
+      return `${who} requested information: ${questionnaires}`;
     case ConversationActionType.INFORMATION_PROVIDED:
-      return `${who} filled in ${questionnaires} and sent this back from ${entry.fromInboxName} to ${entry.toInboxName}`;
+      return `${who} filled in ${questionnaires}`;
     case ConversationActionType.INFORMATION_NOT_PROVIDED:
-      return `${who} sent this back from ${entry.fromInboxName} to ${entry.toInboxName} without ${questionnaires}`;
+      return `${who} sent this back without ${questionnaires}`;
+    case ConversationActionType.RESPONSE_ADDED:
+      return `${who} added the response`;
+    case ConversationActionType.RESPONSE_RETURNED:
+      return `${who} sent the response back`;
+    case ConversationActionType.RESPONSE_DELIVERED:
+      return `${who} delivered the response`;
+    case ConversationActionType.FOLLOW_UP_SET:
+      return `${who} set a followup for ${entry.followUpAfter ? durationText(entry.followUpAfter) : 'some time'} after the response is delivered`;
+    case ConversationActionType.FOLLOW_UP_REMOVED:
+      return `${who} removed the followup, as none is required`;
+    case ConversationActionType.FOLLOW_UP_DONE:
+      return `${who} followed up`;
     default:
       return `${who}: ${entry.actionType}`;
   }
 };
 
+/** What the action led to, unless the action already says so. */
+const describeOutcome = (entry: TimelineEntry) => {
+  if (entry.followUpDate) return `. Next followup on ${formatDate(entry.followUpDate)}`;
+  const isPlain =
+    entry.actionType === ConversationActionType.STARTED ||
+    entry.actionType === ConversationActionType.CLOSED;
+  return entry.toState && entry.toState !== entry.fromState && !isPlain
+    ? `. Now ${stateName(entry.toState)}`
+    : '';
+};
+
 const Action = ({ entry }: { entry: TimelineEntry }) => (
-  <div className="correspondence-action">
-    <div>
-      {describeAction(entry)} · {formatTime(entry.createdAt)}
+  <>
+    {entry.actionType === ConversationActionType.REOPENED ? (
+      <div className="correspondence-reopened">Reopened {formatDate(entry.createdAt)}</div>
+    ) : null}
+    <div className="correspondence-action">
+      <div>
+        {describeAction(entry)}
+        {describeOutcome(entry)} · {formatTime(entry.createdAt)}
+      </div>
+      {entry.text || entry.files.length ? (
+        <div className="correspondence-response">
+          {entry.text ? <PlainText text={entry.text} /> : null}
+          {entry.files.map(file => (
+            <FileAttachment key={file._id} file={file} />
+          ))}
+        </div>
+      ) : null}
+      {entry.note ? <PlainText text={entry.note} className="correspondence-note" /> : null}
     </div>
-    {entry.note ? <PlainText text={entry.note} className="correspondence-note" /> : null}
-  </div>
+  </>
 );
 
 const Message = ({ entry }: { entry: TimelineEntry }) => {
@@ -86,7 +128,7 @@ const Message = ({ entry }: { entry: TimelineEntry }) => {
   );
 };
 
-/** Everything that happened in a thread, in order, with a line per day. */
+/** Everything that happened in a conversation, in order, with a line per day. */
 const Timeline = ({ entries }: { entries: TimelineEntry[] }) => (
   <>
     {entries.map((entry, index) => {

@@ -18,10 +18,10 @@ export interface MessageFile {
 }
 
 /**
- * The files being added to a message that isn't saved yet. Each is uploaded
- * as soon as it is picked; saving the message then attaches them.
+ * The files being added to a message or response that isn't saved yet. Each is uploaded
+ * as soon as it is picked; saving it then attaches them.
  */
-const useMessageFiles = (inboxId: string) => {
+const useMessageFiles = () => {
   const [files, setFiles] = useState<MessageFile[]>([]);
   const [createUpload] = useMutation(CREATE_CORRESPONDENCE_FILE_UPLOAD);
   const [completeUpload] = useMutation(COMPLETE_CORRESPONDENCE_FILE_UPLOAD);
@@ -34,7 +34,7 @@ const useMessageFiles = (inboxId: string) => {
   // Three steps: get a URL, PUT the file straight to storage, then complete.
   const add = async (file: File, key: string) => {
     if (files.length >= MAX_FILES_PER_MESSAGE) {
-      message.error(`A message can have at most ${MAX_FILES_PER_MESSAGE} files.`, 5);
+      message.error(`There can be at most ${MAX_FILES_PER_MESSAGE} files.`, 5);
       return;
     }
     setFiles(prev => [...prev, { key, name: file.name }]);
@@ -42,7 +42,6 @@ const useMessageFiles = (inboxId: string) => {
     try {
       const created = await createUpload({
         variables: {
-          inboxId,
           fileName: file.name,
           mimeType: file.type || 'application/octet-stream',
           size: file.size,
@@ -79,13 +78,8 @@ const useMessageFiles = (inboxId: string) => {
     uploading: files.some(file => !file.uploadId),
     add,
     remove,
-    /** Forgets the files after the message with them was saved. */
+    /** Forgets the files after what they are part of was saved. */
     reset: () => setFiles([]),
-    /** Removes the files because the message won't be saved. */
-    discardAll: () => {
-      files.forEach(file => file.uploadId && discard(file.uploadId));
-      setFiles([]);
-    },
   };
 };
 

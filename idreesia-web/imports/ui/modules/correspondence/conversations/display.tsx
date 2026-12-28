@@ -1,14 +1,12 @@
 import React from 'react';
 import dayjs from 'dayjs';
-import { Space, Tag } from 'antd';
+import { Tag } from 'antd';
 
 import {
-  ConversationStatus,
-  ConversationStatusNames,
-  type ConversationStatusValue,
+  ConversationState,
+  ConversationStateNames,
+  type ConversationStateValue,
 } from 'meteor/idreesia-common/constants/correspondence';
-
-import { default as paths } from '../submodule-paths';
 
 const toDate = (value?: string | null) => (value ? dayjs(Number(value)) : null);
 
@@ -17,77 +15,39 @@ export const formatDateTime = (value?: string | null) =>
 export const formatDate = (value?: string | null) => toDate(value)?.format('DD MMM YYYY') ?? '';
 export const formatTime = (value?: string | null) => toDate(value)?.format('h:mm A') ?? '';
 
-export const ConversationStatusTag = ({ value }: { value: string }) => (
-  <Tag color={value === ConversationStatus.ACTIVE ? 'green' : undefined}>
-    {ConversationStatusNames[value as ConversationStatusValue] ?? value}
-  </Tag>
+export const stateName = (value?: string | null) =>
+  ConversationStateNames[value as ConversationStateValue] ?? value ?? '';
+
+const STATE_COLORS: Record<string, string> = {
+  [ConversationState.PENDING_RESPONSE]: 'blue',
+  [ConversationState.INFORMATION_REQUESTED]: 'orange',
+  [ConversationState.RESPONSE_AVAILABLE]: 'green',
+  [ConversationState.PENDING_FOLLOWUP]: 'purple',
+};
+
+export const StateTag = ({ value }: { value: string }) => (
+  <Tag color={STATE_COLORS[value]}>{stateName(value)}</Tag>
 );
 
-interface ThreadSummary {
-  _id: string;
-  status: string;
-  inboxName?: string | null;
-  issueCategory?: { name: string } | null;
-}
+export const CallerFollowedUpTag = ({ at }: { at?: string | null }) =>
+  at ? (
+    <Tag color="gold" title={formatDateTime(at)}>
+      Caller followed up
+    </Tag>
+  ) : null;
 
-/** What a conversation is about. While it is active, says which are closed. */
-export const CategoryTags = ({
-  conversation,
-}: {
-  conversation: { status: string; threads: ThreadSummary[] };
-}) => (
-  <Space size={[4, 4]} wrap>
-    {conversation.threads.map(thread => {
-      const isClosed =
-        conversation.status === ConversationStatus.ACTIVE &&
-        thread.status === ConversationStatus.CLOSED;
-      return (
-        <Tag
-          key={thread._id}
-          color={isClosed ? undefined : 'blue'}
-          title={thread.inboxName ?? undefined}
-        >
-          {thread.issueCategory?.name}
-          {isClosed ? ' (closed)' : ''}
-        </Tag>
-      );
-    })}
-  </Space>
-);
+/** The day to follow up, marked when it has passed. */
+export const FollowUpDate = ({ value }: { value?: string | null }) =>
+  value ? (
+    <>
+      {formatDate(value)}{' '}
+      {dayjs(Number(value)).isBefore(dayjs(), 'day') ? <Tag color="red">Overdue</Tag> : null}
+    </>
+  ) : null;
 
-/** The inboxes the threads are in, each once. */
-export const inboxNames = (threads: ThreadSummary[]) =>
-  [...new Set(threads.map(thread => thread.inboxName).filter(Boolean))].join(', ');
-
-/**
- * Where a conversation opens: an active one in the inbox being browsed, if
- * any. A closed one is in no inbox.
- */
-export const pathToConversation = (
-  conversation: { _id: string; status: string },
-  inboxId?: string
-) =>
-  paths.conversationPath(
-    conversation._id,
-    conversation.status === ConversationStatus.ACTIVE ? inboxId : undefined
-  );
-
-/**
- * Whether the inbox being browsed still has something to do in a conversation
- * after one of its threads moved to another inbox.
- */
-export const staysInInbox = (
-  threads: Array<{ _id: string; status: string; inboxId: string }>,
-  moved: { threadId: string; toInboxId: string },
-  inboxId?: string
-) =>
-  moved.toInboxId === inboxId ||
-  threads.some(
-    thread =>
-      thread._id !== moved.threadId &&
-      thread.inboxId === inboxId &&
-      thread.status === ConversationStatus.ACTIVE
-  );
+/** e.g. "2 weeks" */
+export const durationText = ({ count, unit }: { count: number; unit: string }) =>
+  `${count} ${unit}${count === 1 ? '' : 's'}`;
 
 const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 

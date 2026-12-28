@@ -20,7 +20,7 @@ export const CORRESPONDENCE_INBOXES: TypedDocumentNode<
       _id
       name
       description
-      isActive
+      state
     }
   }
 `;

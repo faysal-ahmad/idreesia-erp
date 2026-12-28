@@ -78,7 +78,7 @@ const fixedEntries: MenuEntry[] = [
     key: 'conversations',
     openKeys: [],
     subModuleName: SubModuleNames.conversations,
-    path: paths.allConversationsPath,
+    path: paths.conversationsPath,
   },
   {
     key: 'manage-inboxes',
@@ -120,7 +120,7 @@ const sameKeySet = (a: string[], b: string[]) => {
   return a.every(key => setB.has(key));
 };
 
-/** Conversations, the inboxes under Inbox, then Setup and Administration. */
+/** Message Conversations, the inboxes under Inbox, then Setup and Administration. */
 const Sidebar = ({ history }: SidebarProps) => {
   const { activeSubModuleName, setActiveSubModuleName } = useActiveModule();
   const { inboxes } = useInboxes();

@@ -499,12 +499,11 @@ erDiagram
 
 ```mermaid
 erDiagram
-  CORRESPONDENCE_CUSTOMERS ||--o{ CORRESPONDENCE_CONVERSATIONS : "customerId (one active)"
-  CORRESPONDENCE_CONVERSATIONS ||--|{ CORRESPONDENCE_THREADS : "conversationId"
-  CORRESPONDENCE_INBOXES ||--o{ CORRESPONDENCE_THREADS : "inboxId"
-  CORRESPONDENCE_ISSUE_CATEGORIES ||--o{ CORRESPONDENCE_THREADS : "issueCategoryId"
+  CORRESPONDENCE_CUSTOMERS ||--o{ CORRESPONDENCE_CONVERSATIONS : "customerId (one per issue category)"
+  CORRESPONDENCE_INBOXES |o--o{ CORRESPONDENCE_CONVERSATIONS : "by state, not stored"
+  CORRESPONDENCE_ISSUE_CATEGORIES ||--o{ CORRESPONDENCE_CONVERSATIONS : "issueCategoryId"
   CORRESPONDENCE_QUESTIONNAIRES }o--o{ CORRESPONDENCE_ISSUE_CATEGORIES : "questionnaireIds"
-  CORRESPONDENCE_THREADS ||--|{ CORRESPONDENCE_ENTRIES : "threadId"
+  CORRESPONDENCE_CONVERSATIONS ||--|{ CORRESPONDENCE_ENTRIES : "conversationId"
   CORRESPONDENCE_ENTRIES ||--o{ CORRESPONDENCE_FILES : "entryId"
 
   CORRESPONDENCE_CUSTOMERS {
@@ -513,6 +512,12 @@ erDiagram
     string mobileNumber
     string landlineNumber
     string cnicNumber UK
+    array questionnaireAnswers
+  }
+  CORRESPONDENCE_INBOXES {
+    string _id PK
+    string name UK
+    string state UK
   }
   CORRESPONDENCE_QUESTIONNAIRES {
     string _id PK
@@ -526,22 +531,15 @@ erDiagram
     string _id PK
     string conversationNumber UK
     string customerId FK
-    string status
-    array questionnaireAnswers
-  }
-  CORRESPONDENCE_THREADS {
-    string _id PK
-    string conversationId FK
     string issueCategoryId FK
-    string inboxId FK
-    string status
+    string state
+    date followUpDate
     object informationRequest
     int version
   }
   CORRESPONDENCE_ENTRIES {
     string _id PK
     string conversationId FK
-    string threadId FK
     int sequence
     string kind
     string actorType
@@ -601,7 +599,6 @@ erDiagram
 | Correspondence | `correspondence-questionnaires` | `CorrespondenceQuestionnaires` |
 | Correspondence | `correspondence-customers` | `CorrespondenceCustomers` |
 | Correspondence | `correspondence-conversations` | `CorrespondenceConversations` |
-| Correspondence | `correspondence-threads` | `CorrespondenceThreads` |
 | Correspondence | `correspondence-entries` | `CorrespondenceEntries` |
 | Correspondence | `correspondence-files` | `CorrespondenceFiles` |
 | Correspondence | `correspondence-counters` | `CorrespondenceCounters` |

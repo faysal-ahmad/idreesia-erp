@@ -179,7 +179,7 @@ const QuestionnaireQuestions = ({ questionnaireId, canManage }: Props) => {
           <Popconfirm
             title={
               edited.length
-                ? 'Use these questions for new conversations from now on?'
+                ? 'Use these questions from now on?'
                 : 'The draft has no questions. Stop asking the questions of this questionnaire?'
             }
             okText="Yes"

@@ -2,6 +2,7 @@ import {
   createInbox,
   getInbox,
   listInboxes,
+  removeInbox,
   updateInbox,
   type InboxValues,
 } from 'meteor/idreesia-common/server/business-logic/correspondence';
@@ -29,5 +30,10 @@ export default {
       { _id, ...values }: InboxValues & { _id: string },
       { user }: ResolverContext
     ) => updateInbox(_id, values, user),
+    removeCorrespondenceInbox: async (
+      _obj: unknown,
+      { _id }: { _id: string },
+      { user }: ResolverContext
+    ) => removeInbox(_id, user),
   },
 };

@@ -10,9 +10,7 @@ import {
 } from './common';
 import {
   correspondenceCustomersDataLoader,
-  correspondenceInboxesDataLoader,
   correspondenceIssueCategoriesDataLoader,
-  correspondenceThreadsDataLoader,
 } from './correspondence';
 import {
   bonusRunsDataLoader,
@@ -73,9 +71,7 @@ export function getDataLoaders() {
     },
     correspondence: {
       customers: correspondenceCustomersDataLoader(),
-      inboxes: correspondenceInboxesDataLoader(),
       issueCategories: correspondenceIssueCategoriesDataLoader(),
-      threads: correspondenceThreadsDataLoader(),
     },
     hr: {
       jobs: jobsDataLoader(),

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Input, InputNumber, Radio, Select, Space } from 'antd';
+import { Checkbox, Input, InputNumber, Radio, Select, Space } from 'antd';
 
 import {
   MAX_DURATION_VALUE,
@@ -8,6 +8,8 @@ import {
 } from 'meteor/idreesia-common/constants/correspondence';
 import {
   answerChoices,
+  answerToChoices,
+  choicesToAnswer,
   DURATION_UNITS,
   durationToText,
   missingRequired,
@@ -81,6 +83,31 @@ const AnswerInput = ({ question, value, isMissing, onChange }: AnswerInputProps)
     value: choice._id,
     label: choice.label,
   }));
+  if (question.type === QuestionType.MULTIPLE_CHOICE) {
+    const picked = answerToChoices(question, value);
+    const handlePicked = (choiceIds: string[]) => onChange(choicesToAnswer(choiceIds));
+    return options.length <= MAX_BUTTONS ? (
+      <Checkbox.Group
+        role="group"
+        aria-label={label}
+        value={picked}
+        options={options}
+        onChange={handlePicked}
+      />
+    ) : (
+      <Select
+        mode="multiple"
+        aria-label={label}
+        allowClear
+        optionFilterProp="label"
+        style={{ width: '100%' }}
+        value={picked}
+        status={status}
+        options={options}
+        onChange={handlePicked}
+      />
+    );
+  }
   if (options.length <= MAX_BUTTONS) {
     return (
       <Radio.Group

@@ -5,7 +5,8 @@ type CorrespondenceInboxType {
   _id: String!
   name: String!
   description: String
-  isActive: Boolean!
+  # The state of the conversations it lists. Missing on one from before inboxes had it.
+  state: String
 
   createdAt: String
   createdBy: String
@@ -14,8 +15,7 @@ type CorrespondenceInboxType {
 }
 
 extend type Query {
-  # Every inbox, for reading the conversations in it. Includes inactive ones,
-  # which may still have conversations.
+  # Every inbox, for reading the conversations in it.
   correspondenceInboxes: [CorrespondenceInboxType!]
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
 
@@ -27,9 +27,12 @@ extend type Query {
 }
 
 extend type Mutation {
-  createCorrespondenceInbox(name: String!, description: String, isActive: Boolean!): CorrespondenceInboxType
+  createCorrespondenceInbox(name: String!, description: String, state: String!): CorrespondenceInboxType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_INBOXES])
-  updateCorrespondenceInbox(_id: String!, name: String!, description: String, isActive: Boolean!): CorrespondenceInboxType
+  updateCorrespondenceInbox(_id: String!, name: String!, description: String, state: String!): CorrespondenceInboxType
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_INBOXES])
+  # The conversations it listed stay.
+  removeCorrespondenceInbox(_id: String!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_INBOXES])
 }
 `;

@@ -7,7 +7,7 @@ import {
 import { toCnic } from 'meteor/idreesia-common/utilities/cnic';
 import { toE164, toLandlineDigits } from 'meteor/idreesia-common/utilities/mobile-number';
 
-import { ensureCorrespondenceIndexes } from './conversations';
+import { ensureCorrespondenceIndexes } from './indexes';
 import {
   auditSetup,
   boundedText,

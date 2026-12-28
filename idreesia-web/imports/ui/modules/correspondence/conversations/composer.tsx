@@ -24,19 +24,18 @@ const PLACEHOLDERS: Record<string, string> = {
 };
 
 interface Props {
-  threadId: string;
-  inboxId: string;
+  conversationId: string;
   /** Called after something was added, or when it was refused. */
   onChanged: () => void;
 }
 
-/** Records a received message, a sent message or a note in a thread. */
-const Composer = ({ threadId, inboxId, onChanged }: Props) => {
+/** Records a received message, a sent message or a note in a conversation. */
+const Composer = ({ conversationId, onChanged }: Props) => {
   const [kind, setKind] = useState<string>(MessageDirection.RECEIVED);
   const [text, setText] = useState('');
   const [messageDate, setMessageDate] = useState<Dayjs | null>(null);
   const [saving, setSaving] = useState(false);
-  const messageFiles = useMessageFiles(inboxId);
+  const messageFiles = useMessageFiles();
   const [addMessage] = useMutation(ADD_CORRESPONDENCE_MESSAGE);
   const [addNote] = useMutation(ADD_CORRESPONDENCE_NOTE);
   const isNote = kind === NOTE;
@@ -46,11 +45,11 @@ const Composer = ({ threadId, inboxId, onChanged }: Props) => {
     setSaving(true);
     try {
       if (isNote) {
-        await addNote({ variables: { threadId, text } });
+        await addNote({ variables: { conversationId, text } });
       } else {
         await addMessage({
           variables: {
-            threadId,
+            conversationId,
             message: {
               direction: kind,
               text,

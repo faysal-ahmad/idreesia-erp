@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { type RouteComponentProps } from 'react-router';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { Empty, Form, Spin, Switch } from 'antd';
+import { Empty, Form, Select, Spin } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
 import { ModuleNames } from 'meteor/idreesia-common/constants';
@@ -14,18 +14,23 @@ import {
 } from '/imports/ui/modules/helpers/fields';
 
 import { default as paths } from '../submodule-paths';
-import { MANAGED_CORRESPONDENCE_INBOX_BY_ID, UPDATE_CORRESPONDENCE_INBOX } from './gql';
+import {
+  MANAGED_CORRESPONDENCE_INBOX_BY_ID,
+  MANAGED_CORRESPONDENCE_INBOXES,
+  UPDATE_CORRESPONDENCE_INBOX,
+} from './gql';
 import { INBOX_LIST_QUERIES } from './inbox-queries';
+import { stateOptions } from './state-options';
 
 interface FormValues {
   name: string;
   description?: string;
-  isActive: boolean;
+  state: string;
 }
 
 type Props = RouteComponentProps<{ inboxId: string }>;
 
-/** An inbox's name, description and whether it is active. */
+/** An inbox's name, description and state. */
 const InboxEditForm = ({ match, history }: Props) => {
   const { inboxId } = match.params;
   const [form] = Form.useForm<FormValues>();
@@ -33,6 +38,9 @@ const InboxEditForm = ({ match, history }: Props) => {
 
   const { data, loading } = useQuery(MANAGED_CORRESPONDENCE_INBOX_BY_ID, {
     variables: { _id: inboxId },
+    fetchPolicy: 'cache-and-network',
+  });
+  const { data: inboxesData } = useQuery(MANAGED_CORRESPONDENCE_INBOXES, {
     fetchPolicy: 'cache-and-network',
   });
   const [updateInbox] = useMutation(UPDATE_CORRESPONDENCE_INBOX, {
@@ -62,7 +70,7 @@ const InboxEditForm = ({ match, history }: Props) => {
         _id: inboxId,
         name: values.name,
         description: values.description || null,
-        isActive: values.isActive,
+        state: values.state,
       },
     })
       .then(() => {
@@ -94,15 +102,17 @@ const InboxEditForm = ({ match, history }: Props) => {
           required={false}
         />
         <Form.Item
-          name="isActive"
-          label="Active"
-          valuePropName="checked"
-          initialValue={inbox.isActive}
-          extra="An inactive inbox takes no new or forwarded conversations. Those already in it can still be handled."
+          name="state"
+          label="State"
+          initialValue={inbox.state ?? undefined}
+          extra="The inbox lists the conversations in this state. Each state can have one inbox."
+          rules={[{ required: true, message: 'Please pick a state.' }]}
           labelCol={{ span: 6 }}
           wrapperCol={{ span: 14 }}
         >
-          <Switch />
+          <Select
+            options={stateOptions(inboxesData?.managedCorrespondenceInboxes ?? [], inboxId)}
+          />
         </Form.Item>
         <FormButtonsSaveCancel
           handleCancel={() => history.push(paths.manageInboxesPath)}

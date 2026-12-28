@@ -191,7 +191,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.addCorrespondenceThreads": [
+  "Mutation.addCorrespondenceResponse": [
     {
       "args": {
         "permissions": [
@@ -1002,7 +1002,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.changeCorrespondenceThreadCategory": [
+  "Mutation.changeCorrespondenceConversationCategory": [
     {
       "args": {
         "permissions": [
@@ -1082,7 +1082,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.closeCorrespondenceThread": [
+  "Mutation.closeCorrespondenceConversation": [
     {
       "args": {
         "permissions": [
@@ -1173,6 +1173,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     },
   ],
   "Mutation.completeCorrespondenceFileUpload": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.completeCorrespondenceFollowUp": [
     {
       "args": {
         "permissions": [
@@ -2790,6 +2800,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.deliverCorrespondenceResponse": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.disableCommitteeFeature": [
     {
       "args": {
@@ -2900,16 +2920,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.forwardCorrespondenceThread": [
-    {
-      "args": {
-        "permissions": [
-          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
   "Mutation.generateSecurityCards": [
     {
       "args": {
@@ -2975,6 +2985,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "ADMIN_MANAGE_ORG_LOCATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.logCorrespondenceCall": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -3323,7 +3343,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.recordCorrespondenceFollowUp": [
+  "Mutation.recordCorrespondenceCallerFollowUp": [
     {
       "args": {
         "permissions": [
@@ -3650,6 +3670,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "CORRESPONDENCE_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.removeCorrespondenceInbox": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_INBOXES",
         ],
       },
       "directive": "checkPermissions",
@@ -4508,7 +4538,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.reopenCorrespondenceThread": [
+  "Mutation.reopenCorrespondenceConversation": [
     {
       "args": {
         "permissions": [
@@ -4801,6 +4831,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.returnCorrespondenceResponse": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.returnHrDocumentRevision": [
     {
       "args": {
@@ -4968,6 +5008,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "ADMIN_MANAGE_COMMITTEES",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.setCorrespondenceFollowUpRequired": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -5286,16 +5336,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "ADMIN_MANAGE_USERS_AND_GROUPS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Mutation.startCorrespondenceConversation": [
-    {
-      "args": {
-        "permissions": [
-          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
         ],
       },
       "directive": "checkPermissions",
@@ -8371,6 +8411,17 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.correspondenceConversationTimeline": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_CONVERSATIONS",
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.correspondenceCustomerConversations": [
     {
       "args": {
@@ -8397,16 +8448,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "CORRESPONDENCE_VIEW_CONVERSATIONS",
-          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Query.correspondenceForwardTargets": [
-    {
-      "args": {
-        "permissions": [
           "CORRESPONDENCE_MANAGE_CONVERSATIONS",
         ],
       },
@@ -8493,17 +8534,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Query.correspondenceThreadTimeline": [
-    {
-      "args": {
-        "permissions": [
-          "CORRESPONDENCE_VIEW_CONVERSATIONS",
           "CORRESPONDENCE_MANAGE_CONVERSATIONS",
         ],
       },
@@ -9770,17 +9800,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Query.pagedAllCorrespondenceConversations": [
-    {
-      "args": {
-        "permissions": [
-          "CORRESPONDENCE_VIEW_CONVERSATIONS",
-          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
   "Query.pagedAppraisalEmployees": [
     {
       "args": {
@@ -9826,6 +9845,17 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     },
   ],
   "Query.pagedCorrespondenceConversations": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_CONVERSATIONS",
+          "CORRESPONDENCE_MANAGE_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedCorrespondenceInboxConversations": [
     {
       "args": {
         "permissions": [

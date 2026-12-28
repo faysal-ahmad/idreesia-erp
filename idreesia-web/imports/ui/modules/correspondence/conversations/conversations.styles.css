@@ -1,13 +1,13 @@
 /*
- * A Correspondence conversation: header, timeline and composer on the left,
- * the customer and their past conversations on the right. Uses the shared
+ * A conversation: header, timeline and composer on the left, the person and
+ * their other conversations on the right. Uses the shared
  * chrome tokens from docs/ui-design-guidelines.
  */
 
-.correspondence-conversation {
+.correspondence-conversation-page {
   display: flex;
   /* Fill Layout.Content exactly, so the page never scrolls: only the timeline
-     and the list of past conversations do. */
+     and the list of other conversations do. */
   box-sizing: border-box;
   height: 100%;
   min-height: 420px;
@@ -35,54 +35,14 @@
 }
 
 .correspondence-header-title {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: 220px;
   color: #344054;
 }
 
-/* A tab for each thread, filling the rest of the height. */
-.correspondence-threads {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-.correspondence-threads > .ant-tabs-nav {
-  margin: 0;
-  padding: 0 16px;
-}
-
-.correspondence-threads .ant-tabs-body-holder,
-.correspondence-threads .ant-tabs-content-holder {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.correspondence-threads .ant-tabs-body,
-.correspondence-threads .ant-tabs-content {
-  flex: 1 1 auto;
-  min-height: 0;
-  height: 100%;
-}
-
-.correspondence-thread {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.correspondence-thread-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 16px;
-  border-bottom: 1px solid #d0d5dd;
-}
-
 .correspondence-timeline {
-  flex: 1 1 auto;
+  /* From 0, so that a long timeline scrolls instead of making the page longer. */
+  flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
   padding: 16px;
@@ -182,6 +142,34 @@
   border-radius: 6px;
 }
 
+/* Where a closed conversation was opened again */
+.correspondence-reopened {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 12px;
+  font-weight: 600;
+  color: #344054;
+}
+
+.correspondence-reopened::before,
+.correspondence-reopened::after {
+  content: '';
+  flex: 1 1 auto;
+  border-top: 2px solid #98a2b3;
+}
+
+.correspondence-response {
+  max-width: 70%;
+  margin: 6px auto 0;
+  padding: 8px 12px;
+  border: 1px solid #a6d8b8;
+  border-radius: 8px;
+  background: #ecfdf3;
+  color: #344054;
+  font-size: 14px;
+}
+
 /* ------------------------------------------------------------ Composer */
 
 .correspondence-composer {
@@ -230,42 +218,46 @@
   color: #344054;
 }
 
-.correspondence-past {
-  flex: 1 1 auto;
+.correspondence-other {
+  flex: 1 1 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
   border-bottom: 0;
 }
 
-.correspondence-past-items {
+.correspondence-other-items {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  margin-top: 8px;
 }
 
-.correspondence-past-item {
+.correspondence-other-item {
   padding: 8px 0;
   border-bottom: 1px solid #cfd4dc;
 }
 
-.correspondence-past-title {
+.correspondence-other-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.correspondence-past-meta {
+.correspondence-meta {
   font-size: 12px;
   color: #667085;
 }
 
 @media (max-width: 900px) {
-  .correspondence-conversation {
+  .correspondence-conversation-page {
     flex-direction: column;
     height: auto;
     overflow: visible;
+  }
+
+  .correspondence-timeline,
+  .correspondence-other {
+    flex: 0 0 auto;
   }
 
   .correspondence-side {

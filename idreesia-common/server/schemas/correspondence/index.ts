@@ -1,13 +1,15 @@
 import SimpleSchema from 'simpl-schema';
 
 import {
-  CONVERSATION_STATUSES,
   ConversationActionType,
   ConversationActorType,
   ConversationEntryKind,
   CorrespondenceFileStatus,
+  FOLLOW_UP_UNITS,
+  INBOX_STATES,
   MESSAGE_DIRECTIONS,
   QUESTION_TYPES,
+  CONVERSATION_STATES,
 } from 'meteor/idreesia-common/constants/correspondence';
 
 import { identifiable, timestamps } from '../common';
@@ -15,8 +17,8 @@ import { identifiable, timestamps } from '../common';
 export const CorrespondenceInbox = new SimpleSchema({
   name: { type: String },
   description: { type: String, optional: true },
-  // An inactive inbox can't be given conversations.
-  isActive: { type: Boolean },
+  // It lists the conversations in this state. Unique, so that each is in one inbox.
+  state: { type: String, allowedValues: [...INBOX_STATES] },
 })
   .extend(identifiable)
   .extend(timestamps);
@@ -46,6 +48,13 @@ export const CorrespondenceCustomer = new SimpleSchema({
   cnicNumber: { type: String, optional: true },
   city: { type: String, optional: true },
   country: { type: String, optional: true },
+  // The latest answers to each questionnaire, as text, to reuse when it is
+  // asked again.
+  questionnaireAnswers: { type: Array, optional: true },
+  'questionnaireAnswers.$': { type: Object },
+  'questionnaireAnswers.$.questionnaireId': { type: String },
+  'questionnaireAnswers.$.text': { type: String, trim: false },
+  'questionnaireAnswers.$.answeredAt': { type: Date },
 })
   .extend(identifiable)
   .extend(timestamps);
@@ -73,7 +82,7 @@ export const CorrespondenceQuestionnaire = new SimpleSchema({
   description: { type: String, optional: true },
   // The questions of an inactive one are not asked.
   isActive: { type: Boolean },
-  // Used for new conversations.
+  // The ones asked.
   activeQuestions: { type: Array },
   'activeQuestions.$': { type: question },
   // Being designed. Agents never see them.
@@ -85,26 +94,7 @@ export const CorrespondenceQuestionnaire = new SimpleSchema({
   .extend(identifiable)
   .extend(timestamps);
 
-// A container for threads, one for each issue category.
-export const CorrespondenceConversation = new SimpleSchema({
-  conversationNumber: { type: String },
-  customerId: { type: String },
-  // Closed when its last active thread is.
-  status: { type: String, allowedValues: [...CONVERSATION_STATUSES] },
-  startedAt: { type: Date },
-  lastActivityAt: { type: Date },
-  closedAt: { type: Date, optional: true },
-  // The latest answers to each questionnaire, as text, for issue categories
-  // added later that ask the same one.
-  questionnaireAnswers: { type: Array },
-  'questionnaireAnswers.$': { type: Object },
-  'questionnaireAnswers.$.questionnaireId': { type: String },
-  'questionnaireAnswers.$.text': { type: String, trim: false },
-})
-  .extend(identifiable)
-  .extend(timestamps);
-
-// Questionnaires that another inbox is getting answered by the person.
+// Questionnaires to get answered by the person.
 const CorrespondenceInformationRequest = new SimpleSchema({
   _id: { type: String },
   questionnaires: { type: Array, minCount: 1 },
@@ -112,40 +102,46 @@ const CorrespondenceInformationRequest = new SimpleSchema({
   'questionnaires.$._id': { type: String },
   // As it was when it was requested.
   'questionnaires.$.name': { type: String },
-  // The inbox that asked, which the thread goes back to.
-  inboxId: { type: String },
   note: { type: String, optional: true },
 });
 
-export const CorrespondenceThread = new SimpleSchema({
-  conversationId: { type: String },
+// Everything between us and one person about one issue category. There is only
+// one for both, which is reopened when the person gets in touch again.
+export const CorrespondenceConversation = new SimpleSchema({
+  conversationNumber: { type: String },
+  customerId: { type: String },
   issueCategoryId: { type: String },
-  // The inbox it is in now; the timeline has where it was before.
-  inboxId: { type: String },
-  status: { type: String, allowedValues: [...CONVERSATION_STATUSES] },
-  // Its place among the threads of the conversation.
-  position: { type: SimpleSchema.Integer },
+  state: { type: String, allowedValues: [...CONVERSATION_STATES] },
+  // When it got its state.
+  stateSince: { type: Date },
   startedAt: { type: Date },
   lastActivityAt: { type: Date },
   closedAt: { type: Date, optional: true },
-  // Only while it is waiting for the answers.
+  // The person called again since it got its state.
+  callerFollowedUpAt: { type: Date, optional: true },
+  // Only while information is requested.
   informationRequest: { type: CorrespondenceInformationRequest, optional: true },
+  // Whether to follow up, and how long after the response is delivered.
+  followUpAfter: { type: Object, optional: true },
+  'followUpAfter.count': { type: SimpleSchema.Integer, min: 1 },
+  'followUpAfter.unit': { type: String, allowedValues: [...FOLLOW_UP_UNITS] },
+  // Only while a followup is pending.
+  followUpDate: { type: Date, optional: true },
   // Goes up by one with every timeline entry; also that entry's sequence.
   version: { type: SimpleSchema.Integer },
 })
   .extend(identifiable)
   .extend(timestamps);
 
-// One entry of a thread's timeline. Entries are only ever added: they
+// One entry of a conversation's timeline. Entries are only ever added: they
 // are the record of what happened, who did it and when.
 export const CorrespondenceEntry = new SimpleSchema({
   conversationId: { type: String },
-  threadId: { type: String },
   sequence: { type: SimpleSchema.Integer },
   kind: { type: String, allowedValues: Object.values(ConversationEntryKind) },
   actorType: { type: String, allowedValues: Object.values(ConversationActorType) },
 
-  // Messages. `messageDate` is when it was received or sent; `createdAt` is
+  // Messages; a response also has a text. `messageDate` is when it was received or sent; `createdAt` is
   // when it was recorded.
   direction: { type: String, allowedValues: [...MESSAGE_DIRECTIONS], optional: true },
   text: { type: String, optional: true, trim: false },
@@ -167,10 +163,8 @@ export const CorrespondenceEntry = new SimpleSchema({
 
 // The file itself is in object storage, under StorageFolders.CorrespondenceFiles.
 export const CorrespondenceFile = new SimpleSchema({
-  inboxId: { type: String },
-  // Set once the message it was uploaded for is saved.
+  // Set once the message or response it was uploaded for is saved.
   conversationId: { type: String, optional: true },
-  threadId: { type: String, optional: true },
   entryId: { type: String, optional: true },
   fileName: { type: String },
   mimeType: { type: String },

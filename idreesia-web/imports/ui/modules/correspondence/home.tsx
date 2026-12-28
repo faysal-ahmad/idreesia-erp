@@ -14,7 +14,7 @@ const Home = () => {
   const { canViewConversations, canManageInboxes, canViewSetupData, canViewPermissions } =
     useCorrespondenceAccess();
 
-  if (canViewConversations) return <Redirect to={paths.allConversationsPath} />;
+  if (canViewConversations) return <Redirect to={paths.conversationsPath} />;
   if (canViewSetupData) return <Redirect to={paths.issueCategoriesPath} />;
   if (canManageInboxes) return <Redirect to={paths.manageInboxesPath} />;
   if (canViewPermissions) return <Redirect to={paths.permissionsPath} />;

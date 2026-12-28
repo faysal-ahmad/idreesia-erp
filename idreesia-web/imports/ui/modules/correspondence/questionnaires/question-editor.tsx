@@ -25,6 +25,7 @@ import {
   canHaveFollowUps,
   childrenOf,
   descendantsOf,
+  hasOptions,
   type FlowQuestion,
   type QuestionProblem,
 } from 'meteor/idreesia-common/utilities/correspondence-questions';
@@ -68,16 +69,30 @@ const QuestionEditor = ({ question, questions, problems, onChange, onSelect }: P
   const isNeeded = (optionId: string) =>
     followUps.some(followUp => followUp.askWhen.includes(optionId));
 
+  // Follow-ups are asked for the answers there are, which stay the same only
+  // between "Choose one" and "Choose multiple".
+  const canChangeTo = (type: QuestionTypeValue) =>
+    !followUps.length || (hasOptions(question.type) && hasOptions(type));
+
   const handleType = (type: QuestionTypeValue) => {
-    const options =
-      type === QuestionType.CHOICE
-        ? [
-            { _id: Random.id(), label: '' },
-            { _id: Random.id(), label: '' },
-          ]
-        : [];
-    update({ type, options });
+    if (!hasOptions(type)) {
+      update({ type, options: [] });
+    } else if (hasOptions(question.type)) {
+      update({ type });
+    } else {
+      update({
+        type,
+        options: [
+          { _id: Random.id(), label: '' },
+          { _id: Random.id(), label: '' },
+        ],
+      });
+    }
   };
+
+  const typeLockedText = hasOptions(question.type)
+    ? 'While it has follow-ups, it can only be Choose one or Choose multiple.'
+    : "Can't be changed while it has follow-ups.";
 
   const handleFollowUp = () => {
     const followUp = newQuestion(question);
@@ -119,17 +134,20 @@ const QuestionEditor = ({ question, questions, problems, onChange, onSelect }: P
       </Form.Item>
       <Form.Item
         label="Type"
-        extra={followUps.length ? "Can't be changed while it has follow-ups." : undefined}
+        extra={followUps.length ? typeLockedText : undefined}
         {...formItemLayout}
       >
         <Radio.Group
           value={question.type}
-          disabled={followUps.length > 0}
-          options={QUESTION_TYPES.map(type => ({ value: type, label: QuestionTypeNames[type] }))}
+          options={QUESTION_TYPES.map(type => ({
+            value: type,
+            label: QuestionTypeNames[type],
+            disabled: !canChangeTo(type),
+          }))}
           onChange={event => handleType(event.target.value as QuestionTypeValue)}
         />
       </Form.Item>
-      {question.type === QuestionType.CHOICE ? (
+      {hasOptions(question.type) ? (
         <Form.Item label="Options" {...formItemLayout}>
           <Space orientation="vertical" size={8} style={{ width: '100%' }}>
             {question.options.map((option, index) => (
@@ -174,7 +192,7 @@ const QuestionEditor = ({ question, questions, problems, onChange, onSelect }: P
       ) : null}
       <Form.Item
         label="Required"
-        extra="A conversation can't be started until it is answered."
+        extra="A call can't be saved until it is answered."
         {...formItemLayout}
       >
         <Switch
@@ -188,7 +206,7 @@ const QuestionEditor = ({ question, questions, problems, onChange, onSelect }: P
           label="Ask when"
           extra={
             <>
-              the answer to “<bdi>{parent.text || 'New question'}</bdi>” is one of these
+              the answer to “<bdi>{parent.text || 'New question'}</bdi>” {parent.type === QuestionType.MULTIPLE_CHOICE ? 'includes any' : 'is one'} of these
             </>
           }
           {...formItemLayout}
@@ -210,7 +228,7 @@ const QuestionEditor = ({ question, questions, problems, onChange, onSelect }: P
           title={
             canHaveFollowUps(question)
               ? undefined
-              : 'Only Yes/No and Choose one questions can have follow-ups'
+              : 'Only Yes/No, Choose one and Choose multiple questions can have follow-ups'
           }
           onClick={handleFollowUp}
         >

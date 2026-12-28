@@ -1,6 +1,13 @@
 import gql from 'graphql-tag';
 
 export default gql`
+# The latest answers to a questionnaire, as text.
+type CorrespondenceQuestionnaireAnswerType {
+  questionnaireId: String!
+  text: String!
+  answeredAt: String!
+}
+
 type CorrespondenceCustomerType {
   _id: String!
   name: String!
@@ -12,16 +19,13 @@ type CorrespondenceCustomerType {
   cnicNumber: String
   city: String
   country: String
+  questionnaireAnswers: [CorrespondenceQuestionnaireAnswerType!]
 }
 
 extend type Query {
   # Everyone who has any of the numbers given. Only a CNIC is one person's.
   correspondenceCustomerLookup(mobileNumber: String, cnicNumber: String, landlineNumber: String): [CorrespondenceCustomerType!]
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_CONVERSATIONS])
-
-  # All of a customer's conversations, newest first, across all inboxes.
-  correspondenceCustomerConversations(customerId: String!, issueCategoryId: String): [CorrespondenceConversationType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_MANAGE_CONVERSATIONS])
 }
 
 extend type Mutation {

@@ -4,7 +4,7 @@ import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import {
   CorrespondenceIssueCategories,
   CorrespondenceQuestionnaires,
-  CorrespondenceThreads,
+  CorrespondenceConversations,
 } from 'meteor/idreesia-common/server/collections/correspondence';
 
 import {
@@ -93,7 +93,7 @@ export async function updateIssueCategory(_id: string, values: IssueCategoryValu
   });
 }
 
-/** Every issue category, inactive ones included (old conversations use them). */
+/** Every issue category, inactive ones included (conversations can still have them). */
 export const listIssueCategories = () =>
   CorrespondenceIssueCategories.find({}, { sort: { name: 1 } }).fetchAsync();
 
@@ -119,7 +119,7 @@ export async function listManagedIssueCategories() {
 export async function removeIssueCategory(_id: string, user: ActingUser): Promise<true> {
   return runInTransaction(async () => {
     const existing = await getIssueCategory(_id);
-    if (await CorrespondenceThreads.findOneAsync({ issueCategoryId: _id })) {
+    if (await CorrespondenceConversations.findOneAsync({ issueCategoryId: _id })) {
       throw correspondenceError(
         'CONFLICT',
         `${existing.name} is used by conversations. Make it inactive instead.`
@@ -134,7 +134,7 @@ export async function removeIssueCategory(_id: string, user: ActingUser): Promis
 }
 
 /**
- * The categories for a conversation's threads, checked: each must exist, and an
+ * The categories for a person's conversations, checked: each must exist, and an
  * inactive one is only accepted if it is already in use there.
  */
 export async function resolveIssueCategories(ids: string[], alreadyOn: string[] = []) {

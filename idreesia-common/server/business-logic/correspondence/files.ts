@@ -44,7 +44,6 @@ const isMimeTypeAllowed = (mimeType: string) =>
   );
 
 export interface FileUploadInput {
-  inboxId: string;
   fileName: string;
   mimeType: string;
   /** Exact size in bytes of the file that will be uploaded. */
@@ -118,7 +117,6 @@ export async function createFileUpload(input: FileUploadInput, user: ActingUser)
   const now = new Date();
   await CorrespondenceFiles.insertAsync({
     _id: uploadId,
-    inboxId: input.inboxId,
     fileName,
     mimeType,
     size: input.size,
@@ -201,19 +199,18 @@ export function cleanFileIds(fileIds: string[] | null | undefined): string[] {
 }
 
 /**
- * Makes uploaded files part of a message. Runs in the transaction that saves
- * the message.
+ * Makes uploaded files part of a message or response. Runs in the transaction
+ * that saves it.
  */
 export async function attachFiles(
   fileIds: string[],
-  target: { inboxId: string; conversationId: string; threadId: string; entryId: string },
+  target: { conversationId: string; entryId: string },
   user: ActingUser
 ) {
   for (const fileId of fileIds) {
     const attached = await CorrespondenceFiles.updateAsync(
       {
         _id: fileId,
-        inboxId: target.inboxId,
         createdBy: user._id,
         status: CorrespondenceFileStatus.UPLOADED,
       },
@@ -221,7 +218,6 @@ export async function attachFiles(
         $set: {
           status: CorrespondenceFileStatus.ATTACHED,
           conversationId: target.conversationId,
-          threadId: target.threadId,
           entryId: target.entryId,
           updatedAt: new Date(),
           updatedBy: user._id,

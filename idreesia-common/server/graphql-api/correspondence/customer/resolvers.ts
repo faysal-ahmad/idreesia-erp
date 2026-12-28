@@ -1,7 +1,6 @@
 import {
   createCustomer,
   findCustomers,
-  listCustomerConversations,
   updateCustomer,
   type CustomerNumbers,
   type CustomerValues,
@@ -17,11 +16,6 @@ export default {
       _obj: unknown,
       numbers: CustomerNumbers
     ) => findCustomers(numbers),
-
-    correspondenceCustomerConversations: async (
-      _obj: unknown,
-      { customerId, issueCategoryId }: { customerId: string; issueCategoryId?: string | null }
-    ) => listCustomerConversations(customerId, { issueCategoryId }),
   },
 
   Mutation: {

@@ -7,6 +7,8 @@ import type {
   ManagedCorrespondenceInboxByIdQueryVariables,
   ManagedCorrespondenceInboxesQuery,
   ManagedCorrespondenceInboxesQueryVariables,
+  RemoveCorrespondenceInboxMutation,
+  RemoveCorrespondenceInboxMutationVariables,
   UpdateCorrespondenceInboxMutation,
   UpdateCorrespondenceInboxMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
@@ -20,7 +22,7 @@ export const MANAGED_CORRESPONDENCE_INBOXES: TypedDocumentNode<
       _id
       name
       description
-      isActive
+      state
     }
   }
 `;
@@ -38,7 +40,7 @@ export const MANAGED_CORRESPONDENCE_INBOX_BY_ID: TypedDocumentNode<
       _id
       name
       description
-      isActive
+      state
       createdAt
       createdBy
       updatedAt
@@ -54,12 +56,12 @@ export const CREATE_CORRESPONDENCE_INBOX: TypedDocumentNode<
   mutation createCorrespondenceInbox(
     $name: String!
     $description: String
-    $isActive: Boolean!
+    $state: String!
   ) {
     createCorrespondenceInbox(
       name: $name
       description: $description
-      isActive: $isActive
+      state: $state
     ) {
       _id
     }
@@ -74,22 +76,31 @@ export const UPDATE_CORRESPONDENCE_INBOX: TypedDocumentNode<
     $_id: String!
     $name: String!
     $description: String
-    $isActive: Boolean!
+    $state: String!
   ) {
     updateCorrespondenceInbox(
       _id: $_id
       name: $name
       description: $description
-      isActive: $isActive
+      state: $state
     ) {
       _id
       name
       description
-      isActive
+      state
       createdAt
       createdBy
       updatedAt
       updatedBy
     }
+  }
+`;
+
+export const REMOVE_CORRESPONDENCE_INBOX: TypedDocumentNode<
+  RemoveCorrespondenceInboxMutation,
+  RemoveCorrespondenceInboxMutationVariables
+> = gql`
+  mutation removeCorrespondenceInbox($_id: String!) {
+    removeCorrespondenceInbox(_id: $_id)
   }
 `;

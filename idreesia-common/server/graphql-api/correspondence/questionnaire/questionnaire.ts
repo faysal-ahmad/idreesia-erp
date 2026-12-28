@@ -11,7 +11,7 @@ type CorrespondenceQuestionType {
   text: String!
   # For the agent, not part of the question.
   helpText: String
-  # yes-no | choice | text | duration
+  # yes-no | choice | multiple-choice | duration | text
   type: String!
   isRequired: Boolean!
   options: [CorrespondenceQuestionOptionType!]!
@@ -26,7 +26,7 @@ type CorrespondenceQuestionnaireType {
   name: String!
   description: String
   isActive: Boolean!
-  # Used for new conversations.
+  # The questions that are asked.
   activeQuestions: [CorrespondenceQuestionType!]!
   # Being designed; copied over the active ones by activating the draft.
   draftQuestions: [CorrespondenceQuestionType!]!

@@ -44,7 +44,7 @@ const QuestionOutline = ({ questions, problems = [], selectedId, onSelect }: Pro
             <span>{number}.</span>{' '}
             <bdi>{question.text || <em>New question</em>}</bdi>
             {question.isRequired ? <span className="correspondence-required"> *</span> : null}
-            <span className="correspondence-past-meta">
+            <span className="correspondence-meta">
               {' '}
               {QuestionTypeNames[question.type]}
               {question.options.length ? (
@@ -60,7 +60,7 @@ const QuestionOutline = ({ questions, problems = [], selectedId, onSelect }: Pro
               />
             ) : null}
             {!onSelect && question.helpText ? (
-              <div dir="auto" className="correspondence-past-meta">
+              <div dir="auto" className="correspondence-meta">
                 {question.helpText}
               </div>
             ) : null}

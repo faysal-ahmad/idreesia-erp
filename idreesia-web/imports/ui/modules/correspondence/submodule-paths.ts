@@ -4,37 +4,26 @@ export default class SubModulePaths {
   // *************************************************************************************
   // Conversations. They open under all conversations, or in the inbox being browsed.
   // *************************************************************************************
-  static allConversationsPath = `${ModulePaths.correspondence}/conversations`;
-  static newConversationPath = `${SubModulePaths.allConversationsPath}/new-conversation`;
+  static conversationsPath = `${ModulePaths.correspondence}/conversations`;
+  static logCallPath = `${SubModulePaths.conversationsPath}/log-call`;
   static inboxPath(inboxId = ':inboxId') {
     return `${ModulePaths.correspondence}/inboxes/${inboxId}`;
   }
   static conversationPath(conversationId: string, inboxId?: string) {
     return inboxId
       ? `${SubModulePaths.inboxPath(inboxId)}/conversations/${conversationId}`
-      : `${SubModulePaths.allConversationsPath}/${conversationId}`;
+      : `${SubModulePaths.conversationsPath}/${conversationId}`;
   }
-  /** A conversation, opened on one of its threads. */
-  static threadPath(conversationId: string, threadId: string, inboxId?: string) {
-    return `${SubModulePaths.conversationPath(conversationId, inboxId)}?default-active-tab=${threadId}`;
-  }
-  static addIssueCategoryPath(conversationId: string, inboxId?: string) {
-    return `${SubModulePaths.conversationPath(conversationId, inboxId)}/add-issue-category`;
-  }
-  /** For the inbox that was asked to get information from the person. */
-  static fillQuestionnairesPath(
-    inboxId = ':inboxId',
-    conversationId = ':conversationId',
-    threadId = ':threadId'
-  ) {
-    return `${SubModulePaths.conversationPath(conversationId, inboxId)}/fill-questionnaires/${threadId}`;
+  /** For getting the information from the person that was requested. */
+  static fillQuestionnairesPath(conversationId: string, inboxId?: string) {
+    return `${SubModulePaths.conversationPath(conversationId, inboxId)}/fill-questionnaires`;
   }
   /** For the router: both places a conversation opens in. */
   static conversationPaths = [':inboxId', undefined].map(inboxId =>
     SubModulePaths.conversationPath(':conversationId', inboxId)
   );
-  static addIssueCategoryPaths = [':inboxId', undefined].map(inboxId =>
-    SubModulePaths.addIssueCategoryPath(':conversationId', inboxId)
+  static fillQuestionnairesPaths = [':inboxId', undefined].map(inboxId =>
+    SubModulePaths.fillQuestionnairesPath(':conversationId', inboxId)
   );
 
   // *************************************************************************************

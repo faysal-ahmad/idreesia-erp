@@ -1,10 +1,10 @@
 /*
- * Correspondence: the page for logging a conversation, the questions agents
+ * Correspondence: the page for logging a call, the questions agents
  * answer, and the designer of those questions. Uses the shared chrome tokens
  * from docs/ui-design-guidelines, and builds on conversations.styles.css.
  */
 
-/* ---------------------------------------------------- New conversation */
+/* ------------------------------------------------------- Logging a call */
 
 .correspondence-new {
   max-width: 960px;

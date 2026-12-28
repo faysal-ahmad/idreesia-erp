@@ -3,7 +3,7 @@ import { CorrespondenceEntry as Schema } from 'meteor/idreesia-common/server/sch
 
 import type { CorrespondenceEntryDocument } from './types';
 
-/** Conversation timelines. Entries are only added, never changed or removed. */
+/** The timelines of conversations. Entries are only added, never changed or removed. */
 class CorrespondenceEntries extends AggregatableCollection<CorrespondenceEntryDocument> {
   constructor(name = 'correspondence-entries', options = {}) {
     super(name, options);

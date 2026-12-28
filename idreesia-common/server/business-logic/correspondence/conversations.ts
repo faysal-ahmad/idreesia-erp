@@ -1,439 +1,518 @@
+import { Random } from 'meteor/random';
+
 import {
+  CorrespondenceFileStatus,
+  MAX_CONVERSATION_MESSAGE_LENGTH,
+  MAX_CONVERSATION_NOTE_LENGTH,
+  MESSAGE_DIRECTIONS,
+  MessageDirection,
   ConversationActionType,
+  ConversationActorType,
   ConversationEntryKind,
-  ConversationStatus,
-  MAX_CONVERSATION_THREADS,
+  ConversationState,
+  ConversationStateNames,
+  type MessageDirectionValue,
+  type ConversationActionTypeValue,
+  type ConversationStateValue,
 } from 'meteor/idreesia-common/constants/correspondence';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
+import { Users } from 'meteor/idreesia-common/server/collections/admin';
 import {
-  CorrespondenceConversations,
-  CorrespondenceCustomers,
   CorrespondenceEntries,
   CorrespondenceFiles,
-  CorrespondenceThreads,
+  CorrespondenceConversations,
+  type CorrespondenceEntryDocument,
+  type CorrespondenceConversationDocument,
 } from 'meteor/idreesia-common/server/collections/correspondence';
-import { escapeRegExp } from 'meteor/idreesia-common/utilities/lodash';
-import { toMobileSearchDigits } from 'meteor/idreesia-common/utilities/mobile-number';
+import { userNameResolver } from 'meteor/idreesia-common/server/business-logic/hr-common/user-names';
 
-import { getCustomer } from './customers';
-import { requireActiveInbox } from './inboxes';
+import { attachFiles, cleanFileIds } from './files';
 import {
+  boundedText,
   correspondenceError,
   isDuplicateKey,
   parseDate,
   type ActingUser,
 } from './internal';
 import { resolveIssueCategories } from './issue-categories';
-import { nextConversationNumber } from './numbering';
-import {
-  cleanAnswers,
-  cleanMessage,
-  getActiveConversation,
-  getConversation,
-  getThread,
-  keepAnswers,
-  listThreads,
-  recordEntry,
-  recordMessage,
-  requireNewCategories,
-  type Conversation,
-  type MessageInput,
-  type QuestionnaireAnswerInput,
-} from './threads';
 
 /*
- * Conversations with customers. A conversation is a container for threads, one
- * for each issue category, which hold the messages and are handled on their
- * own (see threads.ts).
+ * Conversations: everything between us and one person about one issue
+ * category. There is only one for both. When the person gets in touch about it
+ * again, it is reopened and continues.
  *
- * A customer has one active conversation at a time, across all inboxes.
- * Anything new is added to it as another thread. A unique index enforces it
- * (see createCorrespondenceIndexes).
+ * A conversation's state says what it is waiting for, and an inbox lists the conversations
+ * in its state. Its timeline is made of messages and of the actions taken on
+ * it, and is the full record of how it was handled. So:
+ * - every change goes through `recordEntry`, which saves the change and its
+ *   entry together, in one transaction;
+ * - every change of state goes through `moveToState`;
+ * - nothing here changes or removes an entry.
  *
  * Who may do what is checked by the callers (@checkPermissions).
  */
 
-/** Creates the indexes the rules above rely on. */
-export async function createCorrespondenceIndexes() {
-  const conversations = CorrespondenceConversations.rawCollection();
-  await conversations.createIndex(
-    { customerId: 1 },
-    {
-      name: 'one_active_conversation_per_customer',
-      unique: true,
-      partialFilterExpression: { status: ConversationStatus.ACTIVE },
-    }
-  );
-  await conversations.createIndex({ conversationNumber: 1 }, { unique: true });
-  await conversations.createIndex({ customerId: 1, startedAt: -1 });
-  await conversations.createIndex({ lastActivityAt: -1 });
-  await conversations.createIndex({ startedAt: -1 });
-  const threads = CorrespondenceThreads.rawCollection();
-  await threads.createIndex({ conversationId: 1, issueCategoryId: 1 }, { unique: true });
-  await threads.createIndex({ inboxId: 1, status: 1, issueCategoryId: 1 });
-  await threads.createIndex({ issueCategoryId: 1 });
-  await CorrespondenceCustomers.rawCollection().createIndex({ mobileNumber: 1 });
-  await CorrespondenceCustomers.rawCollection().createIndex({ landlineDigits: 1 });
-  await CorrespondenceCustomers.rawCollection().createIndex(
-    { cnicNumber: 1 },
-    { unique: true, partialFilterExpression: { cnicNumber: { $type: 'string' } } }
-  );
-  const entries = CorrespondenceEntries.rawCollection();
-  await entries.createIndex({ threadId: 1, sequence: 1 }, { unique: true });
-  await entries.createIndex({ conversationId: 1 });
-  const files = CorrespondenceFiles.rawCollection();
-  await files.createIndex({ threadId: 1 });
-  await files.createIndex({ createdBy: 1, status: 1 });
-}
+/** Who does something: a user, or the system (automatic closing). */
+export type ConversationActor = { type: 'user'; user: ActingUser } | { type: 'system' };
 
-let indexesReady: Promise<void> | null = null;
+export type Conversation = CorrespondenceConversationDocument & { _id: string };
 
-/** The same, once per process. */
-export const ensureCorrespondenceIndexes = (): Promise<void> => {
-  if (!indexesReady) {
-    indexesReady = createCorrespondenceIndexes().catch(error => {
-      indexesReady = null;
-      throw error;
-    });
-  }
-  return indexesReady;
+const ALLOWED_STATE_CHANGES: Record<ConversationStateValue, ConversationStateValue[]> = {
+  [ConversationState.PENDING_RESPONSE]: [
+    ConversationState.INFORMATION_REQUESTED,
+    ConversationState.RESPONSE_AVAILABLE,
+    ConversationState.CLOSED,
+  ],
+  [ConversationState.INFORMATION_REQUESTED]: [
+    ConversationState.PENDING_RESPONSE,
+    ConversationState.CLOSED,
+  ],
+  [ConversationState.RESPONSE_AVAILABLE]: [
+    ConversationState.PENDING_RESPONSE,
+    ConversationState.PENDING_FOLLOWUP,
+    ConversationState.CLOSED,
+  ],
+  [ConversationState.PENDING_FOLLOWUP]: [
+    // Only when the person calls. Our own follow-up never asks for a response.
+    ConversationState.PENDING_RESPONSE,
+    // Another date.
+    ConversationState.PENDING_FOLLOWUP,
+    ConversationState.CLOSED,
+  ],
+  [ConversationState.CLOSED]: [ConversationState.PENDING_RESPONSE],
 };
 
-// ---------------------------------------------------------------------------
-// Starting, and adding issue categories
-// ---------------------------------------------------------------------------
-
-export interface NewThreadsInput {
-  /** One for each issue category. */
-  threads: Array<{
-    issueCategoryId: string;
-    /** The inbox it is sent to. */
-    inboxId: string;
-    /**
-     * What the person said. When the category has questions, the page puts the
-     * questions and answers together as its text.
-     */
-    message: MessageInput;
-  }>;
-  /**
-   * The answers to each questionnaire that was asked, as text. They are kept
-   * for issue categories added later that ask the same one.
-   */
-  questionnaireAnswers?: QuestionnaireAnswerInput[] | null;
+export async function getConversation(_id: string): Promise<Conversation> {
+  const conversation = await CorrespondenceConversations.findOneAsync({ _id: { $eq: _id } });
+  if (!conversation) throw correspondenceError('NOT_FOUND', 'That conversation was not found.');
+  return conversation as Conversation;
 }
 
-function cleanNewThreads({ threads, questionnaireAnswers }: NewThreadsInput) {
-  if (!threads.length) {
-    throw correspondenceError('BAD_USER_INPUT', 'A conversation needs an issue category.');
-  }
-  if (new Set(threads.map(thread => thread.issueCategoryId)).size !== threads.length) {
-    throw correspondenceError('BAD_USER_INPUT', 'An issue category was given twice.');
-  }
-  return {
-    threads: threads.map(({ issueCategoryId, inboxId, message }) => ({
-      issueCategoryId,
-      inboxId,
-      message: cleanMessage(message),
-    })),
-    answers: cleanAnswers(questionnaireAnswers ?? []),
-  };
+/** The person's conversations, latest activity first. */
+export const listCustomerConversations = async (customerId: string) =>
+  (await CorrespondenceConversations.find(
+    { customerId },
+    { sort: { lastActivityAt: -1, _id: 1 } }
+  ).fetchAsync()) as Conversation[];
+
+const changedByOthers = () =>
+  correspondenceError(
+    'CONFLICT',
+    'This was changed by someone else. Check the latest messages and try again.'
+  );
+
+/**
+ * The conversation, refused if it changed since the caller last saw it. For the
+ * actions decided on what the conversation looked like.
+ */
+export async function getUnchangedConversation(_id: string, version: number) {
+  const conversation = await getConversation(_id);
+  if (conversation.version !== version) throw changedByOthers();
+  return conversation;
 }
 
-/** Adds the threads to a conversation, each with its first message. */
-async function createThreads(
+/** Refuses the conversation unless it is in one of the states. */
+export const requireState = (conversation: Conversation, ...states: ConversationStateValue[]) => {
+  if (states.includes(conversation.state)) return;
+  throw correspondenceError(
+    'CONFLICT',
+    conversation.state === ConversationState.CLOSED
+      ? 'This conversation has been closed.'
+      : `This can't be done while it is ${ConversationStateNames[conversation.state]}.`
+  );
+};
+
+export const requireActive = (conversation: Conversation) =>
+  requireState(
+    conversation,
+    ConversationState.PENDING_RESPONSE,
+    ConversationState.INFORMATION_REQUESTED,
+    ConversationState.RESPONSE_AVAILABLE,
+    ConversationState.PENDING_FOLLOWUP
+  );
+
+type NewEntry = Partial<
+  Pick<
+    CorrespondenceEntryDocument,
+    'direction' | 'text' | 'messageDate' | 'actionType' | 'note' | 'details'
+  >
+> &
+  Pick<CorrespondenceEntryDocument, 'kind'>;
+
+type Removable =
+  'closedAt' | 'callerFollowedUpAt' | 'informationRequest' | 'followUpAfter' | 'followUpDate';
+
+/** Null removes a value. */
+export type ConversationChanges = Partial<
+  Pick<Conversation, 'issueCategoryId' | 'state' | 'stateSince'>
+> & {
+  [Key in Removable]?: Conversation[Key] | null;
+};
+
+/**
+ * Applies changes to a conversation and adds the timeline entry for them. The only
+ * way a conversation changes. Runs in the caller's transaction and returns the id of
+ * the entry.
+ */
+export async function recordEntry(
   conversation: Conversation,
-  { threads, answers }: ReturnType<typeof cleanNewThreads>,
-  user: ActingUser
-) {
-  const categories = await resolveIssueCategories(threads.map(thread => thread.issueCategoryId));
-  await requireNewCategories(conversation._id, categories);
-  const existingCount = (await listThreads(conversation._id)).length;
-  if (existingCount + threads.length > MAX_CONVERSATION_THREADS) {
+  entry: NewEntry,
+  actor: ConversationActor,
+  changes: ConversationChanges = {}
+): Promise<string> {
+  const now = new Date();
+  const sequence = conversation.version + 1;
+  const given = Object.entries(changes).filter(([, value]) => value !== undefined);
+  const removed = given.filter(([, value]) => value === null).map(([key]) => [key, '']);
+  const updated = await CorrespondenceConversations.updateAsync(
+    { _id: conversation._id, version: conversation.version },
+    {
+      $set: {
+        ...Object.fromEntries(given.filter(([, value]) => value !== null)),
+        version: sequence,
+        lastActivityAt: now,
+        updatedAt: now,
+        ...(actor.type === 'user' ? { updatedBy: actor.user._id } : {}),
+      },
+      ...(removed.length ? { $unset: Object.fromEntries(removed) } : {}),
+    }
+  );
+  if (!updated) throw changedByOthers();
+
+  const _id = Random.id();
+  await CorrespondenceEntries.insertAsync({
+    _id,
+    ...entry,
+    conversationId: conversation._id,
+    sequence,
+    actorType: actor.type === 'user' ? ConversationActorType.USER : ConversationActorType.SYSTEM,
+    createdAt: now,
+    ...(actor.type === 'user' ? { createdBy: actor.user._id } : {}),
+  });
+  return _id;
+}
+
+type StateEntry = Omit<NewEntry, 'kind' | 'actionType'> & {
+  actionType: ConversationActionTypeValue;
+};
+
+/**
+ * Gives a conversation another state, with the action that did it. What belongs to
+ * the state it leaves is removed. The only way the state changes.
+ */
+export async function moveToState(
+  conversation: Conversation,
+  state: ConversationStateValue,
+  { details, ...entry }: StateEntry,
+  actor: ConversationActor,
+  changes: ConversationChanges = {}
+): Promise<string> {
+  if (!ALLOWED_STATE_CHANGES[conversation.state].includes(state)) {
     throw correspondenceError(
-      'BAD_USER_INPUT',
-      `A conversation can have at most ${MAX_CONVERSATION_THREADS} issue categories.`
+      'CONFLICT',
+      `This is ${ConversationStateNames[conversation.state]}, so it can't become ${ConversationStateNames[state]}.`
     );
   }
+  const now = new Date();
+  // A followup is set for one response.
+  const endsResponse =
+    state === ConversationState.CLOSED || state === ConversationState.PENDING_FOLLOWUP;
+  return recordEntry(
+    conversation,
+    {
+      ...entry,
+      kind: ConversationEntryKind.ACTION,
+      details: { ...details, fromState: conversation.state, toState: state },
+    },
+    actor,
+    {
+      state,
+      stateSince: now,
+      closedAt: state === ConversationState.CLOSED ? now : null,
+      callerFollowedUpAt: null,
+      informationRequest: null,
+      followUpDate: null,
+      ...(endsResponse ? { followUpAfter: null } : {}),
+      ...changes,
+    }
+  );
+}
 
-  for (const [index, { issueCategoryId, inboxId, message }] of threads.entries()) {
-    const inbox = await requireActiveInbox(inboxId);
-    const now = new Date();
-    const threadId = await CorrespondenceThreads.insertAsync({
-      conversationId: conversation._id,
-      issueCategoryId,
-      inboxId,
-      status: ConversationStatus.ACTIVE,
-      position: existingCount + index,
-      startedAt: now,
-      lastActivityAt: now,
-      version: 0,
-      createdAt: now,
-      createdBy: user._id,
-      updatedAt: now,
-      updatedBy: user._id,
-    });
+// ---------------------------------------------------------------------------
+// Messages
+// ---------------------------------------------------------------------------
+
+export interface MessageInput {
+  direction: MessageDirectionValue;
+  text?: string | null;
+  /** When it was received or sent; now if left out. */
+  messageDate?: string | number | Date | null;
+  /** Files uploaded beforehand (see files.ts). */
+  fileIds?: string[] | null;
+}
+
+export function cleanMessage(input: MessageInput) {
+  if (!MESSAGE_DIRECTIONS.includes(input.direction)) {
+    throw correspondenceError('BAD_USER_INPUT', 'Say whether the message was received or sent.');
+  }
+  const text = boundedText(input.text, 'The message', MAX_CONVERSATION_MESSAGE_LENGTH);
+  const fileIds = cleanFileIds(input.fileIds);
+  if (!text && !fileIds.length) {
+    throw correspondenceError('BAD_USER_INPUT', 'Enter a message or add a file.');
+  }
+  const messageDate = parseDate(input.messageDate) ?? new Date();
+  // A minute's grace, for a browser clock that runs slightly ahead.
+  if (messageDate.getTime() > Date.now() + 60_000) {
+    throw correspondenceError('BAD_USER_INPUT', "The message date can't be in the future.");
+  }
+  return { direction: input.direction, text, messageDate, fileIds };
+}
+
+/** Adds a message to a conversation. Runs in the caller's transaction. */
+export async function recordMessage(
+  conversation: Conversation,
+  { fileIds, ...message }: ReturnType<typeof cleanMessage>,
+  user: ActingUser
+) {
+  const entryId = await recordEntry(
+    conversation,
+    { kind: ConversationEntryKind.MESSAGE, ...message },
+    { type: 'user', user }
+  );
+  await attachFiles(fileIds, { conversationId: conversation._id, entryId }, user);
+}
+
+/** Adds a message to an active conversation. Doesn't change its state. */
+export async function addMessage(conversationId: string, input: MessageInput, user: ActingUser) {
+  const message = cleanMessage(input);
+  return runInTransaction(async () => {
+    const conversation = await getConversation(conversationId);
+    requireActive(conversation);
+    await recordMessage(conversation, message, user);
+    return getConversation(conversationId);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+
+export const cleanNote = (note?: string | null) =>
+  boundedText(note, 'The note', MAX_CONVERSATION_NOTE_LENGTH);
+
+/** A note that can't be left out. */
+export function requireNote(note: string | null | undefined, problem: string): string {
+  const cleaned = cleanNote(note);
+  if (!cleaned) throw correspondenceError('BAD_USER_INPUT', problem);
+  return cleaned;
+}
+
+/** Adds an internal note to an active conversation. */
+export async function addNote(conversationId: string, text: string, user: ActingUser) {
+  const note = requireNote(text, 'Enter a note.');
+  return runInTransaction(async () => {
+    const conversation = await getConversation(conversationId);
+    requireActive(conversation);
     await recordEntry(
-      await getThread(threadId),
+      conversation,
+      { kind: ConversationEntryKind.ACTION, actionType: ConversationActionType.NOTE_ADDED, note },
+      { type: 'user', user }
+    );
+    return getConversation(conversationId);
+  });
+}
+
+export interface ConversationActionInput {
+  conversationId: string;
+  note?: string | null;
+  /** What the user saw, so that they don't act over a message they haven't read. */
+  version: number;
+}
+
+/**
+ * Closes a conversation, by hand (a user) or automatically (the system, which can
+ * leave out the version).
+ */
+export async function closeConversation(
+  {
+    conversationId,
+    note,
+    version,
+  }: Omit<ConversationActionInput, 'version'> & { version?: number },
+  actor: ConversationActor
+) {
+  const cleanedNote = cleanNote(note);
+  return runInTransaction(async () => {
+    const conversation =
+      version === undefined
+        ? await getConversation(conversationId)
+        : await getUnchangedConversation(conversationId, version);
+    requireActive(conversation);
+    await moveToState(
+      conversation,
+      ConversationState.CLOSED,
+      { actionType: ConversationActionType.CLOSED, ...(cleanedNote ? { note: cleanedNote } : {}) },
+      actor
+    );
+    return getConversation(conversationId);
+  });
+}
+
+/** Makes a closed conversation wait for a response again. */
+export async function reopenConversation(
+  { conversationId, note, version }: ConversationActionInput,
+  user: ActingUser
+) {
+  const cleanedNote = cleanNote(note);
+  return runInTransaction(async () => {
+    const conversation = await getUnchangedConversation(conversationId, version);
+    if (conversation.state !== ConversationState.CLOSED) {
+      throw correspondenceError('CONFLICT', 'This conversation is already open.');
+    }
+    await moveToState(
+      conversation,
+      ConversationState.PENDING_RESPONSE,
       {
-        kind: ConversationEntryKind.ACTION,
-        actionType: ConversationActionType.STARTED,
-        details: {
-          inboxId,
-          inboxName: inbox.name,
-          categoryId: issueCategoryId,
-          categoryName: categories.find(category => category._id === issueCategoryId)?.name,
-        },
+        actionType: ConversationActionType.REOPENED,
+        ...(cleanedNote ? { note: cleanedNote } : {}),
       },
       { type: 'user', user }
     );
-    await recordMessage(await getThread(threadId), message, user);
-  }
-
-  await keepAnswers(conversation._id, answers);
-}
-
-/** Refused while the customer has an active conversation, saying which one. */
-async function requireNoActive(customer: { _id?: string; name: string }) {
-  const active = await CorrespondenceConversations.findOneAsync({
-    customerId: customer._id,
-    status: ConversationStatus.ACTIVE,
-  });
-  if (active) {
-    throw correspondenceError(
-      'CONFLICT',
-      `${customer.name} already has an active conversation (${active.conversationNumber}). Add the issue category to it instead.`
-    );
-  }
-}
-
-/** Starts a conversation with a customer, about one or more issue categories. */
-export async function startConversation(
-  { customerId, ...input }: NewThreadsInput & { customerId: string },
-  user: ActingUser
-): Promise<Conversation> {
-  const cleaned = cleanNewThreads(input);
-  await ensureCorrespondenceIndexes();
-
-  try {
-    return await runInTransaction(async () => {
-      const customer = await getCustomer(customerId);
-      await requireNoActive(customer);
-      const now = new Date();
-      const _id = await CorrespondenceConversations.insertAsync({
-        conversationNumber: await nextConversationNumber(now),
-        customerId: customer._id as string,
-        status: ConversationStatus.ACTIVE,
-        startedAt: now,
-        lastActivityAt: now,
-        questionnaireAnswers: [],
-        createdAt: now,
-        createdBy: user._id,
-        updatedAt: now,
-        updatedBy: user._id,
-      });
-      await createThreads(await getConversation(_id), cleaned, user);
-      return getConversation(_id);
-    });
-  } catch (error) {
-    // Someone else started one at the same moment.
-    if (isDuplicateKey(error)) {
-      throw correspondenceError(
-        'CONFLICT',
-        'This person already has an active conversation. Reload the page to see it.'
-      );
-    }
-    throw error;
-  }
-}
-
-/** Adds issue categories to an active conversation, each with its own thread. */
-export async function addThreads(
-  { conversationId, ...input }: NewThreadsInput & { conversationId: string },
-  user: ActingUser
-): Promise<Conversation> {
-  const cleaned = cleanNewThreads(input);
-  return runInTransaction(async () => {
-    await createThreads(await getActiveConversation(conversationId), cleaned, user);
     return getConversation(conversationId);
   });
+}
+
+/** What the person said when they called, if anything. */
+export const cleanCallText = (text?: string | null) =>
+  text?.trim() ? cleanMessage({ direction: MessageDirection.RECEIVED, text }) : null;
+
+/**
+ * Records on a conversation that the person called again, with what they said, if
+ * anything. A closed conversation, and one waiting for a followup, then waits for a
+ * response. Runs in the caller's transaction.
+ */
+export async function applyCallerFollowUp(
+  conversation: Conversation,
+  message: ReturnType<typeof cleanCallText>,
+  user: ActingUser
+) {
+  const actor = { type: 'user' as const, user };
+  const actionType = ConversationActionType.CALLER_FOLLOWED_UP;
+  const callerFollowedUpAt = new Date();
+  if (conversation.state === ConversationState.PENDING_FOLLOWUP) {
+    await moveToState(conversation, ConversationState.PENDING_RESPONSE, { actionType }, actor, {
+      callerFollowedUpAt,
+    });
+  } else {
+    await recordEntry(conversation, { kind: ConversationEntryKind.ACTION, actionType }, actor, {
+      callerFollowedUpAt,
+    });
+  }
+  if (conversation.state === ConversationState.CLOSED) {
+    await moveToState(
+      await getConversation(conversation._id),
+      ConversationState.PENDING_RESPONSE,
+      { actionType: ConversationActionType.REOPENED },
+      actor,
+      { callerFollowedUpAt }
+    );
+  }
+  if (message) await recordMessage(await getConversation(conversation._id), message, user);
+}
+
+/** The same, for one conversation. */
+export async function recordCallerFollowUp(
+  { conversationId, text }: { conversationId: string; text?: string | null },
+  user: ActingUser
+) {
+  const message = cleanCallText(text);
+  return runInTransaction(async () => {
+    await applyCallerFollowUp(await getConversation(conversationId), message, user);
+    return getConversation(conversationId);
+  });
+}
+
+/**
+ * Corrects what a conversation is about, also once it is closed. The person can't
+ * already have a conversation about that.
+ */
+export async function changeConversationCategory(
+  {
+    conversationId,
+    issueCategoryId,
+    version,
+  }: { conversationId: string; issueCategoryId: string; version: number },
+  user: ActingUser
+) {
+  try {
+    return await runInTransaction(async () => {
+      const conversation = await getUnchangedConversation(conversationId, version);
+      if (conversation.issueCategoryId === issueCategoryId) return conversation;
+      const [from] = await resolveIssueCategories(
+        [conversation.issueCategoryId],
+        [conversation.issueCategoryId]
+      );
+      const [to] = await resolveIssueCategories([issueCategoryId]);
+      const existing = await CorrespondenceConversations.findOneAsync({
+        customerId: conversation.customerId,
+        issueCategoryId,
+      });
+      if (existing) {
+        throw correspondenceError(
+          'CONFLICT',
+          `This person already has a conversation about ${to.name} (${existing.conversationNumber}). Record it there, and close this one with a note.`
+        );
+      }
+      await recordEntry(
+        conversation,
+        {
+          kind: ConversationEntryKind.ACTION,
+          actionType: ConversationActionType.CATEGORY_CHANGED,
+          details: {
+            fromCategoryId: from._id,
+            fromCategoryName: from.name,
+            toCategoryId: to._id,
+            toCategoryName: to.name,
+          },
+        },
+        { type: 'user', user },
+        { issueCategoryId }
+      );
+      return getConversation(conversationId);
+    });
+  } catch (error) {
+    // A conversation about it was started at the same moment.
+    if (isDuplicateKey(error)) throw changedByOthers();
+    throw error;
+  }
 }
 
 // ---------------------------------------------------------------------------
 // Reading
 // ---------------------------------------------------------------------------
 
-/**
- * All of a customer's conversations, newest first, optionally only those with
- * an issue category, whichever inboxes handled them.
- */
-export async function listCustomerConversations(
-  customerId: string,
-  { issueCategoryId }: { issueCategoryId?: string | null } = {}
-) {
-  const conversations = (await CorrespondenceConversations.find(
-    { customerId },
-    { sort: { startedAt: -1, _id: 1 } }
-  ).fetchAsync()) as Conversation[];
-  if (!issueCategoryId) return conversations;
-  const threads = await CorrespondenceThreads.find({
-    conversationId: { $in: conversations.map(conversation => conversation._id) },
-    issueCategoryId,
-  }).fetchAsync();
-  const ids = new Set(threads.map(thread => thread.conversationId));
-  return conversations.filter(conversation => ids.has(conversation._id));
-}
+/** The whole timeline, oldest first, with each entry's files and who it is by. */
+export async function getTimeline(conversationId: string) {
+  const entries = await CorrespondenceEntries.find(
+    { conversationId },
+    { sort: { sequence: 1 } }
+  ).fetchAsync();
+  const files = await CorrespondenceFiles.find(
+    { conversationId, status: CorrespondenceFileStatus.ATTACHED },
+    { sort: { createdAt: 1, _id: 1 } }
+  ).fetchAsync();
 
-interface PageFilter {
-  searchText?: string | null;
-  pageIndex?: string | null;
-  pageSize?: string | null;
-}
+  const userIds = [
+    ...new Set(entries.flatMap(entry => (entry.createdBy ? [entry.createdBy] : []))),
+  ];
+  const users = userIds.length ? await Users.find({ _id: { $in: userIds } }).fetchAsync() : [];
+  const nameOf = await userNameResolver(users);
+  const names = new Map(users.map(user => [user._id as string, nameOf(user) || user.username]));
 
-export interface ConversationFilter extends PageFilter {
-  inboxId: string;
-  issueCategoryId?: string | null;
-  /** Last activity on or after / before. */
-  activeFrom?: string | null;
-  activeTo?: string | null;
-}
-
-export interface AllConversationsFilter extends PageFilter {
-  status?: string | null;
-  /** The inbox a thread is in, or was in when it was closed. */
-  inboxId?: string | null;
-  issueCategoryId?: string | null;
-  startedFrom?: string | null;
-  startedTo?: string | null;
-  closedFrom?: string | null;
-  closedTo?: string | null;
-}
-
-const toInt = (value: string | null | undefined, fallback: number) => {
-  const number = parseInt(value ?? '', 10);
-  return Number.isNaN(number) ? fallback : number;
-};
-
-/** The condition for a date on or after / before; nothing when neither is given. */
-const dateRange = (field: string, from?: string | null, to?: string | null) => {
-  const $gte = parseDate(from);
-  const $lte = parseDate(to);
-  if (!$gte && !$lte) return {};
-  return { [field]: { ...($gte ? { $gte } : {}), ...($lte ? { $lte } : {}) } };
-};
-
-/** Part of a CNIC, with or without its dashes; null for anything else. */
-const cnicPattern = (text: string) => {
-  const digits = text.replace(/[\s-]/g, '');
-  return /^\d{4,13}$/.test(digits) ? { $regex: digits.split('').join('-?') } : null;
-};
-
-const threadConversationIds = (selector: object): Promise<string[]> =>
-  CorrespondenceThreads.rawCollection().distinct('conversationId', selector);
-
-/**
- * A page of the conversations selected. The search text matches the
- * conversation number, the customer's name, mobile number, landline number or
- * CNIC, and the text of the messages.
- */
-async function findPage(
-  conditions: Record<string, unknown>,
-  filter: PageFilter,
-  sort: Record<string, 1 | -1>
-) {
-  const pageIndex = Math.max(toInt(filter.pageIndex, 0), 0);
-  const pageSize = Math.min(Math.max(toInt(filter.pageSize, 20), 1), 100);
-
-  let selector = conditions;
-  const text = filter.searchText?.trim();
-  if (text) {
-    const pattern = { $regex: escapeRegExp(text), $options: 'i' };
-    const digits = toMobileSearchDigits(text);
-    const cnicNumber = cnicPattern(text);
-    // Only the customers and messages of the conversations being searched.
-    const candidates = await CorrespondenceConversations.find(selector, {
-      fields: { customerId: 1 },
-    }).fetchAsync();
-    const customers = await CorrespondenceCustomers.find(
-      {
-        _id: { $in: [...new Set(candidates.map(item => item.customerId))] },
-        $or: [
-          { name: pattern },
-          ...(digits
-            ? [{ mobileNumber: { $regex: digits } }, { landlineDigits: { $regex: digits } }]
-            : []),
-          ...(cnicNumber ? [{ cnicNumber }] : []),
-        ],
-      },
-      { fields: { _id: 1 } }
-    ).fetchAsync();
-    const conversationIds = await CorrespondenceEntries.rawCollection().distinct(
-      'conversationId',
-      {
-        conversationId: { $in: candidates.map(item => item._id as string) },
-        kind: ConversationEntryKind.MESSAGE,
-        text: pattern,
-      }
-    );
-    selector = {
-      ...selector,
-      $or: [
-        { conversationNumber: pattern },
-        { customerId: { $in: customers.map(customer => customer._id as string) } },
-        { _id: { $in: conversationIds } },
-      ],
-    };
-  }
-
-  const [data, totalResults] = await Promise.all([
-    CorrespondenceConversations.find(selector, {
-      sort: { ...sort, _id: 1 },
-      skip: pageIndex * pageSize,
-      limit: pageSize,
-    }).fetchAsync(),
-    CorrespondenceConversations.find(selector).countAsync(),
-  ]);
-  return { data, totalResults };
-}
-
-/**
- * The conversations with an active thread in an inbox, latest activity first.
- * The issue category is of such a thread.
- */
-export async function searchConversations(filter: ConversationFilter) {
-  const { inboxId, issueCategoryId } = filter;
-  const ids = await threadConversationIds({
-    inboxId,
-    status: ConversationStatus.ACTIVE,
-    ...(issueCategoryId ? { issueCategoryId } : {}),
-  });
-  return findPage(
-    {
-      _id: { $in: ids },
-      ...dateRange('lastActivityAt', filter.activeFrom, filter.activeTo),
-    },
-    filter,
-    { lastActivityAt: -1 }
-  );
-}
-
-/** The conversations of every inbox, active and closed, last started first. */
-export async function searchAllConversations(filter: AllConversationsFilter) {
-  const { inboxId, issueCategoryId } = filter;
-  // Together they mean an issue category that this inbox has.
-  const ofThread = {
-    ...(inboxId ? { inboxId } : {}),
-    ...(issueCategoryId ? { issueCategoryId } : {}),
-  };
-  return findPage(
-    {
-      ...(inboxId || issueCategoryId
-        ? { _id: { $in: await threadConversationIds(ofThread) } }
-        : {}),
-      ...(filter.status ? { status: filter.status } : {}),
-      ...dateRange('startedAt', filter.startedFrom, filter.startedTo),
-      ...dateRange('closedAt', filter.closedFrom, filter.closedTo),
-    },
-    filter,
-    { startedAt: -1 }
-  );
+  return entries.map(entry => ({
+    ...entry,
+    ...(entry.details ?? {}),
+    createdByName: entry.createdBy ? names.get(entry.createdBy) : undefined,
+    files: files.filter(file => file.entryId === entry._id),
+  }));
 }

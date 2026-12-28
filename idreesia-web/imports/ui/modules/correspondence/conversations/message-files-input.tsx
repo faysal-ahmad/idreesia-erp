@@ -6,7 +6,7 @@ import { ALLOWED_CORRESPONDENCE_FILE_TYPES } from 'meteor/idreesia-common/consta
 
 import type { MessageFiles } from './use-message-files';
 
-/** Picks the files of a new message and shows the ones picked. */
+/** Picks the files of a new message or response and shows the ones picked. */
 const MessageFilesInput = ({ messageFiles }: { messageFiles: MessageFiles }) => (
   <Space size={[8, 8]} wrap>
     <Upload

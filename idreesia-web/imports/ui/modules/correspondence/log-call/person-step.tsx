@@ -11,14 +11,13 @@ import type { Customer } from '../conversations/customer-panel';
 import { CORRESPONDENCE_CUSTOMER_LOOKUP, CREATE_CORRESPONDENCE_CUSTOMER } from './gql';
 
 interface Props {
-  onFound: (person: Customer) => void;
-  onAdded: (person: Customer) => void;
+  onPicked: (person: Customer) => void;
 }
 
 type Numbers = Pick<PersonFormValues, 'mobileNumber' | 'cnicNumber' | 'landlineNumber'>;
 
 /** Finds the person by one of their numbers, or adds them. */
-const PersonStep = ({ onFound, onAdded }: Props) => {
+const PersonStep = ({ onPicked }: Props) => {
   const client = useApolloClient();
   const [searchForm] = Form.useForm<Numbers>();
   const [form] = Form.useForm<PersonFormValues>();
@@ -58,7 +57,7 @@ const PersonStep = ({ onFound, onAdded }: Props) => {
       const sameCnic = numbers.cnicNumber
         ? found.find(person => person.cnicNumber === numbers.cnicNumber)
         : undefined;
-      if (sameCnic) onFound(sameCnic);
+      if (sameCnic) onPicked(sameCnic);
       else if (found.length) setMatches(found);
       else startNew();
     } catch (error) {
@@ -80,7 +79,7 @@ const PersonStep = ({ onFound, onAdded }: Props) => {
       const { data } = await createCustomer({ variables: values });
       if (data?.createCorrespondenceCustomer) {
         message.success('Person added', 2);
-        onAdded(data.createCorrespondenceCustomer);
+        onPicked(data.createCorrespondenceCustomer);
       }
     } catch (error) {
       message.error((error as Error).message, 5);
@@ -110,7 +109,7 @@ const PersonStep = ({ onFound, onAdded }: Props) => {
       key: 'action',
       width: 90,
       render: (_t: unknown, record: Customer) => (
-        <Button size="small" onClick={() => onFound(record)}>
+        <Button size="small" onClick={() => onPicked(record)}>
           Select
         </Button>
       ),
@@ -171,7 +170,7 @@ const PersonStep = ({ onFound, onAdded }: Props) => {
               </>
             }
             action={
-              <Button size="small" onClick={() => onFound(existing)}>
+              <Button size="small" onClick={() => onPicked(existing)}>
                 Use This Person
               </Button>
             }

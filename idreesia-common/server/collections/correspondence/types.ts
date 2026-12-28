@@ -2,9 +2,10 @@ import type {
   ConversationActionTypeValue,
   ConversationActorTypeValue,
   ConversationEntryKindValue,
-  ConversationStatusValue,
+  FollowUpUnitValue,
   MessageDirectionValue,
   QuestionTypeValue,
+  ConversationStateValue,
 } from 'meteor/idreesia-common/constants/correspondence';
 
 interface Stamped {
@@ -18,7 +19,7 @@ interface Stamped {
 export interface CorrespondenceInboxDocument extends Stamped {
   name: string;
   description?: string;
-  isActive: boolean;
+  state: ConversationStateValue;
 }
 
 export interface CorrespondenceIssueCategoryDocument extends Stamped {
@@ -36,6 +37,7 @@ export interface CorrespondenceCustomerDocument extends Stamped {
   cnicNumber?: string;
   city?: string;
   country?: string;
+  questionnaireAnswers?: Array<{ questionnaireId: string; text: string; answeredAt: Date }>;
 }
 
 export interface CorrespondenceQuestionDocument {
@@ -58,40 +60,36 @@ export interface CorrespondenceQuestionnaireDocument extends Stamped {
   draftRevision: number;
 }
 
-export interface CorrespondenceConversationDocument extends Stamped {
-  conversationNumber: string;
-  customerId: string;
-  status: ConversationStatusValue;
-  startedAt: Date;
-  lastActivityAt: Date;
-  closedAt?: Date;
-  questionnaireAnswers: Array<{ questionnaireId: string; text: string }>;
-}
-
 export interface CorrespondenceInformationRequest {
   _id: string;
   questionnaires: Array<{ _id: string; name: string }>;
-  inboxId: string;
   note?: string;
 }
 
-export interface CorrespondenceThreadDocument extends Stamped {
-  conversationId: string;
+export interface CorrespondenceFollowUpAfter {
+  count: number;
+  unit: FollowUpUnitValue;
+}
+
+export interface CorrespondenceConversationDocument extends Stamped {
+  conversationNumber: string;
+  customerId: string;
   issueCategoryId: string;
-  inboxId: string;
-  status: ConversationStatusValue;
-  position: number;
+  state: ConversationStateValue;
+  stateSince: Date;
   startedAt: Date;
   lastActivityAt: Date;
   closedAt?: Date;
+  callerFollowedUpAt?: Date;
   informationRequest?: CorrespondenceInformationRequest;
+  followUpAfter?: CorrespondenceFollowUpAfter;
+  followUpDate?: Date;
   version: number;
 }
 
 export interface CorrespondenceEntryDocument {
   _id?: string;
   conversationId: string;
-  threadId: string;
   sequence: number;
   kind: ConversationEntryKindValue;
   actorType: ConversationActorTypeValue;
@@ -106,9 +104,7 @@ export interface CorrespondenceEntryDocument {
 }
 
 export interface CorrespondenceFileDocument extends Stamped {
-  inboxId: string;
   conversationId?: string;
-  threadId?: string;
   entryId?: string;
   fileName: string;
   mimeType: string;

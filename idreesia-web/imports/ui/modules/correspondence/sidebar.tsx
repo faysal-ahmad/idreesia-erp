@@ -9,6 +9,7 @@ import {
   ReadOutlined,
   SafetyCertificateOutlined,
   TagsOutlined,
+  TeamOutlined,
   ToolOutlined,
 } from '@ant-design/icons';
 import { Menu } from 'antd';
@@ -47,10 +48,10 @@ const logCallMenuItem = {
   label: SubModuleNames.logCall,
 };
 
-const transcribeLettersMenuItem = {
-  key: 'transcribe-letters',
+const logLetterMenuItem = {
+  key: 'log-letter',
   icon: <MailOutlined style={IconStyle} />,
-  label: SubModuleNames.transcribeLetters,
+  label: SubModuleNames.logLetter,
 };
 
 const conversationsMenuItem = {
@@ -65,6 +66,12 @@ const conversationsMenuItem = {
       label: ConversationStateNames[state],
     })),
   ],
+};
+
+const peopleMenuItem = {
+  key: 'people',
+  icon: <TeamOutlined style={IconStyle} />,
+  label: SubModuleNames.people,
 };
 
 const setupMenuItem = {
@@ -104,10 +111,10 @@ const entries: MenuEntry[] = [
     path: paths.logCallPath,
   },
   {
-    key: 'transcribe-letters',
+    key: 'log-letter',
     openKeys: [],
-    subModuleName: SubModuleNames.transcribeLetters,
-    path: paths.transcribeLettersPath,
+    subModuleName: SubModuleNames.logLetter,
+    path: paths.logLetterPath,
   },
   ...CONVERSATION_STATES.map(state => ({
     key: `state:${state}`,
@@ -121,6 +128,12 @@ const entries: MenuEntry[] = [
     openKeys: ['conversations'],
     subModuleName: SubModuleNames.conversations,
     path: paths.conversationsPath,
+  },
+  {
+    key: 'people',
+    openKeys: [],
+    subModuleName: SubModuleNames.people,
+    path: paths.peoplePath,
   },
   {
     key: 'permissions',
@@ -154,12 +167,12 @@ const sameKeySet = (a: string[], b: string[]) => {
   return a.every(key => setB.has(key));
 };
 
-/** Log a Call, Transcribe Letters, the conversations by state, then Setup and Administration. */
+/** Log a Call, Log a Letter, Find People, the conversations by state, then Setup and Administration. */
 const Sidebar = ({ history }: SidebarProps) => {
   const { activeSubModuleName, setActiveSubModuleName } = useActiveModule();
   const {
     canCorrespond,
-    canTranscribe,
+    canLogLetters,
     canViewConversations,
     canViewSetupData,
     canViewPermissions,
@@ -194,8 +207,8 @@ const Sidebar = ({ history }: SidebarProps) => {
 
   const menuItems = [
     ...(canCorrespond ? [logCallMenuItem] : []),
-    ...(canTranscribe ? [transcribeLettersMenuItem] : []),
-    ...(canViewConversations ? [conversationsMenuItem] : []),
+    ...(canLogLetters ? [logLetterMenuItem] : []),
+    ...(canViewConversations ? [peopleMenuItem, conversationsMenuItem] : []),
     ...(canViewSetupData ? [setupMenuItem] : []),
     ...(canViewPermissions
       ? [

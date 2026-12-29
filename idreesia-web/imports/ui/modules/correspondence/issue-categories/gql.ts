@@ -26,6 +26,9 @@ export const MANAGED_CORRESPONDENCE_ISSUE_CATEGORIES: TypedDocumentNode<
         name
         isActive
       }
+      ownIssueProfileId
+      personWithIssueProfileId
+      personReportingProfileId
       createdAt
       createdBy
       updatedAt
@@ -43,12 +46,18 @@ export const CREATE_CORRESPONDENCE_ISSUE_CATEGORY: TypedDocumentNode<
     $description: String
     $isActive: Boolean!
     $questionnaireIds: [String!]
+    $ownIssueProfileId: String
+    $personWithIssueProfileId: String
+    $personReportingProfileId: String
   ) {
     createCorrespondenceIssueCategory(
       name: $name
       description: $description
       isActive: $isActive
       questionnaireIds: $questionnaireIds
+      ownIssueProfileId: $ownIssueProfileId
+      personWithIssueProfileId: $personWithIssueProfileId
+      personReportingProfileId: $personReportingProfileId
     ) {
       _id
     }
@@ -65,6 +74,9 @@ export const UPDATE_CORRESPONDENCE_ISSUE_CATEGORY: TypedDocumentNode<
     $description: String
     $isActive: Boolean!
     $questionnaireIds: [String!]
+    $ownIssueProfileId: String
+    $personWithIssueProfileId: String
+    $personReportingProfileId: String
   ) {
     updateCorrespondenceIssueCategory(
       _id: $_id
@@ -72,6 +84,9 @@ export const UPDATE_CORRESPONDENCE_ISSUE_CATEGORY: TypedDocumentNode<
       description: $description
       isActive: $isActive
       questionnaireIds: $questionnaireIds
+      ownIssueProfileId: $ownIssueProfileId
+      personWithIssueProfileId: $personWithIssueProfileId
+      personReportingProfileId: $personReportingProfileId
     ) {
       _id
       name

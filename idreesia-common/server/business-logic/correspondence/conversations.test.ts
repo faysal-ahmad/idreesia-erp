@@ -8,10 +8,10 @@ import {
   closeConversation,
   completeFollowUp,
   createCorrespondenceIndexes,
-  createCustomer,
+  createPerson,
   createIssueCategory,
   deliverResponse,
-  findCustomers,
+  findPeople,
   getConversation,
   getTimeline,
   logCall,
@@ -25,27 +25,24 @@ const code = (value: string) => ({ extensions: { code: value } });
 
 let donations: string;
 
-/** The customer with the number, added on first use. */
+/** The person with the number, added on first use. */
 const person = async (mobileNumber = '0300 1234567', name = 'Bilal') =>
-  (
-    (await findCustomers({ mobileNumber }))[0] ??
-    (await createCustomer({ mobileNumber, name }, ali))
-  )._id;
+  ((await findPeople({ mobileNumber }))[0] ?? (await createPerson({ mobileNumber, name }, ali)))
+    ._id;
 
-/** A call from the person about issue categories. */
+/** A call from the person about their own issue. */
 const call = async (
   issueCategoryIds = [donations],
-  { customerId, text = 'Salam' }: { customerId?: string; text?: string } = {}
-) =>
-  logCall(
-    {
-      customerId: customerId ?? (await person()),
-      conversations: issueCategoryIds.map(issueCategoryId => ({ issueCategoryId, text })),
-    },
+  { personId, text = 'Salam' }: { personId?: string; text?: string } = {}
+) => {
+  const caller = personId ?? (await person());
+  return logCall(
+    { personWithIssueId: caller, personReportingId: caller, issueCategoryIds, text },
     ali
   );
+};
 
-const start = async () => (await call())[0];
+const start = async () => call();
 
 const kinds = async (conversationId: string) =>
   (await getTimeline(conversationId)).map(entry => entry.actionType ?? entry.direction);
@@ -182,12 +179,11 @@ describe('a required followup', () => {
     expect((await closeConversation(await act(_id), byAli)).followUpAfter).toBeUndefined();
   });
 
-  it('ends with another date, any number of times, or with closing', async () => {
+  it('ends with another followup, any number of times, or with closing', async () => {
     const { _id } = await pendingFollowUp();
     for (const days of [10, 20]) {
-      const nextDate = String(Date.now() + days * day);
       const conversation = await completeFollowUp(
-        { ...(await act(_id, 'Not yet')), nextDate },
+        { ...(await act(_id, 'Not yet')), followUpAfter: { count: days, unit: 'day' } },
         ali
       );
       expect(conversation.state).toBe('pending-followup');
@@ -202,17 +198,25 @@ describe('a required followup', () => {
     ]);
   });
 
-  it('needs notes and a date in the future', async () => {
+  it('needs a whole number of days, weeks or months, but no notes', async () => {
     const { _id } = await pendingFollowUp();
-    await expect(completeFollowUp(await act(_id), ali)).rejects.toThrow(/followup notes/);
-    await expect(
-      completeFollowUp({ ...(await act(_id, 'x')), nextDate: String(Date.now() - day) }, ali)
-    ).rejects.toThrow(/in the future/);
+    for (const followUpAfter of [
+      { count: 0, unit: 'day' },
+      { count: 1, unit: 'year' },
+    ]) {
+      await expect(
+        completeFollowUp({ ...(await act(_id)), followUpAfter }, ali)
+      ).rejects.toMatchObject(code('BAD_USER_INPUT'));
+    }
+    expect((await completeFollowUp(await act(_id), ali)).state).toBe('closed');
+    const [entry] = (await getTimeline(_id)).slice(-1);
+    expect(entry).toMatchObject({ actionType: 'follow-up-done' });
+    expect(entry.note).toBeUndefined();
   });
 });
 
 describe('when the caller follows up', () => {
-  it('a pending followup waits for a response, and a closed one only when a call is logged', async () => {
+  it('a pending followup waits for a response, and a closed one is refused', async () => {
     const { _id } = await pendingFollowUp();
     const conversation = await recordCallerFollowUp(
       { conversationId: _id, text: 'One more thing' },
@@ -227,15 +231,10 @@ describe('when the caller follows up', () => {
     await expect(recordCallerFollowUp({ conversationId: _id }, ali)).rejects.toThrow(
       /has been closed/
     );
-    expect((await call())[0]).toMatchObject({ _id, state: 'pending-response' });
-    expect((await kinds(_id)).slice(-6)).toEqual([
-      'caller-followed-up',
-      'received',
-      'closed',
-      'caller-followed-up',
-      'reopened',
-      'received',
-    ]);
+    expect((await kinds(_id)).slice(-3)).toEqual(['caller-followed-up', 'received', 'closed']);
+    // Another call is another conversation.
+    expect((await call())._id).not.toBe(_id);
+    expect((await getConversation(_id)).state).toBe('closed');
   });
 
   it('any other stays as it is, marked until its state changes', async () => {

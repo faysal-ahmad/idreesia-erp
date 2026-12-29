@@ -8,15 +8,16 @@ import { ModuleNames } from 'meteor/idreesia-common/constants';
 import { ConversationState } from 'meteor/idreesia-common/constants/correspondence';
 import { useDynamicBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 
+import { FilesPanel } from '../files';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
 import SubModuleNames from '../submodule-names';
 import { default as paths } from '../submodule-paths';
-import CustomerPanel from './customer-panel';
 import {
   CallerFollowedUpTag,
   durationText,
   FollowUpDate,
-  issueCategoryName,
+  issueCategoryNames,
+  otherReporter,
   PlainText,
   stateName,
   StateTag,
@@ -25,17 +26,19 @@ import { CORRESPONDENCE_CONVERSATION, CORRESPONDENCE_CONVERSATION_TIMELINE } fro
 import { pathToList } from './list-path';
 import OtherConversations from './other-conversations';
 import ConversationActions from './conversation-actions';
-import Timeline from './timeline';
+import PeoplePanels from './people-panels';
+import Timeline, { isProfile, type TimelineEntry } from './timeline';
 
 type Props = RouteComponentProps<{ state?: string; conversationId: string }>;
 
-const ConversationTimeline = ({ conversationId }: { conversationId: string }) => {
+interface ConversationTimelineProps {
+  entries: TimelineEntry[];
+  loading: boolean;
+  error?: Error;
+}
+
+const ConversationTimeline = ({ entries, loading, error }: ConversationTimelineProps) => {
   const timelineRef = useRef<HTMLDivElement>(null);
-  const { data, loading, error } = useQuery(CORRESPONDENCE_CONVERSATION_TIMELINE, {
-    variables: { conversationId },
-    fetchPolicy: 'cache-and-network',
-  });
-  const entries = data?.correspondenceConversationTimeline ?? [];
 
   // Start at the latest entry, and go to a new one when it is added.
   useLayoutEffect(() => {
@@ -45,7 +48,7 @@ const ConversationTimeline = ({ conversationId }: { conversationId: string }) =>
 
   return (
     <div className="correspondence-timeline" ref={timelineRef}>
-      {loading && !data ? <Spin /> : null}
+      {loading ? <Spin /> : null}
       {error ? <Alert type="error" showIcon title={error.message} /> : null}
       <Timeline entries={entries} />
     </div>
@@ -59,12 +62,17 @@ const ConversationTimeline = ({ conversationId }: { conversationId: string }) =>
 const ConversationPage = ({ match, history, location }: Props) => {
   const { state, conversationId } = match.params;
   const client = useApolloClient();
-  const { canEditPeople } = useCorrespondenceAccess();
+  const { canEditPeople, canLogLetters } = useCorrespondenceAccess();
   const { data, loading, error } = useQuery(CORRESPONDENCE_CONVERSATION, {
     variables: { _id: conversationId },
     fetchPolicy: 'cache-and-network',
   });
   const conversation = data?.correspondenceConversationById;
+  const timeline = useQuery(CORRESPONDENCE_CONVERSATION_TIMELINE, {
+    variables: { conversationId },
+    fetchPolicy: 'cache-and-network',
+  });
+  const entries = timeline.data?.correspondenceConversationTimeline ?? [];
 
   useDynamicBreadcrumbs([
     ModuleNames.correspondence,
@@ -98,7 +106,8 @@ const ConversationPage = ({ match, history, location }: Props) => {
     );
   }
 
-  const { customer, informationRequest, followUpAfter } = conversation;
+  const { personWithIssue, informationRequest, followUpAfter } = conversation;
+  const reporter = otherReporter(conversation);
 
   return (
     <div className="correspondence-conversation-page">
@@ -112,12 +121,18 @@ const ConversationPage = ({ match, history, location }: Props) => {
           />
           <div className="correspondence-header-title">
             <div>
-              <strong dir="auto">{issueCategoryName(conversation)}</strong>{' '}
+              <strong dir="auto">{issueCategoryNames(conversation)}</strong>{' '}
               <StateTag value={conversation.state} />
               <CallerFollowedUpTag at={conversation.callerFollowedUpAt} />
             </div>
             <div className="correspondence-meta">
-              {conversation.conversationNumber} · <span dir="auto">{customer?.name}</span>
+              {conversation.conversationNumber} · <bdi>{personWithIssue?.name}</bdi>
+              {reporter ? (
+                <>
+                  {' '}
+                  (reported by <bdi>{reporter.name}</bdi>)
+                </>
+              ) : null}
               {conversation.state === ConversationState.RESPONSE_AVAILABLE && followUpAfter
                 ? ` · Followup required ${durationText(followUpAfter)} after the response is delivered`
                 : null}
@@ -132,9 +147,6 @@ const ConversationPage = ({ match, history, location }: Props) => {
           <ConversationActions
             key={conversation._id}
             conversation={conversation}
-            answeredIds={(customer?.questionnaireAnswers ?? []).map(
-              answer => answer.questionnaireId
-            )}
             onChanged={reload}
             onStateChanged={state ? goToList : reload}
             onFill={() =>
@@ -158,13 +170,28 @@ const ConversationPage = ({ match, history, location }: Props) => {
         ) : null}
         <ConversationTimeline
           key={`timeline-${conversation._id}`}
-          conversationId={conversation._id}
+          entries={entries.filter(entry => !isProfile(entry))}
+          loading={timeline.loading && !timeline.data}
+          error={timeline.error}
         />
       </div>
-      {customer ? (
+      {personWithIssue ? (
         <aside className="correspondence-side">
-          <CustomerPanel customer={customer} canEdit={canEditPeople} />
-          <OtherConversations customerId={customer._id} conversationId={conversation._id} />
+          <PeoplePanels
+            key={`people-${conversation._id}`}
+            conversation={conversation}
+            canEdit={canEditPeople}
+            profiles={entries.filter(isProfile)}
+          />
+          {conversation.hasLetter ? (
+            <FilesPanel
+              key={`files-${conversation._id}`}
+              conversationId={conversation._id}
+              canChange={canLogLetters && conversation.state !== ConversationState.CLOSED}
+              onChanged={reload}
+            />
+          ) : null}
+          <OtherConversations personId={personWithIssue._id} conversationId={conversation._id} />
         </aside>
       ) : null}
     </div>

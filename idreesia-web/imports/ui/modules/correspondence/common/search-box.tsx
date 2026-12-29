@@ -7,11 +7,13 @@ interface SearchBoxProps {
   /** What the list is searched for now. */
   value: string;
   loading: boolean;
+  /** What can be searched for. */
+  placeholder: string;
   onSearch(value: string): void;
 }
 
-/** The search box above the conversations in a state. Searches while typing, after a short pause. */
-const SearchBox = ({ value, loading, onSearch }: SearchBoxProps) => {
+/** The search box above a list. Searches while typing, after a short pause. */
+const SearchBox = ({ value, loading, placeholder, onSearch }: SearchBoxProps) => {
   const [text, setText] = useState(value);
   const searchedFor = useRef(value);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -41,7 +43,7 @@ const SearchBox = ({ value, loading, onSearch }: SearchBoxProps) => {
         aria-label="Search"
         allowClear
         dir="auto"
-        placeholder="Conversation number, person name, phone number or CNIC"
+        placeholder={placeholder}
         style={{ width: 460 }}
         value={text}
         loading={loading}

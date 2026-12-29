@@ -24,8 +24,8 @@ export default {
   Query: {
     correspondenceQuestionnairesToAsk: async (
       _obj: unknown,
-      { issueCategoryIds }: { issueCategoryIds: string[] }
-    ) => getQuestionnairesToAsk(issueCategoryIds),
+      { issueCategoryIds, onBehalf }: { issueCategoryIds: string[]; onBehalf: boolean }
+    ) => getQuestionnairesToAsk(issueCategoryIds, { onBehalf }),
     correspondenceQuestionnaires: async () => listQuestionnaires(),
     correspondenceQuestionnaireById: async (_obj: unknown, { _id }: { _id: string }) =>
       getQuestionnaire(_id),
@@ -34,7 +34,7 @@ export default {
   Mutation: {
     createCorrespondenceQuestionnaire: async (
       _obj: unknown,
-      values: QuestionnaireValues,
+      values: QuestionnaireValues & { type: string },
       { user }: ResolverContext
     ) => createQuestionnaire(values, user),
     updateCorrespondenceQuestionnaire: async (

@@ -26,6 +26,7 @@ export const CORRESPONDENCE_QUESTIONNAIRES: TypedDocumentNode<
   query correspondenceQuestionnaires {
     correspondenceQuestionnaires {
       _id
+      type
       name
       description
       isActive
@@ -45,6 +46,7 @@ export const CORRESPONDENCE_QUESTIONNAIRE_BY_ID: TypedDocumentNode<
   query correspondenceQuestionnaireById($_id: String!) {
     correspondenceQuestionnaireById(_id: $_id) {
       _id
+      type
       name
       description
       isActive
@@ -102,8 +104,8 @@ export const CREATE_CORRESPONDENCE_QUESTIONNAIRE: TypedDocumentNode<
   CreateCorrespondenceQuestionnaireMutation,
   CreateCorrespondenceQuestionnaireMutationVariables
 > = gql`
-  mutation createCorrespondenceQuestionnaire($name: String!, $description: String, $isActive: Boolean!) {
-    createCorrespondenceQuestionnaire(name: $name, description: $description, isActive: $isActive) {
+  mutation createCorrespondenceQuestionnaire($type: String!, $name: String!, $description: String, $isActive: Boolean!) {
+    createCorrespondenceQuestionnaire(type: $type, name: $name, description: $description, isActive: $isActive) {
       _id
     }
   }

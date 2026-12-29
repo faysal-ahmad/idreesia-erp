@@ -9,8 +9,10 @@ import type {
   CloseCorrespondenceConversationMutationVariables,
   CompleteCorrespondenceFollowUpMutation,
   CompleteCorrespondenceFollowUpMutationVariables,
-  CorrespondenceCustomerConversationsQuery,
-  CorrespondenceCustomerConversationsQueryVariables,
+  CorrespondenceActiveConversationsQuery,
+  CorrespondenceActiveConversationsQueryVariables,
+  CorrespondencePersonConversationsQuery,
+  CorrespondencePersonConversationsQueryVariables,
   CorrespondenceQuestionnaireOptionsQuery,
   CorrespondenceQuestionnaireOptionsQueryVariables,
   CorrespondenceRequestedQuestionnairesQuery,
@@ -33,8 +35,6 @@ import type {
   RecordCorrespondenceCallerFollowUpMutationVariables,
   RequestCorrespondenceInformationMutation,
   RequestCorrespondenceInformationMutationVariables,
-  UpdateCorrespondenceCustomerMutation,
-  UpdateCorrespondenceCustomerMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
 
 export const CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
@@ -53,6 +53,7 @@ export const CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
       }
       followUpDate
       version
+      hasLetter
       informationRequest {
         _id
         questionnaires {
@@ -61,11 +62,11 @@ export const CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
         }
         note
       }
-      issueCategory {
+      issueCategories {
         _id
         name
       }
-      customer {
+      personWithIssue {
         _id
         name
         mobileNumber
@@ -73,30 +74,69 @@ export const CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
         cnicNumber
         city
         country
-        questionnaireAnswers {
-          questionnaireId
-          text
-          answeredAt
-        }
+      }
+      personReporting {
+        _id
+        name
+        mobileNumber
+        landlineNumber
+        cnicNumber
+        city
+        country
+      }
+      relationship {
+        relationship
+        description
       }
     }
   }
 `;
 
-export const CORRESPONDENCE_CUSTOMER_CONVERSATIONS: TypedDocumentNode<
-  CorrespondenceCustomerConversationsQuery,
-  CorrespondenceCustomerConversationsQueryVariables
+export const CORRESPONDENCE_PERSON_CONVERSATIONS: TypedDocumentNode<
+  CorrespondencePersonConversationsQuery,
+  CorrespondencePersonConversationsQueryVariables
 > = gql`
-  query correspondenceCustomerConversations($customerId: String!) {
-    correspondenceCustomerConversations(customerId: $customerId) {
+  query correspondencePersonConversations($personId: String!) {
+    correspondencePersonConversations(personId: $personId) {
       _id
       conversationNumber
       state
       startedAt
       lastActivityAt
       callerFollowedUpAt
-      issueCategoryId
-      issueCategory {
+      personWithIssue {
+        _id
+        name
+      }
+      personReporting {
+        _id
+        name
+      }
+      issueCategories {
+        _id
+        name
+      }
+    }
+  }
+`;
+
+export const CORRESPONDENCE_ACTIVE_CONVERSATIONS: TypedDocumentNode<
+  CorrespondenceActiveConversationsQuery,
+  CorrespondenceActiveConversationsQueryVariables
+> = gql`
+  query correspondenceActiveConversations($personWithIssueId: String!) {
+    correspondenceActiveConversations(personWithIssueId: $personWithIssueId) {
+      _id
+      conversationNumber
+      state
+      lastActivityAt
+      personReportingId
+      personWithIssueId
+      personReporting {
+        _id
+        name
+      }
+      issueCategories {
         _id
         name
       }
@@ -119,14 +159,17 @@ export const PAGED_CORRESPONDENCE_CONVERSATIONS: TypedDocumentNode<
         lastActivityAt
         callerFollowedUpAt
         followUpDate
-        otherConversationCount
-        customer {
+        personWithIssue {
           _id
           name
           mobileNumber
           landlineNumber
         }
-        issueCategory {
+        personReporting {
+          _id
+          name
+        }
+        issueCategories {
           _id
           name
         }
@@ -153,13 +196,17 @@ export const PAGED_CORRESPONDENCE_CONVERSATIONS_IN_STATE: TypedDocumentNode<
         lastActivityAt
         callerFollowedUpAt
         followUpDate
-        customer {
+        personWithIssue {
           _id
           name
           mobileNumber
           landlineNumber
         }
-        issueCategory {
+        personReporting {
+          _id
+          name
+        }
+        issueCategories {
           _id
           name
         }
@@ -172,14 +219,8 @@ export const RECORD_CORRESPONDENCE_CALLER_FOLLOW_UP: TypedDocumentNode<
   RecordCorrespondenceCallerFollowUpMutation,
   RecordCorrespondenceCallerFollowUpMutationVariables
 > = gql`
-  mutation recordCorrespondenceCallerFollowUp(
-    $conversationId: String!
-    $text: String
-  ) {
-    recordCorrespondenceCallerFollowUp(
-      conversationId: $conversationId
-      text: $text
-    )
+  mutation recordCorrespondenceCallerFollowUp($conversationId: String!, $text: String) {
+    recordCorrespondenceCallerFollowUp(conversationId: $conversationId, text: $text)
   }
 `;
 
@@ -187,14 +228,8 @@ export const ADD_CORRESPONDENCE_NOTES: TypedDocumentNode<
   AddCorrespondenceNotesMutation,
   AddCorrespondenceNotesMutationVariables
 > = gql`
-  mutation addCorrespondenceNotes(
-    $conversationId: String!
-    $notes: String!
-  ) {
-    addCorrespondenceNotes(
-      conversationId: $conversationId
-      notes: $notes
-    )
+  mutation addCorrespondenceNotes($conversationId: String!, $notes: String!) {
+    addCorrespondenceNotes(conversationId: $conversationId, notes: $notes)
   }
 `;
 
@@ -221,16 +256,8 @@ export const DELIVER_CORRESPONDENCE_RESPONSE: TypedDocumentNode<
   DeliverCorrespondenceResponseMutation,
   DeliverCorrespondenceResponseMutationVariables
 > = gql`
-  mutation deliverCorrespondenceResponse(
-    $conversationId: String!
-    $note: String
-    $version: Int!
-  ) {
-    deliverCorrespondenceResponse(
-      conversationId: $conversationId
-      note: $note
-      version: $version
-    )
+  mutation deliverCorrespondenceResponse($conversationId: String!, $note: String, $version: Int!) {
+    deliverCorrespondenceResponse(conversationId: $conversationId, note: $note, version: $version)
   }
 `;
 
@@ -240,14 +267,14 @@ export const COMPLETE_CORRESPONDENCE_FOLLOW_UP: TypedDocumentNode<
 > = gql`
   mutation completeCorrespondenceFollowUp(
     $conversationId: String!
-    $note: String!
-    $nextDate: String
+    $note: String
+    $followUpAfter: CorrespondenceFollowUpAfterInput
     $version: Int!
   ) {
     completeCorrespondenceFollowUp(
       conversationId: $conversationId
       note: $note
-      nextDate: $nextDate
+      followUpAfter: $followUpAfter
       version: $version
     )
   }
@@ -272,52 +299,20 @@ export const CORRESPONDENCE_CONVERSATION_TIMELINE: TypedDocumentNode<
       note
       fromState
       toState
-      categoryName
+      categoryNames
       source
+      personReportingName
+      questionnaireName
+      questionnaireType
+      aboutPersonName
+      answeredAt
+      fileName
       questionnaireNames
       followUpAfter {
         count
         unit
       }
       followUpDate
-    }
-  }
-`;
-
-export const UPDATE_CORRESPONDENCE_CUSTOMER: TypedDocumentNode<
-  UpdateCorrespondenceCustomerMutation,
-  UpdateCorrespondenceCustomerMutationVariables
-> = gql`
-  mutation updateCorrespondenceCustomer(
-    $_id: String!
-    $name: String!
-    $mobileNumber: String
-    $landlineNumber: String
-    $cnicNumber: String
-    $city: String
-    $country: String
-  ) {
-    updateCorrespondenceCustomer(
-      _id: $_id
-      name: $name
-      mobileNumber: $mobileNumber
-      landlineNumber: $landlineNumber
-      cnicNumber: $cnicNumber
-      city: $city
-      country: $country
-    ) {
-      _id
-      name
-      mobileNumber
-      landlineNumber
-      cnicNumber
-      city
-      country
-      questionnaireAnswers {
-        questionnaireId
-        text
-        answeredAt
-      }
     }
   }
 `;
@@ -386,12 +381,12 @@ export const PROVIDE_CORRESPONDENCE_INFORMATION: TypedDocumentNode<
   mutation provideCorrespondenceInformation(
     $conversationId: String!
     $requestId: String!
-    $answers: [CorrespondenceQuestionnaireAnswerInput!]!
+    $questionnaires: [CorrespondenceFilledQuestionnaireInput!]!
   ) {
     provideCorrespondenceInformation(
       conversationId: $conversationId
       requestId: $requestId
-      answers: $answers
+      questionnaires: $questionnaires
     )
   }
 `;
@@ -422,10 +417,6 @@ export const CLOSE_CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
     $note: String
     $version: Int!
   ) {
-    closeCorrespondenceConversation(
-      conversationId: $conversationId
-      note: $note
-      version: $version
-    )
+    closeCorrespondenceConversation(conversationId: $conversationId, note: $note, version: $version)
   }
 `;

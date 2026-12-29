@@ -23,8 +23,8 @@ const newCategory = async (name: string) =>
 const add = async (name: string, values: Partial<LibraryResponseValues> = {}) =>
   (await createLibraryResponse({ name, text: `**${name}**`, isActive: true, ...values }, ali))
     ._id as string;
-const offered = async (issueCategoryId?: string) =>
-  (await listLibraryResponsesToUse(issueCategoryId)).map(response => response.name);
+const offered = async (...issueCategoryIds: string[]) =>
+  (await listLibraryResponsesToUse(issueCategoryIds)).map(response => response.name);
 
 beforeEach(async () => {
   cards = await newCategory('Cards');
@@ -50,6 +50,7 @@ describe('a library response', () => {
     await add('Old', { isActive: false });
     expect(await offered(cards)).toEqual(['Ready', 'Anyone']);
     expect(await offered(donations)).toEqual(['Thanks', 'Anyone']);
+    expect(await offered(cards, donations)).toEqual(['Ready', 'Thanks', 'Anyone']);
     // A conversation started from a letter has no category.
     expect(await offered()).toEqual(['Anyone']);
   });

@@ -497,24 +497,48 @@ erDiagram
 
 ## Correspondence
 
+Within this module `personId` means a record in `correspondence-people`, not in `common-people`. The two aren't linked.
+
 ```mermaid
 erDiagram
-  CORRESPONDENCE_CUSTOMERS ||--o{ CORRESPONDENCE_CONVERSATIONS : "customerId (one per issue category)"
-  CORRESPONDENCE_ISSUE_CATEGORIES ||--o{ CORRESPONDENCE_CONVERSATIONS : "issueCategoryId"
+  CORRESPONDENCE_PEOPLE ||--o{ CORRESPONDENCE_CONVERSATIONS : "personWithIssueId, personReportingId"
+  CORRESPONDENCE_PEOPLE ||--o{ CORRESPONDENCE_RELATIONSHIPS : "personId, relatedPersonId"
+  CORRESPONDENCE_PEOPLE ||--o{ CORRESPONDENCE_FILLED_QUESTIONNAIRES : "personId"
+  CORRESPONDENCE_QUESTIONNAIRES ||--o{ CORRESPONDENCE_FILLED_QUESTIONNAIRES : "questionnaireId"
+  CORRESPONDENCE_CONVERSATIONS ||--o{ CORRESPONDENCE_FILLED_QUESTIONNAIRES : "conversationId"
+  CORRESPONDENCE_ISSUE_CATEGORIES }o--o{ CORRESPONDENCE_CONVERSATIONS : "issueCategoryIds"
   CORRESPONDENCE_QUESTIONNAIRES }o--o{ CORRESPONDENCE_ISSUE_CATEGORIES : "questionnaireIds"
   CORRESPONDENCE_ISSUE_CATEGORIES |o--o{ CORRESPONDENCE_LIBRARY_RESPONSES : "issueCategoryId (optional)"
   CORRESPONDENCE_CONVERSATIONS ||--|{ CORRESPONDENCE_ENTRIES : "conversationId"
 
-  CORRESPONDENCE_CUSTOMERS {
+  CORRESPONDENCE_PEOPLE {
     string _id PK
     string name
     string mobileNumber
     string landlineNumber
     string cnicNumber UK
-    array questionnaireAnswers
+  }
+  CORRESPONDENCE_RELATIONSHIPS {
+    string _id PK
+    string personId FK
+    string relatedPersonId FK
+    string relationship
+    string description
+  }
+  CORRESPONDENCE_FILLED_QUESTIONNAIRES {
+    string _id PK
+    string personId FK
+    string questionnaireId FK
+    string questionnaireName
+    string text
+    array answers
+    string conversationId FK
+    date answeredAt
+    string answeredBy FK
   }
   CORRESPONDENCE_QUESTIONNAIRES {
     string _id PK
+    string type
     string name UK
     bool isActive
     array activeQuestions
@@ -531,8 +555,9 @@ erDiagram
   CORRESPONDENCE_CONVERSATIONS {
     string _id PK
     string conversationNumber UK
-    string customerId FK
-    string issueCategoryId FK
+    string personWithIssueId FK
+    string personReportingId FK
+    array issueCategoryIds
     string state
     date followUpDate
     object informationRequest
@@ -598,7 +623,9 @@ erDiagram
 | Correspondence | `correspondence-issue-categories` | `CorrespondenceIssueCategories` |
 | Correspondence | `correspondence-questionnaires` | `CorrespondenceQuestionnaires` |
 | Correspondence | `correspondence-library-responses` | `CorrespondenceLibraryResponses` |
-| Correspondence | `correspondence-customers` | `CorrespondenceCustomers` |
+| Correspondence | `correspondence-people` | `CorrespondencePeople` |
+| Correspondence | `correspondence-relationships` | `CorrespondenceRelationships` |
+| Correspondence | `correspondence-filled-questionnaires` | `CorrespondenceFilledQuestionnaires` |
 | Correspondence | `correspondence-conversations` | `CorrespondenceConversations` |
 | Correspondence | `correspondence-entries` | `CorrespondenceEntries` |
 | Correspondence | `correspondence-counters` | `CorrespondenceCounters` |

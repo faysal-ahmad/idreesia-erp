@@ -3,7 +3,10 @@ import { useQuery } from '@apollo/client/react';
 import { ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined } from '@ant-design/icons';
 import { Button, Select, Space, Tag } from 'antd';
 
-import { MAX_CATEGORY_QUESTIONNAIRES } from 'meteor/idreesia-common/constants/correspondence';
+import {
+  MAX_CATEGORY_QUESTIONNAIRES,
+  QuestionnaireType,
+} from 'meteor/idreesia-common/constants/correspondence';
 
 import { CORRESPONDENCE_QUESTIONNAIRES } from '../questionnaires/gql';
 
@@ -13,7 +16,7 @@ interface Props {
   onChange?: (value: string[]) => void;
 }
 
-/** Picks questionnaires and puts them in order. */
+/** Picks issue questionnaires and puts them in order. */
 const QuestionnairesInput = ({ value = [], onChange }: Props) => {
   const { data, loading } = useQuery(CORRESPONDENCE_QUESTIONNAIRES, {
     fetchPolicy: 'cache-and-network',
@@ -73,7 +76,7 @@ const QuestionnairesInput = ({ value = [], onChange }: Props) => {
             if (_id) onChange?.([...value, _id]);
           }}
           options={questionnaires
-            .filter(item => !value.includes(item._id))
+            .filter(item => item.type === QuestionnaireType.ISSUE && !value.includes(item._id))
             .map(item => ({
               value: item._id,
               label: item.isActive ? item.name : `${item.name} (inactive)`,

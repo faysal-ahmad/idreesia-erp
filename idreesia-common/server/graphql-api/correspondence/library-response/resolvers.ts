@@ -29,8 +29,8 @@ export default {
       getLibraryResponse(_id),
     correspondenceLibraryResponsesToUse: async (
       _obj: unknown,
-      { issueCategoryId }: { issueCategoryId?: string | null }
-    ) => listLibraryResponsesToUse(issueCategoryId),
+      { issueCategoryIds }: { issueCategoryIds: string[] }
+    ) => listLibraryResponsesToUse(issueCategoryIds),
   },
 
   Mutation: {

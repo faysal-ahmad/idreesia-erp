@@ -31,6 +31,7 @@ import { formatMobileNumber } from 'meteor/idreesia-common/utilities/mobile-numb
 import useListScrollY from '/imports/ui/modules/security/security-server/common/use-list-scroll-y';
 
 import { CORRESPONDENCE_ISSUE_CATEGORIES } from '../common/gql';
+import SearchBox from '../common/search-box';
 import SubModuleNames from '../submodule-names';
 import { default as paths } from '../submodule-paths';
 import {
@@ -43,9 +44,10 @@ import {
 } from './date-params';
 import {
   CallerFollowedUpTag,
+  ConversationPerson,
   FollowUpDate,
   formatDateTime,
-  issueCategoryName,
+  issueCategoryNames,
   stateName,
   StateTag,
 } from './display';
@@ -53,15 +55,10 @@ import {
   PAGED_CORRESPONDENCE_CONVERSATIONS,
   PAGED_CORRESPONDENCE_CONVERSATIONS_IN_STATE,
 } from './gql';
-import PersonConversationsPanel from './person-conversations-panel';
-import SearchBox from './search-box';
 
-type AnyConversation = NonNullable<
+type ConversationRow = NonNullable<
   NonNullable<PagedCorrespondenceConversationsQuery['pagedCorrespondenceConversations']>['data']
 >[number];
-// The count is only there on All Conversations.
-type ConversationRow = Omit<AnyConversation, 'otherConversationCount'> &
-  Partial<Pick<AnyConversation, 'otherConversationCount'>>;
 
 interface FilterFormValues {
   searchText?: string;
@@ -113,8 +110,6 @@ const ConversationsList = ({
   const { containerRef, scrollY } = useListScrollY();
   const [filterForm] = Form.useForm<FilterFormValues>();
   const [filterOpen, setFilterOpen] = useState(false);
-  // Reloading also reloads what is under the expanded rows.
-  const [reloadCount, setReloadCount] = useState(0);
   const { queryParams, setPageParams } = useQueryParams({
     history,
     location,
@@ -235,43 +230,43 @@ const ConversationsList = ({
     history.replace(`${pathname}?${params.toString()}`);
   };
 
-  const conversationColumn = {
-    title: 'Conversation',
-    key: 'conversationNumber',
-    width: 150,
-    render: (_t: unknown, record: ConversationRow) => (
-      <Link
-        to={{
-          pathname: paths.conversationPath(record._id, state),
-          state: { listSearch: location.search },
-        }}
-      >
-        {record.conversationNumber}
-      </Link>
-    ),
-  };
-  const personColumn = {
-    title: 'Person',
-    key: 'customer',
-    render: (_t: unknown, record: ConversationRow) => (
-      <span dir="auto">{record.customer?.name}</span>
-    ),
-  };
   const columns = [
-    ...(state ? [conversationColumn, personColumn] : [personColumn, conversationColumn]),
+    {
+      title: 'Conversation',
+      key: 'conversationNumber',
+      width: 150,
+      render: (_t: unknown, record: ConversationRow) => (
+        <Link
+          to={{
+            pathname: paths.conversationPath(record._id, state),
+            state: { listSearch: location.search },
+          }}
+        >
+          {record.conversationNumber}
+        </Link>
+      ),
+    },
+    {
+      title: 'Person',
+      key: 'person',
+      render: (_t: unknown, record: ConversationRow) => (
+        <ConversationPerson conversation={record} />
+      ),
+    },
     {
       title: 'Phone Number',
       key: 'phoneNumber',
       width: 150,
       render: (_t: unknown, record: ConversationRow) =>
-        formatMobileNumber(record.customer?.mobileNumber) || record.customer?.landlineNumber,
+        formatMobileNumber(record.personWithIssue?.mobileNumber) ||
+        record.personWithIssue?.landlineNumber,
     },
     {
-      title: 'Issue Category',
-      key: 'issueCategory',
+      title: 'Issue Categories',
+      key: 'issueCategories',
       render: (_t: unknown, record: ConversationRow) => (
         <Space size={[4, 4]} wrap>
-          <span dir="auto">{issueCategoryName(record)}</span>
+          <span dir="auto">{issueCategoryNames(record)}</span>
           <CallerFollowedUpTag at={record.callerFollowedUpAt} />
         </Space>
       ),
@@ -322,7 +317,7 @@ const ConversationsList = ({
         <Form.Item
           name="searchText"
           label="Search"
-          extra="Conversation number, person name, phone number, CNIC or message text"
+          extra="Conversation number, person name, phone number or CNIC"
           {...formItemLayout}
         >
           <Input allowClear dir="auto" />
@@ -364,7 +359,6 @@ const ConversationsList = ({
   );
 
   const handleReload = async () => {
-    setReloadCount(count => count + 1);
     await refetch();
     message.success('Data Reloaded', 2);
   };
@@ -372,7 +366,12 @@ const ConversationsList = ({
   const getTableHeader = () => (
     <div className="list-table-header">
       {state ? (
-        <SearchBox value={searchText} loading={loading} onSearch={handleSearch} />
+        <SearchBox
+          value={searchText}
+          loading={loading}
+          placeholder="Conversation number, person name, phone number or CNIC"
+          onSearch={handleSearch}
+        />
       ) : (
         <div />
       )}
@@ -438,23 +437,6 @@ const ConversationsList = ({
           tableLayout="fixed"
           pagination={false}
           scroll={{ y: scrollY }}
-          expandable={
-            state
-              ? undefined
-              : {
-                  expandedRowRender: (record: ConversationRow) =>
-                    record.customer ? (
-                      <PersonConversationsPanel
-                        key={reloadCount}
-                        customerId={record.customer._id}
-                        conversationId={record._id}
-                        listSearch={location.search}
-                      />
-                    ) : null,
-                  rowExpandable: (record: ConversationRow) =>
-                    (record.otherConversationCount ?? 0) > 0,
-                }
-          }
           locale={{ emptyText: 'No conversations' }}
           footer={() => (
             <Pagination

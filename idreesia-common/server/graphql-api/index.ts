@@ -196,10 +196,12 @@ import CorrespondenceQuestionnaireSchema from './correspondence/questionnaire/qu
 import CorrespondenceQuestionnaireResolvers from './correspondence/questionnaire/resolvers';
 import CorrespondenceLibraryResponseSchema from './correspondence/library-response/library-response';
 import CorrespondenceLibraryResponseResolvers from './correspondence/library-response/resolvers';
-import CorrespondenceCustomerSchema from './correspondence/customer/customer';
-import CorrespondenceCustomerResolvers from './correspondence/customer/resolvers';
+import CorrespondencePersonSchema from './correspondence/person/person';
+import CorrespondencePersonResolvers from './correspondence/person/resolvers';
 import CorrespondenceConversationSchema from './correspondence/conversation/conversation';
 import CorrespondenceConversationResolvers from './correspondence/conversation/resolvers';
+import CorrespondenceFileSchema from './correspondence/file/file';
+import CorrespondenceFileResolvers from './correspondence/file/resolvers';
 import CorrespondencePermissionSchema from './correspondence/permission/permission';
 import CorrespondencePermissionResolvers from './correspondence/permission/resolvers';
 import CorrespondenceUserGroupSchema from './correspondence/user-group/user-group';
@@ -496,8 +498,9 @@ const typeDefs = [
   CorrespondenceIssueCategorySchema,
   CorrespondenceQuestionnaireSchema,
   CorrespondenceLibraryResponseSchema,
-  CorrespondenceCustomerSchema,
+  CorrespondencePersonSchema,
   CorrespondenceConversationSchema,
+  CorrespondenceFileSchema,
   CorrespondencePermissionSchema,
   CorrespondenceUserGroupSchema,
 
@@ -670,8 +673,9 @@ const resolvers = merge(
   CorrespondenceIssueCategoryResolvers,
   CorrespondenceQuestionnaireResolvers,
   CorrespondenceLibraryResponseResolvers,
-  CorrespondenceCustomerResolvers,
+  CorrespondencePersonResolvers,
   CorrespondenceConversationResolvers,
+  CorrespondenceFileResolvers,
   CorrespondencePermissionResolvers,
   CorrespondenceUserGroupResolvers,
 

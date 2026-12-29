@@ -10,7 +10,7 @@ import {
 } from './common';
 import {
   correspondenceConversationCountsDataLoader,
-  correspondenceCustomersDataLoader,
+  correspondencePeopleDataLoader,
   correspondenceIssueCategoriesDataLoader,
 } from './correspondence';
 import {
@@ -72,7 +72,7 @@ export function getDataLoaders() {
     },
     correspondence: {
       conversationCounts: correspondenceConversationCountsDataLoader(),
-      customers: correspondenceCustomersDataLoader(),
+      people: correspondencePeopleDataLoader(),
       issueCategories: correspondenceIssueCategoriesDataLoader(),
     },
     hr: {

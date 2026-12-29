@@ -3,16 +3,26 @@ import type { TypedDocumentNode } from '@apollo/client';
 import type {
   CorrespondenceCitiesQuery,
   CorrespondenceCitiesQueryVariables,
-  CorrespondenceCustomerLookupQuery,
-  CorrespondenceCustomerLookupQueryVariables,
+  CorrespondencePersonLookupQuery,
+  CorrespondencePersonLookupQueryVariables,
+  CorrespondenceFilledQuestionnairesQuery,
+  CorrespondenceFilledQuestionnairesQueryVariables,
   CorrespondenceIssueCategoriesQuery,
   CorrespondenceIssueCategoriesQueryVariables,
   CorrespondenceLibraryResponsesToUseQuery,
   CorrespondenceLibraryResponsesToUseQueryVariables,
   CorrespondenceQuestionnairesToAskQuery,
   CorrespondenceQuestionnairesToAskQueryVariables,
-  CreateCorrespondenceCustomerMutation,
-  CreateCorrespondenceCustomerMutationVariables,
+  CorrespondenceRelationshipsQuery,
+  CorrespondenceRelationshipsQueryVariables,
+  CreateCorrespondencePersonMutation,
+  CreateCorrespondencePersonMutationVariables,
+  RemoveCorrespondenceRelationshipMutation,
+  RemoveCorrespondenceRelationshipMutationVariables,
+  SetCorrespondenceRelationshipMutation,
+  SetCorrespondenceRelationshipMutationVariables,
+  UpdateCorrespondencePersonMutation,
+  UpdateCorrespondencePersonMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
 
 export const CORRESPONDENCE_ISSUE_CATEGORIES: TypedDocumentNode<
@@ -32,8 +42,8 @@ export const CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE: TypedDocumentNode<
   CorrespondenceLibraryResponsesToUseQuery,
   CorrespondenceLibraryResponsesToUseQueryVariables
 > = gql`
-  query correspondenceLibraryResponsesToUse($issueCategoryId: String) {
-    correspondenceLibraryResponsesToUse(issueCategoryId: $issueCategoryId) {
+  query correspondenceLibraryResponsesToUse($issueCategoryIds: [String!]!) {
+    correspondenceLibraryResponsesToUse(issueCategoryIds: $issueCategoryIds) {
       _id
       name
       text
@@ -60,9 +70,11 @@ export const CORRESPONDENCE_QUESTIONNAIRES_TO_ASK: TypedDocumentNode<
   CorrespondenceQuestionnairesToAskQuery,
   CorrespondenceQuestionnairesToAskQueryVariables
 > = gql`
-  query correspondenceQuestionnairesToAsk($issueCategoryIds: [String!]!) {
-    correspondenceQuestionnairesToAsk(issueCategoryIds: $issueCategoryIds) {
+  query correspondenceQuestionnairesToAsk($issueCategoryIds: [String!]!, $onBehalf: Boolean!) {
+    correspondenceQuestionnairesToAsk(issueCategoryIds: $issueCategoryIds, onBehalf: $onBehalf) {
       _id
+      type
+      isAboutReporter
       name
       questions {
         _id
@@ -82,16 +94,16 @@ export const CORRESPONDENCE_QUESTIONNAIRES_TO_ASK: TypedDocumentNode<
   }
 `;
 
-export const CORRESPONDENCE_CUSTOMER_LOOKUP: TypedDocumentNode<
-  CorrespondenceCustomerLookupQuery,
-  CorrespondenceCustomerLookupQueryVariables
+export const CORRESPONDENCE_PERSON_LOOKUP: TypedDocumentNode<
+  CorrespondencePersonLookupQuery,
+  CorrespondencePersonLookupQueryVariables
 > = gql`
-  query correspondenceCustomerLookup(
+  query correspondencePersonLookup(
     $mobileNumber: String
     $cnicNumber: String
     $landlineNumber: String
   ) {
-    correspondenceCustomerLookup(
+    correspondencePersonLookup(
       mobileNumber: $mobileNumber
       cnicNumber: $cnicNumber
       landlineNumber: $landlineNumber
@@ -103,20 +115,15 @@ export const CORRESPONDENCE_CUSTOMER_LOOKUP: TypedDocumentNode<
       cnicNumber
       city
       country
-      questionnaireAnswers {
-        questionnaireId
-        text
-        answeredAt
-      }
     }
   }
 `;
 
-export const CREATE_CORRESPONDENCE_CUSTOMER: TypedDocumentNode<
-  CreateCorrespondenceCustomerMutation,
-  CreateCorrespondenceCustomerMutationVariables
+export const CREATE_CORRESPONDENCE_PERSON: TypedDocumentNode<
+  CreateCorrespondencePersonMutation,
+  CreateCorrespondencePersonMutationVariables
 > = gql`
-  mutation createCorrespondenceCustomer(
+  mutation createCorrespondencePerson(
     $name: String!
     $mobileNumber: String
     $landlineNumber: String
@@ -124,7 +131,7 @@ export const CREATE_CORRESPONDENCE_CUSTOMER: TypedDocumentNode<
     $city: String
     $country: String
   ) {
-    createCorrespondenceCustomer(
+    createCorrespondencePerson(
       name: $name
       mobileNumber: $mobileNumber
       landlineNumber: $landlineNumber
@@ -139,11 +146,119 @@ export const CREATE_CORRESPONDENCE_CUSTOMER: TypedDocumentNode<
       cnicNumber
       city
       country
-      questionnaireAnswers {
-        questionnaireId
-        text
-        answeredAt
+    }
+  }
+`;
+
+export const UPDATE_CORRESPONDENCE_PERSON: TypedDocumentNode<
+  UpdateCorrespondencePersonMutation,
+  UpdateCorrespondencePersonMutationVariables
+> = gql`
+  mutation updateCorrespondencePerson(
+    $_id: String!
+    $name: String!
+    $mobileNumber: String
+    $landlineNumber: String
+    $cnicNumber: String
+    $city: String
+    $country: String
+  ) {
+    updateCorrespondencePerson(
+      _id: $_id
+      name: $name
+      mobileNumber: $mobileNumber
+      landlineNumber: $landlineNumber
+      cnicNumber: $cnicNumber
+      city: $city
+      country: $country
+    ) {
+      _id
+      name
+      mobileNumber
+      landlineNumber
+      cnicNumber
+      city
+      country
+    }
+  }
+`;
+
+export const CORRESPONDENCE_FILLED_QUESTIONNAIRES: TypedDocumentNode<
+  CorrespondenceFilledQuestionnairesQuery,
+  CorrespondenceFilledQuestionnairesQueryVariables
+> = gql`
+  query correspondenceFilledQuestionnaires($personId: String!) {
+    correspondenceFilledQuestionnaires(personId: $personId) {
+      _id
+      questionnaireId
+      questionnaireName
+      text
+      answers {
+        questionId
+        type
+        value
+      }
+      conversationId
+      conversationNumber
+      answeredAt
+      answeredByName
+    }
+  }
+`;
+
+/** Read it with fetchPolicy "no-cache": each has the same _id from the side of either person. */
+export const CORRESPONDENCE_RELATIONSHIPS: TypedDocumentNode<
+  CorrespondenceRelationshipsQuery,
+  CorrespondenceRelationshipsQueryVariables
+> = gql`
+  query correspondenceRelationships($personId: String!) {
+    correspondenceRelationships(personId: $personId) {
+      _id
+      relationship
+      description
+      relatedPersonId
+      relatedPerson {
+        _id
+        name
+        mobileNumber
+        landlineNumber
+        cnicNumber
+        city
+        country
       }
     }
+  }
+`;
+
+// Without the _id, as it is the same from the side of either person, and Apollo's cache
+// would mix the two.
+export const SET_CORRESPONDENCE_RELATIONSHIP: TypedDocumentNode<
+  SetCorrespondenceRelationshipMutation,
+  SetCorrespondenceRelationshipMutationVariables
+> = gql`
+  mutation setCorrespondenceRelationship(
+    $personId: String!
+    $relatedPersonId: String!
+    $relationship: String!
+    $description: String
+  ) {
+    setCorrespondenceRelationship(
+      personId: $personId
+      relatedPersonId: $relatedPersonId
+      relationship: $relationship
+      description: $description
+    ) {
+      relationship
+      description
+    }
+  }
+`;
+
+export const REMOVE_CORRESPONDENCE_RELATIONSHIP: TypedDocumentNode<
+  RemoveCorrespondenceRelationshipMutation,
+  RemoveCorrespondenceRelationshipMutationVariables
+> = gql`
+  mutation removeCorrespondenceRelationship($_id: String!) {
+    removeCorrespondenceRelationship(_id: $_id)
   }
 `;

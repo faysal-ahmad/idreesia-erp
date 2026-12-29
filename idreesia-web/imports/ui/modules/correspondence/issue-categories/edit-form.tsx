@@ -19,9 +19,13 @@ import {
   MANAGED_CORRESPONDENCE_ISSUE_CATEGORIES,
   UPDATE_CORRESPONDENCE_ISSUE_CATEGORY,
 } from './gql';
+import ProfileQuestionnairesFields, {
+  profileQuestionnairesOf,
+  type ProfileQuestionnairesValues,
+} from './profile-questionnaires-fields';
 import QuestionnairesInput from './questionnaires-input';
 
-interface FormValues {
+interface FormValues extends ProfileQuestionnairesValues {
   name: string;
   description?: string;
   isActive: boolean;
@@ -74,6 +78,7 @@ const IssueCategoryEditForm = ({ match, history }: Props) => {
         description: values.description || null,
         isActive: values.isActive,
         questionnaireIds: values.questionnaireIds,
+        ...profileQuestionnairesOf(values),
       },
     })
       .then(() => {
@@ -117,7 +122,7 @@ const IssueCategoryEditForm = ({ match, history }: Props) => {
           </Form.Item>
           <Form.Item
             name="questionnaireIds"
-            label="Questionnaires"
+            label="Issue Questionnaires"
             initialValue={(category.questionnaires ?? []).map(item => item._id)}
             extra="Agents ask them in this order. Without any, they type the message themselves."
             labelCol={{ span: 6 }}
@@ -125,6 +130,10 @@ const IssueCategoryEditForm = ({ match, history }: Props) => {
           >
             <QuestionnairesInput />
           </Form.Item>
+          <ProfileQuestionnairesFields
+            layout={{ labelCol: { span: 6 }, wrapperCol: { span: 14 } }}
+            initialValues={category}
+          />
         </ConfigProvider>
         <FormButtonsSaveCancel
           handleCancel={() => history.push(paths.issueCategoriesPath)}

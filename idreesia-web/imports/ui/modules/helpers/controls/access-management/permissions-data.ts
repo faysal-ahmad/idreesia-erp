@@ -612,7 +612,7 @@ export const CorrespondencePermissionsData: PermissionNode = {
           key: PermissionConstants.CORRESPONDENCE_CORRESPOND_WITH_CALLERS,
         },
         {
-          title: 'Transcribe Letters',
+          title: 'Log Letters',
           key: PermissionConstants.CORRESPONDENCE_TRANSCRIBE_LETTERS,
         },
         {

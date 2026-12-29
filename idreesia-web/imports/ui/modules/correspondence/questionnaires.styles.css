@@ -14,15 +14,23 @@
   margin-bottom: 20px;
 }
 
-.correspondence-new-person {
-  max-width: 360px;
+.correspondence-new-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
   margin-bottom: 16px;
+}
+
+.correspondence-new-people .correspondence-panel {
+  flex: 0 1 360px;
   border: 1px solid #d0d5dd;
   border-radius: 8px;
 }
 
-.correspondence-new-person .correspondence-panel {
-  border-bottom: 0;
+.correspondence-people-heading {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: #344054;
 }
 
 .correspondence-person-form {
@@ -49,12 +57,21 @@
   color: #667085;
 }
 
+.correspondence-letter-details {
+  max-width: 600px;
+}
+
 .correspondence-new-footer {
   display: flex;
   justify-content: space-between;
   margin-top: 24px;
   padding-top: 12px;
   border-top: 1px solid #d0d5dd;
+}
+
+/* Cancel stays on the right when it is the only button. */
+.correspondence-new-footer > :only-child {
+  margin-inline-start: auto;
 }
 
 /* The shared mobile and CNIC inputs are plain inputs, without antd's look. */
@@ -131,6 +148,7 @@
 
 .correspondence-earlier-answers {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -205,4 +223,12 @@
     border-left: 0;
     border-top: 1px solid #d0d5dd;
   }
+}
+
+/* The profile questionnaires of an issue category */
+.correspondence-category-heading {
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #344054;
 }

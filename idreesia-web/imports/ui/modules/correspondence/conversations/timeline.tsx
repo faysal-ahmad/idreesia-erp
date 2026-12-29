@@ -6,6 +6,7 @@ import {
   ConversationEntryKind,
   ConversationSource,
   MessageDirection,
+  QuestionnaireType,
 } from 'meteor/idreesia-common/constants/correspondence';
 import type { CorrespondenceConversationTimelineQuery } from 'meteor/idreesia-common/types/client-operations';
 
@@ -24,6 +25,10 @@ export type TimelineEntry = NonNullable<
   CorrespondenceConversationTimelineQuery['correspondenceConversationTimeline']
 >[number];
 
+/** The answers to a profile questionnaire. Shown with the person, not on the timeline. */
+export const isProfile = (entry: TimelineEntry) =>
+  entry.questionnaireType === QuestionnaireType.PROFILE;
+
 // Up to this long after it was received or sent, a message was simply recorded
 // at the time, so only one time is shown.
 const RECORDED_LATE_MS = 10 * 60 * 1000;
@@ -37,18 +42,21 @@ const describeAction = (entry: TimelineEntry) => {
   const who = actorName(entry);
   const questionnaires = entry.questionnaireNames?.join(', ');
   switch (entry.actionType) {
-    case ConversationActionType.STARTED:
-      return entry.source === ConversationSource.LETTER
-        ? `${who} started this from a letter`
-        : `${who} started this under ${entry.categoryName}`;
+    case ConversationActionType.STARTED: {
+      const under = entry.categoryNames?.length ? ` under ${entry.categoryNames.join(', ')}` : '';
+      return `${who} started this${entry.source === ConversationSource.LETTER ? ' from a letter' : ''}${under}`;
+    }
     case ConversationActionType.CLOSED:
       return `${who} closed this`;
-    case ConversationActionType.REOPENED:
-      return `${who} reopened this`;
     case ConversationActionType.CALLER_FOLLOWED_UP:
       return `The caller followed up, recorded by ${who}`;
     case ConversationActionType.NOTES_ADDED:
-      return `${who} added notes`;
+      if (entry.source === ConversationSource.LETTER) {
+        return `${who} added notes from a letter by ${entry.personReportingName}`;
+      }
+      return entry.source === ConversationSource.CALL
+        ? `${who} added notes from a call by ${entry.personReportingName}`
+        : `${who} added notes`;
     case ConversationActionType.INFORMATION_REQUESTED:
       return `${who} requested information: ${questionnaires}`;
     case ConversationActionType.INFORMATION_PROVIDED:
@@ -63,6 +71,10 @@ const describeAction = (entry: TimelineEntry) => {
       return `${who} delivered the response`;
     case ConversationActionType.FOLLOW_UP_DONE:
       return `${who} followed up`;
+    case ConversationActionType.FILE_ADDED:
+      return `${who} added the file ${entry.fileName}`;
+    case ConversationActionType.FILE_DELETED:
+      return `${who} deleted the file ${entry.fileName}`;
     default:
       return `${who}: ${entry.actionType}`;
   }
@@ -80,23 +92,18 @@ const describeOutcome = (entry: TimelineEntry) => {
 };
 
 const Action = ({ entry }: { entry: TimelineEntry }) => (
-  <>
-    {entry.actionType === ConversationActionType.REOPENED ? (
-      <div className="correspondence-reopened">Reopened {formatDate(entry.createdAt)}</div>
-    ) : null}
-    <div className="correspondence-action">
-      <div>
-        {describeAction(entry)}
-        {describeOutcome(entry)} · {formatTime(entry.createdAt)}
-      </div>
-      {entry.text ? (
-        <div className="correspondence-response">
-          <MarkdownText text={entry.text} />
-        </div>
-      ) : null}
-      {entry.note ? <PlainText text={entry.note} className="correspondence-note" /> : null}
+  <div className="correspondence-action">
+    <div>
+      {describeAction(entry)}
+      {describeOutcome(entry)} · {formatTime(entry.createdAt)}
     </div>
-  </>
+    {entry.text ? (
+      <div className="correspondence-response">
+        <MarkdownText text={entry.text} />
+      </div>
+    ) : null}
+    {entry.note ? <PlainText text={entry.note} className="correspondence-note" /> : null}
+  </div>
 );
 
 const Message = ({ entry }: { entry: TimelineEntry }) => {
@@ -109,6 +116,12 @@ const Message = ({ entry }: { entry: TimelineEntry }) => {
       className={`correspondence-message-row ${isSent ? 'correspondence-message-row-sent' : ''}`}
     >
       <div className="correspondence-message">
+        {entry.questionnaireName ? (
+          <div className="correspondence-message-title">
+            <bdi>{entry.questionnaireName}</bdi>
+            {entry.answeredAt ? ` · Answered on ${formatDate(entry.answeredAt)}` : ''}
+          </div>
+        ) : null}
         {entry.text ? <MessageText text={entry.text} /> : null}
         <div className="correspondence-message-meta">
           {recordedLate

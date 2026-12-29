@@ -17,6 +17,12 @@ type CorrespondenceIssueCategoryType {
   # Only given by managedCorrespondenceIssueCategories.
   questionnaires: [CorrespondenceCategoryQuestionnaireType!]
 
+  # The profile questionnaire to ask when a person reports their own issue.
+  ownIssueProfileId: String
+  # Those to ask about each of the two when someone reports it for someone else.
+  personWithIssueProfileId: String
+  personReportingProfileId: String
+
   createdAt: String
   createdBy: String
   updatedAt: String
@@ -33,9 +39,10 @@ extend type Query {
 }
 
 extend type Mutation {
-  createCorrespondenceIssueCategory(name: String!, description: String, isActive: Boolean!, questionnaireIds: [String!]): CorrespondenceIssueCategoryType
+  createCorrespondenceIssueCategory(name: String!, description: String, isActive: Boolean!, questionnaireIds: [String!], ownIssueProfileId: String, personWithIssueProfileId: String, personReportingProfileId: String): CorrespondenceIssueCategoryType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
-  updateCorrespondenceIssueCategory(_id: String!, name: String!, description: String, isActive: Boolean!, questionnaireIds: [String!]): CorrespondenceIssueCategoryType
+  # Replaces all the values: what is left out is cleared.
+  updateCorrespondenceIssueCategory(_id: String!, name: String!, description: String, isActive: Boolean!, questionnaireIds: [String!], ownIssueProfileId: String, personWithIssueProfileId: String, personReportingProfileId: String): CorrespondenceIssueCategoryType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
   removeCorrespondenceIssueCategory(_id: String!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])

@@ -30,13 +30,17 @@ import {
   CREATE_CORRESPONDENCE_ISSUE_CATEGORY,
   REMOVE_CORRESPONDENCE_ISSUE_CATEGORY,
 } from './gql';
+import ProfileQuestionnairesFields, {
+  profileQuestionnairesOf,
+  type ProfileQuestionnairesValues,
+} from './profile-questionnaires-fields';
 import QuestionnairesInput from './questionnaires-input';
 
 type CategoryRow = NonNullable<
   NonNullable<ManagedCorrespondenceIssueCategoriesQuery['managedCorrespondenceIssueCategories']>[number]
 > & { _id: string };
 
-interface FormValues {
+interface FormValues extends ProfileQuestionnairesValues {
   name: string;
   description?: string;
   isActive: boolean;
@@ -77,6 +81,7 @@ const IssueCategoriesList = () => {
   );
 
   const openForm = () => {
+    form.resetFields();
     form.setFieldsValue({ name: '', description: '', isActive: true, questionnaireIds: [] });
     setOpen(true);
   };
@@ -93,6 +98,7 @@ const IssueCategoriesList = () => {
       description: values.description || null,
       isActive: values.isActive,
       questionnaireIds: values.questionnaireIds,
+      ...profileQuestionnairesOf(values),
     };
     try {
       await createCategory({ variables });
@@ -250,9 +256,10 @@ const IssueCategoriesList = () => {
           >
             <Switch />
           </Form.Item>
-          <Form.Item name="questionnaireIds" label="Questionnaires" {...formItemLayout}>
+          <Form.Item name="questionnaireIds" label="Issue Questionnaires" {...formItemLayout}>
             <QuestionnairesInput />
           </Form.Item>
+          <ProfileQuestionnairesFields layout={formItemLayout} />
         </Form>
       </Modal>
     </>

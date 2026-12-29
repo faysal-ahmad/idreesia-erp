@@ -1,13 +1,22 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
 import MarkdownIt from 'markdown-it';
 import { Tag } from 'antd';
 
 import {
   ConversationState,
   ConversationStateNames,
+  PersonRelationship,
+  PersonRelationshipNames,
   type ConversationStateValue,
+  type PersonRelationshipValue,
 } from 'meteor/idreesia-common/constants/correspondence';
+
+import { default as paths } from '../submodule-paths';
+
+dayjs.extend(relativeTime);
 
 const toDate = (value?: string | null) => (value ? dayjs(Number(value)) : null);
 
@@ -15,16 +24,68 @@ export const formatDateTime = (value?: string | null) =>
   toDate(value)?.format('DD MMM YYYY h:mm A') ?? '';
 export const formatDate = (value?: string | null) => toDate(value)?.format('DD MMM YYYY') ?? '';
 export const formatTime = (value?: string | null) => toDate(value)?.format('h:mm A') ?? '';
+/** e.g. "2 months ago" */
+export const timeAgo = (value?: string | null) => toDate(value)?.fromNow() ?? '';
 
 export const stateName = (value?: string | null) =>
   ConversationStateNames[value as ConversationStateValue] ?? value ?? '';
 
-/** One started from a letter has no issue category. */
-export const issueCategoryName = ({
-  issueCategory,
+/** One started from a letter can be without an issue category. */
+export const issueCategoryNames = ({
+  issueCategories,
 }: {
-  issueCategory?: { name: string } | null;
-}) => issueCategory?.name ?? 'No Issue Category';
+  issueCategories: Array<{ name: string }>;
+}) => issueCategories.map(category => category.name).join(', ') || 'No Issue Category';
+
+interface Relationship {
+  relationship: string;
+  description?: string | null;
+}
+
+/** e.g. "Child"; for "other", its description. */
+export const relationshipName = ({ relationship, description }: Relationship) =>
+  relationship === PersonRelationship.OTHER && description
+    ? description
+    : (PersonRelationshipNames[relationship as PersonRelationshipValue] ?? relationship);
+
+interface TwoPeople {
+  personWithIssue?: { _id: string; name: string } | null;
+  personReporting?: { _id: string; name: string } | null;
+}
+
+/** The one who reported it, when that isn't the person with the issue. */
+export const otherReporter = <T extends TwoPeople>({
+  personWithIssue,
+  personReporting,
+}: T): T['personReporting'] | null =>
+  personReporting && personReporting._id !== personWithIssue?._id ? personReporting : null;
+
+interface ConversationPersonProps {
+  conversation: TwoPeople;
+  /** The person whose page this is on, who needs no link. */
+  currentPersonId?: string;
+}
+
+/** The person with the issue, and below it who reported it for them, with links to their pages. */
+export const ConversationPerson = ({ conversation, currentPersonId }: ConversationPersonProps) => {
+  const nameOf = (person: { _id: string; name: string }) =>
+    person._id === currentPersonId ? (
+      <bdi>{person.name}</bdi>
+    ) : (
+      <Link to={paths.personPath(person._id)}>
+        <bdi>{person.name}</bdi>
+      </Link>
+    );
+  const reporter = otherReporter(conversation);
+  return (
+    <>
+      <div dir="auto">
+        {conversation.personWithIssue ? nameOf(conversation.personWithIssue) : null}
+      </div>
+      {reporter ? <div className="correspondence-meta">Reported by {nameOf(reporter)}</div> : null}
+    </>
+  );
+};
 
 const STATE_COLORS: Record<string, string> = {
   [ConversationState.PENDING_RESPONSE]: 'blue',

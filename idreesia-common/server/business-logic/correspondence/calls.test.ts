@@ -1,24 +1,36 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Users } from 'meteor/idreesia-common/server/collections/admin';
 import {
   CorrespondenceEntries,
   CorrespondenceConversations,
 } from 'meteor/idreesia-common/server/collections/correspondence';
+import { correspondenceConversationCountsDataLoader } from 'meteor/idreesia-common/server/data-loaders/correspondence';
 
 import {
+  activateQuestionnaireDraft,
+  addContactNote,
+  addResponse,
   closeConversation,
   createCorrespondenceIndexes,
-  createCustomer,
   createIssueCategory,
-  findCustomers,
-  getCustomer,
+  createPerson,
+  createQuestionnaire,
+  declineInformationRequest,
+  deliverResponse,
+  findPeople,
+  getConversation,
   getTimeline,
-  listCustomerConversations,
+  listActiveConversations,
+  listFilledQuestionnaires,
+  listPersonConversations,
   logCall,
   removeIssueCategory,
-  updateCustomer,
+  requestInformation,
+  saveQuestionnaireDraft,
+  setRelationship,
   updateIssueCategory,
+  type FilledQuestionnaireInput,
 } from './index';
 
 const ali = { _id: 'ali' };
@@ -28,30 +40,43 @@ const code = (value: string) => ({ extensions: { code: value } });
 let donations: string;
 let complaints: string;
 
-/** The customer with the number, added on first use. */
+/** The person with the number, added on first use. */
 const person = async (mobileNumber = '0300 1234567', name = 'Bilal') =>
   (
-    (await findCustomers({ mobileNumber }))[0] ??
-    (await createCustomer({ mobileNumber, name }, ali))
+    (await findPeople({ mobileNumber }))[0] ??
+    (await createPerson({ mobileNumber, name }, ali))
   )._id;
 
-/** A call from the person about issue categories. */
+/** A call from the person about their own issue. */
 const call = async (
   issueCategoryIds = [donations],
-  { customerId, text = 'Salam' }: { customerId?: string; text?: string } = {}
-) =>
-  logCall(
-    {
-      customerId: customerId ?? (await person()),
-      conversations: issueCategoryIds.map(issueCategoryId => ({ issueCategoryId, text })),
-    },
+  { personId, text = 'Salam' }: { personId?: string; text?: string } = {}
+) => {
+  const caller = personId ?? (await person());
+  return logCall(
+    { personWithIssueId: caller, personReportingId: caller, issueCategoryIds, text },
     ali
   );
+};
 
-const start = async () => (await call())[0];
+const start = async () => call();
 
-const kinds = async (conversationId: string) =>
-  (await getTimeline(conversationId)).map(entry => entry.actionType ?? entry.direction);
+/** Requests information on a conversation, and returns the request's id. */
+const requestedInformation = async (conversationId: string) => {
+  const { _id, draftRevision } = await createQuestionnaire(
+    { name: 'Contact', type: 'issue', isActive: true },
+    ali
+  );
+  const questions = [{ _id: 'q', text: 'When?', type: 'text', isRequired: false }];
+  const draft = await saveQuestionnaireDraft({ _id, questions, revision: draftRevision }, ali);
+  await activateQuestionnaireDraft({ _id, revision: draft.draftRevision }, ali);
+  const { version } = await getConversation(conversationId);
+  const { informationRequest } = await requestInformation(
+    { conversationId, questionnaireIds: [_id], version },
+    ali
+  );
+  return informationRequest!._id;
+};
 
 beforeEach(async () => {
   // Every test starts with an empty database, without its indexes.
@@ -63,116 +88,295 @@ beforeEach(async () => {
     ._id as string;
 });
 
+/** A questionnaire with one question. */
+const newQuestionnaire = async (name: string) =>
+  (await createQuestionnaire({ name, type: 'issue', isActive: true }, ali))._id;
+const filledIn = (questionnaireId: string, value: string) => ({
+  questionnaireId,
+  text: `Question?\n${value}`,
+  answers: [{ questionId: 'q', type: 'text', value }],
+});
+
 describe('logging a call', () => {
-  it('starts a conversation for each issue category', async () => {
-    const [first, second] = await call([complaints, donations]);
-    expect(first).toMatchObject({
-      issueCategoryId: complaints,
+  it('starts one conversation with all its issue categories', async () => {
+    const conversation = await call([complaints, donations]);
+    const caller = await person();
+    expect(conversation).toMatchObject({
+      personWithIssueId: caller,
+      personReportingId: caller,
       state: 'pending-response',
       version: 2,
     });
-    expect(first.conversationNumber).toMatch(/^COR-\d{4}-0001$/);
-    expect(second.conversationNumber).toMatch(/0002$/);
-    expect(await getTimeline(first._id)).toMatchObject([
-      { sequence: 1, actionType: 'started', categoryName: 'Complaints', createdBy: 'ali' },
-      { sequence: 2, direction: 'received', text: 'Salam', createdByName: 'Ali' },
+    expect([...conversation.issueCategoryIds].sort()).toEqual([complaints, donations].sort());
+    expect(conversation.conversationNumber).toMatch(/^COR-\d{4}-0001$/);
+    expect(await getTimeline(conversation._id)).toMatchObject([
+      { actionType: 'started', categoryNames: ['Complaints', 'Donations'] },
+      { direction: 'received', text: 'Salam' },
     ]);
   });
 
-  it('starts, reopens and continues conversations together', async () => {
-    const cards = (await createIssueCategory({ name: 'Cards', isActive: true }, ali))._id as string;
-    const [donation, complaint] = await call([donations, complaints]);
-    await closeConversation({ conversationId: donation._id }, byAli);
-
-    const conversations = await call([donations, complaints, cards], { text: 'Again' });
-    expect(conversations.map(conversation => conversation._id).slice(0, 2)).toEqual([
-      donation._id,
-      complaint._id,
-    ]);
-    expect(conversations.map(conversation => conversation.state)).toEqual(
-      Array(3).fill('pending-response')
-    );
-    expect(conversations[0].closedAt).toBeUndefined();
-    expect(conversations.map(conversation => !!conversation.callerFollowedUpAt)).toEqual([
-      true,
-      true,
-      false,
-    ]);
-    expect(await kinds(donation._id)).toEqual([
-      'started',
-      'received',
-      'closed',
-      'caller-followed-up',
-      'reopened',
-      'received',
-    ]);
-    expect(await kinds(complaint._id)).toEqual([
-      'started',
-      'received',
-      'caller-followed-up',
-      'received',
-    ]);
-    expect(await listCustomerConversations(donation.customerId)).toHaveLength(3);
-  });
-
-  it('needs a message only for a new conversation', async () => {
-    await expect(call([donations], { text: ' ' })).rejects.toThrow(/said about Donations/);
-    const { _id } = await start();
-    await call([donations], { text: '' });
-    expect(await kinds(_id)).toEqual(['started', 'received', 'caller-followed-up']);
-  });
-
-  it('makes one conversation when two people log it at the same moment', async () => {
-    const customerId = await person();
-    const results = await Promise.allSettled([
-      call([donations], { customerId }),
-      call([donations], { customerId }),
-    ]);
-    expect(results.some(result => result.status === 'fulfilled')).toBe(true);
-    for (const result of results) {
-      if (result.status === 'rejected') expect(result.reason).toMatchObject(code('CONFLICT'));
-    }
-    expect(await CorrespondenceConversations.find({}).countAsync()).toBe(1);
+  it('can start another about the same issue category while one is active', async () => {
+    const first = await start();
+    const second = await start();
+    expect(second._id).not.toBe(first._id);
+    const caller = await person();
+    expect(await listActiveConversations(caller)).toHaveLength(2);
+    await closeConversation({ conversationId: first._id }, byAli);
+    expect((await listActiveConversations(caller)).map(item => item._id)).toEqual([second._id]);
+    expect(await listPersonConversations(caller)).toHaveLength(2);
   });
 
   it('saves nothing when it is refused', async () => {
     await expect(call([])).rejects.toThrow(/what the call is about/);
-    await expect(call([donations, donations])).rejects.toThrow(/twice/);
+    await expect(call([donations], { text: ' ' })).rejects.toThrow(/what the person said/);
     await expect(call([donations, 'nope'])).rejects.toThrow(/category was not found/);
-    await expect(call([donations], { customerId: 'nope' })).rejects.toMatchObject(
-      code('NOT_FOUND')
-    );
+    await expect(call([donations], { personId: 'nope' })).rejects.toMatchObject(code('NOT_FOUND'));
     await updateIssueCategory(complaints, { name: 'Complaints', isActive: false }, ali);
     await expect(call([donations, complaints])).rejects.toThrow(/Complaints is inactive/);
     expect(await CorrespondenceConversations.find({}).countAsync()).toBe(0);
     expect(await CorrespondenceEntries.find({}).countAsync()).toBe(0);
   });
 
-  it('continues a conversation whose issue category was made inactive', async () => {
-    const { _id } = await start();
-    await updateIssueCategory(donations, { name: 'Donations', isActive: false }, ali);
-    expect((await call())[0]._id).toBe(_id);
+  it('takes at most ten issue categories', async () => {
+    const ids: string[] = [];
+    for (let index = 0; index < 11; index += 1) {
+      const category = await createIssueCategory({ name: `Issue ${index}`, isActive: true }, ali);
+      ids.push(category._id as string);
+    }
+    await expect(call(ids)).rejects.toThrow(/at most 10/);
+    expect((await call(ids.slice(1))).issueCategoryIds).toHaveLength(10);
+  });
+});
+
+describe('the questionnaires of a call', () => {
+  let card: string;
+  let theft: string;
+  const log = async (
+    questionnaires: FilledQuestionnaireInput[],
+    { personId, text }: { personId?: string; text?: string } = {}
+  ) => {
+    const caller = personId ?? (await person());
+    return logCall(
+      {
+        personWithIssueId: caller,
+        personReportingId: caller,
+        issueCategoryIds: [donations],
+        questionnaires,
+        text,
+      },
+      ali
+    );
+  };
+  const history = async () => listFilledQuestionnaires(await person());
+
+  beforeEach(async () => {
+    card = await newQuestionnaire('Card');
+    theft = await newQuestionnaire('Theft');
   });
 
-  it('keeps the latest answers with the person, also after correcting their details', async () => {
-    const customerId = await person();
-    const answer = (text: string, questionnaireId = 'contact') => ({ questionnaireId, text });
-    const log = (questionnaireAnswers: ReturnType<typeof answer>[]) =>
-      logCall(
-        {
-          customerId,
-          conversations: [{ issueCategoryId: donations, text: 'x' }],
-          questionnaireAnswers,
-        },
+  it('are a message each, and kept with the person', async () => {
+    const { _id, conversationNumber } = await log(
+      [filledIn(card, 'Gold'), filledIn(theft, 'Yes'), { questionnaireId: `${card}x`, text: ' ' }],
+      { text: 'Hurry' }
+    );
+    expect((await getTimeline(_id)).slice(1)).toMatchObject([
+      { direction: 'received', questionnaireName: 'Card', text: 'Question?\nGold' },
+      { direction: 'received', questionnaireName: 'Theft' },
+      { direction: 'received', text: 'Hurry' },
+    ]);
+    const kept = await history();
+    expect(kept).toHaveLength(2);
+    expect(kept.find(item => item.questionnaireId === card)).toMatchObject({
+      questionnaireName: 'Card',
+      answers: [{ questionId: 'q', type: 'text', value: 'Gold' }],
+      conversationId: _id,
+      conversationNumber,
+      answeredByName: 'Ali',
+    });
+  });
+
+  it('can be used again as they are, which adds nothing to the history', async () => {
+    await log([filledIn(card, 'Gold')]);
+    const [earlier] = await history();
+    const { _id } = await log([{ questionnaireId: card, filledQuestionnaireId: earlier._id }]);
+    expect((await getTimeline(_id)).at(-1)).toMatchObject({
+      text: 'Question?\nGold',
+      questionnaireName: 'Card',
+      answeredAt: earlier.answeredAt,
+    });
+    expect(await history()).toHaveLength(1);
+  });
+
+  it('are added to the history when they are answered again', async () => {
+    await log([filledIn(card, 'Gold')]);
+    await log([filledIn(card, 'Silver')]);
+    expect((await history()).map(item => item.text).sort()).toEqual([
+      'Question?\nGold',
+      'Question?\nSilver',
+    ]);
+  });
+
+  it("refuse someone else's answers, another questionnaire's, and one given twice", async () => {
+    await log([filledIn(card, 'Gold')]);
+    const [earlier] = await history();
+    const other = await person('0300 7654321', 'Hamza');
+    const reuse = { questionnaireId: card, filledQuestionnaireId: earlier._id };
+    await expect(log([reuse], { personId: other })).rejects.toThrow(/not found/);
+    await expect(log([{ ...reuse, questionnaireId: theft }])).rejects.toThrow(/not found/);
+    await expect(log([filledIn(card, 'a'), filledIn(card, 'b')])).rejects.toThrow(/twice/);
+    await expect(log([filledIn('gone', 'a')])).rejects.toThrow(/not found/);
+    expect(await history()).toHaveLength(1);
+  });
+
+  it('are not kept if the call is not saved', async () => {
+    vi.spyOn(CorrespondenceEntries, 'insertAsync')
+      .mockResolvedValueOnce('started')
+      .mockRejectedValueOnce(new Error('no'));
+    await expect(log([filledIn(card, 'Gold')])).rejects.toThrow('no');
+    expect(await history()).toEqual([]);
+    expect(await CorrespondenceConversations.find({}).countAsync()).toBe(0);
+  });
+});
+
+describe("a call on someone's behalf", () => {
+  let bilal: string;
+  let amina: string;
+  const log = async (questionnaires: FilledQuestionnaireInput[] = []) =>
+    logCall(
+      {
+        personWithIssueId: amina,
+        personReportingId: bilal,
+        issueCategoryIds: [donations],
+        questionnaires,
+        text: 'For my mother',
+      },
+      ali
+    );
+
+  beforeEach(async () => {
+    bilal = await person();
+    amina = await person('0300 7654321', 'Amina');
+  });
+
+  it('keeps the questionnaires about each with that person', async () => {
+    await setRelationship({ personId: bilal, relatedPersonId: amina, relationship: 'child' }, ali);
+    const profile = (
+      await createQuestionnaire({ name: 'Profile', type: 'profile', isActive: true }, ali)
+    )._id;
+    const input = {
+      personWithIssueId: amina,
+      personReportingId: bilal,
+      issueCategoryIds: [donations],
+      questionnaires: [filledIn(profile, 'Old')],
+      reporterQuestionnaires: [filledIn(profile, 'Young')],
+    };
+    const { _id } = await logCall(input, ali);
+    const [about, own] = (await getTimeline(_id)).slice(1);
+    expect(about).toMatchObject({
+      text: 'Question?\nYoung',
+      questionnaireType: 'profile',
+      aboutPersonName: 'Bilal',
+    });
+    expect(own).toMatchObject({ text: 'Question?\nOld', questionnaireType: 'profile' });
+    expect(own).not.toHaveProperty('aboutPersonName');
+    expect(await listFilledQuestionnaires(bilal)).toMatchObject([{ text: 'Question?\nYoung' }]);
+    expect(await listFilledQuestionnaires(amina)).toMatchObject([{ text: 'Question?\nOld' }]);
+    // There is no one else to ask about when they call about their own issue.
+    await expect(logCall({ ...input, personReportingId: amina }, ali)).rejects.toThrow(
+      /caller is the person/
+    );
+  });
+
+  it('needs to know how they are related', async () => {
+    await expect(log()).rejects.toThrow(/how the two people are related/);
+    expect(await CorrespondenceConversations.find({}).countAsync()).toBe(0);
+  });
+
+  it('is about the person with the issue, and linked to both', async () => {
+    await setRelationship({ personId: bilal, relatedPersonId: amina, relationship: 'child' }, ali);
+    const card = await newQuestionnaire('Card');
+    const { _id, ...conversation } = await log([filledIn(card, 'Gold')]);
+    expect(conversation).toMatchObject({ personWithIssueId: amina, personReportingId: bilal });
+    expect(await listFilledQuestionnaires(amina)).toHaveLength(1);
+    expect(await listFilledQuestionnaires(bilal)).toEqual([]);
+    // To choose from: only for the one with the issue. On their pages: for both.
+    expect((await listActiveConversations(amina)).map(item => item._id)).toEqual([_id]);
+    expect(await listActiveConversations(bilal)).toEqual([]);
+    for (const personId of [amina, bilal]) {
+      expect((await listPersonConversations(personId)).map(item => item._id)).toEqual([_id]);
+    }
+    expect(
+      await correspondenceConversationCountsDataLoader().loadMany([amina, bilal])
+    ).toEqual([1, 1]);
+  });
+});
+
+describe('adding a call or a letter as a note', () => {
+  it('leaves the conversation pending a response, marked for the team', async () => {
+    const { _id } = await start();
+    const conversation = await addContactNote(
+      { conversationId: _id, text: '  Any *news*?  ', source: 'call' },
+      ali
+    );
+    expect(conversation).toMatchObject({
+      state: 'pending-response',
+      callerFollowedUpAt: expect.any(Date),
+    });
+    await addContactNote({ conversationId: _id, text: 'x'.repeat(10_000), source: 'letter' }, ali);
+    expect((await getTimeline(_id)).slice(2)).toMatchObject([
+      {
+        actionType: 'notes-added',
+        note: 'Any *news*?',
+        source: 'call',
+        personReportingName: 'Bilal',
+        createdByName: 'Ali',
+      },
+      { actionType: 'notes-added', source: 'letter' },
+    ]);
+  });
+
+  it('keeps who called this time', async () => {
+    const { _id, personReportingId } = await start();
+    const hamza = await person('0300 7654321', 'Hamza');
+    const add = async () =>
+      addContactNote(
+        { conversationId: _id, text: 'Hi', source: 'call', personReportingId: hamza },
         ali
       );
-    await log([answer('Phone?\n0300'), answer('Which?\nGold', 'card'), answer(' ', 'empty')]);
-    await updateCustomer({ _id: customerId, name: 'Bilal A', mobileNumber: '0300 1234567' }, ali);
-    await log([answer('Phone?\n0321')]);
-    expect((await getCustomer(customerId)).questionnaireAnswers).toMatchObject([
-      { questionnaireId: 'card', text: 'Which?\nGold', answeredAt: expect.any(Date) },
-      { questionnaireId: 'contact', text: 'Phone?\n0321' },
-    ]);
+    await expect(add()).rejects.toThrow(/how the two people are related/);
+    await setRelationship(
+      { personId: hamza, relatedPersonId: personReportingId, relationship: 'friend' },
+      ali
+    );
+    expect((await add()).personReportingId).toBe(personReportingId);
+    expect((await getTimeline(_id)).at(-1)).toMatchObject({ personReportingName: 'Hamza' });
+  });
+
+  it('needs a text, and a conversation that is pending a response', async () => {
+    const { _id } = await start();
+    const add = async (text = 'Hi') =>
+      addContactNote({ conversationId: _id, text, source: 'call' }, ali);
+    const version = async () => (await getConversation(_id)).version;
+    await expect(add(' ')).rejects.toMatchObject(code('BAD_USER_INPUT'));
+
+    const requested = await requestedInformation(_id);
+    await expect(add()).rejects.toThrow(/while it is Information Requested/);
+    await declineInformationRequest({ conversationId: _id, requestId: requested, note: 'x' }, ali);
+    await add();
+    await addResponse(
+      {
+        conversationId: _id,
+        text: 'Yes',
+        followUpAfter: { count: 1, unit: 'day' },
+        version: await version(),
+      },
+      ali
+    );
+    await expect(add()).rejects.toThrow(/while it is Response Available/);
+    await deliverResponse({ conversationId: _id, version: await version() }, ali);
+    await expect(add()).rejects.toThrow(/while it is Pending Followup/);
+    await closeConversation({ conversationId: _id }, byAli);
+    await expect(add()).rejects.toThrow(/has been closed/);
   });
 });
 

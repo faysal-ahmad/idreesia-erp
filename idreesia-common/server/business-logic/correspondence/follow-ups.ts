@@ -10,12 +10,12 @@ import {
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import type { CorrespondenceFollowUpAfter } from 'meteor/idreesia-common/server/collections/correspondence';
 
-import { correspondenceError, parseDate, type ActingUser } from './internal';
+import { correspondenceError, type ActingUser } from './internal';
 import {
+  cleanNote,
   getConversation,
   getUnchangedConversation,
   moveToState,
-  requireNote,
   requireState,
   type ConversationActionInput,
 } from './conversations';
@@ -23,8 +23,8 @@ import {
 /*
  * Our followups with a person, some time after the response was delivered. That
  * one is required, and after how long, is part of the response. Delivering it
- * then sets the date (see responses.ts). A followup ends with another
- * date or with closing the conversation; it never asks for another response.
+ * then sets the date (see responses.ts). A followup ends with how
+ * long until the next one or with closing the conversation; it never asks for another response.
  *
  * When the person calls us instead, see `recordCallerFollowUp` in conversations.ts.
  *
@@ -34,7 +34,7 @@ import {
 export const followUpDateAfter = ({ count, unit }: CorrespondenceFollowUpAfter): Date =>
   dayjs().add(count, unit).toDate();
 
-/** How long after the delivery to follow up, as it was entered. */
+/** How long after the delivery, or after this followup, to follow up. As it was entered. */
 export interface FollowUpAfterInput {
   count: number;
   unit: string;
@@ -53,30 +53,28 @@ export function cleanFollowUpAfter({ count, unit }: FollowUpAfterInput) {
   return { count, unit: unit as FollowUpUnitValue };
 }
 
-/** Records a followup with its notes. Sets the next date, or closes the conversation without one. */
+/** Records a followup, with notes if there are any. Sets the date of the next one, or closes without `followUpAfter`. */
 export async function completeFollowUp(
   {
     conversationId,
     note,
-    nextDate,
+    followUpAfter,
     version,
-  }: ConversationActionInput & { nextDate?: string | number | Date | null },
+  }: ConversationActionInput & { followUpAfter?: FollowUpAfterInput | null },
   user: ActingUser
 ) {
-  const notes = requireNote(note, 'Enter the followup notes.');
-  const followUpDate = parseDate(nextDate);
-  if (followUpDate && followUpDate <= new Date()) {
-    throw correspondenceError('BAD_USER_INPUT', 'The next followup date must be in the future.');
-  }
+  const cleanedNote = cleanNote(note);
+  const cleanedAfter = followUpAfter ? cleanFollowUpAfter(followUpAfter) : null;
   return runInTransaction(async () => {
     const conversation = await getUnchangedConversation(conversationId, version);
     requireState(conversation, ConversationState.PENDING_FOLLOWUP);
+    const followUpDate = cleanedAfter && followUpDateAfter(cleanedAfter);
     await moveToState(
       conversation,
       followUpDate ? ConversationState.PENDING_FOLLOWUP : ConversationState.CLOSED,
       {
         actionType: ConversationActionType.FOLLOW_UP_DONE,
-        note: notes,
+        ...(cleanedNote ? { note: cleanedNote } : {}),
         ...(followUpDate ? { details: { followUpDate } } : {}),
       },
       { type: 'user', user },

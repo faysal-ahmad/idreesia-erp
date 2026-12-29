@@ -177,6 +177,8 @@ declare module 'meteor/mongo' {
     }
 
     interface RawFindCursor<TDocument> {
+      collation(options: { locale: string; strength?: number }): RawFindCursor<TDocument>;
+      skip(count: number): RawFindCursor<TDocument>;
       toArray(): Promise<TDocument[]>;
       sort(sort: unknown): RawFindCursor<TDocument>;
       limit(count: number): RawFindCursor<TDocument>;
@@ -273,6 +275,7 @@ declare module 'meteor/mongo' {
       removeAsync(selector: unknown): Promise<number>;
       rawCollection(): RawCollection<TDocument>;
       rawDatabase(): {
+        listCollections(filter?: { name?: string }): { hasNext(): Promise<boolean> };
         dropCollection(
           name: string,
           callback?: (error?: Error | null) => void

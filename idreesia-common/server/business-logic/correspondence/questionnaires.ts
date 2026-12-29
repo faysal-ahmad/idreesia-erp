@@ -3,6 +3,8 @@ import {
   MAX_QUESTION_HELP_LENGTH,
   MAX_QUESTION_LENGTH,
   MAX_QUESTION_OPTION_LENGTH,
+  QUESTIONNAIRE_TYPES,
+  type QuestionnaireTypeValue,
 } from 'meteor/idreesia-common/constants/correspondence';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import {
@@ -26,11 +28,13 @@ import {
   requireText,
   type ActingUser,
 } from './internal';
-import { getIssueCategory } from './issue-categories';
+import { getIssueCategory, profileIdsOf } from './issue-categories';
 
 /*
- * Questions agents ask when they log a call, or when information is requested. Issue categories have
- * any number of questionnaires, and several categories can share one.
+ * Questions agents ask when they log a call, or when information is requested.
+ * A questionnaire is about the person (profile) or about an issue, which is
+ * set when it is created. Issue categories have any number of the issue ones, and
+ * a profile one for each person of a call. Several categories can share one.
  *
  * The active questions are the ones asked and can't be edited.
  * Changes are made in the draft, which is copied over the active questions
@@ -88,33 +92,63 @@ export async function listQuestionnaires() {
   return questionnaires.map(questionnaire => ({
     ...present(questionnaire),
     issueCategoryNames: categories
-      .filter(category => category.questionnaireIds.includes(questionnaire._id as string))
+      .filter(category =>
+        [...category.questionnaireIds, ...profileIdsOf(category)].includes(
+          questionnaire._id as string
+        )
+      )
       .map(category => category.name),
   }));
 }
 
 /**
- * What to ask for issue categories: their questionnaires in use, in order. One
- * that several of them have is given once, with all of them.
+ * What to ask in a call about issue categories: first the profile questionnaires, about
+ * the caller and then the person with the issue, then the issue ones in order. Only those
+ * in use. One that several categories have is given once, with all of them; the same
+ * profile questionnaire can be asked about both people.
  */
-export async function getQuestionnairesToAsk(issueCategoryIds: string[]) {
+export async function getQuestionnairesToAsk(
+  issueCategoryIds: string[],
+  { onBehalf }: { onBehalf: boolean }
+) {
   const categories = await Promise.all([...new Set(issueCategoryIds)].map(getIssueCategory));
-  const ids = [...new Set(categories.flatMap(category => category.questionnaireIds))];
+  const pick = (idsOf: (category: (typeof categories)[number]) => Array<string | undefined>) =>
+    [...new Set(categories.flatMap(idsOf))].flatMap(_id =>
+      _id
+        ? [
+            {
+              _id,
+              issueCategoryIds: categories
+                .filter(category => idsOf(category).includes(_id))
+                .map(category => category._id as string),
+            },
+          ]
+        : []
+    );
+  const aboutReporter = onBehalf ? pick(category => [category.personReportingProfileId]) : [];
+  const aboutPersonWithIssue = [
+    ...pick(category => [
+      onBehalf ? category.personWithIssueProfileId : category.ownIssueProfileId,
+    ]),
+    ...pick(category => category.questionnaireIds),
+  ];
+  const toAsk = [
+    ...aboutReporter.map(item => ({ ...item, isAboutReporter: true })),
+    ...aboutPersonWithIssue.map(item => ({ ...item, isAboutReporter: false })),
+  ];
   const questionnaires = await CorrespondenceQuestionnaires.find({
-    _id: { $in: ids },
+    _id: { $in: toAsk.map(item => item._id) },
     isActive: true,
   }).fetchAsync();
-  return ids.flatMap(_id => {
-    const questionnaire = questionnaires.find(item => item._id === _id);
+  return toAsk.flatMap(item => {
+    const questionnaire = questionnaires.find(({ _id }) => _id === item._id);
     if (!questionnaire?.activeQuestions.length) return [];
     return [
       {
-        _id,
+        ...item,
+        type: questionnaire.type,
         name: questionnaire.name,
         questions: presentQuestions(questionnaire.activeQuestions),
-        issueCategoryIds: categories
-          .filter(category => category.questionnaireIds.includes(_id))
-          .map(category => category._id as string),
       },
     ];
   });
@@ -166,9 +200,16 @@ const clean = (values: QuestionnaireValues) => ({
   isActive: !!values.isActive,
 });
 
-/** Creates the questionnaire, with no active or draft questions yet. */
-export async function createQuestionnaire(values: QuestionnaireValues, user: ActingUser) {
-  const doc = clean(values);
+/** Creates the questionnaire, with no active or draft questions yet. Its type can't be changed later. */
+export async function createQuestionnaire(
+  values: QuestionnaireValues & { type: string },
+  user: ActingUser
+) {
+  const type = values.type as QuestionnaireTypeValue;
+  if (!QUESTIONNAIRE_TYPES.includes(type)) {
+    throw correspondenceError('BAD_USER_INPUT', 'That type of questionnaire is not known.');
+  }
+  const doc = { ...clean(values), type };
   return runInTransaction(async () => {
     await assertUniqueName(CorrespondenceQuestionnaires, doc.name, 'a questionnaire');
     const now = new Date();
@@ -219,7 +260,14 @@ export async function updateQuestionnaire(
 export async function removeQuestionnaire(_id: string, user: ActingUser): Promise<true> {
   return runInTransaction(async () => {
     const { name } = await getQuestionnaire(_id);
-    const category = await CorrespondenceIssueCategories.findOneAsync({ questionnaireIds: _id });
+    const category = await CorrespondenceIssueCategories.findOneAsync({
+      $or: [
+        { questionnaireIds: _id },
+        { ownIssueProfileId: _id },
+        { personWithIssueProfileId: _id },
+        { personReportingProfileId: _id },
+      ],
+    });
     if (category) {
       throw correspondenceError(
         'CONFLICT',

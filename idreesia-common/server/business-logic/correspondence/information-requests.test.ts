@@ -6,14 +6,14 @@ import {
   activateQuestionnaireDraft,
   closeConversation,
   createCorrespondenceIndexes,
-  createCustomer,
+  createPerson,
   createIssueCategory,
   createQuestionnaire,
   declineInformationRequest,
   getRequestedQuestionnaires,
-  getCustomer,
   getConversation,
   getTimeline,
+  listFilledQuestionnaires,
   listQuestionnaireOptions,
   logCall,
   provideInformation,
@@ -29,11 +29,11 @@ const code = (value: string) => ({ extensions: { code: value } });
 
 let contact: string;
 let card: string;
-let customerId: string;
+let personId: string;
 let conversationId: string;
 
 const newQuestionnaire = async (name: string, question: string) => {
-  const { _id, draftRevision } = await createQuestionnaire({ name, isActive: true }, ali);
+  const { _id, draftRevision } = await createQuestionnaire({ name, type: 'issue', isActive: true }, ali);
   if (question) {
     const questions = [{ _id: `${name}-1`, text: question, type: 'text', isRequired: true }];
     const draft = await saveQuestionnaireDraft({ _id, questions, revision: draftRevision }, ali);
@@ -59,17 +59,16 @@ beforeEach(async () => {
   await Users.insertAsync({ _id: 'sara', username: 'sara', profile: { name: 'Sara' } } as never);
   contact = await newQuestionnaire('Contact', 'Best time to call?');
   card = await newQuestionnaire('Card', 'Which card?');
-  const customer = await createCustomer({ name: 'Bilal', mobileNumber: '0300 1234567' }, ali);
+  const person = await createPerson({ name: 'Bilal', mobileNumber: '0300 1234567' }, ali);
   const category = await createIssueCategory({ name: 'Donations', isActive: true }, ali);
-  customerId = customer._id;
-  const [conversation] = await logCall(
+  personId = person._id;
+  const conversation = await logCall(
     {
-      customerId,
-      conversations: [{ issueCategoryId: category._id as string, text: 'Hello' }],
-      questionnaireAnswers: [
-        { questionnaireId: contact, text: 'Best time to call?\nMorning' },
-        { questionnaireId: 'earlier', text: 'Age?\n40' },
-      ],
+      personWithIssueId: personId,
+      personReportingId: personId,
+      issueCategoryIds: [category._id as string],
+      questionnaires: [{ questionnaireId: contact, text: 'Best time to call?\nMorning' }],
+      text: 'Hello',
     },
     ali
   );
@@ -125,16 +124,17 @@ describe('requesting information', () => {
 });
 
 describe('providing the information', () => {
-  it('posts the answers as one message, and waits for a response again', async () => {
+  it('posts the answers of each questionnaire, and waits for a response again', async () => {
     const _id = await requestId();
+    const [earlier] = await listFilledQuestionnaires(personId);
     // While the questions are being asked. Doesn't get in the way.
     await recordCallerFollowUp({ conversationId, text: 'Any news?' }, ali);
     const conversation = await provideInformation(
       {
         conversationId,
         requestId: _id,
-        answers: [
-          { questionnaireId: contact, text: 'Best time to call?\nEvening' },
+        questionnaires: [
+          { questionnaireId: contact, filledQuestionnaireId: earlier._id },
           { questionnaireId: card, text: 'Which card?\nGold' },
         ],
       },
@@ -142,30 +142,32 @@ describe('providing the information', () => {
     );
     expect(conversation.state).toBe('pending-response');
     expect(conversation.informationRequest).toBeUndefined();
-    expect((await getTimeline(conversationId)).slice(-2)).toMatchObject([
+    expect((await getTimeline(conversationId)).slice(-3)).toMatchObject([
       {
         direction: 'received',
-        text: 'Best time to call?\nEvening\n\nWhich card?\nGold',
+        text: 'Best time to call?\nMorning',
+        questionnaireName: 'Contact',
+        answeredAt: earlier.answeredAt,
         createdByName: 'Sara',
       },
+      { direction: 'received', text: 'Which card?\nGold', questionnaireName: 'Card' },
       {
         actionType: 'information-provided',
         questionnaireNames: ['Contact', 'Card'],
       },
     ]);
-    // The new answers replace the earlier ones.
-    expect((await getCustomer(customerId)).questionnaireAnswers).toMatchObject([
-      { questionnaireId: 'earlier', text: 'Age?\n40' },
-      { questionnaireId: contact, text: 'Best time to call?\nEvening' },
-      { questionnaireId: card, text: 'Which card?\nGold' },
+    // Only the new answers are added to the history.
+    expect(await listFilledQuestionnaires(personId)).toMatchObject([
+      { questionnaireId: card, text: 'Which card?\nGold', answeredByName: 'Sara' },
+      { questionnaireId: contact, text: 'Best time to call?\nMorning', answeredByName: 'Ali' },
     ]);
     expect(await getRequestedQuestionnaires(conversationId)).toEqual([]);
   });
 
   it('refuses answers that were not asked for, or none', async () => {
     const _id = await requestId();
-    const provide = (answers: Array<{ questionnaireId: string; text: string }>) =>
-      provideInformation({ conversationId, requestId: _id, answers }, sara);
+    const provide = (questionnaires: Array<{ questionnaireId: string; text: string }>) =>
+      provideInformation({ conversationId, requestId: _id, questionnaires }, sara);
     const answer = { questionnaireId: contact, text: 'Yes' };
     for (const answers of [
       [],
@@ -182,7 +184,7 @@ describe('providing the information', () => {
     const _id = await requestId();
     const provide = () =>
       provideInformation(
-        { conversationId, requestId: _id, answers: [{ questionnaireId: card, text: 'Gold' }] },
+        { conversationId, requestId: _id, questionnaires: [{ questionnaireId: card, text: 'Gold' }] },
         sara
       );
     const results = await Promise.allSettled([provide(), provide()]);

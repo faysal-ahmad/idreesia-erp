@@ -3,7 +3,9 @@ import type {
   ConversationActorTypeValue,
   ConversationEntryKindValue,
   FollowUpUnitValue,
+  PersonRelationshipValue,
   MessageDirectionValue,
+  QuestionnaireTypeValue,
   QuestionTypeValue,
   ConversationStateValue,
 } from 'meteor/idreesia-common/constants/correspondence';
@@ -21,6 +23,9 @@ export interface CorrespondenceIssueCategoryDocument extends Stamped {
   description?: string;
   isActive: boolean;
   questionnaireIds: string[];
+  ownIssueProfileId?: string;
+  personWithIssueProfileId?: string;
+  personReportingProfileId?: string;
 }
 
 export interface CorrespondenceLibraryResponseDocument extends Stamped {
@@ -30,7 +35,7 @@ export interface CorrespondenceLibraryResponseDocument extends Stamped {
   isActive: boolean;
 }
 
-export interface CorrespondenceCustomerDocument extends Stamped {
+export interface CorrespondencePersonDocument extends Stamped {
   name: string;
   mobileNumber?: string;
   landlineNumber?: string;
@@ -38,7 +43,27 @@ export interface CorrespondenceCustomerDocument extends Stamped {
   cnicNumber?: string;
   city?: string;
   country?: string;
-  questionnaireAnswers?: Array<{ questionnaireId: string; text: string; answeredAt: Date }>;
+}
+
+export interface CorrespondenceRelationshipDocument extends Stamped {
+  /** The lower of the two ids. */
+  personId: string;
+  relatedPersonId: string;
+  /** What the first one is to the second. */
+  relationship: PersonRelationshipValue;
+  description?: string;
+}
+
+export interface CorrespondenceFilledQuestionnaireDocument {
+  _id?: string;
+  personId: string;
+  questionnaireId: string;
+  questionnaireName: string;
+  text: string;
+  answers: Array<{ questionId: string; type: QuestionTypeValue; value: string }>;
+  conversationId: string;
+  answeredAt: Date;
+  answeredBy: string;
 }
 
 export interface CorrespondenceQuestionDocument {
@@ -53,6 +78,7 @@ export interface CorrespondenceQuestionDocument {
 }
 
 export interface CorrespondenceQuestionnaireDocument extends Stamped {
+  type: QuestionnaireTypeValue;
   name: string;
   description?: string;
   isActive: boolean;
@@ -74,9 +100,11 @@ export interface CorrespondenceFollowUpAfter {
 
 export interface CorrespondenceConversationDocument extends Stamped {
   conversationNumber: string;
-  customerId: string;
-  /** Not set for one started from a letter. */
-  issueCategoryId?: string;
+  personWithIssueId: string;
+  /** The same person, unless it was on someone's behalf. */
+  personReportingId: string;
+  /** Empty only for one started from a letter. */
+  issueCategoryIds: string[];
   state: ConversationStateValue;
   stateSince: Date;
   startedAt: Date;
@@ -103,6 +131,17 @@ export interface CorrespondenceEntryDocument {
   details?: Record<string, unknown>;
   createdAt: Date;
   createdBy?: string;
+}
+
+export interface CorrespondenceFileDocument extends Stamped {
+  _id: string;
+  conversationId: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  fileKey: string;
+  status: string;
+  uploadExpiresAt?: Date;
 }
 
 export interface CorrespondenceCounterDocument {

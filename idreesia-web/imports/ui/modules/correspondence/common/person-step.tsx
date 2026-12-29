@@ -7,35 +7,39 @@ import { formatMobileNumber } from 'meteor/idreesia-common/utilities/mobile-numb
 
 import PersonForm, { type PersonFormValues } from './person-form';
 import PersonNumberFields from './person-number-fields';
-import type { Customer } from '../conversations/customer-panel';
-import { CORRESPONDENCE_CUSTOMER_LOOKUP, CREATE_CORRESPONDENCE_CUSTOMER } from './gql';
+import type { Person } from '../conversations/person-panel';
+import { CORRESPONDENCE_PERSON_LOOKUP, CREATE_CORRESPONDENCE_PERSON } from './gql';
 
 interface Props {
-  onPicked: (person: Customer) => void;
+  onPicked: (person: Person) => void;
+  /** Called when another person is searched for. */
+  onSearch?: () => void;
+  /** Someone whose phone number a new person without one can be given. */
+  numberOf?: Person;
 }
 
 type Numbers = Pick<PersonFormValues, 'mobileNumber' | 'cnicNumber' | 'landlineNumber'>;
 
 /** Finds the person by one of their numbers, or adds them. */
-const PersonStep = ({ onPicked }: Props) => {
+const PersonStep = ({ onPicked, onSearch, numberOf }: Props) => {
   const client = useApolloClient();
   const [searchForm] = Form.useForm<Numbers>();
   const [form] = Form.useForm<PersonFormValues>();
   const [searching, setSearching] = useState(false);
   const [isNew, setIsNew] = useState(false);
   // To pick from: phone numbers can be shared.
-  const [matches, setMatches] = useState<Customer[]>([]);
+  const [matches, setMatches] = useState<Person[]>([]);
   // Someone who already has the CNIC typed for a new person.
-  const [existing, setExisting] = useState<Customer | null>(null);
-  const [createCustomer, { loading: creating }] = useMutation(CREATE_CORRESPONDENCE_CUSTOMER);
+  const [existing, setExisting] = useState<Person | null>(null);
+  const [createPerson, { loading: creating }] = useMutation(CREATE_CORRESPONDENCE_PERSON);
 
-  const lookUp = async (numbers: Numbers): Promise<Customer[]> => {
+  const lookUp = async (numbers: Numbers): Promise<Person[]> => {
     const { data } = await client.query({
-      query: CORRESPONDENCE_CUSTOMER_LOOKUP,
+      query: CORRESPONDENCE_PERSON_LOOKUP,
       variables: numbers,
       fetchPolicy: 'network-only',
     });
-    return data?.correspondenceCustomerLookup ?? [];
+    return data?.correspondencePersonLookup ?? [];
   };
 
   const startNew = () => {
@@ -50,6 +54,7 @@ const PersonStep = ({ onPicked }: Props) => {
       message.error('Please enter one of the numbers.', 5);
       return;
     }
+    onSearch?.();
     setSearching(true);
     try {
       const found = await lookUp(numbers);
@@ -76,10 +81,10 @@ const PersonStep = ({ onPicked }: Props) => {
     }
     setExisting(null);
     try {
-      const { data } = await createCustomer({ variables: values });
-      if (data?.createCorrespondenceCustomer) {
+      const { data } = await createPerson({ variables: values });
+      if (data?.createCorrespondencePerson) {
         message.success('Person added', 2);
-        onPicked(data.createCorrespondenceCustomer);
+        onPicked(data.createCorrespondencePerson);
       }
     } catch (error) {
       message.error((error as Error).message, 5);
@@ -90,17 +95,23 @@ const PersonStep = ({ onPicked }: Props) => {
     }
   };
 
+  const fillNumber = () =>
+    form.setFieldsValue({
+      mobileNumber: formatMobileNumber(numberOf?.mobileNumber),
+      landlineNumber: numberOf?.landlineNumber ?? '',
+    });
+
   const columns = [
     {
       title: 'Name',
       key: 'name',
-      render: (_t: unknown, record: Customer) => <span dir="auto">{record.name}</span>,
+      render: (_t: unknown, record: Person) => <span dir="auto">{record.name}</span>,
     },
     {
       title: 'Mobile Number',
       key: 'mobileNumber',
       width: 140,
-      render: (_t: unknown, record: Customer) => formatMobileNumber(record.mobileNumber),
+      render: (_t: unknown, record: Person) => formatMobileNumber(record.mobileNumber),
     },
     { title: 'CNIC Number', dataIndex: 'cnicNumber', key: 'cnicNumber', width: 160 },
     { title: 'Landline Number', dataIndex: 'landlineNumber', key: 'landlineNumber', width: 160 },
@@ -108,7 +119,7 @@ const PersonStep = ({ onPicked }: Props) => {
     {
       key: 'action',
       width: 90,
-      render: (_t: unknown, record: Customer) => (
+      render: (_t: unknown, record: Person) => (
         <Button size="small" onClick={() => onPicked(record)}>
           Select
         </Button>
@@ -157,6 +168,15 @@ const PersonStep = ({ onPicked }: Props) => {
           showIcon
           style={{ marginBottom: 16 }}
           title="Enter the details of the new person. A mobile or landline number is needed."
+          description={
+            numberOf ? (
+              <Button size="small" style={{ marginTop: 8 }} onClick={fillNumber}>
+                <span>
+                  Use the Number of <bdi>{numberOf.name}</bdi>
+                </span>
+              </Button>
+            ) : undefined
+          }
         />
         <PersonForm form={form} />
         {existing ? (

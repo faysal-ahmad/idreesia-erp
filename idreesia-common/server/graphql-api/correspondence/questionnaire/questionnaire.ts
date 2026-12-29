@@ -23,6 +23,8 @@ type CorrespondenceQuestionType {
 
 type CorrespondenceQuestionnaireType {
   _id: String!
+  # profile | issue. Can't be changed.
+  type: String!
   name: String!
   description: String
   isActive: Boolean!
@@ -47,6 +49,11 @@ type CorrespondenceQuestionnaireType {
 # What an agent asks from one questionnaire, and for which of the categories.
 type CorrespondenceQuestionnaireToAskType {
   _id: String!
+  # profile | issue
+  type: String!
+  # Ask it about the caller, not the person with the issue. The same one can be asked
+  # about both.
+  isAboutReporter: Boolean!
   name: String!
   questions: [CorrespondenceQuestionType!]!
   issueCategoryIds: [String!]!
@@ -69,8 +76,9 @@ input CorrespondenceQuestionInput {
 }
 
 extend type Query {
-  # What to ask for issue categories, in order, each only once.
-  correspondenceQuestionnairesToAsk(issueCategoryIds: [String!]!): [CorrespondenceQuestionnaireToAskType!]
+  # What to ask in a call about issue categories, in order, each only once for a person.
+  # onBehalf: the caller isn't the person with the issue.
+  correspondenceQuestionnairesToAsk(issueCategoryIds: [String!]!, onBehalf: Boolean!): [CorrespondenceQuestionnaireToAskType!]
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   correspondenceQuestionnaires: [CorrespondenceQuestionnaireType!]
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
@@ -79,7 +87,8 @@ extend type Query {
 }
 
 extend type Mutation {
-  createCorrespondenceQuestionnaire(name: String!, description: String, isActive: Boolean!): CorrespondenceQuestionnaireType
+  # The type can't be changed later.
+  createCorrespondenceQuestionnaire(type: String!, name: String!, description: String, isActive: Boolean!): CorrespondenceQuestionnaireType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
   updateCorrespondenceQuestionnaire(_id: String!, name: String!, description: String, isActive: Boolean!): CorrespondenceQuestionnaireType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])

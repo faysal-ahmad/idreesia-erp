@@ -150,6 +150,46 @@ export const answersToMessage = (questions: FlowQuestion[], answers: QuestionAns
     })
     .join('\n\n');
 
+/** An answer as it is kept, with the type its question had. */
+export interface FilledAnswer {
+  questionId: string;
+  type: string;
+  value: string;
+}
+
+/** The answers to keep: those to the questions that were asked. */
+export const answersToKeep = (
+  questions: FlowQuestion[],
+  answers: QuestionAnswers
+): FilledAnswer[] =>
+  visibleQuestions(questions, answers).flatMap(({ _id, type }) => {
+    const value = answers[_id]?.trim();
+    return value ? [{ questionId: _id, type, value }] : [];
+  });
+
+/**
+ * Kept answers, to start from when the questions are asked again. The questions may have
+ * changed since, so only the answers that still fit them are given.
+ */
+export const fitAnswers = (questions: FlowQuestion[], kept: FilledAnswer[]): QuestionAnswers => {
+  const fitting: QuestionAnswers = Object.fromEntries(
+    questions.flatMap(question => {
+      const answer = kept.find(item => item.questionId === question._id);
+      if (!answer || answer.type !== question.type) return [];
+      if (!canHaveFollowUps(question)) return [[question._id, answer.value]];
+      const offered = answerChoices(question).map(choice => choice._id);
+      const picked = answerToChoices(question, answer.value).filter(id => offered.includes(id));
+      return picked.length ? [[question._id, choicesToAnswer(picked)]] : [];
+    })
+  );
+  // Without the follow-ups of answers that are gone.
+  return Object.fromEntries(
+    visibleQuestions(questions, fitting)
+      .filter(question => fitting[question._id])
+      .map(question => [question._id, fitting[question._id]])
+  );
+};
+
 /**
  * What makes a list of questions unusable, even as a draft; null if nothing
  * does. The designer never makes such a list.

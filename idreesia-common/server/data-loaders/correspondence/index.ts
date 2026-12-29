@@ -4,9 +4,9 @@ import DataLoader from 'dataloader';
 
 import {
   CorrespondenceConversations,
-  CorrespondenceCustomers,
+  CorrespondencePeople,
   CorrespondenceIssueCategories,
-  type CorrespondenceCustomerDocument,
+  type CorrespondencePersonDocument,
   type CorrespondenceIssueCategoryDocument,
 } from 'meteor/idreesia-common/server/collections/correspondence';
 
@@ -15,20 +15,28 @@ const inOrder = <T extends { _id?: string }>(ids: readonly string[], docs: T[]) 
   return ids.map(id => byId[id]);
 };
 
-export const correspondenceCustomersDataLoader = () =>
-  new DataLoader<string, CorrespondenceCustomerDocument | undefined>(async ids =>
-    inOrder(ids, await CorrespondenceCustomers.find({ _id: { $in: [...ids] } }).fetchAsync())
+export const correspondencePeopleDataLoader = () =>
+  new DataLoader<string, CorrespondencePersonDocument | undefined>(async ids =>
+    inOrder(ids, await CorrespondencePeople.find({ _id: { $in: [...ids] } }).fetchAsync())
   );
 
-/** How many conversations each person has. */
+/** How many conversations each person has, about their issues or reported by them. */
 export const correspondenceConversationCountsDataLoader = () =>
-  new DataLoader<string, number>(async customerIds => {
+  new DataLoader<string, number>(async personIds => {
     const conversations = await CorrespondenceConversations.find(
-      { customerId: { $in: [...customerIds] } },
-      { fields: { customerId: 1 } }
+      {
+        $or: [
+          { personWithIssueId: { $in: [...personIds] } },
+          { personReportingId: { $in: [...personIds] } },
+        ],
+      },
+      { fields: { personWithIssueId: 1, personReportingId: 1 } }
     ).fetchAsync();
-    const counts = countBy(conversations, 'customerId');
-    return customerIds.map(customerId => counts[customerId] ?? 0);
+    // One they reported for themselves counts once.
+    const counts = countBy(
+      conversations.flatMap(item => [...new Set([item.personWithIssueId, item.personReportingId])])
+    );
+    return personIds.map(personId => counts[personId] ?? 0);
   });
 
 export const correspondenceIssueCategoriesDataLoader = () =>

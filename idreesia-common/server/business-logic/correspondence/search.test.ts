@@ -7,16 +7,17 @@ import {
   addResponse,
   closeConversation,
   createCorrespondenceIndexes,
-  createCustomer,
+  createPerson,
   createIssueCategory,
   deliverResponse,
-  findCustomers,
+  findPeople,
   getConversation,
-  listCustomerConversations,
+  listPersonConversations,
   logCall,
   searchConversations,
   searchConversationsInState,
   recordCallerFollowUp,
+  setRelationship,
 } from './index';
 
 const ali = { _id: 'ali' };
@@ -26,25 +27,24 @@ const code = (value: string) => ({ extensions: { code: value } });
 let donations: string;
 let complaints: string;
 
-/** The customer with the number, added on first use. */
+/** The person with the number, added on first use. */
 const person = async (mobileNumber = '0300 1234567', name = 'Bilal') =>
   (
-    (await findCustomers({ mobileNumber }))[0] ??
-    (await createCustomer({ mobileNumber, name }, ali))
+    (await findPeople({ mobileNumber }))[0] ??
+    (await createPerson({ mobileNumber, name }, ali))
   )._id;
 
-/** A call from the person about issue categories. */
+/** A call from the person about their own issue. */
 const call = async (
   issueCategoryIds = [donations],
-  { customerId, text = 'Salam' }: { customerId?: string; text?: string } = {}
-) =>
-  logCall(
-    {
-      customerId: customerId ?? (await person()),
-      conversations: issueCategoryIds.map(issueCategoryId => ({ issueCategoryId, text })),
-    },
+  { personId, text = 'Salam' }: { personId?: string; text?: string } = {}
+) => {
+  const caller = personId ?? (await person());
+  return logCall(
+    { personWithIssueId: caller, personReportingId: caller, issueCategoryIds, text },
     ali
   );
+};
 
 beforeEach(async () => {
   // Every test starts with an empty database, without its indexes.
@@ -74,7 +74,8 @@ const inState = async (state: string, filter = {}) =>
 
 describe('the conversations in a state', () => {
   it('are exactly those, longest waiting first', async () => {
-    const [first, second] = await call([donations, complaints]);
+    const first = await call([donations]);
+    const second = await call([complaints]);
     // Activity doesn't change the order.
     await recordCallerFollowUp({ conversationId: first._id }, ali);
     expect(await inState('pending-response')).toEqual([first._id, second._id]);
@@ -92,12 +93,12 @@ describe('the conversations in a state', () => {
   });
 
   it('are found by number, name, phone and CNIC, but not by text', async () => {
-    const omar = await createCustomer(
+    const omar = await createPerson(
       { name: 'Omar', mobileNumber: '03001112223', cnicNumber: '3520212345671' },
       ali
     );
-    const [conversation] = await call([donations], { customerId: omar._id, text: 'Receipt' });
-    await call([donations], { customerId: await person('0300 7654321', 'Hamza') });
+    const conversation = await call([donations], { personId: omar._id, text: 'Receipt' });
+    await call([donations], { personId: await person('0300 7654321', 'Hamza') });
     for (const searchText of [
       conversation.conversationNumber,
       'omar',
@@ -108,12 +109,10 @@ describe('the conversations in a state', () => {
         conversation._id,
       ]);
     }
-    expect(await inState('pending-response', { searchText: 'Receipt' })).toEqual([]);
-    expect(ids(await searchConversations({ searchText: 'Receipt' }))).toEqual([conversation._id]);
   });
 
   it('are listed by followup date when waiting for one', async () => {
-    const conversations = await call([donations, complaints]);
+    const conversations = [await call([donations]), await call([complaints])];
     for (const [index, { _id }] of conversations.entries()) {
       const { version } = await respond(_id, { count: 9 - index, unit: 'day' });
       await deliverResponse({ conversationId: _id, version }, ali);
@@ -124,7 +123,8 @@ describe('the conversations in a state', () => {
   });
 
   it('are listed latest first when closed', async () => {
-    const [first, second] = await call([donations, complaints]);
+    const first = await call([donations]);
+    const second = await call([complaints]);
     await closeConversation({ conversationId: first._id }, byAli);
     await new Promise(resolve => {
       setTimeout(resolve, 5);
@@ -136,7 +136,8 @@ describe('the conversations in a state', () => {
 
 describe('all conversations', () => {
   it('are listed latest activity first, and found by state and dates', async () => {
-    const [first, second] = await call([donations, complaints]);
+    const first = await call([donations]);
+    const second = await call([complaints]);
     await recordCallerFollowUp({ conversationId: first._id }, ali);
     expect(ids(await searchConversations({}))).toEqual([first._id, second._id]);
     await closeConversation({ conversationId: second._id }, byAli);
@@ -151,17 +152,17 @@ describe('all conversations', () => {
     expect(ids(await searchConversations({ startedFrom: after }))).toEqual([]);
   });
 
-  it('are found by number, name, phone, CNIC and Urdu text, also of a response', async () => {
-    const omar = await createCustomer(
+  it('are found by number, name, phone and CNIC, but not by what was said', async () => {
+    const omar = await createPerson(
       { name: 'Omar', mobileNumber: '03001112223', cnicNumber: '3520212345671' },
       ali
     );
-    const [conversation] = await call([donations], {
-      customerId: omar._id,
+    const conversation = await call([donations], {
+      personId: omar._id,
       text: '**عطیہ**\nمجھے دینا ہے، form\\_12',
     });
     await respond(conversation._id);
-    await call([donations], { customerId: await person('0300 7654321', 'Hamza') });
+    await call([donations], { personId: await person('0300 7654321', 'Hamza') });
     for (const searchText of [
       conversation.conversationNumber,
       'omar',
@@ -169,23 +170,49 @@ describe('all conversations', () => {
       '92300111',
       '35202-1234',
       '3520212',
-      'عطیہ',
-      'رسید',
-      'form_12',
     ]) {
       expect(ids(await searchConversations({ searchText })), searchText).toEqual([
         conversation._id,
       ]);
     }
-    expect(ids(await searchConversations({ searchText: '.*' }))).toEqual([]);
+    for (const searchText of ['عطیہ', 'رسید', 'form_12', '.*']) {
+      expect(ids(await searchConversations({ searchText })), searchText).toEqual([]);
+    }
+  });
+
+  it('are found by any of their issue categories, and by either person', async () => {
+    const amina = await person('0300 7654321', 'Amina');
+    const bilal = await person();
+    await setRelationship(
+      { personId: bilal, relatedPersonId: amina, relationship: 'child' },
+      ali
+    );
+    const { _id } = await logCall(
+      {
+        personWithIssueId: amina,
+        personReportingId: bilal,
+        issueCategoryIds: [donations, complaints],
+        text: 'x',
+      },
+      ali
+    );
+    for (const filter of [
+      { issueCategoryIds: [donations] },
+      { issueCategoryIds: [complaints] },
+      { searchText: 'amina' },
+      { searchText: 'bilal' },
+    ]) {
+      expect(ids(await searchConversations(filter))).toEqual([_id]);
+    }
   });
 });
 
 describe("a person's conversations", () => {
   it('are counted and listed in any state, latest activity first', async () => {
-    const [first, second] = await call([donations, complaints]);
+    const first = await call([donations]);
+    const second = await call([complaints]);
     const other = await person('0300 7654321', 'Hamza');
-    await call([donations], { customerId: other });
+    await call([donations], { personId: other });
     await closeConversation(
       { conversationId: second._id, version: (await getConversation(second._id)).version },
       byAli
@@ -195,13 +222,13 @@ describe("a person's conversations", () => {
     });
     await recordCallerFollowUp({ conversationId: first._id }, ali);
 
-    const customerId = await person();
-    expect((await listCustomerConversations(customerId)).map(item => item._id)).toEqual([
+    const personId = await person();
+    expect((await listPersonConversations(personId)).map(item => item._id)).toEqual([
       first._id,
       second._id,
     ]);
     expect(
-      await correspondenceConversationCountsDataLoader().loadMany([other, 'nobody', customerId])
+      await correspondenceConversationCountsDataLoader().loadMany([other, 'nobody', personId])
     ).toEqual([1, 0, 2]);
   });
 });

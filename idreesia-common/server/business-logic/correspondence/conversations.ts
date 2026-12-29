@@ -25,13 +25,13 @@ import { userNameResolver } from 'meteor/idreesia-common/server/business-logic/h
 import { boundedText, correspondenceError, type ActingUser } from './internal';
 
 /*
- * Conversations: everything between us and one person about one issue
- * category. There is only one for both. When the person gets in touch about it
- * again, it is reopened and continues. Only logging a call reopens it. One started
- * from a letter has no category, and is about that letter only.
+ * Conversations: everything about one matter, which can have several issue
+ * categories. A person can have any number of them, also about the same category.
+ * When they get in touch again, that is either a new one or a note on one that waits
+ * for a response. Once closed, a conversation stays closed.
  *
- * A conversation's state says what it is waiting for. Its timeline is made of messages and of the actions taken on
- * it, and is the full record of how it was handled. So:
+ * A conversation's state says what it is waiting for. Its timeline is made of messages
+ * and of the actions taken on it, and is the full record of how it was handled. So:
  * - every change goes through `recordEntry`, which saves the change and its
  *   entry together, in one transaction;
  * - every change of state goes through `moveToState`;
@@ -66,7 +66,7 @@ const ALLOWED_STATE_CHANGES: Record<ConversationStateValue, ConversationStateVal
     ConversationState.PENDING_FOLLOWUP,
     ConversationState.CLOSED,
   ],
-  [ConversationState.CLOSED]: [ConversationState.PENDING_RESPONSE],
+  [ConversationState.CLOSED]: [],
 };
 
 export async function getConversation(_id: string): Promise<Conversation> {
@@ -75,10 +75,20 @@ export async function getConversation(_id: string): Promise<Conversation> {
   return conversation as Conversation;
 }
 
-/** The person's conversations, latest activity first. */
-export const listCustomerConversations = async (customerId: string) =>
+/** The conversations about a person's issues and those they reported, latest activity first. */
+export const listPersonConversations = async (personId: string) =>
   (await CorrespondenceConversations.find(
-    { customerId },
+    { $or: [{ personWithIssueId: { $eq: personId } }, { personReportingId: { $eq: personId } }] },
+    { sort: { lastActivityAt: -1, _id: 1 } }
+  ).fetchAsync()) as Conversation[];
+
+/**
+ * The conversations about a person's own issues that aren't closed, latest activity
+ * first. To choose from when they get in touch.
+ */
+export const listActiveConversations = async (personWithIssueId: string) =>
+  (await CorrespondenceConversations.find(
+    { personWithIssueId: { $eq: personWithIssueId }, state: { $ne: ConversationState.CLOSED } },
     { sort: { lastActivityAt: -1, _id: 1 } }
   ).fetchAsync()) as Conversation[];
 
@@ -225,21 +235,32 @@ export async function moveToState(
 // ---------------------------------------------------------------------------
 
 /** Something the person said, as Markdown (see `escapeMarkdown`). */
-export function cleanMessage(messageText: string) {
+export function cleanMessage(messageText: string): string {
   const text = boundedText(messageText, 'The message', MAX_CONVERSATION_MESSAGE_LENGTH);
   if (!text) throw correspondenceError('BAD_USER_INPUT', 'Enter a message.');
-  return { direction: MessageDirection.RECEIVED, text, messageDate: new Date() };
+  return text;
 }
 
-/** Adds a message to a conversation. Runs in the caller's transaction. */
+/** The same, null when nothing was said. */
+export const cleanOptionalMessage = (text?: string | null) =>
+  text?.trim() ? cleanMessage(text) : null;
+
+/** Adds what the person said to a conversation. Runs in the caller's transaction. */
 export const recordMessage = (
   conversation: Conversation,
-  message: ReturnType<typeof cleanMessage>,
-  user: ActingUser
+  text: string,
+  user: ActingUser,
+  details?: Record<string, unknown>
 ) =>
   recordEntry(
     conversation,
-    { kind: ConversationEntryKind.MESSAGE, ...message },
+    {
+      kind: ConversationEntryKind.MESSAGE,
+      direction: MessageDirection.RECEIVED,
+      text,
+      messageDate: new Date(),
+      ...(details ? { details } : {}),
+    },
     { type: 'user', user }
   );
 
@@ -311,53 +332,38 @@ export async function closeConversation(
   });
 }
 
-/** What the person said when they called, if anything. */
-export const cleanCallText = (text?: string | null) => (text?.trim() ? cleanMessage(text) : null);
-
 /**
- * Records on a conversation that the person called again, with what they said, if
- * anything. A closed conversation, and one waiting for a followup, then waits for a
- * response. Runs in the caller's transaction.
+ * Records that the person called again about a conversation that isn't closed, with what
+ * they said, if anything. One waiting for a followup then waits for a response.
  */
-export async function applyCallerFollowUp(
-  conversation: Conversation,
-  message: ReturnType<typeof cleanCallText>,
-  user: ActingUser
-) {
-  const actor = { type: 'user' as const, user };
-  const actionType = ConversationActionType.CALLER_FOLLOWED_UP;
-  const callerFollowedUpAt = new Date();
-  if (conversation.state === ConversationState.PENDING_FOLLOWUP) {
-    await moveToState(conversation, ConversationState.PENDING_RESPONSE, { actionType }, actor, {
-      callerFollowedUpAt,
-    });
-  } else {
-    await recordEntry(conversation, { kind: ConversationEntryKind.ACTION, actionType }, actor, {
-      callerFollowedUpAt,
-    });
-  }
-  if (conversation.state === ConversationState.CLOSED) {
-    await moveToState(
-      await getConversation(conversation._id),
-      ConversationState.PENDING_RESPONSE,
-      { actionType: ConversationActionType.REOPENED },
-      actor,
-      { callerFollowedUpAt }
-    );
-  }
-  if (message) await recordMessage(await getConversation(conversation._id), message, user);
-}
-
-/** The same, for one conversation that isn't closed. Only logging a call reopens one. */
 export async function recordCallerFollowUp(
   { conversationId, text }: { conversationId: string; text?: string | null },
   user: ActingUser
 ) {
-  const message = cleanCallText(text);
+  const message = cleanOptionalMessage(text);
   return runInTransaction(async () => {
     const conversation = await getConversation(conversationId);
     requireActive(conversation);
-    await applyCallerFollowUp(conversation, message, user);
+    const actor = { type: 'user' as const, user };
+    const actionType = ConversationActionType.CALLER_FOLLOWED_UP;
+    const changes = { callerFollowedUpAt: new Date() };
+    if (conversation.state === ConversationState.PENDING_FOLLOWUP) {
+      await moveToState(
+        conversation,
+        ConversationState.PENDING_RESPONSE,
+        { actionType },
+        actor,
+        changes
+      );
+    } else {
+      await recordEntry(
+        conversation,
+        { kind: ConversationEntryKind.ACTION, actionType },
+        actor,
+        changes
+      );
+    }
+    if (message) await recordMessage(await getConversation(conversationId), message, user);
     return getConversation(conversationId);
   });
 }
@@ -366,6 +372,14 @@ export async function recordCallerFollowUp(
 // Reading
 // ---------------------------------------------------------------------------
 
+/** The names of users by id. */
+export async function namesOfUsers(userIds: string[]) {
+  const ids = [...new Set(userIds)];
+  const users = ids.length ? await Users.find({ _id: { $in: ids } }).fetchAsync() : [];
+  const nameOf = await userNameResolver(users);
+  return new Map(users.map(user => [user._id as string, nameOf(user) || user.username]));
+}
+
 /** The whole timeline, oldest first, with who each entry is by. */
 export async function getTimeline(conversationId: string) {
   const entries = await CorrespondenceEntries.find(
@@ -373,12 +387,7 @@ export async function getTimeline(conversationId: string) {
     { sort: { sequence: 1 } }
   ).fetchAsync();
 
-  const userIds = [
-    ...new Set(entries.flatMap(entry => (entry.createdBy ? [entry.createdBy] : []))),
-  ];
-  const users = userIds.length ? await Users.find({ _id: { $in: userIds } }).fetchAsync() : [];
-  const nameOf = await userNameResolver(users);
-  const names = new Map(users.map(user => [user._id as string, nameOf(user) || user.username]));
+  const names = await namesOfUsers(entries.flatMap(entry => entry.createdBy ?? []));
 
   return entries.map(entry => ({
     ...entry,

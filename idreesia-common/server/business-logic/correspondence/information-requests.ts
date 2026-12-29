@@ -6,16 +6,18 @@ import {
 } from 'meteor/idreesia-common/constants/correspondence';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 
-import { cleanAnswers, keepAnswers, type QuestionnaireAnswerInput } from './answers';
+import {
+  recordFilledQuestionnaires,
+  resolveFilledQuestionnaires,
+  type FilledQuestionnaireInput,
+} from './filled-questionnaires';
 import { correspondenceError, type ActingUser } from './internal';
 import { getActiveQuestions, listQuestionnaireOptions } from './questionnaires';
 import {
-  cleanMessage,
   cleanNote,
   getConversation,
   getUnchangedConversation,
   moveToState,
-  recordMessage,
   requireNote,
   requireState,
   type Conversation,
@@ -89,34 +91,33 @@ const requireRequest = (conversation: Conversation, requestId: string) => {
   return informationRequest;
 };
 
-/** Posts the answers as a message from the person. The conversation waits for a response again. */
+/**
+ * Posts the answers, with a message for each questionnaire. The conversation waits for a
+ * response again.
+ */
 export async function provideInformation(
   {
     conversationId,
     requestId,
-    answers,
-  }: { conversationId: string; requestId: string; answers: QuestionnaireAnswerInput[] },
+    questionnaires: inputs,
+  }: { conversationId: string; requestId: string; questionnaires: FilledQuestionnaireInput[] },
   user: ActingUser
 ) {
-  const cleaned = cleanAnswers(answers);
-  if (!cleaned.length) {
-    throw correspondenceError('BAD_USER_INPUT', 'Answer at least one question.');
-  }
-  const message = cleanMessage(cleaned.map(answer => answer.text).join('\n\n'));
   return runInTransaction(async () => {
     const conversation = await getConversation(conversationId);
     const { questionnaires } = requireRequest(conversation, requestId);
     const requestedIds = questionnaires.map(questionnaire => questionnaire._id);
-    if (
-      cleaned.some(answer => !requestedIds.includes(answer.questionnaireId)) ||
-      new Set(cleaned.map(answer => answer.questionnaireId)).size !== cleaned.length
-    ) {
+    if (inputs.some(input => !requestedIds.includes(input.questionnaireId))) {
       throw correspondenceError(
         'BAD_USER_INPUT',
-        'Give one set of answers for each questionnaire that was requested.'
+        'A questionnaire was filled in that was not requested.'
       );
     }
-    await recordMessage(conversation, message, user);
+    const filled = await resolveFilledQuestionnaires(conversation.personWithIssueId, inputs);
+    if (!filled.length) {
+      throw correspondenceError('BAD_USER_INPUT', 'Answer at least one question.');
+    }
+    await recordFilledQuestionnaires(conversationId, filled, user);
     await moveToState(
       await getConversation(conversationId),
       ConversationState.PENDING_RESPONSE,
@@ -126,7 +127,6 @@ export async function provideInformation(
       },
       { type: 'user', user }
     );
-    await keepAnswers(conversation.customerId, cleaned);
     return getConversation(conversationId);
   });
 }

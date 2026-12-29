@@ -4,11 +4,12 @@ import { Switch, Route } from 'react-router-dom';
 import Home from './home';
 import { IssueCategoriesList, IssueCategoryEditForm } from './issue-categories';
 import { LogCallPage } from './log-call';
+import { PeopleList, PersonPage } from './people';
 import { PermissionsPage } from './permissions';
 import { QuestionnaireEditForm, QuestionnairesList } from './questionnaires';
 import { LibraryResponseForm, ResponseLibraryList } from './response-library';
 import { default as paths } from './submodule-paths';
-import { TranscribeLettersPage } from './transcribe-letters';
+import { LogLetterPage } from './log-letter';
 import { FillQuestionnairesPage, ConversationPage, ConversationsList } from './conversations';
 
 const Router = () => (
@@ -21,15 +22,17 @@ const Router = () => (
     <Route path={paths.libraryResponsePath()} component={LibraryResponseForm} />
     <Route path={paths.responseLibraryPath} component={ResponseLibraryList} />
     <Route path={paths.permissionsPath} component={PermissionsPage} />
+    <Route path={paths.personPath()} component={PersonPage} />
+    <Route path={paths.peoplePath} component={PeopleList} />
     {/* Clicking Log a Call in the sidebar always starts a new one. */}
     <Route
       path={paths.logCallPath}
       render={props => <LogCallPage key={props.location.key} {...props} />}
     />
-    {/* The same for Transcribe Letters. */}
+    {/* The same for Log a Letter. */}
     <Route
-      path={paths.transcribeLettersPath}
-      render={props => <TranscribeLettersPage key={props.location.key} {...props} />}
+      path={paths.logLetterPath}
+      render={props => <LogLetterPage key={props.location.key} {...props} />}
     />
     <Route
       exact

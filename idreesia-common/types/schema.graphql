@@ -1505,17 +1505,24 @@ type CorrespondenceFollowUpAfterType {
   unit: String!
 }
 
-# Everything between us and one person about one issue category. There is only
-# one for both. One started from a letter has no category.
+# Everything about one matter. A person can have any number of them, also about the same
+# issue category.
 type CorrespondenceConversationType {
   _id: String!
   conversationNumber: String!
-  customerId: String!
-  customer: CorrespondenceCustomerType
-  # How many other conversations the person has, in any state.
-  otherConversationCount: Int!
-  issueCategoryId: String
-  issueCategory: CorrespondenceIssueCategoryType
+  # Whose issue it is.
+  personWithIssueId: String!
+  personWithIssue: CorrespondencePersonType
+  # Who told us: the same person, unless it was on someone's behalf.
+  personReportingId: String!
+  personReporting: CorrespondencePersonType
+  # What the one reporting is to the one with the issue. Null for the same person.
+  relationship: CorrespondenceRelationshipType
+  # None only if it was started from a letter.
+  issueCategoryIds: [String!]!
+  issueCategories: [CorrespondenceIssueCategoryType!]!
+  # It has a letter, so it can have files.
+  hasLetter: Boolean!
   # pending-response | information-requested | response-available |
   # pending-followup | closed
   state: String!
@@ -1573,20 +1580,33 @@ type CorrespondenceEntryType {
   # When it changed the state.
   fromState: String
   toState: String
-  categoryName: String
-  # letter: what it was started from, without an issue category.
+  categoryNames: [String!]
+  # call | letter: what a note came in. For a conversation that was started: letter, or
+  # nothing for a call.
   source: String
+  # Who called or wrote, for such a note.
+  personReportingId: String
+  personReportingName: String
+  # For a message with the answers to a questionnaire.
+  questionnaireName: String
+  # profile | issue
+  questionnaireType: String
+  # When those are about the person who reported it, not the one with the issue.
+  aboutPersonName: String
+  # When earlier answers were used: when they were given.
+  answeredAt: String
+  fileName: String
   questionnaireNames: [String!]
   followUpAfter: CorrespondenceFollowUpAfterType
   followUpDate: String
 }
 
 input CorrespondenceConversationFilter {
-  # Conversation number, person's name, phone number or CNIC. Among all conversations also
-  # text of the conversation.
+  # Conversation number, or the name, phone number or CNIC of either person.
   searchText: String
   # Only used for all conversations, not for those in one state.
   states: [String!]
+  # Those with any of them.
   issueCategoryIds: [String!]
   followUpFrom: String
   followUpTo: String
@@ -1598,17 +1618,22 @@ input CorrespondenceConversationFilter {
   pageSize: String
 }
 
-# What was said about one issue category.
-input CorrespondenceCallConversationInput {
-  issueCategoryId: String!
-  # Markdown. Needed if the person has no conversation about it yet.
-  text: String
+input CorrespondenceFilledAnswerInput {
+  questionId: String!
+  type: String!
+  value: String!
 }
 
-input CorrespondenceQuestionnaireAnswerInput {
+# A questionnaire about the person with the issue: either new answers, which are added to
+# their history, or earlier ones to use as they are.
+input CorrespondenceFilledQuestionnaireInput {
   questionnaireId: String!
+  # The earlier answers to use. Leave out the rest then.
+  filledQuestionnaireId: String
   # The questions with their answers, as Markdown.
-  text: String!
+  text: String
+  # The same answers by question, to start from another time.
+  answers: [CorrespondenceFilledAnswerInput!]
 }
 
 input CorrespondenceFollowUpAfterInput {
@@ -1627,7 +1652,11 @@ extend type Query {
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   correspondenceConversationById(_id: String!): CorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
-  correspondenceCustomerConversations(customerId: String!): [CorrespondenceConversationType!]
+  # About the person's issues, or reported by them. In any state.
+  correspondencePersonConversations(personId: String!): [CorrespondenceConversationType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+  # About the person's own issues, and not closed. To choose from when they get in touch.
+  correspondenceActiveConversations(personWithIssueId: String!): [CorrespondenceConversationType!]
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   correspondenceConversationTimeline(conversationId: String!): [CorrespondenceEntryType!]
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
@@ -1640,18 +1669,25 @@ extend type Query {
 }
 
 extend type Mutation {
-  # Starts, reopens or continues the person's conversation of each issue category.
-  # The answers are kept with the person, to reuse later.
-  logCorrespondenceCall(customerId: String!, conversations: [CorrespondenceCallConversationInput!]!, questionnaireAnswers: [CorrespondenceQuestionnaireAnswerInput!]): [CorrespondenceConversationType!]
+  # Starts a conversation. If someone calls on another's behalf, how they are related must
+  # have been set. The text (Markdown) is needed without questionnaires.
+  # reporterQuestionnaires are about the caller, the others about the person with the issue.
+  logCorrespondenceCall(personWithIssueId: String!, personReportingId: String!, issueCategoryIds: [String!]!, questionnaires: [CorrespondenceFilledQuestionnaireInput!], reporterQuestionnaires: [CorrespondenceFilledQuestionnaireInput!], text: String): CorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
-  # Starts a conversation without an issue category. The text is Markdown.
-  createCorrespondenceConversationFromLetter(customerId: String!, text: String!): CorrespondenceConversationType
+  # Adds a call as a note (plain text) to a conversation that is pending a response.
+  addCorrespondenceCallNote(conversationId: String!, personReportingId: String!, text: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
+  # Starts a conversation about the sender's own issue. The text is Markdown.
+  createCorrespondenceConversationFromLetter(personId: String!, issueCategoryIds: [String!], text: String!): CorrespondenceConversationType
+    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
+  # Adds a letter as a note (plain text) to a conversation that is pending a response.
+  addCorrespondenceLetterNote(conversationId: String!, text: String!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
   # Lets the browser start one dictation with ElevenLabs.
   createCorrespondenceTranscriptionToken: String
     @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
   # The person called again. The message (Markdown) is optional. A conversation with a
-  # pending followup then waits for a response. A closed one is refused: log a call.
+  # pending followup then waits for a response. A closed one is refused.
   recordCorrespondenceCallerFollowUp(conversationId: String!, text: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # Notes for the team. The state stays the same.
@@ -1659,8 +1695,8 @@ extend type Mutation {
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   requestCorrespondenceInformation(conversationId: String!, questionnaireIds: [String!]!, note: String, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
-  # Posts the answers as one message.
-  provideCorrespondenceInformation(conversationId: String!, requestId: String!, answers: [CorrespondenceQuestionnaireAnswerInput!]!): Boolean
+  # Posts the answers, with a message for each questionnaire.
+  provideCorrespondenceInformation(conversationId: String!, requestId: String!, questionnaires: [CorrespondenceFilledQuestionnaireInput!]!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # Ends the request without answers. The note says why.
   declineCorrespondenceInformationRequest(conversationId: String!, requestId: String!, note: String!): Boolean
@@ -1671,45 +1707,51 @@ extend type Mutation {
   # Closes the conversation, or sets the followup date if a followup is required.
   deliverCorrespondenceResponse(conversationId: String!, note: String, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
-  # Without a next date, the conversation is closed.
-  completeCorrespondenceFollowUp(conversationId: String!, note: String!, nextDate: String, version: Int!): Boolean
+  # The next followup is this long from now. Without followUpAfter, the conversation is closed.
+  completeCorrespondenceFollowUp(conversationId: String!, note: String, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_FOLLOW_UP])
   closeCorrespondenceConversation(conversationId: String!, note: String, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
 }
 
-# The latest answers to a questionnaire, as text.
-type CorrespondenceQuestionnaireAnswerType {
-  questionnaireId: String!
-  text: String!
-  answeredAt: String!
+# A file kept with a conversation that has a letter, such as a scan of it.
+type CorrespondenceFileType {
+  _id: String!
+  conversationId: String!
+  fileName: String!
+  mimeType: String!
+  size: Int!
+  createdAt: String!
+  createdBy: String
+  updatedAt: String
+  updatedBy: String
 }
 
-type CorrespondenceCustomerType {
-  _id: String!
-  name: String!
-  # E.164, e.g. +923001234567. There is a mobile number, a landline, or both.
-  mobileNumber: String
-  # As it was typed.
-  landlineNumber: String
-  # XXXXX-XXXXXXX-X
-  cnicNumber: String
-  city: String
-  country: String
-  questionnaireAnswers: [CorrespondenceQuestionnaireAnswerType!]
+type CorrespondenceFileUploadType {
+  uploadId: String!
+  # PUT the file here with the Content-Type below.
+  url: String!
+  contentType: String!
 }
 
 extend type Query {
-  # Everyone who has any of the numbers given. Only a CNIC is one person's.
-  correspondenceCustomerLookup(mobileNumber: String, cnicNumber: String, landlineNumber: String): [CorrespondenceCustomerType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS])
+  correspondenceFiles(conversationId: String!): [CorrespondenceFileType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+  # A link that works for a few minutes. inline shows the file instead of saving it.
+  correspondenceFileLink(_id: String!, inline: Boolean!): String
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
 }
 
 extend type Mutation {
-  createCorrespondenceCustomer(name: String!, mobileNumber: String, landlineNumber: String, cnicNumber: String, city: String, country: String): CorrespondenceCustomerType
-    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS])
-  updateCorrespondenceCustomer(_id: String!, name: String!, mobileNumber: String, landlineNumber: String, cnicNumber: String, city: String, country: String): CorrespondenceCustomerType
-    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+  # Step 1 of an upload: get a URL, PUT the file to it, then complete.
+  createCorrespondenceFileUpload(conversationId: String!, fileName: String!, mimeType: String!, size: Int!): CorrespondenceFileUploadType
+    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
+  completeCorrespondenceFileUpload(uploadId: String!): CorrespondenceFileType
+    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
+  abortCorrespondenceFileUpload(uploadId: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
+  deleteCorrespondenceFile(_id: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
 }
 
 # A questionnaire of an issue category.
@@ -1728,6 +1770,12 @@ type CorrespondenceIssueCategoryType {
   # Only given by managedCorrespondenceIssueCategories.
   questionnaires: [CorrespondenceCategoryQuestionnaireType!]
 
+  # The profile questionnaire to ask when a person reports their own issue.
+  ownIssueProfileId: String
+  # Those to ask about each of the two when someone reports it for someone else.
+  personWithIssueProfileId: String
+  personReportingProfileId: String
+
   createdAt: String
   createdBy: String
   updatedAt: String
@@ -1744,9 +1792,10 @@ extend type Query {
 }
 
 extend type Mutation {
-  createCorrespondenceIssueCategory(name: String!, description: String, isActive: Boolean!, questionnaireIds: [String!]): CorrespondenceIssueCategoryType
+  createCorrespondenceIssueCategory(name: String!, description: String, isActive: Boolean!, questionnaireIds: [String!], ownIssueProfileId: String, personWithIssueProfileId: String, personReportingProfileId: String): CorrespondenceIssueCategoryType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
-  updateCorrespondenceIssueCategory(_id: String!, name: String!, description: String, isActive: Boolean!, questionnaireIds: [String!]): CorrespondenceIssueCategoryType
+  # Replaces all the values: what is left out is cleared.
+  updateCorrespondenceIssueCategory(_id: String!, name: String!, description: String, isActive: Boolean!, questionnaireIds: [String!], ownIssueProfileId: String, personWithIssueProfileId: String, personReportingProfileId: String): CorrespondenceIssueCategoryType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
   removeCorrespondenceIssueCategory(_id: String!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
@@ -1774,9 +1823,9 @@ extend type Query {
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
   correspondenceLibraryResponseById(_id: String!): CorrespondenceLibraryResponseType
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
-  # What to offer when responding: the active ones for the category, then those for
-  # every category. Without a category, only the latter.
-  correspondenceLibraryResponsesToUse(issueCategoryId: String): [CorrespondenceLibraryResponseType!]
+  # What to offer when responding: the active ones for any of the categories, then
+  # those for every category. Without categories, only the latter.
+  correspondenceLibraryResponsesToUse(issueCategoryIds: [String!]!): [CorrespondenceLibraryResponseType!]
     @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
 }
 
@@ -1859,6 +1908,93 @@ extend type Mutation {
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PERMISSIONS])
 }
 
+type CorrespondenceFilledAnswerType {
+  questionId: String!
+  # The type the question had.
+  type: String!
+  value: String!
+}
+
+# A questionnaire as a person answered it once.
+type CorrespondenceFilledQuestionnaireType {
+  _id: String!
+  personId: String!
+  questionnaireId: String!
+  # As it was then.
+  questionnaireName: String!
+  # The questions with their answers, as Markdown.
+  text: String!
+  answers: [CorrespondenceFilledAnswerType!]!
+  conversationId: String!
+  conversationNumber: String
+  answeredAt: String!
+  # The user who recorded it.
+  answeredBy: String!
+  answeredByName: String
+}
+
+# How two people are related, from the side of the first.
+type CorrespondenceRelationshipType {
+  _id: String!
+  personId: String!
+  relatedPersonId: String!
+  relatedPerson: CorrespondencePersonType
+  # What the first is to the second. See PersonRelationship in constants/correspondence.
+  relationship: String!
+  # Only for "other".
+  description: String
+}
+
+type CorrespondencePersonType {
+  _id: String!
+  name: String!
+  # E.164, e.g. +923001234567. There is a mobile number, a landline, or both.
+  mobileNumber: String
+  # As it was typed.
+  landlineNumber: String
+  # XXXXX-XXXXXXX-X
+  cnicNumber: String
+  city: String
+  country: String
+  # About their issues or reported by them, in any state.
+  conversationCount: Int!
+}
+
+type PagedCorrespondencePersonType {
+  totalResults: Int
+  data: [CorrespondencePersonType!]
+}
+
+extend type Query {
+  # Everyone, by name. The text is part of a name, phone number or CNIC.
+  pagedCorrespondencePeople(searchText: String, pageIndex: String, pageSize: String): PagedCorrespondencePersonType
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+  correspondencePersonById(_id: String!): CorrespondencePersonType
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+  # Every questionnaire about the person, each time it was answered, latest first.
+  correspondenceFilledQuestionnaires(personId: String!): [CorrespondenceFilledQuestionnaireType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+  # Everyone the person is related to, from the person's side.
+  correspondenceRelationships(personId: String!): [CorrespondenceRelationshipType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+  # Everyone who has any of the numbers given. Only a CNIC is one person's.
+  correspondencePersonLookup(mobileNumber: String, cnicNumber: String, landlineNumber: String): [CorrespondencePersonType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS])
+}
+
+extend type Mutation {
+  createCorrespondencePerson(name: String!, mobileNumber: String, landlineNumber: String, cnicNumber: String, city: String, country: String): CorrespondencePersonType
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS])
+  updateCorrespondencePerson(_id: String!, name: String!, mobileNumber: String, landlineNumber: String, cnicNumber: String, city: String, country: String): CorrespondencePersonType
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+  # Says what the first person is to the second, in place of what was recorded before. The
+  # description is needed for "other".
+  setCorrespondenceRelationship(personId: String!, relatedPersonId: String!, relationship: String!, description: String): CorrespondenceRelationshipType
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+  removeCorrespondenceRelationship(_id: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+}
+
 type CorrespondenceQuestionOptionType {
   _id: String!
   label: String!
@@ -1881,6 +2017,8 @@ type CorrespondenceQuestionType {
 
 type CorrespondenceQuestionnaireType {
   _id: String!
+  # profile | issue. Can't be changed.
+  type: String!
   name: String!
   description: String
   isActive: Boolean!
@@ -1905,6 +2043,11 @@ type CorrespondenceQuestionnaireType {
 # What an agent asks from one questionnaire, and for which of the categories.
 type CorrespondenceQuestionnaireToAskType {
   _id: String!
+  # profile | issue
+  type: String!
+  # Ask it about the caller, not the person with the issue. The same one can be asked
+  # about both.
+  isAboutReporter: Boolean!
   name: String!
   questions: [CorrespondenceQuestionType!]!
   issueCategoryIds: [String!]!
@@ -1927,8 +2070,9 @@ input CorrespondenceQuestionInput {
 }
 
 extend type Query {
-  # What to ask for issue categories, in order, each only once.
-  correspondenceQuestionnairesToAsk(issueCategoryIds: [String!]!): [CorrespondenceQuestionnaireToAskType!]
+  # What to ask in a call about issue categories, in order, each only once for a person.
+  # onBehalf: the caller isn't the person with the issue.
+  correspondenceQuestionnairesToAsk(issueCategoryIds: [String!]!, onBehalf: Boolean!): [CorrespondenceQuestionnaireToAskType!]
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   correspondenceQuestionnaires: [CorrespondenceQuestionnaireType!]
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
@@ -1937,7 +2081,8 @@ extend type Query {
 }
 
 extend type Mutation {
-  createCorrespondenceQuestionnaire(name: String!, description: String, isActive: Boolean!): CorrespondenceQuestionnaireType
+  # The type can't be changed later.
+  createCorrespondenceQuestionnaire(type: String!, name: String!, description: String, isActive: Boolean!): CorrespondenceQuestionnaireType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
   updateCorrespondenceQuestionnaire(_id: String!, name: String!, description: String, isActive: Boolean!): CorrespondenceQuestionnaireType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])

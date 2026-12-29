@@ -27,6 +27,8 @@ interface Props {
   onChange: (answers: QuestionAnswers) => void;
   /** Point out the required questions without an answer. */
   showMissing: boolean;
+  /** Tells apart questions asked twice on a page, about two people. */
+  idPrefix?: string;
 }
 
 /** With more options than this, a list is easier than buttons. */
@@ -137,7 +139,7 @@ const AnswerInput = ({ question, value, isMissing, onChange }: AnswerInputProps)
  * The questions of a questionnaire, asked according to the answers. Only
  * the answers to questions still being asked are kept.
  */
-const QuestionForm = ({ questions, answers, onChange, showMissing }: Props) => {
+const QuestionForm = ({ questions, answers, onChange, showMissing, idPrefix = '' }: Props) => {
   const missing = new Set(
     showMissing ? missingRequired(questions, answers).map(question => question._id) : []
   );
@@ -158,12 +160,15 @@ const QuestionForm = ({ questions, answers, onChange, showMissing }: Props) => {
         return (
           <div
             key={question._id}
-            id={`question-${question._id}`}
+            id={`question-${idPrefix}${question._id}`}
             className={`correspondence-question ${
               question.parentId ? 'correspondence-question-follow-up' : ''
             }`}
           >
-            <div dir="auto" className={`correspondence-question-text ${scriptClass(question.text)}`}>
+            <div
+              dir="auto"
+              className={`correspondence-question-text ${scriptClass(question.text)}`}
+            >
               {question.text}
               {question.isRequired ? <span className="correspondence-required"> *</span> : null}
             </div>

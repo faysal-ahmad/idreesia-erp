@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  answersToKeep,
   answersToMessage,
   choicesToAnswer,
   durationToText,
   escapeMarkdown,
+  fitAnswers,
   missingRequired,
   structureProblem,
   textToDuration,
@@ -144,6 +146,52 @@ describe('durations', () => {
     const since = question('since', { type: 'duration', isRequired: true });
     expect(answersToMessage([since], { since: '2 years' })).toBe('**since?**\n2 years');
     expect(ids(missingRequired([since], { since: durationToText({ day: 0 }) }))).toEqual(['since']);
+  });
+});
+
+describe('answers kept to start from', () => {
+  const colours = ['a', 'b', 'c'].map(_id => ({ _id, label: _id.toUpperCase() }));
+  const questions = [
+    question('stolen', { type: 'yes-no' }),
+    question('fir', { type: 'text', parentId: 'stolen', askWhen: ['yes'] }),
+    question('colour', { type: 'multiple-choice', options: colours }),
+    question('since', { type: 'duration' }),
+  ];
+  const answers = { stolen: 'yes', fir: ' 12 ', colour: 'a,b', since: '1 year' };
+  const kept = answersToKeep(questions, answers);
+
+  it('are those of the questions asked', () => {
+    expect(kept).toEqual([
+      { questionId: 'stolen', type: 'yes-no', value: 'yes' },
+      { questionId: 'fir', type: 'text', value: '12' },
+      { questionId: 'colour', type: 'multiple-choice', value: 'a,b' },
+      { questionId: 'since', type: 'duration', value: '1 year' },
+    ]);
+    expect(answersToKeep(questions, { stolen: 'no', fir: '12' })).toHaveLength(1);
+  });
+
+  it('give the same answers while the questions are the same', () => {
+    expect(fitAnswers(questions, kept)).toEqual({ ...answers, fir: '12' });
+  });
+
+  it('leave out what no longer fits the questions', () => {
+    const [stolen, fir, colour, since] = questions;
+    // A question and an option that are gone, and a type that changed.
+    expect(
+      fitAnswers(
+        [
+          stolen,
+          { ...colour, options: colours.slice(1) },
+          { ...since, type: 'text' },
+        ],
+        kept
+      )
+    ).toEqual({ stolen: 'yes', colour: 'b' });
+    // A follow-up of an answer that is gone.
+    expect(fitAnswers([{ ...stolen, type: 'text' }, fir], kept)).toEqual({});
+    expect(fitAnswers([{ ...stolen }, { ...fir, askWhen: ['no'] }], kept)).toEqual({
+      stolen: 'yes',
+    });
   });
 });
 

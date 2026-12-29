@@ -7,23 +7,24 @@ This manual explains how to use **Correspondence**, found under **381-A Operatio
 1. [The big picture](#1-the-big-picture)
 2. [Finding your way around](#2-finding-your-way-around)
 3. [Logging a call](#3-logging-a-call)
-4. [Transcribing a letter](#4-transcribing-a-letter)
+4. [Logging a letter](#4-logging-a-letter)
 5. [Finding a conversation](#5-finding-a-conversation)
-6. [Responding](#6-responding)
-7. [Getting more information from the person](#7-getting-more-information-from-the-person)
-8. [Following up](#8-following-up)
-9. [Closing and reopening](#9-closing-and-reopening)
-10. [Adding notes](#10-adding-notes)
-11. [Correcting a person's details](#11-correcting-a-persons-details)
-12. [Setup and administration](#12-setup-and-administration)
-13. [Who can do what](#13-who-can-do-what)
-14. [Common questions](#14-common-questions)
+6. [Finding a person](#6-finding-a-person)
+7. [Responding](#7-responding)
+8. [Getting more information from the person](#8-getting-more-information-from-the-person)
+9. [Following up](#9-following-up)
+10. [Closing](#10-closing)
+11. [Adding notes](#11-adding-notes)
+12. [Correcting a person's details](#12-correcting-a-persons-details)
+13. [Setup and administration](#13-setup-and-administration)
+14. [Who can do what](#14-who-can-do-what)
+15. [Common questions](#15-common-questions)
 
 ## 1. The big picture
 
-A **conversation** holds everything between us and one person about one **issue category**, such as a complaint or a donation. When the person calls about it again, even months later, the same conversation goes on. A person who contacts us about three things has three conversations.
+A **conversation** holds everything about one matter a person got in touch about. It can cover several **issue categories**, such as a complaint and a donation. When the person calls or writes again, you decide whether that is a new conversation or a note on one that is still waiting for a response.
 
-A **letter** is different. Each one gets a conversation of its own, shown as **No Issue Category**.
+People can call about **their own issue or someone else's**, such as a father calling about his son. The conversation then shows both: the person with the issue, and who reported it.
 
 A conversation is always in one **state**, which says what it is waiting for:
 
@@ -33,7 +34,7 @@ A conversation is always in one **state**, which says what it is waiting for:
 | **Information Requested** | Someone contacts the person to get more details |
 | **Response Available** | Someone tells the person the response |
 | **Pending Followup** | Someone contacts the person again on a set date |
-| **Closed** | Nothing, unless the person calls again |
+| **Closed** | Nothing. If the person gets in touch again, start a new conversation. |
 
 Under **Conversations** in the menu, each state has its own page, which lists the conversations in it for the team that does that step. A conversation moves from one page to the next by itself when its state changes.
 
@@ -46,15 +47,16 @@ Everything that happens is listed in the conversation, with who did it and when.
 Open **381-A Operations > Correspondence**. The menu on the left has:
 
 - **Log a Call**: where every call is recorded.
-- **Transcribe Letters**: where letters that came by mail are typed in or read aloud.
+- **Log a Letter**: where letters that came by mail are typed in or read aloud.
+- **Find People**: everyone who has been added, with their details, conversations, filled questionnaires and related people.
 - **Conversations**: first **All Conversations**, with every conversation in any state. Below it is a page for each state.
 - **Setup** and **Administration**, if you help to set up the module.
 
 Click a conversation's number to open it:
 
-- **At the top** are its issue category and state. The blue button is the next step, and **More** has everything else you can do. You only see what you have the permission for.
-- **In the middle** is everything that happened, oldest first. What the person said is on the left, with the questions they were asked in bold. Actions and responses are in the middle. A line marks each time the conversation was reopened.
-- **On the right** are the person's details and their other conversations.
+- **At the top** are its issue categories and state. The blue button is the next step, and **More** has everything else you can do. You only see what you have the permission for.
+- **In the middle** is everything that happened, oldest first. What the person said is on the left, with the questions they were asked in bold. Actions and responses are in the middle.
+- **On the right** are the person's details, and those of whoever reported it for them. Under each are links to their profile answers, which aren't shown in the middle. Below are the files of their letters, and their other conversations.
 
 If you opened the conversation from the page of a state, you return there when it moves on to another state. Otherwise it stays open.
 
@@ -62,42 +64,49 @@ Pages don't update by themselves. Click the circular arrow button to see the lat
 
 ## 3. Logging a call
 
-Click **Log a Call** at the top of the menu. There are three steps.
+Click **Log a Call** at the top of the menu.
 
-**1. Person.** Enter their mobile, CNIC or landline number and click **Find**. One is enough.
+**1. People.** Choose who the issue is for: **The caller**, or **Someone else**. Then find the caller. Enter their mobile, CNIC or landline number and click **Find**. One is enough.
 - With a CNIC you go straight to that person. Phone numbers can be shared, so with those you get a list. Click **Select** next to the right person, or **Add New Person** if they aren't there.
 - If nobody is found, a form opens to add them. A name and a mobile or landline number are needed. Ask for the CNIC number, city and country too if you can. Then click **Add Person**.
 - Type mobile numbers of other countries under **Landline Number**, with the country code.
 
-**2. Issue Categories.** Choose everything the person is calling about.
-- If they have contacted us before, their conversations are listed with their states. Tick those they are calling about again. Click a number to read the conversation in another tab.
-- Choose anything new in the box below the list.
+For someone else, then say who has the issue:
+- People the caller is already related to are listed. Select one, or find or add someone else in the same way. If a new person has no number of their own, click **Use the Number of** the caller.
+- Choose how they are related, such as "Amina is the **Parent** of Bilal". You are only asked for this the first time; after that it is filled in.
 
-**3. Questions.** What you see depends on what you chose:
+**2. Conversation.** You only see this step if the person with the issue has conversations that aren't closed. Click a number to read one in another tab. Then:
+- **Add Note**, if the call is about a conversation that is still in **Pending Response**. Type what the person said and click **Add Note**. You are done. The conversation is marked **Caller followed up**, so that whoever is working on it notices.
+- **New Conversation**, for anything else. You can always start one, even about the same issue category.
 
-| The person is calling about | What to do |
-|---|---|
-| Something new | Ask the questions. Without questions, type what the person said. |
-| Something closed | Go through the questions, or click **Skip**. Add what the person said, if anything. |
-| Something still open | Add what the person said, if anything. |
+**3. Issue Categories.** Choose everything the person is calling about. It all goes into one conversation.
 
+**4. Questions.** First come the profile questions, if the categories have any: about the caller, or about the caller and then the person with the issue. Next to the title is who they are about. Then ask the questions of all the categories. Those that several categories share appear only once.
 - More questions may appear depending on the answers. Those marked with a red * must be answered.
-- Questions that several categories share appear only once.
-- If the person has answered the same questions before, you see their answers and the date. Keep them with **Use Earlier Answers**, or click **Ask Again** if they may have changed.
-- If the person brings up something else, click **Add another issue** and pick it. Its questions are added to the page.
-- Click **Back** to take a category off. What you filled in stays.
+- At the bottom, type anything else the person said. If there are no questions about the issue, type here what the call is about.
+- **If the person has answered the same questions before**, you see when, and how long ago. If they did so several times, pick the date you want. Then choose:
 
-Click **Log Call**. New conversations start in **Pending Response**, and closed ones are reopened there. A conversation that was waiting for a followup also goes back to **Pending Response**. Any other conversation stays in its state, and is marked **Caller followed up** in the lists.
+| Choose | When |
+|---|---|
+| **Use Earlier Answers** | Nothing has changed |
+| **Edit Earlier Answers** | Some of it has changed. The form is filled in for you to correct. |
+| **Ask Again** | Most of it may have changed |
 
-**A quicker way for a repeat call** about a conversation that isn't closed: open it, and click **More > Caller Followed Up**. Type what the person said, or leave it empty to record only that they called.
+Earlier answers are never lost: new or edited ones are added next to them. See them all on the [person's page](#6-finding-a-person).
 
-## 4. Transcribing a letter
+Click **Log Call**. The conversation opens, in **Pending Response**.
 
-Click **Transcribe Letters** in the menu. There are two steps.
+**If the person calls about a conversation in another state**, such as one waiting for a followup, open it and click **More > Caller Followed Up**. Type what the person said, or leave it empty to record only that they called. One in Pending Followup goes back to **Pending Response**.
+
+## 4. Logging a letter
+
+Click **Log a Letter** in the menu. Letters are recorded only for the sender's own issue for now.
 
 **1. Person.** Find whoever sent the letter, or add them, as when [logging a call](#3-logging-a-call).
 
-**2. Letter.** Read the letter aloud, and the text is written for you:
+**2. Conversation.** As when logging a call, you only see this step if the person has conversations that aren't closed. Choose **New Conversation**, or **Add Note** next to one in **Pending Response** that the letter is about.
+
+**3. Letter.** Read the letter aloud, and the text is written for you:
 
 1. Choose **Urdu** or **English**.
 2. Click **Start Dictating**. The first time, the browser asks to use the microphone. Allow it.
@@ -107,56 +116,79 @@ Click **Transcribe Letters** in the menu. There are two steps.
 
 You can also type the letter, or part of it. What you dictate is added where the cursor is.
 
-Click **Create Conversation**. It starts in **Pending Response**, like a logged call.
+Below the text you can also:
 
-- Nothing is saved until you create the conversation, so finish before you leave the page.
+- **Choose issue categories**, if you know what the letter is about. You aren't asked for these when adding a note.
+- **Add files**, such as a scan or photo of the letter: PDF, image or Word files, up to 25 MB each.
+
+Click **Create Conversation**, or **Add Note**. A new conversation is in **Pending Response**, like a logged call. Without an issue category it is shown as **No Issue Category**.
+
+**To add a scan later**, open the conversation and click the upload icon next to **Files** on the right. Click a file's name to see it, or the icons to download or delete it. Files can't be added or deleted once the conversation is closed. Everything you add or delete is shown in the conversation.
+
+- Nothing is saved until you create the conversation or add the note, so finish before you leave the page.
 - The recording isn't kept in the system. It is sent to an outside service, ElevenLabs, which turns it into text.
-- An issue category can't be added to a letter's conversation. To find these conversations, look under **Pending Response** or search for the person.
-- If the same person writes again, transcribe the new letter the same way. It gets a new conversation.
+- **The issue categories can't be added or changed later.** To find conversations without one, look under **Pending Response** or search for the person.
+- If the same person writes again, log the new letter the same way.
 
 ## 5. Finding a conversation
 
 **All Conversations** lists every one, with the latest activity at the top. The page of a state lists only the conversations in it, with the one that has waited longest at the top. **Closed** has the latest at the top.
 
-In **All Conversations**, click the **+** at the start of a row to see that person's other conversations, in any state, with the latest activity at the top. They are all shown, even if you have filtered the list. A row without a **+** is the person's only conversation.
+To see all conversations of one person, open them under [Find People](#6-finding-a-person).
 
 On the page of a state, use the **search box** above the list. The list changes as you type. Enter a conversation number, person name, phone number or CNIC. You can type a phone number any way you like.
 
 In **All Conversations**, click **Filter** to narrow the list:
 
-- **Search**: a conversation number, person name, phone number, CNIC, or words from a message or response, in Urdu or English. You can type a phone number any way you like.
+- **Search**: a conversation number, person name, phone number or CNIC. You can type a phone number any way you like. What was written in a conversation isn't searched.
 - **State**. You can choose several.
 - **Issue Category**. You can choose several.
 - **Followup Date**, **Started** and **Closed**: ranges of dates.
+
+Click a person's name in a list to open their [page](#6-finding-a-person).
 
 The filters in use appear below the button. Click the × on one to remove it, or **Clear all**.
 
 **If your team handles only some issue categories**, filter **All Conversations** by them and by the state, and bookmark the page in your browser. The bookmark opens it with the same filter.
 
-## 6. Responding
+## 6. Finding a person
 
-**To add the response** to a conversation in Pending Response, click **Add Response**. Type it. You can format it with the buttons above the box. Then choose whether a followup is required (see [Following up](#8-following-up)). The conversation moves to **Response Available**.
-- To start from a ready-made response, pick one under **Response library**. Those for the conversation's issue category come first. Then change it as needed. This doesn't change the library.
+**Find People** in the menu lists everyone who has been added, by name, with how many conversations each has. Type part of a name, phone number or CNIC in the **search box**. The list changes as you type, and you can type a number any way you like.
+
+The searches find conversations by either person: the one with the issue, and the one who reported it.
+
+Click a name to see the person's details. **Edit** corrects them. Below are three tabs:
+
+- **Conversations**: those about their issues and those they reported for others, in any state, with the latest activity at the top. Click a number to open one.
+- **Filled Questionnaires**: every questionnaire answered about them, each time it was, the latest first. Click the **+** on the left to read the answers.
+- **Related People**: who they are related to. Add, correct or remove a relationship here. A correction shows in all conversations of the two.
+
+People are added when you log a call or a letter.
+
+## 7. Responding
+
+**To add the response** to a conversation in Pending Response, click **Add Response**. Type it. You can format it with the buttons above the box. Then choose whether a followup is required (see [Following up](#9-following-up)). The conversation moves to **Response Available**.
+- To start from a ready-made response, pick one under **Response library**. Those for the conversation's issue categories come first. Then change it as needed. This doesn't change the library.
 - **A response can't be changed or sent back once it is added**, so check it first. If you notice a mistake before it is delivered, use **More > Add Notes** to tell your colleagues what to say to the person instead.
 
 **To deliver it**, tell the person, then click **Response Delivered**. Before you confirm, it says what happens next:
 - The conversation is closed, or
 - if a followup is required, it goes to **Pending Followup** until the date shown.
 
-## 7. Getting more information from the person
+## 8. Getting more information from the person
 
 **To ask for it**, open a conversation in Pending Response and click **More > Request Information**. Choose one or more questionnaires, and add a note if it helps. The list says which this person has answered before. The conversation moves to **Information Requested**.
 
 **To get it**, open the conversation. A yellow bar shows what is needed.
 1. Click **Fill Questionnaires**. The person's phone numbers are at the top.
-2. Contact the person, and fill in their answers. Questions marked with a red * must be answered.
+2. Contact the person, and fill in their answers. Questions marked with a red * must be answered. If they answered the same questions before, you can use or edit those answers, as when [logging a call](#3-logging-a-call).
 3. Click **Post Answers**.
 
-The answers are added as a message, and the conversation returns to **Pending Response**. Nothing is saved until you post, so finish before you leave the page.
+The answers are added to the conversation and kept with the person, and the conversation returns to **Pending Response**. Nothing is saved until you post, so finish before you leave the page.
 
 If you can't get the answers, click **More > Send Back** and give the reason.
 
-## 8. Following up
+## 9. Following up
 
 Use this when someone should check with the person some time after they got the response.
 
@@ -164,27 +196,27 @@ Use this when someone should check with the person some time after they got the 
 
 When the response is delivered, the conversation goes to **Pending Followup** with the date. **Conversations > Pending Followup** lists the earliest date first and marks those that are **Overdue**. Nobody is alerted on the date, so check it every day.
 
-**After contacting the person**, open the conversation and click **Record Followup**. Write down what was said, then choose:
-- **Follow up again**, with another date. You can do this as often as needed.
+**After contacting the person**, open the conversation and click **Record Followup**. Write down what was said if you want to, then choose:
+- **Follow up again**, with how long until the next followup in days, weeks or months. The date it falls on is shown below it. You can do this as often as needed.
 - **Close**, if nothing more is needed.
 
-## 9. Closing and reopening
+## 10. Closing
 
 A conversation closes by itself when the response is delivered and no followup is required. To close it at any other time, click **More > Close**.
 
-A closed conversation is reopened only when the person calls again and you [log the call](#3-logging-a-call) under the same issue category. It goes to **Pending Response**. There is no other way to reopen one, so check before you close it. A conversation that came from a letter can't be reopened.
+**A closed conversation can't be opened again**, so check before you close it. If the person gets in touch again, log the call or letter as a new conversation. The old one stays readable.
 
-## 10. Adding notes
+## 11. Adding notes
 
 To write something down for your colleagues, click **More > Add Notes**, type it and click **Save**. The state stays the same. Notes can't be changed afterwards.
 
-You can add them in any state but **Closed**. For something the person said, use **Caller Followed Up** instead.
+You can add them in any state but **Closed**. For something the person said, [log the call](#3-logging-a-call) or use **Caller Followed Up** instead.
 
-## 11. Correcting a person's details
+## 12. Correcting a person's details
 
-Click the pencil next to **Person**.
+Click the pencil next to **Person**, **Person with the Issue** or **Reported By** in a conversation, or **Edit** on the person's page under **Find People**.
 
-## 12. Setup and administration
+## 13. Setup and administration
 
 ### Administration > Permissions
 
@@ -195,15 +227,25 @@ Permissions apply to all conversations. **You can't give someone access to only 
 
 ### Setup > Issue Categories
 
-Click **New Category** to add one, or a category's name to open and change it. A category that conversations or library responses use can't be deleted. Make it inactive instead: its conversations can still be continued, but no new ones can be started.
+Click **New Category** to add one, or a category's name to open and change it. A category that conversations or library responses use can't be deleted. Make it inactive instead: its conversations go on, but no new ones can be started.
 
-Under **Questionnaires**, choose what agents should ask for the category. You can add several and use the arrows to put them in order. Agents go through all of them. Without any, agents type the message themselves.
+Under **Issue Questionnaires**, choose which issue questionnaires agents should ask for the category. You can add several and use the arrows to put them in order. Agents go through all of them. Without any, agents type the message themselves.
+
+Below that, choose the **profile questionnaires**, which are about the people. All are optional:
+
+- **Profile questionnaire when a person reports their own issue**: the one to ask about that **Person**.
+- **Profile questionnaires when a person reports an issue for someone else**: one for the **Person with Issue**, and one for the **Person Reporting**. They can be the same questionnaire.
+
+Agents ask these before the issue questionnaires when they log a call. If the person has answered them before, those answers are offered again. They aren't asked for letters.
 
 ### Setup > Questionnaires
 
-A questionnaire is a set of questions. You can use the same one for several issue categories. The list shows which categories use each.
+A questionnaire is a set of questions. There are two types, each with its own tab:
 
-Click **New Questionnaire** to add one, then click its name to open it. Below its details are two tabs:
+- **Profile Questionnaires** are about the person. Choose in each issue category which of them agents ask. You can also ask for them with **Request Information**. The list shows which categories use each.
+- **Issue Questionnaires** are about an issue. You can use the same one for several issue categories. The list shows which categories use each.
+
+Open the tab of the type you want and click **New Questionnaire** to add one. The type can't be changed later. To add its questions, click its name to open it. Below its details are two tabs:
 
 - **Active Questions** are the ones agents ask now. You can only read them here.
 - **Draft Questions** is where you make changes. Agents don't see the draft.
@@ -219,7 +261,7 @@ To change the questions:
 7. Click **Preview** to try the questions as an agent would. Nothing is saved.
 8. When you are satisfied, click **Make Active**. The draft's questions are copied over the active ones, and agents get them from then on. The draft stays as it is, ready for your next changes.
 
-Then add the questionnaire to an issue category, if you haven't yet.
+Then choose the questionnaire in an issue category, if you haven't yet.
 
 - A warning sign marks a question that isn't finished. All must be finished before the draft can be made active.
 - **Make Active** changes the questions for every category that uses the questionnaire.
@@ -239,29 +281,29 @@ These are ready-made responses that agents can start from in **Add Response**.
 
 Click a response's name to change it. To stop offering it, make it inactive or delete it. Responses already given never change.
 
-## 13. Who can do what
+## 14. Who can do what
 
 | Permission | Allows |
 |---|---|
 | **View Conversations** | Reading all conversations and people's details, in every state |
-| **Correspond with Callers** | Log calls and add new people, record that a caller followed up, fill in requested questionnaires or send them back, deliver responses, close conversations, add notes and edit people |
-| **Transcribe Letters** | Start conversations from letters, add new people and edit people |
+| **Correspond with Callers** | Log calls and add new people, record how people are related, record that a caller followed up, fill in requested questionnaires or send them back, deliver responses, close conversations, add notes and edit people |
+| **Log Letters** | Start conversations from letters or add them as notes, add and delete their files, add new people and edit people |
 | **Respond to Conversations** | Add responses, request more information first, close conversations, add notes and edit people |
-| **Follow Up** | Record followups on responses that were delivered, which sets another date or closes the conversation, add notes and edit people |
+| **Follow Up** | Record followups on responses that were delivered, which sets when to follow up again or closes the conversation, add notes and edit people |
 | **View Setup Data** | Seeing the issue categories, questionnaires and response library |
 | **Manage Setup Data** | All of that, and adding, changing and deleting them |
 | **View Permissions** | Seeing who has which permission, and the user groups |
 | **Manage Permissions** | All of that, and giving and removing permissions, and managing user groups |
 
-**Correspond with Callers**, **Transcribe Letters**, **Respond to Conversations** and **Follow Up** also allow reading all conversations, so there is no need to give View Conversations as well. The last four don't. Someone who does more than one of these jobs needs the permission for each.
+**Correspond with Callers**, **Log Letters**, **Respond to Conversations** and **Follow Up** also allow reading all conversations, so there is no need to give View Conversations as well. The last four don't. Someone who does more than one of these jobs needs the permission for each.
 
 You only see the buttons and menu items you have the permission for, so yours may have fewer than this manual describes.
 
-## 14. Common questions
+## 15. Common questions
 
 **Correspondence isn't in my menu.** You haven't been given a Correspondence permission. Ask whoever manages them.
 
-**I can read conversations but not add to them.** Logging, responding and following up each need a permission. See [Who can do what](#13-who-can-do-what), and ask whoever manages them for the ones you need.
+**I can read conversations but not add to them.** Logging, responding and following up each need a permission. See [Who can do what](#14-who-can-do-what), and ask whoever manages them for the ones you need.
 
 **Dictation doesn't start.** Check that a microphone is connected and that the browser is allowed to use it for this site. If it still doesn't work, type the letter and tell whoever looks after the system.
 
@@ -269,13 +311,15 @@ You only see the buttons and menu items you have the permission for, so yours ma
 
 **A conversation is gone from the list I was working on.** Its state has changed. Look for it under **All Conversations**.
 
-**A call was logged under the wrong issue category.** The category of a conversation can't be changed. Close it with a note, and log the call again under the right one.
+**A call was logged for the wrong person or issue category.** Neither can be changed on a conversation. Close it with a note, and log the call again.
 
-**The person has two different problems in the same category.** Both go into the same conversation. Close it only when both are settled.
+**The person has two different problems in the same category.** Start a conversation for each, so that each can be answered and closed by itself.
 
-**It says someone else has just logged a call from this person.** Go back to the issue categories, check the person's conversations and try again.
+**The same answers appear in several conversations.** Earlier answers were used again. The date they were given is shown above them.
 
-**The same answers appear in several conversations.** That is intended, so that each conversation can be read on its own.
+**There is no Add Note next to a conversation.** It isn't in Pending Response. Start a new conversation, or open it and use **More > Caller Followed Up**.
+
+**The caller is listed with the wrong relationship.** Correct it under **Related People** on either person's page.
 
 **It says the draft was changed by someone else.** Someone else saved the same questionnaire's draft. Note your changes, reload the page and make them again.
 

@@ -9,7 +9,7 @@ export default class SubModulePaths {
   // Conversations. One opens under all conversations, or under those in one state.
   // *************************************************************************************
   static logCallPath = `${ModulePaths.correspondence}/log-call`;
-  static transcribeLettersPath = `${ModulePaths.correspondence}/transcribe-letters`;
+  static logLetterPath = `${ModulePaths.correspondence}/log-letter`;
   /** All conversations. */
   static conversationsPath = `${ModulePaths.correspondence}/conversations`;
   static statePath(state = STATE_PARAM) {
@@ -29,6 +29,14 @@ export default class SubModulePaths {
   static fillQuestionnairesPaths = [STATE_PARAM, undefined].map(state =>
     SubModulePaths.fillQuestionnairesPath(':conversationId', state)
   );
+
+  // *************************************************************************************
+  // People
+  // *************************************************************************************
+  static peoplePath = `${ModulePaths.correspondence}/people`;
+  static personPath(personId = ':personId') {
+    return `${SubModulePaths.peoplePath}/${personId}`;
+  }
 
   // *************************************************************************************
   // Setup

@@ -111,7 +111,9 @@ const QuestionnaireEditForm = ({ match, history }: Props) => {
           </Form.Item>
         </ConfigProvider>
         <FormButtonsSaveCancel
-          handleCancel={() => history.push(paths.questionnairesPath)}
+          handleCancel={() => 
+            history.push(`${paths.questionnairesPath}?default-active-tab=${questionnaire.type}`)
+          }
           isFieldsTouched={isFieldsTouched}
           hideSave={!canManageSetupData}
         />

@@ -7,37 +7,31 @@ import { message } from '/imports/ui/antd-feedback';
 import { ModuleNames } from 'meteor/idreesia-common/constants';
 import { MAX_CONVERSATION_MESSAGE_LENGTH } from 'meteor/idreesia-common/constants/correspondence';
 import { useDynamicBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
-import {
-  answersToMessage,
-  missingRequired,
-  type FlowQuestion,
-  type QuestionAnswers,
-} from 'meteor/idreesia-common/utilities/correspondence-questions';
+import type { FlowQuestion } from 'meteor/idreesia-common/utilities/correspondence-questions';
 
-import QuestionForm from '../common/question-form';
+import QuestionnaireSection, { showFirstMissing } from '../common/questionnaire-section';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
+import useFilledQuestionnaires from '../common/use-filled-questionnaires';
 import SubModuleNames from '../submodule-names';
 import { default as paths } from '../submodule-paths';
-import CustomerPanel from './customer-panel';
-import { issueCategoryName, PlainText, scriptClass, stateName } from './display';
+import { issueCategoryNames, PlainText, stateName } from './display';
 import {
   CORRESPONDENCE_REQUESTED_QUESTIONNAIRES,
   CORRESPONDENCE_CONVERSATION,
   PROVIDE_CORRESPONDENCE_INFORMATION,
 } from './gql';
 import { pathToList } from './list-path';
+import PeoplePanels from './people-panels';
 
 type Props = RouteComponentProps<{ state?: string; conversationId: string }>;
 
 /**
  * Fills in the questionnaires that were requested, with the person. The answers
- * become a message, and the conversation then waits for a response again.
+ * become messages, and the conversation then waits for a response again.
  */
 const FillQuestionnairesPage = ({ match, history, location }: Props) => {
   const { state, conversationId } = match.params;
   const { canCorrespond, canEditPeople } = useCorrespondenceAccess();
-  // By questionnaire id.
-  const [answers, setAnswers] = useState<Record<string, QuestionAnswers>>({});
   const [showMissing, setShowMissing] = useState(false);
   const [saving, setSaving] = useState(false);
   const isSaved = useRef(false);
@@ -67,27 +61,31 @@ const FillQuestionnairesPage = ({ match, history, location }: Props) => {
 
   const goBack = () => history.push(paths.conversationPath(conversationId, state), location.state);
 
-  const questionnaires = (questionsData?.correspondenceRequestedQuestionnaires ?? []).map(item => {
-    const questions = item.questions as FlowQuestion[];
-    const itemAnswers = answers[item._id] ?? {};
-    return {
+  const filled = useFilledQuestionnaires(
+    conversation?.personWithIssue?._id,
+    (questionsData?.correspondenceRequestedQuestionnaires ?? []).map(item => ({
       ...item,
-      questions,
-      answers: itemAnswers,
-      text: answersToMessage(questions, itemAnswers),
-    };
-  });
-  const answered = questionnaires.filter(item => item.text);
+      questions: item.questions as FlowQuestion[],
+    })),
+    // It was requested, so new answers are most likely wanted.
+    'ask'
+  );
+  const questionnaires = filled.items;
+  const answered = questionnaires.filter(item => item.input);
   const prompt = (
     <Prompt
-      when={answered.length > 0}
+      when={questionnaires.some(item => item.isTyped)}
       message={() =>
         isSaved.current || 'The answers have not been posted. Leave without posting them?'
       }
     />
   );
 
-  if ((loading && !data) || (questionsLoading && !questionsData)) {
+  if (
+    (loading && !data) ||
+    (questionsLoading && !questionsData) ||
+    (!!conversation && !filled.isReady && !filled.error)
+  ) {
     return (
       <div style={{ textAlign: 'center', padding: '80px 0' }}>
         <Spin size="large" />
@@ -106,24 +104,18 @@ const FillQuestionnairesPage = ({ match, history, location }: Props) => {
 
   const handleSubmit = async () => {
     if (!request) return;
-    const [firstMissing] = questionnaires.flatMap(item =>
-      missingRequired(item.questions, item.answers)
-    );
-    if (firstMissing) {
+    if (showFirstMissing(questionnaires)) {
       setShowMissing(true);
       message.error('Please answer the required questions.', 5);
-      document
-        .getElementById(`question-${firstMissing._id}`)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     if (!answered.length) {
       message.error('Please answer at least one question.', 5);
       return;
     }
-    if (answered.map(item => item.text).join('\n\n').length > MAX_CONVERSATION_MESSAGE_LENGTH) {
+    if (answered.some(item => (item.input?.text ?? '').length > MAX_CONVERSATION_MESSAGE_LENGTH)) {
       message.error(
-        `The answers are too long together (at most ${MAX_CONVERSATION_MESSAGE_LENGTH} characters).`,
+        `The answers to a questionnaire are too long (at most ${MAX_CONVERSATION_MESSAGE_LENGTH} characters).`,
         5
       );
       return;
@@ -134,7 +126,7 @@ const FillQuestionnairesPage = ({ match, history, location }: Props) => {
         variables: {
           conversationId,
           requestId: request._id,
-          answers: answered.map(item => ({ questionnaireId: item._id, text: item.text })),
+          questionnaires: answered.flatMap(item => item.input ?? []),
         },
       });
       isSaved.current = true;
@@ -157,18 +149,17 @@ const FillQuestionnairesPage = ({ match, history, location }: Props) => {
   return (
     <div className="correspondence-new">
       {prompt}
-      {conversation.customer ? (
-        <div className="correspondence-new-person">
-          <CustomerPanel customer={conversation.customer} canEdit={canEditPeople} />
-        </div>
-      ) : null}
+      <div className="correspondence-new-people">
+        <PeoplePanels conversation={conversation} canEdit={canEditPeople} />
+      </div>
+      {filled.error ? <Alert type="error" showIcon title={filled.error.message} /> : null}
       {error ? <Alert type="error" showIcon title={error.message} /> : null}
       <Alert
         type={request ? 'info' : 'warning'}
         style={{ marginBottom: 16 }}
         title={
           request
-            ? `Requested about ${issueCategoryName(conversation)}`
+            ? `Requested about ${issueCategoryNames(conversation)}`
             : 'This request has already been answered or sent back by someone else.'
         }
         description={request?.note ? <PlainText text={request.note} /> : undefined}
@@ -182,17 +173,7 @@ const FillQuestionnairesPage = ({ match, history, location }: Props) => {
         />
       ) : null}
       {questionnaires.map(item => (
-        <section key={item._id} className="correspondence-questionnaire">
-          <h3 dir="auto" className={scriptClass(item.name)}>
-            {item.name}
-          </h3>
-          <QuestionForm
-            questions={item.questions}
-            answers={item.answers}
-            onChange={next => setAnswers(current => ({ ...current, [item._id]: next }))}
-            showMissing={showMissing}
-          />
-        </section>
+        <QuestionnaireSection key={item._id} item={item} showMissing={showMissing} />
       ))}
       <div className="correspondence-new-footer">
         <Button disabled={saving} onClick={goBack}>

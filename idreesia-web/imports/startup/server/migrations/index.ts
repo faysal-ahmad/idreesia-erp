@@ -36,6 +36,9 @@ import './32-create-purchasing-projects';
 import './33-create-correspondence';
 import './34-create-discussions';
 import './35-correspondence-letters';
+import './36-correspondence-files';
+import './37-correspondence-questionnaire-types';
+import './38-correspondence-people';
 
 Migrations.config({
   log: true,

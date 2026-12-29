@@ -40,12 +40,7 @@ const PersonForm = ({ form }: Props) => {
   };
 
   return (
-    <Form
-      form={form}
-      layout="horizontal"
-      style={{ width: '100%' }}
-      onValuesChange={handleChange}
-    >
+    <Form form={form} layout="horizontal" style={{ width: '100%' }} onValuesChange={handleChange}>
       <Form.Item
         name="name"
         label="Name"

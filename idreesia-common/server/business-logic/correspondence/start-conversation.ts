@@ -2,35 +2,54 @@ import {
   ConversationActionType,
   ConversationEntryKind,
   ConversationState,
+  MAX_CONVERSATION_CATEGORIES,
 } from 'meteor/idreesia-common/constants/correspondence';
 import { CorrespondenceConversations } from 'meteor/idreesia-common/server/collections/correspondence';
 
-import { getConversation, recordEntry, recordMessage, type cleanMessage } from './conversations';
-import type { ActingUser } from './internal';
+import { getConversation, recordEntry, recordMessage } from './conversations';
+import { recordFilledQuestionnaires, type ResolvedQuestionnaire } from './filled-questionnaires';
+import { correspondenceError, type ActingUser } from './internal';
 import { nextConversationNumber } from './numbering';
 
 export interface NewConversation {
-  customerId: string;
-  /** Left out for one started from something else, given as the source. */
-  category?: { _id: string; name: string };
-  /** See ConversationSource. */
+  personWithIssueId: string;
+  personReportingId: string;
+  /** Only one started from a letter can be without. */
+  categories: Array<{ _id: string; name: string }>;
+  /** See ConversationSource. Left out for a call. */
   source?: string;
-  message: ReturnType<typeof cleanMessage>;
+  questionnaires?: ResolvedQuestionnaire[];
+  /** From `cleanMessage`. */
+  message?: string | null;
 }
 
 /**
- * Starts a conversation with its first message, waiting for a response. Runs in the
- * caller's transaction and returns the conversation's id.
+ * Starts a conversation, waiting for a response, with a message for each questionnaire
+ * and then the text. Runs in the caller's transaction and returns the conversation's id.
  */
 export async function startConversation(
-  { customerId, category, source, message }: NewConversation,
+  {
+    personWithIssueId,
+    personReportingId,
+    categories,
+    source,
+    questionnaires = [],
+    message,
+  }: NewConversation,
   user: ActingUser
 ): Promise<string> {
+  if (categories.length > MAX_CONVERSATION_CATEGORIES) {
+    throw correspondenceError(
+      'BAD_USER_INPUT',
+      `A conversation can have at most ${MAX_CONVERSATION_CATEGORIES} issue categories.`
+    );
+  }
   const now = new Date();
   const conversationId = await CorrespondenceConversations.insertAsync({
     conversationNumber: await nextConversationNumber(now),
-    customerId,
-    ...(category ? { issueCategoryId: category._id } : {}),
+    personWithIssueId,
+    personReportingId,
+    issueCategoryIds: categories.map(category => category._id),
     state: ConversationState.PENDING_RESPONSE,
     stateSince: now,
     startedAt: now,
@@ -47,13 +66,15 @@ export async function startConversation(
       kind: ConversationEntryKind.ACTION,
       actionType: ConversationActionType.STARTED,
       details: {
-        ...(category ? { categoryId: category._id, categoryName: category.name } : {}),
+        categoryIds: categories.map(category => category._id),
+        categoryNames: categories.map(category => category.name),
         ...(source ? { source } : {}),
         toState: ConversationState.PENDING_RESPONSE,
       },
     },
     { type: 'user', user }
   );
-  await recordMessage(await getConversation(conversationId), message, user);
+  await recordFilledQuestionnaires(conversationId, questionnaires, user);
+  if (message) await recordMessage(await getConversation(conversationId), message, user);
   return conversationId;
 }

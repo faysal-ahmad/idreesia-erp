@@ -42,7 +42,7 @@ const unfinished: QuestionInput = { _id: 'new', text: '', type: 'choice', isRequ
 let _id: string;
 
 const newQuestionnaire = async (name: string) =>
-  (await createQuestionnaire({ name, isActive: true }, ali))._id;
+  (await createQuestionnaire({ name, type: 'issue', isActive: true }, ali))._id;
 
 const draft = async (questions: QuestionInput[], questionnaireId = _id) => {
   const { draftRevision } = await getQuestionnaire(questionnaireId);
@@ -71,6 +71,18 @@ describe('a questionnaire', () => {
       draftQuestions: [],
       hasDraftChanges: false,
     });
+  });
+
+  it('is about the person or an issue', async () => {
+    const values = { name: 'Background', isActive: true };
+    await createQuestionnaire({ ...values, type: 'profile' }, ali);
+    expect(await listQuestionnaires()).toMatchObject([
+      { name: 'Background', type: 'profile' },
+      { name: 'Theft', type: 'issue' },
+    ]);
+    await expect(
+      createQuestionnaire({ name: 'Other', isActive: true, type: 'other' }, ali)
+    ).rejects.toMatchObject({ extensions: { code: 'BAD_USER_INPUT' } });
   });
 
   it('has a name of its own', async () => {
@@ -166,7 +178,7 @@ describe('the draft', () => {
 
 describe('the questionnaires of an issue category', () => {
   const askedNames = async (categoryId: string) =>
-    (await getQuestionnairesToAsk([categoryId])).map(item => item.name);
+    (await getQuestionnairesToAsk([categoryId], { onBehalf: false })).map(item => item.name);
 
   it('are asked in its order, leaving out inactive and empty ones', async () => {
     const damage = await newQuestionnaire('Damage');
@@ -193,7 +205,7 @@ describe('the questionnaires of an issue category', () => {
     expect(await askedNames(cards)).toEqual(['Theft']);
     expect(await askedNames(bags)).toEqual(['Theft']);
     // Asked together, it is asked once.
-    expect(await getQuestionnairesToAsk([cards, bags])).toMatchObject([
+    expect(await getQuestionnairesToAsk([cards, bags], { onBehalf: false })).toMatchObject([
       { name: 'Theft', issueCategoryIds: [cards, bags] },
     ]);
     expect(await listQuestionnaires()).toMatchObject([
@@ -207,5 +219,88 @@ describe('the questionnaires of an issue category', () => {
 
   it('must exist', async () => {
     await expect(newCategory(['gone'])).rejects.toThrow(/not found/);
+  });
+
+  it('cannot be profile questionnaires', async () => {
+    const values = { name: 'Background', type: 'profile', isActive: true };
+    const profile = await createQuestionnaire(values, ali);
+    await expect(newCategory([_id, profile._id])).rejects.toThrow(/Background is not an issue/);
+    const category = await newCategory([_id]);
+    await expect(
+      updateIssueCategory(
+        category,
+        { name: 'Lost Card', isActive: true, questionnaireIds: [profile._id] },
+        ali
+      )
+    ).rejects.toThrow(/Background is not an issue/);
+  });
+});
+
+describe('the profile questionnaires of an issue category', () => {
+  const newProfile = async (name: string) => {
+    const profile = await createQuestionnaire({ name, type: 'profile', isActive: true }, ali);
+    await activate([stolen], profile._id);
+    return profile._id;
+  };
+  const values = { name: 'Lost Card', isActive: true };
+  const asked = async (categoryIds: string[], onBehalf: boolean) =>
+    (await getQuestionnairesToAsk(categoryIds, { onBehalf })).map(item =>
+      item.isAboutReporter ? `${item.name} (caller)` : item.name
+    );
+  let full: string;
+  let short: string;
+
+  beforeEach(async () => {
+    await activate([stolen]);
+    full = await newProfile('Full');
+    short = await newProfile('Short');
+  });
+
+  it('are asked before the issue ones, depending on whose issue it is', async () => {
+    const profiles = {
+      ownIssueProfileId: full,
+      personWithIssueProfileId: full,
+      personReportingProfileId: short,
+    };
+    const card = await createIssueCategory({ ...values, ...profiles, questionnaireIds: [_id] }, ali);
+    const bag = await createIssueCategory(
+      { ...values, name: 'Lost Bag', personReportingProfileId: full },
+      ali
+    );
+    const cardId = card._id as string;
+    const both = [cardId, bag._id as string];
+    expect(await asked([cardId], false)).toEqual(['Full', 'Theft']);
+    expect(await asked([cardId], true)).toEqual(['Short (caller)', 'Full', 'Theft']);
+    // The same one is asked about both people, but only once about each.
+    expect(await asked(both, true)).toEqual(['Short (caller)', 'Full (caller)', 'Full', 'Theft']);
+    expect(await asked(both, false)).toEqual(['Full', 'Theft']);
+  });
+
+  it('are optional, and can be taken off', async () => {
+    const category = await createIssueCategory({ ...values, ownIssueProfileId: full }, ali);
+    const id = category._id as string;
+    expect(await asked([id], true)).toEqual([]);
+    expect(await updateIssueCategory(id, { ...values, ownIssueProfileId: null }, ali)).not.toHaveProperty(
+      'ownIssueProfileId'
+    );
+    expect(await asked([id], false)).toEqual([]);
+  });
+
+  it('must be of that type', async () => {
+    await expect(createIssueCategory({ ...values, ownIssueProfileId: _id }, ali)).rejects.toThrow(
+      /Theft is not a profile/
+    );
+    await expect(
+      createIssueCategory({ ...values, personReportingProfileId: 'gone' }, ali)
+    ).rejects.toThrow(/not found/);
+  });
+
+  it('are in use there, so they cannot be deleted', async () => {
+    await createIssueCategory({ ...values, personReportingProfileId: short }, ali);
+    await expect(removeQuestionnaire(short, ali)).rejects.toMatchObject(conflict);
+    await removeQuestionnaire(full, ali);
+    expect((await listQuestionnaires()).find(item => item._id === short)).toMatchObject({
+      issueCategoryNames: ['Lost Card'],
+    });
   });
 });

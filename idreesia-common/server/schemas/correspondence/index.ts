@@ -4,9 +4,13 @@ import {
   ConversationActionType,
   ConversationActorType,
   ConversationEntryKind,
+  CorrespondenceFileStatus,
   FOLLOW_UP_UNITS,
+  MAX_CONVERSATION_CATEGORIES,
   MESSAGE_DIRECTIONS,
+  PERSON_RELATIONSHIPS,
   QUESTION_TYPES,
+  QUESTIONNAIRE_TYPES,
   CONVERSATION_STATES,
 } from 'meteor/idreesia-common/constants/correspondence';
 
@@ -19,6 +23,11 @@ export const CorrespondenceIssueCategory = new SimpleSchema({
   // In the order they are asked.
   questionnaireIds: { type: Array },
   'questionnaireIds.$': { type: String },
+  // The profile questionnaire to ask when a person reports their own issue.
+  ownIssueProfileId: { type: String, optional: true },
+  // Those to ask about each of the two when someone reports it for someone else.
+  personWithIssueProfileId: { type: String, optional: true },
+  personReportingProfileId: { type: String, optional: true },
 })
   .extend(identifiable)
   .extend(timestamps);
@@ -35,10 +44,10 @@ export const CorrespondenceLibraryResponse = new SimpleSchema({
   .extend(identifiable)
   .extend(timestamps);
 
-export const CorrespondenceCustomer = new SimpleSchema({
+export const CorrespondencePerson = new SimpleSchema({
   name: { type: String },
-  // A customer has a mobile number, a landline, or both.
-  // Several customers can share either.
+  // A person has a mobile number, a landline, or both.
+  // Several people can share either.
   // E.164.
   mobileNumber: { type: String, optional: true },
   // As it was typed.
@@ -49,13 +58,19 @@ export const CorrespondenceCustomer = new SimpleSchema({
   cnicNumber: { type: String, optional: true },
   city: { type: String, optional: true },
   country: { type: String, optional: true },
-  // The latest answers to each questionnaire, as text, to reuse when it is
-  // asked again.
-  questionnaireAnswers: { type: Array, optional: true },
-  'questionnaireAnswers.$': { type: Object },
-  'questionnaireAnswers.$.questionnaireId': { type: String },
-  'questionnaireAnswers.$.text': { type: String, trim: false },
-  'questionnaireAnswers.$.answeredAt': { type: Date },
+})
+  .extend(identifiable)
+  .extend(timestamps);
+
+// How two people are related. There is one for a pair, in which personId is the lower
+// of the two ids.
+export const CorrespondenceRelationship = new SimpleSchema({
+  personId: { type: String },
+  relatedPersonId: { type: String },
+  // What the first one is to the second.
+  relationship: { type: String, allowedValues: [...PERSON_RELATIONSHIPS] },
+  // Only for "other".
+  description: { type: String, optional: true },
 })
   .extend(identifiable)
   .extend(timestamps);
@@ -77,8 +92,11 @@ const question = new SimpleSchema({
   'askWhen.$': { type: String },
 });
 
-// Questions agents ask, for any number of issue categories.
+// Questions agents ask. Those about an issue can be used by any number of issue
+// categories.
 export const CorrespondenceQuestionnaire = new SimpleSchema({
+  // Set when it is created.
+  type: { type: String, allowedValues: [...QUESTIONNAIRE_TYPES] },
   name: { type: String },
   description: { type: String, optional: true },
   // The questions of an inactive one are not asked.
@@ -95,6 +113,31 @@ export const CorrespondenceQuestionnaire = new SimpleSchema({
   .extend(identifiable)
   .extend(timestamps);
 
+// A questionnaire as a person answered it once. These are only ever added: together
+// they are the history of what the person answered.
+export const CorrespondenceFilledQuestionnaire = new SimpleSchema({
+  // The person it is about, who has the issue.
+  personId: { type: String },
+  questionnaireId: { type: String },
+  // As it was then.
+  questionnaireName: { type: String },
+  // The questions with their answers, as Markdown.
+  text: { type: String, trim: false },
+  // The same answers by question, to start from when it is asked again. See
+  // FilledAnswer in utilities/correspondence-questions.ts.
+  answers: { type: Array },
+  'answers.$': { type: Object },
+  'answers.$.questionId': { type: String },
+  // The type the question had, as that says what the value means.
+  'answers.$.type': { type: String, allowedValues: [...QUESTION_TYPES] },
+  'answers.$.value': { type: String, trim: false },
+  // Where it was filled in.
+  conversationId: { type: String },
+  answeredAt: { type: Date },
+  // The user who recorded it.
+  answeredBy: { type: String },
+}).extend(identifiable);
+
 // Questionnaires to get answered by the person.
 const CorrespondenceInformationRequest = new SimpleSchema({
   _id: { type: String },
@@ -106,14 +149,17 @@ const CorrespondenceInformationRequest = new SimpleSchema({
   note: { type: String, optional: true },
 });
 
-// Everything between us and one person about one issue category. There is only
-// one for both, which is reopened when the person gets in touch again. One started
-// from a letter has no issue category, and is about that letter only.
+// Everything about one matter a person got in touch about, which can have several issue
+// categories. Once closed it stays closed.
 export const CorrespondenceConversation = new SimpleSchema({
   conversationNumber: { type: String },
-  customerId: { type: String },
-  // Not set for one started from a letter.
-  issueCategoryId: { type: String, optional: true },
+  // Whose issue it is.
+  personWithIssueId: { type: String },
+  // Who told us. The same person, unless it was on someone's behalf.
+  personReportingId: { type: String },
+  // Only one started from a letter can be without.
+  issueCategoryIds: { type: Array, maxCount: MAX_CONVERSATION_CATEGORIES },
+  'issueCategoryIds.$': { type: String },
   state: { type: String, allowedValues: [...CONVERSATION_STATES] },
   // When it got its state.
   stateSince: { type: Date },
@@ -163,6 +209,20 @@ export const CorrespondenceEntry = new SimpleSchema({
   // Not set for an entry by the system.
   createdBy: { type: String, optional: true },
 }).extend(identifiable);
+
+// A file kept with a conversation that has a letter, such as a scan of it. The file
+// itself is in object storage, under StorageFolders.CorrespondenceFiles.
+export const CorrespondenceFile = new SimpleSchema({
+  conversationId: { type: String },
+  fileName: { type: String },
+  mimeType: { type: String },
+  size: { type: SimpleSchema.Integer, min: 0 },
+  fileKey: { type: String },
+  status: { type: String, allowedValues: Object.values(CorrespondenceFileStatus) },
+  uploadExpiresAt: { type: Date, optional: true },
+})
+  .extend(identifiable)
+  .extend(timestamps);
 
 // One running sequence of conversation numbers per year (COR-2026-0001).
 export const CorrespondenceCounter = new SimpleSchema({

@@ -41,4 +41,8 @@ export const StorageFolders = {
   // evidence and the like. Private, one object per file:
   // <folder>/<ownerType>/<ownerId>/<fileId>.<ext>
   SecurityFiles: 'security-files',
+  // Correspondence - files kept with letters, such as scans
+  // (business-logic/correspondence/files). Private, one object per file:
+  // <folder>/<conversationId>/<fileId>.<ext>
+  CorrespondenceFiles: 'correspondence-files',
 } as const;

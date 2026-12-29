@@ -66,6 +66,22 @@ export function parseDate(value: string | number | Date | null | undefined): Dat
   return date;
 }
 
+const toInt = (value: string | null | undefined, fallback: number) => {
+  const number = parseInt(value ?? '', 10);
+  return Number.isNaN(number) ? fallback : number;
+};
+
+export interface PageInput {
+  pageIndex?: string | null;
+  pageSize?: string | null;
+}
+
+/** Which records a page of a list has: at most 100, and 20 unless given. */
+export const toPage = ({ pageIndex, pageSize }: PageInput) => {
+  const limit = Math.min(Math.max(toInt(pageSize, 20), 1), 100);
+  return { skip: Math.max(toInt(pageIndex, 0), 0) * limit, limit };
+};
+
 export const isDuplicateKey = (error: unknown) =>
   (error as { code?: number }).code === 11000 ||
   (error instanceof Error && error.message.includes('E11000'));

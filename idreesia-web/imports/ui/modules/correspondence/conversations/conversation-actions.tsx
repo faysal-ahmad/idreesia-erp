@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import dayjs, { type Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 import { useMutation, useQuery } from '@apollo/client/react';
 import {
   CheckCircleOutlined,
@@ -8,18 +8,7 @@ import {
   MoreOutlined,
   PhoneOutlined,
 } from '@ant-design/icons';
-import {
-  Button,
-  DatePicker,
-  Dropdown,
-  Form,
-  Input,
-  InputNumber,
-  Modal,
-  Radio,
-  Select,
-  Space,
-} from 'antd';
+import { Button, Dropdown, Form, Input, InputNumber, Modal, Radio, Select, Space } from 'antd';
 import { message, modal } from '/imports/ui/antd-feedback';
 
 import {
@@ -35,9 +24,12 @@ import { escapeMarkdown } from 'meteor/idreesia-common/utilities/correspondence-
 import type { CorrespondenceConversationQuery } from 'meteor/idreesia-common/types/client-operations';
 import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
 
-import { CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE } from '../common/gql';
+import {
+  CORRESPONDENCE_FILLED_QUESTIONNAIRES,
+  CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE,
+} from '../common/gql';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
-import { issueCategoryName, scriptClass, startsInUrdu } from './display';
+import { issueCategoryNames, scriptClass, startsInUrdu } from './display';
 import {
   ADD_CORRESPONDENCE_NOTES,
   ADD_CORRESPONDENCE_RESPONSE,
@@ -54,8 +46,6 @@ type Conversation = NonNullable<CorrespondenceConversationQuery['correspondenceC
 
 interface Props {
   conversation: Conversation;
-  /** The questionnaires the person has answered before. */
-  answeredIds: string[];
   /** Called after a change that leaves the state as it is, or when one was refused. */
   onChanged: () => void;
   onStateChanged: () => void;
@@ -71,18 +61,10 @@ interface FormValues {
   count?: number;
   unit?: FollowUpUnitValue;
   isClosing?: boolean;
-  nextDate?: Dayjs;
 }
 
 type ActionName =
-  | 'respond'
-  | 'request'
-  | 'decline'
-  | 'deliver'
-  | 'follow-up'
-  | 'caller'
-  | 'notes'
-  | 'close';
+  'respond' | 'request' | 'decline' | 'deliver' | 'follow-up' | 'caller' | 'notes' | 'close';
 
 /** What each action is called, on its dialog's button, and when it is done. */
 const ACTIONS: Record<ActionName, { title: string; okText?: string; done: string }> = {
@@ -100,20 +82,18 @@ const ACTIONS: Record<ActionName, { title: string; okText?: string; done: string
   close: { title: 'Close', done: 'Closed' },
 };
 
+const dateAfter = (count: number, unit: string) =>
+  dayjs()
+    .add(count, unit as FollowUpUnitValue)
+    .format('DD MMM YYYY');
+
 /** The next step of each state first, and then what else can be done. */
 const STATE_ACTIONS: Record<string, ActionName[]> = {
-  [ConversationState.PENDING_RESPONSE]: [
-    'respond',
-    'request',
-    'caller',
-    'notes',
-    'close',
-  ],
+  [ConversationState.PENDING_RESPONSE]: ['respond', 'request', 'caller', 'notes', 'close'],
   // Its next step, filling in the questionnaires, has its own page.
   [ConversationState.INFORMATION_REQUESTED]: ['decline', 'caller', 'notes', 'close'],
   [ConversationState.RESPONSE_AVAILABLE]: ['deliver', 'caller', 'notes', 'close'],
   [ConversationState.PENDING_FOLLOWUP]: ['follow-up', 'caller', 'notes', 'close'],
-  // Reopened only by logging another call about it.
   [ConversationState.CLOSED]: [],
 };
 
@@ -125,7 +105,7 @@ const ICONS: Partial<Record<ActionName, React.ReactNode>> = {
 
 const NOTE_LABELS: Partial<Record<ActionName, string>> = {
   decline: 'Reason',
-  'follow-up': 'Followup notes',
+  'follow-up': 'Followup notes (optional)',
   notes: 'Notes',
 };
 
@@ -133,15 +113,9 @@ const NOTE_LABELS: Partial<Record<ActionName, string>> = {
  * The state's next step as a button, and the rest in a menu, each with its dialog.
  * Only what the user has the permission for.
  */
-const ConversationActions = ({
-  conversation,
-  answeredIds,
-  onChanged,
-  onStateChanged,
-  onFill,
-}: Props) => {
+const ConversationActions = ({ conversation, onChanged, onStateChanged, onFill }: Props) => {
   const { _id: conversationId, version, state, followUpAfter, informationRequest } = conversation;
-  const currentCategoryId = conversation.issueCategory?._id;
+  const personId = conversation.personWithIssue?._id;
   const { canCorrespond, canRespond, canFollowUp } = useCorrespondenceAccess();
   const isAllowed: Record<ActionName, boolean> = {
     respond: canRespond,
@@ -158,6 +132,8 @@ const ConversationActions = ({
   const note = Form.useWatch('note', form);
   const isRequired = Form.useWatch('isRequired', form);
   const isClosing = Form.useWatch('isClosing', form);
+  const count = Form.useWatch('count', form);
+  const unit = Form.useWatch('unit', form);
   const [action, setAction] = useState<ActionName | null>(null);
   // Apart from the action, so that the dialog keeps its content while it closes.
   const [isOpen, setIsOpen] = useState(false);
@@ -168,9 +144,17 @@ const ConversationActions = ({
     CORRESPONDENCE_QUESTIONNAIRE_OPTIONS,
     { skip: action !== 'request', fetchPolicy: 'cache-and-network' }
   );
+  const { data: filledData } = useQuery(CORRESPONDENCE_FILLED_QUESTIONNAIRES, {
+    skip: action !== 'request' || !personId,
+    variables: { personId: personId ?? '' },
+    fetchPolicy: 'cache-and-network',
+  });
+  const answeredIds = (filledData?.correspondenceFilledQuestionnaires ?? []).map(
+    item => item.questionnaireId
+  );
   const { data: libraryData } = useQuery(CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE, {
     skip: action !== 'respond',
-    variables: { issueCategoryId: currentCategoryId ?? null },
+    variables: { issueCategoryIds: conversation.issueCategories.map(category => category._id) },
     fetchPolicy: 'cache-and-network',
   });
   const libraryResponses = libraryData?.correspondenceLibraryResponsesToUse ?? [];
@@ -226,16 +210,15 @@ const ConversationActions = ({
   const save = async (name: ActionName, values: FormValues): Promise<boolean> => {
     const variables = { conversationId, note: values.note, version };
     const reason = values.note ?? '';
+    const enteredAfter =
+      values.count && values.unit ? { count: values.count, unit: values.unit } : null;
     switch (name) {
       case 'respond':
         await respond({
           variables: {
             conversationId,
             text: values.text ?? '',
-            followUpAfter:
-              values.isRequired && values.count && values.unit
-                ? { count: values.count, unit: values.unit }
-                : null,
+            followUpAfter: values.isRequired ? enteredAfter : null,
             version,
           },
         });
@@ -257,11 +240,7 @@ const ConversationActions = ({
         await completeFollowUp({
           variables: {
             ...variables,
-            note: reason,
-            nextDate:
-              values.isClosing || !values.nextDate
-                ? null
-                : String(values.nextDate.endOf('day').valueOf()),
+            followUpAfter: values.isClosing ? null : enteredAfter,
           },
         });
         return !!values.isClosing;
@@ -310,26 +289,46 @@ const ConversationActions = ({
         return 'This sends it back without the information that was requested.';
       case 'deliver':
         return followUpAfter
-          ? `Confirm that the response was given to the person. This will then be followed up on ${dayjs()
-              .add(followUpAfter.count, followUpAfter.unit as FollowUpUnitValue)
-              .format('DD MMM YYYY')}.`
+          ? `Confirm that the response was given to the person. This will then be followed up on ${dateAfter(
+              followUpAfter.count,
+              followUpAfter.unit
+            )}.`
           : 'Confirm that the response was given to the person. This will then be closed, as no followup is required.';
       case 'caller':
         return state === ConversationState.PENDING_FOLLOWUP
           ? 'This will wait for a response again, instead of the followup.'
           : null;
       case 'close':
-        return 'Nothing more can be added until the person calls about it again. Logging that call reopens it.';
+        return "Nothing more can be added, and it can't be opened again. If the person gets in touch again, start a new conversation.";
       default:
         return null;
     }
   };
 
+  const durationFields = (
+    <Space>
+      <Form.Item
+        name="count"
+        noStyle
+        rules={[{ required: true, message: 'Please enter a number.' }]}
+      >
+        <InputNumber aria-label="Number" min={1} max={MAX_FOLLOW_UP_COUNT} precision={0} />
+      </Form.Item>
+      <Form.Item name="unit" noStyle>
+        <Select
+          aria-label="Unit"
+          style={{ width: 120 }}
+          options={FOLLOW_UP_UNITS.map(unit => ({ value: unit, label: `${unit}s` }))}
+        />
+      </Form.Item>
+    </Space>
+  );
+
   const description = describe();
-  const isNoteRequired =
-    action === 'decline' || action === 'follow-up' || action === 'notes';
+  const isNoteRequired = action === 'decline' || action === 'notes';
   const hasNote =
     isNoteRequired ||
+    action === 'follow-up' ||
     action === 'request' ||
     action === 'deliver' ||
     action === 'close';
@@ -361,7 +360,7 @@ const ConversationActions = ({
         ) : null}
       </Space>
       <Modal
-        title={action ? `${ACTIONS[action].title}: ${issueCategoryName(conversation)}` : ''}
+        title={action ? `${ACTIONS[action].title}: ${issueCategoryNames(conversation)}` : ''}
         open={isOpen}
         width={action === 'respond' ? 760 : undefined}
         okText={action ? (ACTIONS[action].okText ?? ACTIONS[action].title) : 'Save'}
@@ -429,27 +428,7 @@ const ConversationActions = ({
               </Form.Item>
               {isRequired ? (
                 <Form.Item label="How long after the delivery" required>
-                  <Space>
-                    <Form.Item
-                      name="count"
-                      noStyle
-                      rules={[{ required: true, message: 'Please enter a number.' }]}
-                    >
-                      <InputNumber
-                        aria-label="Number"
-                        min={1}
-                        max={MAX_FOLLOW_UP_COUNT}
-                        precision={0}
-                      />
-                    </Form.Item>
-                    <Form.Item name="unit" noStyle>
-                      <Select
-                        aria-label="Unit"
-                        style={{ width: 120 }}
-                        options={FOLLOW_UP_UNITS.map(unit => ({ value: unit, label: `${unit}s` }))}
-                      />
-                    </Form.Item>
-                  </Space>
+                  {durationFields}
                 </Form.Item>
               ) : null}
             </>
@@ -525,15 +504,11 @@ const ConversationActions = ({
               </Form.Item>
               {isClosing ? null : (
                 <Form.Item
-                  name="nextDate"
-                  label="Next followup date"
-                  rules={[{ required: true, message: 'Please pick a date.' }]}
+                  label="How long until the next followup"
+                  required
+                  extra={count && unit ? `It will be on ${dateAfter(count, unit)}.` : null}
                 >
-                  <DatePicker
-                    format="DD MMM YYYY"
-                    style={{ width: '100%' }}
-                    disabledDate={date => !date.isAfter(dayjs(), 'day')}
-                  />
+                  {durationFields}
                 </Form.Item>
               )}
             </>

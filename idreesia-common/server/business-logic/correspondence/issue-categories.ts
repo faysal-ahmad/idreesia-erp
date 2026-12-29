@@ -1,4 +1,8 @@
-import { MAX_CATEGORY_QUESTIONNAIRES } from 'meteor/idreesia-common/constants/correspondence';
+import {
+  MAX_CATEGORY_QUESTIONNAIRES,
+  QuestionnaireType,
+  type QuestionnaireTypeValue,
+} from 'meteor/idreesia-common/constants/correspondence';
 import { EntityType, OperationType } from 'meteor/idreesia-common/constants/audit';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import {
@@ -21,8 +25,13 @@ export interface IssueCategoryValues {
   name: string;
   description?: string | null;
   isActive: boolean;
-  /** In the order they are asked. */
+  /** Issue questionnaires, in the order they are asked. */
   questionnaireIds?: string[] | null;
+  /** The profile questionnaire to ask when a person reports their own issue. */
+  ownIssueProfileId?: string | null;
+  /** Those to ask about each of the two when someone reports it for someone else. */
+  personWithIssueProfileId?: string | null;
+  personReportingProfileId?: string | null;
 }
 
 const clean = (values: IssueCategoryValues) => ({
@@ -30,19 +39,50 @@ const clean = (values: IssueCategoryValues) => ({
   description: boundedText(values.description, 'The description', 1000),
   isActive: !!values.isActive,
   questionnaireIds: [...new Set(values.questionnaireIds ?? [])],
+  ownIssueProfileId: values.ownIssueProfileId || undefined,
+  personWithIssueProfileId: values.personWithIssueProfileId || undefined,
+  personReportingProfileId: values.personReportingProfileId || undefined,
 });
 
-async function requireQuestionnaires(ids: string[]) {
+type ProfileIds = Pick<
+  IssueCategoryValues,
+  'ownIssueProfileId' | 'personWithIssueProfileId' | 'personReportingProfileId'
+>;
+
+/** The profile questionnaires of a category, each once. */
+export const profileIdsOf = (category: ProfileIds) => [
+  ...new Set(
+    [
+      category.ownIssueProfileId,
+      category.personWithIssueProfileId,
+      category.personReportingProfileId,
+    ].flatMap(_id => _id ?? [])
+  ),
+];
+
+async function requireType(ids: string[], type: QuestionnaireTypeValue) {
+  const found = await CorrespondenceQuestionnaires.find({ _id: { $in: ids } }).fetchAsync();
+  if (found.length !== ids.length) {
+    throw correspondenceError('BAD_USER_INPUT', 'A questionnaire was not found.');
+  }
+  const other = found.find(questionnaire => questionnaire.type !== type);
+  if (other) {
+    throw correspondenceError(
+      'BAD_USER_INPUT',
+      `${other.name} is not ${type === QuestionnaireType.ISSUE ? 'an issue' : 'a profile'} questionnaire, so it can't be used there.`
+    );
+  }
+}
+
+async function requireQuestionnaires({ questionnaireIds: ids, ...category }: ReturnType<typeof clean>) {
   if (ids.length > MAX_CATEGORY_QUESTIONNAIRES) {
     throw correspondenceError(
       'BAD_USER_INPUT',
       `An issue category can have at most ${MAX_CATEGORY_QUESTIONNAIRES} questionnaires.`
     );
   }
-  const found = await CorrespondenceQuestionnaires.find({ _id: { $in: ids } }).countAsync();
-  if (found !== ids.length) {
-    throw correspondenceError('BAD_USER_INPUT', 'A questionnaire was not found.');
-  }
+  await requireType(ids, QuestionnaireType.ISSUE);
+  await requireType(profileIdsOf(category), QuestionnaireType.PROFILE);
 }
 
 export async function getIssueCategory(_id: string) {
@@ -55,7 +95,7 @@ export async function createIssueCategory(values: IssueCategoryValues, user: Act
   const doc = clean(values);
   return runInTransaction(async () => {
     await assertUniqueName(CorrespondenceIssueCategories, doc.name, 'an issue category');
-    await requireQuestionnaires(doc.questionnaireIds);
+    await requireQuestionnaires(doc);
     const now = new Date();
     const _id = await CorrespondenceIssueCategories.insertAsync({
       ...doc,
@@ -70,24 +110,28 @@ export async function createIssueCategory(values: IssueCategoryValues, user: Act
 }
 
 export async function updateIssueCategory(_id: string, values: IssueCategoryValues, user: ActingUser) {
-  const { description, ...doc } = clean(values);
+  const doc = clean(values);
+  const cleared = Object.keys(doc).filter(key => doc[key as keyof typeof doc] === undefined);
   return runInTransaction(async () => {
     const existing = await getIssueCategory(_id);
     await assertUniqueName(CorrespondenceIssueCategories, doc.name, 'an issue category', _id);
-    await requireQuestionnaires(doc.questionnaireIds);
-    const changes = { ...doc, updatedAt: new Date(), updatedBy: user._id };
+    await requireQuestionnaires(doc);
+    const changes = Object.fromEntries(
+      Object.entries(doc).filter(([, value]) => value !== undefined)
+    );
     await CorrespondenceIssueCategories.updateAsync(
       { _id },
-      description
-        ? { $set: { ...changes, description } }
-        : { $set: changes, $unset: { description: '' } }
+      {
+        $set: { ...changes, updatedAt: new Date(), updatedBy: user._id },
+        ...(cleared.length ? { $unset: Object.fromEntries(cleared.map(key => [key, ''])) } : {}),
+      }
     );
     await auditSetup(
       EntityType.CORRESPONDENCE_ISSUE_CATEGORY,
       _id,
       OperationType.UPDATE,
       user,
-      { ...doc, description: description ?? '' },
+      { ...doc, ...Object.fromEntries(cleared.map(key => [key, ''])) },
       existing as unknown as Record<string, unknown>
     );
     return getIssueCategory(_id);
@@ -120,7 +164,7 @@ export async function listManagedIssueCategories() {
 export async function removeIssueCategory(_id: string, user: ActingUser): Promise<true> {
   return runInTransaction(async () => {
     const existing = await getIssueCategory(_id);
-    if (await CorrespondenceConversations.findOneAsync({ issueCategoryId: _id })) {
+    if (await CorrespondenceConversations.findOneAsync({ issueCategoryIds: _id })) {
       throw correspondenceError(
         'CONFLICT',
         `${existing.name} is used by conversations. Make it inactive instead.`
@@ -142,8 +186,8 @@ export async function removeIssueCategory(_id: string, user: ActingUser): Promis
 }
 
 /**
- * The categories for a person's conversations, checked: each must exist, and an
- * inactive one is only accepted if it is already in use there.
+ * Categories to use, checked: each must exist, and an inactive one is only accepted if
+ * it is already in use there.
  */
 export async function resolveIssueCategories(ids: string[], alreadyOn: string[] = []) {
   const uniqueIds = [...new Set(ids)];

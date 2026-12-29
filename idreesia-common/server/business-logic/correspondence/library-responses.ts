@@ -123,15 +123,15 @@ export const listLibraryResponses = () =>
   CorrespondenceLibraryResponses.find({}, { sort: { name: 1 } }).fetchAsync();
 
 /**
- * What to offer when responding about an issue category: the active responses
- * for it, and then those for every category. Without a category, only the latter.
+ * What to offer when responding about issue categories: the active responses for any
+ * of them, and then those for every category. Without categories, only the latter.
  */
-export async function listLibraryResponsesToUse(issueCategoryId?: string | null) {
+export async function listLibraryResponsesToUse(issueCategoryIds: string[]) {
   const responses = await CorrespondenceLibraryResponses.find(
     {
       isActive: true,
       $or: [
-        ...(issueCategoryId ? [{ issueCategoryId: { $eq: issueCategoryId } }] : []),
+        { issueCategoryId: { $in: issueCategoryIds } },
         { issueCategoryId: { $exists: false } },
       ],
     },

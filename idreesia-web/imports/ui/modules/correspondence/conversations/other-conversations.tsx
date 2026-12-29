@@ -4,22 +4,22 @@ import { useQuery } from '@apollo/client/react';
 import { Empty, Spin } from 'antd';
 
 import { default as paths } from '../submodule-paths';
-import { formatDate, issueCategoryName, StateTag } from './display';
-import { CORRESPONDENCE_CUSTOMER_CONVERSATIONS } from './gql';
+import { formatDate, issueCategoryNames, StateTag } from './display';
+import { CORRESPONDENCE_PERSON_CONVERSATIONS } from './gql';
 
 interface Props {
-  customerId: string;
+  personId: string;
   /** The conversation being shown, which is left out. */
   conversationId: string;
 }
 
-/** The person's conversations about other issue categories. */
-const OtherConversations = ({ customerId, conversationId }: Props) => {
-  const { data, loading } = useQuery(CORRESPONDENCE_CUSTOMER_CONVERSATIONS, {
-    variables: { customerId },
+/** The person's other conversations, also those they reported for someone else. */
+const OtherConversations = ({ personId, conversationId }: Props) => {
+  const { data, loading } = useQuery(CORRESPONDENCE_PERSON_CONVERSATIONS, {
+    variables: { personId },
     fetchPolicy: 'cache-and-network',
   });
-  const conversations = (data?.correspondenceCustomerConversations ?? []).filter(
+  const conversations = (data?.correspondencePersonConversations ?? []).filter(
     item => item._id !== conversationId
   );
 
@@ -34,11 +34,17 @@ const OtherConversations = ({ customerId, conversationId }: Props) => {
         {conversations.map(item => (
           <div className="correspondence-other-item" key={item._id}>
             <div className="correspondence-other-title">
-              <Link to={paths.conversationPath(item._id)}>{issueCategoryName(item)}</Link>
+              <Link to={paths.conversationPath(item._id)}>{issueCategoryNames(item)}</Link>
               <StateTag value={item.state} />
             </div>
             <div className="correspondence-meta">
               {item.conversationNumber} · {formatDate(item.lastActivityAt)}
+              {item.personWithIssue && item.personWithIssue._id !== personId ? (
+                <>
+                  {' '}
+                  · For <bdi>{item.personWithIssue.name}</bdi>
+                </>
+              ) : null}
             </div>
           </div>
         ))}

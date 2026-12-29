@@ -23,9 +23,9 @@ extend type Query {
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
   correspondenceLibraryResponseById(_id: String!): CorrespondenceLibraryResponseType
     @checkPermissions(permissions: [CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA])
-  # What to offer when responding: the active ones for the category, then those for
-  # every category. Without a category, only the latter.
-  correspondenceLibraryResponsesToUse(issueCategoryId: String): [CorrespondenceLibraryResponseType!]
+  # What to offer when responding: the active ones for any of the categories, then
+  # those for every category. Without categories, only the latter.
+  correspondenceLibraryResponsesToUse(issueCategoryIds: [String!]!): [CorrespondenceLibraryResponseType!]
     @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
 }
 

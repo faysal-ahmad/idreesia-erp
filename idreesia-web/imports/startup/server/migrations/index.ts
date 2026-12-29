@@ -35,6 +35,7 @@ import './31-create-mehfil-coordination-team-members';
 import './32-create-purchasing-projects';
 import './33-create-correspondence';
 import './34-create-discussions';
+import './35-correspondence-letters';
 
 Migrations.config({
   log: true,

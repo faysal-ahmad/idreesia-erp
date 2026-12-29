@@ -1,9 +1,4 @@
-import {
-  MAX_CALL_CATEGORIES,
-  ConversationActionType,
-  ConversationEntryKind,
-  ConversationState,
-} from 'meteor/idreesia-common/constants/correspondence';
+import { MAX_CALL_CATEGORIES } from 'meteor/idreesia-common/constants/correspondence';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import { CorrespondenceConversations } from 'meteor/idreesia-common/server/collections/correspondence';
 
@@ -12,15 +7,13 @@ import { getCustomer } from './customers';
 import { ensureCorrespondenceIndexes } from './indexes';
 import { correspondenceError, isDuplicateKey, type ActingUser } from './internal';
 import { resolveIssueCategories } from './issue-categories';
-import { nextConversationNumber } from './numbering';
 import {
   applyCallerFollowUp,
   cleanCallText,
   getConversation,
-  recordEntry,
-  recordMessage,
   type Conversation,
 } from './conversations';
+import { startConversation } from './start-conversation';
 
 /*
  * Logging that a person called. Each issue category they called about has its
@@ -35,47 +28,6 @@ export interface CallInput {
   conversations: Array<{ issueCategoryId: string; text?: string | null }>;
   /** New answers to questionnaires, kept to reuse later. */
   questionnaireAnswers?: QuestionnaireAnswerInput[] | null;
-}
-
-async function startConversation(
-  customerId: string,
-  category: { _id: string; name: string },
-  message: ReturnType<typeof cleanCallText>,
-  user: ActingUser
-): Promise<string> {
-  if (!message) {
-    throw correspondenceError('BAD_USER_INPUT', `Enter what was said about ${category.name}.`);
-  }
-  const now = new Date();
-  const conversationId = await CorrespondenceConversations.insertAsync({
-    conversationNumber: await nextConversationNumber(now),
-    customerId,
-    issueCategoryId: category._id,
-    state: ConversationState.PENDING_RESPONSE,
-    stateSince: now,
-    startedAt: now,
-    lastActivityAt: now,
-    version: 0,
-    createdAt: now,
-    createdBy: user._id,
-    updatedAt: now,
-    updatedBy: user._id,
-  });
-  await recordEntry(
-    await getConversation(conversationId),
-    {
-      kind: ConversationEntryKind.ACTION,
-      actionType: ConversationActionType.STARTED,
-      details: {
-        categoryId: category._id,
-        categoryName: category.name,
-        toState: ConversationState.PENDING_RESPONSE,
-      },
-    },
-    { type: 'user', user }
-  );
-  await recordMessage(await getConversation(conversationId), message, user);
-  return conversationId;
 }
 
 /** Logs a call on the conversation of each issue category, all of them or none. */
@@ -111,7 +63,7 @@ export async function logCall(
       }).fetchAsync()) as Conversation[];
       const categories = await resolveIssueCategories(
         ids,
-        existing.map(conversation => conversation.issueCategoryId)
+        existing.flatMap(({ issueCategoryId }) => issueCategoryId ?? [])
       );
       const logged: Conversation[] = [];
       for (const { issueCategoryId, message } of messages) {
@@ -121,7 +73,13 @@ export async function logCall(
           await applyCallerFollowUp(conversation, message, user);
         } else {
           const category = categories.find(item => item._id === issueCategoryId)!;
-          conversationId = await startConversation(customerId, category, message, user);
+          if (!message) {
+            throw correspondenceError(
+              'BAD_USER_INPUT',
+              `Enter what was said about ${category.name}.`
+            );
+          }
+          conversationId = await startConversation({ customerId, category, message }, user);
         }
         logged.push(await getConversation(conversationId as string));
       }

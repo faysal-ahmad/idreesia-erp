@@ -273,6 +273,7 @@ export const CORRESPONDENCE_CONVERSATION_TIMELINE: TypedDocumentNode<
       fromState
       toState
       categoryName
+      source
       questionnaireNames
       followUpAfter {
         count

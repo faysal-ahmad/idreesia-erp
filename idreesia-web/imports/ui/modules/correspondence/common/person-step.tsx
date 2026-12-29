@@ -5,8 +5,8 @@ import { message } from '/imports/ui/antd-feedback';
 
 import { formatMobileNumber } from 'meteor/idreesia-common/utilities/mobile-number';
 
-import PersonForm, { type PersonFormValues } from '../common/person-form';
-import PersonNumberFields from '../common/person-number-fields';
+import PersonForm, { type PersonFormValues } from './person-form';
+import PersonNumberFields from './person-number-fields';
 import type { Customer } from '../conversations/customer-panel';
 import { CORRESPONDENCE_CUSTOMER_LOOKUP, CREATE_CORRESPONDENCE_CUSTOMER } from './gql';
 

@@ -10,12 +10,17 @@ import { CORRESPONDENCE_ISSUE_CATEGORIES } from '../common/gql';
 import { default as paths } from '../submodule-paths';
 import { formatDate, StateTag } from '../conversations/display';
 
-export type PersonConversation = NonNullable<
+type AnyConversation = NonNullable<
   CorrespondenceCustomerConversationsQuery['correspondenceCustomerConversations']
 >[number];
+export type PersonConversation = AnyConversation & { issueCategoryId: string };
+
+export const hasIssueCategory = (
+  conversation: AnyConversation
+): conversation is PersonConversation => !!conversation.issueCategoryId;
 
 interface Props {
-  /** The person's conversations. */
+  /** The person's conversations that have an issue category. */
   conversations: PersonConversation[];
   loading: boolean;
   error?: string;

@@ -124,13 +124,16 @@ export const listLibraryResponses = () =>
 
 /**
  * What to offer when responding about an issue category: the active responses
- * for it, and then those for every category.
+ * for it, and then those for every category. Without a category, only the latter.
  */
-export async function listLibraryResponsesToUse(issueCategoryId: string) {
+export async function listLibraryResponsesToUse(issueCategoryId?: string | null) {
   const responses = await CorrespondenceLibraryResponses.find(
     {
       isActive: true,
-      $or: [{ issueCategoryId: { $eq: issueCategoryId } }, { issueCategoryId: { $exists: false } }],
+      $or: [
+        ...(issueCategoryId ? [{ issueCategoryId: { $eq: issueCategoryId } }] : []),
+        { issueCategoryId: { $exists: false } },
+      ],
     },
     { sort: { name: 1 } }
   ).fetchAsync();

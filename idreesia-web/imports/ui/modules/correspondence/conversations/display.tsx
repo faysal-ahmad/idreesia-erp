@@ -19,6 +19,13 @@ export const formatTime = (value?: string | null) => toDate(value)?.format('h:mm
 export const stateName = (value?: string | null) =>
   ConversationStateNames[value as ConversationStateValue] ?? value ?? '';
 
+/** One started from a letter has no issue category. */
+export const issueCategoryName = ({
+  issueCategory,
+}: {
+  issueCategory?: { name: string } | null;
+}) => issueCategory?.name ?? 'No Issue Category';
+
 const STATE_COLORS: Record<string, string> = {
   [ConversationState.PENDING_RESPONSE]: 'blue',
   [ConversationState.INFORMATION_REQUESTED]: 'orange',

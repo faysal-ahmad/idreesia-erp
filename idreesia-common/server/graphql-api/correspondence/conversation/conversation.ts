@@ -20,7 +20,7 @@ type CorrespondenceFollowUpAfterType {
 }
 
 # Everything between us and one person about one issue category. There is only
-# one for both.
+# one for both. One started from a letter has no category.
 type CorrespondenceConversationType {
   _id: String!
   conversationNumber: String!
@@ -28,7 +28,7 @@ type CorrespondenceConversationType {
   customer: CorrespondenceCustomerType
   # How many other conversations the person has, in any state.
   otherConversationCount: Int!
-  issueCategoryId: String!
+  issueCategoryId: String
   issueCategory: CorrespondenceIssueCategoryType
   # pending-response | information-requested | response-available |
   # pending-followup | closed
@@ -88,6 +88,8 @@ type CorrespondenceEntryType {
   fromState: String
   toState: String
   categoryName: String
+  # letter: what it was started from, without an issue category.
+  source: String
   questionnaireNames: [String!]
   followUpAfter: CorrespondenceFollowUpAfterType
   followUpDate: String
@@ -132,17 +134,17 @@ input CorrespondenceFollowUpAfterInput {
 extend type Query {
   # Every conversation, latest activity first.
   pagedCorrespondenceConversations(filter: CorrespondenceConversationFilter): PagedCorrespondenceConversationType
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   # The conversations in one state: longest waiting first, followups by date, closed
   # ones latest first.
   pagedCorrespondenceConversationsInState(state: String!, filter: CorrespondenceConversationFilter): PagedCorrespondenceConversationType
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   correspondenceConversationById(_id: String!): CorrespondenceConversationType
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   correspondenceCustomerConversations(customerId: String!): [CorrespondenceConversationType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   correspondenceConversationTimeline(conversationId: String!): [CorrespondenceEntryType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
   # The questionnaires that can be requested.
   correspondenceQuestionnaireOptions: [CorrespondenceQuestionnaireNameType!]
     @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
@@ -156,6 +158,12 @@ extend type Mutation {
   # The answers are kept with the person, to reuse later.
   logCorrespondenceCall(customerId: String!, conversations: [CorrespondenceCallConversationInput!]!, questionnaireAnswers: [CorrespondenceQuestionnaireAnswerInput!]): [CorrespondenceConversationType!]
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
+  # Starts a conversation without an issue category. The text is Markdown.
+  createCorrespondenceConversationFromLetter(customerId: String!, text: String!): CorrespondenceConversationType
+    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
+  # Lets the browser start one dictation with ElevenLabs.
+  createCorrespondenceTranscriptionToken: String
+    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
   # The person called again. The message (Markdown) is optional. A conversation with a
   # pending followup then waits for a response. A closed one is refused: log a call.
   recordCorrespondenceCallerFollowUp(conversationId: String!, text: String): Boolean

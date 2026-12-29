@@ -2,7 +2,7 @@
 
 Audience: developers and maintainers. End users should read the [user manual](user-manual.md).
 
-The Correspondence module (menu: **381-A Operations > Correspondence**, path `/correspondence`) records what people and the organisation say to each other, and how each matter was handled. A person has one lasting **conversation** for each **issue category**. Getting in touch about it again continues the same conversation.
+The Correspondence module (menu: **381-A Operations > Correspondence**, path `/correspondence`) records what people and the organisation say to each other, and how each matter was handled. A person has one lasting **conversation** for each **issue category**. Getting in touch about it again continues the same conversation. A letter starts a conversation of its own, without an issue category.
 
 A conversation is always in one **state**, which says what it is waiting for. Under **Conversations** in the sidebar, each state has a page that lists the conversations in it, for the team that does that step.
 
@@ -29,7 +29,7 @@ Staff record received and sent messages by hand. The ERP doesn't deliver or rece
 
 1. **The timeline is the audit trail.** Every message and action is an entry with who did it and when. Entries are only ever added.
 2. **No change without its entry.** A change to a conversation and its entry are saved in one transaction.
-3. **One conversation per person and issue category**, enforced by the database. It is closed and reopened, never replaced.
+3. **One conversation per person and issue category**, enforced by the database. It is closed and reopened, never replaced. Those started from letters have no category, and there can be any number of them.
 4. **The state decides everything else**: which actions are possible, and which page lists the conversation.
 5. **Permissions cover the whole module.** The pages for each state organise the work; they don't restrict who can see it.
 6. **Questions help agents; they don't bind the record.** Answers are logged as an ordinary message, with no link to the questions.
@@ -40,7 +40,7 @@ Staff record received and sent messages by hand. The ERP doesn't deliver or rece
 | Term | Meaning |
 |---|---|
 | Person | Someone who gets in touch, found by mobile number, CNIC or landline. Called `customer` in code, because `person` there means a record in `People`, which they are not linked to. |
-| Conversation | All messages and actions about one person and one issue category. Numbered `COR-<year>-<seq>`. |
+| Conversation | All messages and actions about one person and one issue category, or about one letter. Numbered `COR-<year>-<seq>`. |
 | State | What a conversation is waiting for. |
 | Entry | One item on a conversation's timeline: a **message** (received or sent) or an **action**. |
 | Issue category | What a conversation is about. |
@@ -74,7 +74,7 @@ new or reopened ─▶ Pending Response ─addResponse─▶ Response Available 
 | Add Notes | `addNotes` | Any but Closed | No change |
 | Close | `closeConversation` | Any but Closed | Closed |
 
-- A closed conversation is reopened only by logging another call about it. Nothing can be done from its own page.
+- A closed conversation is reopened only by logging another call about it. One started from a letter can't be reopened, since calls are logged by issue category. Nothing can be done from its own page.
 - A conversation's issue category can't be changed. There is no way to add a message by itself: what the person says is recorded by logging a call, Caller Followed Up or posting answers, and what they are told by the response.
 - Every action checks the state with `requireState`. `moveToState` makes every change of state, and allows only those in `ALLOWED_STATE_CHANGES`. It clears what belongs to the state being left: `informationRequest`, `followUpDate`, `callerFollowedUpAt`, and `closedAt`.
 
@@ -116,11 +116,11 @@ Answers are kept as text, without the names of the questionnaires. The page chec
 | `correspondence-entries` | `conversationId`, `sequence`, `kind`, `actorType`, `createdAt`, `createdBy`; messages: `direction`, `text`, `messageDate`; actions: `actionType`, `note`, `details`, and `text` for a response |
 | `correspondence-counters` | Yearly numbering |
 
-Migration 33 creates the indexes. It also removes the two permissions of the old Rocket.Chat inbox from users, user groups and committees. The ones that enforce rules:
+Migration 33 creates the indexes. Migration 35 replaces the one on person and issue category, so that it leaves out conversations without a category. It also removes the two permissions of the old Rocket.Chat inbox from users, user groups and committees. The ones that enforce rules:
 
 | Index | Enforces |
 |---|---|
-| Unique `(customerId, issueCategoryId)` on conversations | One conversation per person and issue category |
+| Unique `(customerId, issueCategoryId)` on conversations, where there is a category | One conversation per person and issue category |
 | Unique `(conversationId, sequence)` | A single ordered timeline per conversation |
 | Unique `cnicNumber`, where there is one | One person per CNIC |
 | Unique `name`, ignoring case, on issue categories, questionnaires and library responses | No duplicate names |
@@ -129,6 +129,7 @@ Details worth knowing:
 
 - `messageDate` and `createdAt` of a message are the same for now, as are all directions `received`. They are kept apart for a delivery channel. The timeline is ordered by when things were recorded.
 - `details` holds the category and questionnaire **names** as well as ids, so renaming one later doesn't rewrite history.
+- `details` of a started conversation has `source: 'letter'` (`ConversationSource`) instead of a category when it came from a letter.
 - `details` also holds `fromState` and `toState` when the action changed the state, and the followup's duration or date.
 - `actorType` is `system` for something no user did. It is meant for automatic closing.
 
@@ -152,10 +153,22 @@ Conversations don't write to the general audit log. Issue categories, questionna
 - A new conversation needs a message, and an active category. For an existing one both are optional.
 - Two calls from the same person logged at the same moment can't make two conversations. The second fails with `CONFLICT`.
 
+**Letters** (`letters.ts`)
+- A letter needs a person and its text. It starts a conversation in Pending Response, without an issue category.
+- Every letter starts another conversation, as nothing says whether two letters are about the same matter. A category can't be added later.
+- When responding, only the library responses for every category are offered.
+
+**Dictating letters** (`transcription.ts`, `use-dictation.ts` in the page)
+- Uses ElevenLabs Scribe v3 Live (`scribe_v3_live`) in Urdu or English. The browser sends the audio straight to ElevenLabs. We keep only the text, once the conversation is created.
+- For each start, the server gets a token that works once and allows 30 minutes. The key is in `ELEVENLABS_API_KEY` and never reaches the browser. Without it, letters can only be typed.
+- A pause ends a phrase, which is added where the cursor is. On stopping, the page waits up to three seconds for the last words, and otherwise keeps them as last recognised.
+- Browsers give access to the microphone only over HTTPS, or on localhost.
+- ElevenLabs can keep the audio in its logs. Turning that off (`enable_logging=false`) needs an enterprise plan.
+
 **People**
 - Need a name, and a mobile or landline number. CNIC, city and country are optional.
 - No two people can share a CNIC. Mobile and landline numbers can be shared, e.g. by a household.
-- Are added before the call is saved, and stay even if it isn't.
+- Are added before the call or letter is saved, and stay even if it isn't.
 - City and country are plain text, suggested from the ERP's cities.
 - CNICs are stored as `XXXXX-XXXXXXX-X` (`utilities/cnic.ts`).
 - A lookup takes any of the three numbers and gives everyone who has one of them. The page goes on with a person found by CNIC, and otherwise lets the agent pick.
@@ -217,6 +230,7 @@ All permissions apply to the **whole module**. A state has no permissions of its
 |---|---|
 | `CORRESPONDENCE_VIEW_CONVERSATIONS` (View Conversations) | Read all conversations, with their people |
 | `CORRESPONDENCE_CORRESPOND_WITH_CALLERS` (Correspond with Callers) | Log calls and add new people, record that a caller followed up, fill in requested questionnaires or send them back, deliver responses, close conversations, add notes and edit people |
+| `CORRESPONDENCE_TRANSCRIBE_LETTERS` (Transcribe Letters) | Start conversations from letters, dictate them, add new people and edit people |
 | `CORRESPONDENCE_RESPOND_TO_CONVERSATIONS` (Respond to Conversations) | Add responses, request more information first, close conversations, add notes and edit people |
 | `CORRESPONDENCE_FOLLOW_UP` (Follow Up) | Record followups on responses that were delivered, which sets another date or closes the conversation, add notes and edit people |
 | `CORRESPONDENCE_VIEW_SETUP_DATA` | See the issue categories, the questionnaires with their drafts, and the response library |
@@ -224,7 +238,7 @@ All permissions apply to the **whole module**. A state has no permissions of its
 | `CORRESPONDENCE_VIEW_PERMISSIONS` | See who holds each permission, and the user groups |
 | `CORRESPONDENCE_MANAGE_PERMISSIONS` | The above, plus give and remove permissions, and manage the user groups |
 
-- The permissions follow who does the work: whoever is in touch with the person, whoever works out the response, and whoever follows up. An action that doesn't change the state (Add Notes, editing a person) is in all three. Each also allows reading all conversations, so every read lists all of them; `read-permissions.test.ts` checks that. What an action leads to is part of it: Record Followup can close the conversation, although Follow Up doesn't include Close.
+- The permissions follow who does the work: whoever is in touch with the person, whoever types in the letters, whoever works out the response, and whoever follows up. Editing a person is in all four, and Add Notes in all but Transcribe Letters. Each also allows reading all conversations, so every read lists all of them; `read-permissions.test.ts` checks that. What an action leads to is part of it: Record Followup can close the conversation, although Follow Up doesn't include Close.
 - The page of a conversation offers only the actions the user has the permission for (`isAllowed` in `conversation-actions.tsx`).
 - They work as in the other modules: a user holds them directly, through a user group, or through a committee. They are given on the module's Permissions page or in Admin.
 - The Permissions page is built from `CorrespondencePermissionCatalog` in the constants. Keep it in step with `CorrespondencePermissionsData` in the Admin permission picker.
@@ -244,7 +258,7 @@ All permissions apply to the **whole module**. A state has no permissions of its
 | `questionnaire` | `correspondenceQuestionnairesToAsk` (what to ask for issue categories), `correspondenceQuestionnaires`, `correspondenceQuestionnaireById`; create, update, remove, save and activate the draft |
 | `library-response` | `correspondenceLibraryResponses`, `correspondenceLibraryResponseById`, `correspondenceLibraryResponsesToUse` (what to offer when responding); create, update, remove |
 | `customer` | `correspondenceCustomerLookup` (mobile number, CNIC or landline); create, update |
-| `conversation` | `pagedCorrespondenceConversations`, `pagedCorrespondenceConversationsInState`, `correspondenceConversationById`, `correspondenceCustomerConversations`, `correspondenceConversationTimeline`; `correspondenceQuestionnaireOptions` (what can be requested), `correspondenceRequestedQuestionnaires` (what to ask for a request); `logCorrespondenceCall`, and a mutation for each action |
+| `conversation` | `pagedCorrespondenceConversations`, `pagedCorrespondenceConversationsInState`, `correspondenceConversationById`, `correspondenceCustomerConversations`, `correspondenceConversationTimeline`; `correspondenceQuestionnaireOptions` (what can be requested), `correspondenceRequestedQuestionnaires` (what to ask for a request); `logCorrespondenceCall`, `createCorrespondenceConversationFromLetter`, `createCorrespondenceTranscriptionToken` (to start dictating), and a mutation for each action |
 
 - Dates come back as milliseconds in a string.
 - Those who only handle conversations can't read drafts: `correspondenceQuestionnairesToAsk` gives active questions only.
@@ -255,6 +269,7 @@ All permissions apply to the **whole module**. A state has no permissions of its
 |---|---|
 | `/correspondence` | Redirects to the first page in the sidebar the user has access to |
 | `/correspondence/log-call` | Logging a call: person, issue categories, questions |
+| `/correspondence/transcribe-letters` | Starting a conversation from a letter: person, letter |
 | `/correspondence/conversations` | All conversations |
 | `/correspondence/conversations/:state` | The conversations in one state, e.g. `pending-response` |
 | `/correspondence/conversations/:state/:conversationId` | A conversation, opened from that list |
@@ -270,7 +285,8 @@ All permissions apply to the **whole module**. A state has no permissions of its
 
 - `conversations/list.tsx` is both All Conversations and the page of each state. The router only takes the known states for `:state`, which tells them from a conversation's id. The filters are in the URL, so a team can bookmark All Conversations filtered by a state and its categories.
 - The actions are the same wherever a conversation is opened from. The only difference is that a conversation opened from a state's page returns there once it has left the state. The list's filters are kept in the browser history for that.
-- Calls are logged only from **Log a Call** in the sidebar. Clicking it again starts a new one.
+- Calls are logged only from **Log a Call** in the sidebar, and letters only from **Transcribe Letters**. Clicking either again starts a new one. Both use `common/person-step.tsx` to find or add the person.
+- A conversation without a category is shown as **No Issue Category** (`issueCategoryName` in `display.tsx`). Log a Call doesn't list it.
 - `STATE_ACTIONS` in `conversation-actions.tsx` lists what each state offers: the next step as the main button, the rest under **More**. A cancelled dialog keeps what was typed until another is opened.
 - Text uses `dir="auto"`, line by line in messages. Text in Urdu script also gets the Nastaliq font (`correspondence-urdu`).
 - Questions are read and saved with `no-cache`. A draft has the same question ids as the active questions, so Apollo's cache would mix the two.
@@ -282,6 +298,8 @@ All permissions apply to the **whole module**. A state has no permissions of its
 |---|---|
 | `business-logic/correspondence/calls.test.ts` | Starting, reopening and continuing conversations, kept answers, issue categories |
 | `business-logic/correspondence/conversations.test.ts` | Timeline, every action and what each state refuses, followups, simultaneous changes |
+| `business-logic/correspondence/letters.test.ts` | Starting conversations from letters, apart from those of calls |
+| `business-logic/correspondence/transcription.test.ts` | Getting a dictation token, and what happens when that fails |
 | `business-logic/correspondence/search.test.ts` | What All Conversations and the page of each state show, in which order, and search |
 | `business-logic/correspondence/information-requests.test.ts` | Requesting, answering and sending back, simultaneous answers |
 | `business-logic/correspondence/customers.test.ts` | People and their numbers |
@@ -302,7 +320,7 @@ All permissions apply to the **whole module**. A state has no permissions of its
 | Business logic | `idreesia-common/server/business-logic/correspondence/` |
 | GraphQL | `idreesia-common/server/graphql-api/correspondence/` |
 | Data loaders | `idreesia-common/server/data-loaders/correspondence/` |
-| Migration | `idreesia-web/imports/startup/server/migrations/33-create-correspondence.ts` |
+| Migrations | `idreesia-web/imports/startup/server/migrations/33-create-correspondence.ts`, `35-correspondence-letters.ts` |
 | UI | `idreesia-web/imports/ui/modules/correspondence/` |
 
 ## Not defined yet
@@ -317,5 +335,6 @@ All permissions apply to the **whole module**. A state has no permissions of its
 - Conversations from the earlier Rocket.Chat inbox were not imported.
 - Two records of the same person can't be merged, and so neither can their conversations. Only a CNIC prevents adding someone twice.
 - Two separate matters about the same category share one conversation, with one state. If that is common, split the category.
+- Conversations started from letters can't be given a category, found with the category filter, or reopened.
 - Nobody is notified of new conversations, changes of state or due followups, and conversations aren't assigned to a person.
 - Viewing a conversation isn't recorded.

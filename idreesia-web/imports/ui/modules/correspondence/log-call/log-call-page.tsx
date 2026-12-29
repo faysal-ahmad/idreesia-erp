@@ -7,13 +7,13 @@ import { message } from '/imports/ui/antd-feedback';
 import { ModuleNames } from 'meteor/idreesia-common/constants';
 import { useBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 
+import PersonStep from '../common/person-step';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
 import SubModuleNames from '../submodule-names';
 import { default as paths } from '../submodule-paths';
 import CustomerPanel, { type Customer } from '../conversations/customer-panel';
 import { CORRESPONDENCE_CUSTOMER_CONVERSATIONS } from '../conversations/gql';
-import CategoriesStep from './categories-step';
-import PersonStep from './person-step';
+import CategoriesStep, { hasIssueCategory } from './categories-step';
 import QuestionsStep from './questions-step';
 
 const PERSON = 0;
@@ -34,7 +34,8 @@ const CallSteps = ({ person, step, onStep, onLogged }: CallStepsProps) => {
     variables: { customerId: person._id },
     fetchPolicy: 'network-only',
   });
-  const conversations = data?.correspondenceCustomerConversations ?? [];
+  // A call is logged by issue category, so not on what was started from a letter.
+  const conversations = (data?.correspondenceCustomerConversations ?? []).filter(hasIssueCategory);
 
   return (
     <>

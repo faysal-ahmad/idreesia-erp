@@ -5,6 +5,7 @@ export { completeFollowUp } from './follow-ups';
 export * from './indexes';
 export * from './information-requests';
 export * from './issue-categories';
+export * from './letters';
 export * from './library-responses';
 export * from './permission-karkuns';
 export * from './permissions';
@@ -21,4 +22,5 @@ export {
   type ConversationActionInput,
   type ConversationActor,
 } from './conversations';
+export * from './transcription';
 export * from './user-groups';

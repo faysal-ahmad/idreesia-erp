@@ -37,7 +37,7 @@ import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
 
 import { CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE } from '../common/gql';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
-import { scriptClass, startsInUrdu } from './display';
+import { issueCategoryName, scriptClass, startsInUrdu } from './display';
 import {
   ADD_CORRESPONDENCE_NOTES,
   ADD_CORRESPONDENCE_RESPONSE,
@@ -169,8 +169,8 @@ const ConversationActions = ({
     { skip: action !== 'request', fetchPolicy: 'cache-and-network' }
   );
   const { data: libraryData } = useQuery(CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE, {
-    skip: action !== 'respond' || !currentCategoryId,
-    variables: { issueCategoryId: currentCategoryId ?? '' },
+    skip: action !== 'respond',
+    variables: { issueCategoryId: currentCategoryId ?? null },
     fetchPolicy: 'cache-and-network',
   });
   const libraryResponses = libraryData?.correspondenceLibraryResponsesToUse ?? [];
@@ -361,7 +361,7 @@ const ConversationActions = ({
         ) : null}
       </Space>
       <Modal
-        title={action ? `${ACTIONS[action].title}: ${conversation.issueCategory?.name}` : ''}
+        title={action ? `${ACTIONS[action].title}: ${issueCategoryName(conversation)}` : ''}
         open={isOpen}
         width={action === 'respond' ? 760 : undefined}
         okText={action ? (ACTIONS[action].okText ?? ACTIONS[action].title) : 'Save'}

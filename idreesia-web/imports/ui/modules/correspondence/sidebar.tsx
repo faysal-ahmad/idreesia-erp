@@ -4,6 +4,7 @@ import {
   CommentOutlined,
   FormOutlined,
   LaptopOutlined,
+  MailOutlined,
   PhoneOutlined,
   ReadOutlined,
   SafetyCertificateOutlined,
@@ -44,6 +45,12 @@ const logCallMenuItem = {
   key: 'log-call',
   icon: <PhoneOutlined style={IconStyle} />,
   label: SubModuleNames.logCall,
+};
+
+const transcribeLettersMenuItem = {
+  key: 'transcribe-letters',
+  icon: <MailOutlined style={IconStyle} />,
+  label: SubModuleNames.transcribeLetters,
 };
 
 const conversationsMenuItem = {
@@ -96,6 +103,12 @@ const entries: MenuEntry[] = [
     subModuleName: SubModuleNames.logCall,
     path: paths.logCallPath,
   },
+  {
+    key: 'transcribe-letters',
+    openKeys: [],
+    subModuleName: SubModuleNames.transcribeLetters,
+    path: paths.transcribeLettersPath,
+  },
   ...CONVERSATION_STATES.map(state => ({
     key: `state:${state}`,
     openKeys: ['conversations'],
@@ -141,11 +154,16 @@ const sameKeySet = (a: string[], b: string[]) => {
   return a.every(key => setB.has(key));
 };
 
-/** Log a Call, the conversations by state, then Setup and Administration. */
+/** Log a Call, Transcribe Letters, the conversations by state, then Setup and Administration. */
 const Sidebar = ({ history }: SidebarProps) => {
   const { activeSubModuleName, setActiveSubModuleName } = useActiveModule();
-  const { canCorrespond, canViewConversations, canViewSetupData, canViewPermissions } =
-    useCorrespondenceAccess();
+  const {
+    canCorrespond,
+    canTranscribe,
+    canViewConversations,
+    canViewSetupData,
+    canViewPermissions,
+  } = useCorrespondenceAccess();
   const [pathname, setPathname] = useState(history.location.pathname);
   const [openKeys, setOpenKeys] = useState<string[]>(['conversations']);
 
@@ -176,6 +194,7 @@ const Sidebar = ({ history }: SidebarProps) => {
 
   const menuItems = [
     ...(canCorrespond ? [logCallMenuItem] : []),
+    ...(canTranscribe ? [transcribeLettersMenuItem] : []),
     ...(canViewConversations ? [conversationsMenuItem] : []),
     ...(canViewSetupData ? [setupMenuItem] : []),
     ...(canViewPermissions

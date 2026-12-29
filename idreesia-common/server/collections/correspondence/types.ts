@@ -75,7 +75,8 @@ export interface CorrespondenceFollowUpAfter {
 export interface CorrespondenceConversationDocument extends Stamped {
   conversationNumber: string;
   customerId: string;
-  issueCategoryId: string;
+  /** Not set for one started from a letter. */
+  issueCategoryId?: string;
   state: ConversationStateValue;
   stateSince: Date;
   startedAt: Date;

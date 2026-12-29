@@ -27,7 +27,8 @@ import { boundedText, correspondenceError, type ActingUser } from './internal';
 /*
  * Conversations: everything between us and one person about one issue
  * category. There is only one for both. When the person gets in touch about it
- * again, it is reopened and continues. Only logging a call reopens it.
+ * again, it is reopened and continues. Only logging a call reopens it. One started
+ * from a letter has no category, and is about that letter only.
  *
  * A conversation's state says what it is waiting for. Its timeline is made of messages and of the actions taken on
  * it, and is the full record of how it was handled. So:

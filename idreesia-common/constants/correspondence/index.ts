@@ -74,6 +74,9 @@ export const ConversationActorType = {
 export type ConversationActorTypeValue =
   (typeof ConversationActorType)[keyof typeof ConversationActorType];
 
+/** What a conversation without an issue category was started from. */
+export const ConversationSource = { LETTER: 'letter' } as const;
+
 /** How many issue categories one call can be about. */
 export const MAX_CALL_CATEGORIES = 10;
 export const MAX_CONVERSATION_MESSAGE_LENGTH = 10_000;
@@ -117,6 +120,11 @@ export const CorrespondencePermissionCatalog: CorrespondencePermissionGroup[] = 
         name: 'Correspond with Callers',
         description:
           'Log calls and add new people, record that a caller followed up, fill in requested questionnaires or send them back, deliver responses, close conversations, add notes and edit people',
+      },
+      {
+        key: Permissions.CORRESPONDENCE_TRANSCRIBE_LETTERS,
+        name: 'Transcribe Letters',
+        description: 'Start conversations from letters, add new people and edit people',
       },
       {
         key: Permissions.CORRESPONDENCE_RESPOND_TO_CONVERSATIONS,

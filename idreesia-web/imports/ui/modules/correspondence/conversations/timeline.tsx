@@ -4,6 +4,7 @@ import {
   ConversationActionType,
   ConversationActorType,
   ConversationEntryKind,
+  ConversationSource,
   MessageDirection,
 } from 'meteor/idreesia-common/constants/correspondence';
 import type { CorrespondenceConversationTimelineQuery } from 'meteor/idreesia-common/types/client-operations';
@@ -37,7 +38,9 @@ const describeAction = (entry: TimelineEntry) => {
   const questionnaires = entry.questionnaireNames?.join(', ');
   switch (entry.actionType) {
     case ConversationActionType.STARTED:
-      return `${who} started this under ${entry.categoryName}`;
+      return entry.source === ConversationSource.LETTER
+        ? `${who} started this from a letter`
+        : `${who} started this under ${entry.categoryName}`;
     case ConversationActionType.CLOSED:
       return `${who} closed this`;
     case ConversationActionType.REOPENED:

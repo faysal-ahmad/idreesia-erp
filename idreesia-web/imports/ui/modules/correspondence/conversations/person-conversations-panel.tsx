@@ -6,7 +6,7 @@ import { Space, Table } from 'antd';
 import type { CorrespondenceCustomerConversationsQuery } from 'meteor/idreesia-common/types/client-operations';
 
 import { default as paths } from '../submodule-paths';
-import { CallerFollowedUpTag, formatDateTime, StateTag } from './display';
+import { CallerFollowedUpTag, formatDateTime, issueCategoryName, StateTag } from './display';
 import { CORRESPONDENCE_CUSTOMER_CONVERSATIONS } from './gql';
 
 type ConversationRow = NonNullable<
@@ -44,7 +44,7 @@ const PersonConversationsPanel = ({ customerId, conversationId, listSearch }: Pr
       key: 'issueCategory',
       render: (_t: unknown, record: ConversationRow) => (
         <Space size={[4, 4]} wrap>
-          <span dir="auto">{record.issueCategory?.name}</span>
+          <span dir="auto">{issueCategoryName(record)}</span>
           <CallerFollowedUpTag at={record.callerFollowedUpAt} />
         </Space>
       ),

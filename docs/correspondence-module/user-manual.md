@@ -7,20 +7,23 @@ This manual explains how to use **Correspondence**, found under **381-A Operatio
 1. [The big picture](#1-the-big-picture)
 2. [Finding your way around](#2-finding-your-way-around)
 3. [Logging a call](#3-logging-a-call)
-4. [Finding a conversation](#4-finding-a-conversation)
-5. [Responding](#5-responding)
-6. [Getting more information from the person](#6-getting-more-information-from-the-person)
-7. [Following up](#7-following-up)
-8. [Closing and reopening](#8-closing-and-reopening)
-9. [Adding notes](#9-adding-notes)
-10. [Correcting a person's details](#10-correcting-a-persons-details)
-11. [Setup and administration](#11-setup-and-administration)
-12. [Who can do what](#12-who-can-do-what)
-13. [Common questions](#13-common-questions)
+4. [Transcribing a letter](#4-transcribing-a-letter)
+5. [Finding a conversation](#5-finding-a-conversation)
+6. [Responding](#6-responding)
+7. [Getting more information from the person](#7-getting-more-information-from-the-person)
+8. [Following up](#8-following-up)
+9. [Closing and reopening](#9-closing-and-reopening)
+10. [Adding notes](#10-adding-notes)
+11. [Correcting a person's details](#11-correcting-a-persons-details)
+12. [Setup and administration](#12-setup-and-administration)
+13. [Who can do what](#13-who-can-do-what)
+14. [Common questions](#14-common-questions)
 
 ## 1. The big picture
 
 A **conversation** holds everything between us and one person about one **issue category**, such as a complaint or a donation. When the person calls about it again, even months later, the same conversation goes on. A person who contacts us about three things has three conversations.
+
+A **letter** is different. Each one gets a conversation of its own, shown as **No Issue Category**.
 
 A conversation is always in one **state**, which says what it is waiting for:
 
@@ -43,6 +46,7 @@ Everything that happens is listed in the conversation, with who did it and when.
 Open **381-A Operations > Correspondence**. The menu on the left has:
 
 - **Log a Call**: where every call is recorded.
+- **Transcribe Letters**: where letters that came by mail are typed in or read aloud.
 - **Conversations**: first **All Conversations**, with every conversation in any state. Below it is a page for each state.
 - **Setup** and **Administration**, if you help to set up the module.
 
@@ -87,7 +91,30 @@ Click **Log Call**. New conversations start in **Pending Response**, and closed 
 
 **A quicker way for a repeat call** about a conversation that isn't closed: open it, and click **More > Caller Followed Up**. Type what the person said, or leave it empty to record only that they called.
 
-## 4. Finding a conversation
+## 4. Transcribing a letter
+
+Click **Transcribe Letters** in the menu. There are two steps.
+
+**1. Person.** Find whoever sent the letter, or add them, as when [logging a call](#3-logging-a-call).
+
+**2. Letter.** Read the letter aloud, and the text is written for you:
+
+1. Choose **Urdu** or **English**.
+2. Click **Start Dictating**. The first time, the browser asks to use the microphone. Allow it.
+3. Read the letter at a normal pace. The words being recognised appear in grey below the box, and move into it when you pause.
+4. Click **Stop** when you are done, or to take a break. You can start again as often as you like.
+5. **Check the text against the letter and correct it.** Dictation makes mistakes, and the text can't be changed after the next step.
+
+You can also type the letter, or part of it. What you dictate is added where the cursor is.
+
+Click **Create Conversation**. It starts in **Pending Response**, like a logged call.
+
+- Nothing is saved until you create the conversation, so finish before you leave the page.
+- The recording isn't kept in the system. It is sent to an outside service, ElevenLabs, which turns it into text.
+- An issue category can't be added to a letter's conversation. To find these conversations, look under **Pending Response** or search for the person.
+- If the same person writes again, transcribe the new letter the same way. It gets a new conversation.
+
+## 5. Finding a conversation
 
 **All Conversations** lists every one, with the latest activity at the top. The page of a state lists only the conversations in it, with the one that has waited longest at the top. **Closed** has the latest at the top.
 
@@ -106,9 +133,9 @@ The filters in use appear below the button. Click the × on one to remove it, or
 
 **If your team handles only some issue categories**, filter **All Conversations** by them and by the state, and bookmark the page in your browser. The bookmark opens it with the same filter.
 
-## 5. Responding
+## 6. Responding
 
-**To add the response** to a conversation in Pending Response, click **Add Response**. Type it. You can format it with the buttons above the box. Then choose whether a followup is required (see [Following up](#7-following-up)). The conversation moves to **Response Available**.
+**To add the response** to a conversation in Pending Response, click **Add Response**. Type it. You can format it with the buttons above the box. Then choose whether a followup is required (see [Following up](#8-following-up)). The conversation moves to **Response Available**.
 - To start from a ready-made response, pick one under **Response library**. Those for the conversation's issue category come first. Then change it as needed. This doesn't change the library.
 - **A response can't be changed or sent back once it is added**, so check it first. If you notice a mistake before it is delivered, use **More > Add Notes** to tell your colleagues what to say to the person instead.
 
@@ -116,7 +143,7 @@ The filters in use appear below the button. Click the × on one to remove it, or
 - The conversation is closed, or
 - if a followup is required, it goes to **Pending Followup** until the date shown.
 
-## 6. Getting more information from the person
+## 7. Getting more information from the person
 
 **To ask for it**, open a conversation in Pending Response and click **More > Request Information**. Choose one or more questionnaires, and add a note if it helps. The list says which this person has answered before. The conversation moves to **Information Requested**.
 
@@ -129,7 +156,7 @@ The answers are added as a message, and the conversation returns to **Pending Re
 
 If you can't get the answers, click **More > Send Back** and give the reason.
 
-## 7. Following up
+## 8. Following up
 
 Use this when someone should check with the person some time after they got the response.
 
@@ -141,23 +168,23 @@ When the response is delivered, the conversation goes to **Pending Followup** wi
 - **Follow up again**, with another date. You can do this as often as needed.
 - **Close**, if nothing more is needed.
 
-## 8. Closing and reopening
+## 9. Closing and reopening
 
 A conversation closes by itself when the response is delivered and no followup is required. To close it at any other time, click **More > Close**.
 
-A closed conversation is reopened only when the person calls again and you [log the call](#3-logging-a-call) under the same issue category. It goes to **Pending Response**. There is no other way to reopen one, so check before you close it.
+A closed conversation is reopened only when the person calls again and you [log the call](#3-logging-a-call) under the same issue category. It goes to **Pending Response**. There is no other way to reopen one, so check before you close it. A conversation that came from a letter can't be reopened.
 
-## 9. Adding notes
+## 10. Adding notes
 
 To write something down for your colleagues, click **More > Add Notes**, type it and click **Save**. The state stays the same. Notes can't be changed afterwards.
 
 You can add them in any state but **Closed**. For something the person said, use **Caller Followed Up** instead.
 
-## 10. Correcting a person's details
+## 11. Correcting a person's details
 
 Click the pencil next to **Person**.
 
-## 11. Setup and administration
+## 12. Setup and administration
 
 ### Administration > Permissions
 
@@ -212,12 +239,13 @@ These are ready-made responses that agents can start from in **Add Response**.
 
 Click a response's name to change it. To stop offering it, make it inactive or delete it. Responses already given never change.
 
-## 12. Who can do what
+## 13. Who can do what
 
 | Permission | Allows |
 |---|---|
 | **View Conversations** | Reading all conversations and people's details, in every state |
 | **Correspond with Callers** | Log calls and add new people, record that a caller followed up, fill in requested questionnaires or send them back, deliver responses, close conversations, add notes and edit people |
+| **Transcribe Letters** | Start conversations from letters, add new people and edit people |
 | **Respond to Conversations** | Add responses, request more information first, close conversations, add notes and edit people |
 | **Follow Up** | Record followups on responses that were delivered, which sets another date or closes the conversation, add notes and edit people |
 | **View Setup Data** | Seeing the issue categories, questionnaires and response library |
@@ -225,15 +253,17 @@ Click a response's name to change it. To stop offering it, make it inactive or d
 | **View Permissions** | Seeing who has which permission, and the user groups |
 | **Manage Permissions** | All of that, and giving and removing permissions, and managing user groups |
 
-**Correspond with Callers**, **Respond to Conversations** and **Follow Up** also allow reading all conversations, so there is no need to give View Conversations as well. The last four don't. Someone who does more than one of these jobs needs the permission for each.
+**Correspond with Callers**, **Transcribe Letters**, **Respond to Conversations** and **Follow Up** also allow reading all conversations, so there is no need to give View Conversations as well. The last four don't. Someone who does more than one of these jobs needs the permission for each.
 
 You only see the buttons and menu items you have the permission for, so yours may have fewer than this manual describes.
 
-## 13. Common questions
+## 14. Common questions
 
 **Correspondence isn't in my menu.** You haven't been given a Correspondence permission. Ask whoever manages them.
 
-**I can read conversations but not add to them.** Logging, responding and following up each need a permission. See [Who can do what](#12-who-can-do-what), and ask whoever manages them for the ones you need.
+**I can read conversations but not add to them.** Logging, responding and following up each need a permission. See [Who can do what](#13-who-can-do-what), and ask whoever manages them for the ones you need.
+
+**Dictation doesn't start.** Check that a microphone is connected and that the browser is allowed to use it for this site. If it still doesn't work, type the letter and tell whoever looks after the system.
 
 **It says this was changed by someone else.** Someone added to it while you had it open. Read what is new, then try again.
 

@@ -41,7 +41,14 @@ import {
   toDateRange,
   type DateRange,
 } from './date-params';
-import { CallerFollowedUpTag, FollowUpDate, formatDateTime, stateName, StateTag } from './display';
+import {
+  CallerFollowedUpTag,
+  FollowUpDate,
+  formatDateTime,
+  issueCategoryName,
+  stateName,
+  StateTag,
+} from './display';
 import {
   PAGED_CORRESPONDENCE_CONVERSATIONS,
   PAGED_CORRESPONDENCE_CONVERSATIONS_IN_STATE,
@@ -264,7 +271,7 @@ const ConversationsList = ({
       key: 'issueCategory',
       render: (_t: unknown, record: ConversationRow) => (
         <Space size={[4, 4]} wrap>
-          <span dir="auto">{record.issueCategory?.name}</span>
+          <span dir="auto">{issueCategoryName(record)}</span>
           <CallerFollowedUpTag at={record.callerFollowedUpAt} />
         </Space>
       ),

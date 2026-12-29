@@ -29,7 +29,7 @@ export default {
       getLibraryResponse(_id),
     correspondenceLibraryResponsesToUse: async (
       _obj: unknown,
-      { issueCategoryId }: { issueCategoryId: string }
+      { issueCategoryId }: { issueCategoryId?: string | null }
     ) => listLibraryResponsesToUse(issueCategoryId),
   },
 

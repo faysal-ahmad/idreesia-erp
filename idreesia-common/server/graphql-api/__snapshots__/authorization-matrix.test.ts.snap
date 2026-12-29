@@ -1446,11 +1446,22 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.createCorrespondenceConversationFromLetter": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.createCorrespondenceCustomer": [
     {
       "args": {
         "permissions": [
           "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
+          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
         ],
       },
       "directive": "checkPermissions",
@@ -1481,6 +1492,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "CORRESPONDENCE_MANAGE_SETUP_DATA",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.createCorrespondenceTranscriptionToken": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
         ],
       },
       "directive": "checkPermissions",
@@ -5628,6 +5649,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
+          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
           "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
           "CORRESPONDENCE_FOLLOW_UP",
         ],
@@ -8331,6 +8353,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "CORRESPONDENCE_VIEW_CONVERSATIONS",
           "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
+          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
           "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
           "CORRESPONDENCE_FOLLOW_UP",
         ],
@@ -8344,6 +8367,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "CORRESPONDENCE_VIEW_CONVERSATIONS",
           "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
+          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
           "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
           "CORRESPONDENCE_FOLLOW_UP",
         ],
@@ -8357,6 +8381,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "CORRESPONDENCE_VIEW_CONVERSATIONS",
           "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
+          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
           "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
           "CORRESPONDENCE_FOLLOW_UP",
         ],
@@ -8369,6 +8394,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
+          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
         ],
       },
       "directive": "checkPermissions",
@@ -8380,6 +8406,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "CORRESPONDENCE_VIEW_CONVERSATIONS",
           "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
+          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
           "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
           "CORRESPONDENCE_FOLLOW_UP",
         ],
@@ -8468,6 +8495,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "CORRESPONDENCE_VIEW_CONVERSATIONS",
           "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
+          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
           "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
           "CORRESPONDENCE_FOLLOW_UP",
         ],
@@ -9775,6 +9803,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "CORRESPONDENCE_VIEW_CONVERSATIONS",
           "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
+          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
           "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
           "CORRESPONDENCE_FOLLOW_UP",
         ],
@@ -9788,6 +9817,7 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "CORRESPONDENCE_VIEW_CONVERSATIONS",
           "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
+          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
           "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
           "CORRESPONDENCE_FOLLOW_UP",
         ],

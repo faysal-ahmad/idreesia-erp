@@ -3,6 +3,8 @@ import {
   addResponse,
   closeConversation,
   completeFollowUp,
+  createConversationFromLetter,
+  createTranscriptionToken,
   declineInformationRequest,
   deliverResponse,
   getRequestedQuestionnaires,
@@ -19,6 +21,7 @@ import {
   type CallInput,
   type ConversationActionInput,
   type ConversationFilter,
+  type LetterInput,
 } from 'meteor/idreesia-common/server/business-logic/correspondence';
 import type { CorrespondenceConversationDocument } from 'meteor/idreesia-common/server/collections/correspondence';
 
@@ -61,7 +64,7 @@ export default {
       { issueCategoryId }: CorrespondenceConversationDocument,
       _args: unknown,
       { loaders }: ResolverContext
-    ) => loaders.correspondence.issueCategories.load(issueCategoryId),
+    ) => (issueCategoryId ? loaders.correspondence.issueCategories.load(issueCategoryId) : null),
   },
 
   Query: {
@@ -93,6 +96,12 @@ export default {
   Mutation: {
     logCorrespondenceCall: async (_obj: unknown, input: CallInput, { user }: ResolverContext) =>
       logCall(input, user),
+    createCorrespondenceConversationFromLetter: async (
+      _obj: unknown,
+      input: LetterInput,
+      { user }: ResolverContext
+    ) => createConversationFromLetter(input, user),
+    createCorrespondenceTranscriptionToken: async () => createTranscriptionToken(),
     closeCorrespondenceConversation: done((args: ConversationActionInput, user) =>
       closeConversation(args, { type: 'user', user })
     ),

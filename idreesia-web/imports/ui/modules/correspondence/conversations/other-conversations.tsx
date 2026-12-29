@@ -4,7 +4,7 @@ import { useQuery } from '@apollo/client/react';
 import { Empty, Spin } from 'antd';
 
 import { default as paths } from '../submodule-paths';
-import { formatDate, StateTag } from './display';
+import { formatDate, issueCategoryName, StateTag } from './display';
 import { CORRESPONDENCE_CUSTOMER_CONVERSATIONS } from './gql';
 
 interface Props {
@@ -34,7 +34,7 @@ const OtherConversations = ({ customerId, conversationId }: Props) => {
         {conversations.map(item => (
           <div className="correspondence-other-item" key={item._id}>
             <div className="correspondence-other-title">
-              <Link to={paths.conversationPath(item._id)}>{item.issueCategory?.name}</Link>
+              <Link to={paths.conversationPath(item._id)}>{issueCategoryName(item)}</Link>
               <StateTag value={item.state} />
             </div>
             <div className="correspondence-meta">

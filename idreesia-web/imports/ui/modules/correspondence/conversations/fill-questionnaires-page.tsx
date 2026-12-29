@@ -19,7 +19,7 @@ import useCorrespondenceAccess from '../common/use-correspondence-access';
 import SubModuleNames from '../submodule-names';
 import { default as paths } from '../submodule-paths';
 import CustomerPanel from './customer-panel';
-import { PlainText, scriptClass, stateName } from './display';
+import { issueCategoryName, PlainText, scriptClass, stateName } from './display';
 import {
   CORRESPONDENCE_REQUESTED_QUESTIONNAIRES,
   CORRESPONDENCE_CONVERSATION,
@@ -168,7 +168,7 @@ const FillQuestionnairesPage = ({ match, history, location }: Props) => {
         style={{ marginBottom: 16 }}
         title={
           request
-            ? `Requested about ${conversation.issueCategory?.name}`
+            ? `Requested about ${issueCategoryName(conversation)}`
             : 'This request has already been answered or sent back by someone else.'
         }
         description={request?.note ? <PlainText text={request.note} /> : undefined}

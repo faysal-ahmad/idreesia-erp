@@ -8,6 +8,7 @@ import { PermissionsPage } from './permissions';
 import { QuestionnaireEditForm, QuestionnairesList } from './questionnaires';
 import { LibraryResponseForm, ResponseLibraryList } from './response-library';
 import { default as paths } from './submodule-paths';
+import { TranscribeLettersPage } from './transcribe-letters';
 import { FillQuestionnairesPage, ConversationPage, ConversationsList } from './conversations';
 
 const Router = () => (
@@ -24,6 +25,11 @@ const Router = () => (
     <Route
       path={paths.logCallPath}
       render={props => <LogCallPage key={props.location.key} {...props} />}
+    />
+    {/* The same for Transcribe Letters. */}
+    <Route
+      path={paths.transcribeLettersPath}
+      render={props => <TranscribeLettersPage key={props.location.key} {...props} />}
     />
     <Route
       exact

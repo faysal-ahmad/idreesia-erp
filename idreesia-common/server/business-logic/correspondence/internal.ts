@@ -11,7 +11,8 @@ export type CorrespondenceErrorCode =
   | 'NOT_FOUND'
   | 'CONFLICT'
   | 'BAD_USER_INPUT'
-  | 'FORBIDDEN';
+  | 'FORBIDDEN'
+  | 'UNAVAILABLE';
 
 export const correspondenceError = (
   code: CorrespondenceErrorCode,

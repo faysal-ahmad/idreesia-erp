@@ -612,6 +612,10 @@ export const CorrespondencePermissionsData: PermissionNode = {
           key: PermissionConstants.CORRESPONDENCE_CORRESPOND_WITH_CALLERS,
         },
         {
+          title: 'Transcribe Letters',
+          key: PermissionConstants.CORRESPONDENCE_TRANSCRIBE_LETTERS,
+        },
+        {
           title: 'Respond to Conversations',
           key: PermissionConstants.CORRESPONDENCE_RESPOND_TO_CONVERSATIONS,
         },

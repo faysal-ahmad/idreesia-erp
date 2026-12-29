@@ -3,12 +3,16 @@ import type { TypedDocumentNode } from '@apollo/client';
 import type {
   CorrespondenceCitiesQuery,
   CorrespondenceCitiesQueryVariables,
+  CorrespondenceCustomerLookupQuery,
+  CorrespondenceCustomerLookupQueryVariables,
   CorrespondenceIssueCategoriesQuery,
   CorrespondenceIssueCategoriesQueryVariables,
   CorrespondenceLibraryResponsesToUseQuery,
   CorrespondenceLibraryResponsesToUseQueryVariables,
   CorrespondenceQuestionnairesToAskQuery,
   CorrespondenceQuestionnairesToAskQueryVariables,
+  CreateCorrespondenceCustomerMutation,
+  CreateCorrespondenceCustomerMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
 
 export const CORRESPONDENCE_ISSUE_CATEGORIES: TypedDocumentNode<
@@ -28,7 +32,7 @@ export const CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE: TypedDocumentNode<
   CorrespondenceLibraryResponsesToUseQuery,
   CorrespondenceLibraryResponsesToUseQueryVariables
 > = gql`
-  query correspondenceLibraryResponsesToUse($issueCategoryId: String!) {
+  query correspondenceLibraryResponsesToUse($issueCategoryId: String) {
     correspondenceLibraryResponsesToUse(issueCategoryId: $issueCategoryId) {
       _id
       name
@@ -74,6 +78,72 @@ export const CORRESPONDENCE_QUESTIONNAIRES_TO_ASK: TypedDocumentNode<
         askWhen
       }
       issueCategoryIds
+    }
+  }
+`;
+
+export const CORRESPONDENCE_CUSTOMER_LOOKUP: TypedDocumentNode<
+  CorrespondenceCustomerLookupQuery,
+  CorrespondenceCustomerLookupQueryVariables
+> = gql`
+  query correspondenceCustomerLookup(
+    $mobileNumber: String
+    $cnicNumber: String
+    $landlineNumber: String
+  ) {
+    correspondenceCustomerLookup(
+      mobileNumber: $mobileNumber
+      cnicNumber: $cnicNumber
+      landlineNumber: $landlineNumber
+    ) {
+      _id
+      name
+      mobileNumber
+      landlineNumber
+      cnicNumber
+      city
+      country
+      questionnaireAnswers {
+        questionnaireId
+        text
+        answeredAt
+      }
+    }
+  }
+`;
+
+export const CREATE_CORRESPONDENCE_CUSTOMER: TypedDocumentNode<
+  CreateCorrespondenceCustomerMutation,
+  CreateCorrespondenceCustomerMutationVariables
+> = gql`
+  mutation createCorrespondenceCustomer(
+    $name: String!
+    $mobileNumber: String
+    $landlineNumber: String
+    $cnicNumber: String
+    $city: String
+    $country: String
+  ) {
+    createCorrespondenceCustomer(
+      name: $name
+      mobileNumber: $mobileNumber
+      landlineNumber: $landlineNumber
+      cnicNumber: $cnicNumber
+      city: $city
+      country: $country
+    ) {
+      _id
+      name
+      mobileNumber
+      landlineNumber
+      cnicNumber
+      city
+      country
+      questionnaireAnswers {
+        questionnaireId
+        text
+        answeredAt
+      }
     }
   }
 `;

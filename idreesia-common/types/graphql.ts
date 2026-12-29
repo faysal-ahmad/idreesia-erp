@@ -534,7 +534,7 @@ export type CorrespondenceConversationType = {
   followUpDate?: Maybe<Scalars['String']['output']>;
   informationRequest?: Maybe<CorrespondenceInformationRequestType>;
   issueCategory?: Maybe<CorrespondenceIssueCategoryType>;
-  issueCategoryId: Scalars['String']['output'];
+  issueCategoryId?: Maybe<Scalars['String']['output']>;
   lastActivityAt: Scalars['String']['output'];
   otherConversationCount: Scalars['Int']['output'];
   startedAt: Scalars['String']['output'];
@@ -573,6 +573,7 @@ export type CorrespondenceEntryType = {
   note?: Maybe<Scalars['String']['output']>;
   questionnaireNames?: Maybe<Array<Scalars['String']['output']>>;
   sequence: Scalars['Int']['output'];
+  source?: Maybe<Scalars['String']['output']>;
   text?: Maybe<Scalars['String']['output']>;
   toState?: Maybe<Scalars['String']['output']>;
 };
@@ -3564,10 +3565,12 @@ export type Mutation = {
   createCityMehfil?: Maybe<CityMehfilType>;
   createCommittee?: Maybe<CommitteeType>;
   createCompetency?: Maybe<CompetencyType>;
+  createCorrespondenceConversationFromLetter?: Maybe<CorrespondenceConversationType>;
   createCorrespondenceCustomer?: Maybe<CorrespondenceCustomerType>;
   createCorrespondenceIssueCategory?: Maybe<CorrespondenceIssueCategoryType>;
   createCorrespondenceLibraryResponse?: Maybe<CorrespondenceLibraryResponseType>;
   createCorrespondenceQuestionnaire?: Maybe<CorrespondenceQuestionnaireType>;
+  createCorrespondenceTranscriptionToken?: Maybe<Scalars['String']['output']>;
   createCorrespondenceUserGroup?: Maybe<CorrespondenceUserGroup>;
   createDisciplinaryAction?: Maybe<DisciplinaryActionType>;
   createDuty?: Maybe<DutyType>;
@@ -5114,6 +5117,12 @@ export type MutationCreateCompetencyArgs = {
   isActive: Scalars['Boolean']['input'];
   name: Scalars['String']['input'];
   validityMonths?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type MutationCreateCorrespondenceConversationFromLetterArgs = {
+  customerId: Scalars['String']['input'];
+  text: Scalars['String']['input'];
 };
 
 
@@ -10697,6 +10706,7 @@ export enum Permission {
   CorrespondenceManagePermissions = 'CORRESPONDENCE_MANAGE_PERMISSIONS',
   CorrespondenceManageSetupData = 'CORRESPONDENCE_MANAGE_SETUP_DATA',
   CorrespondenceRespondToConversations = 'CORRESPONDENCE_RESPOND_TO_CONVERSATIONS',
+  CorrespondenceTranscribeLetters = 'CORRESPONDENCE_TRANSCRIBE_LETTERS',
   CorrespondenceViewConversations = 'CORRESPONDENCE_VIEW_CONVERSATIONS',
   CorrespondenceViewPermissions = 'CORRESPONDENCE_VIEW_PERMISSIONS',
   CorrespondenceViewSetupData = 'CORRESPONDENCE_VIEW_SETUP_DATA',
@@ -12364,7 +12374,7 @@ export type QueryCorrespondenceLibraryResponseByIdArgs = {
 
 
 export type QueryCorrespondenceLibraryResponsesToUseArgs = {
-  issueCategoryId: Scalars['String']['input'];
+  issueCategoryId?: InputMaybe<Scalars['String']['input']>;
 };
 
 

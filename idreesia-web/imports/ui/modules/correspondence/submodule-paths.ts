@@ -9,6 +9,7 @@ export default class SubModulePaths {
   // Conversations. One opens under all conversations, or under those in one state.
   // *************************************************************************************
   static logCallPath = `${ModulePaths.correspondence}/log-call`;
+  static transcribeLettersPath = `${ModulePaths.correspondence}/transcribe-letters`;
   /** All conversations. */
   static conversationsPath = `${ModulePaths.correspondence}/conversations`;
   static statePath(state = STATE_PARAM) {

@@ -16,6 +16,7 @@ import {
   CallerFollowedUpTag,
   durationText,
   FollowUpDate,
+  issueCategoryName,
   PlainText,
   stateName,
   StateTag,
@@ -111,7 +112,7 @@ const ConversationPage = ({ match, history, location }: Props) => {
           />
           <div className="correspondence-header-title">
             <div>
-              <strong dir="auto">{conversation.issueCategory?.name}</strong>{' '}
+              <strong dir="auto">{issueCategoryName(conversation)}</strong>{' '}
               <StateTag value={conversation.state} />
               <CallerFollowedUpTag at={conversation.callerFollowedUpAt} />
             </div>

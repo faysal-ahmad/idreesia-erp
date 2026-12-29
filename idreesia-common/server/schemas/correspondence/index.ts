@@ -107,11 +107,13 @@ const CorrespondenceInformationRequest = new SimpleSchema({
 });
 
 // Everything between us and one person about one issue category. There is only
-// one for both, which is reopened when the person gets in touch again.
+// one for both, which is reopened when the person gets in touch again. One started
+// from a letter has no issue category, and is about that letter only.
 export const CorrespondenceConversation = new SimpleSchema({
   conversationNumber: { type: String },
   customerId: { type: String },
-  issueCategoryId: { type: String },
+  // Not set for one started from a letter.
+  issueCategoryId: { type: String, optional: true },
   state: { type: String, allowedValues: [...CONVERSATION_STATES] },
   // When it got its state.
   stateSince: { type: Date },

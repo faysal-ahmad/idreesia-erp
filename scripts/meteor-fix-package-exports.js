@@ -7,7 +7,8 @@
  *   mdast-util-highlight-mark             -> lib/index.js (no "main")
  *   @lexical/react/LexicalComposerContext -> dist/LexicalComposerContext.js
  *   @radix-ui/utils/dom                   -> dist/dom.js
- * Since the editor is loaded with a dynamic import, a missing root entry
+ * @elevenlabs/client (dictation in Correspondence) has only an exports map too.
+ * Since both are loaded with a dynamic import, a missing root entry
  * shows up only at runtime ("Cannot find module ...").
  *
  * For every package that ROOT_PACKAGES depend on (directly or not), this
@@ -29,7 +30,7 @@ const fs = require('fs');
 const path = require('path');
 
 // Packages whose whole dependency tree is fixed.
-const ROOT_PACKAGES = ['@mdxeditor/editor'];
+const ROOT_PACKAGES = ['@mdxeditor/editor', '@elevenlabs/client'];
 
 const CONDITIONS = ['browser', 'import', 'module', 'default', 'require'];
 const STUB_MARKER = '// meteor-fix-package-exports';

@@ -29,7 +29,17 @@ type HrAiModuleSettingsType {
   sopRulesMaxTokens: Int
 }
 
-# The models and budgets both HR modules share, and each module's own settings.
+# The AI settings of a module that only has the assistant (Correspondence).
+type AiAssistantModuleSettingsType {
+  assistantModel: String
+  maxToolCallsPerTurn: Int
+  queryTimeoutMs: Int
+  queryRowLimit: Int
+  maxConcurrentQueries: Int
+  assistantMaxTokens: Int
+}
+
+# The models and budgets the modules share, and each module's own settings.
 type HrAiSettingsType {
   models: [HrAiModelType]
   monthlyBudgetUsd: Float
@@ -37,6 +47,7 @@ type HrAiSettingsType {
   budgetWarningPercent: Int
   employees: HrAiModuleSettingsType
   karkuns: HrAiModuleSettingsType
+  correspondence: AiAssistantModuleSettingsType
   updatedAt: String
   updatedBy: String
 }
@@ -54,6 +65,15 @@ input HrAiModuleSettingsInput {
   sopRulesMaxTokens: Int!
 }
 
+input AiAssistantModuleSettingsInput {
+  assistantModel: String!
+  maxToolCallsPerTurn: Int!
+  queryTimeoutMs: Int!
+  queryRowLimit: Int!
+  maxConcurrentQueries: Int!
+  assistantMaxTokens: Int!
+}
+
 input HrAiSettingsInput {
   models: [HrAiModelInput!]!
   monthlyBudgetUsd: Float!
@@ -61,6 +81,7 @@ input HrAiSettingsInput {
   budgetWarningPercent: Int!
   employees: HrAiModuleSettingsInput!
   karkuns: HrAiModuleSettingsInput!
+  correspondence: AiAssistantModuleSettingsInput!
 }
 
 # Whether this server can run the AI features.

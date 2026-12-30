@@ -1,6 +1,5 @@
 {
   "public": {
-    "backendUrl": "http://localhost:3000",
-    "rocketChatUrl": "http://localhost:3100"
+    "backendUrl": "http://localhost:3000"
   }
 }

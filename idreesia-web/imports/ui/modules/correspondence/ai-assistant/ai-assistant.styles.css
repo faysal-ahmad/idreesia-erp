@@ -1,0 +1,270 @@
+/* Correspondence → AI Assistant. The page fits the viewport; only the message list scrolls. */
+.correspondence-ai-chat {
+  display: flex;
+  /* Fill Layout.Content exactly (the shell is pinned to the viewport in
+     main.css), so only the message list scrolls. */
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 360px;
+}
+
+.correspondence-ai-chat-spin {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.correspondence-ai-chat-empty-icon {
+  font-size: 40px;
+  color: #98a2b3;
+}
+
+.correspondence-ai-chat-muted {
+  color: #667085;
+  font-size: 13px;
+}
+
+/* Chats (in the popover from the chat header) */
+.correspondence-ai-chat-list-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 320px;
+}
+
+.correspondence-ai-chat-list-items {
+  max-height: 400px;
+  overflow-y: auto;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.correspondence-ai-chat-list-items > .correspondence-ai-chat-muted {
+  padding: 12px;
+}
+
+.correspondence-ai-chat-list-item {
+  position: relative;
+  padding: 10px 36px 10px 12px;
+  border-bottom: 1px solid #f3f4f6;
+  cursor: pointer;
+}
+
+.correspondence-ai-chat-list-item:hover {
+  background: #f5f9ff;
+}
+
+.correspondence-ai-chat-list-item.active {
+  background: #e6f0ff;
+}
+
+.correspondence-ai-chat-list-item-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #344054;
+}
+
+.correspondence-ai-chat-list-item-date {
+  color: #98a2b3;
+  font-size: 12px;
+}
+
+.correspondence-ai-chat-list-item-delete {
+  position: absolute;
+  top: 10px;
+  right: 6px;
+  visibility: hidden;
+}
+
+.correspondence-ai-chat-list-item:hover .correspondence-ai-chat-list-item-delete {
+  visibility: visible;
+}
+
+.correspondence-ai-chat-retention {
+  font-size: 12px;
+}
+
+/* Chat */
+.correspondence-ai-chat-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #d0d5dd;
+  border-radius: 8px 8px 0 0;
+  background: #f9fafb;
+}
+
+.correspondence-ai-chat-header-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #344054;
+  font-weight: 600;
+}
+
+.correspondence-ai-chat-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.correspondence-ai-chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+.correspondence-ai-chat-welcome {
+  max-width: 560px;
+  margin: 48px auto;
+  text-align: center;
+}
+
+.correspondence-ai-chat-welcome h3 {
+  margin: 12px 0 4px;
+  color: #344054;
+}
+
+.correspondence-ai-chat-examples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.correspondence-ai-chat-message {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.correspondence-ai-chat-message-user {
+  justify-content: flex-end;
+}
+
+.correspondence-ai-chat-message-user .correspondence-ai-chat-bubble {
+  max-width: 75%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #e6f0ff;
+  white-space: pre-wrap;
+}
+
+.correspondence-ai-chat-message-assistant .correspondence-ai-chat-bubble {
+  flex: 1;
+  min-width: 0;
+}
+
+.correspondence-ai-chat-avatar {
+  font-size: 20px;
+  color: #667085;
+  margin-top: 2px;
+}
+
+.correspondence-ai-chat-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.correspondence-ai-chat-alert {
+  flex-shrink: 0;
+  margin: 0 16px 8px;
+}
+
+.correspondence-ai-chat-input {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #d0d5dd;
+  border-radius: 0 0 8px 8px;
+  background: #f9fafb;
+}
+
+/* Query results below an answer (query-result-view.tsx) */
+.correspondence-ai-result {
+  margin-top: 12px;
+}
+
+.correspondence-ai-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.correspondence-ai-result-title {
+  color: #101828;
+  font-weight: 600;
+}
+
+.correspondence-ai-result-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.correspondence-ai-result-stats .ant-statistic {
+  min-width: 140px;
+  padding: 10px 14px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* Conversation cards below an answer (conversation-cards.tsx) */
+.correspondence-ai-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.correspondence-ai-card {
+  display: flex;
+  gap: 12px;
+  min-width: 280px;
+  max-width: 380px;
+  padding: 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.correspondence-ai-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.correspondence-ai-card-name {
+  font-weight: 600;
+}
+
+.correspondence-ai-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* Tables in an answer. In a response they are green, like its bubble. */
+.correspondence-ai-chat .correspondence-markdown :is(th, td) {
+  border-color: #cfd4dc;
+}

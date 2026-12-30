@@ -17,6 +17,7 @@ import {
   type DiscussionOp,
   type DiscussionScope,
 } from './discussion-scope';
+import { MY_DISCUSSION_UNREAD_COUNTS } from './gql';
 
 const POLL_INTERVAL_MS = 5_000;
 
@@ -181,6 +182,15 @@ export default class CommitteeDiscussionProvider implements DiscussionDataProvid
     return mapMessages(
       await this.query(this.scope.queries.thread, { threadId })
     );
+  }
+
+  async markRead(upTo: string): Promise<void> {
+    await this.client.mutate({
+      mutation: this.scope.mutations.markRead.document,
+      variables: { ...this.scope.variables, upTo },
+      // The badge in the sidebar.
+      refetchQueries: [MY_DISCUSSION_UNREAD_COUNTS],
+    });
   }
 
   async loadPinnedMessages(): Promise<DiscussionMessage[]> {

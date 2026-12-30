@@ -19,7 +19,6 @@ const PAGED_USERS: TypedDocumentNode<
         displayName
         locked
         lastActiveAt
-        hasChatAccount
         twoFactorEnabled
         karkun {
           _id

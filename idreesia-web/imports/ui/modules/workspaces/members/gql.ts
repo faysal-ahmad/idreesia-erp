@@ -10,8 +10,6 @@ import type {
   WorkspaceAddCommitteeMemberMutationVariables,
   WorkspaceRemoveCommitteeMemberMutation,
   WorkspaceRemoveCommitteeMemberMutationVariables,
-  WorkspaceSetCommitteeMemberDiscussionAccessMutation,
-  WorkspaceSetCommitteeMemberDiscussionAccessMutationVariables,
   WorkspaceSetCommitteeMemberCoordinatorMutation,
   WorkspaceSetCommitteeMemberCoordinatorMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
@@ -42,8 +40,6 @@ export const WORKSPACE_COMMITTEE_MEMBERS: TypedDocumentNode<
         imageThumbnailUrl
         contactNumber1
         contactNumber2
-        hasChatAccount
-        hasDiscussionAccess
       }
     }
   }
@@ -118,23 +114,6 @@ export const WORKSPACE_REMOVE_COMMITTEE_MEMBER: TypedDocumentNode<
     ) {
       _id
     }
-  }
-`;
-
-export const WORKSPACE_SET_COMMITTEE_MEMBER_DISCUSSION_ACCESS: TypedDocumentNode<
-  WorkspaceSetCommitteeMemberDiscussionAccessMutation,
-  WorkspaceSetCommitteeMemberDiscussionAccessMutationVariables
-> = gql`
-  mutation workspaceSetCommitteeMemberDiscussionAccess(
-    $committeeId: String!
-    $karkunId: String!
-    $hasAccess: Boolean!
-  ) {
-    workspaceSetCommitteeMemberDiscussionAccess(
-      committeeId: $committeeId
-      karkunId: $karkunId
-      hasAccess: $hasAccess
-    )
   }
 `;
 

@@ -15,7 +15,6 @@ export {
   checkUserNameAvailability,
   type UserAccountAvailability,
   type UserNameAvailability,
-  createChatAccount,
   createServiceAccount,
   createUser,
   recordUserLogin,

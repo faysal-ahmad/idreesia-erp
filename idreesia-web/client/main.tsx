@@ -34,6 +34,7 @@ import '../imports/ui/modules/hr-employees/attendance-report/attendance-report.s
 import '../imports/ui/modules/hr-employees/salary-sheets/list/salary-sheets.styles.css';
 import '../imports/ui/modules/hr-employees/qms-dashboard/qms-dashboard.styles.css';
 import '../imports/ui/modules/admin/ai-settings/ai-settings.styles.css';
+import '../imports/ui/modules/admin/sample-data/sample-data.styles.css';
 import '../imports/ui/modules/hr-employees/ai-assistant/ai-assistant.styles.css';
 import '../imports/ui/modules/hr-karkuns/ai-assistant/ai-assistant.styles.css';
 import '@mdxeditor/editor/dist/style.css';
@@ -71,7 +72,9 @@ import '../imports/ui/modules/security/event-incident-report/event-incident-repo
 import '../imports/ui/modules/security/qms-dashboard/security-qms-dashboard.styles.css';
 import '../imports/ui/modules/admin/deleted-people/relation-counts-table.styles.css';
 import '../imports/ui/modules/admin/jobs/list/jobs-list.styles.css';
-import '../imports/ui/modules/correspondence/inbox/inbox.styles.css';
+import '../imports/ui/modules/correspondence/conversations/conversations.styles.css';
+import '../imports/ui/modules/correspondence/questionnaires.styles.css';
+import '../imports/ui/modules/correspondence/ai-assistant/ai-assistant.styles.css';
 import '../imports/ui/modules/common/discussions/discussion.styles.css';
 import '../imports/ui/modules/common/video-call/video-call.styles.css';
 import '../imports/ui/modules/common/documents/document-library.styles.css';

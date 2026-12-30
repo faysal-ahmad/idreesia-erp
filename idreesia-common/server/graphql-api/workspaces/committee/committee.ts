@@ -15,11 +15,6 @@ type WorkspaceCommitteeMemberType {
   contactNumber2: String
   # The person has an ERP user.
   hasLoginAccount: Boolean
-  # That user has a chat account.
-  hasChatAccount: Boolean
-  # That chat account is in the committee's discussion group. Null when
-  # Discussions is not enabled (or chat could not be reached).
-  hasDiscussionAccess: Boolean
 }
 
 type WorkspaceCommitteeType {
@@ -84,14 +79,6 @@ extend type Mutation {
     committeeId: String!
     karkunId: String!
   ): WorkspaceCommitteeType
-    @checkCommitteeAccess(roles: [COORDINATOR])
-  # Adds a member's chat account to the committee's discussion group, or
-  # removes it. The member must have a chat account.
-  workspaceSetCommitteeMemberDiscussionAccess(
-    committeeId: String!
-    karkunId: String!
-    hasAccess: Boolean!
-  ): Boolean
     @checkCommitteeAccess(roles: [COORDINATOR])
   # Makes a member a coordinator, or a regular member again. The last
   # coordinator cannot be demoted.

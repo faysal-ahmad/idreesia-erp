@@ -13,7 +13,6 @@ export interface AppUser extends LooseRecord {
   lastActiveAt?: Date;
   permissions?: string[];
   groups?: string[];
-  chatUserId?: string;
   isSuperAdmin?: boolean;
   /** A non-human account (an integration); it can never log in. */
   isServiceAccount?: boolean;

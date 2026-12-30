@@ -17,8 +17,8 @@ export interface CreateCommitteeInput {
 
 /**
  * Creates a committee under a location and enables the given features on it.
- * Everything happens in one transaction: if a feature can't be set up (e.g.
- * chat is unreachable), the committee isn't created either. With
+ * Everything happens in one transaction: if a feature can't be set up, the
+ * committee isn't created either. With
  * `includeSampleData`, the enabled features are given sample records.
  */
 export const createCommittee = (input: CreateCommitteeInput, userId: string) =>

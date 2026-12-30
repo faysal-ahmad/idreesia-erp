@@ -6,7 +6,7 @@ import MessageBubble from './message-bubble';
 import type { DiscussionMessage } from './types';
 
 // Messages from the same sender within this window are grouped under one
-// avatar/name header, as Rocket.Chat does.
+// avatar/name header.
 const GROUPING_WINDOW_MS = 5 * 60 * 1000;
 
 // How close (px) to the bottom still counts as "at the bottom", so new

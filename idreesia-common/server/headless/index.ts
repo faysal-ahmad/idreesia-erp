@@ -21,6 +21,7 @@ export {
   countUnreadNotificationsByCommittee,
   getUserNotifications,
   markNotificationsRead,
+  markNotificationsReadUpTo,
   type NotificationScope,
   type UnreadCount,
   type UserNotification,

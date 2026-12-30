@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import gql from 'graphql-tag';
 import type { TypedDocumentNode } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
-import { Checkbox, Popconfirm, Popover, Radio, Row, Table, Tag, Tooltip } from 'antd';
+import { Popconfirm, Popover, Radio, Row, Table, Tag, Tooltip } from 'antd';
 import {
   CheckOutlined,
   UserDeleteOutlined,
@@ -16,8 +16,6 @@ import type {
   RemoveCommitteeMemberMutationVariables,
   SetCommitteeMemberRoleMutation,
   SetCommitteeMemberRoleMutationVariables,
-  SetCommitteeMemberDiscussionAccessMutation,
-  SetCommitteeMemberDiscussionAccessMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
 import {
   CommitteeMemberRoles,
@@ -56,23 +54,6 @@ const SET_COMMITTEE_MEMBER_ROLE: TypedDocumentNode<
   }
 `;
 
-const SET_COMMITTEE_MEMBER_DISCUSSION_ACCESS: TypedDocumentNode<
-  SetCommitteeMemberDiscussionAccessMutation,
-  SetCommitteeMemberDiscussionAccessMutationVariables
-> = gql`
-  mutation setCommitteeMemberDiscussionAccess(
-    $committeeId: String!
-    $karkunId: String!
-    $hasAccess: Boolean!
-  ) {
-    setCommitteeMemberDiscussionAccess(
-      committeeId: $committeeId
-      karkunId: $karkunId
-      hasAccess: $hasAccess
-    )
-  }
-`;
-
 export interface CommitteeMember {
   _id: string;
   name: string;
@@ -82,9 +63,6 @@ export interface CommitteeMember {
   contactNumber2?: string | null;
   role: CommitteeMemberRole;
   hasLoginAccount: boolean;
-  hasChatAccount: boolean;
-  /** Null when Discussions is not enabled (or chat is unreachable). */
-  hasDiscussionAccess: boolean | null;
 }
 
 // Only these two can be switched between; guests and observers are added or
@@ -106,10 +84,10 @@ interface Props {
    */
   allowRoleChange?: boolean;
   /**
-   * Shows the login, chat and discussion access columns. Off for the guests
-   * and observers tabs: they have no part in discussions.
+   * Shows whether each person has a login account. Off for the guests and
+   * observers tabs.
    */
-  showAccountColumns?: boolean;
+  showLoginColumn?: boolean;
   emptyText?: string;
 }
 
@@ -118,7 +96,7 @@ const CommitteeMembersPanel = ({
   members,
   loading = false,
   allowRoleChange = false,
-  showAccountColumns = true,
+  showLoginColumn = true,
   emptyText = 'No members added yet',
 }: Props) => {
   const [removeCommitteeMember] = useMutation(REMOVE_COMMITTEE_MEMBER, {
@@ -128,11 +106,6 @@ const CommitteeMembersPanel = ({
     refetchQueries: ['committeeById', 'committeeMembers', 'locationCommittees'],
   });
   const [roleMemberId, setRoleMemberId] = useState<string | null>(null);
-  const [setDiscussionAccess] = useMutation(
-    SET_COMMITTEE_MEMBER_DISCUSSION_ACCESS,
-    { refetchQueries: ['committeeById', 'committeeMembers', 'locationCommittees'], awaitRefetchQueries: true }
-  );
-  const [savingAccessId, setSavingAccessId] = useState<string | null>(null);
 
   const handleRemove = (karkunId: string) => {
     removeCommitteeMember({ variables: { committeeId, karkunId } }).catch(
@@ -149,18 +122,6 @@ const CommitteeMembersPanel = ({
         message.error(error.message, 5);
       }
     );
-  };
-
-  const handleDiscussionAccessChange = (
-    karkunId: string,
-    hasAccess: boolean
-  ) => {
-    setSavingAccessId(karkunId);
-    setDiscussionAccess({ variables: { committeeId, karkunId, hasAccess } })
-      .catch((error: Error) => {
-        message.error(error.message, 5);
-      })
-      .finally(() => setSavingAccessId(null));
   };
 
   const allColumns = [
@@ -206,42 +167,11 @@ const CommitteeMembersPanel = ({
     {
       title: 'Has Login Account',
       key: 'hasLoginAccount',
-      isAccountColumn: true,
+      isLoginColumn: true,
       width: 150,
       align: 'center' as const,
       render: (_text: unknown, record: CommitteeMember) =>
         renderCheck(record.hasLoginAccount),
-    },
-    {
-      title: 'Has Chat Account',
-      key: 'hasChatAccount',
-      isAccountColumn: true,
-      width: 150,
-      align: 'center' as const,
-      render: (_text: unknown, record: CommitteeMember) =>
-        renderCheck(record.hasChatAccount),
-    },
-    {
-      title: 'Has Discussion Access',
-      key: 'hasDiscussionAccess',
-      isAccountColumn: true,
-      width: 180,
-      align: 'center' as const,
-      // Editable for members with a chat account, while Discussions is
-      // enabled.
-      render: (_text: unknown, record: CommitteeMember) => (
-        <Checkbox
-          checked={!!record.hasDiscussionAccess}
-          disabled={
-            record.hasDiscussionAccess === null ||
-            !record.hasChatAccount ||
-            savingAccessId != null
-          }
-          onChange={event =>
-            handleDiscussionAccessChange(record._id, event.target.checked)
-          }
-        />
-      ),
     },
     {
       key: 'action',
@@ -300,7 +230,7 @@ const CommitteeMembersPanel = ({
 
   const columns = allColumns.filter(
     column =>
-      showAccountColumns || !(column as { isAccountColumn?: boolean }).isAccountColumn
+      showLoginColumn || !(column as { isLoginColumn?: boolean }).isLoginColumn
   );
 
   return (

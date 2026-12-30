@@ -1,11 +1,10 @@
 import { getBackendAccounts, getBackendUrl } from '/imports/startup/backend';
 
-// Discussion files live in Rocket.Chat and go through the ERP's Workspaces
-// file routes, which take the Meteor login token in the Authorization header
+// Discussion files go through the ERP's Workspaces file routes, which take the Meteor login token in the Authorization header
 // (as /graphql does). <img>/<audio> can't send headers, so files are fetched
 // here and shown from object URLs.
 
-/** Rocket.Chat's upload limit, as on the web. */
+/** As on the web. */
 export const MAX_DISCUSSION_FILE_BYTES = 25 * 1024 * 1024;
 
 const authHeaders = (): Record<string, string> => {

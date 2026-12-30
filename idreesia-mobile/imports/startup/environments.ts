@@ -17,14 +17,11 @@ import type { AppEnvironmentValue } from 'meteor/idreesia-common/constants';
 export interface EnvironmentUrls {
   /** The ERP (idreesia-web): DDP for accounts and /graphql for data. */
   backendUrl: string;
-  /** Rocket.Chat, used by the public chat page. */
-  rocketChatUrl: string;
 }
 
 export const APP_ENVIRONMENTS: Record<AppEnvironmentValue, EnvironmentUrls> = {
   /** The test environment app-store reviewers use. */
   staging: {
     backendUrl: '',
-    rocketChatUrl: '',
   },
 };

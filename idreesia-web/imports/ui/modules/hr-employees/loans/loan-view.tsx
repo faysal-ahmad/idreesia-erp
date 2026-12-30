@@ -59,6 +59,7 @@ import {
   RESCHEDULE_HR_LOAN,
 } from './gql';
 import LedgerTable, { type LedgerRow } from './ledger-table';
+import OutstandingLoansAlert from './outstanding-loans-alert';
 import LoanRequestModal from './request-modal';
 
 type Props = RouteComponentProps<{ loanId: string }>;
@@ -238,6 +239,7 @@ const LoanView = ({ match, history }: Props) => {
     {
       key: 'ledger',
       label: 'Ledger',
+      className: 'visitor-form-section-flush',
       children: <LedgerTable rows={(loan.transactions ?? []).filter(Boolean) as LedgerRow[]} />,
     },
   ];
@@ -245,6 +247,7 @@ const LoanView = ({ match, history }: Props) => {
     sections.push({
       key: 'writeOffs',
       label: 'Write-offs',
+      className: 'visitor-form-section-flush',
       children: (
         <Table
           className="list-table"
@@ -298,6 +301,9 @@ const LoanView = ({ match, history }: Props) => {
 
   return (
     <div>
+      {status === LoanStatus.REQUESTED && loan.personId ? (
+        <OutstandingLoansAlert personId={loan.personId} />
+      ) : null}
       {pendingWriteOff ? (
         <Alert
           type="info"

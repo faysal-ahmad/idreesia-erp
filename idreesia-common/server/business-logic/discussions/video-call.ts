@@ -1,8 +1,4 @@
 import {
-  sendConversationMessage,
-  type ConversationActor,
-} from 'meteor/idreesia-common/server/business-logic/rocket-chat';
-import {
   getVideoConfig,
   isVideoCallsEnabled,
 } from 'meteor/idreesia-common/server/video/config';
@@ -11,6 +7,9 @@ import {
   buildVideoCallUrl,
   getRoomParticipantCount,
 } from 'meteor/idreesia-common/server/video/room';
+
+import type { DiscussionActor } from './internal';
+import { sendDiscussionMessage } from './messages';
 
 export {
   buildRoomName,
@@ -29,11 +28,11 @@ export const VIDEO_CALL_ANNOUNCEMENT =
  * configured or cannot be read).
  */
 export const getDiscussionVideoCallParticipantCount = async (
-  chatGroupId: string
+  workspaceId: string
 ): Promise<number | null> => {
   const { roomSecret, censusUrl } = getVideoConfig();
   if (!censusUrl) return null;
-  return getRoomParticipantCount(censusUrl, buildRoomName(roomSecret, chatGroupId));
+  return getRoomParticipantCount(censusUrl, buildRoomName(roomSecret, workspaceId));
 };
 
 /**
@@ -43,16 +42,16 @@ export const getDiscussionVideoCallParticipantCount = async (
  * nothing; and a failed announcement never stops the user joining.
  */
 export const joinDiscussionVideoCall = async (
-  chatGroupId: string,
-  actor: ConversationActor
+  workspaceId: string,
+  actor: DiscussionActor
 ): Promise<{ url: string }> => {
   const { url, roomSecret, censusUrl } = getVideoConfig();
 
   if (censusUrl) {
-    const roomName = buildRoomName(roomSecret, chatGroupId);
+    const roomName = buildRoomName(roomSecret, workspaceId);
     if ((await getRoomParticipantCount(censusUrl, roomName)) === 0) {
       try {
-        await sendConversationMessage(chatGroupId, actor, VIDEO_CALL_ANNOUNCEMENT);
+        await sendDiscussionMessage(workspaceId, actor, VIDEO_CALL_ANNOUNCEMENT);
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('Video call: could not announce the call:', error);
@@ -60,5 +59,5 @@ export const joinDiscussionVideoCall = async (
     }
   }
 
-  return { url: buildVideoCallUrl(url, roomSecret, chatGroupId) };
+  return { url: buildVideoCallUrl(url, roomSecret, workspaceId) };
 };

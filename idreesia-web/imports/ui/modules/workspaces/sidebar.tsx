@@ -6,7 +6,7 @@ import React, {
   type CSSProperties,
 } from 'react';
 import { type History } from 'history';
-import { Menu, Tooltip } from 'antd';
+import { Badge, Flex, Menu, Tooltip } from 'antd';
 import {
   AlertOutlined,
   BarChartOutlined,
@@ -39,6 +39,7 @@ import { useMyDutiesAttendanceLocations } from './duties-attendance';
 import { useMyMehfilDetailsLocations } from './mehfil-details';
 import { useMyMehfilKarkunsLocations } from './mehfil-karkuns';
 import { useMyMehfilPermissionsLocations } from './mehfil-permissions';
+import { useDiscussionUnreadCounts } from './hooks/use-discussion-unread-counts';
 import { useMyCommitteeLocations } from './hooks/use-my-committee-locations';
 import { useMyCommittees } from './hooks/use-my-committees';
 import SubModuleNames from './submodule-names';
@@ -273,6 +274,7 @@ const sameKeySet = (a: string[], b: string[]) => {
 const Sidebar = ({ history }: SidebarProps) => {
   const { activeSubModuleName, setActiveSubModuleName } = useActiveModule();
   const { committees, loading: committeesLoading } = useMyCommittees();
+  const discussionUnreadCounts = useDiscussionUnreadCounts();
   const { locations: committeeLocations, loading: locationsLoading } =
     useMyCommitteeLocations();
   const { locations: dutiesAttendanceLocations, loading: daLoading } =
@@ -586,7 +588,16 @@ const Sidebar = ({ history }: SidebarProps) => {
             {
               key: `discussions-${committee._id}`,
               icon: <MessageOutlined style={IconStyle} />,
-              label: <NameLabel name='Discussions' />,
+              label: (
+                <Flex justify="space-between" align="center" gap={8}>
+                  <NameLabel name='Discussions' />
+                  <Badge
+                    count={discussionUnreadCounts.get(committee._id!) ?? 0}
+                    size="small"
+                    title="Unread messages"
+                  />
+                </Flex>
+              ),
             },
           ]
         : []),

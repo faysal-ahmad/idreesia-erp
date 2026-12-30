@@ -76,3 +76,34 @@
   padding-top: 20px;
   padding-bottom: 8px;
 }
+
+/* A section holding only a table: the table fills the panel and the panel supplies the border. */
+.visitor-form-sections > .visitor-form-section-flush.ant-collapse-item > .ant-collapse-panel > .ant-collapse-body {
+  padding: 0;
+}
+
+.visitor-form-section-flush .list-table .ant-table,
+.visitor-form-section-flush .list-table .ant-table-container,
+.visitor-form-section-flush .list-table .ant-table-header {
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+.visitor-form-section-flush .list-table .ant-table-thead > tr > th {
+  border-radius: 0 !important;
+}
+
+.visitor-form-section-flush .list-table .ant-table-thead > tr > th:last-child,
+.visitor-form-section-flush .list-table .ant-table-tbody > tr > td:last-child {
+  border-inline-end: none !important;
+}
+
+.visitor-form-section-flush .list-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: none !important;
+}
+
+/* Details shown above the table in a flush section keep the usual panel padding. */
+.visitor-form-section-flush-details {
+  padding: 16px;
+  border-bottom: 1px solid #d0d5dd;
+}

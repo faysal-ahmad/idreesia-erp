@@ -1,5 +1,13 @@
 const SubModuleNames = {
-  inbox: 'Inbox',
+  logCall: 'Log a Call',
+  logLetter: 'Log a Letter',
+  people: 'Find People',
+  conversations: 'Conversations',
+  aiAssistant: 'AI Assistant',
+  permissions: 'Permissions',
+  issueCategories: 'Issue Categories',
+  questionnaires: 'Questionnaires',
+  responseLibrary: 'Response Library',
 };
 
 export default SubModuleNames;

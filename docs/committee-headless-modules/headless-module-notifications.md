@@ -2,7 +2,7 @@
 
 Headless modules (discussions, DMS, meetings, polls, projects, ...) hold their own data in isolated workspaces. Each of them can tell users about things that happen in those workspaces. Modules publish them to the ERP, which stores them in one place, tracks who has read them, and serves them to clients, for example for the home screen.
 
-This document describes how a module publishes notifications and how the ERP handles them. **Discussions is the only module that does not publish notifications yet.** Each module is visited separately to decide what it generates (see [Per-module notifications](#per-module-notifications)).
+This document describes how a module publishes notifications and how the ERP handles them. Each module is visited separately to decide what it generates (see [Per-module notifications](#per-module-notifications)).
 
 ## Contents
 
@@ -73,9 +73,9 @@ interface HeadlessModule {
 ```
 
 - **Workspaces.** A committee that turns on a feature gets a workspace in that module. The committee stores only the module's opaque `workspaceId`. Data in one workspace is isolated from every other workspace in the module.
-- **`addUser` / `removeUser`.** Called when committee membership changes. They must be idempotent. Most modules implement them as no-ops; modules backed by a Rocket.Chat group use them to keep the group's members in step.
+- **`addUser` / `removeUser`.** Called when committee membership changes. They must be idempotent. Most modules implement them as no-ops; Discussions leaves a notice in the conversation.
 
-A module becomes visible to the ERP by being registered in `headless/modules.ts`. Modules never call each other's functions; shared plumbing (for example the Rocket.Chat conversation functions in `business-logic/rocket-chat/`) lives outside the modules.
+A module becomes visible to the ERP by being registered in `headless/modules.ts`. Modules never call each other's functions; shared plumbing (for example the notifier and file storage) lives outside the modules.
 
 ## Publishing notifications
 
@@ -208,7 +208,7 @@ When a notification stops applying, call `retire(id)`. This deletes it, read sta
 
 ### Not everything is a notification
 
-A notification describes something that happened. A live, constantly changing value, such as a user's unread-message count in a chat, is state rather than an event. It is better served by a lookup in the module's own API than by publishing a notification on every change.
+A notification describes something that happened. A live, constantly changing value, such as a user's unread-message count in a discussion, is state rather than an event. It is better served by a lookup in the module's own API than by publishing a notification on every change.
 
 ## Testing
 
@@ -227,9 +227,9 @@ yarn test:unit:watch    # re-run on change
 
 ## Status and open items
 
-What exists: the contract, the notifier, the collection and schema with indexes, the purge job, the read and mark-read functions, the GraphQL API, and the DMS, meetings, polls and projects modules, which publish notifications.
+What exists: the contract, the notifier, the collection and schema with indexes, the purge job, the read and mark-read functions, the GraphQL API, and the discussions, DMS, meetings, polls and projects modules, which publish notifications.
 
-- **Only the DMS, meetings, polls and projects publish notifications.** Discussions, DMS, meetings, polls and projects all implement `HeadlessModule` and are registered in `headless/modules.ts`; discussions publishes nothing yet. Meetings, polls and projects keep no membership, so their `addUser` and `removeUser` do nothing.
+- **Membership.** No module keeps its own membership. Discussions, DMS, meetings, polls and projects all implement `HeadlessModule` and are registered in `headless/modules.ts`. `addUser` and `removeUser` do nothing in DMS, meetings, polls and projects, and leave a notice in discussions.
 - **No UI shows notifications yet.**
 - **Late joiners.** A notification for everyone is visible to anyone who is in the committee later, including notifications from before they joined. Hiding those would need join dates. Not decided.
 - **Single language.** `eventDetails` is one string in one language.
@@ -240,7 +240,7 @@ To be filled in as each module is reviewed. For each module this section should 
 
 | Module | Notifications |
 |---|---|
-| Discussions | Not defined yet. Mentions are a candidate (published when a message is sent). Unread counts are not, since they are live state. |
+| Discussions | One notification, described in [discussions-design-and-usage.md](discussions-design-and-usage.md#notifications): someone mentioned you. Unread messages are counted by the module itself, not published. |
 | Documents (DMS) | Four notifications, listed in [dms-design-and-usage.md](dms-design-and-usage.md#notifications): a lock was force-unlocked, a long lock expires soon, a new document, and a new version. |
 | Meetings | Three notifications, listed in [meetings-design-and-usage.md](meetings-design-and-usage.md#notifications): invited to a meeting, a meeting was rescheduled, a meeting was cancelled. |
 | Polls | Two notifications, listed in [polls-design-and-usage.md](polls-design-and-usage.md#notifications): an open poll was cancelled, and a poll was closed early so its results are available. |

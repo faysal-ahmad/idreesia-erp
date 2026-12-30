@@ -7,6 +7,7 @@ import {
 } from '@ant-design/icons';
 import { Button, Card, Empty, Progress, Spin, Statistic, Tag } from 'antd';
 
+import { DISCUSSIONS_MODULE } from 'meteor/idreesia-common/constants/discussions';
 import { DMS_MODULE } from 'meteor/idreesia-common/constants/dms';
 import { MEETINGS_MODULE } from 'meteor/idreesia-common/constants/meetings';
 import { CommitteeFeatureKeys } from 'meteor/idreesia-common/constants/organization';
@@ -117,6 +118,7 @@ const DashboardPage = () => {
   } = useWorkspaceDashboard(committeeId);
 
   const membersPath = paths.committeeMembersPath(locationId, committeeId);
+  const discussionsPath = paths.committeeDiscussionsPath(locationId, committeeId);
   const documentsPath = paths.committeeDocumentsPath(locationId, committeeId);
   const meetingsPath = paths.committeeMeetingsPath(locationId, committeeId);
   const pollsPath = paths.committeePollsPath(locationId, committeeId);
@@ -141,6 +143,8 @@ const DashboardPage = () => {
         const projectId = projectIdOf(update);
         return projectId ? projectPath(projectId) : tasksPath;
       }
+      case DISCUSSIONS_MODULE:
+        return discussionsPath;
       case DMS_MODULE:
         return documentsPath;
       default:

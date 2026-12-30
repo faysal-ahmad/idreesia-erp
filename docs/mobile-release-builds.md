@@ -22,8 +22,7 @@ promote the internal testing release to Production in Play Console (see
 ## Production URLs
 
 Set in the `env:` block at the top of `release.yml`: `MOBILE_SERVER_URL`
-(`meteor build --server`), `MOBILE_BACKEND_URL` (`public.backendUrl`) and
-`MOBILE_ROCKETCHAT_URL` (`public.rocketChatUrl`).
+(`meteor build --server`) and `MOBILE_BACKEND_URL` (`public.backendUrl`).
 
 ## Repository secrets
 

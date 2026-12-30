@@ -112,16 +112,6 @@ export const AdminPermissionsData: PermissionNode = {
         },
       ],
     },
-    {
-      title: 'Chat Groups',
-      key: 'module-admin-chat-groups',
-      children: [
-        {
-          title: 'View Chat Groups',
-          key: PermissionConstants.ADMIN_VIEW_CHAT_GROUPS,
-        },
-      ],
-    },
   ],
 };
 
@@ -610,16 +600,66 @@ export const CorrespondencePermissionsData: PermissionNode = {
   key: 'module-correspondence',
   children: [
     {
-      title: 'Inbox',
-      key: 'module-correspondence-inbox',
+      title: 'Conversations',
+      key: 'module-correspondence-conversations',
       children: [
         {
-          title: 'View Messages',
-          key: PermissionConstants.CORRESPONDENCE_INBOX_VIEW_MESSAGES,
+          title: 'View Conversations',
+          key: PermissionConstants.CORRESPONDENCE_VIEW_CONVERSATIONS,
         },
         {
-          title: 'Reply to Messages',
-          key: PermissionConstants.CORRESPONDENCE_INBOX_REPLY_TO_MESSAGES,
+          title: 'Correspond with Callers',
+          key: PermissionConstants.CORRESPONDENCE_CORRESPOND_WITH_CALLERS,
+        },
+        {
+          title: 'Log Letters',
+          key: PermissionConstants.CORRESPONDENCE_TRANSCRIBE_LETTERS,
+        },
+        {
+          title: 'Respond to Conversations',
+          key: PermissionConstants.CORRESPONDENCE_RESPOND_TO_CONVERSATIONS,
+        },
+        {
+          title: 'Follow Up',
+          key: PermissionConstants.CORRESPONDENCE_FOLLOW_UP,
+        },
+      ],
+    },
+    {
+      title: 'AI Assistant',
+      key: 'module-correspondence-ai',
+      children: [
+        {
+          title: 'Use AI Assistant',
+          key: PermissionConstants.CORRESPONDENCE_USE_AI_ASSISTANT,
+        },
+      ],
+    },
+    {
+      title: 'Setup',
+      key: 'module-correspondence-setup',
+      children: [
+        {
+          title: 'View Setup Data',
+          key: PermissionConstants.CORRESPONDENCE_VIEW_SETUP_DATA,
+        },
+        {
+          title: 'Manage Setup Data',
+          key: PermissionConstants.CORRESPONDENCE_MANAGE_SETUP_DATA,
+        },
+      ],
+    },
+    {
+      title: 'Administration',
+      key: 'module-correspondence-administration',
+      children: [
+        {
+          title: 'View Correspondence Permissions',
+          key: PermissionConstants.CORRESPONDENCE_VIEW_PERMISSIONS,
+        },
+        {
+          title: 'Manage Correspondence Permissions',
+          key: PermissionConstants.CORRESPONDENCE_MANAGE_PERMISSIONS,
         },
       ],
     },

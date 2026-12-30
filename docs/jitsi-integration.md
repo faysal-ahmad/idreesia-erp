@@ -2,7 +2,7 @@
 
 The ERP uses a self-hosted [Jitsi Meet](https://jitsi.org/jitsi-meet/) server for video calls. Two features use it:
 
-- **Discussions**: the "Video call" button in a committee discussion (see [rocket-chat-integration.md](rocket-chat-integration.md#video-calls-jitsi)).
+- **Discussions**: the "Video call" button in a committee discussion (see [discussions-design-and-usage.md](committee-headless-modules/discussions-design-and-usage.md)).
 - **Meetings**: meetings whose location is "Video call" (see [committee-headless-modules/meetings-design-and-usage.md](committee-headless-modules/meetings-design-and-usage.md)).
 
 The ERP does not store anything about calls. Jitsi holds the call; the ERP only decides who gets the link and what room it points to.
@@ -20,7 +20,7 @@ browser / mobile ──GraphQL──▶ ERP server        (checks access, builds
 
 - **The ERP never joins or controls a call.** It builds a link; the user's browser (or the phone's in-app/system browser) talks to Jitsi directly. So `JITSI_URL` must be reachable from users' devices, not just from the ERP.
 - **No Jitsi authentication.** Anyone holding a room link can join. Access control is the ERP's: only users allowed to join a discussion or meeting can get its link.
-- **Room names are unguessable.** The room is `HMAC-SHA256(JITSI_ROOM_SECRET, roomKey)`, truncated to 32 hex characters. It is stable per discussion/meeting, can't be derived from the id, and doesn't reveal it. The key is the chat group id for a discussion, and `meeting:<meetingId>` for a meeting (the prefix keeps the two kinds from colliding). Changing `JITSI_ROOM_SECRET` changes every room name, so call links shared earlier stop pointing at the same room.
+- **Room names are unguessable.** The room is `HMAC-SHA256(JITSI_ROOM_SECRET, roomKey)`, truncated to 32 hex characters. It is stable per discussion/meeting, can't be derived from the id, and doesn't reveal it. The key is the discussion's workspace id, and `meeting:<meetingId>` for a meeting (the prefix keeps the two kinds from colliding). Changing `JITSI_ROOM_SECRET` changes every room name, so call links shared earlier stop pointing at the same room.
 - **Join settings travel in the link's `#fragment`** so web and mobile behave the same: no "get the app" page on phones (`disableDeepLinking`), no Jitsi pre-join screen (`prejoinConfig.enabled=false`), and microphone muted on joining. The clients then append the user's own choices (microphone/camera switches from the ERP's own pre-join screen) and their display name. A later setting wins.
 - **Pre-join screen in the ERP.** Before joining, web and mobile show how many people are already in the call (from `workspaceDiscussionVideoCallInfo` / `workspaceMeetingVideoCallInfo`) and Microphone / Camera switches. The call starts only when the user presses Join call.
 - **Announcements (discussions only).** If the room is empty when someone joins, `workspaceJoinDiscussionVideoCall` posts "Started a video call" in the discussion. "Empty" comes from Jitsi's **room census**. If the census can't be read (not configured, timeout, error), the ERP treats the count as unknown and announces nothing. Meetings never announce.

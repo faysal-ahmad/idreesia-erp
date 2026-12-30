@@ -3,7 +3,7 @@ import { Button } from 'antd-mobile';
 import { VideoOutline } from 'antd-mobile-icons';
 
 /**
- * Renders the Rocket.Chat markdown subset messages use: ```code block```,
+ * Renders the markdown subset messages use: ```code block```,
  * `inline code`, *bold*, _italic_, ~strike~, [label](url) links, bare
  * http(s) URLs and @mentions. A copy of the web's message-text.tsx. Builds
  * React elements only (never HTML strings), so message text can't inject

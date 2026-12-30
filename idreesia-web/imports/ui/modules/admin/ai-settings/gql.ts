@@ -24,6 +24,14 @@ const HR_AI_MODULE_SETTINGS_FRAGMENT = gql`
     draftingMaxTokens
     sopRulesMaxTokens
   }
+  fragment AiAssistantModuleSettingsFields on AiAssistantModuleSettingsType {
+    assistantModel
+    maxToolCallsPerTurn
+    queryTimeoutMs
+    queryRowLimit
+    maxConcurrentQueries
+    assistantMaxTokens
+  }
 `;
 
 export const HR_AI_SETTINGS: TypedDocumentNode<HrAiSettingsQuery, HrAiSettingsQueryVariables> = gql`
@@ -43,6 +51,9 @@ export const HR_AI_SETTINGS: TypedDocumentNode<HrAiSettingsQuery, HrAiSettingsQu
       }
       karkuns {
         ...HrAiModuleSettingsFields
+      }
+      correspondence {
+        ...AiAssistantModuleSettingsFields
       }
       updatedAt
       updatedBy
@@ -71,6 +82,9 @@ export const UPDATE_HR_AI_SETTINGS: TypedDocumentNode<
       }
       karkuns {
         ...HrAiModuleSettingsFields
+      }
+      correspondence {
+        ...AiAssistantModuleSettingsFields
       }
       updatedAt
       updatedBy

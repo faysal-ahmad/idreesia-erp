@@ -495,6 +495,86 @@ erDiagram
 
 ---
 
+## Correspondence
+
+Within this module `personId` means a record in `correspondence-people`, not in `common-people`. The two aren't linked.
+
+```mermaid
+erDiagram
+  CORRESPONDENCE_PEOPLE ||--o{ CORRESPONDENCE_CONVERSATIONS : "personWithIssueId, personReportingId"
+  CORRESPONDENCE_PEOPLE ||--o{ CORRESPONDENCE_RELATIONSHIPS : "personId, relatedPersonId"
+  CORRESPONDENCE_PEOPLE ||--o{ CORRESPONDENCE_FILLED_QUESTIONNAIRES : "personId"
+  CORRESPONDENCE_QUESTIONNAIRES ||--o{ CORRESPONDENCE_FILLED_QUESTIONNAIRES : "questionnaireId"
+  CORRESPONDENCE_CONVERSATIONS ||--o{ CORRESPONDENCE_FILLED_QUESTIONNAIRES : "conversationId"
+  CORRESPONDENCE_ISSUE_CATEGORIES }o--o{ CORRESPONDENCE_CONVERSATIONS : "issueCategoryIds"
+  CORRESPONDENCE_QUESTIONNAIRES }o--o{ CORRESPONDENCE_ISSUE_CATEGORIES : "questionnaireIds"
+  CORRESPONDENCE_ISSUE_CATEGORIES |o--o{ CORRESPONDENCE_LIBRARY_RESPONSES : "issueCategoryId (optional)"
+  CORRESPONDENCE_CONVERSATIONS ||--|{ CORRESPONDENCE_ENTRIES : "conversationId"
+
+  CORRESPONDENCE_PEOPLE {
+    string _id PK
+    string name
+    string mobileNumber
+    string landlineNumber
+    string cnicNumber UK
+  }
+  CORRESPONDENCE_RELATIONSHIPS {
+    string _id PK
+    string personId FK
+    string relatedPersonId FK
+    string relationship
+    string description
+  }
+  CORRESPONDENCE_FILLED_QUESTIONNAIRES {
+    string _id PK
+    string personId FK
+    string questionnaireId FK
+    string questionnaireName
+    string text
+    array answers
+    string conversationId FK
+    date answeredAt
+    string answeredBy FK
+  }
+  CORRESPONDENCE_QUESTIONNAIRES {
+    string _id PK
+    string type
+    string name UK
+    bool isActive
+    array activeQuestions
+    array draftQuestions
+    int draftRevision
+  }
+  CORRESPONDENCE_LIBRARY_RESPONSES {
+    string _id PK
+    string name UK
+    string text
+    string issueCategoryId FK
+    bool isActive
+  }
+  CORRESPONDENCE_CONVERSATIONS {
+    string _id PK
+    string conversationNumber UK
+    string personWithIssueId FK
+    string personReportingId FK
+    array issueCategoryIds
+    string state
+    date followUpDate
+    object informationRequest
+    int version
+  }
+  CORRESPONDENCE_ENTRIES {
+    string _id PK
+    string conversationId FK
+    int sequence
+    string kind
+    string actorType
+    string createdBy FK
+  }
+```
+
+---
+
 ## Collection name map (active)
 
 | Domain | Mongo collection | Code export |
@@ -540,6 +620,15 @@ erDiagram
 | Purchasing | `purchasing-payments` | `PurchasingPayments` |
 | Purchasing | `purchasing-attachments` | `PurchasingAttachments` |
 | Purchasing | `purchasing-counters` | `PurchasingCounters` |
+| Correspondence | `correspondence-issue-categories` | `CorrespondenceIssueCategories` |
+| Correspondence | `correspondence-questionnaires` | `CorrespondenceQuestionnaires` |
+| Correspondence | `correspondence-library-responses` | `CorrespondenceLibraryResponses` |
+| Correspondence | `correspondence-people` | `CorrespondencePeople` |
+| Correspondence | `correspondence-relationships` | `CorrespondenceRelationships` |
+| Correspondence | `correspondence-filled-questionnaires` | `CorrespondenceFilledQuestionnaires` |
+| Correspondence | `correspondence-conversations` | `CorrespondenceConversations` |
+| Correspondence | `correspondence-entries` | `CorrespondenceEntries` |
+| Correspondence | `correspondence-counters` | `CorrespondenceCounters` |
 
 ---
 

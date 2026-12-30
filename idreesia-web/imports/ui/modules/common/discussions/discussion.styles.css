@@ -62,7 +62,7 @@
   flex-direction: column;
 }
 
-/* Side panel (thread, pinned, starred), like Rocket.Chat's contextual bar. */
+/* Side panel (thread, pinned, starred). */
 .discussion-side-panel {
   position: relative;
   /* Width (20%-50% of the discussion) is set inline; see side-panel.tsx. */
@@ -113,7 +113,7 @@
   background: #fff;
 }
 
-/* Day divider: a rule with the date in a pill, as in Rocket.Chat. */
+/* Day divider: a rule with the date in a pill. */
 .discussion-divider {
   display: flex;
   align-items: center;
@@ -137,7 +137,7 @@
   background: #f2f4f7;
 }
 
-/* Messages: left-aligned rows with an avatar gutter, like Rocket.Chat. */
+/* Messages: left-aligned rows with an avatar gutter. */
 .discussion-message {
   position: relative;
   display: flex;
@@ -149,7 +149,7 @@
   background: #fffaeb;
 }
 
-/* Hover actions, top right of the message (Rocket.Chat style). */
+/* Hover actions, top right of the message. */
 .discussion-message-toolbar {
   position: absolute;
   top: -12px;
@@ -427,7 +427,7 @@
   color: #1677ff;
 }
 
-/* @mention suggestions (above the composer, as in Rocket.Chat) */
+/* @mention suggestions (above the composer) */
 .discussion-mention-popup {
   min-width: 320px;
 }
@@ -467,7 +467,7 @@
   font-weight: 600;
 }
 
-/* Rocket.Chat markdown in message bubbles */
+/* Markdown in message bubbles */
 .discussion-md-code {
   padding: 1px 4px;
   border-radius: 4px;

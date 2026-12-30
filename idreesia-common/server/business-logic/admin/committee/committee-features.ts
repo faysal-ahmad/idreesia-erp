@@ -52,8 +52,8 @@ const loadCommittee = async (
   return { committee, handler: featureHandlers[featureKey] };
 };
 
-// Runs a handler step, reporting failures (e.g. chat being unreachable) as a
-// GraphQL error carrying the underlying message.
+// Runs a handler step, reporting failures as a GraphQL error carrying the
+// underlying message.
 const runHandler = async (
   action: string,
   step: () => Promise<Record<string, unknown> | void>
@@ -71,8 +71,8 @@ const runHandler = async (
 
 /**
  * Runs a member hook of every feature enabled on the committee, e.g. so the
- * discussion's chat group follows the committee's membership. Failures are
- * reported as a GraphQL error, before the membership itself changes.
+ * discussion says who joined or left. Failures are reported as a GraphQL
+ * error, before the membership itself changes.
  */
 export const runMemberHooks = async (
   committee: CommitteeDoc,
@@ -102,9 +102,9 @@ export const runMemberHooks = async (
 };
 
 /**
- * Enables a feature for a committee: sets it up outside the ERP first, then
- * records it (and any data the feature keeps) on the committee. Enabling an
- * already enabled feature re-runs its setup, which is safe.
+ * Enables a feature for a committee: sets it up first, then records it (and any
+ * data the feature keeps) on the committee. Enabling an already enabled
+ * feature re-runs its setup, which is safe.
  */
 export const enableCommitteeFeature = (
   committeeId: string,
@@ -127,7 +127,8 @@ export const enableCommitteeFeature = (
 
 /**
  * Disables a feature for a committee. The feature's stored data (e.g. the
- * chat group id) is kept so a later enable can pick up where it left off.
+ * discussions workspace) is kept so a later enable can pick up where it left
+ * off.
  */
 export const disableCommitteeFeature = (
   committeeId: string,

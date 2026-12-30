@@ -34,7 +34,6 @@ antd-mobile only ships components and theming docs. It has no guidance on page p
 | Workspaces location selector (bar styled like a section heading, searchable tree in a bottom Popup) | `idreesia-mobile/imports/ui/workspaces/location-picker.tsx` + `use-workspace-locations.ts` |
 | Workspace screens (opened from the Workspaces tab) | `idreesia-mobile/imports/ui/workspaces/` + `workspaces-stack.tsx` |
 | Form screen | `idreesia-mobile/imports/ui/account/change-password-screen.tsx` |
-| Public chat (signed out, Rocket.Chat) | `idreesia-mobile/imports/ui/chat/` |
 | Message composer (text, camera, files, voice notes) | `idreesia-mobile/imports/ui/components/message-composer/` |
 | Committee discussion (signed in) | `idreesia-mobile/imports/ui/workspaces/discussions/` |
 | Committee meetings (list → meeting → parts, bottom-sheet forms) | `idreesia-mobile/imports/ui/workspaces/meetings/` |
@@ -154,8 +153,6 @@ The shell handles the themed nav bar, sticky positioning and safe areas (notch a
 
 Signed-out screens use `AuthLayout` (`components/auth-layout.tsx`) instead.
 
-**Exception: the public chat** (`imports/ui/chat`, `/chat`). It needs no login, so it isn't a module or feature. It is not linked from anywhere in the app: the app is only for the organisation's employees and members, so the sign-in screen no longer offers it. Because it's a full conversation screen, it uses `Page` (with `backTo="/login"`) rather than `AuthLayout`. It talks to Rocket.Chat's Livechat visitor API directly (`public.rocketChatUrl`), not the ERP backend. Other signed-out pages that need a full screen should follow the same pattern.
-
 ---
 
 ## 4. Page templates
@@ -210,8 +207,8 @@ A feature's entry screen is usually a list. Build it from `usePagedQuery` and `P
   - In the browser and the iOS app it shows `CameraView`, a full-screen live viewfinder with a shutter button and, on devices with more than one camera, a switch-camera button (back camera first; the front camera's preview is mirrored, the photo isn't). In the iOS app this avoids the native camera screen, which left the app blank for about 2 seconds after each photo. The local plugin `cordova-plugins/idreesia-webview-camera` stops iOS asking for camera permission again on every launch.
   - In the Android app it uses cordova-plugin-camera with the camera as the only source, until `CameraView` has been tested in Android's WebView.
   - It never uses a file input, which would also offer the gallery.
-  - **Exception: the public chat** (`imports/ui/chat`) also has a paperclip attach button that opens the system picker through a hidden `<input type="file" multiple>`. On iOS that offers Photo Library, Take Photo and Choose Files; on Android, the WebView's file chooser. Customers sending a message may share existing photos and documents, while record-keeping features (visitor photos) stay camera-only.
-  - **Exception: Meetings attachments** (`imports/ui/workspaces/meetings/attachments-screen.tsx`) use a hidden `<input type="file" multiple>`, like the public chat, because they are documents (agendas, reports, PDFs) rather than photos taken for a record. Files go straight to storage through a presigned URL, and open in a full-screen preview as in Discussions.
+  - **Exception: Discussions** (`imports/ui/components/message-composer`) also has a paperclip attach button that opens the system picker through a hidden `<input type="file" multiple>`. On iOS that offers Photo Library, Take Photo and Choose Files; on Android, the WebView's file chooser. People share existing photos and documents in a discussion, while record-keeping features (visitor photos) stay camera-only.
+  - **Exception: Meetings attachments** (`imports/ui/workspaces/meetings/attachments-screen.tsx`) use a hidden `<input type="file" multiple>`, like Discussions, because they are documents (agendas, reports, PDFs) rather than photos taken for a record. Files go straight to storage through a presigned URL, and open in a full-screen preview as in Discussions.
   - **Exception: Documents** (`imports/ui/workspaces/documents`) uses the same hidden file input for uploads and new versions, for the same reason as Meetings attachments; documents open in the same full-screen preview.
   - **Exception: Monitoring Profiles** (`imports/ui/workspaces/monitoring-profiles`) also lets users pick a photo from the gallery with `pickPhoto()` (`imports/ui/utilities`), offered next to "Take photo" in an `ActionSheet`. Enrollment photos of a watched person usually already exist, and the server rejects any photo without exactly one usable face. `pickPhoto()` uses cordova-plugin-camera's photo library on Android and an image-only file input elsewhere (the system photo picker on iOS), and returns the same scaled JPEG data URL as `capturePhoto()`. Other features stay camera-only unless asked otherwise.
   - It returns a JPEG data URL of at most 1024 px, which keeps uploads well under the 5 MB GraphQL limit.

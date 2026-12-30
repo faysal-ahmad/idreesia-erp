@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import * as chat from 'meteor/idreesia-common/server/chat';
 import { OrgLocations, Users } from 'meteor/idreesia-common/server/collections/admin';
 import Notifications from 'meteor/idreesia-common/server/collections/common/notifications';
-import { DiscussionsWorkspaces } from 'meteor/idreesia-common/server/collections/discussions';
+import {
+  DiscussionMessages,
+  DiscussionsWorkspaces,
+} from 'meteor/idreesia-common/server/collections/discussions';
 import { DmsDocuments, DmsFolders, DmsWorkspaces } from 'meteor/idreesia-common/server/collections/dms';
 import Committees from 'meteor/idreesia-common/server/collections/admin/committees';
 import {
@@ -17,6 +19,7 @@ import {
   Projects,
   ProjectsWorkspaces,
 } from 'meteor/idreesia-common/server/collections/projects';
+import { sendDiscussionMessage } from 'meteor/idreesia-common/server/business-logic/discussions';
 import { createNotifier } from 'meteor/idreesia-common/server/headless';
 
 import { createCommittee } from './committee-create';
@@ -26,12 +29,14 @@ import {
   runMemberHooks,
 } from './committee-features';
 import {
-  getCommitteeDiscussionChatUserIds,
+  getCommitteeDiscussionMembers,
   getCommitteeDiscussionsWorkspaceId,
-  setCommitteeMemberDiscussionAccess,
+  getMyDiscussionUnreadCounts,
+  markCommitteeDiscussionRead,
 } from './discussions';
 import { getCommitteeMeetingsWorkspaceId } from './meetings';
 import { getCommitteeMemberAccess } from './member-access';
+import { removeCommitteeMember, setCommitteeMemberRole } from './members';
 import {
   getMyNotificationCounts,
   getMyNotifications,
@@ -52,17 +57,6 @@ vi.mock(
 vi.mock('meteor/idreesia-common/server/file-storage', async () =>
   import('meteor/idreesia-common/server/test-utils/file-storage-mock')
 );
-vi.mock('meteor/idreesia-common/server/chat', async importOriginal => ({
-  ...(await importOriginal<typeof import('meteor/idreesia-common/server/chat')>()),
-  findChatGroup: vi.fn(),
-  createChatGroup: vi.fn(),
-  archiveChatGroup: vi.fn(),
-  unarchiveChatGroup: vi.fn(),
-  addChatGroupMembers: vi.fn(),
-  removeChatGroupMember: vi.fn(),
-  getChatGroupMemberIds: vi.fn(),
-}));
-const chatMock = vi.mocked(chat);
 
 const rejectsWith = async (promise: Promise<unknown>, code: string) => {
   await expect(promise).rejects.toMatchObject({ extensions: { code } });
@@ -74,8 +68,6 @@ const committee = async () =>
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  chatMock.createChatGroup.mockResolvedValue({ _id: 'room1' } as never);
-  chatMock.getChatGroupMemberIds.mockResolvedValue([]);
   committeeId = await Committees.insertAsync({
     name: 'Finance',
     members: [{ karkunId: 'p1' }],
@@ -165,10 +157,10 @@ describe('enable / disable committee features', () => {
     expect((await committee()).features).toEqual([]);
   });
 
-  it('reports chat failures as FEATURE_ACTION_FAILED and changes nothing', async () => {
-    chatMock.createChatGroup.mockRejectedValueOnce(new Error('chat down'));
+  it('reports setup failures as FEATURE_ACTION_FAILED and changes nothing', async () => {
+    vi.spyOn(DiscussionsWorkspaces, 'insertAsync').mockRejectedValueOnce(new Error('db down'));
     await expect(enableCommitteeFeature(committeeId, 'discussions', 'u1')).rejects.toMatchObject({
-      message: expect.stringContaining('chat down'),
+      message: expect.stringContaining('db down'),
       extensions: { code: 'FEATURE_ACTION_FAILED' },
     });
     expect((await committee()).features).toEqual([]);
@@ -212,7 +204,7 @@ describe('create committee with features', () => {
       {
         name: 'Langar',
         locationId,
-        features: ['members', 'meetings', 'polls', 'projects', 'documents'],
+        features: ['members', 'meetings', 'polls', 'projects', 'documents', 'discussions'],
         includeSampleData: true,
       },
       'u1'
@@ -230,6 +222,9 @@ describe('create committee with features', () => {
     expect(tasks.every(t => !t.assigneeId)).toBe(true);
     expect(await DmsFolders.find({ workspaceId: created.dmsWorkspaceId }).countAsync()).toBe(2);
     expect(await DmsDocuments.find({ workspaceId: created.dmsWorkspaceId }).countAsync()).toBe(3);
+    const discussion = await DiscussionMessages.find({ workspaceId: created.discussionsWorkspaceId }).fetchAsync();
+    expect(discussion.length).toBeGreaterThan(1);
+    expect(discussion.some(m => m.threadId)).toBe(true);
     expect(created.members).toEqual([]);
   });
 
@@ -239,7 +234,7 @@ describe('create committee with features', () => {
       createCommittee({ name: 'B', locationId, features: ['meetings', 'teleport'] }, 'u1'),
       'BAD_USER_INPUT'
     );
-    chatMock.createChatGroup.mockRejectedValueOnce(new Error('chat down'));
+    vi.spyOn(DiscussionsWorkspaces, 'insertAsync').mockRejectedValueOnce(new Error('db down'));
     await rejectsWith(
       createCommittee({ name: 'C', locationId, features: ['polls', 'discussions'] }, 'u1'),
       'FEATURE_ACTION_FAILED'
@@ -252,11 +247,22 @@ describe('create committee with features', () => {
 });
 
 describe('discussions helpers and member hooks', () => {
+  const messages = async () =>
+    (await DiscussionMessages.find({}, { sort: { createdAt: 1 } }).fetchAsync()) as any[];
+
   beforeEach(async () => {
-    await Users.insertAsync({ _id: 'u1', personId: 'p1', chatUserId: 'chat-p1' } as any);
-    await Users.insertAsync({ _id: 'u2', personId: 'p2' } as any);
+    await Users.insertAsync({ _id: 'u1', personId: 'p1', username: 'ali', profile: { name: 'Ali' } } as any);
+    await Users.insertAsync({ _id: 'u2', personId: 'p2', profile: { name: 'Bilal' } } as any);
+    await Users.insertAsync({ _id: 'u4', personId: 'p4', profile: { name: 'Danish' } } as any);
     await Committees.updateAsync(committeeId, {
-      $set: { members: [{ karkunId: 'p1' }, { karkunId: 'p2' }, { karkunId: 'p3' }] },
+      $set: {
+        members: [
+          { karkunId: 'p2', role: 'coordinator' },
+          { karkunId: 'p1' },
+          { karkunId: 'p3' },
+          { karkunId: 'p4', role: 'observer' },
+        ],
+      },
     });
   });
 
@@ -264,36 +270,48 @@ describe('discussions helpers and member hooks', () => {
     const c = await committee();
     expect(() => getCommitteeDiscussionsWorkspaceId(c)).toThrowError(/not enabled/);
     expect(() => getCommitteeMeetingsWorkspaceId(c)).toThrowError(/not enabled/);
-    expect(await getCommitteeDiscussionChatUserIds(c)).toBeNull();
     await enableCommitteeFeature(committeeId, 'discussions', 'u1');
     const enabled = await committee();
     expect(getCommitteeDiscussionsWorkspaceId(enabled)).toBe(enabled.discussionsWorkspaceId);
   });
 
-  it('enabling adds the members who have a user to the chat group', async () => {
+  it('enabling leaves no notice per member', async () => {
     await enableCommitteeFeature(committeeId, 'discussions', 'u1');
-    expect(chatMock.addChatGroupMembers).toHaveBeenCalled();
+    expect(await messages()).toEqual([]);
+  });
+
+  it('those taking part are the coordinators and members with a user', async () => {
+    const members = await getCommitteeDiscussionMembers(await committee());
+    expect(members.map(m => [m.userId, m.username])).toEqual([['u1', 'ali'], ['u2', null]]);
   });
 
   it('member hooks run only for enabled features and wrap failures', async () => {
-    const c = await committee();
-    await expect(runMemberHooks(c, 'memberAdded', 'p1')).resolves.toBeUndefined();
-    expect(chatMock.addChatGroupMembers).not.toHaveBeenCalled();
+    await runMemberHooks(await committee(), 'memberAdded', 'p1');
+    expect(await messages()).toEqual([]);
 
     await enableCommitteeFeature(committeeId, 'discussions', 'u1');
-    chatMock.addChatGroupMembers.mockClear();
     const enabled = await committee();
-    await runMemberHooks(enabled, 'memberAdded', 'p1');
-    expect(chatMock.addChatGroupMembers).toHaveBeenCalledOnce();
-    await runMemberHooks(enabled, 'memberAdded', 'p3'); // no user: nothing to add
-    expect(chatMock.addChatGroupMembers).toHaveBeenCalledOnce();
+    await runMemberHooks(enabled, 'memberAdded', 'p3', 'member'); // no user: no notice
+    expect(await messages()).toEqual([]);
+    await runMemberHooks(enabled, 'memberAdded', 'p1', 'member');
+    expect(await messages()).toHaveLength(1);
 
-    chatMock.getChatGroupMemberIds.mockResolvedValue(['chat-p1'] as never);
-    chatMock.removeChatGroupMember.mockRejectedValueOnce(new Error('chat down'));
+    vi.spyOn(DiscussionMessages, 'insertAsync').mockRejectedValueOnce(new Error('db down'));
     await expect(runMemberHooks(enabled, 'memberRemoved', 'p1')).rejects.toMatchObject({
       message: expect.stringContaining('remove the member from the committee discussion'),
       extensions: { code: 'FEATURE_ACTION_FAILED' },
     });
+  });
+
+  it('notes who joins and leaves the discussion, not observers', async () => {
+    await enableCommitteeFeature(committeeId, 'discussions', 'u1');
+    await setCommitteeMemberRole(committeeId, 'p4', 'member', 'u1');
+    await setCommitteeMemberRole(committeeId, 'p4', 'observer', 'u1');
+    await removeCommitteeMember(committeeId, 'p4', 'u1');
+    expect((await messages()).map(m => [m.systemEvent, m.subjectUserId])).toEqual([
+      ['member-added', 'u4'],
+      ['member-removed', 'u4'],
+    ]);
   });
 
   it('ignores unknown feature keys on the committee when running hooks', async () => {
@@ -301,43 +319,43 @@ describe('discussions helpers and member hooks', () => {
     await expect(runMemberHooks(c, 'memberAdded', 'p1')).resolves.toBeUndefined();
   });
 
-  it('member discussion access: validates feature, membership and chat account', async () => {
-    const before = await committee();
-    await rejectsWith(setCommitteeMemberDiscussionAccess(before, 'p1', true), 'BAD_USER_INPUT');
-    await enableCommitteeFeature(committeeId, 'discussions', 'u1');
-    const c = await committee();
-    await rejectsWith(setCommitteeMemberDiscussionAccess(c, 'stranger', true), 'BAD_USER_INPUT');
-    await rejectsWith(setCommitteeMemberDiscussionAccess(c, 'p2', true), 'BAD_USER_INPUT'); // no chat account
-    chatMock.addChatGroupMembers.mockClear();
-    await expect(setCommitteeMemberDiscussionAccess(c, 'p1', true)).resolves.toBe(true);
-    expect(chatMock.addChatGroupMembers).toHaveBeenCalled();
-    chatMock.getChatGroupMemberIds.mockResolvedValue(['chat-p1'] as never);
-    await expect(setCommitteeMemberDiscussionAccess(c, 'p1', false)).resolves.toBe(true);
-    expect(chatMock.removeChatGroupMember).toHaveBeenCalled();
-  });
-
-  it('member access: login and chat accounts, discussion access unknown without Discussions', async () => {
+  it('member access: who has a login account', async () => {
     const access = await getCommitteeMemberAccess(await committee());
-    expect(access.get('p1')).toEqual({ hasLoginAccount: true, hasChatAccount: true, hasDiscussionAccess: null });
-    expect(access.get('p2')).toEqual({ hasLoginAccount: true, hasChatAccount: false, hasDiscussionAccess: null });
-    expect(access.get('p3')).toEqual({ hasLoginAccount: false, hasChatAccount: false, hasDiscussionAccess: null });
-    expect((await getCommitteeMemberAccess({ _id: 'c', name: 'x', members: [] })).size).toBe(0);
+    expect(access.get('p1')).toEqual({ hasLoginAccount: true });
+    expect(access.get('p3')).toEqual({ hasLoginAccount: false });
     expect((await getCommitteeMemberAccess({ _id: 'c', name: 'x' })).size).toBe(0);
   });
 
-  it('member access: discussion access follows the chat group, and chat failures leave it unknown', async () => {
+  it('unread counts cover only discussions the user may read, and clear with their mentions', async () => {
     await enableCommitteeFeature(committeeId, 'discussions', 'u1');
     const c = await committee();
-    chatMock.getChatGroupMemberIds.mockResolvedValue(['chat-p1'] as never);
-    const access = await getCommitteeMemberAccess(c);
-    expect(access.get('p1')!.hasDiscussionAccess).toBe(true);
-    expect(access.get('p2')!.hasDiscussionAccess).toBe(false);
-    expect(access.get('p3')!.hasDiscussionAccess).toBe(false);
+    const workspaceId = getCommitteeDiscussionsWorkspaceId(c);
+    const participants = await getCommitteeDiscussionMembers(c);
+    await sendDiscussionMessage(workspaceId, { _id: 'u2' }, 'Hi @ali', { participants });
 
-    chatMock.getChatGroupMemberIds.mockRejectedValue(new Error('chat down'));
-    const unknown = await getCommitteeMemberAccess(c);
-    expect(unknown.get('p1')!.hasDiscussionAccess).toBeNull();
-    expect(unknown.get('p1')!.hasLoginAccount).toBe(true);
+    const u1 = { _id: 'u1', personId: 'p1' };
+    const u4 = { _id: 'u4', personId: 'p4' };
+    const one = [{ committeeId, unreadCount: 1 }];
+    expect(await getMyDiscussionUnreadCounts(u1)).toEqual(one);
+    expect(await getMyDiscussionUnreadCounts(u4)).toEqual(one);
+    expect(await getMyDiscussionUnreadCounts({ _id: 'u2', personId: 'p2' })).toEqual([]);
+    expect(await getMyDiscussionUnreadCounts({ _id: 'u9', personId: 'p9' })).toEqual([]);
+    expect(await getMyDiscussionUnreadCounts(null)).toEqual([]);
+    expect(await getMyNotificationCounts(u1)).toEqual([
+      { committeeId, module: 'discussions', unreadCount: 1 },
+    ]);
+
+    const [message] = await messages();
+    await markCommitteeDiscussionRead(c, 'u1', message.createdAt.toISOString());
+    expect(await getMyDiscussionUnreadCounts(u1)).toEqual([]);
+    expect(await getMyNotificationCounts(u1)).toEqual([]);
+    await rejectsWith(markCommitteeDiscussionRead(c, 'u1', 'soon'), 'BAD_USER_INPUT');
+
+    await sendDiscussionMessage(workspaceId, { _id: 'u2' }, 'More');
+    await Committees.updateAsync(committeeId, { $set: { 'members.3.role': 'guest' } });
+    expect(await getMyDiscussionUnreadCounts(u4)).toEqual([]); // guests cannot read it
+    await disableCommitteeFeature(committeeId, 'discussions', 'u1');
+    expect(await getMyDiscussionUnreadCounts(u1)).toEqual([]);
   });
 });
 

@@ -31,7 +31,6 @@ import {
   USER_BY_ID,
   PAGED_USERS,
   UPDATE_USER,
-  CREATE_CHAT_ACCOUNT,
   RESET_TWO_FACTOR,
   SET_SUPER_ADMIN,
   CLEAR_LOGIN_BLOCKS,
@@ -77,15 +76,6 @@ const GeneralInfo = ({ userId, history }: Props) => {
       'adminUserById',
     ],
   });
-  const [createChatAccount, { loading: creatingChatAccount }] = useMutation(
-    CREATE_CHAT_ACCOUNT,
-    {
-      refetchQueries: [
-        { query: PAGED_USERS, variables: { filter: {} } },
-        'adminUserById',
-      ],
-    }
-  );
   const [resetTwoFactor, { loading: resettingTwoFactor }] = useMutation(
     RESET_TWO_FACTOR,
     {
@@ -155,16 +145,6 @@ const GeneralInfo = ({ userId, history }: Props) => {
       });
   };
 
-  const handleCreateChatAccount = () => {
-    createChatAccount({ variables: { userId: userById?._id ?? userId } })
-      .then(() => {
-        message.success('Chat account created', 2);
-      })
-      .catch((error: Error) => {
-        message.error(error.message, 5);
-      });
-  };
-
   // For a user who lost the phone with their authenticator app; they can
   // then log in with only their password and set it up again.
   const handleResetTwoFactor = () => {
@@ -224,11 +204,6 @@ const GeneralInfo = ({ userId, history }: Props) => {
     );
   }
 
-  // Uses the saved values, not what is typed in the form: the chat account
-  // is created from the stored user name and display name.
-  const canCreateChatAccount =
-    !!userById.username && !!userById.displayName?.trim();
-
   const blockedAddresses = userById.loginBlockedAddresses ?? 0;
   const isLoginBlocked =
     blockedAddresses > 0 || !!userById.untrustedLoginAddressesBlocked;
@@ -285,13 +260,6 @@ const GeneralInfo = ({ userId, history }: Props) => {
   else if (!userById.twoFactorEnabled)
     makeSuperAdminReason = 'The user must enable two-factor authentication first';
 
-  let createChatAccountReason: string | undefined;
-  if (userById.hasChatAccount) {
-    createChatAccountReason = 'This user already has a chat account';
-  } else if (!canCreateChatAccount) {
-    createChatAccountReason = 'Set and save a user name and display name first';
-  }
-
   let resetPasswordReason: string | undefined;
   if (!isSuperAdminCaller) {
     resetPasswordReason = SUPER_ADMIN_ONLY;
@@ -300,13 +268,6 @@ const GeneralInfo = ({ userId, history }: Props) => {
   }
 
   const settingsItems: NonNullable<MenuProps['items']> = [
-    commandItem(
-      'create-chat-account',
-      'Create Chat Account',
-      createChatAccountReason,
-      handleCreateChatAccount,
-      creatingChatAccount
-    ),
     commandItem(
       'reset-password',
       'Reset Password',
@@ -449,15 +410,6 @@ const GeneralInfo = ({ userId, history }: Props) => {
         />
 
         {karkunField}
-
-        {/* Read-only; empty until a chat account is created. */}
-        <Form.Item
-          label="Chat User ID"
-          labelCol={{ span: 6 }}
-          wrapperCol={{ span: 14 }}
-        >
-          {userById.chatUserId || '-'}
-        </Form.Item>
 
         <Form.Item
           label="Super Admin"

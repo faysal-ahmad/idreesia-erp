@@ -23,7 +23,6 @@ const Permissions = {
   ADMIN_VIEW_AI_SETTINGS: 'admin-view-ai-settings',
   ADMIN_MANAGE_AI_SETTINGS: 'admin-manage-ai-settings',
 
-  ADMIN_VIEW_CHAT_GROUPS: 'admin-view-chat-groups',
 
   // ****************************************************************************************
   // HR - Karkuns Module
@@ -133,9 +132,16 @@ const Permissions = {
   // ****************************************************************************************
   // Correspondence Module
   // ****************************************************************************************
-  CORRESPONDENCE_INBOX_VIEW_MESSAGES: 'correspondence-inbox-view-messages',
-  CORRESPONDENCE_INBOX_REPLY_TO_MESSAGES:
-    'correspondence-inbox-reply-to-messages',
+  CORRESPONDENCE_VIEW_CONVERSATIONS: 'correspondence-view-conversations',
+  CORRESPONDENCE_CORRESPOND_WITH_CALLERS: 'correspondence-correspond-with-callers',
+  CORRESPONDENCE_TRANSCRIBE_LETTERS: 'correspondence-transcribe-letters',
+  CORRESPONDENCE_RESPOND_TO_CONVERSATIONS: 'correspondence-respond-to-conversations',
+  CORRESPONDENCE_FOLLOW_UP: 'correspondence-follow-up',
+  CORRESPONDENCE_USE_AI_ASSISTANT: 'correspondence-use-ai-assistant',
+  CORRESPONDENCE_VIEW_SETUP_DATA: 'correspondence-view-setup-data',
+  CORRESPONDENCE_MANAGE_SETUP_DATA: 'correspondence-manage-setup-data',
+  CORRESPONDENCE_VIEW_PERMISSIONS: 'correspondence-view-permissions',
+  CORRESPONDENCE_MANAGE_PERMISSIONS: 'correspondence-manage-permissions',
 
   // ****************************************************************************************
   // Purchasing Module

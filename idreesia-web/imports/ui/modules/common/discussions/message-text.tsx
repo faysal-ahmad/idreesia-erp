@@ -7,7 +7,7 @@ import { VIDEO_CALLS_UNAVAILABLE } from '/imports/ui/modules/common/video-call';
 import { DiscussionActionsContext } from './discussion-actions';
 
 /**
- * Renders the Rocket.Chat markdown subset the composer produces:
+ * Renders the markdown subset the composer produces:
  * ```code block```, `inline code`, *bold*, _italic_, ~strike~,
  * [label](url) links and bare http(s) URLs. Builds React elements only
  * (never HTML strings), so message text cannot inject markup.

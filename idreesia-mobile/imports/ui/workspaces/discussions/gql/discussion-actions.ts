@@ -1,6 +1,8 @@
 import gql from 'graphql-tag';
 import type { TypedDocumentNode } from '@apollo/client';
 import type {
+  MobileWorkspaceMarkDiscussionReadMutation,
+  MobileWorkspaceMarkDiscussionReadMutationVariables,
   MobileWorkspaceDeleteDiscussionMessageMutation,
   MobileWorkspaceDeleteDiscussionMessageMutationVariables,
   MobileWorkspaceEditDiscussionMessageMutation,
@@ -78,5 +80,14 @@ export const MOBILE_WORKSPACE_JOIN_DISCUSSION_VIDEO_CALL: TypedDocumentNode<
     workspaceJoinDiscussionVideoCall(committeeId: $committeeId) {
       url
     }
+  }
+`;
+
+export const MOBILE_WORKSPACE_MARK_DISCUSSION_READ: TypedDocumentNode<
+  MobileWorkspaceMarkDiscussionReadMutation,
+  MobileWorkspaceMarkDiscussionReadMutationVariables
+> = gql`
+  mutation mobileWorkspaceMarkDiscussionRead($committeeId: String!, $upTo: String!) {
+    workspaceMarkDiscussionRead(committeeId: $committeeId, upTo: $upTo)
   }
 `;

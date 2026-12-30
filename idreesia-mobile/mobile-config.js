@@ -92,13 +92,13 @@ App.launchScreens({
 // Keep in sync with palette.background, like BackgroundColor above.
 App.setPreference('AndroidWindowSplashScreenBackground', '#F1F6F5', 'android');
 
-// Camera (visitor photo search, photos in the public chat): the in-app camera
+// Camera (visitor photo search, photos in discussions): the in-app camera
 // on iOS, with cordova-plugins/idreesia-webview-camera, and
 // cordova-plugin-camera on Android. iOS refuses camera access without a usage
 // description; Android's CAMERA permission comes from cordova-plugin-camera.
 //
-// Microphone (voice notes in the public chat, imports/ui/chat): iOS needs the
-// usage description below; Android's RECORD_AUDIO is declared by
+// Microphone (voice notes in discussions, imports/ui/components/message-composer):
+// iOS needs the usage description below; Android's RECORD_AUDIO is declared by
 // idreesia-webview-camera and requested by cordova-plugin-android-permissions.
 App.appendToConfig(`
   <edit-config target="NSCameraUsageDescription" file="*-Info.plist" mode="merge">
@@ -129,8 +129,8 @@ App.appendToConfig(`
 `);
 
 // Local Network (iOS): during development the app talks to the developer's
-// Mac by its LAN address (scripts/run-mobile-device.mjs) - the ERP backend,
-// Rocket.Chat and the mobile server that delivers hot code push. iOS asks for
+// Mac by its LAN address (scripts/run-mobile-device.mjs) - the ERP backend
+// and the mobile server that delivers hot code push. iOS asks for
 // this permission the first time; denying it silently stops hot code push.
 // Production builds use public URLs and never show the prompt, so the
 // development-only text is left out of release builds. The CI release workflow

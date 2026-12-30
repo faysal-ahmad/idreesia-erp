@@ -36,8 +36,6 @@ const COMMITTEE_MEMBERS: TypedDocumentNode<
         karkunId
         role
         hasLoginAccount
-        hasChatAccount
-        hasDiscussionAccess
         karkun {
           _id
           sharedData {
@@ -59,7 +57,7 @@ interface Props {
   roles: CommitteeMemberRole[];
   /** Members tab only: show role pills and the member/coordinator switcher. */
   allowRoleChange?: boolean;
-  /** Hides the login, chat and discussion access columns. */
+  /** Hides the login account column. */
   hideAccountColumns?: boolean;
   emptyText: string;
   /** An explanation shown above the table. */
@@ -103,8 +101,6 @@ const Members = ({
             contactNumber2: member.karkun?.sharedData?.contactNumber2,
             role: toMemberRole(member.role),
             hasLoginAccount: !!member.hasLoginAccount,
-            hasChatAccount: !!member.hasChatAccount,
-            hasDiscussionAccess: member.hasDiscussionAccess ?? null,
           },
         ]
       : []
@@ -125,7 +121,7 @@ const Members = ({
         members={members}
         loading={loading}
         allowRoleChange={allowRoleChange}
-        showAccountColumns={!hideAccountColumns}
+        showLoginColumn={!hideAccountColumns}
         emptyText={emptyText}
       />
       <Pagination

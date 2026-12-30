@@ -15,8 +15,8 @@ import type { CommitteeDoc } from './types';
 
 /**
  * Committee membership changes. Every add/remove goes through here so the
- * committee's enabled features (e.g. the Discussions chat group) follow the
- * membership. Callers check permissions; `userId`, when given, is recorded
+ * committee's enabled features (e.g. Discussions, which notes who joined or left)
+ * follow the membership. Callers check permissions; `userId`, when given, is recorded
  * as the updater.
  */
 
@@ -140,7 +140,7 @@ export const setCommitteeMemberRole = (
     if (previousRole === role) return;
     assertNotInheritedObserver(committee, karkunId);
 
-    // Keep the discussion chat group in step with the role.
+    // Note in the discussion who joined or left it.
     const wasInDiscussion = hasDiscussionRole(previousRole);
     const isInDiscussion = hasDiscussionRole(role);
     if (!wasInDiscussion && isInDiscussion) {

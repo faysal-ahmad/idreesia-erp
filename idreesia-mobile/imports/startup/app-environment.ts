@@ -52,11 +52,3 @@ export const getBackendUrl = (): string => {
       globalThis.__meteor_runtime_config__?.DDP_DEFAULT_CONNECTION_URL;
   return trimTrailingSlash(url || '');
 };
-
-/** Rocket.Chat of the current environment. */
-export const getChatUrl = (): string => {
-  const url = current
-    ? APP_ENVIRONMENTS[current].rocketChatUrl
-    : Meteor.settings.public?.rocketChatUrl;
-  return trimTrailingSlash(url || '');
-};

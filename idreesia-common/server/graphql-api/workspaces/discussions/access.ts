@@ -5,7 +5,7 @@ import {
   type CommitteeMemberRole,
 } from 'meteor/idreesia-common/constants/organization';
 import {
-  getCommitteeChatGroupId,
+  getCommitteeDiscussionsWorkspaceId,
   type CommitteeDoc,
 } from 'meteor/idreesia-common/server/business-logic/admin/committee';
 
@@ -18,17 +18,23 @@ import {
 } from '../committee/access';
 
 /**
- * The chat group of the committee's discussion, for a resolver: who may call
+ * The committee behind a resolver and its discussions workspace: who may call
  * the field is decided by `@checkCommitteeAccess` in the schema. Here the
  * committee must also have Discussions enabled.
  */
-export const getDiscussionChatGroupId = (
+export const getDiscussion = (
   context: CommitteeAccessContext,
   committeeId: string
-): Promise<string> =>
-  getCommitteeChatGroupId(
-    getCommitteeAccess(context, committeeId).committee as unknown as CommitteeDoc
-  );
+) => {
+  const { role, isCoordinator, ...access } = getCommitteeAccess(context, committeeId);
+  const committee = access.committee as unknown as CommitteeDoc;
+  return {
+    committee,
+    role,
+    isCoordinator,
+    workspaceId: getCommitteeDiscussionsWorkspaceId(committee),
+  };
+};
 
 // The roles that may read / write a committee's discussion. Keep in step with
 // @checkCommitteeAccess on the read and write fields in discussions.ts
@@ -44,7 +50,7 @@ export const DISCUSSION_WRITE_ROLES: CommitteeMemberRole[] = [
   CommitteeMemberRoles.MEMBER,
 ];
 
-const getRoleCommitteeChatGroupId = async (
+const getRoleDiscussionsWorkspaceId = async (
   user: WorkspaceUser | null | undefined,
   committeeId: string,
   allowedRoles: CommitteeMemberRole[]
@@ -62,26 +68,26 @@ const getRoleCommitteeChatGroupId = async (
       { extensions: { code: 'FORBIDDEN' } }
     );
   }
-  return getCommitteeChatGroupId(committee as unknown as CommitteeDoc);
+  return getCommitteeDiscussionsWorkspaceId(committee as unknown as CommitteeDoc);
 };
 
 /**
- * The chat group, for the discussion's file download route, which is plain
+ * The discussions workspace, for the discussion's file download route, which is plain
  * REST and so cannot use the schema directive: the user must hold a role that
  * may read the discussion, and the committee must have Discussions enabled.
  */
-export const getReaderCommitteeChatGroupId = (
+export const getReaderDiscussionsWorkspaceId = (
   user: WorkspaceUser | null | undefined,
   committeeId: string
 ): Promise<string> =>
-  getRoleCommitteeChatGroupId(user, committeeId, DISCUSSION_READ_ROLES);
+  getRoleDiscussionsWorkspaceId(user, committeeId, DISCUSSION_READ_ROLES);
 
 /** As above, for the file upload route: only roles that may post messages. */
-export const getWriterCommitteeChatGroupId = (
+export const getWriterDiscussionsWorkspaceId = (
   user: WorkspaceUser | null | undefined,
   committeeId: string
 ): Promise<string> =>
-  getRoleCommitteeChatGroupId(user, committeeId, DISCUSSION_WRITE_ROLES);
+  getRoleDiscussionsWorkspaceId(user, committeeId, DISCUSSION_WRITE_ROLES);
 
 /** The ERP file route for a committee discussion's uploads. */
 export const committeeDiscussionFileUrl =

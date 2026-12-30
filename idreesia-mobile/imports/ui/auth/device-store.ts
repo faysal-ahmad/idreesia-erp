@@ -1,4 +1,4 @@
-import { backendUrl } from '/imports/startup/backend';
+import { getBackendUrl } from '/imports/startup/backend';
 
 import { cordovaPlatform } from '../utilities/capture-photo';
 
@@ -46,7 +46,8 @@ interface CordovaSecureStorage {
   ): SecureStorageInstance;
 }
 
-const KEY = `trusted-device:${backendUrl}`;
+// Per backend: a device trusted on one environment means nothing to another.
+const storageKey = () => `trusted-device:${getBackendUrl()}`;
 
 const secureStorageClass = (): CordovaSecureStorage | undefined => {
   if (!cordovaPlatform()) return undefined;
@@ -84,7 +85,7 @@ const openSecureStorage = () => {
 
 const readLocal = (): string | null => {
   try {
-    return window.localStorage.getItem(KEY);
+    return window.localStorage.getItem(storageKey());
   } catch {
     return null;
   }
@@ -92,8 +93,8 @@ const readLocal = (): string | null => {
 
 const writeLocal = (value: string | null) => {
   try {
-    if (value === null) window.localStorage.removeItem(KEY);
-    else window.localStorage.setItem(KEY, value);
+    if (value === null) window.localStorage.removeItem(storageKey());
+    else window.localStorage.setItem(storageKey(), value);
   } catch {
     // Storage is unavailable: the device just isn't remembered.
   }
@@ -118,7 +119,7 @@ export const loadStoredDevice = async (): Promise<StoredDevice | null> => {
       storage.get(
         value => resolve(value),
         () => resolve(null),
-        KEY
+        storageKey()
       );
     });
     if (raw) return parse(raw);
@@ -134,7 +135,7 @@ export const saveStoredDevice = async (device: StoredDevice): Promise<void> => {
       storage.set(
         () => resolve(true),
         () => resolve(false),
-        KEY,
+        storageKey(),
         raw
       );
     });
@@ -153,7 +154,7 @@ export const clearStoredDevice = async (): Promise<void> => {
       storage.remove(
         () => resolve(),
         () => resolve(),
-        KEY
+        storageKey()
       );
     });
   }

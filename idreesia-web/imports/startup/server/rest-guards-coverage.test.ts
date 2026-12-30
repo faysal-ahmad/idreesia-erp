@@ -30,12 +30,11 @@ vi.mock('meteor/idreesia-common/server/business-logic/hr-employees/qms-exporters
 vi.mock('meteor/idreesia-common/server/business-logic/hr-karkuns/karkun-qms-exporters', stub);
 vi.mock('meteor/idreesia-common/server/business-logic/security/security-exporters', stub);
 vi.mock('meteor/idreesia-common/server/business-logic/inventory', stub);
-vi.mock('meteor/idreesia-common/server/business-logic/rocket-chat', stub);
+vi.mock('meteor/idreesia-common/server/business-logic/discussions', stub);
 vi.mock('meteor/idreesia-common/server/graphql-api/common/attachment/access', stub);
 vi.mock('meteor/idreesia-common/server/rest-api/report-access', stub);
 vi.mock('meteor/idreesia-common/server/rest-api/attachment-upload-access', stub);
 vi.mock('meteor/idreesia-common/server/rest-api/password-login', stub);
-vi.mock('meteor/idreesia-common/server/chat', stub);
 vi.mock('./get-user', () => ({ getUser: vi.fn() }));
 vi.mock('./newrelic', () => ({
   noticeError: vi.fn(),

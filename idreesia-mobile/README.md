@@ -107,7 +107,7 @@ Before targeting a physical device or a non-local backend, point
 device can reach. `localhost` on a phone is the phone itself.
 
 On iOS, allow the **Local Network** prompt the first time the app runs. The
-app reaches the backend, Rocket.Chat and the mobile server through your Mac's
+app reaches the backend and the mobile server through your Mac's
 LAN address. If you tapped "Don't Allow", hot code push silently stops: saved
 changes never reach the phone. Turn it back on in Settings → Privacy &
 Security → Local Network → Eastern Breeze ERP.

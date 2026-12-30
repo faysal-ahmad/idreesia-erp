@@ -1,6 +1,6 @@
 // New Relic error monitoring for the server. Everything here is driven by env
 // vars (see .env.example):
-//   ENVIRONMENT        - 'local' | 'production'. Appended in parentheses to the
+//   ENVIRONMENT        - 'local' | 'staging' | 'production'. Appended in parentheses to the
 //                        New Relic app name so each environment reports to its
 //                        own app and their data never mixes.
 //   NEW_RELIC_ENABLED  - 'true' to start the agent.
@@ -9,7 +9,7 @@
 // If ENVIRONMENT is missing/invalid the agent is NOT started, so a
 // misconfigured box can never report under the wrong app name.
 
-export type AppEnvironment = 'local' | 'production';
+export type AppEnvironment = 'local' | 'staging' | 'production';
 
 interface NewRelicApi {
   noticeError(
@@ -18,7 +18,7 @@ interface NewRelicApi {
   ): void;
 }
 
-const ENVIRONMENTS: AppEnvironment[] = ['local', 'production'];
+const ENVIRONMENTS: AppEnvironment[] = ['local', 'staging', 'production'];
 
 // GraphQL error codes that represent expected user-facing failures rather than
 // bugs - reporting them would just add noise to the Errors inbox.
@@ -54,7 +54,7 @@ export const initNewRelic = (): void => {
   if (!env) {
     // eslint-disable-next-line no-console
     console.warn(
-      "[newrelic] ENVIRONMENT must be 'local' or 'production'; New Relic is disabled."
+      "[newrelic] ENVIRONMENT must be 'local', 'staging' or 'production'; New Relic is disabled."
     );
     return;
   }

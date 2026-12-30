@@ -140,9 +140,12 @@ function resolveMasterVersion({ currentVersion }) {
   return formatBase(current);
 }
 
+// Develop images are release candidates for staging: `<version>-rc` plus the
+// moving `staging` tag. Master does not rebuild; it promotes `<version>-rc`
+// (see sourceTagFor) to the stable tags below.
 function dockerTagsFor(version, branch) {
   if (branch === 'develop') {
-    return [];
+    return [`${version}-rc`, 'staging'];
   }
 
   const parsed = parseVersion(version);
@@ -152,6 +155,11 @@ function dockerTagsFor(version, branch) {
   }
 
   return [version, `${parsed.major}.${parsed.minor}`, `${parsed.major}`, 'latest'];
+}
+
+// The develop image that a master release promotes.
+function sourceTagFor(version, branch) {
+  return branch === 'master' ? `${version}-rc` : '';
 }
 
 function writeGithubOutput(outputs) {
@@ -183,6 +191,7 @@ if (args['resolved-version']) {
     channel,
     is_stable: branch === 'master',
     docker_tags: dockerTags.join(','),
+    source_tag: sourceTagFor(version, branch),
   };
 
   writeGithubOutput(outputs);
@@ -209,6 +218,7 @@ const outputs = {
   channel,
   is_stable: branch === 'master',
   docker_tags: dockerTags.join(','),
+  source_tag: sourceTagFor(version, branch),
 };
 
 writeGithubOutput(outputs);

@@ -9,11 +9,28 @@ const UPDATE_DUTY_LOCATION: TypedDocumentNode<
   UpdateDutyLocationMutation,
   UpdateDutyLocationMutationVariables
 > = gql`
-  mutation updateDutyLocation($id: String!, $name: String!, $dutyId: String!) {
-    updateDutyLocation(id: $id, name: $name, dutyId: $dutyId) {
+  mutation updateDutyLocation(
+    $id: String!
+    $name: String!
+    $dutyId: String!
+    $latitude: Float
+    $longitude: Float
+    $attendanceGeofenceMeters: Int
+  ) {
+    updateDutyLocation(
+      id: $id
+      name: $name
+      dutyId: $dutyId
+      latitude: $latitude
+      longitude: $longitude
+      attendanceGeofenceMeters: $attendanceGeofenceMeters
+    ) {
       _id
       name
       dutyId
+      latitude
+      longitude
+      attendanceGeofenceMeters
     }
   }
 `;

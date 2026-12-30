@@ -18,3 +18,10 @@ export {
   TRUSTED_DEVICE_PIN_LENGTH,
   TrustedDeviceErrorCode,
 } from './trusted-device';
+export {
+  AppEnvironment,
+  AppEnvironmentValues,
+  isAppEnvironment,
+  WRONG_ENVIRONMENT_ERROR,
+} from './app-environment';
+export type { AppEnvironmentValue } from './app-environment';

@@ -55,6 +55,8 @@ import PeopleTagSchema from './admin/people-tag/people-tag';
 import PeopleTagResolvers from './admin/people-tag/resolvers';
 import SystemSettingsSchema from './admin/system-settings/system-settings';
 import SystemSettingsResolvers from './admin/system-settings/resolvers';
+import SampleDataSchema from './admin/sample-data/sample-data';
+import SampleDataResolvers from './admin/sample-data/resolvers';
 import FreeFormDataSchema from './admin/free-form-data/free-form-data';
 import FreeFormDataResolvers from './admin/free-form-data/resolvers';
 import OrgLocationSchema from './admin/org-location/org-location';
@@ -72,6 +74,7 @@ import DuplicatePeopleResolvers from './admin/duplicate-people/resolvers';
 
 import AdminSecurityLogSchema from './admin/security-log/security-log';
 import AdminSecurityLogResolvers from './admin/security-log/resolvers';
+
 
 /**
  * Schema and Resolvers for the Security module
@@ -187,8 +190,24 @@ import StoreOrderSchema from './stores/purchasing/store-order/store-order';
 import StoreOrderResolvers from './stores/purchasing/store-order/resolvers';
 import StoreReceiptSchema from './stores/purchasing/store-receipt/store-receipt';
 import StoreReceiptResolvers from './stores/purchasing/store-receipt/resolvers';
-import InboxSchema from './correspondence/inbox/inbox';
-import InboxResolvers from './correspondence/inbox/resolvers';
+import CorrespondenceIssueCategorySchema from './correspondence/issue-category/issue-category';
+import CorrespondenceIssueCategoryResolvers from './correspondence/issue-category/resolvers';
+import CorrespondenceQuestionnaireSchema from './correspondence/questionnaire/questionnaire';
+import CorrespondenceQuestionnaireResolvers from './correspondence/questionnaire/resolvers';
+import CorrespondenceLibraryResponseSchema from './correspondence/library-response/library-response';
+import CorrespondenceLibraryResponseResolvers from './correspondence/library-response/resolvers';
+import CorrespondencePersonSchema from './correspondence/person/person';
+import CorrespondencePersonResolvers from './correspondence/person/resolvers';
+import CorrespondenceConversationSchema from './correspondence/conversation/conversation';
+import CorrespondenceConversationResolvers from './correspondence/conversation/resolvers';
+import CorrespondenceFileSchema from './correspondence/file/file';
+import CorrespondenceFileResolvers from './correspondence/file/resolvers';
+import CorrespondenceAiSchema from './correspondence/ai/ai';
+import CorrespondenceAiResolvers from './correspondence/ai/resolvers';
+import CorrespondencePermissionSchema from './correspondence/permission/permission';
+import CorrespondencePermissionResolvers from './correspondence/permission/resolvers';
+import CorrespondenceUserGroupSchema from './correspondence/user-group/user-group';
+import CorrespondenceUserGroupResolvers from './correspondence/user-group/resolvers';
 import SecurityServerUsageSchema from './security/security-server-usage/security-server-usage';
 import SecurityServerUsageResolvers from './security/security-server-usage/resolvers';
 import SecurityIncidentSetupSchema from './security/incident-setup/incident-setup';
@@ -440,6 +459,7 @@ const typeDefs = [
   JobDefinitionSchema,
   PeopleTagSchema,
   SystemSettingsSchema,
+  SampleDataSchema,
   FreeFormDataSchema,
   OrgLocationSchema,
   MehfilTemplateSchema,
@@ -477,7 +497,15 @@ const typeDefs = [
   SecurityQmsDashboardSchema,
   SecurityEventIncidentReportSchema,
 
-  InboxSchema,
+  CorrespondenceIssueCategorySchema,
+  CorrespondenceQuestionnaireSchema,
+  CorrespondenceLibraryResponseSchema,
+  CorrespondencePersonSchema,
+  CorrespondenceConversationSchema,
+  CorrespondenceFileSchema,
+  CorrespondenceAiSchema,
+  CorrespondencePermissionSchema,
+  CorrespondenceUserGroupSchema,
 
   HrKarkunsAuditLogSchema,
   HrEmployeesAuditLogSchema,
@@ -607,6 +635,7 @@ const resolvers = merge(
   JobDefinitionResolvers,
   PeopleTagResolvers,
   SystemSettingsResolvers,
+  SampleDataResolvers,
   FreeFormDataResolvers,
   OrgLocationResolvers,
   MehfilTemplateResolvers,
@@ -644,7 +673,15 @@ const resolvers = merge(
   SecurityQmsDashboardResolvers,
   SecurityEventIncidentReportResolvers,
 
-  InboxResolvers,
+  CorrespondenceIssueCategoryResolvers,
+  CorrespondenceQuestionnaireResolvers,
+  CorrespondenceLibraryResponseResolvers,
+  CorrespondencePersonResolvers,
+  CorrespondenceConversationResolvers,
+  CorrespondenceFileResolvers,
+  CorrespondenceAiResolvers,
+  CorrespondencePermissionResolvers,
+  CorrespondenceUserGroupResolvers,
 
   HrKarkunsAuditLogResolvers,
   HrEmployeesAuditLogResolvers,

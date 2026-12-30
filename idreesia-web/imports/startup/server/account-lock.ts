@@ -1,11 +1,15 @@
 import { Accounts } from 'meteor/accounts-base';
 
+import { WRONG_ENVIRONMENT_ERROR } from 'meteor/idreesia-common/constants';
 import {
   ACCOUNT_LOCKED_MESSAGE,
+  refusedEnvironment,
   SERVICE_ACCOUNT_MESSAGE,
+  wrongEnvironmentMessage,
 } from 'meteor/idreesia-common/server/rest-api/password-login';
 
-// A locked account, or a service account, cannot sign in. Self-registered accounts start out locked
+// A locked account, a service account, or an account marked for another
+// environment cannot sign in. Self-registered accounts start out locked
 // (registerUser) until an administrator unlocks them in Admin → Users.
 
 // Meteor.Error code clients can test for (the set-password page shows its own
@@ -36,6 +40,17 @@ Accounts.validateLoginAttempt(attempt => {
   }
   if (attempt.allowed && attempt.user?.isServiceAccount === true) {
     throw new Meteor.Error(SERVICE_ACCOUNT_ERROR, SERVICE_ACCOUNT_MESSAGE);
+  }
+  // Web and mobile alike. The environment's name goes in the details: the
+  // mobile app switches there and logs in again (idreesia-mobile
+  // ui/auth/accounts.ts), so this server never opens a session for the user.
+  const environment = attempt.allowed ? refusedEnvironment(attempt.user) : null;
+  if (environment) {
+    throw new Meteor.Error(
+      WRONG_ENVIRONMENT_ERROR,
+      wrongEnvironmentMessage(environment),
+      environment
+    );
   }
   return attempt.allowed;
 });

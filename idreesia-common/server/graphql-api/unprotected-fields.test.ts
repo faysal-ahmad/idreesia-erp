@@ -86,6 +86,7 @@ const ALLOWED: Record<string, string> = {
   'Query.myNotifications': "caller's own notifications",
   'Query.myNotificationCounts': "caller's own notifications",
   'Mutation.markNotificationsRead': "caller's own notifications",
+  'Query.myDiscussionUnreadCounts': "caller's own unread counts",
 
   // Checked in the resolver.
   'Mutation.updateAttachment':

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 
-// Letter avatars get a stable colour per name, like Rocket.Chat's default
-// avatars.
+// Letter avatars get a stable colour per name.
 const AVATAR_COLOURS = [
   '#1d74f5',
   '#2de0a5',

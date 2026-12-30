@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { type History } from 'history';
 
-import { useActiveModule } from 'meteor/idreesia-common/hooks/common';
+import { useQuery } from '@apollo/client/react';
+import { useActiveModule, useLoggedInUser } from 'meteor/idreesia-common/hooks/common';
 import { Menu } from 'antd';
+import { ADMIN_SAMPLE_DATA_STATUS } from './sample-data/gql';
 import SubModuleNames from './submodule-names';
 import { default as paths } from './submodule-paths';
 
@@ -59,6 +61,18 @@ const menuItems = [
     ],
   },
 ];
+
+// Shown last, and only to super-admins on a server that isn't production.
+const sampleDataMenuItem = {
+  key: 'sample-data',
+  label: 'Sample Data',
+  children: [
+    { key: 'sample-data-hr-karkuns', label: 'HR - Karkuns' },
+    { key: 'sample-data-hr-employees', label: 'HR - Employees' },
+    { key: 'sample-data-stores', label: 'Stores' },
+    { key: 'sample-data-purchasing', label: 'Purchasing' },
+  ],
+};
 
 interface SidebarProps {
   history: History;
@@ -175,6 +189,30 @@ const menuRouteMatches: MenuRouteMatch[] = [
     subModuleName: SubModuleNames.jobDefinitions,
     matches: (pathname) => isPath(pathname, paths.jobDefinitionsPath),
   },
+  {
+    key: 'sample-data-hr-karkuns',
+    openKeys: ['sample-data'],
+    subModuleName: SubModuleNames.sampleDataHrKarkuns,
+    matches: (pathname) => isPath(pathname, paths.sampleDataHrKarkunsPath),
+  },
+  {
+    key: 'sample-data-hr-employees',
+    openKeys: ['sample-data'],
+    subModuleName: SubModuleNames.sampleDataHrEmployees,
+    matches: (pathname) => isPath(pathname, paths.sampleDataHrEmployeesPath),
+  },
+  {
+    key: 'sample-data-stores',
+    openKeys: ['sample-data'],
+    subModuleName: SubModuleNames.sampleDataStores,
+    matches: (pathname) => isPath(pathname, paths.sampleDataStoresPath),
+  },
+  {
+    key: 'sample-data-purchasing',
+    openKeys: ['sample-data'],
+    subModuleName: SubModuleNames.sampleDataPurchasing,
+    matches: (pathname) => isPath(pathname, paths.sampleDataPurchasingPath),
+  },
 ];
 
 const resolveMenuFromPath = (pathname: string): MenuRouteMatch | null =>
@@ -190,6 +228,16 @@ const Sidebar = ({ history }: SidebarProps) => {
   const { activeSubModuleName, setActiveSubModuleName } = useActiveModule();
   const [pathname, setPathname] = useState(history.location.pathname);
   const [openKeys, setOpenKeys] = useState<string[]>([]);
+  const { user } = useLoggedInUser();
+  const isSuperAdmin = !!user?.isSuperAdmin;
+  const { data: sampleDataStatus } = useQuery(ADMIN_SAMPLE_DATA_STATUS, {
+    skip: !isSuperAdmin,
+  });
+  const showSampleData = isSuperAdmin && !!sampleDataStatus?.adminSampleDataStatus?.allowed;
+  const items = useMemo(
+    () => (showSampleData ? [...menuItems, sampleDataMenuItem] : menuItems),
+    [showSampleData]
+  );
 
   useEffect(() => {
     const unlisten = history.listen((location) => {
@@ -286,6 +334,22 @@ const Sidebar = ({ history }: SidebarProps) => {
         history.push(paths.jobDefinitionsPath);
         break;
 
+      case 'sample-data-hr-karkuns':
+        history.push(paths.sampleDataHrKarkunsPath);
+        break;
+
+      case 'sample-data-hr-employees':
+        history.push(paths.sampleDataHrEmployeesPath);
+        break;
+
+      case 'sample-data-stores':
+        history.push(paths.sampleDataStoresPath);
+        break;
+
+      case 'sample-data-purchasing':
+        history.push(paths.sampleDataPurchasingPath);
+        break;
+
       default:
         break;
     }
@@ -299,7 +363,7 @@ const Sidebar = ({ history }: SidebarProps) => {
       openKeys={openKeys}
       onOpenChange={handleOpenChange}
       onClick={handleMenuItemSelected}
-      items={menuItems}
+      items={items}
     />
   );
 };

@@ -4,7 +4,7 @@
 #
 # Runtime configuration (set as App Platform component env vars):
 #   ROOT_URL         the mobile server's public URL (matches MOBILE_SERVER_URL)
-#   METEOR_SETTINGS  {"public": {"backendUrl": "...", "rocketChatUrl": "..."}}
+#   METEOR_SETTINGS  {"public": {"backendUrl": "..."}}
 #   MONGO_URL        Meteor's accounts packages expect one
 FROM node:26.15.0-trixie-slim
 EXPOSE 3000

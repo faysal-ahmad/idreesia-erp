@@ -5,11 +5,9 @@ import { Permissions as PermissionConstants } from 'meteor/idreesia-common/const
 import { DataSource } from 'meteor/idreesia-common/constants';
 import { StorePermissionValues } from 'meteor/idreesia-common/constants/stores-permissions';
 import { hasAnyStorePermission } from 'meteor/idreesia-common/server/business-logic/inventory/store-access';
-import { ChatError } from 'meteor/idreesia-common/server/chat';
 import {
   checkUserAccountAvailability,
   clearLoginBlocks,
-  createChatAccount,
   createServiceAccount,
   createUser,
   disableTwoFactor,
@@ -35,7 +33,6 @@ import {
 
 interface UserType {
   _id: string;
-  chatUserId?: string;
   personId?: string;
   username?: string;
   permissions?: string[];
@@ -78,7 +75,6 @@ function requireUser(user: ResolverContext['user']) {
 
 export default {
   UserType: {
-    hasChatAccount: (userType: UserType) => !!userType.chatUserId,
     loginBlockedAddresses: async (userType: UserType) =>
       (await getLoginBlockStatus(userType._id)).blockedAddresses,
     untrustedLoginAddressesBlocked: async (userType: UserType) =>
@@ -209,25 +205,6 @@ export default {
       params: { userId: string; permissions: string[] },
       { user }: ResolverContext
     ) => setUserPermissions(params, requireUser(user), DataSource.ADMIN),
-
-    createChatAccount: async (
-      _obj: unknown,
-      params: { userId: string },
-      { user }: ResolverContext
-    ) => {
-      try {
-        return await createChatAccount(
-          params,
-          requireUser(user),
-          DataSource.ADMIN
-        );
-      } catch (error) {
-        if (error instanceof ChatError) {
-          throw new Error(`Chat: ${error.message}`);
-        }
-        throw error;
-      }
-    },
 
     startTwoFactorSetup: async (
       _obj: unknown,

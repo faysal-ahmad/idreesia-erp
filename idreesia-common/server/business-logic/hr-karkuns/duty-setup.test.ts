@@ -190,6 +190,45 @@ describe('duty locations', () => {
     );
   });
 
+  it('keep coordinates, and a geofence only with them', async () => {
+    await seedDuties();
+    const id = await createDutyLocation(
+      { name: 'Main', dutyId: 'd1', latitude: 31.5, longitude: 74.3, attendanceGeofenceMeters: 100 },
+      user
+    );
+    expect(await DutyLocations.findOneAsync(id)).toMatchObject({
+      latitude: 31.5,
+      longitude: 74.3,
+      attendanceGeofenceMeters: 100,
+    });
+
+    // Clearing the coordinates clears the geofence too.
+    await updateDutyLocation(
+      id,
+      { name: 'Main', dutyId: 'd1', latitude: null, longitude: null, attendanceGeofenceMeters: 100 },
+      user
+    );
+    const cleared = (await DutyLocations.findOneAsync(id)) as Doc;
+    expect(cleared.latitude).toBeUndefined();
+    expect(cleared.longitude).toBeUndefined();
+    expect(cleared.attendanceGeofenceMeters).toBeUndefined();
+  });
+
+  it('refuse an unknown geofence or half a location', async () => {
+    await seedDuties();
+    expect(
+      await errorCode(
+        createDutyLocation(
+          { name: 'X', dutyId: 'd1', latitude: 31.5, longitude: 74.3, attendanceGeofenceMeters: 75 },
+          user
+        )
+      )
+    ).toBe('BAD_USER_INPUT');
+    expect(
+      await errorCode(createDutyLocation({ name: 'X', dutyId: 'd1', latitude: 31.5 }, user))
+    ).toBe('BAD_USER_INPUT');
+  });
+
   it('move to another duty only while nothing refers to them', async () => {
     await seedDuties();
     await raw(DutyLocations, { _id: 'l1', dutyId: 'd1', name: 'Main' });

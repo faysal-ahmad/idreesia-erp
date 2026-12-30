@@ -9,11 +9,26 @@ const CREATE_DUTY_LOCATION: TypedDocumentNode<
   CreateDutyLocationMutation,
   CreateDutyLocationMutationVariables
 > = gql`
-  mutation createDutyLocation($name: String!, $dutyId: String!) {
-    createDutyLocation(name: $name, dutyId: $dutyId) {
+  mutation createDutyLocation(
+    $name: String!
+    $dutyId: String!
+    $latitude: Float
+    $longitude: Float
+    $attendanceGeofenceMeters: Int
+  ) {
+    createDutyLocation(
+      name: $name
+      dutyId: $dutyId
+      latitude: $latitude
+      longitude: $longitude
+      attendanceGeofenceMeters: $attendanceGeofenceMeters
+    ) {
       _id
       name
       dutyId
+      latitude
+      longitude
+      attendanceGeofenceMeters
     }
   }
 `;

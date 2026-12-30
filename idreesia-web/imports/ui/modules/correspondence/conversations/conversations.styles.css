@@ -1,0 +1,318 @@
+/*
+ * A conversation: header and timeline on the left, the person and
+ * their other conversations on the right. Uses the shared
+ * chrome tokens from docs/ui-design-guidelines.
+ */
+
+.correspondence-conversation-page {
+  display: flex;
+  /* Fill Layout.Content exactly, so the page never scrolls: only the timeline
+     and the list of other conversations do. */
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 420px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.correspondence-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.correspondence-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #f3f4f6;
+  border-bottom: 1px solid #d0d5dd;
+}
+
+.correspondence-header-title {
+  flex: 1 1 0;
+  min-width: 220px;
+  color: #344054;
+}
+
+.correspondence-timeline {
+  /* From 0, so that a long timeline scrolls instead of making the page longer. */
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+  background: #f9fafb;
+}
+
+/* ------------------------------------------------------------ Timeline */
+
+.correspondence-day {
+  text-align: center;
+  font-size: 12px;
+  color: #98a2b3;
+  margin: 12px 0;
+}
+
+.correspondence-action {
+  text-align: center;
+  font-size: 12px;
+  color: #667085;
+  margin: 10px 0;
+}
+
+.correspondence-note {
+  display: inline-block;
+  max-width: 70%;
+  margin-top: 4px;
+  padding: 6px 12px;
+  border: 1px solid #f0dca0;
+  border-radius: 8px;
+  background: #fffbeb;
+  color: #344054;
+  font-size: 14px;
+}
+
+.correspondence-message-row {
+  display: flex;
+  justify-content: flex-start;
+  margin: 8px 0;
+}
+
+.correspondence-message-row-sent {
+  justify-content: flex-end;
+}
+
+.correspondence-message {
+  max-width: 70%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #d0d5dd;
+  background: #fff;
+}
+
+.correspondence-message-row-sent .correspondence-message {
+  background: #e6f0ff;
+  border-color: #b8d0f5;
+}
+
+.correspondence-message-meta {
+  font-size: 11px;
+  color: #667085;
+  margin-top: 4px;
+}
+
+/* The questionnaire a message has the answers to */
+.correspondence-message-title {
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: #667085;
+  text-align: start;
+}
+
+.correspondence-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  /* With dir="auto", Urdu starts at the right and English at the left. */
+  text-align: start;
+}
+
+.correspondence-urdu {
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Naskh Arabic', serif;
+  font-size: 16px;
+  line-height: 2.1;
+}
+
+.correspondence-response {
+  max-width: 70%;
+  margin: 6px auto 0;
+  padding: 8px 12px;
+  border: 1px solid #a6d8b8;
+  border-radius: 8px;
+  background: #ecfdf3;
+  color: #344054;
+  font-size: 14px;
+}
+
+/* A response, written in the Markdown editor (see MarkdownText) */
+.correspondence-markdown {
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.correspondence-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.correspondence-markdown p,
+.correspondence-markdown blockquote,
+.correspondence-markdown pre {
+  margin: 0 0 8px;
+}
+
+.correspondence-markdown ul,
+.correspondence-markdown ol {
+  margin: 0 0 8px;
+  padding-inline-start: 24px;
+}
+
+.correspondence-markdown h1,
+.correspondence-markdown h2,
+.correspondence-markdown h3,
+.correspondence-markdown h4 {
+  margin: 0 0 8px;
+  color: #101828;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.correspondence-markdown .correspondence-urdu:is(h1, h2, h3, h4) {
+  font-size: 18px;
+}
+
+.correspondence-markdown blockquote {
+  padding: 2px 12px;
+  border-inline-start: 3px solid #a6d8b8;
+}
+
+.correspondence-markdown pre {
+  white-space: pre-wrap;
+}
+
+.correspondence-markdown table {
+  margin: 0 0 8px;
+  border-collapse: collapse;
+}
+
+.correspondence-markdown th,
+.correspondence-markdown td {
+  padding: 4px 10px;
+  border: 1px solid #a6d8b8;
+  text-align: start;
+  vertical-align: top;
+}
+
+/* The start of a library response, below its name in the picker */
+.correspondence-excerpt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In a dialog a long response scrolls in its box, under the toolbar. */
+.correspondence-response-editor .mdxeditor {
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+/* ---------------------------------------------------------- Side panel */
+
+.correspondence-side {
+  flex: 0 0 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #d0d5dd;
+}
+
+.correspondence-panel {
+  padding: 12px 16px;
+  border-bottom: 1px solid #d0d5dd;
+}
+
+.correspondence-panel h4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #344054;
+}
+
+/* Many files scroll, so that the other conversations stay in view. */
+.correspondence-files {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.correspondence-file {
+  display: flex;
+  align-items: flex-start;
+  padding: 4px 0;
+}
+
+.correspondence-file-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.correspondence-file-name .ant-btn {
+  height: auto;
+  padding: 0;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.correspondence-other {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 0;
+}
+
+.correspondence-other-items {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.correspondence-other-item {
+  padding: 8px 0;
+  border-bottom: 1px solid #cfd4dc;
+}
+
+.correspondence-other-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.correspondence-meta {
+  font-size: 12px;
+  color: #667085;
+}
+
+/* A profile questionnaire of a person, in line with their details */
+.correspondence-profile-link {
+  max-width: 100%;
+  padding: 0;
+  white-space: normal;
+  text-align: start;
+}
+
+@media (max-width: 900px) {
+  .correspondence-conversation-page {
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+
+  .correspondence-timeline,
+  .correspondence-other {
+    flex: 0 0 auto;
+  }
+
+  .correspondence-side {
+    flex: 0 0 auto;
+    border-left: 0;
+    border-top: 1px solid #d0d5dd;
+  }
+}

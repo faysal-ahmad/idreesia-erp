@@ -15,6 +15,7 @@ const UPDATE_USER: TypedDocumentNode<
     $email: String
     $displayName: String
     $locked: Boolean
+    $appEnvironment: String
   ) {
     updateUser(
       userId: $userId
@@ -22,13 +23,14 @@ const UPDATE_USER: TypedDocumentNode<
       email: $email
       displayName: $displayName
       locked: $locked
+      appEnvironment: $appEnvironment
     ) {
       _id
       username
       email
       displayName
       locked
-      hasChatAccount
+      appEnvironment
       personId
       karkun {
         _id

@@ -24,7 +24,6 @@ declare namespace Meteor {
   interface Settings {
     public?: {
       backendUrl?: string;
-      rocketChatUrl?: string;
       [key: string]: unknown;
     };
     private?: {
@@ -177,6 +176,14 @@ declare module 'meteor/mongo' {
       [key: string]: unknown;
     }
 
+    interface RawFindCursor<TDocument> {
+      collation(options: { locale: string; strength?: number }): RawFindCursor<TDocument>;
+      skip(count: number): RawFindCursor<TDocument>;
+      toArray(): Promise<TDocument[]>;
+      sort(sort: unknown): RawFindCursor<TDocument>;
+      limit(count: number): RawFindCursor<TDocument>;
+    }
+
     interface RawCollection<TDocument> {
       collectionName: string;
       aggregate<TResult = TDocument>(
@@ -187,7 +194,14 @@ declare module 'meteor/mongo' {
       };
       createIndex(keys: unknown, options?: unknown): Promise<string>;
       dropIndex(indexName: string): Promise<unknown>;
-      indexes(): Promise<Array<{ name?: string; key: Record<string, unknown>; unique?: boolean }>>;
+      indexes(): Promise<
+        Array<{
+          name?: string;
+          key: Record<string, unknown>;
+          unique?: boolean;
+          partialFilterExpression?: Record<string, unknown>;
+        }>
+      >;
       // Atlas Search / Vector Search index management. Distinct from createIndex above: these are
       // served by mongot, and are only available on Atlas (or the atlas-local image). Listing goes
       // through aggregate([{ $listSearchIndexes: {} }]) rather than a dedicated method.
@@ -207,10 +221,18 @@ declare module 'meteor/mongo' {
       find(
         filter: unknown,
         options?: unknown
-      ): {
-        toArray(): Promise<TDocument[]>;
-      };
+      ): RawFindCursor<TDocument>;
       countDocuments(filter?: unknown): Promise<number>;
+      insertOne(document: unknown, options?: unknown): Promise<{ insertedId: unknown }>;
+      insertMany(
+        documents: readonly unknown[],
+        options?: unknown
+      ): Promise<{ insertedCount: number }>;
+      updateOne(
+        filter: unknown,
+        update: unknown,
+        options?: unknown
+      ): Promise<{ matchedCount: number; modifiedCount: number }>;
       findOneAndUpdate(
         filter: unknown,
         update: unknown,
@@ -253,6 +275,7 @@ declare module 'meteor/mongo' {
       removeAsync(selector: unknown): Promise<number>;
       rawCollection(): RawCollection<TDocument>;
       rawDatabase(): {
+        listCollections(filter?: { name?: string }): { hasNext(): Promise<boolean> };
         dropCollection(
           name: string,
           callback?: (error?: Error | null) => void

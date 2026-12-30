@@ -91,4 +91,13 @@ export default class SubModulePaths {
   static duplicatePersonEditFormPath(personId = ':personId') {
     return `${SubModulePaths.duplicatePeoplePath}/${personId}`;
   }
+
+  // *************************************************************************************
+  // Sample Data Routes (super-admins, never in production)
+  // *************************************************************************************
+  static sampleDataPath = `${ModulePaths.admin}/sample-data`;
+  static sampleDataHrKarkunsPath = `${SubModulePaths.sampleDataPath}/hr-karkuns`;
+  static sampleDataHrEmployeesPath = `${SubModulePaths.sampleDataPath}/hr-employees`;
+  static sampleDataStoresPath = `${SubModulePaths.sampleDataPath}/stores`;
+  static sampleDataPurchasingPath = `${SubModulePaths.sampleDataPath}/purchasing`;
 }

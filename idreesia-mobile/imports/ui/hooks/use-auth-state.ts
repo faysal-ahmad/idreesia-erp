@@ -1,7 +1,7 @@
 import { useTracker } from 'meteor/react-meteor-data';
 import type { DDPStatus } from 'meteor/ddp-client';
 
-import { backendAccounts, backendConnection } from '/imports/startup/backend';
+import { getBackendAccounts, getBackendConnection } from '/imports/startup/backend';
 
 export interface AuthState {
   userId: string | null;
@@ -13,6 +13,9 @@ export interface AuthState {
 /** Reactive auth and connection state of the backend DDP connection. */
 export const useAuthState = (): AuthState =>
   useTracker(() => {
+    // Re-runs when the app switches environment (backend.ts).
+    const backendAccounts = getBackendAccounts();
+    const backendConnection = getBackendConnection();
     if (!backendAccounts || !backendConnection) {
       return { userId: null, loggingIn: false, connected: false, status: null };
     }

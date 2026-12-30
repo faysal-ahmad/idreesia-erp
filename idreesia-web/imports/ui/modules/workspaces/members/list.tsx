@@ -4,10 +4,7 @@ import { useQuery } from '@apollo/client/react';
 import { Button, Empty, Flex, Space, Spin, Tabs } from 'antd';
 import { PlusCircleOutlined, SyncOutlined } from '@ant-design/icons';
 
-import {
-  CommitteeFeatureKeys,
-  CommitteeMemberRoles,
-} from 'meteor/idreesia-common/constants/organization';
+import { CommitteeMemberRoles } from 'meteor/idreesia-common/constants/organization';
 
 import AddMemberDrawer from './add-member-drawer';
 import MembersTable, { type Member } from './members-table';
@@ -54,9 +51,6 @@ const List = () => {
   }
 
   const canManageMembers = !!committee.canManageMembers;
-  const discussionsEnabled = !!committee.features?.includes(
-    CommitteeFeatureKeys.DISCUSSIONS
-  );
   const members = (committee.members ?? []).filter(
     (member): member is Member => member != null && member.karkunId != null
   );
@@ -67,7 +61,6 @@ const List = () => {
   const common = {
     committeeId: committeeId!,
     canManageMembers,
-    discussionsEnabled,
     refetch: () => {
       refetch();
     },
@@ -131,7 +124,6 @@ const List = () => {
             <MembersTable
               {...common}
               members={withRole(CommitteeMemberRoles.GUEST)}
-              hideDiscussionAccess
               allowRemove
               emptyText="No guests yet"
               note="Guests can be added to Projects and Meetings and will have access to those specific projects/meetings only. They cannot see any other data in the committee."
@@ -149,7 +141,6 @@ const List = () => {
                 CommitteeMemberRoles.OBSERVER,
                 CommitteeMemberRoles.INHERITED_OBSERVER
               )}
-              hideDiscussionAccess
               allowRemove={false}
               emptyText="No observers yet"
               note="Observer users have read-only access to all data in the committee."

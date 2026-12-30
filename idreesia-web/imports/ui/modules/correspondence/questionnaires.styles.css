@@ -1,0 +1,234 @@
+/*
+ * Correspondence: the page for logging a call, the questions agents
+ * answer, and the designer of those questions. Uses the shared chrome tokens
+ * from docs/ui-design-guidelines, and builds on conversations.styles.css.
+ */
+
+/* ------------------------------------------------------- Logging a call */
+
+.correspondence-new {
+  max-width: 960px;
+}
+
+.correspondence-new > .ant-steps {
+  margin-bottom: 20px;
+}
+
+.correspondence-new-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.correspondence-new-people .correspondence-panel {
+  flex: 0 1 360px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+}
+
+.correspondence-people-heading {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: #344054;
+}
+
+.correspondence-person-form {
+  max-width: 600px;
+}
+
+.correspondence-step-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.correspondence-dictation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+/* The words being recognised. Keeps its height, so that the page doesn't jump. */
+.correspondence-dictation-partial {
+  min-height: 34px;
+  margin: 24px 0 12px;
+  color: #667085;
+}
+
+.correspondence-letter-details {
+  max-width: 600px;
+}
+
+.correspondence-new-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #d0d5dd;
+}
+
+/* Cancel stays on the right when it is the only button. */
+.correspondence-new-footer > :only-child {
+  margin-inline-start: auto;
+}
+
+/* The shared mobile and CNIC inputs are plain inputs, without antd's look. */
+.correspondence-number-fields input:not(.ant-input) {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 4px 11px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+}
+
+.correspondence-number-fields input:not(.ant-input):focus {
+  border-color: #1677ff;
+  outline: 0;
+  box-shadow: 0 0 0 2px rgba(5, 145, 255, 0.1);
+}
+
+.correspondence-number-fields input:not(.ant-input)::placeholder {
+  color: rgba(0, 0, 0, 0.25);
+}
+
+/* ----------------------------------------------------------- Questions */
+
+.correspondence-question {
+  padding: 12px 0;
+  border-bottom: 1px solid #eaecf0;
+}
+
+.correspondence-question:last-child {
+  border-bottom: 0;
+}
+
+.correspondence-question-follow-up {
+  padding-inline-start: 16px;
+  border-inline-start: 3px solid #b8d0f5;
+}
+
+.correspondence-question-text {
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: #344054;
+  text-align: start;
+}
+
+.correspondence-question-help {
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: #667085;
+  text-align: start;
+  white-space: pre-wrap;
+}
+
+.correspondence-question-missing,
+.correspondence-required {
+  color: #d92d20;
+}
+
+.correspondence-questionnaire {
+  margin-bottom: 16px;
+}
+
+.correspondence-questionnaire > h3 {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 15px;
+  color: #344054;
+  text-align: start;
+  background: #f3f4f6;
+  border-radius: 6px;
+}
+
+.correspondence-earlier-answers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+/* The questionnaires of an issue category */
+.correspondence-questionnaire-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.correspondence-questionnaire-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ Designer */
+
+.correspondence-designer {
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.correspondence-designer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #f3f4f6;
+  border-bottom: 1px solid #d0d5dd;
+}
+
+.correspondence-designer-body {
+  display: flex;
+  min-height: 420px;
+}
+
+.correspondence-designer-outline {
+  flex: 1 1 50%;
+  min-width: 0;
+  padding: 16px;
+}
+
+.correspondence-designer-editor {
+  flex: 1 1 50%;
+  min-width: 0;
+  padding: 16px;
+  border-left: 1px solid #d0d5dd;
+}
+
+.correspondence-outline-item {
+  overflow-wrap: anywhere;
+}
+
+.correspondence-outline-problem {
+  margin-inline-start: 6px;
+  color: #dc6803;
+}
+
+@media (max-width: 900px) {
+  .correspondence-designer-body {
+    flex-direction: column;
+  }
+
+  .correspondence-designer-editor {
+    border-left: 0;
+    border-top: 1px solid #d0d5dd;
+  }
+}
+
+/* The profile questionnaires of an issue category */
+.correspondence-category-heading {
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #344054;
+}

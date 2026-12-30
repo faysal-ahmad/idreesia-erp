@@ -8,10 +8,10 @@ export {
 } from './committee-create';
 export { moveCommittee } from './committee-location';
 export {
-  getCommitteeChatGroupId,
+  getCommitteeDiscussionMembers,
   getCommitteeDiscussionsWorkspaceId,
-  getCommitteeDiscussionChatUserIds,
-  setCommitteeMemberDiscussionAccess,
+  getMyDiscussionUnreadCounts,
+  markCommitteeDiscussionRead,
 } from './discussions';
 export {
   getCommitteeMemberAccess,

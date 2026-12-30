@@ -35,6 +35,8 @@ import type {
   MobileHrPagedWriteOffsQueryVariables,
   MobileHrPendingDocumentCountsQuery,
   MobileHrPendingDocumentCountsQueryVariables,
+  MobileHrPersonLoanSummaryQuery,
+  MobileHrPersonLoanSummaryQueryVariables,
   MobileHrRejectLeaveRequestMutation,
   MobileHrRejectLeaveRequestMutationVariables,
   MobileHrRejectLoanMutation,
@@ -205,6 +207,20 @@ export const MOBILE_HR_LOAN: TypedDocumentNode<MobileHrLoanQuery, MobileHrLoanQu
     }
   }
   ${PERSON_SUMMARY}
+`;
+
+/** What an employee already owes on active loans, for the approver. */
+export const MOBILE_HR_PERSON_LOAN_SUMMARY: TypedDocumentNode<
+  MobileHrPersonLoanSummaryQuery,
+  MobileHrPersonLoanSummaryQueryVariables
+> = gql`
+  query mobileHrPersonLoanSummary($personId: String!) {
+    hrPersonLoanSummary(personId: $personId) {
+      personId
+      outstanding
+      activeLoans
+    }
+  }
 `;
 
 export const MOBILE_HR_APPROVE_LOAN: TypedDocumentNode<

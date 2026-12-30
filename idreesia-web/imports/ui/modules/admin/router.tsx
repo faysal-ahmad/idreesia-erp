@@ -24,6 +24,12 @@ import {
 import { MehfilTemplatesList } from './mehfil-templates';
 import { FacialRecognitionSettings } from './facial-recognition';
 import { AiSettingsPage } from './ai-settings';
+import {
+  HrEmployeesSampleDataPage,
+  HrKarkunsSampleDataPage,
+  PurchasingSampleDataPage,
+  StoresSampleDataPage,
+} from './sample-data';
 
 const Router = () => (
   <Switch>
@@ -84,6 +90,11 @@ const Router = () => (
       component={DuplicatePersonEditForm}
     />
     <Route path={paths.duplicatePeoplePath} component={DuplicatePeopleList} />
+
+    <Route path={paths.sampleDataHrKarkunsPath} component={HrKarkunsSampleDataPage} />
+    <Route path={paths.sampleDataHrEmployeesPath} component={HrEmployeesSampleDataPage} />
+    <Route path={paths.sampleDataStoresPath} component={StoresSampleDataPage} />
+    <Route path={paths.sampleDataPurchasingPath} component={PurchasingSampleDataPage} />
   </Switch>
 );
 

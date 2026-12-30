@@ -5,6 +5,7 @@ import { TwoFactorErrorCode } from 'meteor/idreesia-common/constants';
 import {
   ACCOUNT_LOCKED_MESSAGE,
   passwordLogin,
+  refusedEnvironment,
   type LoginCandidate,
   type LoginDeps,
 } from './password-login';
@@ -92,6 +93,35 @@ describe('passwordLogin', () => {
     expect(await passwordLogin({ username: 'a', password: 'p' }, wrong)).toMatchObject({ status: 401 });
   });
 
+  it('refuses an account for another environment after the password, naming it', async () => {
+    const reviewer = { ...baseUser, appEnvironment: 'staging' };
+    const env = process.env.ENVIRONMENT;
+    try {
+      process.env.ENVIRONMENT = 'production';
+      const right = makeDeps(reviewer);
+      expect(await passwordLogin({ username: 'a', password: 'p' }, right)).toEqual({
+        status: 403,
+        body: {
+          error: 'This account can only sign in to the staging environment.',
+          environment: 'staging',
+        },
+      });
+      expect(right.issueToken).not.toHaveBeenCalled();
+
+      const wrong = makeDeps(reviewer, {
+        checkPassword: vi.fn(async () => ({ userId: 'u1', error: 1 })),
+      });
+      expect(await passwordLogin({ username: 'a', password: 'p' }, wrong)).toMatchObject({ status: 401 });
+
+      process.env.ENVIRONMENT = 'staging';
+      expect(
+        await passwordLogin({ username: 'a', password: 'p' }, makeDeps(reviewer))
+      ).toMatchObject({ status: 200 });
+    } finally {
+      process.env.ENVIRONMENT = env;
+    }
+  });
+
   it('a locked account never gets two-factor consumed or a token', async () => {
     const deps = makeDeps({ ...twoFactorUser, locked: true });
     await passwordLogin({ username: 'a', password: 'p', code: '123456' }, deps);
@@ -133,5 +163,16 @@ describe('passwordLogin', () => {
     const deps = makeDeps(baseUser);
     expect((await passwordLogin({ username: 'a', password: 'p' }, deps)).status).toBe(200);
     expect(deps.consumeTwoFactorCode).not.toHaveBeenCalled();
+  });
+});
+
+describe('refusedEnvironment', () => {
+  it('names the account\'s environment only when this server has another one', () => {
+    expect(refusedEnvironment({ appEnvironment: 'staging' }, 'production')).toBe('staging');
+    expect(refusedEnvironment({ appEnvironment: 'staging' }, undefined)).toBe('staging');
+    expect(refusedEnvironment({ appEnvironment: 'staging' }, 'staging')).toBeNull();
+    for (const user of [{}, { appEnvironment: null }, { appEnvironment: '' }, null, undefined]) {
+      expect(refusedEnvironment(user, 'production')).toBeNull();
+    }
   });
 });

@@ -66,7 +66,7 @@ It contains **no methods**: no create/update/search/validation and no helpers. T
 - create/update/delete flows that stamp `createdBy`/`updatedBy`, write audit or security logs, or touch more than one collection
 - **search query building**: turning a filter into an aggregation pipeline or selector, plus paging and counting
 - mapping a document to the shape callers get (e.g. `mapUser`)
-- calls to other systems (chat, object storage, security server)
+- calls to other systems (object storage, security server)
 - CSV import, merging and recalculation jobs
 
 **Not business logic.** A plain read such as `Collection.findOneAsync(id)` or `Collection.find({ ... }).fetchAsync()` may run directly in a resolver. Don't wrap a single find in a business-logic function.
@@ -118,7 +118,7 @@ Any operation that writes more than one collection, or more than one document th
 - **Nesting joins.** A wrapped function called from another one runs in the caller's transaction, so composites (e.g. the committee actions in `admin/committee/`) are atomic as a whole.
 - **Effects outside the database** can't be rolled back, and the driver may run the function more than once on transient errors:
   - Deleting files, notifications, and anything else that must only happen once the change is kept: `afterCommit(fn)`. The module notifiers and the `deleteFilesAfterCommit` / `removeAttachments` helpers already do this.
-  - Creating something outside (storing a file, a chat group, a chat membership): do it inside the transaction, then register its undo with `onRollback(fn)`. The chat helpers in `business-logic/rocket-chat/chat-group-changes.ts` do this for chat groups.
+  - Creating something outside (storing a file): do it inside the transaction, then register its undo with `onRollback(fn)`.
 - **Don't catch a database error inside a transaction and carry on.** The server has already aborted the transaction, so later writes fail. Catching and rethrowing (e.g. a duplicate key turned into `CONFLICT`) is fine.
 - **Don't create indexes inside a transaction.** Create them first, as the duty planning functions do with `ensureDutyPlanIndexes()`.
 - **Keep transactions short.** A transaction is aborted after 60 seconds. Long jobs and best-effort loops (backfills, imports where each row stands alone) use one transaction per item, or none.
@@ -227,8 +227,7 @@ Don't add endpoints in the older ad-hoc style of `setup-rest-endpoints.ts`.
 
 ## 8. Naming
 
-- Call the Rocket.Chat integration **chat** in identifiers (`createChatUser`, `chatUserId`). Never write `rocketChat` or `RocketChat`.
-- The committee group-conversation feature is **discussions**. Rocket.Chat entities keep their Rocket.Chat names (`chatGroupId`).
+- The committee group-conversation feature is **discussions**, never "chat" or "group chat".
 - Name a business-logic function so it makes sense without its module, e.g. `setUserGroupPermissions`, not `setPermissions`.
 
 ---
@@ -269,4 +268,4 @@ Don't add endpoints in the older ad-hoc style of `setup-rest-endpoints.ts`.
 - New files stored in the `Attachments` collection.
 - Collections importing other collections or business logic.
 - Writing several collections, or a record and its counter, outside `runInTransaction`.
-- Deleting files, sending notifications or archiving chat inside a transaction without `afterCommit` (or creating them without `onRollback`).
+- Deleting files, or sending notifications, inside a transaction without `afterCommit` (or storing files without `onRollback`).

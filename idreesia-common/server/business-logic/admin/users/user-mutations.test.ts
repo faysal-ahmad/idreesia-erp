@@ -1,13 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SecurityOperationType } from 'meteor/idreesia-common/constants/audit';
-import { createChatUser } from 'meteor/idreesia-common/server/chat';
 import { Users } from 'meteor/idreesia-common/server/collections/admin';
 import { SecurityLogs } from 'meteor/idreesia-common/server/collections/common';
 
 import {
   checkUserAccountAvailability,
-  createChatAccount,
   createServiceAccount,
   createUser,
   recordUserLogin,
@@ -16,11 +14,7 @@ import {
   updateUser,
 } from './user-mutations';
 
-vi.mock('meteor/idreesia-common/server/chat', () => ({
-  createChatUser: vi.fn(),
-}));
 
-const createChat = createChatUser as unknown as ReturnType<typeof vi.fn>;
 
 const caller = { _id: 'admin' };
 
@@ -38,7 +32,6 @@ const accounts = {
 
 beforeEach(() => {
   counter = 0;
-  createChat.mockReset().mockResolvedValue('chat-1');
   accounts.createUserAsync.mockReset().mockImplementation(
     async (options: { username?: string; email?: string }) => {
       counter += 1;
@@ -275,6 +268,35 @@ describe('updateUser', () => {
     ).rejects.toThrow('last super admin');
   });
 
+  it('sets and clears the app environment, and leaves it alone when not given', async () => {
+    await insertUser();
+    const updated = await updateUser(
+      { userId: 'target', appEnvironment: 'staging' },
+      caller,
+      'test'
+    );
+    expect(updated.appEnvironment).toBe('staging');
+
+    await updateUser({ userId: 'target', displayName: 'X' }, caller, 'test');
+    expect((await Users.findOneAsync('target'))?.appEnvironment).toBe('staging');
+
+    const cleared = await updateUser(
+      { userId: 'target', appEnvironment: null },
+      caller,
+      'test'
+    );
+    expect(cleared.appEnvironment).toBeNull();
+    expect((await Users.findOneAsync('target'))?.appEnvironment).toBeUndefined();
+  });
+
+  it('refuses an unknown app environment', async () => {
+    await insertUser();
+    await expect(
+      updateUser({ userId: 'target', appEnvironment: 'qa' }, caller, 'test')
+    ).rejects.toThrow('Unknown app environment');
+    expect((await Users.findOneAsync('target'))?.appEnvironment).toBeUndefined();
+  });
+
   it('rolls everything back when a later write fails', async () => {
     await insertUser();
     // The lock log is written first; the user update that follows fails.
@@ -399,65 +421,6 @@ describe('setUserPermissions', () => {
       setUserPermissions({ userId: 'target', permissions: ['b'] }, caller, 'test')
     ).rejects.toThrow('boom');
     expect((await Users.findOneAsync('target'))?.permissions).toEqual(['a']);
-  });
-});
-
-describe('createChatAccount', () => {
-  it('creates the chat account from the user name, display name and email', async () => {
-    await Users.insertAsync({
-      _id: 'target',
-      username: ' ali ',
-      profile: { name: ' Ali Khan ' },
-      emails: [{ address: 'a@b.c' }],
-    });
-    const updated = await createChatAccount({ userId: 'target' }, caller, 'test');
-
-    expect(createChat).toHaveBeenCalledWith({
-      username: 'ali',
-      name: 'Ali Khan',
-      email: 'a@b.c',
-    });
-    expect(updated.chatUserId).toBe('chat-1');
-    expect(await logTypes('target')).toEqual([
-      SecurityOperationType.CHAT_ACCOUNT_CREATED,
-    ]);
-  });
-
-  it('refuses an unknown user, an existing chat account, or missing names', async () => {
-    await expect(
-      createChatAccount({ userId: 'nobody' }, caller, 'test')
-    ).rejects.toThrow('User not found.');
-
-    await Users.insertAsync({
-      _id: 'has-chat',
-      username: 'a',
-      profile: { name: 'A' },
-      chatUserId: 'c',
-    });
-    await expect(
-      createChatAccount({ userId: 'has-chat' }, caller, 'test')
-    ).rejects.toThrow('already has a chat account');
-
-    await Users.insertAsync({ _id: 'no-name', username: 'b' });
-    await expect(
-      createChatAccount({ userId: 'no-name' }, caller, 'test')
-    ).rejects.toThrow('user name and display name are required');
-    expect(createChat).not.toHaveBeenCalled();
-  });
-
-  it('does not link the chat account when the security log cannot be written', async () => {
-    await Users.insertAsync({
-      _id: 'target',
-      username: 'a',
-      profile: { name: 'A' },
-    });
-    vi.spyOn(SecurityLogs, 'insertAsync').mockRejectedValueOnce(
-      new Error('boom')
-    );
-    await expect(
-      createChatAccount({ userId: 'target' }, caller, 'test')
-    ).rejects.toThrow('boom');
-    expect((await Users.findOneAsync('target'))?.chatUserId).toBeUndefined();
   });
 });
 

@@ -20,6 +20,9 @@ export const StorageFolders = {
   // Meetings module (business-logic/meetings) - one object per attachment:
   // <folder>/<workspaceId>/<meetingId>/<attachmentId>.<ext>
   MeetingAttachments: 'meeting-attachments',
+  // Discussions module (business-logic/discussions) - private, one object per
+  // file sent in a message: <folder>/<workspaceId>/<fileId>.<ext>
+  DiscussionFiles: 'discussion-files',
   // Purchasing module (business-logic/purchasing) - one object per attachment:
   // <folder>/<ownerType>/<ownerId>/<attachmentId>.<ext>
   PurchasingAttachments: 'purchasing-attachments',
@@ -38,4 +41,8 @@ export const StorageFolders = {
   // evidence and the like. Private, one object per file:
   // <folder>/<ownerType>/<ownerId>/<fileId>.<ext>
   SecurityFiles: 'security-files',
+  // Correspondence - files kept with letters, such as scans
+  // (business-logic/correspondence/files). Private, one object per file:
+  // <folder>/<conversationId>/<fileId>.<ext>
+  CorrespondenceFiles: 'correspondence-files',
 } as const;

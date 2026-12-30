@@ -16,9 +16,6 @@ type UserType {
   # Whether the user holds a permission on at least one store (Stores module).
   hasStoreAccess: Boolean
   groups: [String]
-  hasChatAccount: Boolean
-  # The user's id on the chat server, once a chat account is created.
-  chatUserId: String
   twoFactorEnabled: Boolean
   isSuperAdmin: Boolean
   # A non-human account (an integration); it can never log in.
@@ -33,6 +30,9 @@ type UserType {
   karkun: PersonType
   # A current employee (HR - Employees): opens My Employment Info on mobile.
   isCurrentEmployee: Boolean
+  # The environment the mobile app switches this user to after login, e.g.
+  # 'staging' for an app-store reviewer. Null: production.
+  appEnvironment: String
 }
 
 type TwoFactorSetupType {
@@ -104,6 +104,8 @@ extend type Mutation {
     email: String
     displayName: String
     locked: Boolean
+    # Not given: unchanged. Null or empty: production.
+    appEnvironment: String
   ): UserType @checkPermissions(permissions: [ADMIN_MANAGE_USERS_AND_GROUPS])
 
   # Sets a new password for the user. Only a super-admin may call it.
@@ -119,10 +121,6 @@ extend type Mutation {
   setPermissions(
     userId: String!
     permissions: [String]!
-  ): UserType @checkPermissions(permissions: [ADMIN_MANAGE_USERS_AND_GROUPS])
-
-  createChatAccount(
-    userId: String!
   ): UserType @checkPermissions(permissions: [ADMIN_MANAGE_USERS_AND_GROUPS])
 
   # Two-factor authentication for the logged-in user's own account.

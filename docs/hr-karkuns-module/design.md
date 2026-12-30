@@ -133,7 +133,7 @@ Collections (`collections/hr/`, schemas in `schemas/hr/`):
 |---|---|
 | `hr-duties` | `name`, `urduName`, `isMehfilDuty`, `description`, `requirements[]` (QMS) |
 | `hr-duty-shifts` | `dutyId`, `name`, `urduName`, `startTime`, `endTime` (timestamps; only the Karachi time of day matters) |
-| `hr-duty-locations` | `dutyId`, `name` |
+| `hr-duty-locations` | `dutyId`, `name`, `latitude`, `longitude`, `attendanceGeofenceMeters` (50, 100 or 200; only with coordinates) |
 | `hr-teams` | `dutyId`, `name`, `description`, `members[{karkunId, isCoordinator?, daysOfWeek?}]` (`daysOfWeek` missing means every day; when present at least one of `Sat`…`Fri`) |
 
 - **Mehfil duties** (`isMehfilDuty: true`) share `hr-duties` but are not used here: `allMSDuties` lists only non-mehfil duties, the Duties & Shifts page creates `isMehfilDuty: false`, and shifts, locations, planning, teams, QMS requirements, document assignments, induction templates and audits refuse mehfil duties. `createDuty` itself still accepts `isMehfilDuty: true` (see [Known limitations](#known-limitations)).
@@ -141,6 +141,7 @@ Collections (`collections/hr/`, schemas in `schemas/hr/`):
 - **API** (`graphql-api/hr-karkuns/duty/`, `duty-shift/`, `duty-location/`, `team/`): reads (`allMSDuties`, `allDutyShifts`, `allDutyLocations`, `allTeams`) need view or manage karkuns, or view or manage setup data; `allMSDuties`, `allDutyShifts` and `allDutyLocations` also accept `HR_KARKUNS_VIEW_TIME_ATTENDANCE`, because the roster's and attendance report's pickers use them; `allMSDuties` and `allTeams` also accept the karkun QMS permissions (view QMS, manage QMS, approve documents), because the QMS pages' duty and team pickers use them; every mutation needs `HR_MANAGE_KARKUNS_SETUP_DATA`.
 - **Duty setup logic** (`business-logic/hr-karkuns/duty-setup.ts`). `createDuty` and `updateDuty` still write to the collection in the resolver; everything else goes through business logic:
   - `createDutyShift` / `createDutyLocation` need an existing non-mehfil duty ("Please select a valid duty.").
+  - `createDutyLocation` / `updateDutyLocation` take optional `latitude`, `longitude` (both or neither) and `attendanceGeofenceMeters` (one of `ATTENDANCE_GEOFENCE_METERS`); a geofence without coordinates is dropped, and clearing the coordinates clears the geofence.
   - `updateDutyShift` / `updateDutyLocation` with a different `dutyId` need an existing non-mehfil duty, and are refused (`CONFLICT`) while anything refers to the shift or location (the uses below).
   - **Deleting** is refused with `CONFLICT`, naming what is in the way, while anything refers to the record. These are history checks, not "planned from today" checks: a shift or location that was ever planned can't be deleted.
 

@@ -186,39 +186,40 @@ const LoanWriteOffView = ({ match, history }: Props) => {
     {
       key: 'loan',
       label: 'Loan',
+      className: 'visitor-form-section-flush',
       children: loan ? (
         <>
-          <Descriptions
-            column={1}
-            size="small"
-            labelStyle={{ width: 180 }}
-            items={[
-              {
-                key: 'loan',
-                label: 'Loan',
-                children: (
-                  <Link to={paths.loanPath(loan._id as string)}>
-                    {LoanTypeNames[loan.loanType as LoanTypeValue] ?? loan.loanType} of{' '}
-                    {formatAmount(loan.amount)}
-                  </Link>
-                ),
-              },
-              { key: 'outstanding', label: 'Owed Now', children: formatAmount(owedNow) },
-              {
-                key: 'status',
-                label: 'Loan Status',
-                children: (
-                  <Tag color={LOAN_STATUS_COLORS[loan.status as LoanStatusValue]}>
-                    {LoanStatusNames[loan.status as LoanStatusValue] ?? loan.status}
-                  </Tag>
-                ),
-              },
-              { key: 'reason', label: 'Loan Reason', children: loan.reason || '-' },
-            ]}
-          />
-          <div style={{ marginTop: 12 }}>
-            <LedgerTable rows={(loan.transactions ?? []).filter(Boolean) as LedgerRow[]} />
+          <div className="visitor-form-section-flush-details">
+            <Descriptions
+              column={1}
+              size="small"
+              labelStyle={{ width: 180 }}
+              items={[
+                {
+                  key: 'loan',
+                  label: 'Loan',
+                  children: (
+                    <Link to={paths.loanPath(loan._id as string)}>
+                      {LoanTypeNames[loan.loanType as LoanTypeValue] ?? loan.loanType} of{' '}
+                      {formatAmount(loan.amount)}
+                    </Link>
+                  ),
+                },
+                { key: 'outstanding', label: 'Owed Now', children: formatAmount(owedNow) },
+                {
+                  key: 'status',
+                  label: 'Loan Status',
+                  children: (
+                    <Tag color={LOAN_STATUS_COLORS[loan.status as LoanStatusValue]}>
+                      {LoanStatusNames[loan.status as LoanStatusValue] ?? loan.status}
+                    </Tag>
+                  ),
+                },
+                { key: 'reason', label: 'Loan Reason', children: loan.reason || '-' },
+              ]}
+            />
           </div>
+          <LedgerTable rows={(loan.transactions ?? []).filter(Boolean) as LedgerRow[]} />
         </>
       ) : null,
     },

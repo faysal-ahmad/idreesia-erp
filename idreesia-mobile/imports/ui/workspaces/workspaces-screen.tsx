@@ -21,6 +21,10 @@ import {
   UserContactOutline,
 } from 'antd-mobile-icons';
 
+import {
+  DISCUSSION_UNREAD_POLL_MS,
+  DISCUSSIONS_MODULE,
+} from 'meteor/idreesia-common/constants/discussions';
 import { CommitteeFeatureKeys } from 'meteor/idreesia-common/constants/organization';
 import { MoonOutline } from '../components/icons/moon-outline';
 import { Page, PageEmpty, PageError, PageLoading } from '../layout';
@@ -28,7 +32,12 @@ import { useHistory } from '../router';
 import { LocationPicker } from './location-picker';
 import { WorkspacesPaths } from './paths';
 import { useWorkspaceLocations } from './use-workspace-locations';
-import { MOBILE_MY_COMMITTEES, MOBILE_MY_NOTIFICATION_COUNTS } from './gql';
+import { unreadText } from './unread-text';
+import {
+  MOBILE_MY_COMMITTEES,
+  MOBILE_MY_DISCUSSION_UNREAD_COUNTS,
+  MOBILE_MY_NOTIFICATION_COUNTS,
+} from './gql';
 
 // What each workspace offers, as in the web's Workspaces sidebar: each
 // feature only when the committee has it enabled.
@@ -183,26 +192,44 @@ export const WorkspacesScreen = () => {
   const { data, loading, error, refetch } = useQuery(MOBILE_MY_COMMITTEES, {
     fetchPolicy: 'cache-and-network',
   });
-  // Unread notifications: shown on a location and on its committees while
+  // Unread counts: shown on a location and on its committees while
   // collapsed, and on a committee's module items once it is open. Best
   // effort; the tab works without.
   const { data: notificationData, refetch: refetchNotifications } = useQuery(
     MOBILE_MY_NOTIFICATION_COUNTS,
     { fetchPolicy: 'cache-and-network' },
   );
+  // Discussions count unread messages instead of notifications: a mention is
+  // already one of those messages.
+  const { data: discussionData, refetch: refetchDiscussionCounts } = useQuery(
+    MOBILE_MY_DISCUSSION_UNREAD_COUNTS,
+    {
+      fetchPolicy: 'cache-and-network',
+      pollInterval: DISCUSSION_UNREAD_POLL_MS,
+      skipPollAttempt: () => document.hidden,
+    },
+  );
   const unread = useMemo(() => {
     const byCommittee = new Map<string, number>();
     const byItem = new Map<string, number>();
-    (notificationData?.myNotificationCounts ?? []).forEach(row => {
-      if (!row?.committeeId || !row.unreadCount) return;
-      const { committeeId, module = '', unreadCount } = row;
-      const itemKey = NOTIFICATION_MODULE_ITEM[module ?? ''] ?? module ?? '';
+    const add = (committeeId: string, itemKey: string, unreadCount: number) => {
       byCommittee.set(committeeId, (byCommittee.get(committeeId) ?? 0) + unreadCount);
       const key = `${committeeId}-${itemKey}`;
       byItem.set(key, (byItem.get(key) ?? 0) + unreadCount);
+    };
+    (notificationData?.myNotificationCounts ?? []).forEach(row => {
+      if (!row?.committeeId || !row.unreadCount) return;
+      const { committeeId, unreadCount } = row;
+      const module = row.module ?? '';
+      if (module === DISCUSSIONS_MODULE) return;
+      add(committeeId, NOTIFICATION_MODULE_ITEM[module] ?? module, unreadCount);
+    });
+    (discussionData?.myDiscussionUnreadCounts ?? []).forEach(row => {
+      if (!row?.committeeId || !row.unreadCount) return;
+      add(row.committeeId, 'discussions', row.unreadCount);
     });
     return { byCommittee, byItem };
-  }, [notificationData]);
+  }, [notificationData, discussionData]);
   // One workspace open at a time; opening another closes the previous one.
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -217,14 +244,19 @@ export const WorkspacesScreen = () => {
   const locations = useWorkspaceLocations(committeeLocationIds);
 
   const refresh = () =>
-    Promise.all([refetch(), refetchNotifications(), locations.refetch()]).then(
+    Promise.all([
+      refetch(),
+      refetchNotifications(),
+      refetchDiscussionCounts(),
+      locations.refetch(),
+    ]).then(
       () => undefined,
       () => undefined,
     );
 
   const toggle = (id: string) => setExpandedId(prev => (prev === id ? null : id));
 
-  // Unread notifications per location: its committees' together.
+  // Unread counts per location: its committees' together.
   const unreadByLocation = useMemo(() => {
     const byLocation = new Map<string, number>();
     committees.forEach(committee => {
@@ -275,7 +307,10 @@ export const WorkspacesScreen = () => {
           }
           extra={
             !expanded && unread.byCommittee.get(committee._id) ? (
-              <Badge className="workspaces-badge" content={unread.byCommittee.get(committee._id)} />
+              <Badge
+                className="workspaces-badge"
+                content={unreadText(unread.byCommittee.get(committee._id) ?? 0)}
+              />
             ) : undefined
           }
           onClick={() => toggle(committee._id)}
@@ -289,7 +324,10 @@ export const WorkspacesScreen = () => {
                 className="workspaces-feature-item"
                 extra={
                   unread.byItem.get(`${committee._id}-${item.key}`) ? (
-                    <Badge className="workspaces-badge" content={unread.byItem.get(`${committee._id}-${item.key}`)} />
+                    <Badge
+                      className="workspaces-badge"
+                      content={unreadText(unread.byItem.get(`${committee._id}-${item.key}`) ?? 0)}
+                    />
                   ) : undefined
                 }
                 onClick={() => history.push(item.path)}

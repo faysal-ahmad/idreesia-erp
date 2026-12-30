@@ -26,7 +26,7 @@ const oldestSentAt = (messages: DiscussionMessage[]) =>
  * Loads a discussion through its provider and keeps it current: the latest
  * messages first, then every `pollIntervalMs` (while the page is visible)
  * whatever changed since the previous sync: new messages, edits, reactions,
- * pins, thread replies and deletions.
+ * pins, thread replies and deletions. What is on screen is marked read.
  *
  * All messages, main list and thread replies alike, are held in one store
  * keyed by id; the views pick what they show.
@@ -50,6 +50,10 @@ const useDiscussion = (provider: DiscussionDataProvider) => {
   const storeRef = useRef(new Map<string, DiscussionMessage>());
   const syncedAtRef = useRef<string | undefined>(undefined);
   const syncingRef = useRef(false);
+  // The provider whose messages are loaded; null while (re)loading.
+  const loadedRef = useRef<DiscussionDataProvider | null>(null);
+  // How far the server was told the user has read.
+  const readUpToRef = useRef('');
 
   const publish = () => {
     setMessages(Array.from(storeRef.current.values()).sort(byTime));
@@ -84,6 +88,8 @@ const useDiscussion = (provider: DiscussionDataProvider) => {
   useEffect(() => {
     let cancelled = false;
     storeRef.current = new Map();
+    loadedRef.current = null;
+    readUpToRef.current = '';
     syncedAtRef.current = undefined;
     oldestLoadedRef.current = undefined;
     hasOlderRef.current = false;
@@ -99,6 +105,7 @@ const useDiscussion = (provider: DiscussionDataProvider) => {
         setCanPost(info.canPost);
         setCanPin(info.canPin);
         setVideoCallsEnabled(info.videoCallsEnabled);
+        loadedRef.current = provider;
         applySync(initial);
         oldestLoadedRef.current = oldestSentAt(initial.messages);
         hasOlderRef.current = !!initial.hasOlder && !!oldestLoadedRef.current;
@@ -134,6 +141,29 @@ const useDiscussion = (provider: DiscussionDataProvider) => {
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [provider, sync, loading, error]);
+
+  // Reading: whenever something newer is on screen, tell the server the
+  // discussion is read up to there. Not while the page is hidden.
+  const newestSentAt = messages[messages.length - 1]?.sentAt;
+  useEffect(() => {
+    if (loading || error || !newestSentAt) return undefined;
+    const markRead = () => {
+      // Right after switching discussions, `messages` are still the old one's.
+      if (document.hidden || loadedRef.current !== provider) return;
+      if (readUpToRef.current >= newestSentAt) return;
+      const previous = readUpToRef.current;
+      readUpToRef.current = newestSentAt;
+      provider.markRead?.(newestSentAt).catch(() => {
+        // Tried again with the next message or visit.
+        readUpToRef.current = previous;
+      });
+    };
+    markRead();
+    document.addEventListener('visibilitychange', markRead);
+    return () => {
+      document.removeEventListener('visibilitychange', markRead);
+    };
+  }, [provider, loading, error, newestSentAt]);
 
   // Every action syncs afterwards so its effect shows straight away.
   const thenSync = useCallback(

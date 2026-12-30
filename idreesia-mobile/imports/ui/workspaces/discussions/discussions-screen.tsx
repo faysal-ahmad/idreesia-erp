@@ -21,9 +21,8 @@ interface Props {
 }
 
 /**
- * A committee's discussion (a Rocket.Chat group behind the ERP): the main
- * list of messages. Members read it; those with a chat account also post, as
- * themselves. Long-press a message for its actions.
+ * A committee's discussion: the main list of messages. Observers read it;
+ * coordinators and members also post. Long-press a message for its actions.
  */
 export const DiscussionsScreen = ({ active }: Props) => {
   const history = useHistory();
@@ -100,7 +99,7 @@ export const DiscussionsScreen = ({ active }: Props) => {
       />
     ) : (
       <p className="discussion-cannot-post">
-        You need a chat account to post here. Ask an administrator to create one for you.
+        Only the committee&apos;s coordinators and members can post here.
       </p>
     );
   }

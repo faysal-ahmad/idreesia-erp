@@ -1,0 +1,63 @@
+/* Admin → Sample Data */
+.sample-data {
+  max-width: 960px;
+}
+
+.sample-data-spin {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.sample-data-alert {
+  margin-bottom: 16px;
+}
+
+.sample-data-intro {
+  color: #475467;
+  margin-bottom: 16px;
+}
+
+.sample-data-environment {
+  color: #667085;
+}
+
+.sample-data-description {
+  color: #475467;
+  margin-bottom: 16px;
+}
+
+.sample-data-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+.sample-data-option-label {
+  display: block;
+}
+
+.sample-data-option-hint {
+  display: block;
+  color: #667085;
+  font-size: 12px;
+}
+
+.sample-data-running {
+  color: #667085;
+}
+
+.sample-data-result {
+  margin-top: 16px;
+}
+
+.sample-data-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 0;
+  margin-bottom: 12px;
+}
+
+.sample-data-message {
+  margin-bottom: 8px;
+}

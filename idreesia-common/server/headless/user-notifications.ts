@@ -59,6 +59,27 @@ export const markNotificationsRead = async (
   return true;
 };
 
+/**
+ * Records that the user has read everything they can see from one module of
+ * one committee, up to a time. For modules where opening the thing itself is
+ * reading the notification.
+ */
+export const markNotificationsReadUpTo = async (
+  userId: string,
+  source: NotificationScope[number],
+  upTo: Date
+): Promise<void> => {
+  await Notifications.updateAsync(
+    {
+      ...visibleTo(userId, [source]),
+      createdAt: { $lte: upTo },
+      readBy: { $ne: userId },
+    },
+    { $addToSet: { readBy: userId } },
+    { multi: true }
+  );
+};
+
 /** How many of the user's visible notifications they have not read. */
 export const countUnreadNotifications = async (
   userId: string,

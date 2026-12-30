@@ -30,9 +30,9 @@ const stripTypename = <T,>(value: T): T => JSON.parse(JSON.stringify(value), (ke
 
 /**
  * Admin → Configuration → AI Settings, in tabs. Shared: the DigitalOcean models
- * and what they cost, the monthly budgets both HR modules spend from, and this
- * month's spend. HR - Employees and HR - Karkuns: each module's own model picks,
- * query limits and output limits. One form: Save saves all three tabs.
+ * and what they cost, the monthly budgets all the modules spend from, and this
+ * month's spend. HR - Employees, HR - Karkuns and Correspondence: each module's own
+ * model picks, query limits and output limits. One form: Save saves all the tabs.
  */
 const AiSettingsPage = () => {
   useBreadcrumbs(['Admin', 'Configuration', 'AI Settings']);
@@ -226,7 +226,7 @@ const AiSettingsPage = () => {
         onFinishFailed={({ errorFields }) => {
           // Show the tab with the first field that needs fixing.
           const [first] = errorFields[0]?.name ?? [];
-          setActiveTab(first === 'employees' || first === 'karkuns' ? first : 'shared');
+          setActiveTab(['employees', 'karkuns', 'correspondence'].includes(String(first)) ? String(first) : 'shared');
         }}
         onValuesChange={() => setTouched(true)}
       >
@@ -257,6 +257,12 @@ const AiSettingsPage = () => {
               label: 'HR - Karkuns',
               forceRender: true,
               children: <AiModuleSettings module="karkuns" modelOptions={modelOptions} canManage={canManage} />,
+            },
+            {
+              key: 'correspondence',
+              label: 'Correspondence',
+              forceRender: true,
+              children: <AiModuleSettings module="correspondence" modelOptions={modelOptions} canManage={canManage} />,
             },
           ]}
         />

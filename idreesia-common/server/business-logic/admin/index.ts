@@ -45,7 +45,6 @@ export {
   type OrgLocationUsersParams,
 } from './org-location-users';
 export {
-  createOrgLocationUserChatAccount,
   resetOrgLocationUserPassword,
   setOrgLocationUserLocked,
 } from './org-location-user-actions';

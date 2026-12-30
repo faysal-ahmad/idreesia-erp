@@ -1,5 +1,4 @@
 import { DataSource } from 'meteor/idreesia-common/constants';
-import { ChatError } from 'meteor/idreesia-common/server/chat';
 import type { OrgLocationType } from 'meteor/idreesia-common/constants/organization';
 import { getDataLoaders } from 'meteor/idreesia-common/server/data-loaders';
 import {
@@ -12,7 +11,6 @@ import {
   addOrgLocationFeatureUser,
   addOrgLocationObserver,
   createOrgLocation,
-  createOrgLocationUserChatAccount,
   getOrgLocationObserverStats,
   linkOrgLocationUser,
   listLinkableUsers,
@@ -161,25 +159,6 @@ export default {
       params: { locationId: string; userId: string; locked: boolean },
       { user }: ResolverContext
     ) => setOrgLocationUserLocked(params, user, DataSource.ADMIN),
-
-    createOrgLocationUserChatAccount: async (
-      _obj: unknown,
-      params: { locationId: string; userId: string },
-      { user }: ResolverContext
-    ) => {
-      try {
-        return await createOrgLocationUserChatAccount(
-          params,
-          user,
-          DataSource.ADMIN
-        );
-      } catch (error) {
-        if (error instanceof ChatError) {
-          throw new Error(`Chat: ${error.message}`);
-        }
-        throw error;
-      }
-    },
 
     addOrgLocationObserver: async (
       _obj: unknown,

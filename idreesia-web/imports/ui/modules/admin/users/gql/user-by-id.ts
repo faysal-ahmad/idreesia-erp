@@ -16,13 +16,12 @@ const USER_BY_ID: TypedDocumentNode<
       email
       displayName
       locked
-      hasChatAccount
-      chatUserId
       twoFactorEnabled
       isSuperAdmin
       isServiceAccount
       loginBlockedAddresses
       untrustedLoginAddressesBlocked
+      appEnvironment
       permissions
       personId
       karkun {

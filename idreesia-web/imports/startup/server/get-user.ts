@@ -1,6 +1,8 @@
 import { Accounts } from 'meteor/accounts-base';
 import { resolveEffectiveAccess } from 'meteor/idreesia-common/server/business-logic/admin/users/effective-access';
 
+import { refusedEnvironment } from 'meteor/idreesia-common/server/rest-api/password-login';
+
 import { isAccountLocked } from './account-lock';
 
 // Inlined from the (abandoned - last release was a beta in March 2024) meteor/apollo
@@ -16,6 +18,7 @@ const AccountsPrivate = Accounts as unknown as AccountsPrivateApi;
 interface MeteorUser {
   _id: string;
   locked?: boolean;
+  appEnvironment?: string;
   permissions?: string[];
   groups?: string[];
   personId?: string;
@@ -43,8 +46,9 @@ export const getUser = async (
   if (!tokenInfo) return undefined;
 
   const isExpired = AccountsPrivate._tokenExpiration(tokenInfo.when) < new Date();
-  // A token issued before the account was locked stops working too.
-  if (isExpired || isAccountLocked(user)) return undefined;
+  // A token issued before the account was locked, or marked for another
+  // environment, stops working too.
+  if (isExpired || isAccountLocked(user) || refusedEnvironment(user)) return undefined;
 
   // Permissions include those granted by the user's groups and committees, so
   // every authorization check downstream sees the effective access. (Store

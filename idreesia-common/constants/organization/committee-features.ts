@@ -74,7 +74,7 @@ export const CommitteeFeatures: CommitteeFeature[] = [
     name: 'Projects & Tasks',
     category: CommitteeFeatureCategories.GENERAL,
     description:
-      'Tasks with assignees, due dates and progress, and projects that group tasks, each with a private chat for its participants.',
+      'Tasks with assignees, due dates and progress, and projects that group tasks.',
   },
   {
     key: CommitteeFeatureKeys.NIGHT_STAY_REPORT,

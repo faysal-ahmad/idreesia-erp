@@ -11,7 +11,6 @@ import {
   getCommitteeMembersPage,
   moveCommittee,
   setCommitteeMemberRole,
-  setCommitteeMemberDiscussionAccess,
   type CommitteeDoc,
   type CommitteeMemberAccess,
 } from 'meteor/idreesia-common/server/business-logic/admin/committee';
@@ -22,7 +21,7 @@ interface ResolverMap {
 }
 
 // Member access is looked up per committee, at most once per request, and
-// only when one of the access fields is asked for.
+// only when hasLoginAccount is asked for.
 type MemberWithCommittee = { karkunId: string; committee: CommitteeDoc };
 const accessCache = new WeakMap<
   object,
@@ -69,10 +68,6 @@ const resolvers: ResolverMap = {
     isCoordinator: (member: { role?: string }) => member.role === 'coordinator',
     hasLoginAccount: async (member: MemberWithCommittee, args, context) =>
       (await getMemberAccess(member, context))?.hasLoginAccount ?? false,
-    hasChatAccount: async (member: MemberWithCommittee, args, context) =>
-      (await getMemberAccess(member, context))?.hasChatAccount ?? false,
-    hasDiscussionAccess: async (member: MemberWithCommittee, args, context) =>
-      (await getMemberAccess(member, context))?.hasDiscussionAccess ?? null,
   },
 
   Query: {
@@ -143,19 +138,6 @@ const resolvers: ResolverMap = {
     removeCommitteeMember: async (obj, { committeeId, karkunId }, { user }) => {
       await removeCommitteeMember(committeeId, karkunId, user._id);
       return Committees.findOneAsync(committeeId);
-    },
-
-    setCommitteeMemberDiscussionAccess: async (
-      obj,
-      { committeeId, karkunId, hasAccess }
-    ) => {
-      const committee = await Committees.findOneAsync(committeeId);
-      if (!committee) throw new Error('Committee not found.');
-      return setCommitteeMemberDiscussionAccess(
-        committee as unknown as CommitteeDoc,
-        karkunId,
-        hasAccess
-      );
     },
 
     setCommitteeMemberRole: async (

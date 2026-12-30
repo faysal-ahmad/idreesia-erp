@@ -19,6 +19,8 @@ import Icon, {
   StrikethroughOutlined,
 } from '@ant-design/icons';
 
+import { DISCUSSION_MENTION_ALL } from 'meteor/idreesia-common/constants/discussions';
+
 import DiscussionAvatar from './discussion-avatar';
 import { useDiscussionProvider } from './discussion-context';
 import EmojiPickerPopover from './emoji-picker-popover';
@@ -46,7 +48,7 @@ const CodeBlockSvg = () => (
   </svg>
 );
 
-/** How a formatting button wraps the selection (Rocket.Chat markdown). */
+/** How a formatting button wraps the selection (the markdown message-text.tsx renders). */
 interface Wrap {
   before: string;
   after: string;
@@ -74,10 +76,12 @@ const FORMATS: Array<{ key: string; title: string; icon: React.ReactNode; wrap: 
   },
 ];
 
-// Room-wide mentions offered after the members, as in Rocket.Chat.
-const ROOM_MENTIONS = [
-  { username: 'all', description: 'Notify all in this room' },
-  { username: 'here', description: 'Notify active users in this room' },
+// Offered after the members.
+const GROUP_MENTIONS = [
+  {
+    username: DISCUSSION_MENTION_ALL,
+    description: 'Notify everyone in this discussion',
+  },
 ];
 
 const Composer = ({
@@ -133,7 +137,7 @@ const Composer = ({
           </div>
         ),
       })),
-      ...ROOM_MENTIONS.map(mention => ({
+      ...GROUP_MENTIONS.map(mention => ({
         key: mention.username,
         value: mention.username,
         label: (
@@ -166,7 +170,7 @@ const Composer = ({
         <Alert
           type="info"
           showIcon
-          message="You can read this discussion, but you need a chat account to post. Ask an administrator to create one for you."
+          message="You can read this discussion, but only the committee's coordinators and members can post."
         />
       </div>
     );

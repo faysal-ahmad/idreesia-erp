@@ -172,6 +172,7 @@ describe('securePipeline', () => {
       [{ $out: 'x' }],
       [{ $merge: { into: 'x' } }],
       [{ $match: { $where: 'true' } }],
+      [{ $match: { $jsonSchema: { properties: { sharedData: { patternProperties: { '^cnicN': { pattern: '^35' } } } } } } }],
       [{ $addFields: { x: { $function: { body: 'function(){}', args: [], lang: 'js' } } } }],
       [{ $project: { kv: { $objectToArray: '$sharedData' } } }],
       [{ $project: { v: { $getField: { field: { $concat: ['cnic', 'Number'] }, input: '$sharedData' } } } }],

@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import type { Dayjs } from 'dayjs';
-import { useMutation, useQuery } from '@apollo/client/react';
-import { Alert, DatePicker, Form, Input, InputNumber, Modal, Radio } from 'antd';
+import { useMutation } from '@apollo/client/react';
+import { DatePicker, Form, Input, InputNumber, Modal, Radio } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
 import {
@@ -14,17 +14,16 @@ import {
 } from '/imports/ui/modules/helpers/controls';
 
 import {
-  formatAmount,
   fromPayrollMonth,
   toPayrollMonth,
 } from '../common/payments/payments-display';
 import {
-  HR_PERSON_LOAN_SUMMARY,
   LOAN_REFETCH_QUERIES,
   REQUEST_HR_LOAN,
   UPDATE_HR_LOAN_REQUEST,
   hrLoanEmployeesSource,
 } from './gql';
+import OutstandingLoansAlert from './outstanding-loans-alert';
 
 interface FormValues {
   person?: PickedPerson | null;
@@ -71,13 +70,6 @@ const LoanRequestModal = ({ open, personId, loan, onClose }: Props) => {
   const loanType = Form.useWatch('loanType', form);
   const selectedPersonId = loan?.personId ?? personId ?? person?._id;
   const isAdvance = loanType === LoanType.SALARY_ADVANCE;
-
-  const { data: summaryData } = useQuery(HR_PERSON_LOAN_SUMMARY, {
-    variables: { personId: selectedPersonId ?? '' },
-    skip: !open || !selectedPersonId,
-    fetchPolicy: 'network-only',
-  });
-  const summary = summaryData?.hrPersonLoanSummary;
 
   useEffect(() => {
     if (!open) return;
@@ -136,14 +128,7 @@ const LoanRequestModal = ({ open, personId, loan, onClose }: Props) => {
       onCancel={onClose}
       forceRender
     >
-      {summary && summary.outstanding ? (
-        <Alert
-          type="warning"
-          showIcon
-          style={{ marginBottom: 16 }}
-          message={`This employee already owes ${formatAmount(summary.outstanding)} on ${summary.activeLoans} active loan(s).`}
-        />
-      ) : null}
+      {open && selectedPersonId ? <OutstandingLoansAlert personId={selectedPersonId} /> : null}
       <Form form={form} layout="horizontal" style={{ width: '100%' }}>
         {!personId && !loan ? (
           <PersonPickerField

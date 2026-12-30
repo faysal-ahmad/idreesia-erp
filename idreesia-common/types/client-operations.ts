@@ -806,6 +806,13 @@ export type MobileHrLoanQueryVariables = Exact<{
 
 export type MobileHrLoanQuery = { hrLoanById: { _id: string | null, personId: string | null, loanType: string | null, amount: number | null, installmentAmount: number | null, startMonth: string | null, reason: string | null, status: string | null, rejectionReason: string | null, createdAt: string | null, person: { _id: string | null, sharedData: { name: string | null, imageThumbnailUrl: string | null } | null, employeeData: { job: { _id: string | null, name: string | null } | null } | null } | null } | null };
 
+export type MobileHrPersonLoanSummaryQueryVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type MobileHrPersonLoanSummaryQuery = { hrPersonLoanSummary: { personId: string | null, outstanding: number | null, activeLoans: number | null } | null };
+
 export type MobileHrApproveLoanMutationVariables = Exact<{
   _id: string;
 }>;

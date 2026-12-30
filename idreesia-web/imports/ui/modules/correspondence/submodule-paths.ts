@@ -39,6 +39,11 @@ export default class SubModulePaths {
   }
 
   // *************************************************************************************
+  // AI Assistant
+  // *************************************************************************************
+  static aiAssistantPath = `${ModulePaths.correspondence}/ai-assistant`;
+
+  // *************************************************************************************
   // Setup
   // *************************************************************************************
   static issueCategoriesPath = `${ModulePaths.correspondence}/setup/issue-categories`;

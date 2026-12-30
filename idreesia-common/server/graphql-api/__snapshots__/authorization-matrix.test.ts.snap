@@ -2494,6 +2494,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "superAdminOnly",
     },
   ],
+  "Mutation.deleteCorrespondenceAiChat": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.deleteCorrespondenceFile": [
     {
       "args": {
@@ -4711,6 +4721,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "PURCHASING_MANAGE_PETTY_CASH_VOUCHERS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.rerunCorrespondenceAiQueryResult": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_USE_AI_ASSISTANT",
         ],
       },
       "directive": "checkPermissions",
@@ -8442,6 +8462,46 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "CORRESPONDENCE_TRANSCRIBE_LETTERS",
           "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
           "CORRESPONDENCE_FOLLOW_UP",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondenceAiChatById": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondenceAiChats": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondenceAiQueryResult": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.correspondenceAiStatus": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_USE_AI_ASSISTANT",
         ],
       },
       "directive": "checkPermissions",

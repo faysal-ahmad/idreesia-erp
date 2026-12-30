@@ -28,6 +28,7 @@ const useCorrespondenceAccess = () => {
       canLogLetters ||
       canRespond ||
       canFollowUp,
+    canUseAiAssistant: has(Permissions.CORRESPONDENCE_USE_AI_ASSISTANT),
     canViewSetupData: has(Permissions.CORRESPONDENCE_VIEW_SETUP_DATA) || canManageSetupData,
     canManageSetupData,
     canViewPermissions: has(Permissions.CORRESPONDENCE_VIEW_PERMISSIONS) || canManagePermissions,

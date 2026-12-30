@@ -35,9 +35,24 @@ markdown.renderer.rules.link_open = (tokens, index, options, _env, self) => {
   return self.renderToken(tokens, index, options);
 };
 
-/** Text written in the Markdown editor: a response. */
-const MarkdownText = ({ text }: { text: string }) => {
-  const html = useMemo(() => markdown.render(text), [text]);
+const defaultImage = markdown.renderer.rules.image!;
+markdown.renderer.rules.image = (tokens, index, options, env, self) =>
+  env?.showImages === false
+    ? markdown.utils.escapeHtml(tokens[index].content)
+    : defaultImage(tokens, index, options, env, self);
+
+interface Props {
+  text: string;
+  /**
+   * False shows only an image's description. For AI answers: they are written from what
+   * people outside sent us, and loading an image could give data away in its address.
+   */
+  showImages?: boolean;
+}
+
+/** Text written in the Markdown editor (a response), or by the AI assistant. */
+const MarkdownText = ({ text, showImages = true }: Props) => {
+  const html = useMemo(() => markdown.render(text, { showImages }), [text, showImages]);
   return <div className="correspondence-markdown" dangerouslySetInnerHTML={{ __html: html }} />;
 };
 

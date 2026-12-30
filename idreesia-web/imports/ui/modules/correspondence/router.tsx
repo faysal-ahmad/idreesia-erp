@@ -1,6 +1,7 @@
 import React from 'react';
 import { Switch, Route } from 'react-router-dom';
 
+import { AiAssistantPage } from './ai-assistant';
 import Home from './home';
 import { IssueCategoriesList, IssueCategoryEditForm } from './issue-categories';
 import { LogCallPage } from './log-call';
@@ -22,6 +23,7 @@ const Router = () => (
     <Route path={paths.libraryResponsePath()} component={LibraryResponseForm} />
     <Route path={paths.responseLibraryPath} component={ResponseLibraryList} />
     <Route path={paths.permissionsPath} component={PermissionsPage} />
+    <Route path={paths.aiAssistantPath} component={AiAssistantPage} />
     <Route path={paths.personPath()} component={PersonPage} />
     <Route path={paths.peoplePath} component={PeopleList} />
     {/* Clicking Log a Call in the sidebar always starts a new one. */}

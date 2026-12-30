@@ -376,19 +376,22 @@ export async function updateSecurityQmsSettings(values: SecurityQmsSettings, use
 }
 
 // ---------------------------------------------------------------------------------------------
-// HR AI (DigitalOcean Serverless Inference), used by HR - Employees and HR - Karkuns.
+// AI (DigitalOcean Serverless Inference), used by HR - Employees, HR - Karkuns and
+// Correspondence.
 //
-// Shared by both modules: the models and their prices, and the monthly budgets (both modules
+// Shared by all of them: the models and their prices, and the monthly budgets (they all
 // spend from the same usage log). DO doesn't return a cost, so the price table here is what the
 // usage log uses to cost each call.
 //
 // Each module has its own model picks, query limits and output limits. The shared values and
 // HR - Employees' own are stored in the 'hr-ai' group, where they were before HR - Karkuns had
-// its own. HR - Karkuns' are stored in 'hr-karkun-ai'; until they are first saved, they are
-// HR - Employees' values.
+// its own. HR - Karkuns' are stored in 'hr-karkun-ai' and Correspondence's in
+// 'correspondence-ai'; until they are first saved, they are HR - Employees' values.
+// Correspondence only has the assistant, so it has no drafting or SOP rules settings.
 // ---------------------------------------------------------------------------------------------
 const HR_AI_GROUP = 'hr-ai';
 const HR_KARKUN_AI_GROUP = 'hr-karkun-ai';
+const CORRESPONDENCE_AI_GROUP = 'correspondence-ai';
 
 export interface HrAiModel {
   /** DO model id, e.g. 'openai-gpt-6-luna'. Must be enabled on the model access key. */
@@ -400,7 +403,7 @@ export interface HrAiModel {
   outputPricePerMillion: number;
 }
 
-/** Settings both HR modules share. */
+/** Settings the modules share. */
 export interface HrAiSharedSettings {
   models: HrAiModel[];
   /** Spend for everyone in a calendar month, in US dollars. Calls are refused above it. */
@@ -438,10 +441,20 @@ export interface HrAiModuleSettings {
 /** What one module's AI code works with: the shared settings and the module's own. */
 export type HrAiSettings = HrAiSharedSettings & HrAiModuleSettings;
 
+/** The settings of a module that only has the assistant. */
+export type AiAssistantModuleSettings = Omit<
+  HrAiModuleSettings,
+  'draftingModel' | 'sopRulesModel' | 'draftingMaxTokens' | 'sopRulesMaxTokens'
+>;
+
+/** What the Correspondence AI code works with. */
+export type CorrespondenceAiSettings = HrAiSharedSettings & AiAssistantModuleSettings;
+
 /** The AI Settings screen: the shared settings, and each module's own. */
 export interface HrAiSettingsForm extends HrAiSharedSettings {
   employees: HrAiModuleSettings;
   karkuns: HrAiModuleSettings;
+  correspondence: AiAssistantModuleSettings;
 }
 
 const DEFAULT_HR_AI_MODEL = 'openai-gpt-6-luna';
@@ -477,6 +490,14 @@ export const HR_AI_DEFAULTS: HrAiSettings = { ...HR_AI_SHARED_DEFAULTS, ...HR_AI
 
 const SHARED_KEYS = Object.keys(HR_AI_SHARED_DEFAULTS) as (keyof HrAiSharedSettings)[];
 const MODULE_KEYS = Object.keys(HR_AI_MODULE_DEFAULTS) as (keyof HrAiModuleSettings)[];
+const ASSISTANT_KEYS: (keyof AiAssistantModuleSettings)[] = [
+  'assistantModel',
+  'maxToolCallsPerTurn',
+  'queryTimeoutMs',
+  'queryRowLimit',
+  'maxConcurrentQueries',
+  'assistantMaxTokens',
+];
 
 const pickKeys = <T extends object, K extends keyof T>(values: T, keys: K[]) =>
   Object.fromEntries(keys.map(key => [key, values[key]])) as Pick<T, K>;
@@ -552,6 +573,24 @@ function validateHrAiModule(
   return { ...picked, ...numbers };
 }
 
+function validateAiAssistantModule(
+  values: AiAssistantModuleSettings,
+  modelIds: Set<string>,
+  moduleName: string
+): AiAssistantModuleSettings {
+  const assistantModel = values?.assistantModel;
+  if (!modelIds.has(assistantModel)) {
+    throw adminError(`${moduleName}: assistantModel must be one of the listed models.`, 'BAD_USER_INPUT');
+  }
+  type Numbers = Omit<AiAssistantModuleSettings, 'assistantModel'>;
+  const keys = ASSISTANT_KEYS.filter((key): key is keyof Numbers => key !== 'assistantModel');
+  const numbers = validateRanges<Numbers>(
+    pickKeys(values, keys),
+    pickKeys(HR_AI_MODULE_RANGES, keys)
+  );
+  return { assistantModel, ...numbers };
+}
+
 /** The shared settings and HR - Employees' own. */
 export async function getHrAiSettings() {
   return getSettingsGroup(HR_AI_GROUP, HR_AI_DEFAULTS);
@@ -564,17 +603,29 @@ export async function getHrKarkunAiSettings(): Promise<HrAiSettings> {
   return { ...pickKeys(employees, SHARED_KEYS), ...pickKeys(karkuns, MODULE_KEYS) };
 }
 
+/** The shared settings and Correspondence's own. */
+export async function getCorrespondenceAiSettings(): Promise<CorrespondenceAiSettings> {
+  const employees = await getHrAiSettings();
+  const own = await getSettingsGroup(CORRESPONDENCE_AI_GROUP, pickKeys(employees, ASSISTANT_KEYS));
+  return { ...pickKeys(employees, SHARED_KEYS), ...pickKeys(own, ASSISTANT_KEYS) };
+}
+
 /** Everything on the AI Settings screen. */
 export async function getHrAiSettingsForm() {
   const employees = await getHrAiSettings();
   const karkuns = await getSettingsGroup(HR_KARKUN_AI_GROUP, pickKeys(employees, MODULE_KEYS));
-  const latest = [employees, karkuns]
+  const correspondence = await getSettingsGroup(
+    CORRESPONDENCE_AI_GROUP,
+    pickKeys(employees, ASSISTANT_KEYS)
+  );
+  const latest = [employees, karkuns, correspondence]
     .filter(group => group.updatedAt)
     .sort((a, b) => b.updatedAt!.getTime() - a.updatedAt!.getTime())[0];
   return {
     ...pickKeys(employees, SHARED_KEYS),
     employees: pickKeys(employees, MODULE_KEYS),
     karkuns: pickKeys(karkuns, MODULE_KEYS),
+    correspondence: pickKeys(correspondence, ASSISTANT_KEYS),
     updatedAt: latest?.updatedAt ?? null,
     updatedBy: latest?.updatedBy ?? null,
   };
@@ -589,8 +640,14 @@ export async function updateHrAiSettings(values: HrAiSettingsForm, user: UserRef
   );
   const employees = validateHrAiModule(values.employees, modelIds, 'HR - Employees');
   const karkuns = validateHrAiModule(values.karkuns, modelIds, 'HR - Karkuns');
+  const correspondence = validateAiAssistantModule(
+    values.correspondence,
+    modelIds,
+    'Correspondence'
+  );
   const clean: HrAiSettings = { models, ...shared, ...employees };
   await setSettingsGroup(HR_AI_GROUP, clean, user);
   await setSettingsGroup(HR_KARKUN_AI_GROUP, karkuns, user);
+  await setSettingsGroup(CORRESPONDENCE_AI_GROUP, correspondence, user);
   return getHrAiSettingsForm();
 }

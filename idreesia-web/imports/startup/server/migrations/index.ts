@@ -39,6 +39,7 @@ import './35-correspondence-letters';
 import './36-correspondence-files';
 import './37-correspondence-questionnaire-types';
 import './38-correspondence-people';
+import './39-create-correspondence-ai-indexes';
 
 Migrations.config({
   log: true,

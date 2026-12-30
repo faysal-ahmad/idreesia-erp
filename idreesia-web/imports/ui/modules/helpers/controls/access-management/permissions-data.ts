@@ -626,6 +626,16 @@ export const CorrespondencePermissionsData: PermissionNode = {
       ],
     },
     {
+      title: 'AI Assistant',
+      key: 'module-correspondence-ai',
+      children: [
+        {
+          title: 'Use AI Assistant',
+          key: PermissionConstants.CORRESPONDENCE_USE_AI_ASSISTANT,
+        },
+      ],
+    },
+    {
       title: 'Setup',
       key: 'module-correspondence-setup',
       children: [

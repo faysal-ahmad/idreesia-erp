@@ -37,7 +37,6 @@ const expected: Array<[Root, string, string[] | undefined]> = [
   ['Query', 'pagedWorkspaceCommitteeKarkuns', C],
   ['Mutation', 'workspaceAddCommitteeMember', C],
   ['Mutation', 'workspaceRemoveCommitteeMember', C],
-  ['Mutation', 'workspaceSetCommitteeMemberDiscussionAccess', C],
   ['Mutation', 'workspaceSetCommitteeMemberCoordinator', C],
 ];
 

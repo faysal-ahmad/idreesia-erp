@@ -156,6 +156,25 @@ export enum AdminStoresTransactionalOption {
   StockAdjustments = 'STOCK_ADJUSTMENTS'
 }
 
+export type AiAssistantModuleSettingsInput = {
+  assistantMaxTokens: Scalars['Int']['input'];
+  assistantModel: Scalars['String']['input'];
+  maxConcurrentQueries: Scalars['Int']['input'];
+  maxToolCallsPerTurn: Scalars['Int']['input'];
+  queryRowLimit: Scalars['Int']['input'];
+  queryTimeoutMs: Scalars['Int']['input'];
+};
+
+export type AiAssistantModuleSettingsType = {
+  __typename?: 'AiAssistantModuleSettingsType';
+  assistantMaxTokens?: Maybe<Scalars['Int']['output']>;
+  assistantModel?: Maybe<Scalars['String']['output']>;
+  maxConcurrentQueries?: Maybe<Scalars['Int']['output']>;
+  maxToolCallsPerTurn?: Maybe<Scalars['Int']['output']>;
+  queryRowLimit?: Maybe<Scalars['Int']['output']>;
+  queryTimeoutMs?: Maybe<Scalars['Int']['output']>;
+};
+
 export type AppraisalCriterionInput = {
   _id?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
@@ -494,6 +513,56 @@ export type CompetencyType = {
   updatedBy?: Maybe<Scalars['String']['output']>;
   usedCount?: Maybe<Scalars['Int']['output']>;
   validityMonths?: Maybe<Scalars['Int']['output']>;
+};
+
+export type CorrespondenceAiChatType = {
+  __typename?: 'CorrespondenceAiChatType';
+  _id?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  messages?: Maybe<Array<CorrespondenceAiMessageType>>;
+  title?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+};
+
+export type CorrespondenceAiMessageType = {
+  __typename?: 'CorrespondenceAiMessageType';
+  content?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  role?: Maybe<Scalars['String']['output']>;
+  views?: Maybe<Array<CorrespondenceAiViewType>>;
+};
+
+export type CorrespondenceAiQueryResultType = {
+  __typename?: 'CorrespondenceAiQueryResultType';
+  _id?: Maybe<Scalars['String']['output']>;
+  collection?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  expiresAt?: Maybe<Scalars['String']['output']>;
+  rowCount?: Maybe<Scalars['Int']['output']>;
+  rows?: Maybe<Scalars['String']['output']>;
+  truncated?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type CorrespondenceAiStatusType = {
+  __typename?: 'CorrespondenceAiStatusType';
+  configured?: Maybe<Scalars['Boolean']['output']>;
+  queriesConfigured?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type CorrespondenceAiViewFieldType = {
+  __typename?: 'CorrespondenceAiViewFieldType';
+  field?: Maybe<Scalars['String']['output']>;
+  label?: Maybe<Scalars['String']['output']>;
+};
+
+export type CorrespondenceAiViewType = {
+  __typename?: 'CorrespondenceAiViewType';
+  columns?: Maybe<Array<CorrespondenceAiViewFieldType>>;
+  conversationIds?: Maybe<Array<Scalars['String']['output']>>;
+  resultId?: Maybe<Scalars['String']['output']>;
+  stats?: Maybe<Array<CorrespondenceAiViewFieldType>>;
+  title?: Maybe<Scalars['String']['output']>;
+  type?: Maybe<Scalars['String']['output']>;
 };
 
 export type CorrespondenceCategoryQuestionnaireType = {
@@ -1407,6 +1476,7 @@ export type HrAiQueryResultType = {
 
 export type HrAiSettingsInput = {
   budgetWarningPercent: Scalars['Int']['input'];
+  correspondence: AiAssistantModuleSettingsInput;
   employees: HrAiModuleSettingsInput;
   karkuns: HrAiModuleSettingsInput;
   models: Array<HrAiModelInput>;
@@ -1417,6 +1487,7 @@ export type HrAiSettingsInput = {
 export type HrAiSettingsType = {
   __typename?: 'HrAiSettingsType';
   budgetWarningPercent?: Maybe<Scalars['Int']['output']>;
+  correspondence?: Maybe<AiAssistantModuleSettingsType>;
   employees?: Maybe<HrAiModuleSettingsType>;
   karkuns?: Maybe<HrAiModuleSettingsType>;
   models?: Maybe<Array<Maybe<HrAiModelType>>>;
@@ -3732,6 +3803,7 @@ export type Mutation = {
   createVisitorStay?: Maybe<VisitorStayType>;
   declineCorrespondenceInformationRequest?: Maybe<Scalars['Boolean']['output']>;
   deleteAllSalaries?: Maybe<Scalars['Int']['output']>;
+  deleteCorrespondenceAiChat?: Maybe<Scalars['Boolean']['output']>;
   deleteCorrespondenceFile?: Maybe<Scalars['Boolean']['output']>;
   deleteCorrespondenceUserGroup?: Maybe<Scalars['Boolean']['output']>;
   deleteDuplicatePeople?: Maybe<Scalars['Int']['output']>;
@@ -3958,6 +4030,7 @@ export type Mutation = {
   requestHrLoan?: Maybe<HrLoanType>;
   requestHrLoanWriteOff?: Maybe<HrLoanWriteOffType>;
   requestPurchasingPettyCashReplenishment?: Maybe<PurchasingPettyCashReplenishment>;
+  rerunCorrespondenceAiQueryResult?: Maybe<CorrespondenceAiQueryResultType>;
   rerunHrAiQueryResult?: Maybe<HrAiQueryResultType>;
   rerunHrKarkunAiQueryResult?: Maybe<HrKarkunAiQueryResultType>;
   rescheduleHrLoan?: Maybe<HrLoanType>;
@@ -6097,6 +6170,11 @@ export type MutationDeleteAllSalariesArgs = {
 };
 
 
+export type MutationDeleteCorrespondenceAiChatArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
 export type MutationDeleteCorrespondenceFileArgs = {
   _id: Scalars['String']['input'];
 };
@@ -7449,6 +7527,11 @@ export type MutationRequestPurchasingPettyCashReplenishmentArgs = {
   fundId: Scalars['String']['input'];
   notes?: InputMaybe<Scalars['String']['input']>;
   voucherIds?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+
+export type MutationRerunCorrespondenceAiQueryResultArgs = {
+  _id: Scalars['String']['input'];
 };
 
 
@@ -10845,6 +10928,7 @@ export enum Permission {
   CorrespondenceManageSetupData = 'CORRESPONDENCE_MANAGE_SETUP_DATA',
   CorrespondenceRespondToConversations = 'CORRESPONDENCE_RESPOND_TO_CONVERSATIONS',
   CorrespondenceTranscribeLetters = 'CORRESPONDENCE_TRANSCRIBE_LETTERS',
+  CorrespondenceUseAiAssistant = 'CORRESPONDENCE_USE_AI_ASSISTANT',
   CorrespondenceViewConversations = 'CORRESPONDENCE_VIEW_CONVERSATIONS',
   CorrespondenceViewPermissions = 'CORRESPONDENCE_VIEW_PERMISSIONS',
   CorrespondenceViewSetupData = 'CORRESPONDENCE_VIEW_SETUP_DATA',
@@ -11978,6 +12062,10 @@ export type Query = {
   committeesByLocationId?: Maybe<Array<Maybe<CommitteeType>>>;
   competenceGaps?: Maybe<Array<Maybe<CompetenceCellType>>>;
   correspondenceActiveConversations?: Maybe<Array<CorrespondenceConversationType>>;
+  correspondenceAiChatById?: Maybe<CorrespondenceAiChatType>;
+  correspondenceAiChats?: Maybe<Array<CorrespondenceAiChatType>>;
+  correspondenceAiQueryResult?: Maybe<CorrespondenceAiQueryResultType>;
+  correspondenceAiStatus?: Maybe<CorrespondenceAiStatusType>;
   correspondenceConversationById?: Maybe<CorrespondenceConversationType>;
   correspondenceConversationTimeline?: Maybe<Array<CorrespondenceEntryType>>;
   correspondenceFileLink?: Maybe<Scalars['String']['output']>;
@@ -12493,6 +12581,16 @@ export type QueryCompetenceGapsArgs = {
 
 export type QueryCorrespondenceActiveConversationsArgs = {
   personWithIssueId: Scalars['String']['input'];
+};
+
+
+export type QueryCorrespondenceAiChatByIdArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type QueryCorrespondenceAiQueryResultArgs = {
+  _id: Scalars['String']['input'];
 };
 
 

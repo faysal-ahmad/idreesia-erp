@@ -74,6 +74,7 @@ import '../imports/ui/modules/admin/deleted-people/relation-counts-table.styles.
 import '../imports/ui/modules/admin/jobs/list/jobs-list.styles.css';
 import '../imports/ui/modules/correspondence/conversations/conversations.styles.css';
 import '../imports/ui/modules/correspondence/questionnaires.styles.css';
+import '../imports/ui/modules/correspondence/ai-assistant/ai-assistant.styles.css';
 import '../imports/ui/modules/common/discussions/discussion.styles.css';
 import '../imports/ui/modules/common/video-call/video-call.styles.css';
 import '../imports/ui/modules/common/documents/document-library.styles.css';

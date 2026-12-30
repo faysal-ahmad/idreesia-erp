@@ -11,9 +11,11 @@ import { default as paths } from './submodule-paths';
 /** Opens the first list in the sidebar that the user has access to. */
 const Home = () => {
   useBreadcrumbs([ModuleNames.correspondence]);
-  const { canViewConversations, canViewSetupData, canViewPermissions } = useCorrespondenceAccess();
+  const { canViewConversations, canUseAiAssistant, canViewSetupData, canViewPermissions } =
+    useCorrespondenceAccess();
 
   if (canViewConversations) return <Redirect to={paths.conversationsPath} />;
+  if (canUseAiAssistant) return <Redirect to={paths.aiAssistantPath} />;
   if (canViewSetupData) return <Redirect to={paths.issueCategoriesPath} />;
   if (canViewPermissions) return <Redirect to={paths.permissionsPath} />;
   return <Empty description="You don't have access to any page here." />;

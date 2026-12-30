@@ -206,6 +206,8 @@ const BANNED_OPERATORS = new Set([
   '$function',
   '$accumulator',
   '$where',
+  // Its patternProperties could test a hidden field without naming it.
+  '$jsonSchema',
   '$objectToArray',
   '$getField',
   '$setField',

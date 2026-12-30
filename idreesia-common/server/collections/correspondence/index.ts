@@ -8,6 +8,8 @@ export { default as CorrespondenceConversations } from './conversations';
 export { default as CorrespondenceEntries } from './entries';
 export { default as CorrespondenceFiles } from './files';
 export { default as CorrespondenceCounters } from './counters';
+export { default as CorrespondenceAiChats } from './ai-chats';
+export { default as CorrespondenceAiQueryResults } from './ai-query-results';
 export type {
   CorrespondenceCounterDocument,
   CorrespondencePersonDocument,
@@ -23,3 +25,11 @@ export type {
   CorrespondenceRelationshipDocument,
   CorrespondenceConversationDocument,
 } from './types';
+export type {
+  CorrespondenceAiChatDocument,
+  CorrespondenceAiMessage,
+  CorrespondenceAiQueryLogEntry,
+  CorrespondenceAiQueryResultDocument,
+  CorrespondenceAiView,
+  CorrespondenceAiViewField,
+} from './ai-types';

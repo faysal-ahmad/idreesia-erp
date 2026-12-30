@@ -16,9 +16,10 @@ This manual explains how to use **Correspondence**, found under **381-A Operatio
 10. [Closing](#10-closing)
 11. [Adding notes](#11-adding-notes)
 12. [Correcting a person's details](#12-correcting-a-persons-details)
-13. [Setup and administration](#13-setup-and-administration)
-14. [Who can do what](#14-who-can-do-what)
-15. [Common questions](#15-common-questions)
+13. [Asking the AI Assistant](#13-asking-the-ai-assistant)
+14. [Setup and administration](#14-setup-and-administration)
+15. [Who can do what](#15-who-can-do-what)
+16. [Common questions](#16-common-questions)
 
 ## 1. The big picture
 
@@ -50,6 +51,7 @@ Open **381-A Operations > Correspondence**. The menu on the left has:
 - **Log a Letter**: where letters that came by mail are typed in or read aloud.
 - **Find People**: everyone who has been added, with their details, conversations, filled questionnaires and related people.
 - **Conversations**: first **All Conversations**, with every conversation in any state. Below it is a page for each state.
+- **AI Assistant**: answers questions about the correspondence.
 - **Setup** and **Administration**, if you help to set up the module.
 
 Click a conversation's number to open it:
@@ -216,7 +218,23 @@ You can add them in any state but **Closed**. For something the person said, [lo
 
 Click the pencil next to **Person**, **Person with the Issue** or **Reported By** in a conversation, or **Edit** on the person's page under **Find People**.
 
-## 13. Setup and administration
+## 13. Asking the AI Assistant
+
+Click **AI Assistant** in the menu, type a question in English or Urdu and press Enter. For example:
+
+- "Which conversations have waited longest for a response?"
+- "Summarise COR-2026-0012."
+- "What did people write about delayed parcels this month?"
+
+It looks up the answer and shows it with tables or links to conversations where that helps. You can download a table with **CSV**. Ask further questions in the same chat, or click **New** for another subject. **Chats** has your earlier ones.
+
+- **It can make mistakes.** Check important answers in the conversations.
+- **It can only read.** It can't log, change, close or send anything. It can suggest wording for a response, which you then check and add yourself.
+- It sees only what your own permissions allow. It never sees phone numbers or CNICs, unless someone wrote one in a message, and it can't read files or say which colleague did something.
+- To answer, it sends what it looked up, including names and what people wrote, to an outside AI service.
+- Your chats are private, and are deleted 90 days after the last message.
+
+## 14. Setup and administration
 
 ### Administration > Permissions
 
@@ -281,7 +299,7 @@ These are ready-made responses that agents can start from in **Add Response**.
 
 Click a response's name to change it. To stop offering it, make it inactive or delete it. Responses already given never change.
 
-## 14. Who can do what
+## 15. Who can do what
 
 | Permission | Allows |
 |---|---|
@@ -290,20 +308,21 @@ Click a response's name to change it. To stop offering it, make it inactive or d
 | **Log Letters** | Start conversations from letters or add them as notes, add and delete their files, add new people and edit people |
 | **Respond to Conversations** | Add responses, request more information first, close conversations, add notes and edit people |
 | **Follow Up** | Record followups on responses that were delivered, which sets when to follow up again or closes the conversation, add notes and edit people |
+| **Use AI Assistant** | Asking the AI Assistant, which sees only what the person's other permissions allow |
 | **View Setup Data** | Seeing the issue categories, questionnaires and response library |
 | **Manage Setup Data** | All of that, and adding, changing and deleting them |
 | **View Permissions** | Seeing who has which permission, and the user groups |
 | **Manage Permissions** | All of that, and giving and removing permissions, and managing user groups |
 
-**Correspond with Callers**, **Log Letters**, **Respond to Conversations** and **Follow Up** also allow reading all conversations, so there is no need to give View Conversations as well. The last four don't. Someone who does more than one of these jobs needs the permission for each.
+**Correspond with Callers**, **Log Letters**, **Respond to Conversations** and **Follow Up** also allow reading all conversations, so there is no need to give View Conversations as well. The other permissions don't. Someone who does more than one of these jobs needs the permission for each.
 
 You only see the buttons and menu items you have the permission for, so yours may have fewer than this manual describes.
 
-## 15. Common questions
+## 16. Common questions
 
 **Correspondence isn't in my menu.** You haven't been given a Correspondence permission. Ask whoever manages them.
 
-**I can read conversations but not add to them.** Logging, responding and following up each need a permission. See [Who can do what](#14-who-can-do-what), and ask whoever manages them for the ones you need.
+**I can read conversations but not add to them.** Logging, responding and following up each need a permission. See [Who can do what](#15-who-can-do-what), and ask whoever manages them for the ones you need.
 
 **Dictation doesn't start.** Check that a microphone is connected and that the browser is allowed to use it for this site. If it still doesn't work, type the letter and tell whoever looks after the system.
 

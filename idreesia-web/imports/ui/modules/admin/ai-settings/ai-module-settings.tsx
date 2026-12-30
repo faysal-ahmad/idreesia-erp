@@ -1,7 +1,7 @@
 import React from 'react';
 import { Alert, Collapse, Form, InputNumber, Select } from 'antd';
 
-export type AiModuleKey = 'employees' | 'karkuns';
+export type AiModuleKey = 'employees' | 'karkuns' | 'correspondence';
 
 interface Props {
   /** Which module's settings: the form field the values are kept under. */
@@ -14,10 +14,12 @@ interface Props {
 const tokens = { min: 1000, max: 64000, step: 1000, precision: 0, suffix: 'tokens', style: { width: 180 } };
 
 /**
- * One HR module's own AI settings, on its tab of the AI Settings screen:
- * which model each feature uses, the query limits and the output limits.
+ * One module's own AI settings, on its tab of the AI Settings screen: which model each
+ * feature uses, the query limits and the output limits. Correspondence only has the
+ * assistant, so it has no drafting or SOP rules settings.
  */
 const AiModuleSettings = ({ module, modelOptions, canManage }: Props) => {
+  const assistantOnly = module === 'correspondence';
   const sections = [
     {
       key: 'models',
@@ -28,12 +30,16 @@ const AiModuleSettings = ({ module, modelOptions, canManage }: Props) => {
           <Form.Item name={[module, 'assistantModel']} label="Assistant model" rules={[{ required: true }]}>
             <Select options={modelOptions} disabled={!canManage} />
           </Form.Item>
-          <Form.Item name={[module, 'draftingModel']} label="Drafting model" rules={[{ required: true }]}>
-            <Select options={modelOptions} disabled={!canManage} />
-          </Form.Item>
-          <Form.Item name={[module, 'sopRulesModel']} label="SOP rules model" rules={[{ required: true }]}>
-            <Select options={modelOptions} disabled={!canManage} />
-          </Form.Item>
+          {assistantOnly ? null : (
+            <>
+              <Form.Item name={[module, 'draftingModel']} label="Drafting model" rules={[{ required: true }]}>
+                <Select options={modelOptions} disabled={!canManage} />
+              </Form.Item>
+              <Form.Item name={[module, 'sopRulesModel']} label="SOP rules model" rules={[{ required: true }]}>
+                <Select options={modelOptions} disabled={!canManage} />
+              </Form.Item>
+            </>
+          )}
         </div>
       ),
     },
@@ -96,22 +102,26 @@ const AiModuleSettings = ({ module, modelOptions, canManage }: Props) => {
           >
             <InputNumber {...tokens} disabled={!canManage} />
           </Form.Item>
-          <Form.Item
-            name={[module, 'draftingMaxTokens']}
-            label="Drafting"
-            extra="One reply when drafting, reviewing or translating a document."
-            rules={[{ required: true }]}
-          >
-            <InputNumber {...tokens} disabled={!canManage} />
-          </Form.Item>
-          <Form.Item
-            name={[module, 'sopRulesMaxTokens']}
-            label="SOP rules"
-            extra="Extracting the rules of one SOP."
-            rules={[{ required: true }]}
-          >
-            <InputNumber {...tokens} disabled={!canManage} />
-          </Form.Item>
+          {assistantOnly ? null : (
+            <>
+              <Form.Item
+                name={[module, 'draftingMaxTokens']}
+                label="Drafting"
+                extra="One reply when drafting, reviewing or translating a document."
+                rules={[{ required: true }]}
+              >
+                <InputNumber {...tokens} disabled={!canManage} />
+              </Form.Item>
+              <Form.Item
+                name={[module, 'sopRulesMaxTokens']}
+                label="SOP rules"
+                extra="Extracting the rules of one SOP."
+                rules={[{ required: true }]}
+              >
+                <InputNumber {...tokens} disabled={!canManage} />
+              </Form.Item>
+            </>
+          )}
         </>
       ),
     },

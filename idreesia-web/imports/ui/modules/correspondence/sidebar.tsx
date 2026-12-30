@@ -7,6 +7,7 @@ import {
   MailOutlined,
   PhoneOutlined,
   ReadOutlined,
+  RobotOutlined,
   SafetyCertificateOutlined,
   TagsOutlined,
   TeamOutlined,
@@ -74,6 +75,12 @@ const peopleMenuItem = {
   label: SubModuleNames.people,
 };
 
+const aiAssistantMenuItem = {
+  key: 'ai-assistant',
+  icon: <RobotOutlined style={IconStyle} />,
+  label: SubModuleNames.aiAssistant,
+};
+
 const setupMenuItem = {
   key: 'setup',
   icon: <LaptopOutlined style={IconStyle} />,
@@ -136,6 +143,12 @@ const entries: MenuEntry[] = [
     path: paths.peoplePath,
   },
   {
+    key: 'ai-assistant',
+    openKeys: [],
+    subModuleName: SubModuleNames.aiAssistant,
+    path: paths.aiAssistantPath,
+  },
+  {
     key: 'permissions',
     openKeys: ['administration'],
     subModuleName: SubModuleNames.permissions,
@@ -167,13 +180,14 @@ const sameKeySet = (a: string[], b: string[]) => {
   return a.every(key => setB.has(key));
 };
 
-/** Log a Call, Log a Letter, Find People, the conversations by state, then Setup and Administration. */
+/** Log a Call, Log a Letter, Find People, the conversations by state, the AI Assistant, then Setup and Administration. */
 const Sidebar = ({ history }: SidebarProps) => {
   const { activeSubModuleName, setActiveSubModuleName } = useActiveModule();
   const {
     canCorrespond,
     canLogLetters,
     canViewConversations,
+    canUseAiAssistant,
     canViewSetupData,
     canViewPermissions,
   } = useCorrespondenceAccess();
@@ -209,6 +223,7 @@ const Sidebar = ({ history }: SidebarProps) => {
     ...(canCorrespond ? [logCallMenuItem] : []),
     ...(canLogLetters ? [logLetterMenuItem] : []),
     ...(canViewConversations ? [peopleMenuItem, conversationsMenuItem] : []),
+    ...(canUseAiAssistant ? [aiAssistantMenuItem] : []),
     ...(canViewSetupData ? [setupMenuItem] : []),
     ...(canViewPermissions
       ? [

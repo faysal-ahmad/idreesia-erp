@@ -137,6 +137,7 @@ const Permissions = {
   CORRESPONDENCE_TRANSCRIBE_LETTERS: 'correspondence-transcribe-letters',
   CORRESPONDENCE_RESPOND_TO_CONVERSATIONS: 'correspondence-respond-to-conversations',
   CORRESPONDENCE_FOLLOW_UP: 'correspondence-follow-up',
+  CORRESPONDENCE_USE_AI_ASSISTANT: 'correspondence-use-ai-assistant',
   CORRESPONDENCE_VIEW_SETUP_DATA: 'correspondence-view-setup-data',
   CORRESPONDENCE_MANAGE_SETUP_DATA: 'correspondence-manage-setup-data',
   CORRESPONDENCE_VIEW_PERMISSIONS: 'correspondence-view-permissions',

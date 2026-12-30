@@ -3,6 +3,7 @@ const SubModuleNames = {
   logLetter: 'Log a Letter',
   people: 'Find People',
   conversations: 'Conversations',
+  aiAssistant: 'AI Assistant',
   permissions: 'Permissions',
   issueCategories: 'Issue Categories',
   questionnaires: 'Questionnaires',

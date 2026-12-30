@@ -5,6 +5,7 @@ import { SystemSettings } from 'meteor/idreesia-common/server/collections/admin'
 import {
   getHrAiSettings,
   getHrAiSettingsForm,
+  getCorrespondenceAiSettings,
   getHrKarkunAiSettings,
   HR_AI_DEFAULTS,
   HR_AI_MODULE_DEFAULTS,
@@ -157,6 +158,14 @@ describe('HR AI settings', () => {
     budgetWarningPercent,
     employees: { ...HR_AI_MODULE_DEFAULTS, draftingMaxTokens: 20000 },
     karkuns: { ...HR_AI_MODULE_DEFAULTS, draftingMaxTokens: 24000, queryRowLimit: 50 },
+    correspondence: {
+      assistantModel: HR_AI_MODULE_DEFAULTS.assistantModel,
+      maxToolCallsPerTurn: 12,
+      queryTimeoutMs: 9000,
+      queryRowLimit: 80,
+      maxConcurrentQueries: 1,
+      assistantMaxTokens: 6000,
+    },
   };
 
   it('gives HR - Karkuns the HR - Employees values until its own are saved', async () => {
@@ -184,6 +193,28 @@ describe('HR AI settings', () => {
     expect(karkunValues).not.toHaveProperty('monthlyBudgetUsd');
   });
 
+  it('gives Correspondence the HR - Employees values until its own are saved', async () => {
+    await SystemSettings.insertAsync({
+      _id: 'hr-ai',
+      values: { monthlyBudgetUsd: 40, queryRowLimit: 150 },
+      updatedAt: new Date(),
+      updatedBy: 'u2',
+    } as any);
+    expect(await getCorrespondenceAiSettings()).toMatchObject({ monthlyBudgetUsd: 40, queryRowLimit: 150 });
+
+    const saved = await updateHrAiSettings(form, user);
+    expect(saved.correspondence).toEqual(form.correspondence);
+    expect(await getCorrespondenceAiSettings()).toEqual({
+      models,
+      monthlyBudgetUsd: 30,
+      userMonthlyBudgetUsd,
+      budgetWarningPercent,
+      ...form.correspondence,
+    });
+    // The HR modules keep theirs.
+    expect(await getHrAiSettings()).toMatchObject({ queryRowLimit: 200 });
+  });
+
   it('checks each module, naming it, and saves nothing on a bad value', async () => {
     await expect(
       updateHrAiSettings({ ...form, karkuns: { ...form.karkuns, sopRulesMaxTokens: 500 } }, user)
@@ -191,6 +222,12 @@ describe('HR AI settings', () => {
     await expect(
       updateHrAiSettings({ ...form, karkuns: { ...form.karkuns, draftingModel: 'nope' } }, user)
     ).rejects.toThrow('HR - Karkuns: draftingModel');
+    await expect(
+      updateHrAiSettings({ ...form, correspondence: { ...form.correspondence, assistantModel: 'nope' } }, user)
+    ).rejects.toThrow('Correspondence: assistantModel');
+    await expect(
+      updateHrAiSettings({ ...form, correspondence: { ...form.correspondence, queryRowLimit: 5 } }, user)
+    ).rejects.toThrow('queryRowLimit');
     expect(await SystemSettings.find().countAsync()).toBe(0);
   });
 });

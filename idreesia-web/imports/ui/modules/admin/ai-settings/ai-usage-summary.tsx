@@ -3,14 +3,19 @@ import dayjs, { type Dayjs } from 'dayjs';
 import { useQuery } from '@apollo/client/react';
 import { DatePicker, Space, Spin, Statistic, Table } from 'antd';
 
+import { CorrespondenceAiFeatureNames } from 'meteor/idreesia-common/constants/correspondence/ai';
 import { HrAiFeatureNames } from 'meteor/idreesia-common/constants/hr/ai';
 import { HrKarkunAiFeatureNames } from 'meteor/idreesia-common/constants/hr/karkun-ai';
 import type { HrAiUsageSummaryQuery } from 'meteor/idreesia-common/types/client-operations';
 
 import { HR_AI_USAGE_SUMMARY, HR_AI_USAGE_USER_NAMES } from './gql';
 
-// HR - Employees and HR - Karkuns share one usage log, budget and spend.
-const FEATURE_NAMES: Record<string, string> = { ...HrAiFeatureNames, ...HrKarkunAiFeatureNames };
+// The modules share one usage log, budget and spend.
+const FEATURE_NAMES: Record<string, string> = {
+  ...HrAiFeatureNames,
+  ...HrKarkunAiFeatureNames,
+  ...CorrespondenceAiFeatureNames,
+};
 
 type Summary = NonNullable<HrAiUsageSummaryQuery['hrAiUsageSummary']>;
 type Row = NonNullable<NonNullable<Summary['byUser']>[number]>;

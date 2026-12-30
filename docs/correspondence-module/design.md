@@ -18,6 +18,7 @@ Staff record received and sent messages by hand. The ERP doesn't deliver or rece
 - [How a conversation changes](#how-a-conversation-changes)
 - [Business rules](#business-rules)
 - [Permissions and access](#permissions-and-access)
+- [AI Assistant](#ai-assistant)
 - [GraphQL API](#graphql-api)
 - [Web UI](#web-ui)
 - [Testing](#testing)
@@ -134,6 +135,7 @@ Draft: edit, save, preview ──Make Active──▶ copied over the active que
 | `correspondence-entries` | `conversationId`, `sequence`, `kind`, `actorType`, `createdAt`, `createdBy`; messages: `direction`, `text`, `messageDate`; actions: `actionType`, `note`, `details`, and `text` for a response |
 | `correspondence-files` | `conversationId`, `fileName`, `mimeType`, `size`, `fileKey`, `status` (`pending` until the upload is finished), `uploadExpiresAt` |
 | `correspondence-counters` | Yearly numbering |
+| `correspondence-ai-chats`, `correspondence-ai-query-results` | See [AI Assistant](#ai-assistant) |
 
 `createCorrespondenceIndexes` makes the indexes. Migration 33 also removes the two permissions of the old Rocket.Chat inbox from users, user groups and committees. Migration 37 gives questionnaires made before there were types the type `issue`. **Migration 38 deletes all people, conversations, entries, file records and counters** recorded before conversations could have several categories, as it was only test data, and keeps the setup data. The files themselves stay in object storage. The indexes that enforce rules:
 
@@ -271,6 +273,7 @@ All permissions apply to the **whole module**. A state has no permissions of its
 | `CORRESPONDENCE_TRANSCRIBE_LETTERS` (Log Letters) | Start conversations from letters or add them as notes, dictate them, add and delete their files, add new people and edit people |
 | `CORRESPONDENCE_RESPOND_TO_CONVERSATIONS` (Respond to Conversations) | Add responses, request more information first, close conversations, add notes and edit people |
 | `CORRESPONDENCE_FOLLOW_UP` (Follow Up) | Record followups on responses that were delivered, which sets another date or closes the conversation, add notes and edit people |
+| `CORRESPONDENCE_USE_AI_ASSISTANT` (Use AI Assistant) | The AI Assistant page. It reads only what the user's other permissions allow |
 | `CORRESPONDENCE_VIEW_SETUP_DATA` | See the issue categories, the questionnaires with their drafts, and the response library |
 | `CORRESPONDENCE_MANAGE_SETUP_DATA` | The above, plus create, edit and delete them, and design the questions |
 | `CORRESPONDENCE_VIEW_PERMISSIONS` | See who holds each permission, and the user groups |
@@ -281,8 +284,32 @@ All permissions apply to the **whole module**. A state has no permissions of its
 - They work as in the other modules: a user holds them directly, through a user group, or through a committee. They are given on the module's Permissions page or in Admin.
 - The Permissions page is built from `CorrespondencePermissionCatalog` in the constants. Keep it in step with `CorrespondencePermissionsData` in the Admin permission picker.
 - User groups are the shared `user-groups` collection, limited to `moduleName: 'Correspondence'`. A group can only be deleted once it has no members.
-- The setup and administration permissions don't allow reading conversations.
+- The AI Assistant, setup and administration permissions don't allow reading conversations.
 - Super admins have everything. Locked users have nothing.
+
+## AI Assistant
+
+A chat in which staff ask about the correspondence in plain language. It can only read. The code is a copy of HR - Karkuns' (`hr-karkuns-ai`), never shared with it. Shared with the HR modules are the model client (`server/ai/llm-client.ts`), the read-only database connection (`server/ai/ai-db.ts`, `AI_MONGO_URL`), the models, prices and budgets in Admin > AI Settings, and the `ai-usage-logs` collection, where its requests are `correspondence-assistant` and `correspondence-queries`.
+
+Its threads are called **chats**, as a conversation in this module is one with a person.
+
+- **Tools:** `run_query` runs an aggregation pipeline the model wrote on one collection; `show_table` and `show_stats` show its result below the answer; `show_conversations` shows up to 6 cards that link to conversations, which the browser loads under the user's own permissions.
+- **Access policy** (`access-policy.ts`): enforced in code on every query, including inside joins. The prompt only describes it to the model.
+
+| Collections | Needs |
+|---|---|
+| Conversations, entries, people, relationships, filled questionnaires, files (only uploaded ones) | Any permission for conversations |
+| Issue categories | The same, or View Setup Data |
+| Questionnaires, as they include the drafts | View Setup Data |
+| Library responses | View Setup Data; Respond to Conversations gives the active ones |
+
+- **Hidden:** phone numbers, CNICs and storage keys. Queries that name one are refused, and they are removed from results. **Everything written in conversations is sent to the model** (DigitalOcean Serverless Inference) when a question needs it: messages, letters, answers, notes and responses, and people's names. A number written in a message is not recognised or removed.
+- It sees staff only as ids, so it can't say who did something, and it can't read files.
+- What people wrote is untrusted: the prompt says to treat it as data, the tools can't change anything, and images in answers aren't loaded, as their address could carry data out.
+- **Data dictionary** (`data-dictionary.ts`): what the model is told about the collections. Update it with every change to the schemas; a test checks that it names every state, action, relationship and question type.
+- **Retention:** chats are private to their owner and go 90 days after the last message; query results after 24 hours, and can then be run again without AI. TTL indexes, migration 39.
+- **Settings:** its own model, query limits and output limit on the Correspondence tab of AI Settings (group `correspondence-ai`). Until they are first saved, they are HR - Employees' values.
+- **Endpoint:** `POST /api/correspondence-ai/chat` with `{ chatId?, message }`, streamed as Server-Sent Events (`CorrespondenceAiChatEvent`).
 
 ## GraphQL API
 
@@ -298,6 +325,7 @@ All permissions apply to the **whole module**. A state has no permissions of its
 | `person` | `pagedCorrespondencePeople`, `correspondencePersonById`, `correspondencePersonLookup` (mobile number, CNIC or landline), `correspondenceFilledQuestionnaires`; create, update |
 | `relationship` | `correspondenceRelationships` (from the side of one person); set, remove |
 | `conversation` | `pagedCorrespondenceConversations`, `pagedCorrespondenceConversationsInState`, `correspondenceConversationById`, `correspondencePersonConversations` (as either person), `correspondenceActiveConversations` (to choose from when logging), `correspondenceConversationTimeline`; `correspondenceQuestionnaireOptions` (what can be requested), `correspondenceRequestedQuestionnaires` (what to ask for a request); `logCorrespondenceCall`, `addCorrespondenceCallNote`, `createCorrespondenceConversationFromLetter`, `addCorrespondenceLetterNote`, `createCorrespondenceTranscriptionToken` (to start dictating), and a mutation for each action |
+| `ai` | `correspondenceAiStatus`, `correspondenceAiChats`, `correspondenceAiChatById`, `correspondenceAiQueryResult`; `deleteCorrespondenceAiChat`, `rerunCorrespondenceAiQueryResult`. All need `CORRESPONDENCE_USE_AI_ASSISTANT` |
 | `file` | `correspondenceFiles`, `correspondenceFileLink`; create, complete and abort an upload, delete |
 
 - Dates come back as milliseconds in a string.
@@ -317,6 +345,7 @@ All permissions apply to the **whole module**. A state has no permissions of its
 | `/correspondence/conversations/:conversationId[/fill-questionnaires]` | The same two pages, opened from All Conversations or elsewhere, such as the person's other conversations |
 | `/correspondence/people` | Everyone, with a search box |
 | `/correspondence/people/:personId` | A person: details, and tabs for conversations, filled questionnaires and related people |
+| `/correspondence/ai-assistant` | The AI Assistant; `?chatId=` opens a chat |
 | `/correspondence/administration/permissions` | Permissions and User Groups tabs |
 | `/correspondence/setup/issue-categories` | Issue categories |
 | `/correspondence/setup/issue-categories/:categoryId` | An issue category: its details and its questionnaires, in order |
@@ -353,6 +382,8 @@ All permissions apply to the **whole module**. A state has no permissions of its
 | `business-logic/correspondence/relationships.test.ts` | Relationships from both sides, correcting and removing them |
 | `business-logic/correspondence/library-responses.test.ts` | The response library: what is offered for a category, categories in use |
 | `business-logic/correspondence/questionnaires.test.ts` | Types, drafts, activating, simultaneous changes, what is asked for categories |
+| `business-logic/correspondence-ai/access-policy.test.ts` | What the AI assistant can read for each permission, what its queries are refused, the data dictionary |
+| `business-logic/correspondence-ai/assistant.test.ts` | A turn with the assistant (the model is mocked), chats and results belong to their owner |
 | `utilities/correspondence-questions.test.ts` | Which questions are asked, required ones, the message text, starting from earlier answers, checking a list |
 | `graphql-api/correspondence/read-permissions.test.ts` | Every permission for conversations allows reading them |
 | `business-logic/correspondence/permissions.test.ts`, `user-groups.test.ts` | Giving and removing permissions, user groups |
@@ -365,10 +396,11 @@ All permissions apply to the **whole module**. A state has no permissions of its
 |---|---|
 | Constants | `idreesia-common/constants/correspondence/` |
 | Schemas, collections | `idreesia-common/server/{schemas,collections}/correspondence/` |
-| Business logic | `idreesia-common/server/business-logic/correspondence/` |
+| Business logic | `idreesia-common/server/business-logic/correspondence/`, `…/correspondence-ai/` |
+| AI chat endpoint | `idreesia-web/imports/startup/server/setup-correspondence-ai-endpoints.ts` |
 | GraphQL | `idreesia-common/server/graphql-api/correspondence/` |
 | Data loaders | `idreesia-common/server/data-loaders/correspondence/` |
-| Migrations | `idreesia-web/imports/startup/server/migrations/33-create-correspondence.ts`, `35-correspondence-letters.ts`, `36-correspondence-files.ts`, `37-correspondence-questionnaire-types.ts`, `38-correspondence-people.ts` |
+| Migrations | `idreesia-web/imports/startup/server/migrations/33-create-correspondence.ts`, `35-correspondence-letters.ts`, `36-correspondence-files.ts`, `37-correspondence-questionnaire-types.ts`, `38-correspondence-people.ts`, `39-create-correspondence-ai-indexes.ts` |
 | UI | `idreesia-web/imports/ui/modules/correspondence/` |
 
 ## Not defined yet

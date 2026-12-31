@@ -4734,12 +4734,12 @@ get-proto@^1.0.1:
     es-object-atoms "^1.0.0"
 
 glob@*:
-  version "15.0.0"
-  resolved "https://registry.yarnpkg.com/glob/-/glob-15.0.0.tgz#24c9eee52c056525883ffe2a857b51ba8508922c"
-  integrity sha512-tiRK5MxAsWTadBLU7T3r2hanLM785BdqH9cfQ9wSTQNU+yULR5gTNiHjB1jpp88qIbX1U+rdrCUXhNv9A2G91g==
+  version "15.0.20"
+  resolved "https://registry.yarnpkg.com/glob/-/glob-15.0.20.tgz#68842274a99799a67956f1e5263f2b2a6a7f5ce6"
+  integrity sha512-zbhDoU5polLwHCs+HMtGxj9JmcOtIu/hZu1nJ2l5HPpG/63m5/RN+hxbbrkQ482YYTgcOLiU0XL8tTuHACVrzQ==
   dependencies:
-    minimatch "^11.0.5"
-    path-scurry "^4.1.0"
+    minimatch "^11.0.31"
+    path-scurry "^4.1.8"
 
 glob@^10.2.2, glob@^10.3.10:
   version "10.5.0"
@@ -6241,7 +6241,7 @@ minimalistic-crypto-utils@^1.0.1:
   resolved "https://registry.yarnpkg.com/minimalistic-crypto-utils/-/minimalistic-crypto-utils-1.0.1.tgz#f6c00c1c0b082246e5c4d99dfb8c7c083b2b582a"
   integrity sha1-9sAMHAsIIkblxNmd+4x8CDsrWCo=
 
-minimatch@^10.1.1, minimatch@^10.2.2, minimatch@^11.0.5, minimatch@^3.1.1, minimatch@^3.1.4, minimatch@^5.1.0, minimatch@^9.0.4:
+minimatch@^10.1.1, minimatch@^10.2.2, minimatch@^11.0.31, minimatch@^3.1.1, minimatch@^3.1.4, minimatch@^5.1.0, minimatch@^9.0.4:
   version "3.1.5"
   resolved "https://registry.npmjs.org/minimatch/-/minimatch-3.1.5.tgz#580c88f8d5445f2bd6aa8f3cadefa0de79fbd69e"
   integrity sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w==
@@ -6697,10 +6697,10 @@ path-scurry@^2.0.0, path-scurry@^2.0.2:
     lru-cache "^11.0.0"
     minipass "^7.1.2"
 
-path-scurry@^4.1.0:
-  version "4.1.0"
-  resolved "https://registry.yarnpkg.com/path-scurry/-/path-scurry-4.1.0.tgz#47642fbbd383557982af4b3b533e34fbe7748ab2"
-  integrity sha512-V/lmmLwmIUkQzwMR7vAvmTfFH6Pq3QLJryRRO7QSEH5ZpjxpWXA5hGVH1fVnUaT8q8qb1J08NGaaTu501JLRnA==
+path-scurry@^4.1.8:
+  version "4.1.8"
+  resolved "https://registry.yarnpkg.com/path-scurry/-/path-scurry-4.1.8.tgz#d8f4b39a092bc8dbd3000c635a2fbb56bbf20464"
+  integrity sha512-Mv6fY5Eyc8PaF4BzBYbAWaTzpcF8nEzFF9O6hRVuiPI7TdJg5HYVtqgkilP8HbGAHpfHzI5jtlaB8GDKFMAr3Q==
 
 path-to-regexp@0.1.12, path-to-regexp@^0.1.13:
   version "0.1.13"

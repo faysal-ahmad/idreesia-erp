@@ -29,7 +29,7 @@ type HrAiModuleSettingsType {
   sopRulesMaxTokens: Int
 }
 
-# The AI settings of a module that only has the assistant (Correspondence).
+# The AI settings of a module that only has the assistant (Correspondence, Security).
 type AiAssistantModuleSettingsType {
   assistantModel: String
   maxToolCallsPerTurn: Int
@@ -48,6 +48,7 @@ type HrAiSettingsType {
   employees: HrAiModuleSettingsType
   karkuns: HrAiModuleSettingsType
   correspondence: AiAssistantModuleSettingsType
+  security: AiAssistantModuleSettingsType
   updatedAt: String
   updatedBy: String
 }
@@ -82,6 +83,7 @@ input HrAiSettingsInput {
   employees: HrAiModuleSettingsInput!
   karkuns: HrAiModuleSettingsInput!
   correspondence: AiAssistantModuleSettingsInput!
+  security: AiAssistantModuleSettingsInput!
 }
 
 # Whether this server can run the AI features.
@@ -209,5 +211,10 @@ extend type Mutation {
   # language: en (the default) or ur.
   reviewHrDocumentContent(documentId: String!, content: String!, language: String): HrAiDocumentReviewType
     @checkPermissions(permissions: [HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
+
+  # The text in the target language (ur or en), from the other one, for the Transcribe tool.
+  # Nothing is saved.
+  translateHrText(text: String!, targetLanguage: String!): String
+    @checkPermissions(permissions: [HR_USE_AI_ASSISTANT])
 }
 `;

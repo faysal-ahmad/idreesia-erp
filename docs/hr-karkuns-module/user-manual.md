@@ -58,6 +58,7 @@ How the pages work:
 - **Buttons follow your permissions.** Pages show only the buttons you are allowed to use, so someone who can only view sees a read-only list.
 - **Record pages** show the buttons for what you can do now. The buttons change as the record moves along.
 - **Status tags** show where a record stands, for example Planned, Completed, Closed.
+- **Transcribe**, at the top right of every page, turns speech into text for any box. Open the **Urdu** or **English** tab, click **Start Dictating** and speak once it says **Listening**. Click **Stop**, correct and format the text, and click **Copy Text**. Then close the panel and paste the text where you need it. **Translate to English** and **Translate to Urdu** put a translation in the other tab, which you should check. They need the *Use AI Assistant* permission, and send the text to an outside AI service; dictating doesn't. Nothing is saved: the text stays in the panel until you click **Clear**, leave the module or reload the page.
 - **If someone else changed a record while you were working on it,** your change is refused with a message. Reload the page and try again.
 
 ## 3. Setting up
@@ -657,7 +658,7 @@ HR - Karkuns has no fixed roles. What you can do depends only on the **permissio
 | Approve Documents | Approve or return submitted revisions, record reviews, use Review with AI, and approve SOP rules |
 | View Restricted NCRs | See restricted NCRs and their files, and mark an NCR restricted |
 | **AI Assistant** | |
-| Use AI Assistant | The AI Assistant page. It sees only what your other permissions let you see |
+| Use AI Assistant | The AI Assistant page, which sees only what your other permissions let you see, and translating in the Transcribe panel |
 | **Setup Data** | |
 | View Setup Data | See the Setup lists: duties, shifts, locations, teams, competencies, training courses, induction templates, audit checklists, and Quality Settings |
 | Manage Setup Data | Everything in View Setup Data, plus change the Setup lists, including team members, days, coordinators and which shift they cover, and duty requirements |

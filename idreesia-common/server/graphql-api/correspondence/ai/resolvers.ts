@@ -6,7 +6,7 @@ import {
   queryResultExpiresAt,
   requireOwnChat,
   rerunQueryResult,
-  translateText,
+  translateCorrespondenceText,
 } from 'meteor/idreesia-common/server/business-logic/correspondence-ai';
 
 type ResolverField = ((...args: any[]) => any) | ResolverMap;
@@ -27,7 +27,8 @@ const resolvers: ResolverMap = {
   },
 
   Mutation: {
-    translateCorrespondenceText: async (obj, args, { user }) => translateText(args, user),
+    translateCorrespondenceText: async (obj, args, { user }) =>
+      translateCorrespondenceText(args, user),
     deleteCorrespondenceAiChat: async (obj, { _id }, { user }) => deleteOwnChat(_id, user),
     rerunCorrespondenceAiQueryResult: async (obj, { _id }, { user }) => rerunQueryResult(_id, user),
   },

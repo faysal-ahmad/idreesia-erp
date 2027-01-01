@@ -40,6 +40,7 @@ import './36-correspondence-files';
 import './37-correspondence-questionnaire-types';
 import './38-correspondence-people';
 import './39-create-correspondence-ai-indexes';
+import './40-create-security-ai-indexes';
 
 Migrations.config({
   log: true,

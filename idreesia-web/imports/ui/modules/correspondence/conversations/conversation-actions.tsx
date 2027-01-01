@@ -10,6 +10,11 @@ import {
 } from '@ant-design/icons';
 import { Button, Dropdown, Form, Input, InputNumber, Modal, Radio, Select, Space } from 'antd';
 import { message, modal } from '/imports/ui/antd-feedback';
+import {
+  DictationControls,
+  DictationPartial,
+  useDictation,
+} from '/imports/ui/modules/common/transcription';
 
 import {
   FOLLOW_UP_UNITS,
@@ -24,13 +29,11 @@ import { escapeMarkdown } from 'meteor/idreesia-common/utilities/correspondence-
 import type { CorrespondenceConversationQuery } from 'meteor/idreesia-common/types/client-operations';
 import { MarkdownEditor, type MarkdownEditorHandle } from '/imports/ui/modules/helpers/controls';
 
-import { DictationControls, DictationPartial } from '../common/dictation-controls';
 import {
   CORRESPONDENCE_FILLED_QUESTIONNAIRES,
   CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE,
 } from '../common/gql';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
-import useDictation from '../common/use-dictation';
 import { issueCategoryNames, scriptClass, startsInUrdu } from './display';
 import {
   ADD_CORRESPONDENCE_NOTES,

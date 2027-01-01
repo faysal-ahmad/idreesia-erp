@@ -23,3 +23,4 @@ export { default as SecurityRisk } from './risk';
 export { default as SecurityInspectionChecklist } from './inspection-checklist';
 export { default as SecurityInspection } from './inspection';
 export { default as SecurityDrill } from './drill';
+export { SecurityAiChat, SecurityAiQueryResult } from './ai';

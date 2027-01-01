@@ -69,3 +69,4 @@ export {
   type SopRuleValues,
 } from './sop-rules';
 export { extractSopRules, type SopRuleExtraction, type SopRuleProposal } from './sop-rule-extraction';
+export { translateHrText } from './translate-text';

@@ -12,10 +12,18 @@ import MainContent from './main-content';
 import { VideoCallProvider } from '/imports/ui/modules/common/video-call';
 import { PageHelpButton, PageHelpProvider } from '/imports/ui/modules/common/page-help';
 
-// Loaded with the module it belongs to.
+// Only loaded in the modules that have it.
 const TranscriptionTool = React.lazy(
-  () => import('/imports/ui/modules/correspondence/common/transcription-tool')
+  () => import('/imports/ui/modules/common/transcription/transcription-tool')
 );
+
+/** Each also needs its own translation, in common/transcription/translations.ts. */
+const TRANSCRIPTION_MODULES: string[] = [
+  ModuleNames.hrEmployees,
+  ModuleNames.hrKarkuns,
+  ModuleNames.correspondence,
+  ModuleNames.security,
+];
 
 interface LayoutRootState {
   activeModuleName?: string | null;
@@ -54,9 +62,10 @@ export const LoggedInRoute = ({ location, history }: Props) => {
         <div className="page-header-bar">
           <Breadcrumb items={breadcrumbItems} />
           <Space>
-            {activeModuleName === ModuleNames.correspondence ? (
+            {activeModuleName && TRANSCRIPTION_MODULES.includes(activeModuleName) ? (
               <Suspense fallback={null}>
-                <TranscriptionTool />
+                {/* Its texts don't go along to another module. */}
+                <TranscriptionTool key={activeModuleName} moduleName={activeModuleName} />
               </Suspense>
             ) : null}
             <PageHelpButton />

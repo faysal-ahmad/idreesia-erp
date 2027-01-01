@@ -5,6 +5,11 @@ import { UploadOutlined } from '@ant-design/icons';
 import { Alert, Button, Form, Input, Select, Space, Upload } from 'antd';
 import type { TextAreaRef } from 'antd/es/input/TextArea';
 import { message } from '/imports/ui/antd-feedback';
+import {
+  DictationControls,
+  DictationPartial,
+  useDictation,
+} from '/imports/ui/modules/common/transcription';
 
 import {
   MAX_CONVERSATION_CATEGORIES,
@@ -14,9 +19,7 @@ import { escapeMarkdown } from 'meteor/idreesia-common/utilities/correspondence-
 import { spacePhrase } from 'meteor/idreesia-common/utilities/dictation';
 
 import type { ActiveConversation } from '../common/conversation-step';
-import { DictationControls, DictationPartial } from '../common/dictation-controls';
 import { CORRESPONDENCE_ISSUE_CATEGORIES } from '../common/gql';
-import useDictation from '../common/use-dictation';
 import { issueCategoryNames, scriptClass } from '../conversations/display';
 import { FILE_ACCEPT, fileProblem, useFileUpload } from '../files';
 import {

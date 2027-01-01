@@ -128,6 +128,7 @@ const Permissions = {
   SECURITY_VIEW_QMS: 'security-view-qms',
   SECURITY_MANAGE_RISKS: 'security-manage-risks',
   SECURITY_MANAGE_INSPECTIONS: 'security-manage-inspections',
+  SECURITY_USE_AI_ASSISTANT: 'security-use-ai-assistant',
 
   // ****************************************************************************************
   // Correspondence Module

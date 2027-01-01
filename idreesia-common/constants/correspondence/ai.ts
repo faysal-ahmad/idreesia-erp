@@ -20,13 +20,6 @@ export const CorrespondenceAiFeatureNames: Record<CorrespondenceAiFeatureValue, 
   'correspondence-translation': 'Correspondence: translation',
 };
 
-/** What the Transcribe tool translates between. */
-export const TranslationLanguageNames = { ur: 'Urdu', en: 'English' } as const;
-export type TranslationLanguage = keyof typeof TranslationLanguageNames;
-
-/** Longest text translated at once, in characters. */
-export const CORRESPONDENCE_AI_MAX_TRANSLATION_LENGTH = 10_000;
-
 /** Events streamed by POST /api/correspondence-ai/chat, one JSON object per SSE message. */
 export const CorrespondenceAiChatEvent = {
   CHAT: 'chat',

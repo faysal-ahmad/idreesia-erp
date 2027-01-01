@@ -248,7 +248,7 @@ export const CorrespondencePermissionCatalog: CorrespondencePermissionGroup[] = 
         key: Permissions.CORRESPONDENCE_USE_AI_ASSISTANT,
         name: 'Use AI Assistant',
         description:
-          "Ask the AI assistant questions about the correspondence. It only sees the data the user's other permissions allow, without phone numbers and CNICs",
+          "Ask the AI assistant questions about the correspondence. It only sees the data the user's other permissions allow, without phone numbers and CNICs. Also translate text in the Transcribe tool",
       },
     ],
   },

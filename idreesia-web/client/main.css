@@ -30,6 +30,7 @@ body {
 .app-shell.ant-layout:has(.ai-chat),
 .app-shell.ant-layout:has(.karkun-ai-chat),
 .app-shell.ant-layout:has(.correspondence-ai-chat),
+.app-shell.ant-layout:has(.security-ai-chat),
 .app-shell.ant-layout:has(.qms-dashboard),
 .app-shell.ant-layout:has(.karkun-qms-dashboard),
 .app-shell.ant-layout:has(.security-qms-dashboard) {

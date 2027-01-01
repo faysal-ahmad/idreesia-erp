@@ -8,6 +8,7 @@ export const HrKarkunAiFeature = {
   DRAFTING: 'karkun-drafting',
   QUERIES: 'karkun-queries',
   SOP_RULES: 'karkun-sop-rules',
+  TRANSLATION: 'karkun-translation',
 } as const;
 export type HrKarkunAiFeatureValue = (typeof HrKarkunAiFeature)[keyof typeof HrKarkunAiFeature];
 export const HR_KARKUN_AI_FEATURES = Object.values(HrKarkunAiFeature);
@@ -17,6 +18,7 @@ export const HrKarkunAiFeatureNames: Record<HrKarkunAiFeatureValue, string> = {
   'karkun-drafting': 'Karkuns: drafting (documents)',
   'karkun-queries': 'Karkuns: data queries',
   'karkun-sop-rules': 'Karkuns: SOP compliance rules',
+  'karkun-translation': 'Karkuns: translation',
 };
 
 /** Events streamed by the chat endpoint (POST /api/hr-karkun-ai/chat), one JSON object per SSE message. */

@@ -1481,6 +1481,7 @@ export type HrAiSettingsInput = {
   karkuns: HrAiModuleSettingsInput;
   models: Array<HrAiModelInput>;
   monthlyBudgetUsd: Scalars['Float']['input'];
+  security: AiAssistantModuleSettingsInput;
   userMonthlyBudgetUsd: Scalars['Float']['input'];
 };
 
@@ -1492,6 +1493,7 @@ export type HrAiSettingsType = {
   karkuns?: Maybe<HrAiModuleSettingsType>;
   models?: Maybe<Array<Maybe<HrAiModelType>>>;
   monthlyBudgetUsd?: Maybe<Scalars['Float']['output']>;
+  security?: Maybe<AiAssistantModuleSettingsType>;
   updatedAt?: Maybe<Scalars['String']['output']>;
   updatedBy?: Maybe<Scalars['String']['output']>;
   userMonthlyBudgetUsd?: Maybe<Scalars['Float']['output']>;
@@ -3831,6 +3833,7 @@ export type Mutation = {
   deletePurchasingRequisition?: Maybe<Scalars['Boolean']['output']>;
   deletePurchasingUserGroup?: Maybe<Scalars['Boolean']['output']>;
   deleteSalaries?: Maybe<Scalars['Int']['output']>;
+  deleteSecurityAiChat?: Maybe<Scalars['Boolean']['output']>;
   deleteSecurityFile?: Maybe<Scalars['Boolean']['output']>;
   deleteSecurityServerChannel?: Maybe<Scalars['Int']['output']>;
   deleteSecurityServerProfile?: Maybe<Scalars['Int']['output']>;
@@ -4033,6 +4036,7 @@ export type Mutation = {
   rerunCorrespondenceAiQueryResult?: Maybe<CorrespondenceAiQueryResultType>;
   rerunHrAiQueryResult?: Maybe<HrAiQueryResultType>;
   rerunHrKarkunAiQueryResult?: Maybe<HrKarkunAiQueryResultType>;
+  rerunSecurityAiQueryResult?: Maybe<SecurityAiQueryResultType>;
   rescheduleHrLoan?: Maybe<HrLoanType>;
   resetJobDefinitionSchedule?: Maybe<JobDefinitionType>;
   resetOrgLocationUserPassword?: Maybe<UserType>;
@@ -4118,6 +4122,9 @@ export type Mutation = {
   testHrKarkunSopRule?: Maybe<HrKarkunSopRuleTestType>;
   testHrSopRule?: Maybe<HrSopRuleTestType>;
   translateCorrespondenceText?: Maybe<Scalars['String']['output']>;
+  translateHrKarkunText?: Maybe<Scalars['String']['output']>;
+  translateHrText?: Maybe<Scalars['String']['output']>;
+  translateSecurityText?: Maybe<Scalars['String']['output']>;
   unmatchSecurityLostFoundItem?: Maybe<SecurityLostFoundItemType>;
   updateAdminFaceRecognitionSettings?: Maybe<FaceRecognitionSettingsType>;
   updateAdminPeopleRegistrationImageSettings?: Maybe<PeopleRegistrationImageSettingsType>;
@@ -6320,6 +6327,11 @@ export type MutationDeleteSalariesArgs = {
 };
 
 
+export type MutationDeleteSecurityAiChatArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
 export type MutationDeleteSecurityFileArgs = {
   _id: Scalars['String']['input'];
 };
@@ -7554,6 +7566,11 @@ export type MutationRerunHrKarkunAiQueryResultArgs = {
 };
 
 
+export type MutationRerunSecurityAiQueryResultArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
 export type MutationRescheduleHrLoanArgs = {
   _id: Scalars['String']['input'];
   installmentAmount: Scalars['Float']['input'];
@@ -8078,6 +8095,24 @@ export type MutationTestHrSopRuleArgs = {
 
 
 export type MutationTranslateCorrespondenceTextArgs = {
+  targetLanguage: Scalars['String']['input'];
+  text: Scalars['String']['input'];
+};
+
+
+export type MutationTranslateHrKarkunTextArgs = {
+  targetLanguage: Scalars['String']['input'];
+  text: Scalars['String']['input'];
+};
+
+
+export type MutationTranslateHrTextArgs = {
+  targetLanguage: Scalars['String']['input'];
+  text: Scalars['String']['input'];
+};
+
+
+export type MutationTranslateSecurityTextArgs = {
   targetLanguage: Scalars['String']['input'];
   text: Scalars['String']['input'];
 };
@@ -11051,6 +11086,7 @@ export enum Permission {
   SecurityManageSetupData = 'SECURITY_MANAGE_SETUP_DATA',
   SecurityReportIncidents = 'SECURITY_REPORT_INCIDENTS',
   SecuritySyncSecurityServerData = 'SECURITY_SYNC_SECURITY_SERVER_DATA',
+  SecurityUseAiAssistant = 'SECURITY_USE_AI_ASSISTANT',
   SecurityViewAuditLogs = 'SECURITY_VIEW_AUDIT_LOGS',
   SecurityViewBaggageReport = 'SECURITY_VIEW_BAGGAGE_REPORT',
   SecurityViewCards = 'SECURITY_VIEW_CARDS',
@@ -12405,6 +12441,10 @@ export type Query = {
   referenceStockItems?: Maybe<Array<Maybe<ReferenceStockItemType>>>;
   salariesByIds?: Maybe<Array<Maybe<SalaryType>>>;
   salariesByMonth?: Maybe<Array<Maybe<SalaryType>>>;
+  securityAiChatById?: Maybe<SecurityAiChatType>;
+  securityAiChats?: Maybe<Array<SecurityAiChatType>>;
+  securityAiQueryResult?: Maybe<SecurityAiQueryResultType>;
+  securityAiStatus?: Maybe<SecurityAiStatusType>;
   securityBoothById?: Maybe<SecurityBoothType>;
   securityCards?: Maybe<SecurityCardsType>;
   securityDrillById?: Maybe<SecurityDrillType>;
@@ -14409,6 +14449,16 @@ export type QuerySalariesByMonthArgs = {
 };
 
 
+export type QuerySecurityAiChatByIdArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type QuerySecurityAiQueryResultArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
 export type QuerySecurityBoothByIdArgs = {
   _id: Scalars['String']['input'];
 };
@@ -15192,6 +15242,56 @@ export type ScheduledJobsFilterType = {
   pageIndex?: InputMaybe<Scalars['String']['input']>;
   pageSize?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type SecurityAiChatType = {
+  __typename?: 'SecurityAiChatType';
+  _id?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  messages?: Maybe<Array<SecurityAiMessageType>>;
+  title?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+};
+
+export type SecurityAiMessageType = {
+  __typename?: 'SecurityAiMessageType';
+  content?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  role?: Maybe<Scalars['String']['output']>;
+  views?: Maybe<Array<SecurityAiViewType>>;
+};
+
+export type SecurityAiQueryResultType = {
+  __typename?: 'SecurityAiQueryResultType';
+  _id?: Maybe<Scalars['String']['output']>;
+  collection?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  expiresAt?: Maybe<Scalars['String']['output']>;
+  rowCount?: Maybe<Scalars['Int']['output']>;
+  rows?: Maybe<Scalars['String']['output']>;
+  truncated?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type SecurityAiStatusType = {
+  __typename?: 'SecurityAiStatusType';
+  configured?: Maybe<Scalars['Boolean']['output']>;
+  queriesConfigured?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type SecurityAiViewFieldType = {
+  __typename?: 'SecurityAiViewFieldType';
+  field?: Maybe<Scalars['String']['output']>;
+  label?: Maybe<Scalars['String']['output']>;
+};
+
+export type SecurityAiViewType = {
+  __typename?: 'SecurityAiViewType';
+  columns?: Maybe<Array<SecurityAiViewFieldType>>;
+  incidentIds?: Maybe<Array<Scalars['String']['output']>>;
+  resultId?: Maybe<Scalars['String']['output']>;
+  stats?: Maybe<Array<SecurityAiViewFieldType>>;
+  title?: Maybe<Scalars['String']['output']>;
+  type?: Maybe<Scalars['String']['output']>;
 };
 
 export type SecurityAreaType = {

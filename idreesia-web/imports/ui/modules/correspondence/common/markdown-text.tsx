@@ -1,8 +1,6 @@
 import React, { useMemo } from 'react';
 import MarkdownIt from 'markdown-it';
 
-import { markdownToPlainText } from 'meteor/idreesia-common/utilities/markdown-plain-text';
-
 import { scriptClass } from '../conversations/display';
 
 // HTML is shown as text, and markdown-it refuses javascript: and similar links.
@@ -42,25 +40,6 @@ markdown.renderer.rules.image = (tokens, index, options, env, self) =>
   env?.showImages === false
     ? markdown.utils.escapeHtml(tokens[index].content)
     : defaultImage(tokens, index, options, env, self);
-
-/**
- * Copies it for any box: formatted for the Markdown editor and other programs, and without
- * the symbols of Markdown for plain text.
- */
-export const copyMarkdown = async (text: string) => {
-  const plain = markdownToPlainText(markdown.parse(text, {}));
-  // Older browsers can only copy plain text.
-  if (typeof ClipboardItem === 'undefined') {
-    await navigator.clipboard.writeText(plain);
-    return;
-  }
-  await navigator.clipboard.write([
-    new ClipboardItem({
-      'text/html': new Blob([markdown.render(text)], { type: 'text/html' }),
-      'text/plain': new Blob([plain], { type: 'text/plain' }),
-    }),
-  ]);
-};
 
 interface Props {
   text: string;

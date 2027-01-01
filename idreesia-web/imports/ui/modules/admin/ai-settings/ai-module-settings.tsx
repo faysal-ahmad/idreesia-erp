@@ -1,7 +1,7 @@
 import React from 'react';
 import { Alert, Collapse, Form, InputNumber, Select } from 'antd';
 
-export type AiModuleKey = 'employees' | 'karkuns' | 'correspondence';
+export type AiModuleKey = 'employees' | 'karkuns' | 'correspondence' | 'security';
 
 interface Props {
   /** Which module's settings: the form field the values are kept under. */
@@ -15,11 +15,11 @@ const tokens = { min: 1000, max: 64000, step: 1000, precision: 0, suffix: 'token
 
 /**
  * One module's own AI settings, on its tab of the AI Settings screen: which model each
- * feature uses, the query limits and the output limits. Correspondence only has the
- * assistant, so it has no drafting or SOP rules settings.
+ * feature uses, the query limits and the output limits. Correspondence and
+ * Security only have the assistant, so they have no drafting or SOP rules settings.
  */
 const AiModuleSettings = ({ module, modelOptions, canManage }: Props) => {
-  const assistantOnly = module === 'correspondence';
+  const assistantOnly = module === 'correspondence' || module === 'security';
   const sections = [
     {
       key: 'models',

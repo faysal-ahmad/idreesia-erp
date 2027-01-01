@@ -168,6 +168,11 @@ export default class SubModulePaths {
   static securityAreasPath = `${ModulePaths.security}/security-areas`;
 
   // ******************************************************************************
+  // AI Assistant
+  // ******************************************************************************
+  static aiAssistantPath = `${ModulePaths.security}/ai-assistant`;
+
+  // ******************************************************************************
   // Audit Logs
   // ******************************************************************************
   static auditLogsPath = `${ModulePaths.security}/audit-logs`;

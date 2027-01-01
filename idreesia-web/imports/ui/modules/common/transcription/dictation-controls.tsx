@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { AudioOutlined, PauseOutlined } from '@ant-design/icons';
 import { Button, Segmented } from 'antd';
 
-import { scriptClass } from '../conversations/display';
 import type useDictation from './use-dictation';
 import type { DictationLanguage } from './use-dictation';
+
+const URDU_LETTER = /[\u0600-\u06FF]/;
 
 interface Props {
   dictation: ReturnType<typeof useDictation>;
@@ -34,7 +35,7 @@ export const DictationControls = ({
   };
 
   return (
-    <div className="correspondence-dictation">
+    <div className="dictation">
       {fixedLanguage ? null : (
         <Segmented
           aria-label={`Language of the ${subject}`}
@@ -67,7 +68,7 @@ export const DictationControls = ({
           Stop
         </Button>
       )}
-      <span className="correspondence-meta">{hints[status]}</span>
+      <span className="dictation-hint">{hints[status]}</span>
     </div>
   );
 };
@@ -77,7 +78,7 @@ export const DictationPartial = ({ text }: { text: string }) => (
   <div
     dir="auto"
     aria-live="polite"
-    className={`correspondence-dictation-partial ${scriptClass(text)}`}
+    className={`dictation-partial ${URDU_LETTER.test(text) ? 'dictation-partial-urdu' : ''}`}
   >
     {text}
   </div>

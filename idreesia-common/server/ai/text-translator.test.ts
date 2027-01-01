@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CORRESPONDENCE_AI_MAX_TRANSLATION_LENGTH } from 'meteor/idreesia-common/constants/correspondence/ai';
+import { MAX_TRANSLATION_LENGTH } from 'meteor/idreesia-common/constants/translation';
+import { translateCorrespondenceText } from 'meteor/idreesia-common/server/business-logic/correspondence-ai/translate-text';
+import { translateHrText } from 'meteor/idreesia-common/server/business-logic/hr-employees-ai/translate-text';
+import { translateHrKarkunText } from 'meteor/idreesia-common/server/business-logic/hr-karkuns-ai/translate-text';
+import { translateSecurityText } from 'meteor/idreesia-common/server/business-logic/security-ai/translate-text';
 import { AiUsageLogs } from 'meteor/idreesia-common/server/collections/hr';
-
-import { translateText } from './translate-text';
 
 const llm = vi.hoisted(() => ({ completeChat: vi.fn() }));
 vi.mock('meteor/idreesia-common/server/ai/llm-client', async importOriginal => ({
@@ -16,14 +18,19 @@ const user = { _id: 'u1' };
 const usage = { inputTokens: 1000, outputTokens: 200, reasoningTokens: 0 };
 const reply = (text: string, finishReason = 'stop') => ({ text, finishReason, usage });
 const translation = (text: string) => reply(JSON.stringify({ translation: text }));
-const translate = (text: string, targetLanguage = 'en') =>
-  translateText({ text, targetLanguage }, user);
-
 beforeEach(() => {
   llm.completeChat.mockReset();
 });
 
-describe('translateText', () => {
+describe.each([
+  { feature: 'translation', translateText: translateHrText },
+  { feature: 'karkun-translation', translateText: translateHrKarkunText },
+  { feature: 'correspondence-translation', translateText: translateCorrespondenceText },
+  { feature: 'security-translation', translateText: translateSecurityText },
+])('$feature', ({ feature, translateText }) => {
+  const translate = (text: string, targetLanguage = 'en') =>
+    translateText({ text, targetLanguage }, user);
+
   it('translates in the direction asked for, and logs the spend', async () => {
     llm.completeChat.mockResolvedValue(translation(' Peace be upon you. '));
     expect(await translate(' السلام علیکم۔ ')).toBe('Peace be upon you.');
@@ -32,7 +39,7 @@ describe('translateText', () => {
     expect(JSON.parse(message.content)).toEqual({ text: 'السلام علیکم۔' });
     expect(await AiUsageLogs.findOneAsync({})).toMatchObject({
       userId: 'u1',
-      feature: 'correspondence-translation',
+      feature,
       inputTokens: 1000,
       succeeded: true,
     });
@@ -74,7 +81,7 @@ describe('translateText', () => {
   it('does not call the model for a text or language it cannot translate', async () => {
     await expect(translate('  ')).rejects.toThrow('nothing to translate');
     await expect(
-      translate('a'.repeat(CORRESPONDENCE_AI_MAX_TRANSLATION_LENGTH + 1))
+      translate('a'.repeat(MAX_TRANSLATION_LENGTH + 1))
     ).rejects.toThrow('too long');
     await expect(translate('سلام', 'fr')).rejects.toThrow('Unknown language');
     await expect(translate('سلام', 'toString')).rejects.toThrow('Unknown language');

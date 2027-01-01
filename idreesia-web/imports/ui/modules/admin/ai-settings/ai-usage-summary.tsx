@@ -6,6 +6,7 @@ import { DatePicker, Space, Spin, Statistic, Table } from 'antd';
 import { CorrespondenceAiFeatureNames } from 'meteor/idreesia-common/constants/correspondence/ai';
 import { HrAiFeatureNames } from 'meteor/idreesia-common/constants/hr/ai';
 import { HrKarkunAiFeatureNames } from 'meteor/idreesia-common/constants/hr/karkun-ai';
+import { SecurityAiFeatureNames } from 'meteor/idreesia-common/constants/security/ai';
 import type { HrAiUsageSummaryQuery } from 'meteor/idreesia-common/types/client-operations';
 
 import { HR_AI_USAGE_SUMMARY, HR_AI_USAGE_USER_NAMES } from './gql';
@@ -15,6 +16,7 @@ const FEATURE_NAMES: Record<string, string> = {
   ...HrAiFeatureNames,
   ...HrKarkunAiFeatureNames,
   ...CorrespondenceAiFeatureNames,
+  ...SecurityAiFeatureNames,
 };
 
 type Summary = NonNullable<HrAiUsageSummaryQuery['hrAiUsageSummary']>;

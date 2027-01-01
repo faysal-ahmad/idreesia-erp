@@ -234,6 +234,7 @@ export type HrAiSettingsInput = {
   karkuns: HrAiModuleSettingsInput;
   models: Array<HrAiModelInput>;
   monthlyBudgetUsd: number;
+  security: AiAssistantModuleSettingsInput;
   userMonthlyBudgetUsd: number;
 };
 
@@ -2941,14 +2942,14 @@ export type AiAssistantModuleSettingsFieldsFragment = { assistantModel: string |
 export type HrAiSettingsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type HrAiSettingsQuery = { hrAiSettings: { monthlyBudgetUsd: number | null, userMonthlyBudgetUsd: number | null, budgetWarningPercent: number | null, updatedAt: string | null, updatedBy: string | null, models: Array<{ id: string | null, name: string | null, inputPricePerMillion: number | null, outputPricePerMillion: number | null } | null> | null, employees: { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null, draftingMaxTokens: number | null, sopRulesMaxTokens: number | null } | null, karkuns: { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null, draftingMaxTokens: number | null, sopRulesMaxTokens: number | null } | null, correspondence: { assistantModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null } | null } | null };
+export type HrAiSettingsQuery = { hrAiSettings: { monthlyBudgetUsd: number | null, userMonthlyBudgetUsd: number | null, budgetWarningPercent: number | null, updatedAt: string | null, updatedBy: string | null, models: Array<{ id: string | null, name: string | null, inputPricePerMillion: number | null, outputPricePerMillion: number | null } | null> | null, employees: { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null, draftingMaxTokens: number | null, sopRulesMaxTokens: number | null } | null, karkuns: { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null, draftingMaxTokens: number | null, sopRulesMaxTokens: number | null } | null, correspondence: { assistantModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null } | null, security: { assistantModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null } | null } | null };
 
 export type UpdateHrAiSettingsMutationVariables = Exact<{
   values: Types.HrAiSettingsInput;
 }>;
 
 
-export type UpdateHrAiSettingsMutation = { updateHrAiSettings: { monthlyBudgetUsd: number | null, userMonthlyBudgetUsd: number | null, budgetWarningPercent: number | null, updatedAt: string | null, updatedBy: string | null, models: Array<{ id: string | null, name: string | null, inputPricePerMillion: number | null, outputPricePerMillion: number | null } | null> | null, employees: { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null, draftingMaxTokens: number | null, sopRulesMaxTokens: number | null } | null, karkuns: { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null, draftingMaxTokens: number | null, sopRulesMaxTokens: number | null } | null, correspondence: { assistantModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null } | null } | null };
+export type UpdateHrAiSettingsMutation = { updateHrAiSettings: { monthlyBudgetUsd: number | null, userMonthlyBudgetUsd: number | null, budgetWarningPercent: number | null, updatedAt: string | null, updatedBy: string | null, models: Array<{ id: string | null, name: string | null, inputPricePerMillion: number | null, outputPricePerMillion: number | null } | null> | null, employees: { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null, draftingMaxTokens: number | null, sopRulesMaxTokens: number | null } | null, karkuns: { assistantModel: string | null, draftingModel: string | null, sopRulesModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null, draftingMaxTokens: number | null, sopRulesMaxTokens: number | null } | null, correspondence: { assistantModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null } | null, security: { assistantModel: string | null, maxToolCallsPerTurn: number | null, queryTimeoutMs: number | null, queryRowLimit: number | null, maxConcurrentQueries: number | null, assistantMaxTokens: number | null } | null } | null };
 
 export type HrAiUsageSummaryQueryVariables = Exact<{
   month: string;
@@ -3898,6 +3899,38 @@ export type UserNamesQueryVariables = Exact<{
 
 export type UserNamesQuery = { userNames: Array<string | null> | null };
 
+export type TranslateHrTextMutationVariables = Exact<{
+  text: string;
+  targetLanguage: string;
+}>;
+
+
+export type TranslateHrTextMutation = { translation: string | null };
+
+export type TranslateHrKarkunTextMutationVariables = Exact<{
+  text: string;
+  targetLanguage: string;
+}>;
+
+
+export type TranslateHrKarkunTextMutation = { translation: string | null };
+
+export type TranslateCorrespondenceTextMutationVariables = Exact<{
+  text: string;
+  targetLanguage: string;
+}>;
+
+
+export type TranslateCorrespondenceTextMutation = { translation: string | null };
+
+export type TranslateSecurityTextMutationVariables = Exact<{
+  text: string;
+  targetLanguage: string;
+}>;
+
+
+export type TranslateSecurityTextMutation = { translation: string | null };
+
 export type CorrespondenceAiConversationCardQueryVariables = Exact<{
   _id: string;
 }>;
@@ -4034,14 +4067,6 @@ export type RemoveCorrespondenceRelationshipMutationVariables = Exact<{
 
 
 export type RemoveCorrespondenceRelationshipMutation = { removeCorrespondenceRelationship: boolean | null };
-
-export type TranslateCorrespondenceTextMutationVariables = Exact<{
-  text: string;
-  targetLanguage: string;
-}>;
-
-
-export type TranslateCorrespondenceTextMutation = { translateCorrespondenceText: string | null };
 
 export type CorrespondenceConversationQueryVariables = Exact<{
   _id: string;
@@ -10048,6 +10073,53 @@ export type UpdatePurchasingVendorMutationVariables = Exact<{
 
 
 export type UpdatePurchasingVendorMutation = { updatePurchasingVendor: { _id: string | null, name: string | null, contactPerson: string | null, phone: string | null, email: string | null, address: string | null, taxId: string | null, paymentTermsDays: number | null, bankName: string | null, bankAccountTitle: string | null, bankAccountNumber: string | null, notes: string | null, isActive: boolean | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null } | null };
+
+export type SecurityAiStatusQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SecurityAiStatusQuery = { securityAiStatus: { configured: boolean | null, queriesConfigured: boolean | null } | null };
+
+export type SecurityAiChatsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SecurityAiChatsQuery = { securityAiChats: Array<{ _id: string | null, title: string | null, updatedAt: string | null }> | null };
+
+export type SecurityAiChatByIdQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type SecurityAiChatByIdQuery = { securityAiChatById: { _id: string | null, title: string | null, messages: Array<{ role: string | null, content: string | null, createdAt: string | null, views: Array<{ type: string | null, resultId: string | null, incidentIds: Array<string> | null, title: string | null, columns: Array<{ field: string | null, label: string | null }> | null, stats: Array<{ field: string | null, label: string | null }> | null }> | null }> | null } | null };
+
+export type DeleteSecurityAiChatMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type DeleteSecurityAiChatMutation = { deleteSecurityAiChat: boolean | null };
+
+export type SecurityAiQueryResultFieldsFragment = { _id: string | null, collection: string | null, rows: string | null, rowCount: number | null, truncated: boolean | null, createdAt: string | null, expiresAt: string | null };
+
+export type SecurityAiQueryResultQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type SecurityAiQueryResultQuery = { securityAiQueryResult: { _id: string | null, collection: string | null, rows: string | null, rowCount: number | null, truncated: boolean | null, createdAt: string | null, expiresAt: string | null } | null };
+
+export type RerunSecurityAiQueryResultMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type RerunSecurityAiQueryResultMutation = { rerunSecurityAiQueryResult: { _id: string | null, collection: string | null, rows: string | null, rowCount: number | null, truncated: boolean | null, createdAt: string | null, expiresAt: string | null } | null };
+
+export type SecurityAiIncidentCardQueryVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type SecurityAiIncidentCardQuery = { securityIncidentById: { _id: string | null, incidentNo: string | null, title: string | null, occurredAt: string | null, severity: string | null, status: string | null, locationText: string | null, category: { _id: string | null, name: string | null } | null, event: { _id: string | null, name: string | null } | null, booth: { _id: string | null, name: string | null } | null, area: { _id: string | null, name: string | null } | null } | null };
 
 export type PagedSecurityAuditLogsQueryVariables = Exact<{
   filter?: Types.AuditLogFilter | null | undefined;

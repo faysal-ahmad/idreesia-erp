@@ -7,13 +7,14 @@ import { message, modal } from '/imports/ui/antd-feedback';
 import {
   TranslationLanguageNames,
   type TranslationLanguage,
-} from 'meteor/idreesia-common/constants/correspondence/ai';
+} from 'meteor/idreesia-common/constants/translation';
 
+import { useLoggedInUser } from 'meteor/idreesia-common/hooks/common';
 import { MarkdownEditor, type MarkdownEditorHandle } from '/imports/ui/modules/helpers/controls';
 
+import copyMarkdown from './copy-markdown';
 import { DictationControls, DictationPartial } from './dictation-controls';
-import { TRANSLATE_CORRESPONDENCE_TEXT } from './gql';
-import { copyMarkdown } from './markdown-text';
+import { moduleTranslations } from './translations';
 import useDictation from './use-dictation';
 
 const LANGUAGES: TranslationLanguage[] = ['ur', 'en'];
@@ -35,14 +36,18 @@ const useTranscription = () => {
  * between the two. Nothing is saved. The layout shows its button on every page of the module,
  * so the texts stay when going to another page.
  */
-const TranscriptionTool = () => {
+const TranscriptionTool = ({ moduleName }: { moduleName: string }) => {
+  const { mutation, permission } = moduleTranslations[moduleName];
+  const { user } = useLoggedInUser();
+  // The server enforces it. This only decides what to offer.
+  const mayTranslate = !!user && (!!user.isSuperAdmin || !!user.permissions?.includes(permission));
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState<TranslationLanguage>('ur');
   const [translating, setTranslating] = useState(false);
   const texts = { ur: useTranscription(), en: useTranscription() };
   // What translating put in each tab. Replacing that loses nothing the user wrote.
   const translations = useRef({ ur: '', en: '' });
-  const [translateText] = useMutation(TRANSLATE_CORRESPONDENCE_TEXT);
+  const [translateText] = useMutation(mutation);
 
   const { text, setText, dictation } = texts[language];
   const target = otherLanguage(language);
@@ -75,7 +80,7 @@ const TranscriptionTool = () => {
     setTranslating(true);
     try {
       const { data } = await translateText({ variables: { text, targetLanguage: target } });
-      const translation = data?.translateCorrespondenceText;
+      const translation = data?.translation;
       if (!translation) throw new Error('The text could not be translated. Try again.');
       translations.current[target] = translation;
       texts[target].setText(translation);
@@ -111,23 +116,25 @@ const TranscriptionTool = () => {
       <Drawer
         title="Transcribe"
         size={840}
-        classNames={{ body: 'correspondence-transcription' }}
+        classNames={{ body: 'transcription' }}
         open={open}
         onClose={handleClose}
         footer={
-          <div className="correspondence-step-actions">
+          <div className="transcription-actions">
             <Space>
               <Button disabled={!isReady || !text} onClick={() => setText('')}>
                 Clear
               </Button>
-              <Button
-                icon={<TranslationOutlined />}
-                disabled={!canTranslate}
-                loading={translating}
-                onClick={handleTranslate}
-              >
-                Translate to {TranslationLanguageNames[target]}
-              </Button>
+              {mayTranslate ? (
+                <Button
+                  icon={<TranslationOutlined />}
+                  disabled={!canTranslate}
+                  loading={translating}
+                  onClick={handleTranslate}
+                >
+                  Translate to {TranslationLanguageNames[target]}
+                </Button>
+              ) : null}
               <Button
                 type="primary"
                 icon={<CopyOutlined />}
@@ -153,7 +160,7 @@ const TranscriptionTool = () => {
         {LANGUAGES.map(key => (
           <div
             key={key}
-            className="correspondence-transcription-tab"
+            className="transcription-tab"
             style={key === language ? undefined : { display: 'none' }}
           >
             <DictationControls
@@ -162,7 +169,7 @@ const TranscriptionTool = () => {
               language={key}
               disabled={translating}
             />
-            <div className="correspondence-transcription-text">
+            <div className="transcription-text">
               <MarkdownEditor
                 handleRef={texts[key].editorRef}
                 value={texts[key].text}

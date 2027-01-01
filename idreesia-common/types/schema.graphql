@@ -185,6 +185,7 @@ enum Permission {
   SECURITY_VIEW_QMS
   SECURITY_MANAGE_RISKS
   SECURITY_MANAGE_INSPECTIONS
+  SECURITY_USE_AI_ASSISTANT
 
   CORRESPONDENCE_VIEW_CONVERSATIONS
   CORRESPONDENCE_CORRESPOND_WITH_CALLERS
@@ -1560,10 +1561,9 @@ extend type Query {
 }
 
 extend type Mutation {
-  # The text in the target language (ur or en), from the other one. Nothing is saved. For the
-  # Transcribe tool, which is on every page, so any permission of the module will do.
+  # The text in the target language (ur or en), from the other one. Nothing is saved.
   translateCorrespondenceText(text: String!, targetLanguage: String!): String
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP, CORRESPONDENCE_USE_AI_ASSISTANT, CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA, CORRESPONDENCE_VIEW_PERMISSIONS, CORRESPONDENCE_MANAGE_PERMISSIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_USE_AI_ASSISTANT])
 
   deleteCorrespondenceAiChat(_id: String!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_USE_AI_ASSISTANT])
@@ -2293,7 +2293,7 @@ type HrAiModuleSettingsType {
   sopRulesMaxTokens: Int
 }
 
-# The AI settings of a module that only has the assistant (Correspondence).
+# The AI settings of a module that only has the assistant (Correspondence, Security).
 type AiAssistantModuleSettingsType {
   assistantModel: String
   maxToolCallsPerTurn: Int
@@ -2312,6 +2312,7 @@ type HrAiSettingsType {
   employees: HrAiModuleSettingsType
   karkuns: HrAiModuleSettingsType
   correspondence: AiAssistantModuleSettingsType
+  security: AiAssistantModuleSettingsType
   updatedAt: String
   updatedBy: String
 }
@@ -2346,6 +2347,7 @@ input HrAiSettingsInput {
   employees: HrAiModuleSettingsInput!
   karkuns: HrAiModuleSettingsInput!
   correspondence: AiAssistantModuleSettingsInput!
+  security: AiAssistantModuleSettingsInput!
 }
 
 # Whether this server can run the AI features.
@@ -2473,6 +2475,11 @@ extend type Mutation {
   # language: en (the default) or ur.
   reviewHrDocumentContent(documentId: String!, content: String!, language: String): HrAiDocumentReviewType
     @checkPermissions(permissions: [HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
+
+  # The text in the target language (ur or en), from the other one, for the Transcribe tool.
+  # Nothing is saved.
+  translateHrText(text: String!, targetLanguage: String!): String
+    @checkPermissions(permissions: [HR_USE_AI_ASSISTANT])
 }
 
 type AppraisalCriterionType {
@@ -5584,6 +5591,11 @@ extend type Mutation {
   # language: en (the default) or ur.
   reviewHrKarkunDocumentContent(documentId: String!, content: String!, language: String): HrKarkunAiDocumentReviewType
     @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
+
+  # The text in the target language (ur or en), from the other one, for the Transcribe tool.
+  # Nothing is saved.
+  translateHrKarkunText(text: String!, targetLanguage: String!): String
+    @checkPermissions(permissions: [HR_KARKUNS_USE_AI_ASSISTANT])
 }
 
 extend type Query {
@@ -10669,6 +10681,90 @@ extend type Query {
   # Consumers: Purchasing petty cash vouchers.
   referenceStockItems(physicalStoreId: String!, name: String): [ReferenceStockItemType]
     @checkPermissions(permissions: [PURCHASING_MANAGE_PETTY_CASH_VOUCHERS])
+}
+
+# Whether this server can run the assistant.
+type SecurityAiStatusType {
+  # The server has the DO model access key.
+  configured: Boolean
+  # The server also has the read-only database connection for data queries.
+  queriesConfigured: Boolean
+}
+
+type SecurityAiViewFieldType {
+  field: String
+  label: String
+}
+
+# Shown below an answer: a query result, or incident cards.
+type SecurityAiViewType {
+  # table, stats or incidents
+  type: String
+  resultId: String
+  # incidents: the ones to show.
+  incidentIds: [String!]
+  title: String
+  columns: [SecurityAiViewFieldType!]
+  stats: [SecurityAiViewFieldType!]
+}
+
+type SecurityAiMessageType {
+  role: String
+  content: String
+  createdAt: String
+  views: [SecurityAiViewType!]
+}
+
+# The rows one query returned, after the access policy.
+type SecurityAiQueryResultType {
+  _id: String
+  collection: String
+  # The rows, as relaxed Extended JSON text.
+  rows: String
+  rowCount: Int
+  # Not every row was kept: they were too large to store.
+  truncated: Boolean
+  createdAt: String
+  expiresAt: String
+}
+
+# One thread with the assistant.
+type SecurityAiChatType {
+  _id: String
+  title: String
+  createdAt: String
+  updatedAt: String
+  messages: [SecurityAiMessageType!]
+}
+
+extend type Query {
+  securityAiStatus: SecurityAiStatusType
+    @checkPermissions(permissions: [SECURITY_USE_AI_ASSISTANT])
+
+  # The caller's own chats, newest first, without messages.
+  securityAiChats: [SecurityAiChatType!]
+    @checkPermissions(permissions: [SECURITY_USE_AI_ASSISTANT])
+
+  # One of the caller's own chats.
+  securityAiChatById(_id: String!): SecurityAiChatType
+    @checkPermissions(permissions: [SECURITY_USE_AI_ASSISTANT])
+
+  # One of the caller's query results; null once it has expired.
+  securityAiQueryResult(_id: String!): SecurityAiQueryResultType
+    @checkPermissions(permissions: [SECURITY_USE_AI_ASSISTANT])
+}
+
+extend type Mutation {
+  # The text in the target language (ur or en), from the other one. Nothing is saved.
+  translateSecurityText(text: String!, targetLanguage: String!): String
+    @checkPermissions(permissions: [SECURITY_USE_AI_ASSISTANT])
+
+  deleteSecurityAiChat(_id: String!): Boolean
+    @checkPermissions(permissions: [SECURITY_USE_AI_ASSISTANT])
+
+  # Runs the query behind an expired result again (no AI), keeping its id.
+  rerunSecurityAiQueryResult(_id: String!): SecurityAiQueryResultType
+    @checkPermissions(permissions: [SECURITY_USE_AI_ASSISTANT])
 }
 
 extend type Query {

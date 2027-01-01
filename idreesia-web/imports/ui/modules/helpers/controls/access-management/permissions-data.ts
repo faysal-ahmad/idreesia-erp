@@ -565,6 +565,16 @@ export const SecurityPermissionsData: PermissionNode = {
       ],
     },
     {
+      title: 'AI Assistant',
+      key: 'module-security-ai',
+      children: [
+        {
+          title: 'Use AI Assistant',
+          key: PermissionConstants.SECURITY_USE_AI_ASSISTANT,
+        },
+      ],
+    },
+    {
       title: 'Setup',
       key: 'module-security-setup',
       children: [

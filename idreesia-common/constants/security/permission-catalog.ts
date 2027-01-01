@@ -100,6 +100,13 @@ const SecurityPermissionCatalog: SecurityPermissionGroup[] = [
     ],
   },
   {
+    featureKey: 'ai-assistant',
+    featureName: 'AI Assistant',
+    permissions: [
+      { key: Permissions.SECURITY_USE_AI_ASSISTANT, name: 'Use AI Assistant', description: 'Ask the AI assistant about Security data. Its answers only use what the other permissions allow. Also translates texts in the Transcribe tool' },
+    ],
+  },
+  {
     featureKey: 'administration',
     featureName: 'Administration',
     permissions: [

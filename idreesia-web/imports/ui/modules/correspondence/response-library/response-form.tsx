@@ -3,6 +3,11 @@ import { type RouteComponentProps } from 'react-router';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { ConfigProvider, Empty, Form, Select, Spin, Switch } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
+import {
+  DictationControls,
+  DictationPartial,
+  useDictation,
+} from '/imports/ui/modules/common/transcription';
 
 import { ModuleNames } from 'meteor/idreesia-common/constants';
 import { useDynamicBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
@@ -10,9 +15,7 @@ import { AuditInfo } from '/imports/ui/modules/common';
 import { MarkdownEditor, type MarkdownEditorHandle } from '/imports/ui/modules/helpers/controls';
 import { FormButtonsSaveCancel, InputTextField } from '/imports/ui/modules/helpers/fields';
 
-import { DictationControls, DictationPartial } from '../common/dictation-controls';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
-import useDictation from '../common/use-dictation';
 import { startsInUrdu } from '../conversations/display';
 import { MANAGED_CORRESPONDENCE_ISSUE_CATEGORIES } from '../issue-categories/gql';
 import SubModuleNames from '../submodule-names';

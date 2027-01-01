@@ -55,6 +55,9 @@ export const HR_AI_SETTINGS: TypedDocumentNode<HrAiSettingsQuery, HrAiSettingsQu
       correspondence {
         ...AiAssistantModuleSettingsFields
       }
+      security {
+        ...AiAssistantModuleSettingsFields
+      }
       updatedAt
       updatedBy
     }
@@ -84,6 +87,9 @@ export const UPDATE_HR_AI_SETTINGS: TypedDocumentNode<
         ...HrAiModuleSettingsFields
       }
       correspondence {
+        ...AiAssistantModuleSettingsFields
+      }
+      security {
         ...AiAssistantModuleSettingsFields
       }
       updatedAt

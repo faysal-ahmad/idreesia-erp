@@ -32,11 +32,13 @@ import {
   FireOutlined,
   FundOutlined,
   ProfileOutlined,
+  RobotOutlined,
   ScheduleOutlined,
   UnorderedListOutlined,
 } from '@ant-design/icons';
 
-import { useActiveModule } from 'meteor/idreesia-common/hooks/common';
+import { useActiveModule, useLoggedInUser } from 'meteor/idreesia-common/hooks/common';
+import { Permissions } from 'meteor/idreesia-common/constants';
 import { SecurityBoothTypes } from 'meteor/idreesia-common/constants/security';
 import { Menu } from 'antd';
 import SubModuleNames from './submodule-names';
@@ -67,7 +69,7 @@ const boothIcon = (boothType: string) => {
 
 // Each booth gets its own registration link under Security Booths, which is left out
 // while there are no booths (or the user can't see them).
-const buildMenuItems = (booths: Booth[]) => [
+const buildMenuItems = (booths: Booth[], canUseAiAssistant: boolean) => [
   {
     key: 'visitors',
     icon: <TeamOutlined style={IconStyle} />,
@@ -244,6 +246,15 @@ const buildMenuItems = (booths: Booth[]) => [
       },
     ],
   },
+  ...(canUseAiAssistant
+    ? [
+        {
+          key: 'ai-assistant',
+          icon: <RobotOutlined style={IconStyle} />,
+          label: SubModuleNames.aiAssistant,
+        },
+      ]
+    : []),
   {
     key: 'security-setup',
     icon: <LaptopOutlined style={IconStyle} />,
@@ -400,6 +411,12 @@ const menuRouteMatches: MenuRouteMatch[] = [
     matches: (pathname) => isPath(pathname, paths.securityServerUsagePath),
   },
   {
+    key: 'ai-assistant',
+    openKeys: [],
+    subModuleName: SubModuleNames.aiAssistant,
+    matches: (pathname) => isPath(pathname, paths.aiAssistantPath),
+  },
+  {
     key: 'permissions',
     openKeys: ['administration'],
     subModuleName: SubModuleNames.permissions,
@@ -525,7 +542,14 @@ const Sidebar = ({ history }: SidebarProps) => {
       ),
     [boothsData]
   );
-  const menuItems = useMemo(() => buildMenuItems(booths), [booths]);
+  const { user } = useLoggedInUser();
+  const canUseAiAssistant =
+    !!user?.isSuperAdmin ||
+    ((user?.permissions ?? []) as string[]).includes(Permissions.SECURITY_USE_AI_ASSISTANT);
+  const menuItems = useMemo(
+    () => buildMenuItems(booths, canUseAiAssistant),
+    [booths, canUseAiAssistant]
+  );
   const routeMatches = useMemo(
     () => [...boothRouteMatches(booths), ...menuRouteMatches],
     [booths]
@@ -614,6 +638,10 @@ const Sidebar = ({ history }: SidebarProps) => {
 
       case 'security-server-usage':
         history.push(paths.securityServerUsagePath);
+        break;
+
+      case 'ai-assistant':
+        history.push(paths.aiAssistantPath);
         break;
 
       case 'permissions':

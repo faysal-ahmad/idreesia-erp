@@ -2768,6 +2768,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "superAdminOnly",
     },
   ],
+  "Mutation.deleteSecurityAiChat": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.deleteSecurityFile": [
     {
       "args": {
@@ -4756,6 +4766,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.rerunSecurityAiQueryResult": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.rescheduleHrLoan": [
     {
       "args": {
@@ -5586,16 +5606,37 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     {
       "args": {
         "permissions": [
-          "CORRESPONDENCE_VIEW_CONVERSATIONS",
-          "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
-          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
-          "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
-          "CORRESPONDENCE_FOLLOW_UP",
           "CORRESPONDENCE_USE_AI_ASSISTANT",
-          "CORRESPONDENCE_VIEW_SETUP_DATA",
-          "CORRESPONDENCE_MANAGE_SETUP_DATA",
-          "CORRESPONDENCE_VIEW_PERMISSIONS",
-          "CORRESPONDENCE_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.translateHrKarkunText": [
+    {
+      "args": {
+        "permissions": [
+          "HR_KARKUNS_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.translateHrText": [
+    {
+      "args": {
+        "permissions": [
+          "HR_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.translateSecurityText": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_USE_AI_ASSISTANT",
         ],
       },
       "directive": "checkPermissions",
@@ -11968,6 +12009,46 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "HR_VIEW_PAYROLL",
           "HR_MANAGE_PAYROLL",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityAiChatById": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityAiChats": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityAiQueryResult": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_USE_AI_ASSISTANT",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.securityAiStatus": [
+    {
+      "args": {
+        "permissions": [
+          "SECURITY_USE_AI_ASSISTANT",
         ],
       },
       "directive": "checkPermissions",

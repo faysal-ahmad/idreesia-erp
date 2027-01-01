@@ -76,10 +76,9 @@ extend type Query {
 }
 
 extend type Mutation {
-  # The text in the target language (ur or en), from the other one. Nothing is saved. For the
-  # Transcribe tool, which is on every page, so any permission of the module will do.
+  # The text in the target language (ur or en), from the other one. Nothing is saved.
   translateCorrespondenceText(text: String!, targetLanguage: String!): String
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP, CORRESPONDENCE_USE_AI_ASSISTANT, CORRESPONDENCE_VIEW_SETUP_DATA, CORRESPONDENCE_MANAGE_SETUP_DATA, CORRESPONDENCE_VIEW_PERMISSIONS, CORRESPONDENCE_MANAGE_PERMISSIONS])
+    @checkPermissions(permissions: [CORRESPONDENCE_USE_AI_ASSISTANT])
 
   deleteCorrespondenceAiChat(_id: String!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_USE_AI_ASSISTANT])

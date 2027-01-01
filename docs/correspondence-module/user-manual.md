@@ -62,7 +62,7 @@ Click a conversation's number to open it:
 
 If you opened the conversation from the page of a state, you return there when it moves on to another state. Otherwise it stays open.
 
-**To dictate text for any box**, click **Transcribe** at the top right of any page. Open the **Urdu** or **English** tab, click **Start Dictating** and speak once it says **Listening**. Click **Stop**, correct the text, format it with the buttons above it if you like, and click **Copy Text**. Then close the panel and paste the text where you need it. Boxes without formatting buttons, such as for a letter, take only the words. To have the text in the other language, click **Translate to English** or **Translate to Urdu**. The translation appears in the other tab. Check it, as it can have mistakes. Translating sends the text to an outside AI service; dictating doesn't. The text isn't saved. It stays in the panel while you go to other pages of Correspondence, until you click **Clear**, leave Correspondence or reload the page.
+**To dictate text for any box**, click **Transcribe** at the top right of any page. Open the **Urdu** or **English** tab, click **Start Dictating** and speak once it says **Listening**. Click **Stop**, correct the text, format it with the buttons above it if you like, and click **Copy Text**. Then close the panel and paste the text where you need it. Boxes without formatting buttons, such as for a letter, take only the words. To have the text in the other language, click **Translate to English** or **Translate to Urdu**. You only see these with the **Use AI Assistant** permission. The translation appears in the other tab. Check it, as it can have mistakes. Translating sends the text to an outside AI service; dictating doesn't. The text isn't saved. It stays in the panel while you go to other pages of Correspondence, until you click **Clear**, leave Correspondence or reload the page.
 
 Pages don't update by themselves. Click the circular arrow button to see the latest. **Nobody is alerted** when a conversation reaches their page, so tell them if it is urgent.
 
@@ -315,7 +315,7 @@ Click a response's name to change it. To stop offering it, make it inactive or d
 | **Log Letters** | Start conversations from letters or add them as notes, add and delete their files, add new people and edit people |
 | **Respond to Conversations** | Add responses and edit them until they are delivered, request more information first, close conversations, add notes and edit people |
 | **Follow Up** | Record followups on responses that were delivered, which sets when to follow up again or closes the conversation, add notes and edit people |
-| **Use AI Assistant** | Asking the AI Assistant, which sees only what the person's other permissions allow |
+| **Use AI Assistant** | Asking the AI Assistant, which sees only what the person's other permissions allow, and translating in the **Transcribe** panel |
 | **View Setup Data** | Seeing the issue categories, questionnaires and response library |
 | **Manage Setup Data** | All of that, and adding, changing and deleting them |
 | **View Permissions** | Seeing who has which permission, and the user groups |

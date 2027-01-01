@@ -12,6 +12,7 @@ import {
   requireOwnConversation,
   rerunQueryResult,
   reviewDocumentContent,
+  translateHrText,
 } from 'meteor/idreesia-common/server/business-logic/hr-employees-ai';
 
 type ResolverField = ((...args: any[]) => any) | ResolverMap;
@@ -34,6 +35,7 @@ const resolvers: ResolverMap = {
   },
 
   Mutation: {
+    translateHrText: async (obj, args, { user }) => translateHrText(args, user),
     updateHrAiSettings: async (obj, { values }, { user }) => updateHrAiSettings(values, user),
     deleteHrAiConversation: async (obj, { _id }, { user }) => deleteOwnConversation(_id, user),
     reviewHrDocumentContent: async (obj, { documentId, content, language }, { user }) =>

@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { AudioOutlined, CopyOutlined, TranslationOutlined } from '@ant-design/icons';
-import { Button, Drawer, Space, Tabs } from 'antd';
+import { Button, Drawer, Space, Tabs, Tooltip } from 'antd';
 import { message, modal } from '/imports/ui/antd-feedback';
 
 import {
@@ -31,12 +31,32 @@ const useTranscription = () => {
   return { text, setText, editorRef, dictation };
 };
 
+/** Both texts as Markdown. One without text is empty. */
+export interface TranscribedTexts {
+  urdu: string;
+  english: string;
+}
+
 /**
- * Turns speech into text to format, copy and paste anywhere, in Urdu or English, and translates
- * between the two. Nothing is saved. The layout shows its button on every page of the module,
- * so the texts stay when going to another page.
+ * Gets both texts, and decides which to use and how. Returns null, or to refuse them, what to tell
+ * the user. The tool then stays open with the texts.
  */
-const TranscriptionTool = ({ moduleName }: { moduleName: string }) => {
+export type SaveTranscription = (texts: TranscribedTexts) => string | null;
+
+interface Props {
+  moduleName: string;
+  disabled?: boolean;
+  /** For filling a form. Save then takes the place of Copy Text, and empties the tool. */
+  onSave?: SaveTranscription;
+}
+
+/**
+ * Turns speech into text to format, in Urdu or English, and translates between the two. The
+ * layout shows its button on every page of the module, for copying the text to anywhere. The
+ * texts then stay when going to another page. Forms can have one of their own (see
+ * TranscribeInto). Nothing is stored.
+ */
+const TranscriptionTool = ({ moduleName, disabled = false, onSave }: Props) => {
   const { mutation, permission } = moduleTranslations[moduleName];
   const { user } = useLoggedInUser();
   // The server enforces it. This only decides what to offer.
@@ -52,9 +72,10 @@ const TranscriptionTool = ({ moduleName }: { moduleName: string }) => {
   const { text, setText, dictation } = texts[language];
   const target = otherLanguage(language);
   const isReady = dictation.status === 'idle' && !translating;
-  // The other tab may still be writing its last words, which would end up in the translation.
-  const canTranslate =
-    isReady && !!text.trim() && texts[target].dictation.status === 'idle';
+  const hasText = !!text.trim();
+  // The other tab may still be writing its last words, which would end up in the translation, or
+  // be missing from what is saved.
+  const isAllReady = isReady && texts[target].dictation.status === 'idle';
 
   const handleTabChange = (key: string) => {
     // Not left listening out of sight. The last words are still added.
@@ -74,6 +95,22 @@ const TranscriptionTool = ({ moduleName }: { moduleName: string }) => {
     } catch {
       message.error('The text could not be copied. Select it and copy it yourself.', 5);
     }
+  };
+
+  const handleSave = () => {
+    const problem = onSave?.({ urdu: texts.ur.text.trim(), english: texts.en.text.trim() });
+    if (problem) {
+      message.error(problem, 5);
+      return;
+    }
+    LANGUAGES.forEach(key => texts[key].setText(''));
+    translations.current = { ur: '', en: '' };
+    setOpen(false);
+  };
+
+  const handleClear = () => {
+    setText('');
+    translations.current = { ur: '', en: '' };
   };
 
   const translate = async () => {
@@ -110,9 +147,20 @@ const TranscriptionTool = ({ moduleName }: { moduleName: string }) => {
 
   return (
     <>
-      <Button icon={<AudioOutlined />} onClick={() => setOpen(true)}>
-        Transcribe
-      </Button>
+      {onSave ? (
+        <Button icon={<AudioOutlined />} disabled={disabled} onClick={() => setOpen(true)}>
+          Transcribe
+        </Button>
+      ) : (
+        <Tooltip title="Transcribe">
+          <Button
+            aria-label="Transcribe"
+            icon={<AudioOutlined />}
+            disabled={disabled}
+            onClick={() => setOpen(true)}
+          />
+        </Tooltip>
+      )}
       <Drawer
         title="Transcribe"
         size={840}
@@ -122,27 +170,37 @@ const TranscriptionTool = ({ moduleName }: { moduleName: string }) => {
         footer={
           <div className="transcription-actions">
             <Space>
-              <Button disabled={!isReady || !text} onClick={() => setText('')}>
+              <Button disabled={!isReady || !text} onClick={handleClear}>
                 Clear
               </Button>
               {mayTranslate ? (
                 <Button
                   icon={<TranslationOutlined />}
-                  disabled={!canTranslate}
+                  disabled={!isAllReady || !hasText}
                   loading={translating}
                   onClick={handleTranslate}
                 >
                   Translate to {TranslationLanguageNames[target]}
                 </Button>
               ) : null}
-              <Button
-                type="primary"
-                icon={<CopyOutlined />}
-                disabled={!isReady || !text.trim()}
-                onClick={handleCopy}
-              >
-                Copy Text
-              </Button>
+              {onSave ? (
+                <Button
+                  type="primary"
+                  disabled={!isAllReady || !(hasText || texts[target].text.trim())}
+                  onClick={handleSave}
+                >
+                  Save
+                </Button>
+              ) : (
+                <Button
+                  type="primary"
+                  icon={<CopyOutlined />}
+                  disabled={!isReady || !hasText}
+                  onClick={handleCopy}
+                >
+                  Copy Text
+                </Button>
+              )}
             </Space>
           </div>
         }
@@ -165,7 +223,6 @@ const TranscriptionTool = ({ moduleName }: { moduleName: string }) => {
           >
             <DictationControls
               dictation={texts[key].dictation}
-              subject="text"
               language={key}
               disabled={translating}
             />

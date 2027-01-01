@@ -4,8 +4,9 @@
  *
  * In:  { type: 'start', language: 'ur' | 'en' }, { type: 'audio', samples: Float32Array },
  *      { type: 'stop' }
- * Out: { type: 'ready' }, { type: 'events', events } (see utilities/dictation.ts),
- *      { type: 'stopped' }, { type: 'error', reason: 'download' | 'unsupported' | 'failed' }
+ * Out: { type: 'progress', percent } while the model is downloaded, { type: 'ready' },
+ *      { type: 'events', events } (see utilities/dictation.ts), { type: 'stopped' },
+ *      { type: 'error', reason: 'download' | 'stalled' | 'unsupported' | 'failed' }
  */
 
 // The folder of the engine and models. Rename it when any file in it changes, as browsers
@@ -17,6 +18,8 @@ const MODELS = { ur: 'hi-mr-ur.tzf.gz', en: 'en-ru-uk.tzf.gz' };
 // The width of the search for the best text: the library's default.
 const BEAM = 4;
 const ERROR_BYTES = 512;
+// A download that receives nothing for this long is given up.
+const STALLED_MS = 30_000;
 
 let engine = null;
 let session = 0;
@@ -43,23 +46,64 @@ async function openCache() {
   }
 }
 
-async function getFile(cache, name) {
-  const url = `/tinyasr/${VERSION}/${name}`;
-  const kept = await cache?.match(url).catch(() => undefined);
-  if (kept) return kept.arrayBuffer();
-
-  let bytes;
+/**
+ * Downloads a file. Calls onPercent with each new whole percentage, if the server says how
+ * large the file is.
+ */
+async function download(url, onPercent) {
+  const aborter = new AbortController();
+  let stalled = false;
+  let timer;
+  const waitForMore = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      stalled = true;
+      aborter.abort();
+    }, STALLED_MS);
+  };
   try {
-    const response = await fetch(url);
+    waitForMore();
+    const response = await fetch(url, { signal: aborter.signal });
     // Meteor answers with the app's page if there is no such file.
     const isPage = (response.headers.get('Content-Type') || '').includes(
       'text/html'
     );
-    if (!response.ok || isPage) throw new Error(`${name}: ${response.status}`);
-    bytes = await response.arrayBuffer();
+    if (!response.ok || isPage) throw new Error(`${url}: ${response.status}`);
+    // The size is of what is sent, which a proxy may have compressed.
+    const total = response.headers.get('Content-Encoding')
+      ? 0
+      : Number(response.headers.get('Content-Length'));
+
+    const reader = response.body.getReader();
+    const pieces = [];
+    let loaded = 0;
+    let percent = -1;
+    for (;;) {
+      waitForMore();
+      const { done, value } = await reader.read();
+      if (done) break;
+      pieces.push(value);
+      loaded += value.length;
+      const next = total ? Math.min(100, Math.floor((loaded / total) * 100)) : -1;
+      if (next > percent) {
+        percent = next;
+        onPercent?.(percent);
+      }
+    }
+    return await new Blob(pieces).arrayBuffer();
   } catch (error) {
-    throw new DictationError('download', String(error));
+    throw new DictationError(stalled ? 'stalled' : 'download', String(error));
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+async function getFile(cache, name, onPercent) {
+  const url = `/tinyasr/${VERSION}/${name}`;
+  const kept = await cache?.match(url).catch(() => undefined);
+  if (kept) return kept.arrayBuffer();
+
+  const bytes = await download(url, onPercent);
   await cache?.put(url, new Response(bytes)).catch(() => {});
   return bytes;
 }
@@ -122,7 +166,10 @@ async function start(language) {
   const cache = await openCache();
   const [engineFile, model, vad] = await Promise.all([
     getEngineFile(cache),
-    getFile(cache, MODELS[language]).then(unpack),
+    // Nearly all of the download, so its progress stands for the whole.
+    getFile(cache, MODELS[language], percent =>
+      postMessage({ type: 'progress', percent })
+    ).then(unpack),
     getFile(cache, 'silero_vad.onnx.gz').then(unpack),
   ]);
   const { instance } = await WebAssembly.instantiate(engineFile, {

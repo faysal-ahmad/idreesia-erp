@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { AudioOutlined, PauseOutlined } from '@ant-design/icons';
-import { Button, Segmented } from 'antd';
+import { Button } from 'antd';
 
 import type useDictation from './use-dictation';
 import type { DictationLanguage } from './use-dictation';
@@ -9,45 +9,26 @@ const URDU_LETTER = /[\u0600-\u06FF]/;
 
 interface Props {
   dictation: ReturnType<typeof useDictation>;
-  /** What is dictated, such as "letter". */
-  subject: string;
-  /** When it is chosen elsewhere. Otherwise it can be picked here. */
-  language?: DictationLanguage;
+  language: DictationLanguage;
   disabled?: boolean;
 }
 
-/** Picks the language, and starts and stops dictating. Goes above the text. */
-export const DictationControls = ({
-  dictation,
-  subject,
-  language: fixedLanguage,
-  disabled = false,
-}: Props) => {
-  const { status, start, stop } = dictation;
-  const [pickedLanguage, setPickedLanguage] = useState<DictationLanguage>('ur');
-  const language = fixedLanguage ?? pickedLanguage;
+/** Starts and stops dictating. Goes above the text. */
+export const DictationControls = ({ dictation, language, disabled = false }: Props) => {
+  const { status, downloadPercent, start, stop } = dictation;
   const isIdle = status === 'idle';
   const hints = {
-    idle: `Or type the ${subject}.`,
-    starting: 'Getting dictation ready. The first time takes longer.',
-    listening: `Listening. Read the ${subject} aloud.`,
+    idle: 'Or type the text.',
+    starting:
+      downloadPercent === null || downloadPercent === 100
+        ? "Getting dictation ready. Please wait, don't speak yet."
+        : `Downloading dictation, only needed the first time: ${downloadPercent}%. Please wait, don't speak yet.`,
+    listening: 'Listening. Read the text aloud.',
     stopping: 'Writing the last words.',
   };
 
   return (
     <div className="dictation">
-      {fixedLanguage ? null : (
-        <Segmented
-          aria-label={`Language of the ${subject}`}
-          value={language}
-          disabled={!isIdle || disabled}
-          onChange={value => setPickedLanguage(value as DictationLanguage)}
-          options={[
-            { value: 'ur', label: 'Urdu' },
-            { value: 'en', label: 'English' },
-          ]}
-        />
-      )}
       {isIdle || status === 'starting' ? (
         <Button
           icon={<AudioOutlined />}
@@ -68,6 +49,7 @@ export const DictationControls = ({
           Stop
         </Button>
       )}
+      {status === 'starting' ? <Button onClick={() => stop()}>Cancel</Button> : null}
       <span className="dictation-hint">{hints[status]}</span>
     </div>
   );

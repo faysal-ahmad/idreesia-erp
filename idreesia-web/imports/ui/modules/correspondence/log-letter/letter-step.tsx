@@ -1,27 +1,25 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Prompt } from 'react-router';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { UploadOutlined } from '@ant-design/icons';
-import { Alert, Button, Form, Input, Select, Space, Upload } from 'antd';
-import type { TextAreaRef } from 'antd/es/input/TextArea';
+import { Alert, Button, Form, Input, Select, Space } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 import {
-  DictationControls,
-  DictationPartial,
-  useDictation,
+  appendText,
+  toPlainText,
+  TranscribeInto,
 } from '/imports/ui/modules/common/transcription';
 
+import { ModuleNames } from 'meteor/idreesia-common/constants';
 import {
   MAX_CONVERSATION_CATEGORIES,
   MAX_CONVERSATION_MESSAGE_LENGTH,
 } from 'meteor/idreesia-common/constants/correspondence';
 import { escapeMarkdown } from 'meteor/idreesia-common/utilities/correspondence-questions';
-import { spacePhrase } from 'meteor/idreesia-common/utilities/dictation';
 
 import type { ActiveConversation } from '../common/conversation-step';
 import { CORRESPONDENCE_ISSUE_CATEGORIES } from '../common/gql';
+import URDU_TEXT_MISSING from '../common/urdu-text-missing';
 import { issueCategoryNames, scriptClass } from '../conversations/display';
-import { FILE_ACCEPT, fileProblem, useFileUpload } from '../files';
 import {
   ADD_CORRESPONDENCE_LETTER_NOTE,
   CREATE_CORRESPONDENCE_CONVERSATION_FROM_LETTER,
@@ -35,29 +33,15 @@ interface Props {
   onSaved: (conversationId: string) => void;
 }
 
-interface PickedFile {
-  uid: string;
-  file: File;
-}
-
-/** What the letter says (dictated, typed, or both), what it is about, and its scan. */
+/** What the letter says (transcribed, typed, or both), and what it is about. */
 const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
   const [text, setText] = useState('');
   const [saving, setSaving] = useState(false);
   const [issueCategoryIds, setIssueCategoryIds] = useState<string[]>([]);
-  const [files, setFiles] = useState<PickedFile[]>([]);
-  // The files are added once there is a conversation to add them to.
-  const stage = useRef<'editing' | 'adding-files' | 'done'>('editing');
+  const isSaved = useRef(false);
   const isOpen = useRef(true);
-  const inputRef = useRef<TextAreaRef>(null);
-  // Also here, as phrases arrive at any time and saving needs the last one.
-  const textRef = useRef('');
-  // Where the next phrase goes: where the cursor was last.
-  const cursorRef = useRef(0);
-  const movesCursor = useRef(false);
   const [createConversation] = useMutation(CREATE_CORRESPONDENCE_CONVERSATION_FROM_LETTER);
   const [addNote] = useMutation(ADD_CORRESPONDENCE_LETTER_NOTE);
-  const uploadFile = useFileUpload();
   const { data: categoriesData } = useQuery(CORRESPONDENCE_ISSUE_CATEGORIES, {
     fetchPolicy: 'cache-and-network',
   });
@@ -71,51 +55,6 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
       isOpen.current = false;
     };
   }, []);
-
-  const changeText = (next: string) => {
-    textRef.current = next;
-    setText(next);
-  };
-
-  const addPhrase = (phrase: string) => {
-    const before = textRef.current.slice(0, cursorRef.current);
-    const after = textRef.current.slice(cursorRef.current);
-    const added = spacePhrase(before, phrase, after);
-    cursorRef.current = before.length + added.length;
-    movesCursor.current = true;
-    changeText(before + added + after);
-  };
-
-  // Changing the text from here would leave the cursor at the end.
-  useLayoutEffect(() => {
-    if (!movesCursor.current) return;
-    movesCursor.current = false;
-    const input = inputRef.current?.resizableTextArea?.textArea;
-    if (input && document.activeElement === input) {
-      input.setSelectionRange(cursorRef.current, cursorRef.current);
-    }
-  }, [text]);
-
-  const dictation = useDictation({
-    onPhrase: addPhrase,
-    onError: problem => message.error(problem, 8),
-  });
-  const { status, partial, stop } = dictation;
-
-  /** One at a time, as each one changes the conversation. */
-  const addFiles = async (conversationId: string) => {
-    const failed: string[] = [];
-    for (const { file } of files) {
-      try {
-        await uploadFile(conversationId, file);
-      } catch {
-        failed.push(file.name);
-      }
-    }
-    if (failed.length) {
-      message.error(`Could not add ${failed.join(', ')}. Add it again under Files.`, 10);
-    }
-  };
 
   /** Returns the conversation the letter is in. */
   const save = async (letter: string) => {
@@ -133,8 +72,7 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
 
   const handleSubmit = async () => {
     setSaving(true);
-    await stop();
-    const typed = textRef.current.trim();
+    const typed = text.trim();
     // A note is plain text.
     const letter = noteOn ? typed : escapeMarkdown(typed);
     let problem = '';
@@ -148,10 +86,8 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
     }
     try {
       const conversationId = await save(letter);
-      stage.current = 'adding-files';
+      isSaved.current = true;
       message.success(noteOn ? 'Note added' : 'Conversation created', 2);
-      await addFiles(conversationId);
-      stage.current = 'done';
       // Not if the user went elsewhere in the meantime.
       if (isOpen.current) onSaved(conversationId);
     } catch (error) {
@@ -160,18 +96,13 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
     }
   };
 
-  const isIdle = status === 'idle';
-
   return (
     <>
       <Prompt
-        when={!!text.trim() || !!files.length || !isIdle}
-        message={() => {
-          if (stage.current === 'done') return true;
-          return stage.current === 'adding-files'
-            ? 'The files are still being added. Leave without waiting for them?'
-            : 'The letter has not been saved. Leave without saving it?';
-        }}
+        when={!!text.trim()}
+        message={() =>
+          isSaved.current || 'The letter has not been saved. Leave without saving it?'
+        }
       />
       {noteOn ? (
         <Alert
@@ -181,30 +112,34 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
           title={`The letter will be added as a note to ${noteOn.conversationNumber} (${issueCategoryNames(noteOn)}).`}
         />
       ) : null}
-      <DictationControls dictation={dictation} subject="letter" disabled={saving} />
+      <TranscribeInto
+        moduleName={ModuleNames.correspondence}
+        subject="letter"
+        disabled={saving}
+        // The box has no formatting.
+        onSave={({ urdu }) => {
+          if (!urdu) return URDU_TEXT_MISSING;
+          setText(current => appendText(current, toPlainText(urdu)));
+          return null;
+        }}
+      />
       <Input.TextArea
-        ref={inputRef}
         aria-label="Letter"
         dir="auto"
+        // Room for the count, which is below the box, when the button comes next.
+        style={noteOn ? { marginBottom: 32 } : undefined}
         // On the text itself: with the count, className goes on what is around it.
         classNames={{ textarea: scriptClass(text) }}
         value={text}
         disabled={saving}
-        onChange={event => {
-          cursorRef.current = event.target.selectionEnd;
-          changeText(event.target.value);
-        }}
-        onSelect={event => {
-          cursorRef.current = event.currentTarget.selectionEnd;
-        }}
+        onChange={event => setText(event.target.value)}
         placeholder="What the letter says"
         autoSize={{ minRows: 10, maxRows: 24 }}
         maxLength={MAX_CONVERSATION_MESSAGE_LENGTH}
         showCount
       />
-      <DictationPartial text={partial} />
-      <Form layout="vertical" className="correspondence-letter-details">
-        {noteOn ? null : (
+      {noteOn ? null : (
+        <Form layout="vertical" className="correspondence-letter-details">
           <Form.Item label="Issue Categories (optional)">
             <Select
               aria-label="Issue Categories"
@@ -219,39 +154,18 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
               options={categoryOptions}
             />
           </Form.Item>
-        )}
-        <Form.Item label="Files, such as a scan of the letter (optional)">
-          <Upload
-            multiple
-            accept={FILE_ACCEPT}
-            disabled={saving}
-            fileList={files.map(({ uid, file }) => ({ uid, name: file.name }))}
-            beforeUpload={file => {
-              const problem = fileProblem(file);
-              if (problem) message.error(problem, 5);
-              else setFiles(current => [...current, { uid: file.uid, file }]);
-              return false;
-            }}
-            onRemove={({ uid }) => {
-              setFiles(current => current.filter(item => item.uid !== uid));
-            }}
-          >
-            <Button icon={<UploadOutlined />} disabled={saving}>
-              Add Files
-            </Button>
-          </Upload>
-        </Form.Item>
-      </Form>
+        </Form>
+      )}
       <div className="correspondence-step-actions">
         <Space>
           {onBack ? (
-            <Button disabled={saving || !isIdle} onClick={onBack}>
+            <Button disabled={saving} onClick={onBack}>
               Back
             </Button>
           ) : null}
           <Button
             type="primary"
-            disabled={!text.trim() && !partial.trim()}
+            disabled={!text.trim()}
             loading={saving}
             onClick={handleSubmit}
           >

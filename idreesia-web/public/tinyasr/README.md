@@ -1,6 +1,6 @@
-# TinyASR, for dictating letters
+# TinyASR, for dictating text
 
-Correspondence → Log a Letter turns speech into text with [TinyASR](https://github.com/dkaraush/tinyasr), in the user's browser. The audio never leaves their computer. The code that uses these files is `imports/ui/modules/correspondence/log-letter/use-dictation.ts`.
+The Transcribe tool turns speech into text with [TinyASR](https://github.com/dkaraush/tinyasr), in the user's browser. The audio never leaves their computer. The code that uses these files is `imports/ui/modules/common/transcription/use-dictation.ts`.
 
 - `worker.js` loads the engine and the model of one language, and recognizes the speech.
 - `microphone-worklet.js` converts the microphone's audio to 16 kHz mono.

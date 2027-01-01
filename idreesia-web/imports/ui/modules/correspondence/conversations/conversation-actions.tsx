@@ -10,12 +10,9 @@ import {
 } from '@ant-design/icons';
 import { Button, Dropdown, Form, Input, InputNumber, Modal, Radio, Select, Space } from 'antd';
 import { message, modal } from '/imports/ui/antd-feedback';
-import {
-  DictationControls,
-  DictationPartial,
-  useDictation,
-} from '/imports/ui/modules/common/transcription';
+import { appendText, TranscribeInto } from '/imports/ui/modules/common/transcription';
 
+import { ModuleNames } from 'meteor/idreesia-common/constants';
 import {
   FOLLOW_UP_UNITS,
   FollowUpUnit,
@@ -27,12 +24,13 @@ import {
 } from 'meteor/idreesia-common/constants/correspondence';
 import { escapeMarkdown } from 'meteor/idreesia-common/utilities/correspondence-questions';
 import type { CorrespondenceConversationQuery } from 'meteor/idreesia-common/types/client-operations';
-import { MarkdownEditor, type MarkdownEditorHandle } from '/imports/ui/modules/helpers/controls';
+import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
 
 import {
   CORRESPONDENCE_FILLED_QUESTIONNAIRES,
   CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE,
 } from '../common/gql';
+import URDU_TEXT_MISSING from '../common/urdu-text-missing';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
 import { issueCategoryNames, scriptClass, startsInUrdu } from './display';
 import {
@@ -167,13 +165,6 @@ const ConversationActions = ({
   const [saving, setSaving] = useState(false);
   // What the dialog that was cancelled is about: what was typed is still there.
   const draftOf = useRef<string | null>(null);
-  const isCancelled = useRef(false);
-  const editorRef = useRef<MarkdownEditorHandle>(null);
-  const dictation = useDictation({
-    onPhrase: phrase => editorRef.current?.insertText(phrase),
-    onError: problem => message.error(problem, 8),
-  });
-  const isDictating = dictation.status !== 'idle';
   const isResponse = action === 'respond' || action === 'edit-response';
   const { data: optionsData, loading: optionsLoading } = useQuery(
     CORRESPONDENCE_QUESTIONNAIRE_OPTIONS,
@@ -310,19 +301,7 @@ const ConversationActions = ({
     } catch {
       return;
     }
-    isCancelled.current = false;
     setSaving(true);
-    if (isResponse) {
-      // The last words may still have to be added.
-      await dictation.stop();
-      values.text = form.getFieldValue('text');
-      const isMissing = !values.text?.trim();
-      if (isMissing) form.setFields([{ name: 'text', errors: [RESPONSE_MISSING] }]);
-      if (isMissing || isCancelled.current) {
-        setSaving(false);
-        return;
-      }
-    }
     try {
       const hasStateChanged = await save(action, values);
       message.success(ACTIONS[action].done, 2);
@@ -339,10 +318,8 @@ const ConversationActions = ({
     }
   };
 
-  /** What was typed or dictated stays, for when it is opened again. */
+  /** What was typed stays, for when it is opened again. */
   const handleCancel = () => {
-    isCancelled.current = true;
-    if (isDictating) dictation.stop();
     setIsOpen(false);
   };
 
@@ -468,28 +445,30 @@ const ConversationActions = ({
                 </Form.Item>
               ) : null}
               <Form.Item label="Response" required>
-                <DictationControls dictation={dictation} subject="response" disabled={saving} />
+                <TranscribeInto
+                  // What is left in the tool is for this response only.
+                  key={`${conversationId}:${action}`}
+                  moduleName={ModuleNames.correspondence}
+                  subject="response"
+                  disabled={saving}
+                  onSave={({ urdu }) => {
+                    if (!urdu) return URDU_TEXT_MISSING;
+                    form.setFieldsValue({ text: appendText(form.getFieldValue('text'), urdu) });
+                    return null;
+                  }}
+                />
                 <Form.Item
                   name="text"
                   noStyle
-                  rules={[
-                    {
-                      // While dictating, it is checked once the last words are there.
-                      validator: async (_, value?: string) => {
-                        if (!isDictating && !value?.trim()) throw new Error(RESPONSE_MISSING);
-                      },
-                    },
-                  ]}
+                  rules={[{ required: true, whitespace: true, message: RESPONSE_MISSING }]}
                 >
                   <MarkdownEditor
-                    handleRef={editorRef}
                     className="correspondence-response-editor"
                     placeholder="What to tell the person"
                     minHeight={140}
                     rtl={startsInUrdu(text)}
                   />
                 </Form.Item>
-                {isDictating ? <DictationPartial text={dictation.partial} /> : null}
               </Form.Item>
               <Form.Item name="isRequired" label="After the response is delivered">
                 <Radio.Group

@@ -23,10 +23,11 @@ interface Options {
 }
 
 type WorkerMessage =
+  | { type: 'progress'; percent: number }
   | { type: 'ready' }
   | { type: 'events'; events: DictationEvent[] }
   | { type: 'stopped' }
-  | { type: 'error'; reason: 'download' | 'unsupported' | 'failed' };
+  | { type: 'error'; reason: 'download' | 'stalled' | 'unsupported' | 'failed' };
 
 const UNSUPPORTED =
   'This browser is too old for dictation. Update it or use another one, or type the text.';
@@ -35,6 +36,8 @@ const STOPPED =
 const PROBLEMS = {
   download:
     'Dictation could not be downloaded. Check the internet connection and try again, or type the text.',
+  stalled:
+    'The download of dictation has stopped moving. Check the internet connection and try again, or type the text.',
   unsupported: UNSUPPORTED,
   failed: STOPPED,
 };
@@ -93,6 +96,8 @@ const release = (session: Session | null) => {
  */
 const useDictation = ({ onPhrase, onError }: Options) => {
   const [status, setStatus] = useState<Status>('idle');
+  // Of the model's download, while there is one.
+  const [downloadPercent, setDownloadPercent] = useState<number | null>(null);
   // What is being recognised. It still changes, until it becomes a phrase.
   const [partial, setPartial] = useState('');
   const partialRef = useRef('');
@@ -115,6 +120,7 @@ const useDictation = ({ onPhrase, onError }: Options) => {
     sessionRef.current = null;
     if (partialRef.current) callbacks.current.onPhrase(partialRef.current);
     showPartial('');
+    setDownloadPercent(null);
     setStatus('idle');
     stopRef.current?.resolve();
     stopRef.current = null;
@@ -154,6 +160,7 @@ const useDictation = ({ onPhrase, onError }: Options) => {
     const session: Session = {};
     sessionRef.current = session;
     const isCurrent = () => sessionRef.current === session;
+    setDownloadPercent(null);
     setStatus('starting');
     if (!isSupported()) {
       end(UNSUPPORTED);
@@ -181,7 +188,8 @@ const useDictation = ({ onPhrase, onError }: Options) => {
     session.worker = worker;
     worker.onmessage = ({ data }: MessageEvent<WorkerMessage>) => {
       if (!isCurrent()) return;
-      if (data.type === 'ready') listen();
+      if (data.type === 'progress') setDownloadPercent(data.percent);
+      else if (data.type === 'ready') listen();
       else if (data.type === 'events') {
         const { phrases, partial: next } = readDictationEvents(data.events);
         if (next !== undefined) showPartial(next);
@@ -199,7 +207,7 @@ const useDictation = ({ onPhrase, onError }: Options) => {
     worker.postMessage({ type: 'start', language });
   };
 
-  /** Stops listening. Resolves once the last words have been passed on. */
+  /** Stops listening, or cancels starting. Resolves once the last words have been passed on. */
   const stop = (): Promise<void> => {
     if (stopRef.current) return stopRef.current.promise;
     const session = sessionRef.current;
@@ -231,7 +239,7 @@ const useDictation = ({ onPhrase, onError }: Options) => {
     []
   );
 
-  return { status, partial, start, stop };
+  return { status, downloadPercent, partial, start, stop };
 };
 
 export default useDictation;

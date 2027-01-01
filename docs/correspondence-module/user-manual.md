@@ -62,7 +62,7 @@ Click a conversation's number to open it:
 
 If you opened the conversation from the page of a state, you return there when it moves on to another state. Otherwise it stays open.
 
-**To dictate text for any box**, click **Transcribe** at the top right of any page. Open the **Urdu** or **English** tab, click **Start Dictating** and speak once it says **Listening**. Click **Stop**, correct the text, format it with the buttons above it if you like, and click **Copy Text**. Then close the panel and paste the text where you need it. Boxes without formatting buttons, such as for a letter, take only the words. To have the text in the other language, click **Translate to English** or **Translate to Urdu**. You only see these with the **Use AI Assistant** permission. The translation appears in the other tab. Check it, as it can have mistakes. Translating sends the text to an outside AI service; dictating doesn't. The text isn't saved. It stays in the panel while you go to other pages of Correspondence, until you click **Clear**, leave Correspondence or reload the page.
+**To dictate text for any box**, click the microphone icon (**Transcribe**) at the top right of any page. Open the **Urdu** or **English** tab, click **Start Dictating** and speak once it says **Listening**. The first time in each language it shows how much is downloaded; **Cancel** stops that. Click **Stop**, correct the text, format it with the buttons above it if you like, and click **Copy Text**. Then close the panel and paste the text where you need it. Boxes without formatting buttons, such as for a letter, take only the words. To have the text in the other language, click **Translate to English** or **Translate to Urdu**. You only see these with the **Use AI Assistant** permission. The translation appears in the other tab. Check it, as it can have mistakes. Translating sends the text to an outside AI service; dictating doesn't. The text isn't saved. It stays in the panel while you go to other pages of Correspondence, until you click **Clear**, leave Correspondence or reload the page.
 
 Pages don't update by themselves. Click the circular arrow button to see the latest. **Nobody is alerted** when a conversation reaches their page, so tell them if it is urgent.
 
@@ -110,28 +110,26 @@ Click **Log a Letter** in the menu. Letters are recorded only for the sender's o
 
 **2. Conversation.** As when logging a call, you only see this step if the person has conversations that aren't closed. Choose **New Conversation**, or **Add Note** next to one in **Pending Response** that the letter is about.
 
-**3. Letter.** Read the letter aloud, and the text is written for you:
+**3. Letter.** Type the letter, or read it aloud and have the text written for you:
 
-1. Choose **Urdu** or **English**.
-2. Click **Start Dictating**. The first time, the browser asks to use the microphone. Allow it. The first time in each language also takes longer, as about 35 MB is downloaded. Wait until it says **Listening**.
-3. Read the letter at a normal pace. The words being recognised appear in grey below the box, and move into it when a sentence is finished.
+1. Click **Transcribe** above the box, and stay on the **Urdu** tab. Only the Urdu text is saved to the letter.
+2. Click **Start Dictating**. The first time, the browser asks to use the microphone. Allow it. The first time also takes longer, as about 35 MB is downloaded. It shows how far it is, and **Cancel** stops it. Wait until it says **Listening**, as nothing you say before that is written.
+3. Read the letter at a normal pace. The words being recognised appear in grey below the text, and move into it when a sentence is finished.
 4. Click **Stop** when you are done, or to take a break. You can start again as often as you like.
-5. **Check the text against the letter and correct it.** Dictation makes mistakes, and the text can't be changed after the next step.
+5. **Check the text against the letter and correct it.** Dictation makes mistakes.
+6. Click **Save**. The text of the **Urdu** tab goes into the letter's box, below anything that is there already, and the panel is emptied. Formatting is left out, as letters have none. Anything in the **English** tab isn't saved. If you have only English text, click **Translate to Urdu** first, which needs the **Use AI Assistant** permission.
 
-You can also type the letter, or part of it. What you dictate is added where the cursor is.
+You can still correct the text in the box, but not after the next step.
 
-Below the text you can also:
-
-- **Choose issue categories**, if you know what the letter is about. You aren't asked for these when adding a note.
-- **Add files**, such as a scan or photo of the letter: PDF, image or Word files, up to 25 MB each.
+Below the text you can also **choose issue categories**, if you know what the letter is about. You aren't asked for these when adding a note.
 
 Click **Create Conversation**, or **Add Note**. A new conversation is in **Pending Response**, like a logged call. Without an issue category it is shown as **No Issue Category**.
 
-**To add a scan later**, open the conversation and click the upload icon next to **Files** on the right. Click a file's name to see it, or the icons to download or delete it. Files can't be added or deleted once the conversation is closed. Everything you add or delete is shown in the conversation.
+**To add a scan or photo of the letter**, open the conversation once it is created and click the upload icon next to **Files** on the right. You can add PDF, image or Word files, up to 25 MB each. Click a file's name to see it, or the icons to download or delete it. Files can't be added or deleted once the conversation is closed. Everything you add or delete is shown in the conversation.
 
 - Nothing is saved until you create the conversation or add the note, so finish before you leave the page.
 - Your voice is turned into text on your own computer. It isn't recorded or sent anywhere.
-- **English sentences in an Urdu letter can be left out** without any sign of it, and the other way round. Click **Stop**, switch the language and read those parts separately, or type them.
+- **English sentences in an Urdu letter can be left out** without any sign of it. Type them in the box. For a letter in English, type it, or use the microphone icon at the top right of the page and paste the text.
 - **The issue categories can't be added or changed later.** To find conversations without one, look under **Pending Response** or search for the person.
 - If the same person writes again, log the new letter the same way.
 
@@ -172,7 +170,7 @@ People are added when you log a call or a letter.
 
 ## 7. Responding
 
-**To add the response** to a conversation in Pending Response, click **Add Response**. Type it, or click **Start Dictating** and say it, as when [logging a letter](#4-logging-a-letter). You can format it with the buttons above the box. Then choose whether a followup is required (see [Following up](#9-following-up)). The conversation moves to **Response Available**.
+**To add the response** to a conversation in Pending Response, click **Add Response**. Type it, or click **Transcribe** to say it, as when [logging a letter](#4-logging-a-letter). **Save** puts the Urdu text in the box with its formatting. You can format it with the buttons above the box. Then choose whether a followup is required (see [Following up](#9-following-up)). The conversation moves to **Response Available**.
 - To start from a ready-made response, pick one under **Response library**. Those for the conversation's issue categories come first. Then change it as needed. This doesn't change the library.
 
 **To correct a response** that hasn't been delivered yet, open the conversation and click **More > Edit Response**. Change the text or whether a followup is required, and click **Save**. Anyone who can respond can do this. The conversation shows who changed it, and the earlier response stays visible in grey, marked as replaced.
@@ -300,8 +298,8 @@ These are ready-made responses that agents can start from in **Add Response**.
 
 1. Click **New Response** and enter a **Name**, which is what agents look for. They can also search for words in the text.
 2. Choose an **Issue Category** to offer the response only for conversations about it. Leave it empty to offer it for all.
-3. Type the response, or dictate it: choose **Urdu** or **English**, click **Start Dictating** and speak once it says **Listening**. Sentences are added where the cursor is. It works as when [logging a letter](#4-logging-a-letter).
-4. Check what was dictated, and format it if needed. The buttons above the box add bold, lists, links and tables. What you dictate has no formatting of its own, not even new paragraphs.
+3. Type the response, or click **Transcribe** to say it. It works as when [logging a letter](#4-logging-a-letter), with only the Urdu text saved, and the formatting is kept.
+4. Check the text, and format it if needed. The buttons above the box add bold, lists, links and tables. What you dictate has no formatting of its own, not even new paragraphs.
 5. Click **Save**.
 
 Click a response's name to change it. To stop offering it, make it inactive or delete it. Responses already given never change.

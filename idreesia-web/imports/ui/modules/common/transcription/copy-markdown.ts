@@ -5,12 +5,15 @@ import { markdownToPlainText } from 'meteor/idreesia-common/utilities/markdown-p
 // HTML is copied as text, and markdown-it refuses javascript: and similar links.
 const markdown = new MarkdownIt({ html: false, linkify: true, breaks: true });
 
+/** Without the symbols of Markdown, for boxes without formatting. */
+export const toPlainText = (text: string) => markdownToPlainText(markdown.parse(text, {}));
+
 /**
  * Copies it for any box: formatted for the Markdown editor and other programs, and without
  * the symbols of Markdown for plain text.
  */
 const copyMarkdown = async (text: string) => {
-  const plain = markdownToPlainText(markdown.parse(text, {}));
+  const plain = toPlainText(text);
   // Older browsers can only copy plain text.
   if (typeof ClipboardItem === 'undefined') {
     await navigator.clipboard.writeText(plain);

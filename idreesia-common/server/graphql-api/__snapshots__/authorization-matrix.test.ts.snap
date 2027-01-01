@@ -5582,6 +5582,25 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.translateCorrespondenceText": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_CONVERSATIONS",
+          "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
+          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
+          "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
+          "CORRESPONDENCE_FOLLOW_UP",
+          "CORRESPONDENCE_USE_AI_ASSISTANT",
+          "CORRESPONDENCE_VIEW_SETUP_DATA",
+          "CORRESPONDENCE_MANAGE_SETUP_DATA",
+          "CORRESPONDENCE_VIEW_PERMISSIONS",
+          "CORRESPONDENCE_MANAGE_PERMISSIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.unmatchSecurityLostFoundItem": [
     {
       "args": {

@@ -57,6 +57,32 @@
   color: #667085;
 }
 
+/* The Transcribe drawer: the text takes the height that is left. */
+.correspondence-transcription {
+  display: flex;
+  flex-direction: column;
+}
+
+.correspondence-transcription > .ant-tabs {
+  flex: 0 0 auto;
+}
+
+.correspondence-transcription-tab {
+  flex: 1 1 0;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+}
+
+.correspondence-transcription-text {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.correspondence-transcription .correspondence-dictation-partial {
+  margin: 12px 0 0;
+}
+
 .correspondence-letter-details {
   max-width: 600px;
 }

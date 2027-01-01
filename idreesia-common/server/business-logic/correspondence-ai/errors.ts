@@ -6,7 +6,8 @@ export type AiErrorCode =
   | 'FORBIDDEN'
   | 'BUDGET_EXCEEDED'
   | 'NOT_CONFIGURED'
-  | 'TOO_MANY_REQUESTS';
+  | 'TOO_MANY_REQUESTS'
+  | 'AI_FAILED';
 
 /**
  * Errors thrown by the Correspondence AI module. They are GraphQLErrors so an API layer

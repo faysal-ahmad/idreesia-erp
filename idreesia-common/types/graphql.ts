@@ -4117,6 +4117,7 @@ export type Mutation = {
   syncOrgLocationObservers?: Maybe<SyncOrgLocationObserversResult>;
   testHrKarkunSopRule?: Maybe<HrKarkunSopRuleTestType>;
   testHrSopRule?: Maybe<HrSopRuleTestType>;
+  translateCorrespondenceText?: Maybe<Scalars['String']['output']>;
   unmatchSecurityLostFoundItem?: Maybe<SecurityLostFoundItemType>;
   updateAdminFaceRecognitionSettings?: Maybe<FaceRecognitionSettingsType>;
   updateAdminPeopleRegistrationImageSettings?: Maybe<PeopleRegistrationImageSettingsType>;
@@ -8073,6 +8074,12 @@ export type MutationTestHrKarkunSopRuleArgs = {
 export type MutationTestHrSopRuleArgs = {
   documentId: Scalars['String']['input'];
   values: HrSopRuleInput;
+};
+
+
+export type MutationTranslateCorrespondenceTextArgs = {
+  targetLanguage: Scalars['String']['input'];
+  text: Scalars['String']['input'];
 };
 
 

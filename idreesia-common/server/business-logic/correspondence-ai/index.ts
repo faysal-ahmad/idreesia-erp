@@ -13,3 +13,4 @@ export { deleteOwnChat, listOwnChats, requireOwnChat } from './chats';
 export { aiErrorCode } from './errors';
 export { getAiStatus as getCorrespondenceAiStatus } from './status';
 export { getOwnQueryResult, queryResultExpiresAt, rerunQueryResult } from './query-results';
+export { translateText } from './translate-text';

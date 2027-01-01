@@ -62,6 +62,8 @@ Click a conversation's number to open it:
 
 If you opened the conversation from the page of a state, you return there when it moves on to another state. Otherwise it stays open.
 
+**To dictate text for any box**, click **Transcribe** at the top right of any page. Open the **Urdu** or **English** tab, click **Start Dictating** and speak once it says **Listening**. Click **Stop**, correct the text, format it with the buttons above it if you like, and click **Copy Text**. Then close the panel and paste the text where you need it. Boxes without formatting buttons, such as for a letter, take only the words. To have the text in the other language, click **Translate to English** or **Translate to Urdu**. The translation appears in the other tab. Check it, as it can have mistakes. Translating sends the text to an outside AI service; dictating doesn't. The text isn't saved. It stays in the panel while you go to other pages of Correspondence, until you click **Clear**, leave Correspondence or reload the page.
+
 Pages don't update by themselves. Click the circular arrow button to see the latest. **Nobody is alerted** when a conversation reaches their page, so tell them if it is urgent.
 
 ## 3. Logging a call

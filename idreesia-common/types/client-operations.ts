@@ -4035,6 +4035,14 @@ export type RemoveCorrespondenceRelationshipMutationVariables = Exact<{
 
 export type RemoveCorrespondenceRelationshipMutation = { removeCorrespondenceRelationship: boolean | null };
 
+export type TranslateCorrespondenceTextMutationVariables = Exact<{
+  text: string;
+  targetLanguage: string;
+}>;
+
+
+export type TranslateCorrespondenceTextMutation = { translateCorrespondenceText: string | null };
+
 export type CorrespondenceConversationQueryVariables = Exact<{
   _id: string;
 }>;

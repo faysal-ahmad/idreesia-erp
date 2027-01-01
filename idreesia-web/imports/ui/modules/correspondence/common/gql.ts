@@ -23,6 +23,8 @@ import type {
   SetCorrespondenceRelationshipMutationVariables,
   UpdateCorrespondencePersonMutation,
   UpdateCorrespondencePersonMutationVariables,
+  TranslateCorrespondenceTextMutation,
+  TranslateCorrespondenceTextMutationVariables,
 } from 'meteor/idreesia-common/types/client-operations';
 
 export const CORRESPONDENCE_ISSUE_CATEGORIES: TypedDocumentNode<
@@ -260,5 +262,14 @@ export const REMOVE_CORRESPONDENCE_RELATIONSHIP: TypedDocumentNode<
 > = gql`
   mutation removeCorrespondenceRelationship($_id: String!) {
     removeCorrespondenceRelationship(_id: $_id)
+  }
+`;
+
+export const TRANSLATE_CORRESPONDENCE_TEXT: TypedDocumentNode<
+  TranslateCorrespondenceTextMutation,
+  TranslateCorrespondenceTextMutationVariables
+> = gql`
+  mutation translateCorrespondenceText($text: String!, $targetLanguage: String!) {
+    translateCorrespondenceText(text: $text, targetLanguage: $targetLanguage)
   }
 `;

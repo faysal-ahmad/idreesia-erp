@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { type RouteComponentProps } from 'react-router';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { ConfigProvider, Empty, Form, Select, Spin, Switch } from 'antd';
@@ -7,10 +7,12 @@ import { message } from '/imports/ui/antd-feedback';
 import { ModuleNames } from 'meteor/idreesia-common/constants';
 import { useDynamicBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 import { AuditInfo } from '/imports/ui/modules/common';
-import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
+import { MarkdownEditor, type MarkdownEditorHandle } from '/imports/ui/modules/helpers/controls';
 import { FormButtonsSaveCancel, InputTextField } from '/imports/ui/modules/helpers/fields';
 
+import { DictationControls, DictationPartial } from '../common/dictation-controls';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
+import useDictation from '../common/use-dictation';
 import { startsInUrdu } from '../conversations/display';
 import { MANAGED_CORRESPONDENCE_ISSUE_CATEGORIES } from '../issue-categories/gql';
 import SubModuleNames from '../submodule-names';
@@ -28,6 +30,8 @@ interface FormValues {
   text: string;
 }
 
+const TEXT_MISSING = 'Please enter the response.';
+
 const itemLayout = { labelCol: { span: 4 }, wrapperCol: { span: 10 } };
 const editorLayout = { labelCol: { span: 4 }, wrapperCol: { span: 20 } };
 
@@ -41,6 +45,13 @@ const LibraryResponseForm = ({ match, history }: Props) => {
   const [form] = Form.useForm<FormValues>();
   const text = Form.useWatch('text', form);
   const [isFieldsTouched, setIsFieldsTouched] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const editorRef = useRef<MarkdownEditorHandle>(null);
+  const dictation = useDictation({
+    onPhrase: phrase => editorRef.current?.insertText(phrase),
+    onError: problem => message.error(problem, 8),
+  });
+  const isDictating = dictation.status !== 'idle';
   const { data, loading, error } = useQuery(CORRESPONDENCE_LIBRARY_RESPONSE, {
     skip: !responseId,
     variables: { _id: responseId ?? '' },
@@ -75,9 +86,18 @@ const LibraryResponseForm = ({ match, history }: Props) => {
   const goToList = () => history.push(paths.responseLibraryPath);
 
   const handleFinish = async (values: FormValues) => {
+    setSaving(true);
+    // The last words may still have to be added.
+    await dictation.stop();
+    const finalText = form.getFieldValue('text');
+    if (!finalText?.trim()) {
+      form.setFields([{ name: 'text', errors: [TEXT_MISSING] }]);
+      setSaving(false);
+      return;
+    }
     const variables = {
       name: values.name,
-      text: values.text,
+      text: finalText,
       issueCategoryId: values.issueCategoryId || null,
       isActive: values.isActive,
     };
@@ -94,6 +114,7 @@ const LibraryResponseForm = ({ match, history }: Props) => {
     } catch (saveError) {
       message.error((saveError as Error).message, 5);
     }
+    setSaving(false);
   };
 
   return (
@@ -140,24 +161,38 @@ const LibraryResponseForm = ({ match, history }: Props) => {
           >
             <Switch />
           </Form.Item>
-          <Form.Item
-            name="text"
-            label="Response"
-            initialValue={response?.text ?? ''}
-            rules={[{ required: true, whitespace: true, message: 'Please enter the response.' }]}
-            {...editorLayout}
-          >
-            <MarkdownEditor
-              readOnly={!canManageSetupData}
-              placeholder="What to tell the person"
-              minHeight={220}
-              rtl={startsInUrdu(text)}
-            />
+          <Form.Item label="Response" required {...editorLayout}>
+            {canManageSetupData ? (
+              <DictationControls dictation={dictation} subject="response" disabled={saving} />
+            ) : null}
+            <Form.Item
+              name="text"
+              noStyle
+              initialValue={response?.text ?? ''}
+              rules={[
+                {
+                  // While dictating, it is checked once the last words are there.
+                  validator: async (_, value?: string) => {
+                    if (!isDictating && !value?.trim()) throw new Error(TEXT_MISSING);
+                  },
+                },
+              ]}
+            >
+              <MarkdownEditor
+                handleRef={editorRef}
+                readOnly={!canManageSetupData}
+                placeholder="What to tell the person"
+                minHeight={220}
+                rtl={startsInUrdu(text)}
+              />
+            </Form.Item>
+            {isDictating ? <DictationPartial text={dictation.partial} /> : null}
           </Form.Item>
         </ConfigProvider>
         <FormButtonsSaveCancel
           handleCancel={goToList}
-          isFieldsTouched={isFieldsTouched}
+          // Also while the first words are still being recognised.
+          isFieldsTouched={(isFieldsTouched || !!dictation.partial) && !saving}
           fullWidth
           hideSave={!canManageSetupData}
         />

@@ -28,8 +28,8 @@ Everything in a conversation, in order. Sort by sequence.
 - conversationId → correspondence-conversations._id, sequence (1, 2, …), createdAt.
 - kind: message | action. actorType: user | system.
 - Messages are what the person said: text (Markdown, Urdu or English), messageDate, direction (received). When it holds the answers to a questionnaire: details.questionnaireName, details.questionnaireType (profile | issue), details.aboutPersonName (only if about the person who reported it), details.answeredAt (only if earlier answers were used again).
-- Actions have actionType: started | closed | caller-followed-up | notes-added | information-requested | information-provided | information-not-provided | response-added | response-delivered | follow-up-done | file-added | file-deleted.
-  - text: the response (Markdown), only for response-added. note: notes for the team, or what was said in a call or letter that was added as a note.
+- Actions have actionType: started | closed | caller-followed-up | notes-added | information-requested | information-provided | information-not-provided | response-added | response-changed | response-delivered | follow-up-done | file-added | file-deleted.
+  - text: the response (Markdown), only for response-added and response-changed. The latest of those is the response; earlier ones were replaced before it was delivered. note: notes for the team, or what was said in a call or letter that was added as a note.
   - details.fromState and details.toState: when the action changed the state. Use them to work out how long steps took.
   - details.source on started: letter; missing means a call. On notes-added: call | letter (with details.personReportingName), missing for the team's own notes.
   - details.categoryNames on started. details.questionnaireNames on the information- actions. details.followUpDate, details.followUpAfter where one was set.

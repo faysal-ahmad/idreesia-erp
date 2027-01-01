@@ -71,6 +71,7 @@ new ─────────────▶ Pending Response ─addResponse�
 | Post Answers | `provideInformation` | Information Requested | Pending Response |
 | Send Back, without the information | `declineInformationRequest` | Information Requested | Pending Response |
 | Add Response | `addResponse` | Pending Response | Response Available |
+| Edit Response | `changeResponse` | Response Available | No change |
 | Response Delivered | `deliverResponse` | Response Available | Closed, or Pending Followup if one is required |
 | Record Followup | `completeFollowUp` | Pending Followup | Pending Followup with another date, or Closed |
 | Caller Followed Up | `recordCallerFollowUp` | Pending Followup | Pending Response |
@@ -199,12 +200,18 @@ Conversations don't write to the general audit log. Issue categories, questionna
 - They can't be added or deleted while the conversation is closed.
 - The files picked for a new letter are uploaded once its conversation is saved. If one fails, the letter stays saved and the page says which to add again.
 
-**Dictating letters** (`transcription.ts`, `use-dictation.ts` in the page)
-- Uses ElevenLabs Scribe v3 Live (`scribe_v3_live`) in Urdu or English. The browser sends the audio straight to ElevenLabs. We keep only the text, once the conversation is created.
-- For each start, the server gets a token that works once and allows 30 minutes. The key is in `ELEVENLABS_API_KEY` and never reaches the browser. Without it, letters can only be typed.
-- A pause ends a phrase, which is added where the cursor is. On stopping, the page waits up to three seconds for the last words, and otherwise keeps them as last recognised.
-- Browsers give access to the microphone only over HTTPS, or on localhost.
-- ElevenLabs can keep the audio in its logs. Turning that off (`enable_logging=false`) needs an enterprise plan.
+**Dictation** (`common/use-dictation.ts` and `common/dictation-controls.tsx` in the UI, `utilities/dictation.ts`, `idreesia-web/public/tinyasr/`)
+
+- Used for letters, for responses, and for those of the library.
+- Uses TinyASR (Apache-2.0) in Urdu or English. It runs in the browser, in a worker, as WebAssembly. The audio never leaves the user's computer, and the server only serves the files. We keep only the text, once the conversation or response is saved.
+- The first dictation in a language downloads its model (about 35 MB with the engine), which the browser then keeps. A model takes about 150 MB of memory, and only while dictating.
+- The words being recognised are shown at once, and corrected as more of the sentence is heard. A finished sentence is added where the cursor is. On stopping, the page waits up to 15 seconds for the last words, as a slow computer can be behind, and otherwise keeps them as last recognised.
+- A dictation ends after 30 minutes, in case it was left on.
+- On 40 public test clips in Urdu (FLEURS, 6 minutes), it got 15.7% of the words wrong. In a simulation, a computer ten times slower than an Apple M3 Max still kept up, about 2 seconds behind.
+- For responses, the text goes into the shared `MarkdownEditor` as plain text, through its `handleRef`, and can be formatted there like typed text. Nothing that is said is read as formatting.
+- It recognises one language at a time. English sentences in an Urdu letter can be missing from the text.
+- Browsers give access to the microphone only over HTTPS, or on localhost. Dictation needs Chrome or Edge 91, Firefox 113, Safari 16.4, or later.
+- To update the engine or models, see `idreesia-web/public/tinyasr/README.md`.
 
 **People**
 - Need a name, and a mobile or landline number. CNIC, city and country are optional.
@@ -225,7 +232,10 @@ Conversations don't write to the general audit log. Issue categories, questionna
 - The questions asked are the active ones when the page is opened. A questionnaire made inactive since the request is still asked; one that was deleted or has no active questions left is not.
 
 **Responses** (`responses.ts`)
-- Markdown up to 10,000 characters. Written in the shared `MarkdownEditor` and shown by `common/markdown-text.tsx`, which gives each paragraph, list and table its own direction. It can't be changed or sent back once added.
+- Markdown up to 10,000 characters. Written in the shared `MarkdownEditor` and shown by `common/markdown-text.tsx`, which gives each paragraph, list and table its own direction.
+- Can be changed until it is delivered, by anyone who can respond, including whether a followup is required. It can't be taken back.
+- A change adds a `response-changed` entry with the whole new response. The earlier one stays on the timeline, marked as replaced, so the response is that of the latest entry.
+- A change raises the conversation's version. Someone who still sees the earlier response can't confirm its delivery until they have loaded the new one.
 
 **Response library** (`library-responses.ts`)
 - When responding, the active ones for any of the conversation's categories are offered first, then those without a category. Those for other categories aren't.
@@ -234,7 +244,7 @@ Conversations don't write to the general audit log. Issue categories, questionna
 
 **Followups** (`follow-ups.ts`)
 - Whether a followup is required is part of adding the response: `followUpAfter`, 1 to 365 days, weeks or months. Delivering the response turns it into `followUpDate`, counted from that day, and clears it.
-- It can't be changed once the response is added.
+- It can be changed with the response until that is delivered, and not after.
 - Recording a followup can have notes, and needs either how long until the next one (`followUpAfter`, a number of days, weeks or months, as for a response) or closing. The server works out the date from it. It never asks for another response.
 - Nobody is alerted on the date.
 
@@ -271,7 +281,7 @@ All permissions apply to the **whole module**. A state has no permissions of its
 | `CORRESPONDENCE_VIEW_CONVERSATIONS` (View Conversations) | Read all conversations, with their people |
 | `CORRESPONDENCE_CORRESPOND_WITH_CALLERS` (Correspond with Callers) | Log calls and add new people, record how people are related, record that a caller followed up, fill in requested questionnaires or send them back, deliver responses, close conversations, add notes and edit people |
 | `CORRESPONDENCE_TRANSCRIBE_LETTERS` (Log Letters) | Start conversations from letters or add them as notes, dictate them, add and delete their files, add new people and edit people |
-| `CORRESPONDENCE_RESPOND_TO_CONVERSATIONS` (Respond to Conversations) | Add responses, request more information first, close conversations, add notes and edit people |
+| `CORRESPONDENCE_RESPOND_TO_CONVERSATIONS` (Respond to Conversations) | Add responses and edit them until they are delivered, request more information first, close conversations, add notes and edit people |
 | `CORRESPONDENCE_FOLLOW_UP` (Follow Up) | Record followups on responses that were delivered, which sets another date or closes the conversation, add notes and edit people |
 | `CORRESPONDENCE_USE_AI_ASSISTANT` (Use AI Assistant) | The AI Assistant page. It reads only what the user's other permissions allow |
 | `CORRESPONDENCE_VIEW_SETUP_DATA` | See the issue categories, the questionnaires with their drafts, and the response library |
@@ -324,7 +334,7 @@ Its threads are called **chats**, as a conversation in this module is one with a
 | `library-response` | `correspondenceLibraryResponses`, `correspondenceLibraryResponseById`, `correspondenceLibraryResponsesToUse` (what to offer when responding); create, update, remove |
 | `person` | `pagedCorrespondencePeople`, `correspondencePersonById`, `correspondencePersonLookup` (mobile number, CNIC or landline), `correspondenceFilledQuestionnaires`; create, update |
 | `relationship` | `correspondenceRelationships` (from the side of one person); set, remove |
-| `conversation` | `pagedCorrespondenceConversations`, `pagedCorrespondenceConversationsInState`, `correspondenceConversationById`, `correspondencePersonConversations` (as either person), `correspondenceActiveConversations` (to choose from when logging), `correspondenceConversationTimeline`; `correspondenceQuestionnaireOptions` (what can be requested), `correspondenceRequestedQuestionnaires` (what to ask for a request); `logCorrespondenceCall`, `addCorrespondenceCallNote`, `createCorrespondenceConversationFromLetter`, `addCorrespondenceLetterNote`, `createCorrespondenceTranscriptionToken` (to start dictating), and a mutation for each action |
+| `conversation` | `pagedCorrespondenceConversations`, `pagedCorrespondenceConversationsInState`, `correspondenceConversationById`, `correspondencePersonConversations` (as either person), `correspondenceActiveConversations` (to choose from when logging), `correspondenceConversationTimeline`; `correspondenceQuestionnaireOptions` (what can be requested), `correspondenceRequestedQuestionnaires` (what to ask for a request); `logCorrespondenceCall`, `addCorrespondenceCallNote`, `createCorrespondenceConversationFromLetter`, `addCorrespondenceLetterNote`, and a mutation for each action |
 | `ai` | `correspondenceAiStatus`, `correspondenceAiChats`, `correspondenceAiChatById`, `correspondenceAiQueryResult`; `deleteCorrespondenceAiChat`, `rerunCorrespondenceAiQueryResult`. All need `CORRESPONDENCE_USE_AI_ASSISTANT` |
 | `file` | `correspondenceFiles`, `correspondenceFileLink`; create, complete and abort an upload, delete |
 
@@ -375,7 +385,7 @@ Its threads are called **chats**, as a conversation in this module is one with a
 | `business-logic/correspondence/conversations.test.ts` | Timeline, every action and what each state refuses, followups, simultaneous changes |
 | `business-logic/correspondence/letters.test.ts` | Starting conversations from letters, with and without issue categories, and notes from letters |
 | `business-logic/correspondence/files.test.ts` | Uploading and deleting files, what is refused, and when |
-| `business-logic/correspondence/transcription.test.ts` | Getting a dictation token, and what happens when that fails |
+| `utilities/dictation.test.ts` | What is final and what is still being recognised while dictating |
 | `business-logic/correspondence/search.test.ts` | What All Conversations and the page of each state show, in which order, and search |
 | `business-logic/correspondence/information-requests.test.ts` | Requesting, answering and sending back, simultaneous answers |
 | `business-logic/correspondence/people.test.ts` | People and their numbers, listing and searching them |

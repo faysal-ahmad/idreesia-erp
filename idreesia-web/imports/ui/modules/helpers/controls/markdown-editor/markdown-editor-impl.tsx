@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Alert } from 'antd';
 import {
   BlockTypeSelect,
@@ -26,9 +26,11 @@ import {
   thematicBreakPlugin,
   toolbarPlugin,
   type MDXEditorMethods,
+  type Realm,
   type RealmPlugin,
 } from '@mdxeditor/editor';
 
+import insertTextAtCursor, { realmAccessPlugin } from './insert-text';
 import type { MarkdownEditorProps } from './markdown-editor';
 
 // Only what plain Markdown can hold, and what MarkdownText renders: no
@@ -38,9 +40,11 @@ const CODE_BLOCK_LANGUAGES = { '': 'Plain text', txt: 'Plain text' };
 const buildPlugins = (
   readOnly: boolean,
   diffMarkdown: string | undefined,
-  toolbarExtra: React.ReactNode
+  toolbarExtra: React.ReactNode,
+  onRealm: (realm: Realm) => void
 ): RealmPlugin[] => {
   const plugins: RealmPlugin[] = [
+    realmAccessPlugin({ onRealm }),
     headingsPlugin({ allowedHeadingLevels: [1, 2, 3, 4] }),
     listsPlugin(),
     quotePlugin(),
@@ -104,8 +108,10 @@ const MarkdownEditorImpl = ({
   autoFocus,
   className,
   rtl = false,
+  handleRef,
 }: MarkdownEditorProps) => {
   const editorRef = useRef<MDXEditorMethods>(null);
+  const realmRef = useRef<Realm | null>(null);
   // The text the editor holds, so a new value from outside can be told apart
   // from our own onChange coming back.
   const currentValue = useRef(value ?? '');
@@ -120,10 +126,23 @@ const MarkdownEditorImpl = ({
   }, [value]);
 
   const plugins = useMemo(
-    () => buildPlugins(readOnly, diffMarkdown, toolbarExtra),
+    () =>
+      buildPlugins(readOnly, diffMarkdown, toolbarExtra, realm => {
+        realmRef.current = realm;
+      }),
     // Built once per mode (the key below remounts the editor); toolbarExtra is
     // read when the toolbar renders, not tracked.
     [readOnly, diffMarkdown]
+  );
+
+  useImperativeHandle(
+    handleRef,
+    () => ({
+      insertText: text => {
+        if (realmRef.current) insertTextAtCursor(realmRef.current, text);
+      },
+    }),
+    []
   );
 
   const classes = ['md-editor'];

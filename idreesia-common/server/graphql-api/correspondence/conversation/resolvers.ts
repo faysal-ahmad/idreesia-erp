@@ -3,10 +3,10 @@ import {
   addContactNote,
   addNotes,
   addResponse,
+  changeResponse,
   closeConversation,
   completeFollowUp,
   createConversationFromLetter,
-  createTranscriptionToken,
   declineInformationRequest,
   deliverResponse,
   getRequestedQuestionnaires,
@@ -127,7 +127,6 @@ export default {
     addCorrespondenceLetterNote: done((args: { conversationId: string; text: string }, user) =>
       addContactNote({ ...args, source: ConversationSource.LETTER }, user)
     ),
-    createCorrespondenceTranscriptionToken: async () => createTranscriptionToken(),
     closeCorrespondenceConversation: done((args: ConversationActionInput, user) =>
       closeConversation(args, { type: 'user', user })
     ),
@@ -137,6 +136,7 @@ export default {
     provideCorrespondenceInformation: done(provideInformation),
     declineCorrespondenceInformationRequest: done(declineInformationRequest),
     addCorrespondenceResponse: done(addResponse),
+    changeCorrespondenceResponse: done(changeResponse),
     deliverCorrespondenceResponse: done(deliverResponse),
     completeCorrespondenceFollowUp: done(completeFollowUp),
   },

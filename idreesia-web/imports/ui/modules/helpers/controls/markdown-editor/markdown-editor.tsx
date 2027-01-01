@@ -1,7 +1,17 @@
 import React, { Suspense } from 'react';
 import { Skeleton } from 'antd';
 
+export interface MarkdownEditorHandle {
+  /**
+   * Adds plain text where the cursor is, or at the end if it was never in the text. The
+   * cursor moves behind it. Doesn't take the focus from where it is.
+   */
+  insertText: (text: string) => void;
+}
+
 export interface MarkdownEditorProps {
+  /** For changing the text from the page. Not `ref`, which Form.Item uses. */
+  handleRef?: React.Ref<MarkdownEditorHandle>;
   /** Set by Form.Item. */
   id?: string;
   /** The Markdown text. */

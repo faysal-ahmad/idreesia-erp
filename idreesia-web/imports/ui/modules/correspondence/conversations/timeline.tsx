@@ -21,6 +21,11 @@ import {
   stateName,
 } from './display';
 
+const RESPONSES: string[] = [
+  ConversationActionType.RESPONSE_ADDED,
+  ConversationActionType.RESPONSE_CHANGED,
+];
+
 export type TimelineEntry = NonNullable<
   CorrespondenceConversationTimelineQuery['correspondenceConversationTimeline']
 >[number];
@@ -28,6 +33,10 @@ export type TimelineEntry = NonNullable<
 /** The answers to a profile questionnaire. Shown with the person, not on the timeline. */
 export const isProfile = (entry: TimelineEntry) =>
   entry.questionnaireType === QuestionnaireType.PROFILE;
+
+/** The latest response, if there is one: a changed one replaces the one before. */
+export const latestResponse = (entries: TimelineEntry[]) =>
+  entries.filter(entry => RESPONSES.includes(entry.actionType ?? '')).at(-1);
 
 // Up to this long after it was received or sent, a message was simply recorded
 // at the time, so only one time is shown.
@@ -67,6 +76,10 @@ const describeAction = (entry: TimelineEntry) => {
       return entry.followUpAfter
         ? `${who} added the response, with a followup ${durationText(entry.followUpAfter)} after it is delivered`
         : `${who} added the response`;
+    case ConversationActionType.RESPONSE_CHANGED:
+      return entry.followUpAfter
+        ? `${who} changed the response, with a followup ${durationText(entry.followUpAfter)} after it is delivered`
+        : `${who} changed the response, without a followup`;
     case ConversationActionType.RESPONSE_DELIVERED:
       return `${who} delivered the response`;
     case ConversationActionType.FOLLOW_UP_DONE:
@@ -91,14 +104,23 @@ const describeOutcome = (entry: TimelineEntry) => {
     : '';
 };
 
-const Action = ({ entry }: { entry: TimelineEntry }) => (
+/** Whether the response of an entry was changed afterwards, before it was delivered. */
+const isReplaced = (entries: TimelineEntry[], index: number) =>
+  RESPONSES.includes(entries[index].actionType ?? '') &&
+  entries.slice(index + 1).find(entry => RESPONSES.includes(entry.actionType ?? ''))
+    ?.actionType === ConversationActionType.RESPONSE_CHANGED;
+
+const Action = ({ entry, replaced }: { entry: TimelineEntry; replaced: boolean }) => (
   <div className="correspondence-action">
     <div>
       {describeAction(entry)}
       {describeOutcome(entry)} · {formatTime(entry.createdAt)}
     </div>
     {entry.text ? (
-      <div className="correspondence-response">
+      <div
+        className={`correspondence-response ${replaced ? 'correspondence-response-replaced' : ''}`}
+      >
+        {replaced ? <div className="correspondence-meta">Replaced by the one below</div> : null}
         <MarkdownText text={entry.text} />
       </div>
     ) : null}
@@ -145,7 +167,7 @@ const Timeline = ({ entries }: { entries: TimelineEntry[] }) => (
           {entry.kind === ConversationEntryKind.MESSAGE ? (
             <Message entry={entry} />
           ) : (
-            <Action entry={entry} />
+            <Action entry={entry} replaced={isReplaced(entries, index)} />
           )}
         </React.Fragment>
       );

@@ -1024,6 +1024,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.changeCorrespondenceResponse": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.changeEmployeeJob": [
     {
       "args": {
@@ -1542,16 +1552,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "CORRESPONDENCE_MANAGE_SETUP_DATA",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Mutation.createCorrespondenceTranscriptionToken": [
-    {
-      "args": {
-        "permissions": [
-          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
         ],
       },
       "directive": "checkPermissions",

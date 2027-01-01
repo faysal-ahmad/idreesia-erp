@@ -27,7 +27,7 @@ import { pathToList } from './list-path';
 import OtherConversations from './other-conversations';
 import ConversationActions from './conversation-actions';
 import PeoplePanels from './people-panels';
-import Timeline, { isProfile, type TimelineEntry } from './timeline';
+import Timeline, { isProfile, latestResponse, type TimelineEntry } from './timeline';
 
 type Props = RouteComponentProps<{ state?: string; conversationId: string }>;
 
@@ -147,6 +147,7 @@ const ConversationPage = ({ match, history, location }: Props) => {
           <ConversationActions
             key={conversation._id}
             conversation={conversation}
+            response={latestResponse(entries)}
             onChanged={reload}
             onStateChanged={state ? goToList : reload}
             onFill={() =>

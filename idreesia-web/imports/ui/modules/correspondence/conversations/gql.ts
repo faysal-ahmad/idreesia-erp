@@ -5,6 +5,8 @@ import type {
   AddCorrespondenceNotesMutationVariables,
   AddCorrespondenceResponseMutation,
   AddCorrespondenceResponseMutationVariables,
+  ChangeCorrespondenceResponseMutation,
+  ChangeCorrespondenceResponseMutationVariables,
   CloseCorrespondenceConversationMutation,
   CloseCorrespondenceConversationMutationVariables,
   CompleteCorrespondenceFollowUpMutation,
@@ -244,6 +246,25 @@ export const ADD_CORRESPONDENCE_RESPONSE: TypedDocumentNode<
     $version: Int!
   ) {
     addCorrespondenceResponse(
+      conversationId: $conversationId
+      text: $text
+      followUpAfter: $followUpAfter
+      version: $version
+    )
+  }
+`;
+
+export const CHANGE_CORRESPONDENCE_RESPONSE: TypedDocumentNode<
+  ChangeCorrespondenceResponseMutation,
+  ChangeCorrespondenceResponseMutationVariables
+> = gql`
+  mutation changeCorrespondenceResponse(
+    $conversationId: String!
+    $text: String!
+    $followUpAfter: CorrespondenceFollowUpAfterInput
+    $version: Int!
+  ) {
+    changeCorrespondenceResponse(
       conversationId: $conversationId
       text: $text
       followUpAfter: $followUpAfter

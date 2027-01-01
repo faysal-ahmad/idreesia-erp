@@ -1764,9 +1764,6 @@ extend type Mutation {
   # Adds a letter as a note (plain text) to a conversation that is pending a response.
   addCorrespondenceLetterNote(conversationId: String!, text: String!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
-  # Lets the browser start one dictation with ElevenLabs.
-  createCorrespondenceTranscriptionToken: String
-    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
   # The person called again. The message (Markdown) is optional. A conversation with a
   # pending followup then waits for a response. A closed one is refused.
   recordCorrespondenceCallerFollowUp(conversationId: String!, text: String): Boolean
@@ -1784,6 +1781,9 @@ extend type Mutation {
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # The text is Markdown. Without followUpAfter, no followup is required.
   addCorrespondenceResponse(conversationId: String!, text: String!, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
+  # Replaces the response, as long as it wasn't delivered. Takes the whole response, as above.
+  changeCorrespondenceResponse(conversationId: String!, text: String!, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
   # Closes the conversation, or sets the followup date if a followup is required.
   deliverCorrespondenceResponse(conversationId: String!, note: String, version: Int!): Boolean

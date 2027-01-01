@@ -5,6 +5,7 @@ import { Users } from 'meteor/idreesia-common/server/collections/admin';
 import {
   addNotes,
   addResponse,
+  changeResponse,
   closeConversation,
   completeFollowUp,
   createCorrespondenceIndexes,
@@ -143,6 +144,55 @@ describe('a response', () => {
     await expect(
       addResponse({ conversationId: _id, text: ' ', version }, ali)
     ).rejects.toMatchObject(code('BAD_USER_INPUT'));
+  });
+});
+
+describe('changing a response', () => {
+  const change = async (
+    _id: string,
+    text: string,
+    followUpAfter?: { count: number; unit: string }
+  ) => changeResponse({ ...(await act(_id)), text, followUpAfter }, sara);
+
+  it('replaces it until it is delivered, and keeps the earlier one on the timeline', async () => {
+    const { _id } = await start();
+    const { stateSince } = await respond(_id, { count: 1, unit: 'week' });
+    expect(await change(_id, 'No', { count: 2, unit: 'day' })).toMatchObject({
+      state: 'response-available',
+      stateSince,
+      followUpAfter: { count: 2, unit: 'day' },
+    });
+    expect((await change(_id, 'No')).followUpAfter).toBeUndefined();
+    expect((await getTimeline(_id)).slice(-3)).toMatchObject([
+      { actionType: 'response-added', text: 'Yes', createdByName: 'Ali' },
+      { actionType: 'response-changed', text: 'No', followUpAfter: { count: 2, unit: 'day' } },
+      { actionType: 'response-changed', text: 'No', createdByName: 'Sara' },
+    ]);
+    // The followup was dropped, so delivering it closes the conversation.
+    expect((await deliverResponse(await act(_id), ali)).state).toBe('closed');
+    await expect(change(_id, 'Maybe')).rejects.toMatchObject(code('CONFLICT'));
+  });
+
+  it('is refused before there is one, and once it was delivered', async () => {
+    await expect(change((await start())._id, 'No')).rejects.toMatchObject(code('CONFLICT'));
+    await expect(change((await pendingFollowUp())._id, 'No')).rejects.toMatchObject(
+      code('CONFLICT')
+    );
+  });
+
+  it('needs a text and a change', async () => {
+    const { _id } = await start();
+    await respond(_id, { count: 1, unit: 'week' });
+    await expect(change(_id, ' ')).rejects.toMatchObject(code('BAD_USER_INPUT'));
+    await expect(change(_id, 'Yes', { count: 1, unit: 'week' })).rejects.toThrow(/Nothing/);
+  });
+
+  it('stops a delivery by someone who saw the earlier response', async () => {
+    const { _id } = await start();
+    await respond(_id);
+    const seen = await act(_id);
+    await change(_id, 'No');
+    await expect(deliverResponse(seen, ali)).rejects.toMatchObject(code('CONFLICT'));
   });
 });
 

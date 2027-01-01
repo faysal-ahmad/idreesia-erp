@@ -22,17 +22,20 @@ import {
 } from 'meteor/idreesia-common/constants/correspondence';
 import { escapeMarkdown } from 'meteor/idreesia-common/utilities/correspondence-questions';
 import type { CorrespondenceConversationQuery } from 'meteor/idreesia-common/types/client-operations';
-import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
+import { MarkdownEditor, type MarkdownEditorHandle } from '/imports/ui/modules/helpers/controls';
 
+import { DictationControls, DictationPartial } from '../common/dictation-controls';
 import {
   CORRESPONDENCE_FILLED_QUESTIONNAIRES,
   CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE,
 } from '../common/gql';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
+import useDictation from '../common/use-dictation';
 import { issueCategoryNames, scriptClass, startsInUrdu } from './display';
 import {
   ADD_CORRESPONDENCE_NOTES,
   ADD_CORRESPONDENCE_RESPONSE,
+  CHANGE_CORRESPONDENCE_RESPONSE,
   CLOSE_CORRESPONDENCE_CONVERSATION,
   COMPLETE_CORRESPONDENCE_FOLLOW_UP,
   CORRESPONDENCE_QUESTIONNAIRE_OPTIONS,
@@ -41,11 +44,14 @@ import {
   RECORD_CORRESPONDENCE_CALLER_FOLLOW_UP,
   REQUEST_CORRESPONDENCE_INFORMATION,
 } from './gql';
+import type { TimelineEntry } from './timeline';
 
 type Conversation = NonNullable<CorrespondenceConversationQuery['correspondenceConversationById']>;
 
 interface Props {
   conversation: Conversation;
+  /** The entry with the latest response. Left out until the timeline is there. */
+  response?: TimelineEntry;
   /** Called after a change that leaves the state as it is, or when one was refused. */
   onChanged: () => void;
   onStateChanged: () => void;
@@ -64,11 +70,20 @@ interface FormValues {
 }
 
 type ActionName =
-  'respond' | 'request' | 'decline' | 'deliver' | 'follow-up' | 'caller' | 'notes' | 'close';
+  | 'respond'
+  | 'edit-response'
+  | 'request'
+  | 'decline'
+  | 'deliver'
+  | 'follow-up'
+  | 'caller'
+  | 'notes'
+  | 'close';
 
 /** What each action is called, on its dialog's button, and when it is done. */
 const ACTIONS: Record<ActionName, { title: string; okText?: string; done: string }> = {
   respond: { title: 'Add Response', done: 'Response added' },
+  'edit-response': { title: 'Edit Response', okText: 'Save', done: 'Response changed' },
   request: {
     title: 'Request Information',
     okText: 'Send Request',
@@ -82,6 +97,8 @@ const ACTIONS: Record<ActionName, { title: string; okText?: string; done: string
   close: { title: 'Close', done: 'Closed' },
 };
 
+const RESPONSE_MISSING = 'Please enter the response.';
+
 const dateAfter = (count: number, unit: string) =>
   dayjs()
     .add(count, unit as FollowUpUnitValue)
@@ -92,7 +109,7 @@ const STATE_ACTIONS: Record<string, ActionName[]> = {
   [ConversationState.PENDING_RESPONSE]: ['respond', 'request', 'caller', 'notes', 'close'],
   // Its next step, filling in the questionnaires, has its own page.
   [ConversationState.INFORMATION_REQUESTED]: ['decline', 'caller', 'notes', 'close'],
-  [ConversationState.RESPONSE_AVAILABLE]: ['deliver', 'caller', 'notes', 'close'],
+  [ConversationState.RESPONSE_AVAILABLE]: ['deliver', 'edit-response', 'caller', 'notes', 'close'],
   [ConversationState.PENDING_FOLLOWUP]: ['follow-up', 'caller', 'notes', 'close'],
   [ConversationState.CLOSED]: [],
 };
@@ -113,12 +130,19 @@ const NOTE_LABELS: Partial<Record<ActionName, string>> = {
  * The state's next step as a button, and the rest in a menu, each with its dialog.
  * Only what the user has the permission for.
  */
-const ConversationActions = ({ conversation, onChanged, onStateChanged, onFill }: Props) => {
+const ConversationActions = ({
+  conversation,
+  response,
+  onChanged,
+  onStateChanged,
+  onFill,
+}: Props) => {
   const { _id: conversationId, version, state, followUpAfter, informationRequest } = conversation;
   const personId = conversation.personWithIssue?._id;
   const { canCorrespond, canRespond, canFollowUp } = useCorrespondenceAccess();
   const isAllowed: Record<ActionName, boolean> = {
     respond: canRespond,
+    'edit-response': canRespond && !!response?.text,
     request: canRespond,
     decline: canCorrespond,
     deliver: canCorrespond,
@@ -138,8 +162,16 @@ const ConversationActions = ({ conversation, onChanged, onStateChanged, onFill }
   // Apart from the action, so that the dialog keeps its content while it closes.
   const [isOpen, setIsOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  // The action whose dialog was cancelled: what was typed is still there.
-  const draftOf = useRef<ActionName | null>(null);
+  // What the dialog that was cancelled is about: what was typed is still there.
+  const draftOf = useRef<string | null>(null);
+  const isCancelled = useRef(false);
+  const editorRef = useRef<MarkdownEditorHandle>(null);
+  const dictation = useDictation({
+    onPhrase: phrase => editorRef.current?.insertText(phrase),
+    onError: problem => message.error(problem, 8),
+  });
+  const isDictating = dictation.status !== 'idle';
+  const isResponse = action === 'respond' || action === 'edit-response';
   const { data: optionsData, loading: optionsLoading } = useQuery(
     CORRESPONDENCE_QUESTIONNAIRE_OPTIONS,
     { skip: action !== 'request', fetchPolicy: 'cache-and-network' }
@@ -153,12 +185,13 @@ const ConversationActions = ({ conversation, onChanged, onStateChanged, onFill }
     item => item.questionnaireId
   );
   const { data: libraryData } = useQuery(CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE, {
-    skip: action !== 'respond',
+    skip: !isResponse,
     variables: { issueCategoryIds: conversation.issueCategories.map(category => category._id) },
     fetchPolicy: 'cache-and-network',
   });
   const libraryResponses = libraryData?.correspondenceLibraryResponsesToUse ?? [];
   const [respond] = useMutation(ADD_CORRESPONDENCE_RESPONSE);
+  const [changeResponse] = useMutation(CHANGE_CORRESPONDENCE_RESPONSE);
   const [requestInformation] = useMutation(REQUEST_CORRESPONDENCE_INFORMATION);
   const [decline] = useMutation(DECLINE_CORRESPONDENCE_INFORMATION_REQUEST);
   const [deliver] = useMutation(DELIVER_CORRESPONDENCE_RESPONSE);
@@ -175,23 +208,27 @@ const ConversationActions = ({ conversation, onChanged, onStateChanged, onFill }
   const otherActions = names.filter(name => name !== mainAction);
 
   const open = (name: ActionName) => {
-    if (draftOf.current !== name) {
+    const isEdit = name === 'edit-response';
+    // Not what was typed over a response that someone has changed since.
+    const draft = isEdit ? `${name}:${response?._id}` : name;
+    if (draftOf.current !== draft) {
       form.resetFields();
       form.setFieldsValue({
-        isRequired: false,
-        count: 1,
-        unit: FollowUpUnit.WEEK,
+        ...(isEdit ? { text: response?.text ?? '' } : {}),
+        isRequired: isEdit && !!followUpAfter,
+        count: (isEdit && followUpAfter?.count) || 1,
+        unit: ((isEdit && followUpAfter?.unit) || FollowUpUnit.WEEK) as FollowUpUnitValue,
         isClosing: false,
       });
     }
-    draftOf.current = name;
+    draftOf.current = draft;
     setAction(name);
     setIsOpen(true);
   };
 
   /** Copies it into the response, to change it from there. */
   const pickFromLibrary = (responseId: string | null) => {
-    const picked = libraryResponses.find(response => response._id === responseId);
+    const picked = libraryResponses.find(item => item._id === responseId);
     if (!picked) return;
     const use = () => form.setFieldsValue({ text: picked.text });
     if (!form.getFieldValue('text')?.trim()) {
@@ -214,15 +251,19 @@ const ConversationActions = ({ conversation, onChanged, onStateChanged, onFill }
       values.count && values.unit ? { count: values.count, unit: values.unit } : null;
     switch (name) {
       case 'respond':
-        await respond({
+      case 'edit-response': {
+        const options = {
           variables: {
             conversationId,
             text: values.text ?? '',
             followUpAfter: values.isRequired ? enteredAfter : null,
             version,
           },
-        });
-        return true;
+        };
+        if (name === 'respond') await respond(options);
+        else await changeResponse(options);
+        return name === 'respond';
+      }
       case 'request':
         await requestInformation({
           variables: { ...variables, questionnaireIds: values.questionnaireIds ?? [] },
@@ -266,7 +307,19 @@ const ConversationActions = ({ conversation, onChanged, onStateChanged, onFill }
     } catch {
       return;
     }
+    isCancelled.current = false;
     setSaving(true);
+    if (isResponse) {
+      // The last words may still have to be added.
+      await dictation.stop();
+      values.text = form.getFieldValue('text');
+      const isMissing = !values.text?.trim();
+      if (isMissing) form.setFields([{ name: 'text', errors: [RESPONSE_MISSING] }]);
+      if (isMissing || isCancelled.current) {
+        setSaving(false);
+        return;
+      }
+    }
     try {
       const hasStateChanged = await save(action, values);
       message.success(ACTIONS[action].done, 2);
@@ -281,6 +334,13 @@ const ConversationActions = ({ conversation, onChanged, onStateChanged, onFill }
     } finally {
       setSaving(false);
     }
+  };
+
+  /** What was typed or dictated stays, for when it is opened again. */
+  const handleCancel = () => {
+    isCancelled.current = true;
+    if (isDictating) dictation.stop();
+    setIsOpen(false);
   };
 
   const describe = () => {
@@ -362,16 +422,16 @@ const ConversationActions = ({ conversation, onChanged, onStateChanged, onFill }
       <Modal
         title={action ? `${ACTIONS[action].title}: ${issueCategoryNames(conversation)}` : ''}
         open={isOpen}
-        width={action === 'respond' ? 760 : undefined}
+        width={isResponse ? 760 : undefined}
         okText={action ? (ACTIONS[action].okText ?? ACTIONS[action].title) : 'Save'}
         confirmLoading={saving}
         onOk={handleOk}
-        onCancel={() => setIsOpen(false)}
+        onCancel={handleCancel}
         forceRender
       >
         <Form form={form} layout="vertical" style={{ width: '100%' }}>
           {description ? <p>{description}</p> : null}
-          {action === 'respond' ? (
+          {isResponse ? (
             <>
               {libraryResponses.length ? (
                 <Form.Item label="Response library">
@@ -383,11 +443,11 @@ const ConversationActions = ({ conversation, onChanged, onStateChanged, onFill }
                     }}
                     value={null}
                     placeholder="Start from a response in the library"
-                    options={libraryResponses.map(response => ({
-                      value: response._id,
-                      label: response.name,
-                      search: `${response.name}\n${response.text}`.toLowerCase(),
-                      excerpt: response.text.replace(/[\\*#>`|~]/g, '').slice(0, 100),
+                    options={libraryResponses.map(item => ({
+                      value: item._id,
+                      label: item.name,
+                      search: `${item.name}\n${item.text}`.toLowerCase(),
+                      excerpt: item.text.replace(/[\\*#>`|~]/g, '').slice(0, 100),
                     }))}
                     optionRender={({ data }) => (
                       <>
@@ -404,19 +464,29 @@ const ConversationActions = ({ conversation, onChanged, onStateChanged, onFill }
                   />
                 </Form.Item>
               ) : null}
-              <Form.Item
-                name="text"
-                label="Response"
-                rules={[
-                  { required: true, whitespace: true, message: 'Please enter the response.' },
-                ]}
-              >
-                <MarkdownEditor
-                  className="correspondence-response-editor"
-                  placeholder="What to tell the person"
-                  minHeight={140}
-                  rtl={startsInUrdu(text)}
-                />
+              <Form.Item label="Response" required>
+                <DictationControls dictation={dictation} subject="response" disabled={saving} />
+                <Form.Item
+                  name="text"
+                  noStyle
+                  rules={[
+                    {
+                      // While dictating, it is checked once the last words are there.
+                      validator: async (_, value?: string) => {
+                        if (!isDictating && !value?.trim()) throw new Error(RESPONSE_MISSING);
+                      },
+                    },
+                  ]}
+                >
+                  <MarkdownEditor
+                    handleRef={editorRef}
+                    className="correspondence-response-editor"
+                    placeholder="What to tell the person"
+                    minHeight={140}
+                    rtl={startsInUrdu(text)}
+                  />
+                </Form.Item>
+                {isDictating ? <DictationPartial text={dictation.partial} /> : null}
               </Form.Item>
               <Form.Item name="isRequired" label="After the response is delivered">
                 <Radio.Group

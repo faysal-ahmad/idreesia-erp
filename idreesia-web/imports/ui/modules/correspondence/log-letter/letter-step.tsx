@@ -1,8 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Prompt } from 'react-router';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { AudioOutlined, PauseOutlined, UploadOutlined } from '@ant-design/icons';
-import { Alert, Button, Form, Input, Segmented, Select, Space, Upload } from 'antd';
+import { UploadOutlined } from '@ant-design/icons';
+import { Alert, Button, Form, Input, Select, Space, Upload } from 'antd';
 import type { TextAreaRef } from 'antd/es/input/TextArea';
 import { message } from '/imports/ui/antd-feedback';
 
@@ -11,16 +11,18 @@ import {
   MAX_CONVERSATION_MESSAGE_LENGTH,
 } from 'meteor/idreesia-common/constants/correspondence';
 import { escapeMarkdown } from 'meteor/idreesia-common/utilities/correspondence-questions';
+import { spacePhrase } from 'meteor/idreesia-common/utilities/dictation';
 
 import type { ActiveConversation } from '../common/conversation-step';
+import { DictationControls, DictationPartial } from '../common/dictation-controls';
 import { CORRESPONDENCE_ISSUE_CATEGORIES } from '../common/gql';
+import useDictation from '../common/use-dictation';
 import { issueCategoryNames, scriptClass } from '../conversations/display';
 import { FILE_ACCEPT, fileProblem, useFileUpload } from '../files';
 import {
   ADD_CORRESPONDENCE_LETTER_NOTE,
   CREATE_CORRESPONDENCE_CONVERSATION_FROM_LETTER,
 } from './gql';
-import useDictation, { type DictationLanguage } from './use-dictation';
 
 interface Props {
   personId: string;
@@ -38,7 +40,6 @@ interface PickedFile {
 /** What the letter says (dictated, typed, or both), what it is about, and its scan. */
 const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
   const [text, setText] = useState('');
-  const [language, setLanguage] = useState<DictationLanguage>('ur');
   const [saving, setSaving] = useState(false);
   const [issueCategoryIds, setIssueCategoryIds] = useState<string[]>([]);
   const [files, setFiles] = useState<PickedFile[]>([]);
@@ -76,9 +77,7 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
   const addPhrase = (phrase: string) => {
     const before = textRef.current.slice(0, cursorRef.current);
     const after = textRef.current.slice(cursorRef.current);
-    const added = `${before && !/\s$/.test(before) ? ' ' : ''}${phrase}${
-      after && !/^\s/.test(after) ? ' ' : ''
-    }`;
+    const added = spacePhrase(before, phrase, after);
     cursorRef.current = before.length + added.length;
     movesCursor.current = true;
     changeText(before + added + after);
@@ -94,10 +93,11 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
     }
   }, [text]);
 
-  const { status, partial, start, stop } = useDictation({
+  const dictation = useDictation({
     onPhrase: addPhrase,
     onError: problem => message.error(problem, 8),
   });
+  const { status, partial, stop } = dictation;
 
   /** One at a time, as each one changes the conversation. */
   const addFiles = async (conversationId: string) => {
@@ -178,41 +178,7 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
           title={`The letter will be added as a note to ${noteOn.conversationNumber} (${issueCategoryNames(noteOn)}).`}
         />
       ) : null}
-      <div className="correspondence-dictation">
-        <Segmented
-          aria-label="Language of the letter"
-          value={language}
-          disabled={!isIdle || saving}
-          onChange={value => setLanguage(value as DictationLanguage)}
-          options={[
-            { value: 'ur', label: 'Urdu' },
-            { value: 'en', label: 'English' },
-          ]}
-        />
-        {isIdle || status === 'starting' ? (
-          <Button
-            icon={<AudioOutlined />}
-            loading={!isIdle}
-            disabled={saving}
-            onClick={() => start(language)}
-          >
-            Start Dictating
-          </Button>
-        ) : (
-          <Button
-            danger
-            icon={<PauseOutlined />}
-            loading={status === 'stopping'}
-            disabled={saving}
-            onClick={() => stop()}
-          >
-            Stop
-          </Button>
-        )}
-        <span className="correspondence-meta">
-          {status === 'listening' ? 'Listening. Read the letter aloud.' : 'Or type the letter.'}
-        </span>
-      </div>
+      <DictationControls dictation={dictation} subject="letter" disabled={saving} />
       <Input.TextArea
         ref={inputRef}
         aria-label="Letter"
@@ -233,13 +199,7 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
         maxLength={MAX_CONVERSATION_MESSAGE_LENGTH}
         showCount
       />
-      <div
-        dir="auto"
-        aria-live="polite"
-        className={`correspondence-dictation-partial ${scriptClass(partial)}`}
-      >
-        {partial}
-      </div>
+      <DictationPartial text={partial} />
       <Form layout="vertical" className="correspondence-letter-details">
         {noteOn ? null : (
           <Form.Item label="Issue Categories (optional)">

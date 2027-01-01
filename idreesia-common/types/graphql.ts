@@ -3659,6 +3659,7 @@ export type Mutation = {
   cancelStoreRequisition?: Maybe<PurchasingRequisition>;
   cancelTrainingSession?: Maybe<TrainingSessionType>;
   cancelVisitorStay?: Maybe<VisitorStayType>;
+  changeCorrespondenceResponse?: Maybe<Scalars['Boolean']['output']>;
   changeEmployeeJob?: Maybe<HrEmployeeType>;
   changeEmployeePay?: Maybe<HrPayChangeResultType>;
   checkHrKarkunSopRules?: Maybe<HrKarkunSopRuleCheckRunType>;
@@ -3710,7 +3711,6 @@ export type Mutation = {
   createCorrespondenceLibraryResponse?: Maybe<CorrespondenceLibraryResponseType>;
   createCorrespondencePerson?: Maybe<CorrespondencePersonType>;
   createCorrespondenceQuestionnaire?: Maybe<CorrespondenceQuestionnaireType>;
-  createCorrespondenceTranscriptionToken?: Maybe<Scalars['String']['output']>;
   createCorrespondenceUserGroup?: Maybe<CorrespondenceUserGroup>;
   createDisciplinaryAction?: Maybe<DisciplinaryActionType>;
   createDuty?: Maybe<DutyType>;
@@ -4981,6 +4981,14 @@ export type MutationCancelTrainingSessionArgs = {
 
 export type MutationCancelVisitorStayArgs = {
   _id: Scalars['String']['input'];
+};
+
+
+export type MutationChangeCorrespondenceResponseArgs = {
+  conversationId: Scalars['String']['input'];
+  followUpAfter?: InputMaybe<CorrespondenceFollowUpAfterInput>;
+  text: Scalars['String']['input'];
+  version: Scalars['Int']['input'];
 };
 
 

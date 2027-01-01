@@ -58,6 +58,8 @@ export const ConversationActionType = {
   INFORMATION_PROVIDED: 'information-provided',
   INFORMATION_NOT_PROVIDED: 'information-not-provided',
   RESPONSE_ADDED: 'response-added',
+  // Until it is delivered. Has the whole response as it is from then on.
+  RESPONSE_CHANGED: 'response-changed',
   RESPONSE_DELIVERED: 'response-delivered',
   // Our own follow-up, after the response was delivered.
   FOLLOW_UP_DONE: 'follow-up-done',
@@ -228,7 +230,7 @@ export const CorrespondencePermissionCatalog: CorrespondencePermissionGroup[] = 
         key: Permissions.CORRESPONDENCE_RESPOND_TO_CONVERSATIONS,
         name: 'Respond to Conversations',
         description:
-          'Add responses, request more information first, close conversations, add notes and edit people',
+          'Add responses and edit them until they are delivered, request more information first, close conversations, add notes and edit people',
       },
       {
         key: Permissions.CORRESPONDENCE_FOLLOW_UP,

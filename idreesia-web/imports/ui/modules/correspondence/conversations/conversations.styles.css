@@ -138,6 +138,13 @@
   font-size: 14px;
 }
 
+/* One that was changed before it was delivered */
+.correspondence-response-replaced {
+  border-color: #eaecf0;
+  background: #f9fafb;
+  color: #667085;
+}
+
 /* A response, written in the Markdown editor (see MarkdownText) */
 .correspondence-markdown {
   overflow-wrap: anywhere;

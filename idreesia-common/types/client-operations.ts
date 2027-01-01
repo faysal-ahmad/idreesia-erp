@@ -4097,6 +4097,16 @@ export type AddCorrespondenceResponseMutationVariables = Exact<{
 
 export type AddCorrespondenceResponseMutation = { addCorrespondenceResponse: boolean | null };
 
+export type ChangeCorrespondenceResponseMutationVariables = Exact<{
+  conversationId: string;
+  text: string;
+  followUpAfter?: Types.CorrespondenceFollowUpAfterInput | null | undefined;
+  version: number;
+}>;
+
+
+export type ChangeCorrespondenceResponseMutation = { changeCorrespondenceResponse: boolean | null };
+
 export type DeliverCorrespondenceResponseMutationVariables = Exact<{
   conversationId: string;
   note?: string | null | undefined;
@@ -4294,11 +4304,6 @@ export type AddCorrespondenceLetterNoteMutationVariables = Exact<{
 
 
 export type AddCorrespondenceLetterNoteMutation = { addCorrespondenceLetterNote: boolean | null };
-
-export type CreateCorrespondenceTranscriptionTokenMutationVariables = Exact<{ [key: string]: never; }>;
-
-
-export type CreateCorrespondenceTranscriptionTokenMutation = { createCorrespondenceTranscriptionToken: string | null };
 
 export type PagedCorrespondencePeopleQueryVariables = Exact<{
   searchText?: string | null | undefined;

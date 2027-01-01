@@ -111,8 +111,8 @@ Click **Log a Letter** in the menu. Letters are recorded only for the sender's o
 **3. Letter.** Read the letter aloud, and the text is written for you:
 
 1. Choose **Urdu** or **English**.
-2. Click **Start Dictating**. The first time, the browser asks to use the microphone. Allow it.
-3. Read the letter at a normal pace. The words being recognised appear in grey below the box, and move into it when you pause.
+2. Click **Start Dictating**. The first time, the browser asks to use the microphone. Allow it. The first time in each language also takes longer, as about 35 MB is downloaded. Wait until it says **Listening**.
+3. Read the letter at a normal pace. The words being recognised appear in grey below the box, and move into it when a sentence is finished.
 4. Click **Stop** when you are done, or to take a break. You can start again as often as you like.
 5. **Check the text against the letter and correct it.** Dictation makes mistakes, and the text can't be changed after the next step.
 
@@ -128,7 +128,8 @@ Click **Create Conversation**, or **Add Note**. A new conversation is in **Pendi
 **To add a scan later**, open the conversation and click the upload icon next to **Files** on the right. Click a file's name to see it, or the icons to download or delete it. Files can't be added or deleted once the conversation is closed. Everything you add or delete is shown in the conversation.
 
 - Nothing is saved until you create the conversation or add the note, so finish before you leave the page.
-- The recording isn't kept in the system. It is sent to an outside service, ElevenLabs, which turns it into text.
+- Your voice is turned into text on your own computer. It isn't recorded or sent anywhere.
+- **English sentences in an Urdu letter can be left out** without any sign of it, and the other way round. Click **Stop**, switch the language and read those parts separately, or type them.
 - **The issue categories can't be added or changed later.** To find conversations without one, look under **Pending Response** or search for the person.
 - If the same person writes again, log the new letter the same way.
 
@@ -169,9 +170,12 @@ People are added when you log a call or a letter.
 
 ## 7. Responding
 
-**To add the response** to a conversation in Pending Response, click **Add Response**. Type it. You can format it with the buttons above the box. Then choose whether a followup is required (see [Following up](#9-following-up)). The conversation moves to **Response Available**.
+**To add the response** to a conversation in Pending Response, click **Add Response**. Type it, or click **Start Dictating** and say it, as when [logging a letter](#4-logging-a-letter). You can format it with the buttons above the box. Then choose whether a followup is required (see [Following up](#9-following-up)). The conversation moves to **Response Available**.
 - To start from a ready-made response, pick one under **Response library**. Those for the conversation's issue categories come first. Then change it as needed. This doesn't change the library.
-- **A response can't be changed or sent back once it is added**, so check it first. If you notice a mistake before it is delivered, use **More > Add Notes** to tell your colleagues what to say to the person instead.
+
+**To correct a response** that hasn't been delivered yet, open the conversation and click **More > Edit Response**. Change the text or whether a followup is required, and click **Save**. Anyone who can respond can do this. The conversation shows who changed it, and the earlier response stays visible in grey, marked as replaced.
+- **Once the response is delivered it can't be changed.** It also can't be taken back to Pending Response, so check it first.
+- If you are about to tell the person a response and someone changes it, **Response Delivered** is refused. Read the new response, and tell the person that one.
 
 **To deliver it**, tell the person, then click **Response Delivered**. Before you confirm, it says what happens next:
 - The conversation is closed, or
@@ -194,7 +198,7 @@ If you can't get the answers, click **More > Send Back** and give the reason.
 
 Use this when someone should check with the person some time after they got the response.
 
-**To require a followup**, choose **Followup required** when you add the response, and how many days, weeks or months after the delivery it should be. This can't be changed after the response is added.
+**To require a followup**, choose **Followup required** when you add the response, and how many days, weeks or months after the delivery it should be. You can change this with **More > Edit Response** until the response is delivered.
 
 When the response is delivered, the conversation goes to **Pending Followup** with the date. **Conversations > Pending Followup** lists the earliest date first and marks those that are **Overdue**. Nobody is alerted on the date, so check it every day.
 
@@ -294,8 +298,9 @@ These are ready-made responses that agents can start from in **Add Response**.
 
 1. Click **New Response** and enter a **Name**, which is what agents look for. They can also search for words in the text.
 2. Choose an **Issue Category** to offer the response only for conversations about it. Leave it empty to offer it for all.
-3. Type the response. The buttons above the box add bold, lists, links and tables.
-4. Click **Save**.
+3. Type the response, or dictate it: choose **Urdu** or **English**, click **Start Dictating** and speak once it says **Listening**. Sentences are added where the cursor is. It works as when [logging a letter](#4-logging-a-letter).
+4. Check what was dictated, and format it if needed. The buttons above the box add bold, lists, links and tables. What you dictate has no formatting of its own, not even new paragraphs.
+5. Click **Save**.
 
 Click a response's name to change it. To stop offering it, make it inactive or delete it. Responses already given never change.
 
@@ -306,7 +311,7 @@ Click a response's name to change it. To stop offering it, make it inactive or d
 | **View Conversations** | Reading all conversations and people's details, in every state |
 | **Correspond with Callers** | Log calls and add new people, record how people are related, record that a caller followed up, fill in requested questionnaires or send them back, deliver responses, close conversations, add notes and edit people |
 | **Log Letters** | Start conversations from letters or add them as notes, add and delete their files, add new people and edit people |
-| **Respond to Conversations** | Add responses, request more information first, close conversations, add notes and edit people |
+| **Respond to Conversations** | Add responses and edit them until they are delivered, request more information first, close conversations, add notes and edit people |
 | **Follow Up** | Record followups on responses that were delivered, which sets when to follow up again or closes the conversation, add notes and edit people |
 | **Use AI Assistant** | Asking the AI Assistant, which sees only what the person's other permissions allow |
 | **View Setup Data** | Seeing the issue categories, questionnaires and response library |
@@ -324,7 +329,7 @@ You only see the buttons and menu items you have the permission for, so yours ma
 
 **I can read conversations but not add to them.** Logging, responding and following up each need a permission. See [Who can do what](#15-who-can-do-what), and ask whoever manages them for the ones you need.
 
-**Dictation doesn't start.** Check that a microphone is connected and that the browser is allowed to use it for this site. If it still doesn't work, type the letter and tell whoever looks after the system.
+**Dictation doesn't start.** Check that a microphone is connected, that the browser is allowed to use it for this site, and that the browser is up to date. If it still doesn't work, type the letter and tell whoever looks after the system.
 
 **It says this was changed by someone else.** Someone added to it while you had it open. Read what is new, then try again.
 

@@ -33,5 +33,4 @@ export {
   type ConversationActionInput,
   type ConversationActor,
 } from './conversations';
-export * from './transcription';
 export * from './user-groups';

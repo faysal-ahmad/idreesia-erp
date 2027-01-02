@@ -39,6 +39,11 @@ export default class SubModulePaths {
   }
 
   // *************************************************************************************
+  // Pegham Tokens
+  // *************************************************************************************
+  static peghamTokensPath = `${ModulePaths.correspondence}/pegham-tokens`;
+
+  // *************************************************************************************
   // AI Assistant
   // *************************************************************************************
   static aiAssistantPath = `${ModulePaths.correspondence}/ai-assistant`;

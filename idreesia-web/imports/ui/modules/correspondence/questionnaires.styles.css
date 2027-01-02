@@ -42,21 +42,6 @@
   justify-content: flex-end;
 }
 
-.correspondence-dictation {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-/* The words being recognised. Keeps its height, so that the page doesn't jump. */
-.correspondence-dictation-partial {
-  min-height: 34px;
-  margin: 24px 0 12px;
-  color: #667085;
-}
-
 .correspondence-letter-details {
   max-width: 600px;
 }

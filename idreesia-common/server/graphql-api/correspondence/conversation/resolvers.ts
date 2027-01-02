@@ -3,17 +3,16 @@ import {
   addContactNote,
   addNotes,
   addResponse,
+  changeResponse,
   closeConversation,
   completeFollowUp,
   createConversationFromLetter,
-  createTranscriptionToken,
   declineInformationRequest,
   deliverResponse,
   getRequestedQuestionnaires,
   getConversation,
   getRelationship,
   getTimeline,
-  hasLetter,
   listActiveConversations,
   listPersonConversations,
   listQuestionnaireOptions,
@@ -27,8 +26,12 @@ import {
   type ConversationActionInput,
   type ConversationFilter,
   type LetterInput,
+  type NoteInput,
 } from 'meteor/idreesia-common/server/business-logic/correspondence';
-import type { CorrespondenceConversationDocument } from 'meteor/idreesia-common/server/collections/correspondence';
+import {
+  CorrespondencePeghamTokens,
+  type CorrespondenceConversationDocument,
+} from 'meteor/idreesia-common/server/collections/correspondence';
 
 interface Loader<T> {
   load(id: string): Promise<T | undefined>;
@@ -77,7 +80,8 @@ export default {
       _args: unknown,
       { loaders }: ResolverContext
     ) => loaders.correspondence.issueCategories.loadMany(issueCategoryIds),
-    hasLetter: async ({ _id }: CorrespondenceConversationDocument) => hasLetter(_id as string),
+    peghamTokens: async ({ _id }: CorrespondenceConversationDocument) =>
+      CorrespondencePeghamTokens.find({ conversationId: _id }, { sort: { createdAt: 1 } }).fetchAsync(),
   },
 
   Query: {
@@ -120,14 +124,13 @@ export default {
     ) => createConversationFromLetter(input, user),
     addCorrespondenceCallNote: done(
       (
-        args: { conversationId: string; personReportingId: string; text: string },
+        args: NoteInput & { conversationId: string; personReportingId: string },
         user
       ) => addContactNote({ ...args, source: ConversationSource.CALL }, user)
     ),
-    addCorrespondenceLetterNote: done((args: { conversationId: string; text: string }, user) =>
+    addCorrespondenceLetterNote: done((args: NoteInput & { conversationId: string }, user) =>
       addContactNote({ ...args, source: ConversationSource.LETTER }, user)
     ),
-    createCorrespondenceTranscriptionToken: async () => createTranscriptionToken(),
     closeCorrespondenceConversation: done((args: ConversationActionInput, user) =>
       closeConversation(args, { type: 'user', user })
     ),
@@ -137,6 +140,7 @@ export default {
     provideCorrespondenceInformation: done(provideInformation),
     declineCorrespondenceInformationRequest: done(declineInformationRequest),
     addCorrespondenceResponse: done(addResponse),
+    changeCorrespondenceResponse: done(changeResponse),
     deliverCorrespondenceResponse: done(deliverResponse),
     completeCorrespondenceFollowUp: done(completeFollowUp),
   },

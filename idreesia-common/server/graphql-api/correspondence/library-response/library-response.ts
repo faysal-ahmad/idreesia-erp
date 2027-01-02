@@ -5,8 +5,9 @@ export default gql`
 type CorrespondenceLibraryResponseType {
   _id: String!
   name: String!
-  # Markdown.
-  text: String!
+  # Markdown. Either can be empty.
+  urduText: String
+  englishText: String
   # Without one, it is for conversations of every category.
   issueCategoryId: String
   issueCategory: CorrespondenceIssueCategoryType
@@ -30,9 +31,9 @@ extend type Query {
 }
 
 extend type Mutation {
-  createCorrespondenceLibraryResponse(name: String!, text: String!, issueCategoryId: String, isActive: Boolean!): CorrespondenceLibraryResponseType
+  createCorrespondenceLibraryResponse(name: String!, urduText: String, englishText: String, issueCategoryId: String, isActive: Boolean!): CorrespondenceLibraryResponseType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
-  updateCorrespondenceLibraryResponse(_id: String!, name: String!, text: String!, issueCategoryId: String, isActive: Boolean!): CorrespondenceLibraryResponseType
+  updateCorrespondenceLibraryResponse(_id: String!, name: String!, urduText: String, englishText: String, issueCategoryId: String, isActive: Boolean!): CorrespondenceLibraryResponseType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
   removeCorrespondenceLibraryResponse(_id: String!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])

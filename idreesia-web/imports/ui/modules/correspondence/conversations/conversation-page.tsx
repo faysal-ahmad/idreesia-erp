@@ -8,7 +8,8 @@ import { ModuleNames } from 'meteor/idreesia-common/constants';
 import { ConversationState } from 'meteor/idreesia-common/constants/correspondence';
 import { useDynamicBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 
-import { FilesPanel } from '../files';
+import { hasText, noteTexts } from '../common/language-texts';
+import { NoteView } from '../common/language-view';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
 import SubModuleNames from '../submodule-names';
 import { default as paths } from '../submodule-paths';
@@ -18,7 +19,6 @@ import {
   FollowUpDate,
   issueCategoryNames,
   otherReporter,
-  PlainText,
   stateName,
   StateTag,
 } from './display';
@@ -27,7 +27,8 @@ import { pathToList } from './list-path';
 import OtherConversations from './other-conversations';
 import ConversationActions from './conversation-actions';
 import PeoplePanels from './people-panels';
-import Timeline, { isProfile, type TimelineEntry } from './timeline';
+import TokensPanel from './tokens-panel';
+import Timeline, { isProfile, latestResponse, type TimelineEntry } from './timeline';
 
 type Props = RouteComponentProps<{ state?: string; conversationId: string }>;
 
@@ -62,7 +63,7 @@ const ConversationTimeline = ({ entries, loading, error }: ConversationTimelineP
 const ConversationPage = ({ match, history, location }: Props) => {
   const { state, conversationId } = match.params;
   const client = useApolloClient();
-  const { canEditPeople, canLogLetters } = useCorrespondenceAccess();
+  const { canEditPeople } = useCorrespondenceAccess();
   const { data, loading, error } = useQuery(CORRESPONDENCE_CONVERSATION, {
     variables: { _id: conversationId },
     fetchPolicy: 'cache-and-network',
@@ -108,6 +109,8 @@ const ConversationPage = ({ match, history, location }: Props) => {
 
   const { personWithIssue, informationRequest, followUpAfter } = conversation;
   const reporter = otherReporter(conversation);
+  // They are separate queries. An older timeline can have a response that was changed since.
+  const isTimelineCurrent = entries.at(-1)?.sequence === conversation.version;
 
   return (
     <div className="correspondence-conversation-page">
@@ -147,6 +150,7 @@ const ConversationPage = ({ match, history, location }: Props) => {
           <ConversationActions
             key={conversation._id}
             conversation={conversation}
+            response={isTimelineCurrent ? latestResponse(entries) : undefined}
             onChanged={reload}
             onStateChanged={state ? goToList : reload}
             onFill={() =>
@@ -164,7 +168,9 @@ const ConversationPage = ({ match, history, location }: Props) => {
               .map(questionnaire => questionnaire.name)
               .join(', ')}`}
             description={
-              informationRequest.note ? <PlainText text={informationRequest.note} /> : undefined
+              hasText(noteTexts(informationRequest)) ? (
+                <NoteView note={informationRequest} />
+              ) : undefined
             }
           />
         ) : null}
@@ -183,14 +189,7 @@ const ConversationPage = ({ match, history, location }: Props) => {
             canEdit={canEditPeople}
             profiles={entries.filter(isProfile)}
           />
-          {conversation.hasLetter ? (
-            <FilesPanel
-              key={`files-${conversation._id}`}
-              conversationId={conversation._id}
-              canChange={canLogLetters && conversation.state !== ConversationState.CLOSED}
-              onChanged={reload}
-            />
-          ) : null}
+          <TokensPanel tokens={conversation.peghamTokens} onChanged={reload} />
           <OtherConversations personId={personWithIssue._id} conversationId={conversation._id} />
         </aside>
       ) : null}

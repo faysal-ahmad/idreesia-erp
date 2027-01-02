@@ -51,8 +51,8 @@ Staff record received and sent messages by hand. The ERP doesn't deliver or rece
 | Questionnaire | Questions agents ask. Its type is profile (about the person) or issue, and any number of issue categories can use it. Has active questions and a draft, either of which can be empty. |
 | Information request | On a conversation: questionnaires to get answered by the person. |
 | Response | What to tell the person. An action with text (Markdown). |
-| File | Kept with a conversation that has a letter, such as a scan of it. |
 | Response library | Responses written beforehand, to start from when responding. Each is for one issue category, or for all. |
+| Pegham token | A number given to a person with a response, `<year>-<month>-<seq>`. Pending, closed or cancelled, apart from the state of the conversation. |
 | Followup | Contacting the person some time after the response was delivered. Not the same as the caller following up, which is them contacting us. |
 
 ## States
@@ -71,6 +71,7 @@ new ─────────────▶ Pending Response ─addResponse�
 | Post Answers | `provideInformation` | Information Requested | Pending Response |
 | Send Back, without the information | `declineInformationRequest` | Information Requested | Pending Response |
 | Add Response | `addResponse` | Pending Response | Response Available |
+| Edit Response | `changeResponse` | Response Available | No change |
 | Response Delivered | `deliverResponse` | Response Available | Closed, or Pending Followup if one is required |
 | Record Followup | `completeFollowUp` | Pending Followup | Pending Followup with another date, or Closed |
 | Caller Followed Up | `recordCallerFollowUp` | Pending Followup | Pending Response |
@@ -78,6 +79,7 @@ new ─────────────▶ Pending Response ─addResponse�
 | Note from a call or letter | `addContactNote` | Pending Response | No change; sets `callerFollowedUpAt` |
 | Add Notes | `addNotes` | Any but Closed | No change |
 | Close | `closeConversation` | Any but Closed | Closed |
+| Close or cancel a Pegham token | `closeToken`, `cancelToken` | Any, Closed too | No change |
 
 - Closed is final. Nothing reopens a conversation; if the person gets in touch again, a new one is started.
 - A conversation's people and issue categories can't be changed. There is no way to add a message by itself: what the person says is recorded by logging a call, logging a letter, Caller Followed Up or posting answers, and what they are told by the response.
@@ -127,22 +129,23 @@ Draft: edit, save, preview ──Make Active──▶ copied over the active que
 |---|---|
 | `correspondence-issue-categories` | `name`, `description`, `isActive`, `questionnaireIds[]`, `ownIssueProfileId`, `personWithIssueProfileId`, `personReportingProfileId` |
 | `correspondence-questionnaires` | `type` (`profile`, `issue`), `name`, `description`, `isActive`, `activeQuestions[]`, `draftQuestions[]`, `draftRevision` |
-| `correspondence-library-responses` | `name`, `text` (Markdown), `issueCategoryId`, `isActive` |
+| `correspondence-library-responses` | `name`, `urduText`, `englishText` (Markdown, either can be empty), `issueCategoryId`, `isActive` |
 | `correspondence-people` | `name`, `mobileNumber` (E.164), `landlineNumber`, `landlineDigits`, `cnicNumber`, `city`, `country` |
 | `correspondence-relationships` | `personId`, `relatedPersonId`, `relationship` (what the first is to the second), `description` (only for Other) |
 | `correspondence-filled-questionnaires` | `personId`, `questionnaireId`, `questionnaireName`, `text` (Markdown), `answers[]` (`questionId`, `type`, `value`), `conversationId`, `answeredAt`, `answeredBy` |
-| `correspondence-conversations` | `conversationNumber`, `personWithIssueId`, `personReportingId`, `issueCategoryIds[]`, `state`, `stateSince`, `startedAt`, `lastActivityAt`, `closedAt`, `callerFollowedUpAt`, `followUpAfter` (`count`, `unit`), `followUpDate`, `version`, `informationRequest` (`_id`, `questionnaires[]`, `note`) |
-| `correspondence-entries` | `conversationId`, `sequence`, `kind`, `actorType`, `createdAt`, `createdBy`; messages: `direction`, `text`, `messageDate`; actions: `actionType`, `note`, `details`, and `text` for a response |
-| `correspondence-files` | `conversationId`, `fileName`, `mimeType`, `size`, `fileKey`, `status` (`pending` until the upload is finished), `uploadExpiresAt` |
-| `correspondence-counters` | Yearly numbering |
+| `correspondence-conversations` | `conversationNumber`, `personWithIssueId`, `personReportingId`, `issueCategoryIds[]`, `state`, `stateSince`, `startedAt`, `lastActivityAt`, `closedAt`, `callerFollowedUpAt`, `followUpAfter` (`count`, `unit`), `followUpDate`, `version`, `informationRequest` (`_id`, `questionnaires[]`, `urduNote`, `englishNote`) |
+| `correspondence-entries` | `conversationId`, `sequence`, `kind`, `actorType`, `createdAt`, `createdBy`; messages: `direction`, `text` or `urduText` and `englishText`, `messageDate`; actions: `actionType`, `details`, `urduNote`, `englishNote` for a note, and `urduText`, `englishText` for a response |
+| `correspondence-pegham-tokens` | `tokenNumber`, `conversationId`, `personId` (the person with the issue), `status` (`pending`, `closed`, `cancelled`), `endedAt`, `endedBy` (who closed or cancelled it) |
+| `correspondence-counters` | Numbering: of conversations per year, of Pegham tokens per month |
 | `correspondence-ai-chats`, `correspondence-ai-query-results` | See [AI Assistant](#ai-assistant) |
 
-`createCorrespondenceIndexes` makes the indexes. Migration 33 also removes the two permissions of the old Rocket.Chat inbox from users, user groups and committees. Migration 37 gives questionnaires made before there were types the type `issue`. **Migration 38 deletes all people, conversations, entries, file records and counters** recorded before conversations could have several categories, as it was only test data, and keeps the setup data. The files themselves stay in object storage. The indexes that enforce rules:
+`createCorrespondenceIndexes` makes the indexes. Migration 33 also removes the two permissions of the old Rocket.Chat inbox from users, user groups and committees. Migration 37 gives questionnaires made before there were types the type `issue`. **Migration 38 deletes all people, conversations, entries, file records and counters** recorded before conversations could have several categories, as it was only test data, and keeps the setup data. Migration 41 gave responses, library responses and notes their two texts, and moved the one they had to Urdu or English, going by its script. Migration 42 makes the indexes of the Pegham tokens. Migration 36 does nothing any more, as it was for the files conversations used to have. The indexes that enforce rules:
 
 | Index | Enforces |
 |---|---|
 | Unique `(personId, relatedPersonId)` on relationships, always with the lower id first | One relationship for two people, whichever way it is entered |
 | Unique `(conversationId, sequence)` | A single ordered timeline per conversation |
+| Unique `tokenNumber` | No Pegham token given twice |
 | Unique `cnicNumber`, where there is one | One person per CNIC |
 | Unique `name`, ignoring case, on issue categories, questionnaires and library responses | No duplicate names |
 
@@ -151,7 +154,8 @@ Details worth knowing:
 - `messageDate` and `createdAt` of a message are the same for now, as are all directions `received`. They are kept apart for a delivery channel. The timeline is ordered by when things were recorded.
 - `details` holds the names of categories, questionnaires and callers as well as ids, so renaming one later doesn't rewrite history.
 - `details` of a message with answers has `questionnaireName` and `filledQuestionnaireId`, `answeredAt` if earlier answers were used, `questionnaireType`, and `aboutPersonName` if they are about the person who reported it.
-- `details` has `source` (`ConversationSource`): `letter` when a letter started the conversation, and `call` or `letter` on a note made from one, with who it was from (`personReportingId`, `personReportingName`). `hasLetter` looks for `letter`, and so decides whether the conversation can have files.
+- `details` has `source` (`ConversationSource`): `letter` when a letter started the conversation, also on the message with its text, and `call` or `letter` on a note made from one, with who it was from (`personReportingId`, `personReportingName`).
+- `details` has `tokenNumber` on a response that a Pegham token was given with, and when one was closed or cancelled.
 - `details` also holds `fromState` and `toState` when the action changed the state, and the followup's duration or date.
 - `actorType` is `system` for something no user did. It is meant for automatic closing.
 
@@ -180,9 +184,13 @@ Conversations don't write to the general audit log. Issue categories, questionna
 - The same choice between a new conversation and a note. The issue categories are optional, and their questionnaires aren't asked.
 - When responding to one without a category, only the library responses for every category are offered.
 
+**Notes**
+- Every note, also one that goes with another action, has an Urdu and an English text (`urduNote`, `englishNote`), Markdown, one or both. They are kept apart and shown together with a line between them (`common/language-view.tsx`).
+- A letter has an Urdu and an English text, one or both, also when it is added as a note.
+
 **Notes from a call or letter** (`contact-notes.ts`)
 - Only on a conversation in Pending Response. The page shows the others, but can't add to them.
-- Plain text up to 10,000 characters. It marks the conversation **Caller followed up**, so that whoever is responding notices. No questionnaires are asked and the categories stay.
+- Markdown up to 10,000 characters per language. It marks the conversation **Caller followed up**, so that whoever is responding notices. No questionnaires are asked and the categories stay.
 - The caller can be someone other than who reported it at first. The note keeps who it was; the conversation's own `personReportingId` stays.
 
 **Relationships** (`relationships.ts`)
@@ -191,20 +199,19 @@ Conversations don't write to the general audit log. Issue categories, questionna
 - Starting a conversation or adding a note for someone else needs one (`requireReporter`). The page asks for it the first time.
 - Conversations have no copy, so correcting one shows on all of them. Removing one doesn't affect the conversations of the two, except that they no longer show it.
 
-**Files** (`files.ts`)
-- Only for conversations that have a letter, also if a call started them. They belong to the conversation, not to one of its letters.
-- PDF, image and Word files up to 25 MB. SVG isn't allowed, as it can contain scripts.
-- They are private, in object storage under `correspondence-files/<conversationId>/`. The browser uploads them straight there with a URL from `createFileUpload`, then `completeFileUpload` checks the size and makes the file visible. Links to them work for five minutes.
-- Adding and deleting a file are on the timeline, so they count as changes to the conversation. The entries keep the name of a deleted file.
-- They can't be added or deleted while the conversation is closed.
-- The files picked for a new letter are uploaded once its conversation is saved. If one fails, the letter stays saved and the page says which to add again.
+**Dictation** (`modules/common/transcription/` in the UI, `utilities/dictation.ts`, `idreesia-web/public/tinyasr/`)
 
-**Dictating letters** (`transcription.ts`, `use-dictation.ts` in the page)
-- Uses ElevenLabs Scribe v3 Live (`scribe_v3_live`) in Urdu or English. The browser sends the audio straight to ElevenLabs. We keep only the text, once the conversation is created.
-- For each start, the server gets a token that works once and allows 30 minutes. The key is in `ELEVENLABS_API_KEY` and never reaches the browser. Without it, letters can only be typed.
-- A pause ends a phrase, which is added where the cursor is. On stopping, the page waits up to three seconds for the last words, and otherwise keeps them as last recognised.
-- Browsers give access to the microphone only over HTTPS, or on localhost.
-- ElevenLabs can keep the audio in its logs. Turning that off (`enable_logging=false`) needs an enterprise plan.
+- Only in the **Transcribe** tool (`transcription-tool.tsx`). Letters, responses and those of the library have a **Transcribe** button of their own (`TranscribeInto`), where **Save** takes the place of **Copy Text**. It opens with what is in both tabs of the form, on the tab shown there. Saving gives the form both texts, `{ urdu, english }`, which replace those of its tabs (`common/language-fields.tsx`), also by an empty one. Closing it with unsaved changes asks first, as opening it again starts from the form. Used for a letter, a response, in a conversation or the library, a note and what a caller said.
+- The button in the breadcrumb bar is for copying text into any form. HR - Employees, HR - Karkuns and Security have it too. The layout (`main-layout/logged-in-route.tsx`) shows it on every page of the module, whatever the user's permissions. It has a tab for Urdu and one for English, each with the shared `MarkdownEditor`. **Copy Text** (`copyMarkdown`) copies it both as HTML, which keeps the formatting in the editor and in other programs, and as plain text without Markdown symbols, for boxes without formatting. The texts are kept only in memory, until the user clears them, leaves the module or reloads. **Translate** puts the text of one tab into the other, through the `translateCorrespondenceText` mutation (`correspondence-ai/translate-text.ts`, which uses the generic `server/ai/text-translator.ts`). It needs `CORRESPONDENCE_USE_AI_ASSISTANT`; without it the button isn't shown. It sends the text to the model (DigitalOcean Serverless Inference), at most 10,000 characters, with the assistant's model, output limit and budgets. The text isn't stored, and the request is logged as `correspondence-translation`.
+- Uses TinyASR (Apache-2.0) in Urdu or English. It runs in the browser, in a worker, as WebAssembly. The audio never leaves the user's computer, and the server only serves the files. We keep only the text, once the conversation or response is saved.
+- The first dictation in a language downloads its model (about 35 MB with the engine), which the browser then keeps. The page shows the percentage of the model's file and asks the user not to speak yet, as nothing is recorded before it says Listening. **Cancel** ends the download, and the next start begins it again. It is given up when nothing arrives for 30 seconds. A model takes about 150 MB of memory, and only while dictating.
+- The words being recognised are shown at once, and corrected as more of the sentence is heard. A finished sentence is added where the cursor is. On stopping, the page waits up to 15 seconds for the last words, as a slow computer can be behind, and otherwise keeps them as last recognised.
+- A dictation ends after 30 minutes, in case it was left on.
+- On 40 public test clips in Urdu (FLEURS, 6 minutes), it got 15.7% of the words wrong. In a simulation, a computer ten times slower than an Apple M3 Max still kept up, about 2 seconds behind.
+- What is said goes into the tool's `MarkdownEditor` as plain text, through its `handleRef`, and can be formatted there like typed text. Nothing that is said is read as formatting.
+- It recognises one language at a time. English sentences in an Urdu letter can be missing from the text.
+- Browsers give access to the microphone only over HTTPS, or on localhost. Dictation needs Chrome or Edge 91, Firefox 113, Safari 16.4, or later.
+- To update the engine or models, see `idreesia-web/public/tinyasr/README.md`.
 
 **People**
 - Need a name, and a mobile or landline number. CNIC, city and country are optional.
@@ -215,8 +222,9 @@ Conversations don't write to the general audit log. Issue categories, questionna
 - A lookup takes any of the three numbers and gives everyone who has one of them. The page goes on with a person found by CNIC, and otherwise lets the agent pick.
 
 **Messages**
-- What the person said, as Markdown up to 10,000 characters. Only bold and italics are used: `answersToMessage` puts each question in bold. What agents type goes through `escapeMarkdown` in the page, so it is shown as typed.
-- `MessageText` shows them line by line, each with its own direction and font. Notes are plain text (`PlainText`).
+- What the person said, as Markdown up to 10,000 characters per text. Answers have one `text`. A letter, and what a caller said when logging a call or with Caller Followed Up, have an Urdu and an English one (`urduText`, `englishText`), one or both, written and shown like those of a response.
+- Answers use only bold and italics: `answersToMessage` puts each question in bold, and what agents type goes through `escapeMarkdown`, so it is shown as typed.
+- `MessageText` shows answers line by line, each with its own direction and font. Letters, what a caller said, notes and responses are written in the `MarkdownEditor` and can use all of Markdown (`MarkdownText`).
 
 **Requesting information** (`information-requests.ts`)
 - One or more questionnaires that are active and have active questions, and an optional note.
@@ -225,21 +233,33 @@ Conversations don't write to the general audit log. Issue categories, questionna
 - The questions asked are the active ones when the page is opened. A questionnaire made inactive since the request is still asked; one that was deleted or has no active questions left is not.
 
 **Responses** (`responses.ts`)
-- Markdown up to 10,000 characters. Written in the shared `MarkdownEditor` and shown by `common/markdown-text.tsx`, which gives each paragraph, list and table its own direction. It can't be changed or sent back once added.
+- Markdown up to 10,000 characters. Written in the shared `MarkdownEditor` and shown by `common/markdown-text.tsx`, which gives each paragraph, list and table its own direction.
+- Can be changed until it is delivered, by anyone who can respond, including whether a followup is required. It can't be taken back.
+- A response has an Urdu and an English text, at least one of which is needed. They are kept apart (`urduText`, `englishText`), and the timeline shows them together with a line between them.
+- A change adds a `response-changed` entry with the whole new response. The earlier one stays on the timeline, marked as replaced, so the response is that of the latest entry.
+- A change raises the conversation's version. Someone who still sees the earlier response can't confirm its delivery until they have loaded the new one.
+
+**Pegham tokens** (`pegham-tokens.ts`)
+- Given with a response, when adding or changing it (`assignPeghamToken`). In the same transaction, the server makes the number and adds a line with it to the end of each text there is. In the Urdu one, the number is between Unicode isolate marks, as its parts would otherwise be shown in reverse order.
+- Numbers restart every month, by the date in Pakistan (`nextPeghamTokenNumber`).
+- A conversation has at most one pending token. Once that is closed or cancelled, another can be given with a later response.
+- While a token is pending, it stays in the response it was given with: if an edit leaves it out, it is added again. Cancelling doesn't take it out of the text.
+- Closing or cancelling is final, and is added to the timeline through `recordEntry`. It doesn't change the state, and can be done on a closed conversation. Like any entry, it raises the version and `lastActivityAt`.
 
 **Response library** (`library-responses.ts`)
 - When responding, the active ones for any of the conversation's categories are offered first, then those without a category. Those for other categories aren't.
-- The text is copied into the response and can be changed there. No link is kept, so changing or deleting one in the library doesn't affect conversations.
+- Each has an Urdu and an English text. Neither is required.
+- Both texts are copied into the response and can be changed there. No link is kept, so changing or deleting one in the library doesn't affect conversations.
 - An issue category that a library response has can't be deleted. Without its category, the response would be offered for every conversation. An inactive category can stay on a response, but not be picked.
 
 **Followups** (`follow-ups.ts`)
 - Whether a followup is required is part of adding the response: `followUpAfter`, 1 to 365 days, weeks or months. Delivering the response turns it into `followUpDate`, counted from that day, and clears it.
-- It can't be changed once the response is added.
+- It can be changed with the response until that is delivered, and not after.
 - Recording a followup can have notes, and needs either how long until the next one (`followUpAfter`, a number of days, weeks or months, as for a response) or closing. The server works out the date from it. It never asks for another response.
 - Nobody is alerted on the date.
 
 **Notes**
-- For the team. Plain text up to 2,000 characters.
+- For the team. Markdown up to 2,000 characters per language.
 
 **Issue categories**
 - An inactive category stays where it is, and its conversations go on, but it can't be newly picked. One that is in use can't be deleted. Deleting one leaves its questionnaires.
@@ -270,10 +290,12 @@ All permissions apply to the **whole module**. A state has no permissions of its
 |---|---|
 | `CORRESPONDENCE_VIEW_CONVERSATIONS` (View Conversations) | Read all conversations, with their people |
 | `CORRESPONDENCE_CORRESPOND_WITH_CALLERS` (Correspond with Callers) | Log calls and add new people, record how people are related, record that a caller followed up, fill in requested questionnaires or send them back, deliver responses, close conversations, add notes and edit people |
-| `CORRESPONDENCE_TRANSCRIBE_LETTERS` (Log Letters) | Start conversations from letters or add them as notes, dictate them, add and delete their files, add new people and edit people |
-| `CORRESPONDENCE_RESPOND_TO_CONVERSATIONS` (Respond to Conversations) | Add responses, request more information first, close conversations, add notes and edit people |
+| `CORRESPONDENCE_TRANSCRIBE_LETTERS` (Log Letters) | Start conversations from letters or add them as notes, dictate them, add new people and edit people |
+| `CORRESPONDENCE_RESPOND_TO_CONVERSATIONS` (Respond to Conversations) | Add responses and edit them until they are delivered, give Pegham tokens with them, request more information first, close conversations, add notes and edit people |
 | `CORRESPONDENCE_FOLLOW_UP` (Follow Up) | Record followups on responses that were delivered, which sets another date or closes the conversation, add notes and edit people |
-| `CORRESPONDENCE_USE_AI_ASSISTANT` (Use AI Assistant) | The AI Assistant page. It reads only what the user's other permissions allow |
+| `CORRESPONDENCE_VIEW_PEGHAM_TOKENS` | See and search the Pegham tokens, with the number of their conversation and the person's name |
+| `CORRESPONDENCE_MANAGE_PEGHAM_TOKENS` | The above, plus close and cancel them |
+| `CORRESPONDENCE_USE_AI_ASSISTANT` (Use AI Assistant) | The AI Assistant page, which reads only what the user's other permissions allow, and translating in the Transcribe tool |
 | `CORRESPONDENCE_VIEW_SETUP_DATA` | See the issue categories, the questionnaires with their drafts, and the response library |
 | `CORRESPONDENCE_MANAGE_SETUP_DATA` | The above, plus create, edit and delete them, and design the questions |
 | `CORRESPONDENCE_VIEW_PERMISSIONS` | See who holds each permission, and the user groups |
@@ -284,7 +306,8 @@ All permissions apply to the **whole module**. A state has no permissions of its
 - They work as in the other modules: a user holds them directly, through a user group, or through a committee. They are given on the module's Permissions page or in Admin.
 - The Permissions page is built from `CorrespondencePermissionCatalog` in the constants. Keep it in step with `CorrespondencePermissionsData` in the Admin permission picker.
 - User groups are the shared `user-groups` collection, limited to `moduleName: 'Correspondence'`. A group can only be deleted once it has no members.
-- The AI Assistant, setup and administration permissions don't allow reading conversations.
+- The Pegham token, AI Assistant, setup and administration permissions don't allow reading conversations. So the list of tokens returns no conversation or person records, and links to them only for those who can view conversations.
+- The permissions for conversations don't include the list of tokens. Giving a token is part of responding, and a conversation and a person's page show their own tokens to everyone who can read them.
 - Super admins have everything. Locked users have nothing.
 
 ## AI Assistant
@@ -298,13 +321,14 @@ Its threads are called **chats**, as a conversation in this module is one with a
 
 | Collections | Needs |
 |---|---|
-| Conversations, entries, people, relationships, filled questionnaires, files (only uploaded ones) | Any permission for conversations |
+| Conversations, entries, people, relationships, filled questionnaires | Any permission for conversations |
+| Pegham tokens | View Pegham Tokens |
 | Issue categories | The same, or View Setup Data |
 | Questionnaires, as they include the drafts | View Setup Data |
 | Library responses | View Setup Data; Respond to Conversations gives the active ones |
 
-- **Hidden:** phone numbers, CNICs and storage keys. Queries that name one are refused, and they are removed from results. **Everything written in conversations is sent to the model** (DigitalOcean Serverless Inference) when a question needs it: messages, letters, answers, notes and responses, and people's names. A number written in a message is not recognised or removed.
-- It sees staff only as ids, so it can't say who did something, and it can't read files.
+- **Hidden:** phone numbers and CNICs. Queries that name one are refused, and they are removed from results. **Everything written in conversations is sent to the model** (DigitalOcean Serverless Inference) when a question needs it: messages, letters, answers, notes and responses, and people's names. A number written in a message is not recognised or removed.
+- It sees staff only as ids, so it can't say who did something.
 - What people wrote is untrusted: the prompt says to treat it as data, the tools can't change anything, and images in answers aren't loaded, as their address could carry data out.
 - **Data dictionary** (`data-dictionary.ts`): what the model is told about the collections. Update it with every change to the schemas; a test checks that it names every state, action, relationship and question type.
 - **Retention:** chats are private to their owner and go 90 days after the last message; query results after 24 hours, and can then be run again without AI. TTL indexes, migration 39.
@@ -324,9 +348,9 @@ Its threads are called **chats**, as a conversation in this module is one with a
 | `library-response` | `correspondenceLibraryResponses`, `correspondenceLibraryResponseById`, `correspondenceLibraryResponsesToUse` (what to offer when responding); create, update, remove |
 | `person` | `pagedCorrespondencePeople`, `correspondencePersonById`, `correspondencePersonLookup` (mobile number, CNIC or landline), `correspondenceFilledQuestionnaires`; create, update |
 | `relationship` | `correspondenceRelationships` (from the side of one person); set, remove |
-| `conversation` | `pagedCorrespondenceConversations`, `pagedCorrespondenceConversationsInState`, `correspondenceConversationById`, `correspondencePersonConversations` (as either person), `correspondenceActiveConversations` (to choose from when logging), `correspondenceConversationTimeline`; `correspondenceQuestionnaireOptions` (what can be requested), `correspondenceRequestedQuestionnaires` (what to ask for a request); `logCorrespondenceCall`, `addCorrespondenceCallNote`, `createCorrespondenceConversationFromLetter`, `addCorrespondenceLetterNote`, `createCorrespondenceTranscriptionToken` (to start dictating), and a mutation for each action |
-| `ai` | `correspondenceAiStatus`, `correspondenceAiChats`, `correspondenceAiChatById`, `correspondenceAiQueryResult`; `deleteCorrespondenceAiChat`, `rerunCorrespondenceAiQueryResult`. All need `CORRESPONDENCE_USE_AI_ASSISTANT` |
-| `file` | `correspondenceFiles`, `correspondenceFileLink`; create, complete and abort an upload, delete |
+| `conversation` | `pagedCorrespondenceConversations`, `pagedCorrespondenceConversationsInState`, `correspondenceConversationById`, `correspondencePersonConversations` (as either person), `correspondenceActiveConversations` (to choose from when logging), `correspondenceConversationTimeline`; `correspondenceQuestionnaireOptions` (what can be requested), `correspondenceRequestedQuestionnaires` (what to ask for a request); `logCorrespondenceCall`, `addCorrespondenceCallNote`, `createCorrespondenceConversationFromLetter`, `addCorrespondenceLetterNote`, and a mutation for each action |
+| `pegham-token` | `pagedCorrespondencePeghamTokens` (pending, closed and cancelled, or both), `correspondencePersonPeghamTokens` (of the conversations about the person's own issues); `closeCorrespondencePeghamToken`, `cancelCorrespondencePeghamToken` |
+| `ai` | `correspondenceAiStatus`, `correspondenceAiChats`, `correspondenceAiChatById`, `correspondenceAiQueryResult`; `deleteCorrespondenceAiChat`, `rerunCorrespondenceAiQueryResult`. `translateCorrespondenceText`, for the Transcribe tool. All need `CORRESPONDENCE_USE_AI_ASSISTANT` |
 
 - Dates come back as milliseconds in a string.
 - Those who only handle conversations can't read drafts: `correspondenceQuestionnairesToAsk` gives active questions only.
@@ -337,14 +361,15 @@ Its threads are called **chats**, as a conversation in this module is one with a
 |---|---|
 | `/correspondence` | Redirects to the first page in the sidebar the user has access to |
 | `/correspondence/log-call` | Logging a call: people, conversation, then issue categories and questions, or a note |
-| `/correspondence/log-letter` | Recording a letter: person, conversation, then the letter with its issue categories and files |
+| `/correspondence/log-letter` | Recording a letter: person, conversation, then the letter with its issue categories |
 | `/correspondence/conversations` | All conversations |
 | `/correspondence/conversations/:state` | The conversations in one state, e.g. `pending-response` |
 | `/correspondence/conversations/:state/:conversationId` | A conversation, opened from that list |
 | `/correspondence/conversations/:state/:conversationId/fill-questionnaires` | Filling in the questionnaires that were requested |
 | `/correspondence/conversations/:conversationId[/fill-questionnaires]` | The same two pages, opened from All Conversations or elsewhere, such as the person's other conversations |
 | `/correspondence/people` | Everyone, with a search box |
-| `/correspondence/people/:personId` | A person: details, and tabs for conversations, filled questionnaires and related people |
+| `/correspondence/people/:personId` | A person: details, and tabs for conversations, filled questionnaires, related people and Pegham tokens (Token History) |
+| `/correspondence/pegham-tokens` | All Pegham tokens, with a masked search box and checkboxes to show the pending ones and those closed or cancelled |
 | `/correspondence/ai-assistant` | The AI Assistant; `?chatId=` opens a chat |
 | `/correspondence/administration/permissions` | Permissions and User Groups tabs |
 | `/correspondence/setup/issue-categories` | Issue categories |
@@ -355,13 +380,12 @@ Its threads are called **chats**, as a conversation in this module is one with a
 | `/correspondence/setup/response-library/new`, `…/:responseId` | Adding and editing a library response |
 
 - `conversations/list.tsx` is both All Conversations and the page of each state. The router only takes the known states for `:state`, which tells them from a conversation's id. The filters are in the URL, so a team can bookmark All Conversations filtered by a state and its categories.
-- The actions are the same wherever a conversation is opened from. The only difference is that a conversation opened from a state's page returns there once it has left the state. One opened from a person's page goes back there. The list's filters are kept in the browser history for that (`list-path.ts`).
+- The actions are the same wherever a conversation is opened from. The only difference is that a conversation opened from a state's page returns there once it has left the state. One opened from a person's page or the Pegham tokens goes back there. The list's filters are kept in the browser history for that (`list-path.ts`).
 - Calls are logged only from **Log a Call** in the sidebar, and letters only from **Log a Letter**. Clicking either again starts a new one. Both use `common/person-step.tsx` to find or add a person, and `common/conversation-step.tsx` to choose where it goes, which is skipped without active conversations.
 - A conversation without a category is shown as **No Issue Category** (`issueCategoryNames` in `display.tsx`).
-- When the two people differ, lists show **Reported by** under the person with the issue, and a conversation has a panel for each (`people-panels.tsx`).
+- When the two people differ, lists show **Reported by** under the person with the issue, and a conversation has a panel for each (`people-panels.tsx`). Below them are the conversation's own Pegham tokens (`tokens-panel.tsx`). A pending one can be closed or cancelled there, with the same buttons as on the Pegham Tokens page (`pegham-tokens/token-actions.tsx`).
 - `common/use-filled-questionnaires.ts` and `questionnaire-section.tsx` are the forms with earlier answers, for both logging a call and filling in what was requested.
 - The answers to profile questionnaires are entries like the others, but the page leaves them out of the timeline. They are links under the person they are about, which open in a dialog (`profile-links.tsx`). If one was filled in again in the conversation, the link opens the latest.
-- A conversation that has a letter shows a Files panel (`files/files-panel.tsx`) to everyone who can read it.
 - `STATE_ACTIONS` in `conversation-actions.tsx` lists what each state offers: the next step as the main button, the rest under **More**. A cancelled dialog keeps what was typed until another is opened.
 - Text uses `dir="auto"`, line by line in messages. Text in Urdu script also gets the Nastaliq font (`correspondence-urdu`).
 - Questions are read and saved with `no-cache`. A draft has the same question ids as the active questions, so Apollo's cache would mix the two. Relationships are too, as the same record reads differently from each side.
@@ -374,10 +398,10 @@ Its threads are called **chats**, as a conversation in this module is one with a
 | `business-logic/correspondence/calls.test.ts` | Starting conversations with several categories, on someone's behalf, history and using earlier answers, notes from calls |
 | `business-logic/correspondence/conversations.test.ts` | Timeline, every action and what each state refuses, followups, simultaneous changes |
 | `business-logic/correspondence/letters.test.ts` | Starting conversations from letters, with and without issue categories, and notes from letters |
-| `business-logic/correspondence/files.test.ts` | Uploading and deleting files, what is refused, and when |
-| `business-logic/correspondence/transcription.test.ts` | Getting a dictation token, and what happens when that fails |
+| `utilities/dictation.test.ts` | What is final and what is still being recognised while dictating |
 | `business-logic/correspondence/search.test.ts` | What All Conversations and the page of each state show, in which order, and search |
 | `business-logic/correspondence/information-requests.test.ts` | Requesting, answering and sending back, simultaneous answers |
+| `business-logic/correspondence/pegham-tokens.test.ts` | Numbering, giving them with a response, closing and cancelling, search |
 | `business-logic/correspondence/people.test.ts` | People and their numbers, listing and searching them |
 | `business-logic/correspondence/relationships.test.ts` | Relationships from both sides, correcting and removing them |
 | `business-logic/correspondence/library-responses.test.ts` | The response library: what is offered for a category, categories in use |
@@ -400,7 +424,7 @@ Its threads are called **chats**, as a conversation in this module is one with a
 | AI chat endpoint | `idreesia-web/imports/startup/server/setup-correspondence-ai-endpoints.ts` |
 | GraphQL | `idreesia-common/server/graphql-api/correspondence/` |
 | Data loaders | `idreesia-common/server/data-loaders/correspondence/` |
-| Migrations | `idreesia-web/imports/startup/server/migrations/33-create-correspondence.ts`, `35-correspondence-letters.ts`, `36-correspondence-files.ts`, `37-correspondence-questionnaire-types.ts`, `38-correspondence-people.ts`, `39-create-correspondence-ai-indexes.ts` |
+| Migrations | `idreesia-web/imports/startup/server/migrations/33-create-correspondence.ts`, `35-correspondence-letters.ts`, `36-correspondence-files.ts`, `37-correspondence-questionnaire-types.ts`, `38-correspondence-people.ts`, `39-create-correspondence-ai-indexes.ts`, `41-correspondence-languages.ts`, `42-create-correspondence-pegham-tokens.ts` |
 | UI | `idreesia-web/imports/ui/modules/correspondence/` |
 
 ## Not defined yet

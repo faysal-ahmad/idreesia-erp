@@ -50,7 +50,7 @@ export const HrKarkunsPermissionCatalog: HrPermissionGroup[] = [
     featureKey: 'ai',
     featureName: 'AI Assistant',
     permissions: [
-      { key: Permissions.HR_KARKUNS_USE_AI_ASSISTANT, name: 'Use AI Assistant', description: 'Ask the AI assistant questions about karkun data. It only sees the data the user\'s other HR - Karkuns permissions allow' },
+      { key: Permissions.HR_KARKUNS_USE_AI_ASSISTANT, name: 'Use AI Assistant', description: 'Ask the AI assistant questions about karkun data. It only sees the data the user\'s other HR - Karkuns permissions allow. Also translate text in the Transcribe tool' },
     ],
   },
   {
@@ -117,7 +117,7 @@ export const HrEmployeesPermissionCatalog: HrPermissionGroup[] = [
     featureKey: 'ai',
     featureName: 'AI Assistant',
     permissions: [
-      { key: Permissions.HR_USE_AI_ASSISTANT, name: 'Use AI Assistant', description: 'Ask the AI assistant questions about HR data and have it draft SOPs and NCRs. It only sees the data the user\'s other HR - Employees permissions allow' },
+      { key: Permissions.HR_USE_AI_ASSISTANT, name: 'Use AI Assistant', description: 'Ask the AI assistant questions about HR data and have it draft SOPs and NCRs. It only sees the data the user\'s other HR - Employees permissions allow. Also translate text in the Transcribe tool' },
     ],
   },
   {

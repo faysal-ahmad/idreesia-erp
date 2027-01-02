@@ -10,7 +10,8 @@ type CorrespondenceQuestionnaireNameType {
 type CorrespondenceInformationRequestType {
   _id: String!
   questionnaires: [CorrespondenceQuestionnaireNameType!]!
-  note: String
+  urduNote: String
+  englishNote: String
 }
 
 type CorrespondenceFollowUpAfterType {
@@ -35,8 +36,6 @@ type CorrespondenceConversationType {
   # None only if it was started from a letter.
   issueCategoryIds: [String!]!
   issueCategories: [CorrespondenceIssueCategoryType!]!
-  # It has a letter, so it can have files.
-  hasLetter: Boolean!
   # pending-response | information-requested | response-available |
   # pending-followup | closed
   state: String!
@@ -53,6 +52,8 @@ type CorrespondenceConversationType {
   followUpAfter: CorrespondenceFollowUpAfterType
   # Only while a followup is pending.
   followUpDate: String
+  # Those given with its responses. At most one is pending.
+  peghamTokens: [CorrespondencePeghamTokenType!]!
   # Goes up with every timeline entry. Pass it back with an action, which fails
   # if the conversation has changed since.
   version: Int!
@@ -81,8 +82,8 @@ type CorrespondenceEntryType {
   createdBy: String
   createdByName: String
 
-  # Messages, and the response. direction: received | sent. The text is
-  # Markdown; that of a message has only bold and italics.
+  # Messages. direction: received | sent. Answers have text, which is Markdown with only
+  # bold and italics. Letters and what a caller said have those below.
   direction: String
   text: String
   messageDate: String
@@ -90,13 +91,18 @@ type CorrespondenceEntryType {
   # Actions. See ConversationActionType in constants/correspondence. Names are as they
   # were at the time.
   actionType: String
-  note: String
+  # A response, a letter or the message of a caller, as Markdown. It has one of them or both.
+  urduText: String
+  englishText: String
+  # Markdown. A note has one of them or both.
+  urduNote: String
+  englishNote: String
   # When it changed the state.
   fromState: String
   toState: String
   categoryNames: [String!]
   # call | letter: what a note came in. For a conversation that was started: letter, or
-  # nothing for a call.
+  # nothing for a call. Also on the message with the letter's text.
   source: String
   # Who called or wrote, for such a note.
   personReportingId: String
@@ -109,10 +115,11 @@ type CorrespondenceEntryType {
   aboutPersonName: String
   # When earlier answers were used: when they were given.
   answeredAt: String
-  fileName: String
   questionnaireNames: [String!]
   followUpAfter: CorrespondenceFollowUpAfterType
   followUpDate: String
+  # The Pegham token that was given with a response, closed or cancelled.
+  tokenNumber: String
 }
 
 input CorrespondenceConversationFilter {
@@ -184,47 +191,48 @@ extend type Query {
 
 extend type Mutation {
   # Starts a conversation. If someone calls on another's behalf, how they are related must
-  # have been set. The text (Markdown) is needed without questionnaires.
+  # have been set. One of the texts (Markdown) is needed without questionnaires.
   # reporterQuestionnaires are about the caller, the others about the person with the issue.
-  logCorrespondenceCall(personWithIssueId: String!, personReportingId: String!, issueCategoryIds: [String!]!, questionnaires: [CorrespondenceFilledQuestionnaireInput!], reporterQuestionnaires: [CorrespondenceFilledQuestionnaireInput!], text: String): CorrespondenceConversationType
+  logCorrespondenceCall(personWithIssueId: String!, personReportingId: String!, issueCategoryIds: [String!]!, questionnaires: [CorrespondenceFilledQuestionnaireInput!], reporterQuestionnaires: [CorrespondenceFilledQuestionnaireInput!], urduText: String, englishText: String): CorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
-  # Adds a call as a note (plain text) to a conversation that is pending a response.
-  addCorrespondenceCallNote(conversationId: String!, personReportingId: String!, text: String!): Boolean
+  # Adds a call as a note (Markdown) to a conversation that is pending a response.
+  addCorrespondenceCallNote(conversationId: String!, personReportingId: String!, urduNote: String, englishNote: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
-  # Starts a conversation about the sender's own issue. The text is Markdown.
-  createCorrespondenceConversationFromLetter(personId: String!, issueCategoryIds: [String!], text: String!): CorrespondenceConversationType
+  # Starts a conversation about the sender's own issue. One of the texts (Markdown) is needed.
+  createCorrespondenceConversationFromLetter(personId: String!, issueCategoryIds: [String!], urduText: String, englishText: String): CorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
-  # Adds a letter as a note (plain text) to a conversation that is pending a response.
-  addCorrespondenceLetterNote(conversationId: String!, text: String!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
-  # Lets the browser start one dictation with ElevenLabs.
-  createCorrespondenceTranscriptionToken: String
+  # Adds a letter as a note (Markdown) to a conversation that is pending a response.
+  addCorrespondenceLetterNote(conversationId: String!, urduNote: String, englishNote: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
   # The person called again. The message (Markdown) is optional. A conversation with a
   # pending followup then waits for a response. A closed one is refused.
-  recordCorrespondenceCallerFollowUp(conversationId: String!, text: String): Boolean
+  recordCorrespondenceCallerFollowUp(conversationId: String!, urduText: String, englishText: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # Notes for the team. The state stays the same.
-  addCorrespondenceNotes(conversationId: String!, notes: String!): Boolean
+  addCorrespondenceNotes(conversationId: String!, urduNote: String, englishNote: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
-  requestCorrespondenceInformation(conversationId: String!, questionnaireIds: [String!]!, note: String, version: Int!): Boolean
+  requestCorrespondenceInformation(conversationId: String!, questionnaireIds: [String!]!, urduNote: String, englishNote: String, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
   # Posts the answers, with a message for each questionnaire.
   provideCorrespondenceInformation(conversationId: String!, requestId: String!, questionnaires: [CorrespondenceFilledQuestionnaireInput!]!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # Ends the request without answers. The note says why.
-  declineCorrespondenceInformationRequest(conversationId: String!, requestId: String!, note: String!): Boolean
+  declineCorrespondenceInformationRequest(conversationId: String!, requestId: String!, urduNote: String, englishNote: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
-  # The text is Markdown. Without followUpAfter, no followup is required.
-  addCorrespondenceResponse(conversationId: String!, text: String!, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
+  # The text is Markdown. Without followUpAfter, no followup is required. assignPeghamToken
+  # adds a new token to the texts, and is refused if the conversation has a pending one.
+  addCorrespondenceResponse(conversationId: String!, urduText: String, englishText: String, followUpAfter: CorrespondenceFollowUpAfterInput, assignPeghamToken: Boolean, version: Int!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
+  # Replaces the response, as long as it wasn't delivered. Takes the whole response, as above.
+  changeCorrespondenceResponse(conversationId: String!, urduText: String, englishText: String, followUpAfter: CorrespondenceFollowUpAfterInput, assignPeghamToken: Boolean, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
   # Closes the conversation, or sets the followup date if a followup is required.
-  deliverCorrespondenceResponse(conversationId: String!, note: String, version: Int!): Boolean
+  deliverCorrespondenceResponse(conversationId: String!, urduNote: String, englishNote: String, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # The next followup is this long from now. Without followUpAfter, the conversation is closed.
-  completeCorrespondenceFollowUp(conversationId: String!, note: String, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
+  completeCorrespondenceFollowUp(conversationId: String!, urduNote: String, englishNote: String, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_FOLLOW_UP])
-  closeCorrespondenceConversation(conversationId: String!, note: String, version: Int!): Boolean
+  closeCorrespondenceConversation(conversationId: String!, urduNote: String, englishNote: String, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
 }
 `;

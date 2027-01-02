@@ -20,7 +20,8 @@ const ali = { _id: 'ali' };
 const code = (value: string) => ({ extensions: { code: value } });
 
 let personId: string;
-const letter = async (text = 'Salam') => createConversationFromLetter({ personId, text }, ali);
+const letter = async (urduText = 'Salam') =>
+  createConversationFromLetter({ personId, urduText }, ali);
 
 beforeEach(async () => {
   await createCorrespondenceIndexes();
@@ -41,10 +42,30 @@ describe('a letter', () => {
     expect(conversation.conversationNumber).toMatch(/^COR-\d{4}-0001$/);
     expect(await getTimeline(conversation._id)).toMatchObject([
       { sequence: 1, actionType: 'started', source: 'letter', createdBy: 'ali' },
-      { sequence: 2, direction: 'received', text: 'السلام علیکم', createdByName: 'Ali' },
+      {
+        sequence: 2,
+        source: 'letter',
+        direction: 'received',
+        urduText: 'السلام علیکم',
+        createdByName: 'Ali',
+      },
     ]);
     const { data } = await searchConversationsInState({ state: 'pending-response' });
     expect(data.map(item => item._id)).toEqual([conversation._id]);
+  });
+
+  it('keeps the Urdu and the English text, or the one there is', async () => {
+    const write = async (texts: { urduText?: string; englishText?: string }) => {
+      const { _id } = await createConversationFromLetter({ personId, ...texts }, ali);
+      return (await getTimeline(_id))[1];
+    };
+    expect(await write({ urduText: 'سلام', englishText: ' Hello ' })).toMatchObject({
+      urduText: 'سلام',
+      englishText: 'Hello',
+    });
+    const english = await write({ urduText: ' ', englishText: 'Hello' });
+    expect(english).toMatchObject({ source: 'letter', englishText: 'Hello' });
+    expect(english.urduText).toBeUndefined();
   });
 
   it('starts one of its own for every letter', async () => {
@@ -62,7 +83,7 @@ describe('a letter', () => {
       );
     }
     const write = async () =>
-      createConversationFromLetter({ personId, issueCategoryIds, text: 'Hi' }, ali);
+      createConversationFromLetter({ personId, issueCategoryIds, englishText: 'Hi' }, ali);
     const { _id, issueCategoryIds: saved } = await write();
     expect([...saved].sort()).toEqual([...issueCategoryIds].sort());
     expect((await getTimeline(_id))[0]).toMatchObject({
@@ -76,7 +97,7 @@ describe('a letter', () => {
     const inactive = await createIssueCategory({ name: 'Old', isActive: false }, ali);
     for (const issueCategoryId of ['gone', inactive._id as string]) {
       await expect(
-        createConversationFromLetter({ personId, issueCategoryIds: [issueCategoryId], text: 'Hi' }, ali)
+        createConversationFromLetter({ personId, issueCategoryIds: [issueCategoryId], englishText: 'Hi' }, ali)
       ).rejects.toMatchObject(code('BAD_USER_INPUT'));
     }
     expect(await CorrespondenceConversations.find({}).countAsync()).toBe(0);
@@ -84,7 +105,7 @@ describe('a letter', () => {
 
   it('is responded to and closed like any other', async () => {
     const { _id: conversationId, version } = await letter();
-    await addResponse({ conversationId, text: 'Reply', version }, ali);
+    await addResponse({ conversationId, englishText: 'Reply', version }, ali);
     await deliverResponse(
       { conversationId, version: (await getConversation(conversationId)).version },
       ali
@@ -96,7 +117,7 @@ describe('a letter', () => {
     await expect(letter(' ')).rejects.toMatchObject(code('BAD_USER_INPUT'));
     await expect(letter('a'.repeat(10_001))).rejects.toMatchObject(code('BAD_USER_INPUT'));
     await expect(
-      createConversationFromLetter({ personId: 'gone', text: 'Salam' }, ali)
+      createConversationFromLetter({ personId: 'gone', englishText: 'Salam' }, ali)
     ).rejects.toMatchObject(code('NOT_FOUND'));
     expect(await CorrespondenceConversations.find({}).countAsync()).toBe(0);
   });

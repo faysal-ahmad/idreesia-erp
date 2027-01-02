@@ -5,6 +5,7 @@ import {
   FormOutlined,
   LaptopOutlined,
   MailOutlined,
+  NumberOutlined,
   PhoneOutlined,
   ReadOutlined,
   RobotOutlined,
@@ -75,6 +76,12 @@ const peopleMenuItem = {
   label: SubModuleNames.people,
 };
 
+const peghamTokensMenuItem = {
+  key: 'pegham-tokens',
+  icon: <NumberOutlined style={IconStyle} />,
+  label: SubModuleNames.peghamTokens,
+};
+
 const aiAssistantMenuItem = {
   key: 'ai-assistant',
   icon: <RobotOutlined style={IconStyle} />,
@@ -143,6 +150,12 @@ const entries: MenuEntry[] = [
     path: paths.peoplePath,
   },
   {
+    key: 'pegham-tokens',
+    openKeys: [],
+    subModuleName: SubModuleNames.peghamTokens,
+    path: paths.peghamTokensPath,
+  },
+  {
     key: 'ai-assistant',
     openKeys: [],
     subModuleName: SubModuleNames.aiAssistant,
@@ -180,13 +193,14 @@ const sameKeySet = (a: string[], b: string[]) => {
   return a.every(key => setB.has(key));
 };
 
-/** Log a Call, Log a Letter, Find People, the conversations by state, the AI Assistant, then Setup and Administration. */
+/** Log a Call, Log a Letter, Find People, the conversations by state, the Pegham Tokens, the AI Assistant, then Setup and Administration. */
 const Sidebar = ({ history }: SidebarProps) => {
   const { activeSubModuleName, setActiveSubModuleName } = useActiveModule();
   const {
     canCorrespond,
     canLogLetters,
     canViewConversations,
+    canViewPeghamTokens,
     canUseAiAssistant,
     canViewSetupData,
     canViewPermissions,
@@ -223,6 +237,7 @@ const Sidebar = ({ history }: SidebarProps) => {
     ...(canCorrespond ? [logCallMenuItem] : []),
     ...(canLogLetters ? [logLetterMenuItem] : []),
     ...(canViewConversations ? [peopleMenuItem, conversationsMenuItem] : []),
+    ...(canViewPeghamTokens ? [peghamTokensMenuItem] : []),
     ...(canUseAiAssistant ? [aiAssistantMenuItem] : []),
     ...(canViewSetupData ? [setupMenuItem] : []),
     ...(canViewPermissions

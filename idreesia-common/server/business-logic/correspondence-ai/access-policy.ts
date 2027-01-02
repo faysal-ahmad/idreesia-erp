@@ -1,7 +1,4 @@
-import {
-  CorrespondenceFileStatus,
-  CorrespondencePermissionCatalog,
-} from 'meteor/idreesia-common/constants/correspondence';
+import { CorrespondencePermissionCatalog } from 'meteor/idreesia-common/constants/correspondence';
 import { Permissions } from 'meteor/idreesia-common/constants';
 import { isSuperAdmin } from 'meteor/idreesia-common/server/business-logic/admin/users/super-admin';
 
@@ -15,10 +12,9 @@ import { aiError } from './errors';
  *
  * - only the collections below, each needing one of its permissions, as on the
  *   module's pages. No other module's collection is among them;
- * - forced filters (files only once uploaded; library responses only active ones for
- *   those who respond but don't see the setup), added in front of the pipeline and of
- *   every $lookup, $graphLookup and $unionWith inside it;
- * - hidden fields (phone numbers, CNICs and storage keys): a pipeline that names one is
+ * - forced filters (library responses only active ones for those who respond but don't
+ *   see the setup), added in front of the pipeline and of every $lookup, $graphLookup and $unionWith inside it;
+ * - hidden fields (phone numbers and CNICs): a pipeline that names one is
  *   refused, and they are removed from results. What people said is not hidden, so a
  *   number written in a message can be read;
  * - no stage or operator that writes, runs JavaScript, reads server state or reads a
@@ -39,11 +35,12 @@ export interface AiAccess {
 const VIEW = Permissions.CORRESPONDENCE_VIEW_CONVERSATIONS;
 const RESPOND = Permissions.CORRESPONDENCE_RESPOND_TO_CONVERSATIONS;
 const SETUP = Permissions.CORRESPONDENCE_VIEW_SETUP_DATA;
+const TOKENS = Permissions.CORRESPONDENCE_VIEW_PEGHAM_TOKENS;
 
 /** The permissions that change what the assistant can read. */
-const DATA_PERMISSIONS = [VIEW, RESPOND, SETUP];
+const DATA_PERMISSIONS = [VIEW, RESPOND, SETUP, TOKENS];
 
-/** Permissions that include a View permission: each one for conversations, and Manage Setup Data. */
+/** Permissions that include a View permission: each one for conversations, and the Manage ones. */
 const VIEW_INCLUDED_IN: Record<string, string> = {
   ...Object.fromEntries(
     CorrespondencePermissionCatalog.filter(group => group.featureKey === 'conversations')
@@ -51,6 +48,7 @@ const VIEW_INCLUDED_IN: Record<string, string> = {
       .map(permission => [permission.key, VIEW])
   ),
   [Permissions.CORRESPONDENCE_MANAGE_SETUP_DATA]: SETUP,
+  [Permissions.CORRESPONDENCE_MANAGE_PEGHAM_TOKENS]: TOKENS,
 };
 
 /** What the user may read, from the permissions they hold. */
@@ -79,14 +77,10 @@ interface CollectionPolicy {
 export const COLLECTION_POLICIES: Record<string, CollectionPolicy> = {
   'correspondence-conversations': { anyOf: [VIEW] },
   'correspondence-entries': { anyOf: [VIEW] },
+  'correspondence-pegham-tokens': { anyOf: [TOKENS] },
   'correspondence-people': { anyOf: [VIEW] },
   'correspondence-relationships': { anyOf: [VIEW] },
   'correspondence-filled-questionnaires': { anyOf: [VIEW] },
-  // A file whose upload isn't finished isn't shown on the pages either.
-  'correspondence-files': {
-    anyOf: [VIEW],
-    filter: () => ({ status: CorrespondenceFileStatus.READY }),
-  },
   'correspondence-issue-categories': { anyOf: [VIEW, SETUP] },
   // Has the drafts, which only those who see the setup can read.
   'correspondence-questionnaires': { anyOf: [SETUP] },
@@ -107,13 +101,12 @@ export function canReadCollection(access: AiAccess, collection: string) {
 export const readableCollections = (access: AiAccess) =>
   Object.keys(COLLECTION_POLICIES).filter(c => canReadCollection(access, c));
 
-/** Never sent to the model: people's numbers and where files are stored. */
+/** Never sent to the model: people's numbers. */
 const HIDDEN_FIELDS: ReadonlySet<string> = new Set([
   'mobileNumber',
   'landlineNumber',
   'landlineDigits',
   'cnicNumber',
-  'fileKey',
 ]);
 
 /** The same for every user. */
@@ -136,6 +129,12 @@ const BANNED_OPERATORS = new Set([
   '$getField',
   '$setField',
   '$unsetField',
+  // Since MongoDB 8.3 these turn a whole object into text, hidden fields included, which
+  // stripHiddenFields can't remove. ($dateToString still works for dates.)
+  '$toString',
+  '$convert',
+  '$serializeEJSON',
+  '$toHashedIndexKey',
   '$documents',
   '$changeStream',
   '$changeStreamSplitLargeEvent',
@@ -297,6 +296,7 @@ export function describeAiAccess(access: AiAccess) {
   else if (has(access, RESPOND)) responseLibrary = 'only the active responses';
   return [
     `- Conversations with everything in them, and the people: ${yesNo(VIEW)}`,
+    `- The list of Pegham tokens: ${yesNo(TOKENS)}`,
     `- Issue categories: ${yesNo(VIEW, SETUP)}`,
     `- Questionnaires with their questions and drafts: ${yesNo(SETUP)}`,
     `- Response library: ${responseLibrary}`,

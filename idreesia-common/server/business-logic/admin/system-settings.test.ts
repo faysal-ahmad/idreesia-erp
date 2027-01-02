@@ -6,6 +6,7 @@ import {
   getHrAiSettings,
   getHrAiSettingsForm,
   getCorrespondenceAiSettings,
+  getSecurityAiSettings,
   getHrKarkunAiSettings,
   HR_AI_DEFAULTS,
   HR_AI_MODULE_DEFAULTS,
@@ -166,6 +167,14 @@ describe('HR AI settings', () => {
       maxConcurrentQueries: 1,
       assistantMaxTokens: 6000,
     },
+    security: {
+      assistantModel: HR_AI_MODULE_DEFAULTS.assistantModel,
+      maxToolCallsPerTurn: 6,
+      queryTimeoutMs: 7000,
+      queryRowLimit: 60,
+      maxConcurrentQueries: 3,
+      assistantMaxTokens: 5000,
+    },
   };
 
   it('gives HR - Karkuns the HR - Employees values until its own are saved', async () => {
@@ -193,23 +202,26 @@ describe('HR AI settings', () => {
     expect(karkunValues).not.toHaveProperty('monthlyBudgetUsd');
   });
 
-  it('gives Correspondence the HR - Employees values until its own are saved', async () => {
+  it.each([
+    { key: 'correspondence', getSettings: getCorrespondenceAiSettings },
+    { key: 'security', getSettings: getSecurityAiSettings },
+  ] as const)('gives $key the HR - Employees values until its own are saved', async ({ key, getSettings }) => {
     await SystemSettings.insertAsync({
       _id: 'hr-ai',
       values: { monthlyBudgetUsd: 40, queryRowLimit: 150 },
       updatedAt: new Date(),
       updatedBy: 'u2',
     } as any);
-    expect(await getCorrespondenceAiSettings()).toMatchObject({ monthlyBudgetUsd: 40, queryRowLimit: 150 });
+    expect(await getSettings()).toMatchObject({ monthlyBudgetUsd: 40, queryRowLimit: 150 });
 
     const saved = await updateHrAiSettings(form, user);
-    expect(saved.correspondence).toEqual(form.correspondence);
-    expect(await getCorrespondenceAiSettings()).toEqual({
+    expect(saved[key]).toEqual(form[key]);
+    expect(await getSettings()).toEqual({
       models,
       monthlyBudgetUsd: 30,
       userMonthlyBudgetUsd,
       budgetWarningPercent,
-      ...form.correspondence,
+      ...form[key],
     });
     // The HR modules keep theirs.
     expect(await getHrAiSettings()).toMatchObject({ queryRowLimit: 200 });
@@ -225,6 +237,9 @@ describe('HR AI settings', () => {
     await expect(
       updateHrAiSettings({ ...form, correspondence: { ...form.correspondence, assistantModel: 'nope' } }, user)
     ).rejects.toThrow('Correspondence: assistantModel');
+    await expect(
+      updateHrAiSettings({ ...form, security: { ...form.security, assistantModel: 'nope' } }, user)
+    ).rejects.toThrow('Security: assistantModel');
     await expect(
       updateHrAiSettings({ ...form, correspondence: { ...form.correspondence, queryRowLimit: 5 } }, user)
     ).rejects.toThrow('queryRowLimit');

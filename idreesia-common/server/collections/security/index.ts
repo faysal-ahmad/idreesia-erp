@@ -36,6 +36,8 @@ export { default as SecurityRisks } from './risks';
 export { default as SecurityInspectionChecklists } from './inspection-checklists';
 export { default as SecurityInspections } from './inspections';
 export { default as SecurityDrills } from './drills';
+export { default as SecurityAiChats } from './ai-chats';
+export { default as SecurityAiQueryResults } from './ai-query-results';
 export type {
   SecurityAreaDocument,
   SecurityCounterDocument,
@@ -56,3 +58,11 @@ export type {
   SecurityRiskDocument,
   SecurityRiskReview,
 } from './incident-types';
+export type {
+  SecurityAiChatDocument,
+  SecurityAiMessage,
+  SecurityAiQueryLogEntry,
+  SecurityAiQueryResultDocument,
+  SecurityAiView,
+  SecurityAiViewField,
+} from './ai-types';

@@ -9,6 +9,7 @@
 export const CorrespondenceAiFeature = {
   ASSISTANT: 'correspondence-assistant',
   QUERIES: 'correspondence-queries',
+  TRANSLATION: 'correspondence-translation',
 } as const;
 export type CorrespondenceAiFeatureValue =
   (typeof CorrespondenceAiFeature)[keyof typeof CorrespondenceAiFeature];
@@ -16,6 +17,7 @@ export type CorrespondenceAiFeatureValue =
 export const CorrespondenceAiFeatureNames: Record<CorrespondenceAiFeatureValue, string> = {
   'correspondence-assistant': 'Correspondence: assistant chat',
   'correspondence-queries': 'Correspondence: data queries',
+  'correspondence-translation': 'Correspondence: translation',
 };
 
 /** Events streamed by POST /api/correspondence-ai/chat, one JSON object per SSE message. */

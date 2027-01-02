@@ -85,6 +85,8 @@ Sidebar (`sidebar.tsx`):
 
 The sidebar shows every item to everyone who can open the module. Pages and buttons are hidden by permission-aware hooks: `use-leave-access.ts`, `common/payments/payments-display.ts` (`usePaymentsAccess`) and `common/qms/qms-display.ts` (`useQmsAccess`). The GraphQL directives are the real check.
 
+**Transcribe tool.** The layout (`main-layout/logged-in-route.tsx`) shows a **Transcribe** button (only a microphone icon) on every page, before Help. It is shared with other modules (`modules/common/transcription/`), and dictation runs in the browser (see the Correspondence [design](../correspondence-module/design.md)). Nothing is saved. Translating goes through the module's own `translateHrText` mutation (`hr-employees-ai/translate-text.ts`, `HR_USE_AI_ASSISTANT`), with its assistant's model and output limit and the shared budgets, and is logged as `translation`.
+
 ## Core HR
 
 ### Employees

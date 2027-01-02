@@ -41,7 +41,7 @@ const call = async (
 ) => {
   const caller = personId ?? (await person());
   return logCall(
-    { personWithIssueId: caller, personReportingId: caller, issueCategoryIds, text },
+    { personWithIssueId: caller, personReportingId: caller, issueCategoryIds, englishText: text },
     ali
   );
 };
@@ -60,7 +60,7 @@ const respond = async (conversationId: string, followUpAfter?: { count: number; 
   addResponse(
     {
       conversationId,
-      text: 'رسید تیار ہے',
+      urduText: 'رسید تیار ہے',
       followUpAfter,
       version: (await getConversation(conversationId)).version,
     },
@@ -192,7 +192,7 @@ describe('all conversations', () => {
         personWithIssueId: amina,
         personReportingId: bilal,
         issueCategoryIds: [donations, complaints],
-        text: 'x',
+        englishText: 'x',
       },
       ali
     );

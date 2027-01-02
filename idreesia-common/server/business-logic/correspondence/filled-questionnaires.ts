@@ -154,7 +154,7 @@ export async function recordFilledQuestionnaires(
     }
     const reporter =
       filled.personId === conversation.personWithIssueId ? null : await getPerson(filled.personId);
-    await recordMessage(conversation, filled.text, user, {
+    await recordMessage(conversation, { text: filled.text }, user, {
       ...(reporter ? { aboutPersonName: reporter.name } : {}),
       questionnaireName: filled.questionnaireName,
       ...(item.type ? { questionnaireType: item.type } : {}),

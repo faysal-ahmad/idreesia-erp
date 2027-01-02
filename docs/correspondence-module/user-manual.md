@@ -51,6 +51,7 @@ Open **381-A Operations > Correspondence**. The menu on the left has:
 - **Log a Letter**: where letters that came by mail are typed in or read aloud.
 - **Find People**: everyone who has been added, with their details, conversations, filled questionnaires and related people.
 - **Conversations**: first **All Conversations**, with every conversation in any state. Below it is a page for each state.
+- **Pegham Tokens**: the numbers given to people with a response.
 - **AI Assistant**: answers questions about the correspondence.
 - **Setup** and **Administration**, if you help to set up the module.
 
@@ -58,9 +59,11 @@ Click a conversation's number to open it:
 
 - **At the top** are its issue categories and state. The blue button is the next step, and **More** has everything else you can do. You only see what you have the permission for.
 - **In the middle** is everything that happened, oldest first. What the person said is on the left, with the questions they were asked in bold. Actions and responses are in the middle.
-- **On the right** are the person's details, and those of whoever reported it for them. Under each are links to their profile answers, which aren't shown in the middle. Below are the files of their letters, and their other conversations.
+- **On the right** are the person's details, and those of whoever reported it for them. Under each are links to their profile answers, which aren't shown in the middle. Below are the conversation's Pegham tokens with their status, and the person's other conversations.
 
 If you opened the conversation from the page of a state, you return there when it moves on to another state. Otherwise it stays open.
+
+**To dictate text for any box**, click the microphone icon (**Transcribe**) at the top right of any page. Open the **Urdu** or **English** tab, click **Start Dictating** and speak once it says **Listening**. The first time in each language it shows how much is downloaded; **Cancel** stops that. Click **Stop**, correct the text, format it with the buttons above it if you like, and click **Copy Text**. Then close the panel and paste the text where you need it. Boxes without formatting buttons take only the words. To have the text in the other language, click **Translate to English** or **Translate to Urdu**. You only see these with the **Use AI Assistant** permission. The translation appears in the other tab. Check it, as it can have mistakes. Translating sends the text to an outside AI service; dictating doesn't. The text isn't saved. It stays in the panel while you go to other pages of Correspondence, until you click **Clear**, leave Correspondence or reload the page.
 
 Pages don't update by themselves. Click the circular arrow button to see the latest. **Nobody is alerted** when a conversation reaches their page, so tell them if it is urgent.
 
@@ -78,14 +81,14 @@ For someone else, then say who has the issue:
 - Choose how they are related, such as "Amina is the **Parent** of Bilal". You are only asked for this the first time; after that it is filled in.
 
 **2. Conversation.** You only see this step if the person with the issue has conversations that aren't closed. Click a number to read one in another tab. Then:
-- **Add Note**, if the call is about a conversation that is still in **Pending Response**. Type what the person said and click **Add Note**. You are done. The conversation is marked **Caller followed up**, so that whoever is working on it notices.
+- **Add Note**, if the call is about a conversation that is still in **Pending Response**. Type what the person said in the **Urdu** or **English** tab, or click **Transcribe** to say it, and click **Add Note**. You are done. The conversation is marked **Caller followed up**, so that whoever is working on it notices.
 - **New Conversation**, for anything else. You can always start one, even about the same issue category.
 
 **3. Issue Categories.** Choose everything the person is calling about. It all goes into one conversation.
 
 **4. Questions.** First come the profile questions, if the categories have any: about the caller, or about the caller and then the person with the issue. Next to the title is who they are about. Then ask the questions of all the categories. Those that several categories share appear only once.
 - More questions may appear depending on the answers. Those marked with a red * must be answered.
-- At the bottom, type anything else the person said. If there are no questions about the issue, type here what the call is about.
+- At the bottom, type anything else the person said in the **Urdu** or **English** tab, or click **Transcribe** to say it. You can format it with the buttons above the text. If there are no questions about the issue, type here what the call is about.
 - **If the person has answered the same questions before**, you see when, and how long ago. If they did so several times, pick the date you want. Then choose:
 
 | Choose | When |
@@ -98,7 +101,7 @@ Earlier answers are never lost: new or edited ones are added next to them. See t
 
 Click **Log Call**. The conversation opens, in **Pending Response**.
 
-**If the person calls about a conversation in another state**, such as one waiting for a followup, open it and click **More > Caller Followed Up**. Type what the person said, or leave it empty to record only that they called. One in Pending Followup goes back to **Pending Response**.
+**If the person calls about a conversation in another state**, such as one waiting for a followup, open it and click **More > Caller Followed Up**. Type what the person said in the **Urdu** or **English** tab, click **Transcribe** to say it, or leave it empty to record only that they called. One in Pending Followup goes back to **Pending Response**.
 
 ## 4. Logging a letter
 
@@ -108,27 +111,24 @@ Click **Log a Letter** in the menu. Letters are recorded only for the sender's o
 
 **2. Conversation.** As when logging a call, you only see this step if the person has conversations that aren't closed. Choose **New Conversation**, or **Add Note** next to one in **Pending Response** that the letter is about.
 
-**3. Letter.** Read the letter aloud, and the text is written for you:
+**3. Letter.** Type the letter in the **Urdu** tab, the **English** tab or both, or read it aloud and have the text written for you:
 
-1. Choose **Urdu** or **English**.
-2. Click **Start Dictating**. The first time, the browser asks to use the microphone. Allow it.
-3. Read the letter at a normal pace. The words being recognised appear in grey below the box, and move into it when you pause.
+1. Click **Transcribe** above the tabs. The panel opens with what is already in the letter, so you can add to it or change it. Open the tab of the letter's language, **Urdu** or **English**.
+2. Click **Start Dictating**. The first time, the browser asks to use the microphone. Allow it. The first time also takes longer, as about 35 MB is downloaded. It shows how far it is, and **Cancel** stops it. Wait until it says **Listening**, as nothing you say before that is written.
+3. Read the letter at a normal pace. The words being recognised appear in grey below the text, and move into it when a sentence is finished.
 4. Click **Stop** when you are done, or to take a break. You can start again as often as you like.
-5. **Check the text against the letter and correct it.** Dictation makes mistakes, and the text can't be changed after the next step.
+5. **Check the text against the letter and correct it.** Dictation makes mistakes.
+6. Click **Save**. The text of each language replaces what is in its tab of the letter. The formatting is kept. To have the letter in both languages, click **Translate to English** or **Translate to Urdu** before you save, which needs the **Use AI Assistant** permission. Check the translation too.
 
-You can also type the letter, or part of it. What you dictate is added where the cursor is.
+You can still correct the text, and format it with the buttons above it, but not after the next step. If you fill both tabs, the conversation shows the Urdu text, then a line, then the English text.
 
-Below the text you can also:
-
-- **Choose issue categories**, if you know what the letter is about. You aren't asked for these when adding a note.
-- **Add files**, such as a scan or photo of the letter: PDF, image or Word files, up to 25 MB each.
+Below the text you can also **choose issue categories**, if you know what the letter is about. You aren't asked for these when adding a note.
 
 Click **Create Conversation**, or **Add Note**. A new conversation is in **Pending Response**, like a logged call. Without an issue category it is shown as **No Issue Category**.
 
-**To add a scan later**, open the conversation and click the upload icon next to **Files** on the right. Click a file's name to see it, or the icons to download or delete it. Files can't be added or deleted once the conversation is closed. Everything you add or delete is shown in the conversation.
-
 - Nothing is saved until you create the conversation or add the note, so finish before you leave the page.
-- The recording isn't kept in the system. It is sent to an outside service, ElevenLabs, which turns it into text.
+- Your voice is turned into text on your own computer. It isn't recorded or sent anywhere.
+- **English sentences in an Urdu letter can be left out** without any sign of it. Type them in.
 - **The issue categories can't be added or changed later.** To find conversations without one, look under **Pending Response** or search for the person.
 - If the same person writes again, log the new letter the same way.
 
@@ -159,19 +159,32 @@ The filters in use appear below the button. Click the × on one to remove it, or
 
 The searches find conversations by either person: the one with the issue, and the one who reported it.
 
-Click a name to see the person's details. **Edit** corrects them. Below are three tabs:
+Click a name to see the person's details. **Edit** corrects them. Below are four tabs:
 
 - **Conversations**: those about their issues and those they reported for others, in any state, with the latest activity at the top. Click a number to open one.
 - **Filled Questionnaires**: every questionnaire answered about them, each time it was, the latest first. Click the **+** on the left to read the answers.
 - **Related People**: who they are related to. Add, correct or remove a relationship here. A correction shows in all conversations of the two.
+- **Token History**: every Pegham token given in the conversations about their own issues, with its status, the latest first. If you can manage Pegham tokens, you can close or cancel a pending one here.
 
 People are added when you log a call or a letter.
 
 ## 7. Responding
 
-**To add the response** to a conversation in Pending Response, click **Add Response**. Type it. You can format it with the buttons above the box. Then choose whether a followup is required (see [Following up](#9-following-up)). The conversation moves to **Response Available**.
-- To start from a ready-made response, pick one under **Response library**. Those for the conversation's issue categories come first. Then change it as needed. This doesn't change the library.
-- **A response can't be changed or sent back once it is added**, so check it first. If you notice a mistake before it is delivered, use **More > Add Notes** to tell your colleagues what to say to the person instead.
+**To add the response** to a conversation in Pending Response, click **Add Response**. Type it in the **Urdu** tab, the **English** tab or both, or click **Transcribe** to say it, as when [logging a letter](#4-logging-a-letter). There, you start from what is already in both tabs, and **Save** replaces it. You can format it with the buttons above the text. If you fill both tabs, the conversation shows the Urdu text, then a line, then the English text. Then choose whether a followup is required (see [Following up](#9-following-up)). The conversation moves to **Response Available**.
+- To start from a ready-made response, pick one under **Response library**. Those for the conversation's issue categories come first. It fills both tabs. Then change them as needed, or empty the tab of a language you don't want to send. This doesn't change the library.
+
+**To give the person a Pegham token** with the response, tick **Assign a Pegham token**. When you save, a number such as 2027-01-0001 is made and added to the end of the response, in each language you filled in: "Your Pegham token is 2027-01-0001." The token is then pending, and is shown on the right of the conversation, under **Tokens**.
+- You can also do this later with **More > Edit Response**, until the response is delivered.
+- A conversation can have only one pending token. You can give another with a later response, once the first is closed or cancelled.
+
+**To close or cancel a token**, which needs the **Manage Pegham Tokens** permission, click **Pegham Tokens** in the menu. Type the token in the **search box**, which adds the dashes for you. The list changes as you type. Untick **Show Pending** or **Show Closed and Cancelled** to leave those out. On a pending token, click the check mark to **close** it or the cross to **cancel** it. The same two buttons are in the conversation, next to a pending token under **Tokens**.
+- This can't be undone. Who did it and when is shown in the list, and is added to the conversation.
+- The conversation itself stays as it is. You can close a token after its conversation was closed.
+- Cancelling a token doesn't take its number out of the response. If the response hasn't been delivered yet, remove it with **More > Edit Response**.
+
+**To correct a response** that hasn't been delivered yet, open the conversation and click **More > Edit Response**. Change the text or whether a followup is required, and click **Save**. Anyone who can respond can do this. The conversation shows who changed it, and the earlier response stays visible in grey, marked as replaced.
+- **Once the response is delivered it can't be changed.** It also can't be taken back to Pending Response, so check it first.
+- If you are about to tell the person a response and someone changes it, **Response Delivered** is refused. Read the new response, and tell the person that one.
 
 **To deliver it**, tell the person, then click **Response Delivered**. Before you confirm, it says what happens next:
 - The conversation is closed, or
@@ -194,7 +207,7 @@ If you can't get the answers, click **More > Send Back** and give the reason.
 
 Use this when someone should check with the person some time after they got the response.
 
-**To require a followup**, choose **Followup required** when you add the response, and how many days, weeks or months after the delivery it should be. This can't be changed after the response is added.
+**To require a followup**, choose **Followup required** when you add the response, and how many days, weeks or months after the delivery it should be. You can change this with **More > Edit Response** until the response is delivered.
 
 When the response is delivered, the conversation goes to **Pending Followup** with the date. **Conversations > Pending Followup** lists the earliest date first and marks those that are **Overdue**. Nobody is alerted on the date, so check it every day.
 
@@ -210,7 +223,7 @@ A conversation closes by itself when the response is delivered and no followup i
 
 ## 11. Adding notes
 
-To write something down for your colleagues, click **More > Add Notes**, type it and click **Save**. The state stays the same. Notes can't be changed afterwards.
+To write something down for your colleagues, click **More > Add Notes**, type it in the **Urdu** tab, the **English** tab or both, and click **Save**. You can also click **Transcribe** to say it, and format the text, as when [adding a response](#7-responding). If you fill both tabs, the conversation shows the Urdu text, then a line, then the English text. The notes and reasons you can give with other actions work the same way. The state stays the same. Notes can't be changed afterwards.
 
 You can add them in any state but **Closed**. For something the person said, [log the call](#3-logging-a-call) or use **Caller Followed Up** instead.
 
@@ -230,7 +243,7 @@ It looks up the answer and shows it with tables or links to conversations where 
 
 - **It can make mistakes.** Check important answers in the conversations.
 - **It can only read.** It can't log, change, close or send anything. It can suggest wording for a response, which you then check and add yourself.
-- It sees only what your own permissions allow. It never sees phone numbers or CNICs, unless someone wrote one in a message, and it can't read files or say which colleague did something.
+- It sees only what your own permissions allow. It never sees phone numbers or CNICs, unless someone wrote one in a message, and it can't say which colleague did something.
 - To answer, it sends what it looked up, including names and what people wrote, to an outside AI service.
 - Your chats are private, and are deleted 90 days after the last message.
 
@@ -294,8 +307,9 @@ These are ready-made responses that agents can start from in **Add Response**.
 
 1. Click **New Response** and enter a **Name**, which is what agents look for. They can also search for words in the text.
 2. Choose an **Issue Category** to offer the response only for conversations about it. Leave it empty to offer it for all.
-3. Type the response. The buttons above the box add bold, lists, links and tables.
-4. Click **Save**.
+3. Type the response in the **Urdu** and **English** tabs, or click **Transcribe** to say it. It works as when [logging a letter](#4-logging-a-letter). You can leave either one empty.
+4. Check the text, and format it if needed. The buttons above the box add bold, lists, links and tables. What you dictate has no formatting of its own, not even new paragraphs.
+5. Click **Save**.
 
 Click a response's name to change it. To stop offering it, make it inactive or delete it. Responses already given never change.
 
@@ -305,10 +319,12 @@ Click a response's name to change it. To stop offering it, make it inactive or d
 |---|---|
 | **View Conversations** | Reading all conversations and people's details, in every state |
 | **Correspond with Callers** | Log calls and add new people, record how people are related, record that a caller followed up, fill in requested questionnaires or send them back, deliver responses, close conversations, add notes and edit people |
-| **Log Letters** | Start conversations from letters or add them as notes, add and delete their files, add new people and edit people |
-| **Respond to Conversations** | Add responses, request more information first, close conversations, add notes and edit people |
+| **Log Letters** | Start conversations from letters or add them as notes, add new people and edit people |
+| **Respond to Conversations** | Add responses and edit them until they are delivered, give Pegham tokens with them, request more information first, close conversations, add notes and edit people |
 | **Follow Up** | Record followups on responses that were delivered, which sets when to follow up again or closes the conversation, add notes and edit people |
-| **Use AI Assistant** | Asking the AI Assistant, which sees only what the person's other permissions allow |
+| **View Pegham Tokens** | Seeing and searching the Pegham tokens |
+| **Manage Pegham Tokens** | All of that, and closing and cancelling them |
+| **Use AI Assistant** | Asking the AI Assistant, which sees only what the person's other permissions allow, and translating in the **Transcribe** panel |
 | **View Setup Data** | Seeing the issue categories, questionnaires and response library |
 | **Manage Setup Data** | All of that, and adding, changing and deleting them |
 | **View Permissions** | Seeing who has which permission, and the user groups |
@@ -324,7 +340,7 @@ You only see the buttons and menu items you have the permission for, so yours ma
 
 **I can read conversations but not add to them.** Logging, responding and following up each need a permission. See [Who can do what](#15-who-can-do-what), and ask whoever manages them for the ones you need.
 
-**Dictation doesn't start.** Check that a microphone is connected and that the browser is allowed to use it for this site. If it still doesn't work, type the letter and tell whoever looks after the system.
+**Dictation doesn't start.** Check that a microphone is connected, that the browser is allowed to use it for this site, and that the browser is up to date. If it still doesn't work, type the letter and tell whoever looks after the system.
 
 **It says this was changed by someone else.** Someone added to it while you had it open. Read what is new, then try again.
 

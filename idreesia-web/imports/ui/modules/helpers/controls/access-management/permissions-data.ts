@@ -565,6 +565,16 @@ export const SecurityPermissionsData: PermissionNode = {
       ],
     },
     {
+      title: 'AI Assistant',
+      key: 'module-security-ai',
+      children: [
+        {
+          title: 'Use AI Assistant',
+          key: PermissionConstants.SECURITY_USE_AI_ASSISTANT,
+        },
+      ],
+    },
+    {
       title: 'Setup',
       key: 'module-security-setup',
       children: [
@@ -622,6 +632,20 @@ export const CorrespondencePermissionsData: PermissionNode = {
         {
           title: 'Follow Up',
           key: PermissionConstants.CORRESPONDENCE_FOLLOW_UP,
+        },
+      ],
+    },
+    {
+      title: 'Pegham Tokens',
+      key: 'module-correspondence-pegham-tokens',
+      children: [
+        {
+          title: 'View Pegham Tokens',
+          key: PermissionConstants.CORRESPONDENCE_VIEW_PEGHAM_TOKENS,
+        },
+        {
+          title: 'Manage Pegham Tokens',
+          key: PermissionConstants.CORRESPONDENCE_MANAGE_PEGHAM_TOKENS,
         },
       ],
     },

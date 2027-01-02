@@ -58,12 +58,14 @@ export const ConversationActionType = {
   INFORMATION_PROVIDED: 'information-provided',
   INFORMATION_NOT_PROVIDED: 'information-not-provided',
   RESPONSE_ADDED: 'response-added',
+  // Until it is delivered. Has the whole response as it is from then on.
+  RESPONSE_CHANGED: 'response-changed',
   RESPONSE_DELIVERED: 'response-delivered',
   // Our own follow-up, after the response was delivered.
   FOLLOW_UP_DONE: 'follow-up-done',
-  // Files kept with a letter, such as a scan of it.
-  FILE_ADDED: 'file-added',
-  FILE_DELETED: 'file-deleted',
+  // Of a Pegham token. Also possible once the conversation is closed.
+  TOKEN_CLOSED: 'token-closed',
+  TOKEN_CANCELLED: 'token-cancelled',
 } as const;
 export type ConversationActionTypeValue =
   (typeof ConversationActionType)[keyof typeof ConversationActionType];
@@ -80,6 +82,15 @@ export type ConversationActorTypeValue =
 export const ConversationSource = { CALL: 'call', LETTER: 'letter' } as const;
 export type ConversationSourceValue =
   (typeof ConversationSource)[keyof typeof ConversationSource];
+
+/** Of a Pegham token, a number given to a person with a response. */
+export const PeghamTokenStatus = {
+  PENDING: 'pending',
+  CLOSED: 'closed',
+  CANCELLED: 'cancelled',
+} as const;
+export type PeghamTokenStatusValue = (typeof PeghamTokenStatus)[keyof typeof PeghamTokenStatus];
+export const PEGHAM_TOKEN_STATUSES = Object.values(PeghamTokenStatus);
 
 /** How many issue categories one conversation can have. */
 export const MAX_CONVERSATION_CATEGORIES = 10;
@@ -142,44 +153,6 @@ export const invertRelationship = (relationship: PersonRelationshipValue) =>
   INVERSES[relationship] ?? relationship;
 
 // ---------------------------------------------------------------------------
-// Files
-// ---------------------------------------------------------------------------
-
-export const CorrespondenceFileStatus = {
-  // The upload URL was handed out; the file may not be stored yet.
-  PENDING: 'pending',
-  READY: 'ready',
-} as const;
-
-export const MAX_CORRESPONDENCE_FILE_SIZE = 25 * 1024 * 1024;
-/** Scans, photos and documents. Not image/*: an SVG can contain scripts. */
-export const ALLOWED_CORRESPONDENCE_FILE_TYPES = [
-  'application/pdf',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/gif',
-  'image/tiff',
-  'image/heic',
-  'image/heif',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-];
-export const CORRESPONDENCE_FILE_UPLOAD_URL_EXPIRY_SECONDS = 15 * 60;
-export const CORRESPONDENCE_FILE_DOWNLOAD_URL_EXPIRY_SECONDS = 5 * 60;
-
-/** Why a file can't be added, if it can't. */
-export function correspondenceFileProblem(mimeType: string, size: number): string | null {
-  if (!ALLOWED_CORRESPONDENCE_FILE_TYPES.includes(mimeType)) {
-    return 'Only PDF, image and Word files can be added.';
-  }
-  if (!Number.isSafeInteger(size) || size <= 0) return 'The file is empty.';
-  return size > MAX_CORRESPONDENCE_FILE_SIZE
-    ? `Files can be at most ${MAX_CORRESPONDENCE_FILE_SIZE / (1024 * 1024)} MB.`
-    : null;
-}
-
-// ---------------------------------------------------------------------------
 // Permissions
 // ---------------------------------------------------------------------------
 
@@ -222,19 +195,35 @@ export const CorrespondencePermissionCatalog: CorrespondencePermissionGroup[] = 
         key: Permissions.CORRESPONDENCE_TRANSCRIBE_LETTERS,
         name: 'Log Letters',
         description:
-          'Start conversations from letters or add them as notes, add and delete their files, add new people and edit people',
+          'Start conversations from letters or add them as notes, add new people and edit people',
       },
       {
         key: Permissions.CORRESPONDENCE_RESPOND_TO_CONVERSATIONS,
         name: 'Respond to Conversations',
         description:
-          'Add responses, request more information first, close conversations, add notes and edit people',
+          'Add responses and edit them until they are delivered, give Pegham tokens with them, request more information first, close conversations, add notes and edit people',
       },
       {
         key: Permissions.CORRESPONDENCE_FOLLOW_UP,
         name: 'Follow Up',
         description:
           'Record followups on responses that were delivered, which sets another date or closes the conversation, add notes and edit people',
+      },
+    ],
+  },
+  {
+    featureKey: 'pegham-tokens',
+    featureName: 'Pegham Tokens',
+    permissions: [
+      {
+        key: Permissions.CORRESPONDENCE_VIEW_PEGHAM_TOKENS,
+        name: 'View Pegham Tokens',
+        description: 'See and search the Pegham tokens, with their conversation number and person',
+      },
+      {
+        key: Permissions.CORRESPONDENCE_MANAGE_PEGHAM_TOKENS,
+        name: 'Manage Pegham Tokens',
+        description: 'Everything in View Pegham Tokens, plus close and cancel them',
       },
     ],
   },
@@ -246,7 +235,7 @@ export const CorrespondencePermissionCatalog: CorrespondencePermissionGroup[] = 
         key: Permissions.CORRESPONDENCE_USE_AI_ASSISTANT,
         name: 'Use AI Assistant',
         description:
-          "Ask the AI assistant questions about the correspondence. It only sees the data the user's other permissions allow, without phone numbers and CNICs",
+          "Ask the AI assistant questions about the correspondence. It only sees the data the user's other permissions allow, without phone numbers and CNICs. Also translate text in the Transcribe tool",
       },
     ],
   },

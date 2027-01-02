@@ -19,7 +19,6 @@
     "@aws-sdk/client-s3": "3.1145.0",
     "@aws-sdk/s3-request-presigner": "3.1145.0",
     "@babel/runtime": "^7",
-    "@elevenlabs/client": "^1.45.0",
     "@mdxeditor/editor": "^4.6.3",
     "@newrelic/browser-agent": "^1.324.1",
     "@rc-component/pagination": "~1.4.0",

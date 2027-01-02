@@ -21,19 +21,25 @@ One matter a person called or wrote about.
 - stateSince: when it got into that state, so how long it has waited. startedAt. lastActivityAt. closedAt: only when closed.
 - callerFollowedUpAt: set when the person got in touch again while it waits in the current state.
 - followUpAfter: { count, unit: day | week | month }: a followup is required that long after the response is delivered; only until it is delivered. followUpDate: only in pending-followup; overdue when it is before now.
-- informationRequest: { questionnaires: [{ _id, name }], note }: only in information-requested.`,
+- informationRequest: { questionnaires: [{ _id, name }], urduNote, englishNote }: only in information-requested.`,
 
   'correspondence-entries': `## correspondence-entries
 Everything in a conversation, in order. Sort by sequence.
 - conversationId → correspondence-conversations._id, sequence (1, 2, …), createdAt.
 - kind: message | action. actorType: user | system.
-- Messages are what the person said: text (Markdown, Urdu or English), messageDate, direction (received). When it holds the answers to a questionnaire: details.questionnaireName, details.questionnaireType (profile | issue), details.aboutPersonName (only if about the person who reported it), details.answeredAt (only if earlier answers were used again).
-- Actions have actionType: started | closed | caller-followed-up | notes-added | information-requested | information-provided | information-not-provided | response-added | response-delivered | follow-up-done | file-added | file-deleted.
-  - text: the response (Markdown), only for response-added. note: notes for the team, or what was said in a call or letter that was added as a note.
+- Messages are what the person said: text (answers; Markdown, Urdu or English), or urduText and englishText (a letter or what a caller said, in each language, one or both), messageDate, direction (received). When it holds the answers to a questionnaire: details.questionnaireName, details.questionnaireType (profile | issue), details.aboutPersonName (only if about the person who reported it), details.answeredAt (only if earlier answers were used again).
+- Actions have actionType: started | closed | caller-followed-up | notes-added | information-requested | information-provided | information-not-provided | response-added | response-changed | response-delivered | follow-up-done | token-closed | token-cancelled.
+  - urduText and englishText: the response in each language (Markdown), one or both, on actions only for response-added and response-changed. The latest of those is the response; earlier ones were replaced before it was delivered. urduNote and englishNote (Markdown, one or both): notes for the team, or what was said in a call or letter that was added as a note.
   - details.fromState and details.toState: when the action changed the state. Use them to work out how long steps took.
-  - details.source on started: letter; missing means a call. On notes-added: call | letter (with details.personReportingName), missing for the team's own notes.
-  - details.categoryNames on started. details.questionnaireNames on the information- actions. details.followUpDate, details.followUpAfter where one was set.
+  - details.source on started, and on the message with the letter's text: letter; missing means a call. On notes-added: call | letter (with details.personReportingName), missing for the team's own notes.
+  - details.categoryNames on started. details.questionnaireNames on the information- actions. details.followUpDate, details.followUpAfter where one was set. details.tokenNumber: the Pegham token, on token-closed and token-cancelled, and on the response it was given with.
 - Texts can be long: return them only for the conversations you need to read, not for counting.`,
+
+  'correspondence-pegham-tokens': `## correspondence-pegham-tokens
+Pegham tokens: numbers given to people with a response. A conversation has at most one pending.
+- tokenNumber: "<year>-<month>-<number>", e.g. "2027-01-0001", how users refer to it.
+- conversationId → correspondence-conversations._id. personId → correspondence-people._id: the person with the issue.
+- status: pending | closed | cancelled, apart from the state of the conversation. createdAt: when it was given. endedAt: when it was closed or cancelled. endedBy: the id of a member of staff.`,
 
   'correspondence-people': `## correspondence-people
 Everyone who got in touch or had an issue. Not the karkuns or employees of other modules.
@@ -50,10 +56,6 @@ Each time a questionnaire was answered about a person. The latest has the greate
 - personId → correspondence-people._id (who the answers are about), questionnaireId, questionnaireName, conversationId, answeredAt.
 - text: the questions and answers in Markdown; read this. answers: [{ questionId, type, value }], where value can be the id of an option.`,
 
-  'correspondence-files': `## correspondence-files
-Files kept with a conversation that has a letter, such as a scan. What is in them can't be read.
-- conversationId, fileName, mimeType, size (bytes), createdAt.`,
-
   'correspondence-issue-categories': `## correspondence-issue-categories
 - name, description, isActive (an inactive one can't be picked for new conversations).
 - questionnaireIds: the issue questionnaires asked for it, in order. ownIssueProfileId, personWithIssueProfileId, personReportingProfileId: the profile questionnaires asked (→ correspondence-questionnaires._id).`,
@@ -64,7 +66,7 @@ Files kept with a conversation that has a letter, such as a scan. What is in the
 
   'correspondence-library-responses': `## correspondence-library-responses
 Ready-made responses to start from when responding.
-- name, text (Markdown), issueCategoryId → correspondence-issue-categories._id (missing = for every category), isActive.`,
+- name, urduText and englishText (the same response in each language, Markdown; either can be empty), issueCategoryId → correspondence-issue-categories._id (missing = for every category), isActive.`,
 };
 
 /** The dictionary for one user's prompt. */

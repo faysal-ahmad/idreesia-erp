@@ -16,6 +16,7 @@ const SubModuleNames = {
   securityServerProfiles: 'Security Server Profiles',
   securityServerAlerts: 'Security Server Alerts',
   securityServerUsage: 'Security Server Usage',
+  aiAssistant: 'AI Assistant',
   auditLogs: 'Audit Logs',
   permissions: 'Permissions',
   securityBooths: 'Security Booths',

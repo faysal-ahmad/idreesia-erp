@@ -1,9 +1,9 @@
 import {
   CorrespondencePeople,
   CorrespondenceEntries,
-  CorrespondenceFiles,
   CorrespondenceFilledQuestionnaires,
   CorrespondenceConversations,
+  CorrespondencePeghamTokens,
   CorrespondenceRelationships,
 } from 'meteor/idreesia-common/server/collections/correspondence';
 
@@ -37,7 +37,11 @@ export async function createCorrespondenceIndexes() {
     { conversationId: 1, sequence: 1 },
     { unique: true }
   );
-  await CorrespondenceFiles.rawCollection().createIndex({ conversationId: 1, createdAt: 1 });
+  const tokens = CorrespondencePeghamTokens.rawCollection();
+  await tokens.createIndex({ tokenNumber: 1 }, { unique: true });
+  await tokens.createIndex({ conversationId: 1 });
+  await tokens.createIndex({ personId: 1, createdAt: -1 });
+  await tokens.createIndex({ status: 1, createdAt: -1 });
 }
 
 let indexesReady: Promise<void> | null = null;

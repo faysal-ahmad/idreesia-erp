@@ -10,16 +10,21 @@ import {
 } from 'meteor/idreesia-common/constants/correspondence';
 import type { CorrespondenceConversationTimelineQuery } from 'meteor/idreesia-common/types/client-operations';
 
-import MarkdownText from '../common/markdown-text';
+import { hasText, noteTexts, responseTexts } from '../common/language-texts';
+import { MessageView, NoteView, ResponseView } from '../common/language-view';
 import {
   durationText,
   formatDate,
   formatDateTime,
   formatTime,
   MessageText,
-  PlainText,
   stateName,
 } from './display';
+
+const RESPONSES: string[] = [
+  ConversationActionType.RESPONSE_ADDED,
+  ConversationActionType.RESPONSE_CHANGED,
+];
 
 export type TimelineEntry = NonNullable<
   CorrespondenceConversationTimelineQuery['correspondenceConversationTimeline']
@@ -29,6 +34,10 @@ export type TimelineEntry = NonNullable<
 export const isProfile = (entry: TimelineEntry) =>
   entry.questionnaireType === QuestionnaireType.PROFILE;
 
+/** The latest response, if there is one: a changed one replaces the one before. */
+export const latestResponse = (entries: TimelineEntry[]) =>
+  entries.filter(entry => RESPONSES.includes(entry.actionType ?? '')).at(-1);
+
 // Up to this long after it was received or sent, a message was simply recorded
 // at the time, so only one time is shown.
 const RECORDED_LATE_MS = 10 * 60 * 1000;
@@ -37,6 +46,15 @@ const actorName = (entry: TimelineEntry) =>
   entry.actorType === ConversationActorType.SYSTEM
     ? 'The system'
     : (entry.createdByName ?? 'Someone');
+
+/** What the response came with besides its text. */
+const responseExtras = ({ followUpAfter, tokenNumber }: TimelineEntry) =>
+  [
+    tokenNumber ? `, with the Pegham token ${tokenNumber}` : '',
+    followUpAfter
+      ? `, with a followup ${durationText(followUpAfter)} after it is delivered`
+      : '',
+  ].join('');
 
 const describeAction = (entry: TimelineEntry) => {
   const who = actorName(entry);
@@ -64,17 +82,17 @@ const describeAction = (entry: TimelineEntry) => {
     case ConversationActionType.INFORMATION_NOT_PROVIDED:
       return `${who} sent this back without ${questionnaires}`;
     case ConversationActionType.RESPONSE_ADDED:
-      return entry.followUpAfter
-        ? `${who} added the response, with a followup ${durationText(entry.followUpAfter)} after it is delivered`
-        : `${who} added the response`;
+      return `${who} added the response${responseExtras(entry)}`;
+    case ConversationActionType.RESPONSE_CHANGED:
+      return `${who} changed the response${responseExtras(entry)}${entry.followUpAfter ? '' : ', without a followup'}`;
     case ConversationActionType.RESPONSE_DELIVERED:
       return `${who} delivered the response`;
     case ConversationActionType.FOLLOW_UP_DONE:
       return `${who} followed up`;
-    case ConversationActionType.FILE_ADDED:
-      return `${who} added the file ${entry.fileName}`;
-    case ConversationActionType.FILE_DELETED:
-      return `${who} deleted the file ${entry.fileName}`;
+    case ConversationActionType.TOKEN_CLOSED:
+      return `${who} closed the Pegham token ${entry.tokenNumber}`;
+    case ConversationActionType.TOKEN_CANCELLED:
+      return `${who} cancelled the Pegham token ${entry.tokenNumber}`;
     default:
       return `${who}: ${entry.actionType}`;
   }
@@ -91,18 +109,31 @@ const describeOutcome = (entry: TimelineEntry) => {
     : '';
 };
 
-const Action = ({ entry }: { entry: TimelineEntry }) => (
+/** Whether the response of an entry was changed afterwards, before it was delivered. */
+const isReplaced = (entries: TimelineEntry[], index: number) =>
+  RESPONSES.includes(entries[index].actionType ?? '') &&
+  entries.slice(index + 1).find(entry => RESPONSES.includes(entry.actionType ?? ''))
+    ?.actionType === ConversationActionType.RESPONSE_CHANGED;
+
+const Action = ({ entry, replaced }: { entry: TimelineEntry; replaced: boolean }) => (
   <div className="correspondence-action">
     <div>
       {describeAction(entry)}
       {describeOutcome(entry)} · {formatTime(entry.createdAt)}
     </div>
-    {entry.text ? (
-      <div className="correspondence-response">
-        <MarkdownText text={entry.text} />
+    {hasText(responseTexts(entry)) ? (
+      <div
+        className={`correspondence-response ${replaced ? 'correspondence-response-replaced' : ''}`}
+      >
+        {replaced ? <div className="correspondence-meta">Replaced by the one below</div> : null}
+        <ResponseView response={entry} />
       </div>
     ) : null}
-    {entry.note ? <PlainText text={entry.note} className="correspondence-note" /> : null}
+    {hasText(noteTexts(entry)) ? (
+      <div className="correspondence-note">
+        <NoteView note={entry} />
+      </div>
+    ) : null}
   </div>
 );
 
@@ -122,7 +153,7 @@ const Message = ({ entry }: { entry: TimelineEntry }) => {
             {entry.answeredAt ? ` · Answered on ${formatDate(entry.answeredAt)}` : ''}
           </div>
         ) : null}
-        {entry.text ? <MessageText text={entry.text} /> : null}
+        {entry.text ? <MessageText text={entry.text} /> : <MessageView message={entry} />}
         <div className="correspondence-message-meta">
           {recordedLate
             ? `${verb} ${formatDateTime(entry.messageDate)} · recorded by ${actorName(entry)}, ${formatDateTime(entry.createdAt)}`
@@ -145,7 +176,7 @@ const Timeline = ({ entries }: { entries: TimelineEntry[] }) => (
           {entry.kind === ConversationEntryKind.MESSAGE ? (
             <Message entry={entry} />
           ) : (
-            <Action entry={entry} />
+            <Action entry={entry} replaced={isReplaced(entries, index)} />
           )}
         </React.Fragment>
       );

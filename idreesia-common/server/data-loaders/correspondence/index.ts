@@ -6,6 +6,7 @@ import {
   CorrespondenceConversations,
   CorrespondencePeople,
   CorrespondenceIssueCategories,
+  type CorrespondenceConversationDocument,
   type CorrespondencePersonDocument,
   type CorrespondenceIssueCategoryDocument,
 } from 'meteor/idreesia-common/server/collections/correspondence';
@@ -18,6 +19,11 @@ const inOrder = <T extends { _id?: string }>(ids: readonly string[], docs: T[]) 
 export const correspondencePeopleDataLoader = () =>
   new DataLoader<string, CorrespondencePersonDocument | undefined>(async ids =>
     inOrder(ids, await CorrespondencePeople.find({ _id: { $in: [...ids] } }).fetchAsync())
+  );
+
+export const correspondenceConversationsDataLoader = () =>
+  new DataLoader<string, CorrespondenceConversationDocument | undefined>(async ids =>
+    inOrder(ids, await CorrespondenceConversations.find({ _id: { $in: [...ids] } }).fetchAsync())
   );
 
 /** How many conversations each person has, about their issues or reported by them. */

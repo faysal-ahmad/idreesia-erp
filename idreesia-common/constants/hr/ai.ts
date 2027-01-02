@@ -6,6 +6,7 @@ export const HrAiFeature = {
   DRAFTING: 'drafting',
   QUERIES: 'queries',
   SOP_RULES: 'sop-rules',
+  TRANSLATION: 'translation',
 } as const;
 export type HrAiFeatureValue = (typeof HrAiFeature)[keyof typeof HrAiFeature];
 export const HR_AI_FEATURES = Object.values(HrAiFeature);
@@ -15,6 +16,7 @@ export const HrAiFeatureNames: Record<HrAiFeatureValue, string> = {
   drafting: 'Drafting (SOPs)',
   queries: 'Data queries',
   'sop-rules': 'SOP compliance rules',
+  translation: 'Translation',
 };
 
 /** Events streamed by the chat endpoint (POST /api/hr-ai/chat), one JSON object per SSE message. */

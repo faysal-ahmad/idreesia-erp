@@ -54,7 +54,7 @@ const call = async (
 ) => {
   const caller = personId ?? (await person());
   return logCall(
-    { personWithIssueId: caller, personReportingId: caller, issueCategoryIds, text },
+    { personWithIssueId: caller, personReportingId: caller, issueCategoryIds, englishText: text },
     ali
   );
 };
@@ -111,7 +111,7 @@ describe('logging a call', () => {
     expect(conversation.conversationNumber).toMatch(/^COR-\d{4}-0001$/);
     expect(await getTimeline(conversation._id)).toMatchObject([
       { actionType: 'started', categoryNames: ['Complaints', 'Donations'] },
-      { direction: 'received', text: 'Salam' },
+      { direction: 'received', englishText: 'Salam' },
     ]);
   });
 
@@ -153,7 +153,7 @@ describe('the questionnaires of a call', () => {
   let theft: string;
   const log = async (
     questionnaires: FilledQuestionnaireInput[],
-    { personId, text }: { personId?: string; text?: string } = {}
+    { personId, englishText }: { personId?: string; englishText?: string } = {}
   ) => {
     const caller = personId ?? (await person());
     return logCall(
@@ -162,7 +162,7 @@ describe('the questionnaires of a call', () => {
         personReportingId: caller,
         issueCategoryIds: [donations],
         questionnaires,
-        text,
+        englishText,
       },
       ali
     );
@@ -177,12 +177,12 @@ describe('the questionnaires of a call', () => {
   it('are a message each, and kept with the person', async () => {
     const { _id, conversationNumber } = await log(
       [filledIn(card, 'Gold'), filledIn(theft, 'Yes'), { questionnaireId: `${card}x`, text: ' ' }],
-      { text: 'Hurry' }
+      { englishText: 'Hurry' }
     );
     expect((await getTimeline(_id)).slice(1)).toMatchObject([
       { direction: 'received', questionnaireName: 'Card', text: 'Question?\nGold' },
       { direction: 'received', questionnaireName: 'Theft' },
-      { direction: 'received', text: 'Hurry' },
+      { direction: 'received', englishText: 'Hurry' },
     ]);
     const kept = await history();
     expect(kept).toHaveLength(2);
@@ -248,7 +248,7 @@ describe("a call on someone's behalf", () => {
         personReportingId: bilal,
         issueCategoryIds: [donations],
         questionnaires,
-        text: 'For my mother',
+        englishText: 'For my mother',
       },
       ali
     );
@@ -315,18 +315,18 @@ describe('adding a call or a letter as a note', () => {
   it('leaves the conversation pending a response, marked for the team', async () => {
     const { _id } = await start();
     const conversation = await addContactNote(
-      { conversationId: _id, text: '  Any *news*?  ', source: 'call' },
+      { conversationId: _id, englishNote: '  Any *news*?  ', source: 'call' },
       ali
     );
     expect(conversation).toMatchObject({
       state: 'pending-response',
       callerFollowedUpAt: expect.any(Date),
     });
-    await addContactNote({ conversationId: _id, text: 'x'.repeat(10_000), source: 'letter' }, ali);
+    await addContactNote({ conversationId: _id, urduNote: 'x'.repeat(10_000), source: 'letter' }, ali);
     expect((await getTimeline(_id)).slice(2)).toMatchObject([
       {
         actionType: 'notes-added',
-        note: 'Any *news*?',
+        englishNote: 'Any *news*?',
         source: 'call',
         personReportingName: 'Bilal',
         createdByName: 'Ali',
@@ -340,7 +340,7 @@ describe('adding a call or a letter as a note', () => {
     const hamza = await person('0300 7654321', 'Hamza');
     const add = async () =>
       addContactNote(
-        { conversationId: _id, text: 'Hi', source: 'call', personReportingId: hamza },
+        { conversationId: _id, englishNote: 'Hi', source: 'call', personReportingId: hamza },
         ali
       );
     await expect(add()).rejects.toThrow(/how the two people are related/);
@@ -354,19 +354,19 @@ describe('adding a call or a letter as a note', () => {
 
   it('needs a text, and a conversation that is pending a response', async () => {
     const { _id } = await start();
-    const add = async (text = 'Hi') =>
-      addContactNote({ conversationId: _id, text, source: 'call' }, ali);
+    const add = async (englishNote = 'Hi') =>
+      addContactNote({ conversationId: _id, englishNote, source: 'call' }, ali);
     const version = async () => (await getConversation(_id)).version;
     await expect(add(' ')).rejects.toMatchObject(code('BAD_USER_INPUT'));
 
     const requested = await requestedInformation(_id);
     await expect(add()).rejects.toThrow(/while it is Information Requested/);
-    await declineInformationRequest({ conversationId: _id, requestId: requested, note: 'x' }, ali);
+    await declineInformationRequest({ conversationId: _id, requestId: requested, englishNote: 'x' }, ali);
     await add();
     await addResponse(
       {
         conversationId: _id,
-        text: 'Yes',
+        englishText: 'Yes',
         followUpAfter: { count: 1, unit: 'day' },
         version: await version(),
       },

@@ -8,6 +8,7 @@ import { Tag } from 'antd';
 import {
   ConversationState,
   ConversationStateNames,
+  PeghamTokenStatus,
   PersonRelationship,
   PersonRelationshipNames,
   type ConversationStateValue,
@@ -98,6 +99,16 @@ export const StateTag = ({ value }: { value: string }) => (
   <Tag color={STATE_COLORS[value]}>{stateName(value)}</Tag>
 );
 
+const TOKEN_STATUSES: Record<string, { label: string; color?: string }> = {
+  [PeghamTokenStatus.PENDING]: { label: 'Pending', color: 'blue' },
+  [PeghamTokenStatus.CLOSED]: { label: 'Closed', color: 'green' },
+  [PeghamTokenStatus.CANCELLED]: { label: 'Cancelled' },
+};
+
+export const PeghamTokenStatusTag = ({ value }: { value: string }) => (
+  <Tag color={TOKEN_STATUSES[value]?.color}>{TOKEN_STATUSES[value]?.label ?? value}</Tag>
+);
+
 export const CallerFollowedUpTag = ({ at }: { at?: string | null }) =>
   at ? (
     <Tag color="gold" title={formatDateTime(at)}>
@@ -123,12 +134,6 @@ const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 /** For text that may be Urdu: adds the Nastaliq font when it is. Use with dir="auto". */
 export const scriptClass = (text?: string | null) =>
   text && ARABIC_SCRIPT.test(text) ? 'correspondence-urdu' : '';
-
-/** Whether it is mainly Urdu, going by its first letter. */
-export const startsInUrdu = (text?: string | null) => {
-  const firstLetter = text?.match(/[A-Za-z\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/);
-  return !!firstLetter && ARABIC_SCRIPT.test(firstLetter[0]);
-};
 
 /** Text as it was typed. Each line gets the direction and font of its own language. */
 export const PlainText = ({ text, className = '' }: { text: string; className?: string }) => (

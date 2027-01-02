@@ -45,7 +45,8 @@ export const CORRESPONDENCE_LIBRARY_RESPONSE: TypedDocumentNode<
         name
       }
       isActive
-      text
+      urduText
+      englishText
       createdAt
       createdBy
       updatedAt
@@ -60,13 +61,15 @@ export const CREATE_CORRESPONDENCE_LIBRARY_RESPONSE: TypedDocumentNode<
 > = gql`
   mutation createCorrespondenceLibraryResponse(
     $name: String!
-    $text: String!
+    $urduText: String
+    $englishText: String
     $issueCategoryId: String
     $isActive: Boolean!
   ) {
     createCorrespondenceLibraryResponse(
       name: $name
-      text: $text
+      urduText: $urduText
+      englishText: $englishText
       issueCategoryId: $issueCategoryId
       isActive: $isActive
     ) {
@@ -82,14 +85,16 @@ export const UPDATE_CORRESPONDENCE_LIBRARY_RESPONSE: TypedDocumentNode<
   mutation updateCorrespondenceLibraryResponse(
     $_id: String!
     $name: String!
-    $text: String!
+    $urduText: String
+    $englishText: String
     $issueCategoryId: String
     $isActive: Boolean!
   ) {
     updateCorrespondenceLibraryResponse(
       _id: $_id
       name: $name
-      text: $text
+      urduText: $urduText
+      englishText: $englishText
       issueCategoryId: $issueCategoryId
       isActive: $isActive
     ) {
@@ -101,7 +106,8 @@ export const UPDATE_CORRESPONDENCE_LIBRARY_RESPONSE: TypedDocumentNode<
         name
       }
       isActive
-      text
+      urduText
+      englishText
       updatedAt
       updatedBy
     }

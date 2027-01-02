@@ -128,6 +128,7 @@ const Permissions = {
   SECURITY_VIEW_QMS: 'security-view-qms',
   SECURITY_MANAGE_RISKS: 'security-manage-risks',
   SECURITY_MANAGE_INSPECTIONS: 'security-manage-inspections',
+  SECURITY_USE_AI_ASSISTANT: 'security-use-ai-assistant',
 
   // ****************************************************************************************
   // Correspondence Module
@@ -137,6 +138,8 @@ const Permissions = {
   CORRESPONDENCE_TRANSCRIBE_LETTERS: 'correspondence-transcribe-letters',
   CORRESPONDENCE_RESPOND_TO_CONVERSATIONS: 'correspondence-respond-to-conversations',
   CORRESPONDENCE_FOLLOW_UP: 'correspondence-follow-up',
+  CORRESPONDENCE_VIEW_PEGHAM_TOKENS: 'correspondence-view-pegham-tokens',
+  CORRESPONDENCE_MANAGE_PEGHAM_TOKENS: 'correspondence-manage-pegham-tokens',
   CORRESPONDENCE_USE_AI_ASSISTANT: 'correspondence-use-ai-assistant',
   CORRESPONDENCE_VIEW_SETUP_DATA: 'correspondence-view-setup-data',
   CORRESPONDENCE_MANAGE_SETUP_DATA: 'correspondence-manage-setup-data',

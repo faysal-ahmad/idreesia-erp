@@ -22,6 +22,7 @@ import {
   requireState,
   type Conversation,
   type ConversationActionInput,
+  type NoteInput,
 } from './conversations';
 
 /*
@@ -37,8 +38,8 @@ export async function requestInformation(
   {
     conversationId,
     questionnaireIds,
-    note,
     version,
+    ...note
   }: ConversationActionInput & { questionnaireIds: string[] },
   user: ActingUser
 ) {
@@ -59,17 +60,16 @@ export async function requestInformation(
       }
       return questionnaire;
     });
-    const withNote = cleanedNote ? { note: cleanedNote } : {};
     await moveToState(
       conversation,
       ConversationState.INFORMATION_REQUESTED,
       {
         actionType: ConversationActionType.INFORMATION_REQUESTED,
-        ...withNote,
+        ...cleanedNote,
         details: { questionnaireNames: questionnaires.map(questionnaire => questionnaire.name) },
       },
       { type: 'user', user },
-      { informationRequest: { _id: Random.id(), questionnaires, ...withNote } }
+      { informationRequest: { _id: Random.id(), questionnaires, ...cleanedNote } }
     );
     return getConversation(conversationId);
   });
@@ -133,7 +133,7 @@ export async function provideInformation(
 
 /** Ends the request without the answers, saying why. */
 export async function declineInformationRequest(
-  { conversationId, requestId, note }: { conversationId: string; requestId: string; note: string },
+  { conversationId, requestId, ...note }: NoteInput & { conversationId: string; requestId: string },
   user: ActingUser
 ) {
   const reason = requireNote(note, 'Enter why it is sent back without answers.');
@@ -145,7 +145,7 @@ export async function declineInformationRequest(
       ConversationState.PENDING_RESPONSE,
       {
         actionType: ConversationActionType.INFORMATION_NOT_PROVIDED,
-        note: reason,
+        ...reason,
         details: { questionnaireNames: questionnaires.map(questionnaire => questionnaire.name) },
       },
       { type: 'user', user }

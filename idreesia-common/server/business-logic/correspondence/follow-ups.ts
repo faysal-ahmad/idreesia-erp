@@ -57,9 +57,9 @@ export function cleanFollowUpAfter({ count, unit }: FollowUpAfterInput) {
 export async function completeFollowUp(
   {
     conversationId,
-    note,
     followUpAfter,
     version,
+    ...note
   }: ConversationActionInput & { followUpAfter?: FollowUpAfterInput | null },
   user: ActingUser
 ) {
@@ -74,7 +74,7 @@ export async function completeFollowUp(
       followUpDate ? ConversationState.PENDING_FOLLOWUP : ConversationState.CLOSED,
       {
         actionType: ConversationActionType.FOLLOW_UP_DONE,
-        ...(cleanedNote ? { note: cleanedNote } : {}),
+        ...cleanedNote,
         ...(followUpDate ? { details: { followUpDate } } : {}),
       },
       { type: 'user', user },

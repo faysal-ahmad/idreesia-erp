@@ -185,12 +185,15 @@ enum Permission {
   SECURITY_VIEW_QMS
   SECURITY_MANAGE_RISKS
   SECURITY_MANAGE_INSPECTIONS
+  SECURITY_USE_AI_ASSISTANT
 
   CORRESPONDENCE_VIEW_CONVERSATIONS
   CORRESPONDENCE_CORRESPOND_WITH_CALLERS
   CORRESPONDENCE_TRANSCRIBE_LETTERS
   CORRESPONDENCE_RESPOND_TO_CONVERSATIONS
   CORRESPONDENCE_FOLLOW_UP
+  CORRESPONDENCE_VIEW_PEGHAM_TOKENS
+  CORRESPONDENCE_MANAGE_PEGHAM_TOKENS
   CORRESPONDENCE_USE_AI_ASSISTANT
   CORRESPONDENCE_VIEW_SETUP_DATA
   CORRESPONDENCE_MANAGE_SETUP_DATA
@@ -1560,6 +1563,10 @@ extend type Query {
 }
 
 extend type Mutation {
+  # The text in the target language (ur or en), from the other one. Nothing is saved.
+  translateCorrespondenceText(text: String!, targetLanguage: String!): String
+    @checkPermissions(permissions: [CORRESPONDENCE_USE_AI_ASSISTANT])
+
   deleteCorrespondenceAiChat(_id: String!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_USE_AI_ASSISTANT])
 
@@ -1577,7 +1584,8 @@ type CorrespondenceQuestionnaireNameType {
 type CorrespondenceInformationRequestType {
   _id: String!
   questionnaires: [CorrespondenceQuestionnaireNameType!]!
-  note: String
+  urduNote: String
+  englishNote: String
 }
 
 type CorrespondenceFollowUpAfterType {
@@ -1602,8 +1610,6 @@ type CorrespondenceConversationType {
   # None only if it was started from a letter.
   issueCategoryIds: [String!]!
   issueCategories: [CorrespondenceIssueCategoryType!]!
-  # It has a letter, so it can have files.
-  hasLetter: Boolean!
   # pending-response | information-requested | response-available |
   # pending-followup | closed
   state: String!
@@ -1620,6 +1626,8 @@ type CorrespondenceConversationType {
   followUpAfter: CorrespondenceFollowUpAfterType
   # Only while a followup is pending.
   followUpDate: String
+  # Those given with its responses. At most one is pending.
+  peghamTokens: [CorrespondencePeghamTokenType!]!
   # Goes up with every timeline entry. Pass it back with an action, which fails
   # if the conversation has changed since.
   version: Int!
@@ -1648,8 +1656,8 @@ type CorrespondenceEntryType {
   createdBy: String
   createdByName: String
 
-  # Messages, and the response. direction: received | sent. The text is
-  # Markdown; that of a message has only bold and italics.
+  # Messages. direction: received | sent. Answers have text, which is Markdown with only
+  # bold and italics. Letters and what a caller said have those below.
   direction: String
   text: String
   messageDate: String
@@ -1657,13 +1665,18 @@ type CorrespondenceEntryType {
   # Actions. See ConversationActionType in constants/correspondence. Names are as they
   # were at the time.
   actionType: String
-  note: String
+  # A response, a letter or the message of a caller, as Markdown. It has one of them or both.
+  urduText: String
+  englishText: String
+  # Markdown. A note has one of them or both.
+  urduNote: String
+  englishNote: String
   # When it changed the state.
   fromState: String
   toState: String
   categoryNames: [String!]
   # call | letter: what a note came in. For a conversation that was started: letter, or
-  # nothing for a call.
+  # nothing for a call. Also on the message with the letter's text.
   source: String
   # Who called or wrote, for such a note.
   personReportingId: String
@@ -1676,10 +1689,11 @@ type CorrespondenceEntryType {
   aboutPersonName: String
   # When earlier answers were used: when they were given.
   answeredAt: String
-  fileName: String
   questionnaireNames: [String!]
   followUpAfter: CorrespondenceFollowUpAfterType
   followUpDate: String
+  # The Pegham token that was given with a response, closed or cancelled.
+  tokenNumber: String
 }
 
 input CorrespondenceConversationFilter {
@@ -1751,88 +1765,49 @@ extend type Query {
 
 extend type Mutation {
   # Starts a conversation. If someone calls on another's behalf, how they are related must
-  # have been set. The text (Markdown) is needed without questionnaires.
+  # have been set. One of the texts (Markdown) is needed without questionnaires.
   # reporterQuestionnaires are about the caller, the others about the person with the issue.
-  logCorrespondenceCall(personWithIssueId: String!, personReportingId: String!, issueCategoryIds: [String!]!, questionnaires: [CorrespondenceFilledQuestionnaireInput!], reporterQuestionnaires: [CorrespondenceFilledQuestionnaireInput!], text: String): CorrespondenceConversationType
+  logCorrespondenceCall(personWithIssueId: String!, personReportingId: String!, issueCategoryIds: [String!]!, questionnaires: [CorrespondenceFilledQuestionnaireInput!], reporterQuestionnaires: [CorrespondenceFilledQuestionnaireInput!], urduText: String, englishText: String): CorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
-  # Adds a call as a note (plain text) to a conversation that is pending a response.
-  addCorrespondenceCallNote(conversationId: String!, personReportingId: String!, text: String!): Boolean
+  # Adds a call as a note (Markdown) to a conversation that is pending a response.
+  addCorrespondenceCallNote(conversationId: String!, personReportingId: String!, urduNote: String, englishNote: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
-  # Starts a conversation about the sender's own issue. The text is Markdown.
-  createCorrespondenceConversationFromLetter(personId: String!, issueCategoryIds: [String!], text: String!): CorrespondenceConversationType
+  # Starts a conversation about the sender's own issue. One of the texts (Markdown) is needed.
+  createCorrespondenceConversationFromLetter(personId: String!, issueCategoryIds: [String!], urduText: String, englishText: String): CorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
-  # Adds a letter as a note (plain text) to a conversation that is pending a response.
-  addCorrespondenceLetterNote(conversationId: String!, text: String!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
-  # Lets the browser start one dictation with ElevenLabs.
-  createCorrespondenceTranscriptionToken: String
+  # Adds a letter as a note (Markdown) to a conversation that is pending a response.
+  addCorrespondenceLetterNote(conversationId: String!, urduNote: String, englishNote: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
   # The person called again. The message (Markdown) is optional. A conversation with a
   # pending followup then waits for a response. A closed one is refused.
-  recordCorrespondenceCallerFollowUp(conversationId: String!, text: String): Boolean
+  recordCorrespondenceCallerFollowUp(conversationId: String!, urduText: String, englishText: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # Notes for the team. The state stays the same.
-  addCorrespondenceNotes(conversationId: String!, notes: String!): Boolean
+  addCorrespondenceNotes(conversationId: String!, urduNote: String, englishNote: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
-  requestCorrespondenceInformation(conversationId: String!, questionnaireIds: [String!]!, note: String, version: Int!): Boolean
+  requestCorrespondenceInformation(conversationId: String!, questionnaireIds: [String!]!, urduNote: String, englishNote: String, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
   # Posts the answers, with a message for each questionnaire.
   provideCorrespondenceInformation(conversationId: String!, requestId: String!, questionnaires: [CorrespondenceFilledQuestionnaireInput!]!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # Ends the request without answers. The note says why.
-  declineCorrespondenceInformationRequest(conversationId: String!, requestId: String!, note: String!): Boolean
+  declineCorrespondenceInformationRequest(conversationId: String!, requestId: String!, urduNote: String, englishNote: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
-  # The text is Markdown. Without followUpAfter, no followup is required.
-  addCorrespondenceResponse(conversationId: String!, text: String!, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
+  # The text is Markdown. Without followUpAfter, no followup is required. assignPeghamToken
+  # adds a new token to the texts, and is refused if the conversation has a pending one.
+  addCorrespondenceResponse(conversationId: String!, urduText: String, englishText: String, followUpAfter: CorrespondenceFollowUpAfterInput, assignPeghamToken: Boolean, version: Int!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
+  # Replaces the response, as long as it wasn't delivered. Takes the whole response, as above.
+  changeCorrespondenceResponse(conversationId: String!, urduText: String, englishText: String, followUpAfter: CorrespondenceFollowUpAfterInput, assignPeghamToken: Boolean, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
   # Closes the conversation, or sets the followup date if a followup is required.
-  deliverCorrespondenceResponse(conversationId: String!, note: String, version: Int!): Boolean
+  deliverCorrespondenceResponse(conversationId: String!, urduNote: String, englishNote: String, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # The next followup is this long from now. Without followUpAfter, the conversation is closed.
-  completeCorrespondenceFollowUp(conversationId: String!, note: String, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
+  completeCorrespondenceFollowUp(conversationId: String!, urduNote: String, englishNote: String, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_FOLLOW_UP])
-  closeCorrespondenceConversation(conversationId: String!, note: String, version: Int!): Boolean
+  closeCorrespondenceConversation(conversationId: String!, urduNote: String, englishNote: String, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
-}
-
-# A file kept with a conversation that has a letter, such as a scan of it.
-type CorrespondenceFileType {
-  _id: String!
-  conversationId: String!
-  fileName: String!
-  mimeType: String!
-  size: Int!
-  createdAt: String!
-  createdBy: String
-  updatedAt: String
-  updatedBy: String
-}
-
-type CorrespondenceFileUploadType {
-  uploadId: String!
-  # PUT the file here with the Content-Type below.
-  url: String!
-  contentType: String!
-}
-
-extend type Query {
-  correspondenceFiles(conversationId: String!): [CorrespondenceFileType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
-  # A link that works for a few minutes. inline shows the file instead of saving it.
-  correspondenceFileLink(_id: String!, inline: Boolean!): String
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
-}
-
-extend type Mutation {
-  # Step 1 of an upload: get a URL, PUT the file to it, then complete.
-  createCorrespondenceFileUpload(conversationId: String!, fileName: String!, mimeType: String!, size: Int!): CorrespondenceFileUploadType
-    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
-  completeCorrespondenceFileUpload(uploadId: String!): CorrespondenceFileType
-    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
-  abortCorrespondenceFileUpload(uploadId: String!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
-  deleteCorrespondenceFile(_id: String!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
 }
 
 # A questionnaire of an issue category.
@@ -1886,8 +1861,9 @@ extend type Mutation {
 type CorrespondenceLibraryResponseType {
   _id: String!
   name: String!
-  # Markdown.
-  text: String!
+  # Markdown. Either can be empty.
+  urduText: String
+  englishText: String
   # Without one, it is for conversations of every category.
   issueCategoryId: String
   issueCategory: CorrespondenceIssueCategoryType
@@ -1911,12 +1887,61 @@ extend type Query {
 }
 
 extend type Mutation {
-  createCorrespondenceLibraryResponse(name: String!, text: String!, issueCategoryId: String, isActive: Boolean!): CorrespondenceLibraryResponseType
+  createCorrespondenceLibraryResponse(name: String!, urduText: String, englishText: String, issueCategoryId: String, isActive: Boolean!): CorrespondenceLibraryResponseType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
-  updateCorrespondenceLibraryResponse(_id: String!, name: String!, text: String!, issueCategoryId: String, isActive: Boolean!): CorrespondenceLibraryResponseType
+  updateCorrespondenceLibraryResponse(_id: String!, name: String!, urduText: String, englishText: String, issueCategoryId: String, isActive: Boolean!): CorrespondenceLibraryResponseType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
   removeCorrespondenceLibraryResponse(_id: String!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
+}
+
+# A number given to a person with a response, e.g. 2027-01-0001. It has no conversation or
+# person record, as those who only view tokens may not read these.
+type CorrespondencePeghamTokenType {
+  _id: String!
+  tokenNumber: String!
+  conversationId: String!
+  conversationNumber: String
+  # The person with the issue.
+  personId: String!
+  personName: String
+  # pending | closed | cancelled
+  status: String!
+  # When and by whom it was closed or cancelled.
+  endedAt: String
+  endedBy: String
+  # Only in the lists of tokens, like createdByName. Not on a conversation.
+  endedByName: String
+  createdAt: String!
+  createdBy: String
+  createdByName: String
+  updatedAt: String
+  updatedBy: String
+}
+
+type PagedCorrespondencePeghamTokenType {
+  totalResults: Int
+  data: [CorrespondencePeghamTokenType!]
+}
+
+extend type Query {
+  # Those that are pending, those that were closed or cancelled (showEnded), or both,
+  # latest first.
+  # searchText is part of the token.
+  pagedCorrespondencePeghamTokens(showPending: Boolean!, showEnded: Boolean!, searchText: String, pageIndex: String, pageSize: String): PagedCorrespondencePeghamTokenType
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_PEGHAM_TOKENS, CORRESPONDENCE_MANAGE_PEGHAM_TOKENS])
+  # Every one for the conversations about the person's own issues, latest first. For their
+  # page, so for those who can read conversations, which show their tokens too.
+  correspondencePersonPeghamTokens(personId: String!): [CorrespondencePeghamTokenType!]
+    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
+}
+
+extend type Mutation {
+  # Both are only for a pending token, and are added to the conversation's timeline.
+  closeCorrespondencePeghamToken(_id: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PEGHAM_TOKENS])
+  cancelCorrespondencePeghamToken(_id: String!): Boolean
+    @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_PEGHAM_TOKENS])
 }
 
 type CorrespondencePermissionHolder {
@@ -2288,7 +2313,7 @@ type HrAiModuleSettingsType {
   sopRulesMaxTokens: Int
 }
 
-# The AI settings of a module that only has the assistant (Correspondence).
+# The AI settings of a module that only has the assistant (Correspondence, Security).
 type AiAssistantModuleSettingsType {
   assistantModel: String
   maxToolCallsPerTurn: Int
@@ -2307,6 +2332,7 @@ type HrAiSettingsType {
   employees: HrAiModuleSettingsType
   karkuns: HrAiModuleSettingsType
   correspondence: AiAssistantModuleSettingsType
+  security: AiAssistantModuleSettingsType
   updatedAt: String
   updatedBy: String
 }
@@ -2341,6 +2367,7 @@ input HrAiSettingsInput {
   employees: HrAiModuleSettingsInput!
   karkuns: HrAiModuleSettingsInput!
   correspondence: AiAssistantModuleSettingsInput!
+  security: AiAssistantModuleSettingsInput!
 }
 
 # Whether this server can run the AI features.
@@ -2468,6 +2495,11 @@ extend type Mutation {
   # language: en (the default) or ur.
   reviewHrDocumentContent(documentId: String!, content: String!, language: String): HrAiDocumentReviewType
     @checkPermissions(permissions: [HR_MANAGE_QMS, HR_APPROVE_DOCUMENTS])
+
+  # The text in the target language (ur or en), from the other one, for the Transcribe tool.
+  # Nothing is saved.
+  translateHrText(text: String!, targetLanguage: String!): String
+    @checkPermissions(permissions: [HR_USE_AI_ASSISTANT])
 }
 
 type AppraisalCriterionType {
@@ -5579,6 +5611,11 @@ extend type Mutation {
   # language: en (the default) or ur.
   reviewHrKarkunDocumentContent(documentId: String!, content: String!, language: String): HrKarkunAiDocumentReviewType
     @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
+
+  # The text in the target language (ur or en), from the other one, for the Transcribe tool.
+  # Nothing is saved.
+  translateHrKarkunText(text: String!, targetLanguage: String!): String
+    @checkPermissions(permissions: [HR_KARKUNS_USE_AI_ASSISTANT])
 }
 
 extend type Query {
@@ -10664,6 +10701,90 @@ extend type Query {
   # Consumers: Purchasing petty cash vouchers.
   referenceStockItems(physicalStoreId: String!, name: String): [ReferenceStockItemType]
     @checkPermissions(permissions: [PURCHASING_MANAGE_PETTY_CASH_VOUCHERS])
+}
+
+# Whether this server can run the assistant.
+type SecurityAiStatusType {
+  # The server has the DO model access key.
+  configured: Boolean
+  # The server also has the read-only database connection for data queries.
+  queriesConfigured: Boolean
+}
+
+type SecurityAiViewFieldType {
+  field: String
+  label: String
+}
+
+# Shown below an answer: a query result, or incident cards.
+type SecurityAiViewType {
+  # table, stats or incidents
+  type: String
+  resultId: String
+  # incidents: the ones to show.
+  incidentIds: [String!]
+  title: String
+  columns: [SecurityAiViewFieldType!]
+  stats: [SecurityAiViewFieldType!]
+}
+
+type SecurityAiMessageType {
+  role: String
+  content: String
+  createdAt: String
+  views: [SecurityAiViewType!]
+}
+
+# The rows one query returned, after the access policy.
+type SecurityAiQueryResultType {
+  _id: String
+  collection: String
+  # The rows, as relaxed Extended JSON text.
+  rows: String
+  rowCount: Int
+  # Not every row was kept: they were too large to store.
+  truncated: Boolean
+  createdAt: String
+  expiresAt: String
+}
+
+# One thread with the assistant.
+type SecurityAiChatType {
+  _id: String
+  title: String
+  createdAt: String
+  updatedAt: String
+  messages: [SecurityAiMessageType!]
+}
+
+extend type Query {
+  securityAiStatus: SecurityAiStatusType
+    @checkPermissions(permissions: [SECURITY_USE_AI_ASSISTANT])
+
+  # The caller's own chats, newest first, without messages.
+  securityAiChats: [SecurityAiChatType!]
+    @checkPermissions(permissions: [SECURITY_USE_AI_ASSISTANT])
+
+  # One of the caller's own chats.
+  securityAiChatById(_id: String!): SecurityAiChatType
+    @checkPermissions(permissions: [SECURITY_USE_AI_ASSISTANT])
+
+  # One of the caller's query results; null once it has expired.
+  securityAiQueryResult(_id: String!): SecurityAiQueryResultType
+    @checkPermissions(permissions: [SECURITY_USE_AI_ASSISTANT])
+}
+
+extend type Mutation {
+  # The text in the target language (ur or en), from the other one. Nothing is saved.
+  translateSecurityText(text: String!, targetLanguage: String!): String
+    @checkPermissions(permissions: [SECURITY_USE_AI_ASSISTANT])
+
+  deleteSecurityAiChat(_id: String!): Boolean
+    @checkPermissions(permissions: [SECURITY_USE_AI_ASSISTANT])
+
+  # Runs the query behind an expired result again (no AI), keeping its id.
+  rerunSecurityAiQueryResult(_id: String!): SecurityAiQueryResultType
+    @checkPermissions(permissions: [SECURITY_USE_AI_ASSISTANT])
 }
 
 extend type Query {

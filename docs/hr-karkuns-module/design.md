@@ -95,6 +95,8 @@ The sidebar shows every item to everyone who can open the module, on purpose. Pa
 
 The karkun edit page's Save button is always shown. The GraphQL directives are the real check.
 
+**Transcribe tool.** The layout (`main-layout/logged-in-route.tsx`) shows a **Transcribe** button (only a microphone icon) on every page, before Help. It is shared with other modules (`modules/common/transcription/`), and dictation runs in the browser (see the Correspondence [design](../correspondence-module/design.md)). Nothing is saved. Translating goes through the module's own `translateHrKarkunText` mutation (`hr-karkuns-ai/translate-text.ts`, `HR_KARKUNS_USE_AI_ASSISTANT`), with its assistant's model and output limit and the shared budgets, and is logged as `karkun-translation`.
+
 ## Karkuns
 
 GraphQL is in `graphql-api/hr-karkuns/karkun/`:
@@ -659,7 +661,7 @@ The rules are in `KARKUN_FILE_PERMISSIONS` (`karkun-file/access.ts`) and the `OW
 The AI features of HR - Employees, brought to karkuns. The code is a copy (`business-logic/hr-karkuns-ai/`), never shared with `hr-employees-ai/`. What is shared:
 - the model client (`server/ai/llm-client.ts`, DO Serverless Inference) and the read-only database connection (`server/ai/ai-db.ts`, `AI_MONGO_URL`);
 - the Admin → AI Settings group `hr-ai`: models, prices, the per-feature models, budgets and query limits;
-- the `ai-usage-logs` collection, so budgets and spend count both modules. The karkun features are logged as `karkun-assistant`, `karkun-drafting`, `karkun-queries` and `karkun-sop-rules`, and the AI Settings spend table names them.
+- the `ai-usage-logs` collection, so budgets and spend count both modules. The karkun features are logged as `karkun-assistant`, `karkun-drafting`, `karkun-queries`, `karkun-sop-rules` and `karkun-translation`, and the AI Settings spend table names them.
 
 The concurrent-query limit is counted per module, so up to twice `maxConcurrentQueries` data queries can run at once across the two modules.
 
@@ -753,7 +755,7 @@ After adding one, run `yarn codegen` and update the authorization-matrix snapsho
 | `HR_KARKUNS_MANAGE_QMS` | `…-manage-qms` | Competence records, training sessions and inductions, the document register and its revisions (with Draft, Translate and Review with AI), assignments, acknowledgements and reviews, NCRs and duty readiness audits, and all their files; SOP rules (propose, add, change, retire, check now) and findings (dismiss, raise an NCR); also reads what it works on |
 | `HR_KARKUNS_APPROVE_DOCUMENTS` | `…-approve-documents` | Approve or return revisions, reviews, Review with AI; approve SOP rules |
 | `HR_KARKUNS_VIEW_RESTRICTED_CAPA` | `…-view-restricted-capa` | See (and set) restricted NCRs; the AI assistant can then read them too |
-| `HR_KARKUNS_USE_AI_ASSISTANT` | `…-use-ai-assistant` | The AI Assistant page. It reads only what the user's other karkun permissions allow (see [AI features](#ai-features)) |
+| `HR_KARKUNS_USE_AI_ASSISTANT` | `…-use-ai-assistant` | The AI Assistant page, which reads only what the user's other karkun permissions allow (see [AI features](#ai-features)), and translating in the Transcribe tool |
 | `HR_KARKUNS_VIEW_AUDIT_LOGS` | `…-view-audit-logs` | The Audit Logs page |
 | `HR_KARKUNS_MANAGE_PERMISSIONS` | `…-manage-permissions` | The Permissions page |
 

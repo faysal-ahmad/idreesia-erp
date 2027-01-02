@@ -102,5 +102,10 @@ extend type Mutation {
   # language: en (the default) or ur.
   reviewHrKarkunDocumentContent(documentId: String!, content: String!, language: String): HrKarkunAiDocumentReviewType
     @checkPermissions(permissions: [HR_KARKUNS_MANAGE_QMS, HR_KARKUNS_APPROVE_DOCUMENTS])
+
+  # The text in the target language (ur or en), from the other one, for the Transcribe tool.
+  # Nothing is saved.
+  translateHrKarkunText(text: String!, targetLanguage: String!): String
+    @checkPermissions(permissions: [HR_KARKUNS_USE_AI_ASSISTANT])
 }
 `;

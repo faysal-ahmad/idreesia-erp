@@ -2,6 +2,7 @@ import React from 'react';
 import { Switch, Route, Redirect } from 'react-router-dom';
 
 import { default as paths } from './submodule-paths';
+import { AiAssistantPage } from './ai-assistant';
 import { EventCardVerificationForm } from './event-card-verification';
 import { EventsEditForm, EventsList } from './events';
 import {
@@ -148,6 +149,7 @@ const Router = () => (
     <Route path={paths.incidentCategoriesPath} component={IncidentCategoriesList} />
     <Route path={paths.securityAreasPath} component={SecurityAreasList} />
 
+    <Route path={paths.aiAssistantPath} component={AiAssistantPage} />
     <Route path={paths.auditLogsPath} component={AuditLogsList} />
 
   </Switch>

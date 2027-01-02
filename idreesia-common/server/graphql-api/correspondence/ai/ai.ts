@@ -76,6 +76,10 @@ extend type Query {
 }
 
 extend type Mutation {
+  # The text in the target language (ur or en), from the other one. Nothing is saved.
+  translateCorrespondenceText(text: String!, targetLanguage: String!): String
+    @checkPermissions(permissions: [CORRESPONDENCE_USE_AI_ASSISTANT])
+
   deleteCorrespondenceAiChat(_id: String!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_USE_AI_ASSISTANT])
 

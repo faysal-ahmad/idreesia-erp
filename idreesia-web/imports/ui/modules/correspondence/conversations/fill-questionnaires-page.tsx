@@ -9,12 +9,14 @@ import { MAX_CONVERSATION_MESSAGE_LENGTH } from 'meteor/idreesia-common/constant
 import { useDynamicBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 import type { FlowQuestion } from 'meteor/idreesia-common/utilities/correspondence-questions';
 
+import { hasText, noteTexts } from '../common/language-texts';
+import { NoteView } from '../common/language-view';
 import QuestionnaireSection, { showFirstMissing } from '../common/questionnaire-section';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
 import useFilledQuestionnaires from '../common/use-filled-questionnaires';
 import SubModuleNames from '../submodule-names';
 import { default as paths } from '../submodule-paths';
-import { issueCategoryNames, PlainText, stateName } from './display';
+import { issueCategoryNames, stateName } from './display';
 import {
   CORRESPONDENCE_REQUESTED_QUESTIONNAIRES,
   CORRESPONDENCE_CONVERSATION,
@@ -162,7 +164,9 @@ const FillQuestionnairesPage = ({ match, history, location }: Props) => {
             ? `Requested about ${issueCategoryNames(conversation)}`
             : 'This request has already been answered or sent back by someone else.'
         }
-        description={request?.note ? <PlainText text={request.note} /> : undefined}
+        description={
+          request && hasText(noteTexts(request)) ? <NoteView note={request} /> : undefined
+        }
       />
       {unavailable.length && !error ? (
         <Alert

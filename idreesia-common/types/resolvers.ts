@@ -138,8 +138,6 @@ export type ResolversTypes = ResolversObject<{
   CorrespondenceConversationFilter: Types.CorrespondenceConversationFilter;
   CorrespondenceConversationType: ResolverTypeWrapper<Types.CorrespondenceConversationType>;
   CorrespondenceEntryType: ResolverTypeWrapper<Types.CorrespondenceEntryType>;
-  CorrespondenceFileType: ResolverTypeWrapper<Types.CorrespondenceFileType>;
-  CorrespondenceFileUploadType: ResolverTypeWrapper<Types.CorrespondenceFileUploadType>;
   CorrespondenceFilledAnswerInput: Types.CorrespondenceFilledAnswerInput;
   CorrespondenceFilledAnswerType: ResolverTypeWrapper<Types.CorrespondenceFilledAnswerType>;
   CorrespondenceFilledQuestionnaireInput: Types.CorrespondenceFilledQuestionnaireInput;
@@ -150,6 +148,7 @@ export type ResolversTypes = ResolversObject<{
   CorrespondenceInformationRequestType: ResolverTypeWrapper<Types.CorrespondenceInformationRequestType>;
   CorrespondenceIssueCategoryType: ResolverTypeWrapper<Types.CorrespondenceIssueCategoryType>;
   CorrespondenceLibraryResponseType: ResolverTypeWrapper<Types.CorrespondenceLibraryResponseType>;
+  CorrespondencePeghamTokenType: ResolverTypeWrapper<Types.CorrespondencePeghamTokenType>;
   CorrespondencePermissionAssignment: ResolverTypeWrapper<Types.CorrespondencePermissionAssignment>;
   CorrespondencePermissionCommitteeHolder: ResolverTypeWrapper<Types.CorrespondencePermissionCommitteeHolder>;
   CorrespondencePermissionGroup: ResolverTypeWrapper<Types.CorrespondencePermissionGroup>;
@@ -441,6 +440,7 @@ export type ResolversTypes = ResolversObject<{
   PagedBonusRunType: ResolverTypeWrapper<Types.PagedBonusRunType>;
   PagedCityType: ResolverTypeWrapper<Types.PagedCityType>;
   PagedCorrespondenceConversationType: ResolverTypeWrapper<Types.PagedCorrespondenceConversationType>;
+  PagedCorrespondencePeghamTokenType: ResolverTypeWrapper<Types.PagedCorrespondencePeghamTokenType>;
   PagedCorrespondencePersonType: ResolverTypeWrapper<Types.PagedCorrespondencePersonType>;
   PagedEmployeeCompetenceType: ResolverTypeWrapper<Types.PagedEmployeeCompetenceType>;
   PagedFreeFormCity: ResolverTypeWrapper<Types.PagedFreeFormCity>;
@@ -614,6 +614,12 @@ export type ResolversTypes = ResolversObject<{
   SalaryType: ResolverTypeWrapper<Types.SalaryType>;
   ScheduledJobType: ResolverTypeWrapper<Types.ScheduledJobType>;
   ScheduledJobsFilterType: Types.ScheduledJobsFilterType;
+  SecurityAiChatType: ResolverTypeWrapper<Types.SecurityAiChatType>;
+  SecurityAiMessageType: ResolverTypeWrapper<Types.SecurityAiMessageType>;
+  SecurityAiQueryResultType: ResolverTypeWrapper<Types.SecurityAiQueryResultType>;
+  SecurityAiStatusType: ResolverTypeWrapper<Types.SecurityAiStatusType>;
+  SecurityAiViewFieldType: ResolverTypeWrapper<Types.SecurityAiViewFieldType>;
+  SecurityAiViewType: ResolverTypeWrapper<Types.SecurityAiViewType>;
   SecurityAreaType: ResolverTypeWrapper<Types.SecurityAreaType>;
   SecurityBoothType: ResolverTypeWrapper<Types.SecurityBoothType>;
   SecurityCardPeopleFilter: Types.SecurityCardPeopleFilter;
@@ -848,8 +854,6 @@ export type ResolversParentTypes = ResolversObject<{
   CorrespondenceConversationFilter: Types.CorrespondenceConversationFilter;
   CorrespondenceConversationType: Types.CorrespondenceConversationType;
   CorrespondenceEntryType: Types.CorrespondenceEntryType;
-  CorrespondenceFileType: Types.CorrespondenceFileType;
-  CorrespondenceFileUploadType: Types.CorrespondenceFileUploadType;
   CorrespondenceFilledAnswerInput: Types.CorrespondenceFilledAnswerInput;
   CorrespondenceFilledAnswerType: Types.CorrespondenceFilledAnswerType;
   CorrespondenceFilledQuestionnaireInput: Types.CorrespondenceFilledQuestionnaireInput;
@@ -860,6 +864,7 @@ export type ResolversParentTypes = ResolversObject<{
   CorrespondenceInformationRequestType: Types.CorrespondenceInformationRequestType;
   CorrespondenceIssueCategoryType: Types.CorrespondenceIssueCategoryType;
   CorrespondenceLibraryResponseType: Types.CorrespondenceLibraryResponseType;
+  CorrespondencePeghamTokenType: Types.CorrespondencePeghamTokenType;
   CorrespondencePermissionAssignment: Types.CorrespondencePermissionAssignment;
   CorrespondencePermissionCommitteeHolder: Types.CorrespondencePermissionCommitteeHolder;
   CorrespondencePermissionGroup: Types.CorrespondencePermissionGroup;
@@ -1147,6 +1152,7 @@ export type ResolversParentTypes = ResolversObject<{
   PagedBonusRunType: Types.PagedBonusRunType;
   PagedCityType: Types.PagedCityType;
   PagedCorrespondenceConversationType: Types.PagedCorrespondenceConversationType;
+  PagedCorrespondencePeghamTokenType: Types.PagedCorrespondencePeghamTokenType;
   PagedCorrespondencePersonType: Types.PagedCorrespondencePersonType;
   PagedEmployeeCompetenceType: Types.PagedEmployeeCompetenceType;
   PagedFreeFormCity: Types.PagedFreeFormCity;
@@ -1319,6 +1325,12 @@ export type ResolversParentTypes = ResolversObject<{
   SalaryType: Types.SalaryType;
   ScheduledJobType: Types.ScheduledJobType;
   ScheduledJobsFilterType: Types.ScheduledJobsFilterType;
+  SecurityAiChatType: Types.SecurityAiChatType;
+  SecurityAiMessageType: Types.SecurityAiMessageType;
+  SecurityAiQueryResultType: Types.SecurityAiQueryResultType;
+  SecurityAiStatusType: Types.SecurityAiStatusType;
+  SecurityAiViewFieldType: Types.SecurityAiViewFieldType;
+  SecurityAiViewType: Types.SecurityAiViewType;
   SecurityAreaType: Types.SecurityAreaType;
   SecurityBoothType: Types.SecurityBoothType;
   SecurityCardPeopleFilter: Types.SecurityCardPeopleFilter;
@@ -1920,11 +1932,11 @@ export type CorrespondenceConversationTypeResolvers<ContextType = any, ParentTyp
   conversationNumber?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   followUpAfter?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceFollowUpAfterType']>, ParentType, ContextType>;
   followUpDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  hasLetter?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   informationRequest?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceInformationRequestType']>, ParentType, ContextType>;
   issueCategories?: Resolver<Array<ResolversTypes['CorrespondenceIssueCategoryType']>, ParentType, ContextType>;
   issueCategoryIds?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   lastActivityAt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  peghamTokens?: Resolver<Array<ResolversTypes['CorrespondencePeghamTokenType']>, ParentType, ContextType>;
   personReporting?: Resolver<Types.Maybe<ResolversTypes['CorrespondencePersonType']>, ParentType, ContextType>;
   personReportingId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   personWithIssue?: Resolver<Types.Maybe<ResolversTypes['CorrespondencePersonType']>, ParentType, ContextType>;
@@ -1947,13 +1959,13 @@ export type CorrespondenceEntryTypeResolvers<ContextType = any, ParentType exten
   createdBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdByName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   direction?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  fileName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  englishNote?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  englishText?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   followUpAfter?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceFollowUpAfterType']>, ParentType, ContextType>;
   followUpDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   fromState?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   kind?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   messageDate?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  note?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   personReportingId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   personReportingName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   questionnaireName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -1963,24 +1975,9 @@ export type CorrespondenceEntryTypeResolvers<ContextType = any, ParentType exten
   source?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   text?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   toState?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-}>;
-
-export type CorrespondenceFileTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['CorrespondenceFileType'] = ResolversParentTypes['CorrespondenceFileType']> = ResolversObject<{
-  _id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  conversationId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  createdAt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  createdBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  fileName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  mimeType?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  size?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-}>;
-
-export type CorrespondenceFileUploadTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['CorrespondenceFileUploadType'] = ResolversParentTypes['CorrespondenceFileUploadType']> = ResolversObject<{
-  contentType?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  uploadId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  tokenNumber?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  urduNote?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  urduText?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
 export type CorrespondenceFilledAnswerTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['CorrespondenceFilledAnswerType'] = ResolversParentTypes['CorrespondenceFilledAnswerType']> = ResolversObject<{
@@ -2017,8 +2014,9 @@ export type CorrespondenceGroupMemberResolvers<ContextType = any, ParentType ext
 
 export type CorrespondenceInformationRequestTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['CorrespondenceInformationRequestType'] = ResolversParentTypes['CorrespondenceInformationRequestType']> = ResolversObject<{
   _id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  note?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  englishNote?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   questionnaires?: Resolver<Array<ResolversTypes['CorrespondenceQuestionnaireNameType']>, ParentType, ContextType>;
+  urduNote?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
 export type CorrespondenceIssueCategoryTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['CorrespondenceIssueCategoryType'] = ResolversParentTypes['CorrespondenceIssueCategoryType']> = ResolversObject<{
@@ -2040,11 +2038,30 @@ export type CorrespondenceLibraryResponseTypeResolvers<ContextType = any, Parent
   _id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  englishText?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   isActive?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   issueCategory?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceIssueCategoryType']>, ParentType, ContextType>;
   issueCategoryId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  text?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  urduText?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type CorrespondencePeghamTokenTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['CorrespondencePeghamTokenType'] = ResolversParentTypes['CorrespondencePeghamTokenType']> = ResolversObject<{
+  _id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  conversationId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  conversationNumber?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  createdBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdByName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  endedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  endedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  endedByName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  personId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  personName?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  tokenNumber?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
@@ -2681,6 +2698,7 @@ export type HrAiSettingsTypeResolvers<ContextType = any, ParentType extends Reso
   karkuns?: Resolver<Types.Maybe<ResolversTypes['HrAiModuleSettingsType']>, ParentType, ContextType>;
   models?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['HrAiModelType']>>>, ParentType, ContextType>;
   monthlyBudgetUsd?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  security?: Resolver<Types.Maybe<ResolversTypes['AiAssistantModuleSettingsType']>, ParentType, ContextType>;
   updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   updatedBy?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   userMonthlyBudgetUsd?: Resolver<Types.Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
@@ -4388,7 +4406,6 @@ export type MpUserTypeResolvers<ContextType = any, ParentType extends ResolversP
 }>;
 
 export type MutationResolvers<ContextType = any, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = ResolversObject<{
-  abortCorrespondenceFileUpload?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAbortCorrespondenceFileUploadArgs, 'uploadId'>>;
   abortHrFileUpload?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAbortHrFileUploadArgs, 'uploadId'>>;
   abortHrKarkunFileUpload?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAbortHrKarkunFileUploadArgs, 'uploadId'>>;
   abortPurchasingAttachmentUpload?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAbortPurchasingAttachmentUploadArgs, 'uploadId'>>;
@@ -4406,14 +4423,14 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   addAdminStoresTransactionalData?: Resolver<Types.Maybe<ResolversTypes['AdminSampleDataResult']>, ParentType, ContextType, RequireFields<Types.MutationAddAdminStoresTransactionalDataArgs, 'input'>>;
   addBonusLine?: Resolver<Types.Maybe<ResolversTypes['BonusLineType']>, ParentType, ContextType, RequireFields<Types.MutationAddBonusLineArgs, 'personId' | 'runId'>>;
   addCommitteeMember?: Resolver<Types.Maybe<ResolversTypes['CommitteeType']>, ParentType, ContextType, RequireFields<Types.MutationAddCommitteeMemberArgs, 'committeeId' | 'karkunId'>>;
-  addCorrespondenceCallNote?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAddCorrespondenceCallNoteArgs, 'conversationId' | 'personReportingId' | 'text'>>;
+  addCorrespondenceCallNote?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAddCorrespondenceCallNoteArgs, 'conversationId' | 'personReportingId'>>;
   addCorrespondenceGroupMember?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAddCorrespondenceGroupMemberArgs, 'groupId' | 'karkunId'>>;
-  addCorrespondenceLetterNote?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAddCorrespondenceLetterNoteArgs, 'conversationId' | 'text'>>;
-  addCorrespondenceNotes?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAddCorrespondenceNotesArgs, 'conversationId' | 'notes'>>;
+  addCorrespondenceLetterNote?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAddCorrespondenceLetterNoteArgs, 'conversationId'>>;
+  addCorrespondenceNotes?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAddCorrespondenceNotesArgs, 'conversationId'>>;
   addCorrespondencePermissionCommittee?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAddCorrespondencePermissionCommitteeArgs, 'committeeId' | 'permissionKey'>>;
   addCorrespondencePermissionGroup?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAddCorrespondencePermissionGroupArgs, 'groupId' | 'permissionKey'>>;
   addCorrespondencePermissionUser?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAddCorrespondencePermissionUserArgs, 'karkunId' | 'permissionKey'>>;
-  addCorrespondenceResponse?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAddCorrespondenceResponseArgs, 'conversationId' | 'text' | 'version'>>;
+  addCorrespondenceResponse?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAddCorrespondenceResponseArgs, 'conversationId' | 'version'>>;
   addHrEmployeeAttachment?: Resolver<Types.Maybe<ResolversTypes['HrEmployeeType']>, ParentType, ContextType, RequireFields<Types.MutationAddHrEmployeeAttachmentArgs, '_id' | 'attachmentId'>>;
   addHrEmployeesGroupMember?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAddHrEmployeesGroupMemberArgs, 'groupId' | 'karkunId'>>;
   addHrEmployeesPermissionCommittee?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationAddHrEmployeesPermissionCommitteeArgs, 'committeeId' | 'permissionKey'>>;
@@ -4476,6 +4493,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   cancelAppraisal?: Resolver<Types.Maybe<ResolversTypes['HrAppraisalType']>, ParentType, ContextType, RequireFields<Types.MutationCancelAppraisalArgs, '_id'>>;
   cancelBaggageCard?: Resolver<Types.Maybe<ResolversTypes['VisitorCardType']>, ParentType, ContextType, RequireFields<Types.MutationCancelBaggageCardArgs, '_id'>>;
   cancelBonusRun?: Resolver<Types.Maybe<ResolversTypes['BonusRunType']>, ParentType, ContextType, RequireFields<Types.MutationCancelBonusRunArgs, '_id'>>;
+  cancelCorrespondencePeghamToken?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationCancelCorrespondencePeghamTokenArgs, '_id'>>;
   cancelHrAudit?: Resolver<Types.Maybe<ResolversTypes['HrAuditType']>, ParentType, ContextType, RequireFields<Types.MutationCancelHrAuditArgs, '_id'>>;
   cancelHrKarkunAudit?: Resolver<Types.Maybe<ResolversTypes['HrKarkunAuditType']>, ParentType, ContextType, RequireFields<Types.MutationCancelHrKarkunAuditArgs, '_id'>>;
   cancelHrKarkunInduction?: Resolver<Types.Maybe<ResolversTypes['HrKarkunInductionType']>, ParentType, ContextType, RequireFields<Types.MutationCancelHrKarkunInductionArgs, '_id'>>;
@@ -4494,6 +4512,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   cancelStoreRequisition?: Resolver<Types.Maybe<ResolversTypes['PurchasingRequisition']>, ParentType, ContextType, RequireFields<Types.MutationCancelStoreRequisitionArgs, '_id' | 'physicalStoreId'>>;
   cancelTrainingSession?: Resolver<Types.Maybe<ResolversTypes['TrainingSessionType']>, ParentType, ContextType, RequireFields<Types.MutationCancelTrainingSessionArgs, '_id'>>;
   cancelVisitorStay?: Resolver<Types.Maybe<ResolversTypes['VisitorStayType']>, ParentType, ContextType, RequireFields<Types.MutationCancelVisitorStayArgs, '_id'>>;
+  changeCorrespondenceResponse?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationChangeCorrespondenceResponseArgs, 'conversationId' | 'version'>>;
   changeEmployeeJob?: Resolver<Types.Maybe<ResolversTypes['HrEmployeeType']>, ParentType, ContextType, RequireFields<Types.MutationChangeEmployeeJobArgs, 'effectiveDate' | 'jobId' | 'personId'>>;
   changeEmployeePay?: Resolver<Types.Maybe<ResolversTypes['HrPayChangeResultType']>, ParentType, ContextType, RequireFields<Types.MutationChangeEmployeePayArgs, 'effectiveMonth' | 'personId' | 'salary'>>;
   checkHrKarkunSopRules?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopRuleCheckRunType']>, ParentType, ContextType, Partial<Types.MutationCheckHrKarkunSopRulesArgs>>;
@@ -4502,6 +4521,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   clearLoginBlocks?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationClearLoginBlocksArgs, 'userId'>>;
   closeAppraisal?: Resolver<Types.Maybe<ResolversTypes['HrAppraisalType']>, ParentType, ContextType, RequireFields<Types.MutationCloseAppraisalArgs, '_id'>>;
   closeCorrespondenceConversation?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationCloseCorrespondenceConversationArgs, 'conversationId' | 'version'>>;
+  closeCorrespondencePeghamToken?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationCloseCorrespondencePeghamTokenArgs, '_id'>>;
   closeDisciplinaryAction?: Resolver<Types.Maybe<ResolversTypes['DisciplinaryActionType']>, ParentType, ContextType, RequireFields<Types.MutationCloseDisciplinaryActionArgs, '_id' | 'outcome'>>;
   closeHrKarkunNcr?: Resolver<Types.Maybe<ResolversTypes['HrKarkunNcrType']>, ParentType, ContextType, RequireFields<Types.MutationCloseHrKarkunNcrArgs, '_id'>>;
   closeNcr?: Resolver<Types.Maybe<ResolversTypes['NcrType']>, ParentType, ContextType, RequireFields<Types.MutationCloseNcrArgs, '_id'>>;
@@ -4510,7 +4530,6 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   closeSecurityIncident?: Resolver<Types.Maybe<ResolversTypes['SecurityIncidentType']>, ParentType, ContextType, RequireFields<Types.MutationCloseSecurityIncidentArgs, '_id'>>;
   closeSecurityIncidentWithoutAction?: Resolver<Types.Maybe<ResolversTypes['SecurityIncidentType']>, ParentType, ContextType, RequireFields<Types.MutationCloseSecurityIncidentWithoutActionArgs, '_id' | 'reason'>>;
   closeSecurityRisk?: Resolver<Types.Maybe<ResolversTypes['SecurityRiskType']>, ParentType, ContextType, RequireFields<Types.MutationCloseSecurityRiskArgs, '_id' | 'reason' | 'version'>>;
-  completeCorrespondenceFileUpload?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceFileType']>, ParentType, ContextType, RequireFields<Types.MutationCompleteCorrespondenceFileUploadArgs, 'uploadId'>>;
   completeCorrespondenceFollowUp?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationCompleteCorrespondenceFollowUpArgs, 'conversationId' | 'version'>>;
   completeHrAudit?: Resolver<Types.Maybe<ResolversTypes['HrAuditType']>, ParentType, ContextType, RequireFields<Types.MutationCompleteHrAuditArgs, '_id'>>;
   completeHrFileUpload?: Resolver<Types.Maybe<ResolversTypes['HrFileType']>, ParentType, ContextType, RequireFields<Types.MutationCompleteHrFileUploadArgs, 'uploadId'>>;
@@ -4539,13 +4558,11 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   createCityMehfil?: Resolver<Types.Maybe<ResolversTypes['CityMehfilType']>, ParentType, ContextType, RequireFields<Types.MutationCreateCityMehfilArgs, 'cityId' | 'name'>>;
   createCommittee?: Resolver<Types.Maybe<ResolversTypes['CommitteeType']>, ParentType, ContextType, RequireFields<Types.MutationCreateCommitteeArgs, 'locationId' | 'name'>>;
   createCompetency?: Resolver<Types.Maybe<ResolversTypes['CompetencyType']>, ParentType, ContextType, RequireFields<Types.MutationCreateCompetencyArgs, 'category' | 'isActive' | 'name'>>;
-  createCorrespondenceConversationFromLetter?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceConversationType']>, ParentType, ContextType, RequireFields<Types.MutationCreateCorrespondenceConversationFromLetterArgs, 'personId' | 'text'>>;
-  createCorrespondenceFileUpload?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceFileUploadType']>, ParentType, ContextType, RequireFields<Types.MutationCreateCorrespondenceFileUploadArgs, 'conversationId' | 'fileName' | 'mimeType' | 'size'>>;
+  createCorrespondenceConversationFromLetter?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceConversationType']>, ParentType, ContextType, RequireFields<Types.MutationCreateCorrespondenceConversationFromLetterArgs, 'personId'>>;
   createCorrespondenceIssueCategory?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceIssueCategoryType']>, ParentType, ContextType, RequireFields<Types.MutationCreateCorrespondenceIssueCategoryArgs, 'isActive' | 'name'>>;
-  createCorrespondenceLibraryResponse?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceLibraryResponseType']>, ParentType, ContextType, RequireFields<Types.MutationCreateCorrespondenceLibraryResponseArgs, 'isActive' | 'name' | 'text'>>;
+  createCorrespondenceLibraryResponse?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceLibraryResponseType']>, ParentType, ContextType, RequireFields<Types.MutationCreateCorrespondenceLibraryResponseArgs, 'isActive' | 'name'>>;
   createCorrespondencePerson?: Resolver<Types.Maybe<ResolversTypes['CorrespondencePersonType']>, ParentType, ContextType, RequireFields<Types.MutationCreateCorrespondencePersonArgs, 'name'>>;
   createCorrespondenceQuestionnaire?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceQuestionnaireType']>, ParentType, ContextType, RequireFields<Types.MutationCreateCorrespondenceQuestionnaireArgs, 'isActive' | 'name' | 'type'>>;
-  createCorrespondenceTranscriptionToken?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createCorrespondenceUserGroup?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceUserGroup']>, ParentType, ContextType, RequireFields<Types.MutationCreateCorrespondenceUserGroupArgs, 'name'>>;
   createDisciplinaryAction?: Resolver<Types.Maybe<ResolversTypes['DisciplinaryActionType']>, ParentType, ContextType, RequireFields<Types.MutationCreateDisciplinaryActionArgs, 'personId' | 'reason' | 'type'>>;
   createDuty?: Resolver<Types.Maybe<ResolversTypes['DutyType']>, ParentType, ContextType, RequireFields<Types.MutationCreateDutyArgs, 'isMehfilDuty' | 'name'>>;
@@ -4636,10 +4653,9 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   createUserGroup?: Resolver<Types.Maybe<ResolversTypes['UserGroupType']>, ParentType, ContextType, RequireFields<Types.MutationCreateUserGroupArgs, 'name'>>;
   createVendor?: Resolver<Types.Maybe<ResolversTypes['Vendor']>, ParentType, ContextType, RequireFields<Types.MutationCreateVendorArgs, 'name' | 'physicalStoreId'>>;
   createVisitorStay?: Resolver<Types.Maybe<ResolversTypes['VisitorStayType']>, ParentType, ContextType, RequireFields<Types.MutationCreateVisitorStayArgs, 'boothId' | 'numOfDays' | 'visitorId'>>;
-  declineCorrespondenceInformationRequest?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeclineCorrespondenceInformationRequestArgs, 'conversationId' | 'note' | 'requestId'>>;
+  declineCorrespondenceInformationRequest?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeclineCorrespondenceInformationRequestArgs, 'conversationId' | 'requestId'>>;
   deleteAllSalaries?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationDeleteAllSalariesArgs, 'month'>>;
   deleteCorrespondenceAiChat?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeleteCorrespondenceAiChatArgs, '_id'>>;
-  deleteCorrespondenceFile?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeleteCorrespondenceFileArgs, '_id'>>;
   deleteCorrespondenceUserGroup?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeleteCorrespondenceUserGroupArgs, '_id'>>;
   deleteDuplicatePeople?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationDeleteDuplicatePeopleArgs, '_ids'>>;
   deleteHrAiConversation?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeleteHrAiConversationArgs, '_id'>>;
@@ -4666,6 +4682,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   deletePurchasingRequisition?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeletePurchasingRequisitionArgs, '_id'>>;
   deletePurchasingUserGroup?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeletePurchasingUserGroupArgs, '_id'>>;
   deleteSalaries?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationDeleteSalariesArgs, 'ids' | 'month'>>;
+  deleteSecurityAiChat?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeleteSecurityAiChatArgs, '_id'>>;
   deleteSecurityFile?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<Types.MutationDeleteSecurityFileArgs, '_id'>>;
   deleteSecurityServerChannel?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationDeleteSecurityServerChannelArgs, '_id'>>;
   deleteSecurityServerProfile?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType, RequireFields<Types.MutationDeleteSecurityServerProfileArgs, '_id'>>;
@@ -4868,6 +4885,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   rerunCorrespondenceAiQueryResult?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceAiQueryResultType']>, ParentType, ContextType, RequireFields<Types.MutationRerunCorrespondenceAiQueryResultArgs, '_id'>>;
   rerunHrAiQueryResult?: Resolver<Types.Maybe<ResolversTypes['HrAiQueryResultType']>, ParentType, ContextType, RequireFields<Types.MutationRerunHrAiQueryResultArgs, '_id'>>;
   rerunHrKarkunAiQueryResult?: Resolver<Types.Maybe<ResolversTypes['HrKarkunAiQueryResultType']>, ParentType, ContextType, RequireFields<Types.MutationRerunHrKarkunAiQueryResultArgs, '_id'>>;
+  rerunSecurityAiQueryResult?: Resolver<Types.Maybe<ResolversTypes['SecurityAiQueryResultType']>, ParentType, ContextType, RequireFields<Types.MutationRerunSecurityAiQueryResultArgs, '_id'>>;
   rescheduleHrLoan?: Resolver<Types.Maybe<ResolversTypes['HrLoanType']>, ParentType, ContextType, RequireFields<Types.MutationRescheduleHrLoanArgs, '_id' | 'installmentAmount' | 'startMonth' | 'version'>>;
   resetJobDefinitionSchedule?: Resolver<Types.Maybe<ResolversTypes['JobDefinitionType']>, ParentType, ContextType, RequireFields<Types.MutationResetJobDefinitionScheduleArgs, '_id'>>;
   resetOrgLocationUserPassword?: Resolver<Types.Maybe<ResolversTypes['UserType']>, ParentType, ContextType, RequireFields<Types.MutationResetOrgLocationUserPasswordArgs, 'locationId' | 'password' | 'userId'>>;
@@ -4952,6 +4970,10 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   syncOrgLocationObservers?: Resolver<Types.Maybe<ResolversTypes['SyncOrgLocationObserversResult']>, ParentType, ContextType, RequireFields<Types.MutationSyncOrgLocationObserversArgs, 'locationId'>>;
   testHrKarkunSopRule?: Resolver<Types.Maybe<ResolversTypes['HrKarkunSopRuleTestType']>, ParentType, ContextType, RequireFields<Types.MutationTestHrKarkunSopRuleArgs, 'documentId' | 'values'>>;
   testHrSopRule?: Resolver<Types.Maybe<ResolversTypes['HrSopRuleTestType']>, ParentType, ContextType, RequireFields<Types.MutationTestHrSopRuleArgs, 'documentId' | 'values'>>;
+  translateCorrespondenceText?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType, RequireFields<Types.MutationTranslateCorrespondenceTextArgs, 'targetLanguage' | 'text'>>;
+  translateHrKarkunText?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType, RequireFields<Types.MutationTranslateHrKarkunTextArgs, 'targetLanguage' | 'text'>>;
+  translateHrText?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType, RequireFields<Types.MutationTranslateHrTextArgs, 'targetLanguage' | 'text'>>;
+  translateSecurityText?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType, RequireFields<Types.MutationTranslateSecurityTextArgs, 'targetLanguage' | 'text'>>;
   unmatchSecurityLostFoundItem?: Resolver<Types.Maybe<ResolversTypes['SecurityLostFoundItemType']>, ParentType, ContextType, RequireFields<Types.MutationUnmatchSecurityLostFoundItemArgs, '_id'>>;
   updateAdminFaceRecognitionSettings?: Resolver<Types.Maybe<ResolversTypes['FaceRecognitionSettingsType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateAdminFaceRecognitionSettingsArgs, 'matchThreshold' | 'minDetectionScore' | 'minFacePixels' | 'minFacePose' | 'minMatchMargin' | 'minSharpness'>>;
   updateAdminPeopleRegistrationImageSettings?: Resolver<Types.Maybe<ResolversTypes['PeopleRegistrationImageSettingsType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateAdminPeopleRegistrationImageSettingsArgs, 'minDetectionScore' | 'minFacePixels' | 'minFacePose' | 'minSharpness'>>;
@@ -4972,7 +4994,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   updateCompetence?: Resolver<Types.Maybe<ResolversTypes['EmployeeCompetenceType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateCompetenceArgs, '_id' | 'achievedOn' | 'level'>>;
   updateCompetency?: Resolver<Types.Maybe<ResolversTypes['CompetencyType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateCompetencyArgs, '_id' | 'category' | 'isActive' | 'name'>>;
   updateCorrespondenceIssueCategory?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceIssueCategoryType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateCorrespondenceIssueCategoryArgs, '_id' | 'isActive' | 'name'>>;
-  updateCorrespondenceLibraryResponse?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceLibraryResponseType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateCorrespondenceLibraryResponseArgs, '_id' | 'isActive' | 'name' | 'text'>>;
+  updateCorrespondenceLibraryResponse?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceLibraryResponseType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateCorrespondenceLibraryResponseArgs, '_id' | 'isActive' | 'name'>>;
   updateCorrespondencePerson?: Resolver<Types.Maybe<ResolversTypes['CorrespondencePersonType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateCorrespondencePersonArgs, '_id' | 'name'>>;
   updateCorrespondenceQuestionnaire?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceQuestionnaireType']>, ParentType, ContextType, RequireFields<Types.MutationUpdateCorrespondenceQuestionnaireArgs, '_id' | 'isActive' | 'name'>>;
   updateCorrespondenceUserGroup?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceUserGroup']>, ParentType, ContextType, RequireFields<Types.MutationUpdateCorrespondenceUserGroupArgs, '_id' | 'name'>>;
@@ -5552,6 +5574,11 @@ export type PagedCityTypeResolvers<ContextType = any, ParentType extends Resolve
 
 export type PagedCorrespondenceConversationTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['PagedCorrespondenceConversationType'] = ResolversParentTypes['PagedCorrespondenceConversationType']> = ResolversObject<{
   data?: Resolver<Types.Maybe<Array<ResolversTypes['CorrespondenceConversationType']>>, ParentType, ContextType>;
+  totalResults?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+}>;
+
+export type PagedCorrespondencePeghamTokenTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['PagedCorrespondencePeghamTokenType'] = ResolversParentTypes['PagedCorrespondencePeghamTokenType']> = ResolversObject<{
+  data?: Resolver<Types.Maybe<Array<ResolversTypes['CorrespondencePeghamTokenType']>>, ParentType, ContextType>;
   totalResults?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
 }>;
 
@@ -6869,8 +6896,6 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   correspondenceAiStatus?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceAiStatusType']>, ParentType, ContextType>;
   correspondenceConversationById?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceConversationType']>, ParentType, ContextType, RequireFields<Types.QueryCorrespondenceConversationByIdArgs, '_id'>>;
   correspondenceConversationTimeline?: Resolver<Types.Maybe<Array<ResolversTypes['CorrespondenceEntryType']>>, ParentType, ContextType, RequireFields<Types.QueryCorrespondenceConversationTimelineArgs, 'conversationId'>>;
-  correspondenceFileLink?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType, RequireFields<Types.QueryCorrespondenceFileLinkArgs, '_id' | 'inline'>>;
-  correspondenceFiles?: Resolver<Types.Maybe<Array<ResolversTypes['CorrespondenceFileType']>>, ParentType, ContextType, RequireFields<Types.QueryCorrespondenceFilesArgs, 'conversationId'>>;
   correspondenceFilledQuestionnaires?: Resolver<Types.Maybe<Array<ResolversTypes['CorrespondenceFilledQuestionnaireType']>>, ParentType, ContextType, RequireFields<Types.QueryCorrespondenceFilledQuestionnairesArgs, 'personId'>>;
   correspondenceIssueCategories?: Resolver<Types.Maybe<Array<ResolversTypes['CorrespondenceIssueCategoryType']>>, ParentType, ContextType>;
   correspondenceLibraryResponseById?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceLibraryResponseType']>, ParentType, ContextType, RequireFields<Types.QueryCorrespondenceLibraryResponseByIdArgs, '_id'>>;
@@ -6880,6 +6905,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   correspondencePersonById?: Resolver<Types.Maybe<ResolversTypes['CorrespondencePersonType']>, ParentType, ContextType, RequireFields<Types.QueryCorrespondencePersonByIdArgs, '_id'>>;
   correspondencePersonConversations?: Resolver<Types.Maybe<Array<ResolversTypes['CorrespondenceConversationType']>>, ParentType, ContextType, RequireFields<Types.QueryCorrespondencePersonConversationsArgs, 'personId'>>;
   correspondencePersonLookup?: Resolver<Types.Maybe<Array<ResolversTypes['CorrespondencePersonType']>>, ParentType, ContextType, Partial<Types.QueryCorrespondencePersonLookupArgs>>;
+  correspondencePersonPeghamTokens?: Resolver<Types.Maybe<Array<ResolversTypes['CorrespondencePeghamTokenType']>>, ParentType, ContextType, RequireFields<Types.QueryCorrespondencePersonPeghamTokensArgs, 'personId'>>;
   correspondenceQuestionnaireById?: Resolver<Types.Maybe<ResolversTypes['CorrespondenceQuestionnaireType']>, ParentType, ContextType, RequireFields<Types.QueryCorrespondenceQuestionnaireByIdArgs, '_id'>>;
   correspondenceQuestionnaireOptions?: Resolver<Types.Maybe<Array<ResolversTypes['CorrespondenceQuestionnaireNameType']>>, ParentType, ContextType>;
   correspondenceQuestionnaires?: Resolver<Types.Maybe<Array<ResolversTypes['CorrespondenceQuestionnaireType']>>, ParentType, ContextType>;
@@ -7030,6 +7056,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   pagedCities?: Resolver<Types.Maybe<ResolversTypes['PagedCityType']>, ParentType, ContextType, Partial<Types.QueryPagedCitiesArgs>>;
   pagedCorrespondenceConversations?: Resolver<Types.Maybe<ResolversTypes['PagedCorrespondenceConversationType']>, ParentType, ContextType, Partial<Types.QueryPagedCorrespondenceConversationsArgs>>;
   pagedCorrespondenceConversationsInState?: Resolver<Types.Maybe<ResolversTypes['PagedCorrespondenceConversationType']>, ParentType, ContextType, RequireFields<Types.QueryPagedCorrespondenceConversationsInStateArgs, 'state'>>;
+  pagedCorrespondencePeghamTokens?: Resolver<Types.Maybe<ResolversTypes['PagedCorrespondencePeghamTokenType']>, ParentType, ContextType, RequireFields<Types.QueryPagedCorrespondencePeghamTokensArgs, 'showEnded' | 'showPending'>>;
   pagedCorrespondencePeople?: Resolver<Types.Maybe<ResolversTypes['PagedCorrespondencePersonType']>, ParentType, ContextType, Partial<Types.QueryPagedCorrespondencePeopleArgs>>;
   pagedCorrespondencePermissionKarkuns?: Resolver<Types.Maybe<ResolversTypes['PagedPickerPersonType']>, ParentType, ContextType, Partial<Types.QueryPagedCorrespondencePermissionKarkunsArgs>>;
   pagedDeletedPeople?: Resolver<Types.Maybe<ResolversTypes['PagedPeopleType']>, ParentType, ContextType, Partial<Types.QueryPagedDeletedPeopleArgs>>;
@@ -7191,6 +7218,10 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   referenceStockItems?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['ReferenceStockItemType']>>>, ParentType, ContextType, RequireFields<Types.QueryReferenceStockItemsArgs, 'physicalStoreId'>>;
   salariesByIds?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SalaryType']>>>, ParentType, ContextType, RequireFields<Types.QuerySalariesByIdsArgs, 'ids'>>;
   salariesByMonth?: Resolver<Types.Maybe<Array<Types.Maybe<ResolversTypes['SalaryType']>>>, ParentType, ContextType, RequireFields<Types.QuerySalariesByMonthArgs, 'month'>>;
+  securityAiChatById?: Resolver<Types.Maybe<ResolversTypes['SecurityAiChatType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityAiChatByIdArgs, '_id'>>;
+  securityAiChats?: Resolver<Types.Maybe<Array<ResolversTypes['SecurityAiChatType']>>, ParentType, ContextType>;
+  securityAiQueryResult?: Resolver<Types.Maybe<ResolversTypes['SecurityAiQueryResultType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityAiQueryResultArgs, '_id'>>;
+  securityAiStatus?: Resolver<Types.Maybe<ResolversTypes['SecurityAiStatusType']>, ParentType, ContextType>;
   securityBoothById?: Resolver<Types.Maybe<ResolversTypes['SecurityBoothType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityBoothByIdArgs, '_id'>>;
   securityCards?: Resolver<Types.Maybe<ResolversTypes['SecurityCardsType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityCardsArgs, 'cardType' | 'kind' | 'personIds'>>;
   securityDrillById?: Resolver<Types.Maybe<ResolversTypes['SecurityDrillType']>, ParentType, ContextType, RequireFields<Types.QuerySecurityDrillByIdArgs, '_id'>>;
@@ -7405,6 +7436,50 @@ export type ScheduledJobTypeResolvers<ContextType = any, ParentType extends Reso
   progress?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   repeatInterval?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   status?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type SecurityAiChatTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['SecurityAiChatType'] = ResolversParentTypes['SecurityAiChatType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  messages?: Resolver<Types.Maybe<Array<ResolversTypes['SecurityAiMessageType']>>, ParentType, ContextType>;
+  title?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  updatedAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type SecurityAiMessageTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['SecurityAiMessageType'] = ResolversParentTypes['SecurityAiMessageType']> = ResolversObject<{
+  content?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  role?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  views?: Resolver<Types.Maybe<Array<ResolversTypes['SecurityAiViewType']>>, ParentType, ContextType>;
+}>;
+
+export type SecurityAiQueryResultTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['SecurityAiQueryResultType'] = ResolversParentTypes['SecurityAiQueryResultType']> = ResolversObject<{
+  _id?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  collection?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  expiresAt?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  rowCount?: Resolver<Types.Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  rows?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  truncated?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+}>;
+
+export type SecurityAiStatusTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['SecurityAiStatusType'] = ResolversParentTypes['SecurityAiStatusType']> = ResolversObject<{
+  configured?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  queriesConfigured?: Resolver<Types.Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+}>;
+
+export type SecurityAiViewFieldTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['SecurityAiViewFieldType'] = ResolversParentTypes['SecurityAiViewFieldType']> = ResolversObject<{
+  field?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  label?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type SecurityAiViewTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['SecurityAiViewType'] = ResolversParentTypes['SecurityAiViewType']> = ResolversObject<{
+  columns?: Resolver<Types.Maybe<Array<ResolversTypes['SecurityAiViewFieldType']>>, ParentType, ContextType>;
+  incidentIds?: Resolver<Types.Maybe<Array<ResolversTypes['String']>>, ParentType, ContextType>;
+  resultId?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  stats?: Resolver<Types.Maybe<Array<ResolversTypes['SecurityAiViewFieldType']>>, ParentType, ContextType>;
+  title?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  type?: Resolver<Types.Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 }>;
 
 export type SecurityAreaTypeResolvers<ContextType = any, ParentType extends ResolversParentTypes['SecurityAreaType'] = ResolversParentTypes['SecurityAreaType']> = ResolversObject<{
@@ -9168,8 +9243,6 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   CorrespondenceCategoryQuestionnaireType?: CorrespondenceCategoryQuestionnaireTypeResolvers<ContextType>;
   CorrespondenceConversationType?: CorrespondenceConversationTypeResolvers<ContextType>;
   CorrespondenceEntryType?: CorrespondenceEntryTypeResolvers<ContextType>;
-  CorrespondenceFileType?: CorrespondenceFileTypeResolvers<ContextType>;
-  CorrespondenceFileUploadType?: CorrespondenceFileUploadTypeResolvers<ContextType>;
   CorrespondenceFilledAnswerType?: CorrespondenceFilledAnswerTypeResolvers<ContextType>;
   CorrespondenceFilledQuestionnaireType?: CorrespondenceFilledQuestionnaireTypeResolvers<ContextType>;
   CorrespondenceFollowUpAfterType?: CorrespondenceFollowUpAfterTypeResolvers<ContextType>;
@@ -9177,6 +9250,7 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   CorrespondenceInformationRequestType?: CorrespondenceInformationRequestTypeResolvers<ContextType>;
   CorrespondenceIssueCategoryType?: CorrespondenceIssueCategoryTypeResolvers<ContextType>;
   CorrespondenceLibraryResponseType?: CorrespondenceLibraryResponseTypeResolvers<ContextType>;
+  CorrespondencePeghamTokenType?: CorrespondencePeghamTokenTypeResolvers<ContextType>;
   CorrespondencePermissionAssignment?: CorrespondencePermissionAssignmentResolvers<ContextType>;
   CorrespondencePermissionCommitteeHolder?: CorrespondencePermissionCommitteeHolderResolvers<ContextType>;
   CorrespondencePermissionGroup?: CorrespondencePermissionGroupResolvers<ContextType>;
@@ -9432,6 +9506,7 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   PagedBonusRunType?: PagedBonusRunTypeResolvers<ContextType>;
   PagedCityType?: PagedCityTypeResolvers<ContextType>;
   PagedCorrespondenceConversationType?: PagedCorrespondenceConversationTypeResolvers<ContextType>;
+  PagedCorrespondencePeghamTokenType?: PagedCorrespondencePeghamTokenTypeResolvers<ContextType>;
   PagedCorrespondencePersonType?: PagedCorrespondencePersonTypeResolvers<ContextType>;
   PagedEmployeeCompetenceType?: PagedEmployeeCompetenceTypeResolvers<ContextType>;
   PagedFreeFormCity?: PagedFreeFormCityResolvers<ContextType>;
@@ -9595,6 +9670,12 @@ export type Resolvers<ContextType = any> = ResolversObject<{
   SalaryLoanDeductionType?: SalaryLoanDeductionTypeResolvers<ContextType>;
   SalaryType?: SalaryTypeResolvers<ContextType>;
   ScheduledJobType?: ScheduledJobTypeResolvers<ContextType>;
+  SecurityAiChatType?: SecurityAiChatTypeResolvers<ContextType>;
+  SecurityAiMessageType?: SecurityAiMessageTypeResolvers<ContextType>;
+  SecurityAiQueryResultType?: SecurityAiQueryResultTypeResolvers<ContextType>;
+  SecurityAiStatusType?: SecurityAiStatusTypeResolvers<ContextType>;
+  SecurityAiViewFieldType?: SecurityAiViewFieldTypeResolvers<ContextType>;
+  SecurityAiViewType?: SecurityAiViewTypeResolvers<ContextType>;
   SecurityAreaType?: SecurityAreaTypeResolvers<ContextType>;
   SecurityBoothType?: SecurityBoothTypeResolvers<ContextType>;
   SecurityCardPersonType?: SecurityCardPersonTypeResolvers<ContextType>;

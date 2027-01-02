@@ -64,6 +64,7 @@ import { createWorkspaceDiscussionRouter } from './setup-workspace-discussion-en
 import { createHrAiRouter } from './setup-hr-ai-endpoints';
 import { createHrKarkunAiRouter } from './setup-hr-karkun-ai-endpoints';
 import { createCorrespondenceAiRouter } from './setup-correspondence-ai-endpoints';
+import { createSecurityAiRouter } from './setup-security-ai-endpoints';
 import { createAttendanceRouter } from './setup-attendance-endpoints';
 import { createDiagnosticsRouter } from './setup-diagnostics-endpoints';
 import { getBrowserMonitoringConfig } from './newrelic';
@@ -170,7 +171,13 @@ export function createRestApp() {
   app.get('/api/monitoring-config', limitRequests);
   app.post(['/login', '/upload-file', '/upload-base64-file'], limitRequests);
   app.use(
-    ['/api/workspaces', '/api/hr-ai', '/api/hr-karkun-ai', '/api/correspondence-ai'],
+    [
+      '/api/workspaces',
+      '/api/hr-ai',
+      '/api/hr-karkun-ai',
+      '/api/correspondence-ai',
+      '/api/security-ai',
+    ],
     limitRequests
   );
   app.post(
@@ -444,11 +451,12 @@ export function createRestApp() {
   app.use('/api/workspaces', createWorkspaceDiscussionRouter());
 
   /**
-   * AI assistant chats (HR - Employees, HR - Karkuns, Correspondence), streamed as Server-Sent Events
+   * AI assistant chats (HR - Employees, HR - Karkuns, Correspondence, Security), streamed as Server-Sent Events
    */
   app.use('/api/hr-ai', createHrAiRouter());
   app.use('/api/hr-karkun-ai', createHrKarkunAiRouter());
   app.use('/api/correspondence-ai', createCorrespondenceAiRouter());
+  app.use('/api/security-ai', createSecurityAiRouter());
 
   /**
    * Echo of the request as received, for checking the proxy chain and

@@ -3,17 +3,15 @@ import { type RouteComponentProps } from 'react-router';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { ConfigProvider, Empty, Form, Select, Spin, Switch } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
-import { appendText, TranscribeInto } from '/imports/ui/modules/common/transcription';
 
 import { ModuleNames } from 'meteor/idreesia-common/constants';
 import { useDynamicBreadcrumbs } from 'meteor/idreesia-common/hooks/common';
 import { AuditInfo } from '/imports/ui/modules/common';
-import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
 import { FormButtonsSaveCancel, InputTextField } from '/imports/ui/modules/helpers/fields';
 
+import { ResponseFields } from '../common/language-fields';
+import { responseTexts, tabToShow, type Language } from '../common/language-texts';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
-import URDU_TEXT_MISSING from '../common/urdu-text-missing';
-import { startsInUrdu } from '../conversations/display';
 import { MANAGED_CORRESPONDENCE_ISSUE_CATEGORIES } from '../issue-categories/gql';
 import SubModuleNames from '../submodule-names';
 import { default as paths } from '../submodule-paths';
@@ -27,10 +25,9 @@ interface FormValues {
   name: string;
   issueCategoryId?: string | null;
   isActive: boolean;
-  text: string;
+  urduText: string;
+  englishText: string;
 }
-
-const TEXT_MISSING = 'Please enter the response.';
 
 const itemLayout = { labelCol: { span: 4 }, wrapperCol: { span: 10 } };
 const editorLayout = { labelCol: { span: 4 }, wrapperCol: { span: 20 } };
@@ -38,14 +35,15 @@ const editorLayout = { labelCol: { span: 4 }, wrapperCol: { span: 20 } };
 /** Without an id it adds a response to the library. */
 type Props = RouteComponentProps<{ responseId?: string }>;
 
-/** A response of the library: what it is called, what it is for, and its text. */
+/** A response of the library: what it is called, what it is for, and its text in Urdu and English. */
 const LibraryResponseForm = ({ match, history }: Props) => {
   const { responseId } = match.params;
   const { canManageSetupData } = useCorrespondenceAccess();
   const [form] = Form.useForm<FormValues>();
-  const text = Form.useWatch('text', form);
   const [isFieldsTouched, setIsFieldsTouched] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Until one is opened, the first with a text.
+  const [tab, setTab] = useState<Language | null>(null);
   const { data, loading, error } = useQuery(CORRESPONDENCE_LIBRARY_RESPONSE, {
     skip: !responseId,
     variables: { _id: responseId ?? '' },
@@ -83,7 +81,8 @@ const LibraryResponseForm = ({ match, history }: Props) => {
     setSaving(true);
     const variables = {
       name: values.name,
-      text: values.text,
+      urduText: values.urduText,
+      englishText: values.englishText,
       issueCategoryId: values.issueCategoryId || null,
       isActive: values.isActive,
     };
@@ -147,33 +146,16 @@ const LibraryResponseForm = ({ match, history }: Props) => {
           >
             <Switch />
           </Form.Item>
-          <Form.Item label="Response" required {...editorLayout}>
-            {canManageSetupData ? (
-              <TranscribeInto
-                moduleName={ModuleNames.correspondence}
-                subject="response"
-                disabled={saving}
-                onSave={({ urdu }) => {
-                  if (!urdu) return URDU_TEXT_MISSING;
-                  form.setFieldsValue({ text: appendText(form.getFieldValue('text'), urdu) });
-                  setIsFieldsTouched(true);
-                  return null;
-                }}
-              />
-            ) : null}
-            <Form.Item
-              name="text"
-              noStyle
-              initialValue={response?.text ?? ''}
-              rules={[{ required: true, whitespace: true, message: TEXT_MISSING }]}
-            >
-              <MarkdownEditor
-                readOnly={!canManageSetupData}
-                placeholder="What to tell the person"
-                minHeight={220}
-                rtl={startsInUrdu(text)}
-              />
-            </Form.Item>
+          <Form.Item label="Response" {...editorLayout}>
+            <ResponseFields
+              tab={tab ?? tabToShow(responseTexts(response ?? undefined), 'urdu')}
+              onTabChange={setTab}
+              initialTexts={responseTexts(response ?? undefined)}
+              readOnly={!canManageSetupData}
+              disabled={saving}
+              minHeight={220}
+              onTranscribed={() => setIsFieldsTouched(true)}
+            />
           </Form.Item>
         </ConfigProvider>
         <FormButtonsSaveCancel

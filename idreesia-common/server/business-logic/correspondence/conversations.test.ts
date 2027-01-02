@@ -38,7 +38,7 @@ const call = async (
 ) => {
   const caller = personId ?? (await person());
   return logCall(
-    { personWithIssueId: caller, personReportingId: caller, issueCategoryIds, text },
+    { personWithIssueId: caller, personReportingId: caller, issueCategoryIds, englishText: text },
     ali
   );
 };
@@ -58,13 +58,13 @@ beforeEach(async () => {
 
 const day = 24 * 60 * 60 * 1000;
 const daysFromNow = (date?: Date) => Math.round((Number(date) - Date.now()) / day);
-const act = async (conversationId: string, note?: string) => ({
+const act = async (conversationId: string, englishNote?: string) => ({
   conversationId,
-  note,
+  englishNote,
   version: (await getConversation(conversationId)).version,
 });
 const respond = async (_id: string, followUpAfter?: { count: number; unit: string }) =>
-  addResponse({ ...(await act(_id)), text: 'Yes', followUpAfter }, ali);
+  addResponse({ ...(await act(_id)), englishText: 'Yes', followUpAfter }, ali);
 /** A conversation whose response was delivered, with a followup in a week. */
 const pendingFollowUp = async () => {
   const { _id } = await start();
@@ -75,16 +75,16 @@ const pendingFollowUp = async () => {
 describe('the timeline', () => {
   it('records every step with who did it', async () => {
     const { _id } = await start();
-    await recordCallerFollowUp({ conversationId: _id, text: 'Any news?' }, ali);
+    await recordCallerFollowUp({ conversationId: _id, englishText: 'Any news?' }, ali);
     await closeConversation(await act(_id, 'Done'), { type: 'user', user: sara });
     const timeline = await getTimeline(_id);
     expect(timeline.map(entry => entry.sequence)).toEqual([1, 2, 3, 4, 5]);
     expect(timeline.slice(2)).toMatchObject([
       { actionType: 'caller-followed-up', createdByName: 'Ali' },
-      { direction: 'received', text: 'Any news?', createdByName: 'Ali' },
+      { direction: 'received', englishText: 'Any news?', createdByName: 'Ali' },
       {
         actionType: 'closed',
-        note: 'Done',
+        englishNote: 'Done',
         fromState: 'pending-response',
         toState: 'closed',
         createdByName: 'Sara',
@@ -92,14 +92,27 @@ describe('the timeline', () => {
     ]);
   });
 
+  it('keeps a note in both languages apart', async () => {
+    const { _id } = await start();
+    await addNotes({ conversationId: _id, urduNote: ' فون بند تھا ', englishNote: 'Phone was off' }, sara);
+    await addNotes({ conversationId: _id, urduNote: 'ٹھیک', englishNote: '' }, sara);
+    const [both, urdu] = (await getTimeline(_id)).slice(-2);
+    expect(both).toMatchObject({ urduNote: 'فون بند تھا', englishNote: 'Phone was off' });
+    expect(urdu).toMatchObject({ urduNote: 'ٹھیک' });
+    expect(urdu).not.toHaveProperty('englishNote');
+    await expect(
+      addNotes({ conversationId: _id, urduNote: 'a'.repeat(2001) }, sara)
+    ).rejects.toThrow(/Urdu note is too long/);
+  });
+
   it('takes notes in any state but closed, which stays the same', async () => {
     const { _id } = await start();
-    const add = (notes: string) => addNotes({ conversationId: _id, notes }, sara);
+    const add = (englishNote: string) => addNotes({ conversationId: _id, englishNote }, sara);
     await expect(add(' ')).rejects.toMatchObject(code('BAD_USER_INPUT'));
     expect(await add('Checked the records')).toMatchObject({ state: 'pending-response' });
     expect((await getTimeline(_id)).at(-1)).toMatchObject({
       actionType: 'notes-added',
-      note: 'Checked the records',
+      englishNote: 'Checked the records',
       createdByName: 'Sara',
     });
     await respond(_id);
@@ -119,7 +132,7 @@ describe('the timeline', () => {
   it('stays in order when several people add at the same moment', async () => {
     const { _id } = await start();
     await Promise.allSettled(
-      ['a', 'b', 'c'].map(text => recordCallerFollowUp({ conversationId: _id, text }, ali))
+      ['a', 'b', 'c'].map(text => recordCallerFollowUp({ conversationId: _id, englishText: text }, ali))
     );
     const timeline = await getTimeline(_id);
     expect(timeline.map(entry => entry.sequence)).toEqual(timeline.map((_e, index) => index + 1));
@@ -134,15 +147,15 @@ describe('a response', () => {
     const conversation = await deliverResponse(await act(_id, 'By phone'), sara);
     expect(conversation).toMatchObject({ state: 'closed', closedAt: expect.any(Date) });
     expect((await getTimeline(_id)).slice(-2)).toMatchObject([
-      { actionType: 'response-added', text: 'Yes' },
-      { actionType: 'response-delivered', note: 'By phone', toState: 'closed' },
+      { actionType: 'response-added', englishText: 'Yes' },
+      { actionType: 'response-delivered', englishNote: 'By phone', toState: 'closed' },
     ]);
   });
 
   it('needs a text', async () => {
     const { _id, version } = await start();
     await expect(
-      addResponse({ conversationId: _id, text: ' ', version }, ali)
+      addResponse({ conversationId: _id, urduText: '', englishText: ' ', version }, ali)
     ).rejects.toMatchObject(code('BAD_USER_INPUT'));
   });
 });
@@ -152,7 +165,7 @@ describe('changing a response', () => {
     _id: string,
     text: string,
     followUpAfter?: { count: number; unit: string }
-  ) => changeResponse({ ...(await act(_id)), text, followUpAfter }, sara);
+  ) => changeResponse({ ...(await act(_id)), englishText: text, followUpAfter }, sara);
 
   it('replaces it until it is delivered, and keeps the earlier one on the timeline', async () => {
     const { _id } = await start();
@@ -164,9 +177,9 @@ describe('changing a response', () => {
     });
     expect((await change(_id, 'No')).followUpAfter).toBeUndefined();
     expect((await getTimeline(_id)).slice(-3)).toMatchObject([
-      { actionType: 'response-added', text: 'Yes', createdByName: 'Ali' },
-      { actionType: 'response-changed', text: 'No', followUpAfter: { count: 2, unit: 'day' } },
-      { actionType: 'response-changed', text: 'No', createdByName: 'Sara' },
+      { actionType: 'response-added', englishText: 'Yes', createdByName: 'Ali' },
+      { actionType: 'response-changed', englishText: 'No', followUpAfter: { count: 2, unit: 'day' } },
+      { actionType: 'response-changed', englishText: 'No', createdByName: 'Sara' },
     ]);
     // The followup was dropped, so delivering it closes the conversation.
     expect((await deliverResponse(await act(_id), ali)).state).toBe('closed');
@@ -185,6 +198,19 @@ describe('changing a response', () => {
     await respond(_id, { count: 1, unit: 'week' });
     await expect(change(_id, ' ')).rejects.toMatchObject(code('BAD_USER_INPUT'));
     await expect(change(_id, 'Yes', { count: 1, unit: 'week' })).rejects.toThrow(/Nothing/);
+  });
+
+  it('keeps both languages apart, and can drop one', async () => {
+    const { _id } = await start();
+    await addResponse({ ...(await act(_id)), urduText: 'ہاں', englishText: 'Yes' }, ali);
+    await changeResponse({ ...(await act(_id)), urduText: 'ہاں', englishText: '' }, ali);
+    await expect(
+      changeResponse({ ...(await act(_id)), urduText: 'ہاں' }, ali)
+    ).rejects.toThrow(/Nothing/);
+    const [added, changed] = (await getTimeline(_id)).slice(-2);
+    expect(added).toMatchObject({ urduText: 'ہاں', englishText: 'Yes' });
+    expect(changed).toMatchObject({ urduText: 'ہاں' });
+    expect(changed).not.toHaveProperty('englishText');
   });
 
   it('stops a delivery by someone who saw the earlier response', async () => {
@@ -243,8 +269,8 @@ describe('a required followup', () => {
     expect(closed.state).toBe('closed');
     expect(closed.followUpDate).toBeUndefined();
     expect((await getTimeline(_id)).slice(-2)).toMatchObject([
-      { actionType: 'follow-up-done', note: 'Not yet', followUpDate: expect.any(Date) },
-      { actionType: 'follow-up-done', note: 'All is well', toState: 'closed' },
+      { actionType: 'follow-up-done', englishNote: 'Not yet', followUpDate: expect.any(Date) },
+      { actionType: 'follow-up-done', englishNote: 'All is well', toState: 'closed' },
     ]);
   });
 
@@ -261,15 +287,31 @@ describe('a required followup', () => {
     expect((await completeFollowUp(await act(_id), ali)).state).toBe('closed');
     const [entry] = (await getTimeline(_id)).slice(-1);
     expect(entry).toMatchObject({ actionType: 'follow-up-done' });
-    expect(entry.note).toBeUndefined();
+    expect(entry).not.toHaveProperty('englishNote');
   });
 });
 
 describe('when the caller follows up', () => {
+  it('keeps what the caller said in each language, and leaves out an empty one', async () => {
+    const { _id } = await start();
+    const say = async (urduText: string, englishText: string) => {
+      await recordCallerFollowUp({ conversationId: _id, urduText, englishText }, ali);
+      return (await getTimeline(_id)).at(-1);
+    };
+    expect(await say('**سلام**', ' Hello ')).toMatchObject({
+      direction: 'received',
+      urduText: '**سلام**',
+      englishText: 'Hello',
+    });
+    expect(await say('سلام', ' ')).not.toHaveProperty('englishText');
+    expect(await say('', ' ')).toMatchObject({ actionType: 'caller-followed-up' });
+    await expect(say('', 'a'.repeat(10_001))).rejects.toThrow(/English message/);
+  });
+
   it('a pending followup waits for a response, and a closed one is refused', async () => {
     const { _id } = await pendingFollowUp();
     const conversation = await recordCallerFollowUp(
-      { conversationId: _id, text: 'One more thing' },
+      { conversationId: _id, englishText: 'One more thing' },
       ali
     );
     expect(conversation).toMatchObject({
@@ -315,10 +357,10 @@ describe('what each state allows', () => {
 
   it('refuses an action on a conversation that changed since it was opened', async () => {
     const { _id, version } = await start();
-    await recordCallerFollowUp({ conversationId: _id, text: 'One more thing' }, ali);
+    await recordCallerFollowUp({ conversationId: _id, englishText: 'One more thing' }, ali);
     const conflict = code('CONFLICT');
     await expect(
-      addResponse({ conversationId: _id, text: 'Yes', version }, ali)
+      addResponse({ conversationId: _id, englishText: 'Yes', version }, ali)
     ).rejects.toMatchObject(conflict);
     await expect(closeConversation({ conversationId: _id, version }, byAli)).rejects.toMatchObject(
       conflict

@@ -8,14 +8,18 @@ import {
 } from 'meteor/idreesia-common/constants/correspondence';
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 
-import { getConversation, recordEntry, requireState } from './conversations';
-import { boundedText, correspondenceError, type ActingUser } from './internal';
+import {
+  getConversation,
+  recordEntry,
+  requireNote,
+  requireState,
+  type NoteInput,
+} from './conversations';
+import type { ActingUser } from './internal';
 import { requireReporter } from './relationships';
 
-export interface ContactNoteInput {
+export interface ContactNoteInput extends NoteInput {
   conversationId: string;
-  /** Plain text. */
-  text: string;
   source: ConversationSourceValue;
   /** Who called. Left out for a letter, which is from the person with the issue. */
   personReportingId?: string | null;
@@ -29,17 +33,16 @@ export interface ContactNoteInput {
  * Who may do it is checked by the caller (@checkPermissions).
  */
 export async function addContactNote(
-  { conversationId, text, source, personReportingId }: ContactNoteInput,
+  { conversationId, source, personReportingId, ...texts }: ContactNoteInput,
   user: ActingUser
 ) {
   const what = source === ConversationSource.LETTER ? 'letter' : 'call';
-  const note = boundedText(text, `The ${what}`, MAX_CONVERSATION_MESSAGE_LENGTH);
-  if (!note) {
-    throw correspondenceError(
-      'BAD_USER_INPUT',
-      what === 'letter' ? 'Enter what the letter says.' : 'Enter what the person said.'
-    );
-  }
+  const note = requireNote(
+    texts,
+    what === 'letter' ? 'Enter what the letter says.' : 'Enter what the person said.',
+    what,
+    MAX_CONVERSATION_MESSAGE_LENGTH
+  );
   return runInTransaction(async () => {
     const conversation = await getConversation(conversationId);
     requireState(conversation, ConversationState.PENDING_RESPONSE);
@@ -53,7 +56,7 @@ export async function addContactNote(
       {
         kind: ConversationEntryKind.ACTION,
         actionType: ConversationActionType.NOTES_ADDED,
-        note,
+        ...note,
         // It can be someone else than who reported the conversation.
         details: { source, personReportingId: reporter._id, personReportingName: reporter.name },
       },

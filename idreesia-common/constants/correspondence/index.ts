@@ -63,9 +63,6 @@ export const ConversationActionType = {
   RESPONSE_DELIVERED: 'response-delivered',
   // Our own follow-up, after the response was delivered.
   FOLLOW_UP_DONE: 'follow-up-done',
-  // Files kept with a letter, such as a scan of it.
-  FILE_ADDED: 'file-added',
-  FILE_DELETED: 'file-deleted',
 } as const;
 export type ConversationActionTypeValue =
   (typeof ConversationActionType)[keyof typeof ConversationActionType];
@@ -144,44 +141,6 @@ export const invertRelationship = (relationship: PersonRelationshipValue) =>
   INVERSES[relationship] ?? relationship;
 
 // ---------------------------------------------------------------------------
-// Files
-// ---------------------------------------------------------------------------
-
-export const CorrespondenceFileStatus = {
-  // The upload URL was handed out; the file may not be stored yet.
-  PENDING: 'pending',
-  READY: 'ready',
-} as const;
-
-export const MAX_CORRESPONDENCE_FILE_SIZE = 25 * 1024 * 1024;
-/** Scans, photos and documents. Not image/*: an SVG can contain scripts. */
-export const ALLOWED_CORRESPONDENCE_FILE_TYPES = [
-  'application/pdf',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/gif',
-  'image/tiff',
-  'image/heic',
-  'image/heif',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-];
-export const CORRESPONDENCE_FILE_UPLOAD_URL_EXPIRY_SECONDS = 15 * 60;
-export const CORRESPONDENCE_FILE_DOWNLOAD_URL_EXPIRY_SECONDS = 5 * 60;
-
-/** Why a file can't be added, if it can't. */
-export function correspondenceFileProblem(mimeType: string, size: number): string | null {
-  if (!ALLOWED_CORRESPONDENCE_FILE_TYPES.includes(mimeType)) {
-    return 'Only PDF, image and Word files can be added.';
-  }
-  if (!Number.isSafeInteger(size) || size <= 0) return 'The file is empty.';
-  return size > MAX_CORRESPONDENCE_FILE_SIZE
-    ? `Files can be at most ${MAX_CORRESPONDENCE_FILE_SIZE / (1024 * 1024)} MB.`
-    : null;
-}
-
-// ---------------------------------------------------------------------------
 // Permissions
 // ---------------------------------------------------------------------------
 
@@ -224,7 +183,7 @@ export const CorrespondencePermissionCatalog: CorrespondencePermissionGroup[] = 
         key: Permissions.CORRESPONDENCE_TRANSCRIBE_LETTERS,
         name: 'Log Letters',
         description:
-          'Start conversations from letters or add them as notes, add and delete their files, add new people and edit people',
+          'Start conversations from letters or add them as notes, add new people and edit people',
       },
       {
         key: Permissions.CORRESPONDENCE_RESPOND_TO_CONVERSATIONS,

@@ -55,14 +55,14 @@ export const CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
       }
       followUpDate
       version
-      hasLetter
       informationRequest {
         _id
         questionnaires {
           _id
           name
         }
-        note
+        urduNote
+        englishNote
       }
       issueCategories {
         _id
@@ -221,8 +221,16 @@ export const RECORD_CORRESPONDENCE_CALLER_FOLLOW_UP: TypedDocumentNode<
   RecordCorrespondenceCallerFollowUpMutation,
   RecordCorrespondenceCallerFollowUpMutationVariables
 > = gql`
-  mutation recordCorrespondenceCallerFollowUp($conversationId: String!, $text: String) {
-    recordCorrespondenceCallerFollowUp(conversationId: $conversationId, text: $text)
+  mutation recordCorrespondenceCallerFollowUp(
+    $conversationId: String!
+    $urduText: String
+    $englishText: String
+  ) {
+    recordCorrespondenceCallerFollowUp(
+      conversationId: $conversationId
+      urduText: $urduText
+      englishText: $englishText
+    )
   }
 `;
 
@@ -230,8 +238,8 @@ export const ADD_CORRESPONDENCE_NOTES: TypedDocumentNode<
   AddCorrespondenceNotesMutation,
   AddCorrespondenceNotesMutationVariables
 > = gql`
-  mutation addCorrespondenceNotes($conversationId: String!, $notes: String!) {
-    addCorrespondenceNotes(conversationId: $conversationId, notes: $notes)
+  mutation addCorrespondenceNotes($conversationId: String!, $urduNote: String, $englishNote: String) {
+    addCorrespondenceNotes(conversationId: $conversationId, urduNote: $urduNote, englishNote: $englishNote)
   }
 `;
 
@@ -241,13 +249,15 @@ export const ADD_CORRESPONDENCE_RESPONSE: TypedDocumentNode<
 > = gql`
   mutation addCorrespondenceResponse(
     $conversationId: String!
-    $text: String!
+    $urduText: String
+    $englishText: String
     $followUpAfter: CorrespondenceFollowUpAfterInput
     $version: Int!
   ) {
     addCorrespondenceResponse(
       conversationId: $conversationId
-      text: $text
+      urduText: $urduText
+      englishText: $englishText
       followUpAfter: $followUpAfter
       version: $version
     )
@@ -260,13 +270,15 @@ export const CHANGE_CORRESPONDENCE_RESPONSE: TypedDocumentNode<
 > = gql`
   mutation changeCorrespondenceResponse(
     $conversationId: String!
-    $text: String!
+    $urduText: String
+    $englishText: String
     $followUpAfter: CorrespondenceFollowUpAfterInput
     $version: Int!
   ) {
     changeCorrespondenceResponse(
       conversationId: $conversationId
-      text: $text
+      urduText: $urduText
+      englishText: $englishText
       followUpAfter: $followUpAfter
       version: $version
     )
@@ -277,8 +289,8 @@ export const DELIVER_CORRESPONDENCE_RESPONSE: TypedDocumentNode<
   DeliverCorrespondenceResponseMutation,
   DeliverCorrespondenceResponseMutationVariables
 > = gql`
-  mutation deliverCorrespondenceResponse($conversationId: String!, $note: String, $version: Int!) {
-    deliverCorrespondenceResponse(conversationId: $conversationId, note: $note, version: $version)
+  mutation deliverCorrespondenceResponse($conversationId: String!, $urduNote: String, $englishNote: String, $version: Int!) {
+    deliverCorrespondenceResponse(conversationId: $conversationId, urduNote: $urduNote, englishNote: $englishNote, version: $version)
   }
 `;
 
@@ -288,13 +300,15 @@ export const COMPLETE_CORRESPONDENCE_FOLLOW_UP: TypedDocumentNode<
 > = gql`
   mutation completeCorrespondenceFollowUp(
     $conversationId: String!
-    $note: String
+    $urduNote: String
+    $englishNote: String
     $followUpAfter: CorrespondenceFollowUpAfterInput
     $version: Int!
   ) {
     completeCorrespondenceFollowUp(
       conversationId: $conversationId
-      note: $note
+      urduNote: $urduNote
+      englishNote: $englishNote
       followUpAfter: $followUpAfter
       version: $version
     )
@@ -317,7 +331,10 @@ export const CORRESPONDENCE_CONVERSATION_TIMELINE: TypedDocumentNode<
       text
       messageDate
       actionType
-      note
+      urduText
+      englishText
+      urduNote
+      englishNote
       fromState
       toState
       categoryNames
@@ -327,7 +344,6 @@ export const CORRESPONDENCE_CONVERSATION_TIMELINE: TypedDocumentNode<
       questionnaireType
       aboutPersonName
       answeredAt
-      fileName
       questionnaireNames
       followUpAfter {
         count
@@ -383,13 +399,15 @@ export const REQUEST_CORRESPONDENCE_INFORMATION: TypedDocumentNode<
   mutation requestCorrespondenceInformation(
     $conversationId: String!
     $questionnaireIds: [String!]!
-    $note: String
+    $urduNote: String
+    $englishNote: String
     $version: Int!
   ) {
     requestCorrespondenceInformation(
       conversationId: $conversationId
       questionnaireIds: $questionnaireIds
-      note: $note
+      urduNote: $urduNote
+      englishNote: $englishNote
       version: $version
     )
   }
@@ -419,12 +437,14 @@ export const DECLINE_CORRESPONDENCE_INFORMATION_REQUEST: TypedDocumentNode<
   mutation declineCorrespondenceInformationRequest(
     $conversationId: String!
     $requestId: String!
-    $note: String!
+    $urduNote: String
+    $englishNote: String
   ) {
     declineCorrespondenceInformationRequest(
       conversationId: $conversationId
       requestId: $requestId
-      note: $note
+      urduNote: $urduNote
+      englishNote: $englishNote
     )
   }
 `;
@@ -435,9 +455,10 @@ export const CLOSE_CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
 > = gql`
   mutation closeCorrespondenceConversation(
     $conversationId: String!
-    $note: String
+    $urduNote: String
+    $englishNote: String
     $version: Int!
   ) {
-    closeCorrespondenceConversation(conversationId: $conversationId, note: $note, version: $version)
+    closeCorrespondenceConversation(conversationId: $conversationId, urduNote: $urduNote, englishNote: $englishNote, version: $version)
   }
 `;

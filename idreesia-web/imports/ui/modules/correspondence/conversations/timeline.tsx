@@ -10,6 +10,8 @@ import {
 } from 'meteor/idreesia-common/constants/correspondence';
 import type { CorrespondenceConversationTimelineQuery } from 'meteor/idreesia-common/types/client-operations';
 
+import { hasText, noteTexts, responseTexts } from '../common/language-texts';
+import { MessageView, NoteView, ResponseView } from '../common/language-view';
 import MarkdownText from '../common/markdown-text';
 import {
   durationText,
@@ -17,7 +19,6 @@ import {
   formatDateTime,
   formatTime,
   MessageText,
-  PlainText,
   stateName,
 } from './display';
 
@@ -84,10 +85,6 @@ const describeAction = (entry: TimelineEntry) => {
       return `${who} delivered the response`;
     case ConversationActionType.FOLLOW_UP_DONE:
       return `${who} followed up`;
-    case ConversationActionType.FILE_ADDED:
-      return `${who} added the file ${entry.fileName}`;
-    case ConversationActionType.FILE_DELETED:
-      return `${who} deleted the file ${entry.fileName}`;
     default:
       return `${who}: ${entry.actionType}`;
   }
@@ -116,15 +113,19 @@ const Action = ({ entry, replaced }: { entry: TimelineEntry; replaced: boolean }
       {describeAction(entry)}
       {describeOutcome(entry)} · {formatTime(entry.createdAt)}
     </div>
-    {entry.text ? (
+    {hasText(responseTexts(entry)) ? (
       <div
         className={`correspondence-response ${replaced ? 'correspondence-response-replaced' : ''}`}
       >
         {replaced ? <div className="correspondence-meta">Replaced by the one below</div> : null}
-        <MarkdownText text={entry.text} />
+        <ResponseView response={entry} />
       </div>
     ) : null}
-    {entry.note ? <PlainText text={entry.note} className="correspondence-note" /> : null}
+    {hasText(noteTexts(entry)) ? (
+      <div className="correspondence-note">
+        <NoteView note={entry} />
+      </div>
+    ) : null}
   </div>
 );
 
@@ -132,6 +133,8 @@ const Message = ({ entry }: { entry: TimelineEntry }) => {
   const isSent = entry.direction === MessageDirection.SENT;
   const recordedLate =
     Number(entry.createdAt) - Number(entry.messageDate ?? entry.createdAt) > RECORDED_LATE_MS;
+  // A letter is written in the Markdown editor.
+  const Text = entry.source === ConversationSource.LETTER ? MarkdownText : MessageText;
   const verb = isSent ? 'Sent' : 'Received';
   return (
     <div
@@ -144,7 +147,7 @@ const Message = ({ entry }: { entry: TimelineEntry }) => {
             {entry.answeredAt ? ` · Answered on ${formatDate(entry.answeredAt)}` : ''}
           </div>
         ) : null}
-        {entry.text ? <MessageText text={entry.text} /> : null}
+        {entry.text ? <Text text={entry.text} /> : <MessageView message={entry} />}
         <div className="correspondence-message-meta">
           {recordedLate
             ? `${verb} ${formatDateTime(entry.messageDate)} · recorded by ${actorName(entry)}, ${formatDateTime(entry.createdAt)}`

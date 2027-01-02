@@ -2,16 +2,6 @@
 
 exports[`authorization matrix > pins every field → access declaration 1`] = `
 {
-  "Mutation.abortCorrespondenceFileUpload": [
-    {
-      "args": {
-        "permissions": [
-          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
   "Mutation.abortHrFileUpload": [
     {
       "args": {
@@ -1195,16 +1185,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
-  "Mutation.completeCorrespondenceFileUpload": [
-    {
-      "args": {
-        "permissions": [
-          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
   "Mutation.completeCorrespondenceFollowUp": [
     {
       "args": {
@@ -1497,16 +1477,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     },
   ],
   "Mutation.createCorrespondenceConversationFromLetter": [
-    {
-      "args": {
-        "permissions": [
-          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Mutation.createCorrespondenceFileUpload": [
     {
       "args": {
         "permissions": [
@@ -2499,16 +2469,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "args": {
         "permissions": [
           "CORRESPONDENCE_USE_AI_ASSISTANT",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Mutation.deleteCorrespondenceFile": [
-    {
-      "args": {
-        "permissions": [
-          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
         ],
       },
       "directive": "checkPermissions",
@@ -8582,34 +8542,6 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
     },
   ],
   "Query.correspondenceConversationTimeline": [
-    {
-      "args": {
-        "permissions": [
-          "CORRESPONDENCE_VIEW_CONVERSATIONS",
-          "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
-          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
-          "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
-          "CORRESPONDENCE_FOLLOW_UP",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Query.correspondenceFileLink": [
-    {
-      "args": {
-        "permissions": [
-          "CORRESPONDENCE_VIEW_CONVERSATIONS",
-          "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
-          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
-          "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
-          "CORRESPONDENCE_FOLLOW_UP",
-        ],
-      },
-      "directive": "checkPermissions",
-    },
-  ],
-  "Query.correspondenceFiles": [
     {
       "args": {
         "permissions": [

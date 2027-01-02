@@ -21,7 +21,7 @@ let donations: string;
 const newCategory = async (name: string) =>
   (await createIssueCategory({ name, isActive: true }, ali))._id as string;
 const add = async (name: string, values: Partial<LibraryResponseValues> = {}) =>
-  (await createLibraryResponse({ name, text: `**${name}**`, isActive: true, ...values }, ali))
+  (await createLibraryResponse({ name, urduText: `**${name}**`, isActive: true, ...values }, ali))
     ._id as string;
 const offered = async (...issueCategoryIds: string[]) =>
   (await listLibraryResponsesToUse(issueCategoryIds)).map(response => response.name);
@@ -32,10 +32,12 @@ beforeEach(async () => {
 });
 
 describe('a library response', () => {
-  it('needs a name of its own and a text', async () => {
+  it('needs a name of its own, but no text', async () => {
     const _id = await add('Ready');
     await expect(add(' ready ')).rejects.toMatchObject(code('CONFLICT'));
-    await expect(add('Empty', { text: ' ' })).rejects.toMatchObject(code('BAD_USER_INPUT'));
+    const empty = await add('Empty', { urduText: ' ', englishText: null });
+    expect(await getLibraryResponse(empty)).toMatchObject({ urduText: '', englishText: '' });
+    await expect(add('Long', { englishText: 'a'.repeat(10001) })).rejects.toThrow(/English.*too long/);
     await expect(add('Other', { issueCategoryId: 'gone' })).rejects.toMatchObject(
       code('BAD_USER_INPUT')
     );
@@ -60,10 +62,14 @@ describe('a library response', () => {
     const update = (issueCategoryId: string | null) =>
       updateLibraryResponse(
         _id,
-        { name: 'Ready', text: 'Come *in*', isActive: true, issueCategoryId },
+        { name: 'Ready', urduText: 'آئیں', englishText: 'Come *in*', isActive: true, issueCategoryId },
         ali
       );
-    expect(await update(cards)).toMatchObject({ issueCategoryId: cards, text: 'Come *in*' });
+    expect(await update(cards)).toMatchObject({
+      issueCategoryId: cards,
+      urduText: 'آئیں',
+      englishText: 'Come *in*',
+    });
     for (const [id, name] of [
       [cards, 'Cards'],
       [donations, 'Donations'],

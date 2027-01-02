@@ -4,7 +4,6 @@ import {
   ConversationActionType,
   ConversationActorType,
   ConversationEntryKind,
-  CorrespondenceFileStatus,
   FOLLOW_UP_UNITS,
   MAX_CONVERSATION_CATEGORIES,
   MESSAGE_DIRECTIONS,
@@ -35,8 +34,9 @@ export const CorrespondenceIssueCategory = new SimpleSchema({
 // A response written beforehand, to start from when responding.
 export const CorrespondenceLibraryResponse = new SimpleSchema({
   name: { type: String },
-  // Markdown.
-  text: { type: String, trim: false },
+  // Markdown. Either can be empty.
+  urduText: { type: String, trim: false, optional: true },
+  englishText: { type: String, trim: false, optional: true },
   // Only offered for conversations of this category; without one, for all.
   issueCategoryId: { type: String, optional: true },
   isActive: { type: Boolean },
@@ -146,7 +146,8 @@ const CorrespondenceInformationRequest = new SimpleSchema({
   'questionnaires.$._id': { type: String },
   // As it was when it was requested.
   'questionnaires.$.name': { type: String },
-  note: { type: String, optional: true },
+  urduNote: { type: String, optional: true },
+  englishNote: { type: String, optional: true },
 });
 
 // Everything about one matter a person got in touch about, which can have several issue
@@ -190,11 +191,16 @@ export const CorrespondenceEntry = new SimpleSchema({
   kind: { type: String, allowedValues: Object.values(ConversationEntryKind) },
   actorType: { type: String, allowedValues: Object.values(ConversationActorType) },
 
-  // Messages; a response also has a text. `messageDate` is when it was received or sent; `createdAt` is
-  // when it was recorded.
+  // Messages. `messageDate` is when it was received or sent; `createdAt` is when it was
+  // recorded.
   direction: { type: String, allowedValues: [...MESSAGE_DIRECTIONS], optional: true },
+  // Of answers and letters. What a caller said has the two texts below.
   text: { type: String, optional: true, trim: false },
   messageDate: { type: Date, optional: true },
+
+  // A response, or the message of a caller, as Markdown. It has one of them or both.
+  urduText: { type: String, optional: true, trim: false },
+  englishText: { type: String, optional: true, trim: false },
 
   // Actions.
   actionType: {
@@ -202,27 +208,14 @@ export const CorrespondenceEntry = new SimpleSchema({
     allowedValues: Object.values(ConversationActionType),
     optional: true,
   },
-  note: { type: String, optional: true },
+  urduNote: { type: String, optional: true },
+  englishNote: { type: String, optional: true },
   details: { type: Object, optional: true, blackbox: true },
 
   createdAt: { type: Date },
   // Not set for an entry by the system.
   createdBy: { type: String, optional: true },
 }).extend(identifiable);
-
-// A file kept with a conversation that has a letter, such as a scan of it. The file
-// itself is in object storage, under StorageFolders.CorrespondenceFiles.
-export const CorrespondenceFile = new SimpleSchema({
-  conversationId: { type: String },
-  fileName: { type: String },
-  mimeType: { type: String },
-  size: { type: SimpleSchema.Integer, min: 0 },
-  fileKey: { type: String },
-  status: { type: String, allowedValues: Object.values(CorrespondenceFileStatus) },
-  uploadExpiresAt: { type: Date, optional: true },
-})
-  .extend(identifiable)
-  .extend(timestamps);
 
 // One running sequence of conversation numbers per year (COR-2026-0001).
 export const CorrespondenceCounter = new SimpleSchema({

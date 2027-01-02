@@ -548,7 +548,8 @@ erDiagram
   CORRESPONDENCE_LIBRARY_RESPONSES {
     string _id PK
     string name UK
-    string text
+    string urduText
+    string englishText
     string issueCategoryId FK
     bool isActive
   }

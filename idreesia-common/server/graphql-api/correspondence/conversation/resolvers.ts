@@ -13,7 +13,6 @@ import {
   getConversation,
   getRelationship,
   getTimeline,
-  hasLetter,
   listActiveConversations,
   listPersonConversations,
   listQuestionnaireOptions,
@@ -27,6 +26,7 @@ import {
   type ConversationActionInput,
   type ConversationFilter,
   type LetterInput,
+  type NoteInput,
 } from 'meteor/idreesia-common/server/business-logic/correspondence';
 import type { CorrespondenceConversationDocument } from 'meteor/idreesia-common/server/collections/correspondence';
 
@@ -77,7 +77,6 @@ export default {
       _args: unknown,
       { loaders }: ResolverContext
     ) => loaders.correspondence.issueCategories.loadMany(issueCategoryIds),
-    hasLetter: async ({ _id }: CorrespondenceConversationDocument) => hasLetter(_id as string),
   },
 
   Query: {
@@ -120,11 +119,11 @@ export default {
     ) => createConversationFromLetter(input, user),
     addCorrespondenceCallNote: done(
       (
-        args: { conversationId: string; personReportingId: string; text: string },
+        args: NoteInput & { conversationId: string; personReportingId: string },
         user
       ) => addContactNote({ ...args, source: ConversationSource.CALL }, user)
     ),
-    addCorrespondenceLetterNote: done((args: { conversationId: string; text: string }, user) =>
+    addCorrespondenceLetterNote: done((args: NoteInput & { conversationId: string }, user) =>
       addContactNote({ ...args, source: ConversationSource.LETTER }, user)
     ),
     closeCorrespondenceConversation: done((args: ConversationActionInput, user) =>

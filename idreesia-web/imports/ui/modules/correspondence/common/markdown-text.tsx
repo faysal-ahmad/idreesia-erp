@@ -50,7 +50,7 @@ interface Props {
   showImages?: boolean;
 }
 
-/** Text written in the Markdown editor (a response), or by the AI assistant. */
+/** Text written in the Markdown editor (a response, note or letter), or by the AI assistant. */
 const MarkdownText = ({ text, showImages = true }: Props) => {
   const html = useMemo(() => markdown.render(text, { showImages }), [text, showImages]);
   return <div className="correspondence-markdown" dangerouslySetInnerHTML={{ __html: html }} />;

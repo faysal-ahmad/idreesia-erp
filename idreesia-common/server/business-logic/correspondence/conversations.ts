@@ -131,7 +131,15 @@ export const requireActive = (conversation: Conversation) =>
 type NewEntry = Partial<
   Pick<
     CorrespondenceEntryDocument,
-    'direction' | 'text' | 'messageDate' | 'actionType' | 'note' | 'details'
+    | 'direction'
+    | 'text'
+    | 'messageDate'
+    | 'actionType'
+    | 'urduText'
+    | 'englishText'
+    | 'urduNote'
+    | 'englishNote'
+    | 'details'
   >
 > &
   Pick<CorrespondenceEntryDocument, 'kind'>;
@@ -234,21 +242,35 @@ export async function moveToState(
 // Messages
 // ---------------------------------------------------------------------------
 
-/** Something the person said, as Markdown (see `escapeMarkdown`). */
+/** A message with one text, as Markdown. */
 export function cleanMessage(messageText: string): string {
   const text = boundedText(messageText, 'The message', MAX_CONVERSATION_MESSAGE_LENGTH);
   if (!text) throw correspondenceError('BAD_USER_INPUT', 'Enter a message.');
   return text;
 }
 
-/** The same, null when nothing was said. */
-export const cleanOptionalMessage = (text?: string | null) =>
-  text?.trim() ? cleanMessage(text) : null;
+/** Markdown in Urdu, English or both. They are kept apart, and shown together. */
+export interface TextsInput {
+  urduText?: string | null;
+  englishText?: string | null;
+}
+
+/** The texts that are there. */
+export function cleanTexts({ urduText, englishText }: TextsInput, what: string) {
+  const urdu = boundedText(urduText, `The Urdu ${what}`, MAX_CONVERSATION_MESSAGE_LENGTH);
+  const english = boundedText(englishText, `The English ${what}`, MAX_CONVERSATION_MESSAGE_LENGTH);
+  return { ...(urdu ? { urduText: urdu } : {}), ...(english ? { englishText: english } : {}) };
+}
+
+/** Answers and letters have one text. What a caller said has one in each language. */
+export type Message = Pick<NewEntry, 'text' | 'urduText' | 'englishText'>;
+
+export const isEmptyMessage = (message: Message) => !Object.keys(message).length;
 
 /** Adds what the person said to a conversation. Runs in the caller's transaction. */
 export const recordMessage = (
   conversation: Conversation,
-  text: string,
+  message: Message,
   user: ActingUser,
   details?: Record<string, unknown>
 ) =>
@@ -257,7 +279,7 @@ export const recordMessage = (
     {
       kind: ConversationEntryKind.MESSAGE,
       direction: MessageDirection.RECEIVED,
-      text,
+      ...message,
       messageDate: new Date(),
       ...(details ? { details } : {}),
     },
@@ -268,19 +290,33 @@ export const recordMessage = (
 // Actions
 // ---------------------------------------------------------------------------
 
-export const cleanNote = (note?: string | null) =>
-  boundedText(note, 'The note', MAX_CONVERSATION_NOTE_LENGTH);
+/** A note, as Markdown. In Urdu, English or both, which are kept apart and shown together. */
+export interface NoteInput {
+  urduNote?: string | null;
+  englishNote?: string | null;
+}
+
+/** The texts of the note that are there. */
+export function cleanNote(
+  { urduNote, englishNote }: NoteInput,
+  what = 'note',
+  maxLength = MAX_CONVERSATION_NOTE_LENGTH
+) {
+  const urdu = boundedText(urduNote, `The Urdu ${what}`, maxLength);
+  const english = boundedText(englishNote, `The English ${what}`, maxLength);
+  return { ...(urdu ? { urduNote: urdu } : {}), ...(english ? { englishNote: english } : {}) };
+}
 
 /** A note that can't be left out. */
-export function requireNote(note: string | null | undefined, problem: string): string {
-  const cleaned = cleanNote(note);
-  if (!cleaned) throw correspondenceError('BAD_USER_INPUT', problem);
+export function requireNote(note: NoteInput, problem: string, what?: string, maxLength?: number) {
+  const cleaned = cleanNote(note, what, maxLength);
+  if (!Object.keys(cleaned).length) throw correspondenceError('BAD_USER_INPUT', problem);
   return cleaned;
 }
 
 /** Adds notes for the team to an active conversation. Doesn't change its state. */
 export async function addNotes(
-  { conversationId, notes }: { conversationId: string; notes: string },
+  { conversationId, ...notes }: NoteInput & { conversationId: string },
   user: ActingUser
 ) {
   const note = requireNote(notes, 'Enter the notes.');
@@ -289,16 +325,15 @@ export async function addNotes(
     requireActive(conversation);
     await recordEntry(
       conversation,
-      { kind: ConversationEntryKind.ACTION, actionType: ConversationActionType.NOTES_ADDED, note },
+      { kind: ConversationEntryKind.ACTION, actionType: ConversationActionType.NOTES_ADDED, ...note },
       { type: 'user', user }
     );
     return getConversation(conversationId);
   });
 }
 
-export interface ConversationActionInput {
+export interface ConversationActionInput extends NoteInput {
   conversationId: string;
-  note?: string | null;
   /** What the user saw, so that they don't act over a message they haven't read. */
   version: number;
 }
@@ -310,8 +345,8 @@ export interface ConversationActionInput {
 export async function closeConversation(
   {
     conversationId,
-    note,
     version,
+    ...note
   }: Omit<ConversationActionInput, 'version'> & { version?: number },
   actor: ConversationActor
 ) {
@@ -325,7 +360,7 @@ export async function closeConversation(
     await moveToState(
       conversation,
       ConversationState.CLOSED,
-      { actionType: ConversationActionType.CLOSED, ...(cleanedNote ? { note: cleanedNote } : {}) },
+      { actionType: ConversationActionType.CLOSED, ...cleanedNote },
       actor
     );
     return getConversation(conversationId);
@@ -337,10 +372,10 @@ export async function closeConversation(
  * they said, if anything. One waiting for a followup then waits for a response.
  */
 export async function recordCallerFollowUp(
-  { conversationId, text }: { conversationId: string; text?: string | null },
+  { conversationId, ...texts }: TextsInput & { conversationId: string },
   user: ActingUser
 ) {
-  const message = cleanOptionalMessage(text);
+  const message = cleanTexts(texts, 'message');
   return runInTransaction(async () => {
     const conversation = await getConversation(conversationId);
     requireActive(conversation);
@@ -363,7 +398,9 @@ export async function recordCallerFollowUp(
         changes
       );
     }
-    if (message) await recordMessage(await getConversation(conversationId), message, user);
+    if (!isEmptyMessage(message)) {
+      await recordMessage(await getConversation(conversationId), message, user);
+    }
     return getConversation(conversationId);
   });
 }

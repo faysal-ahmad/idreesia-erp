@@ -6,7 +6,13 @@ import {
 } from 'meteor/idreesia-common/constants/correspondence';
 import { CorrespondenceConversations } from 'meteor/idreesia-common/server/collections/correspondence';
 
-import { getConversation, recordEntry, recordMessage } from './conversations';
+import {
+  getConversation,
+  isEmptyMessage,
+  recordEntry,
+  recordMessage,
+  type Message,
+} from './conversations';
 import { recordFilledQuestionnaires, type ResolvedQuestionnaire } from './filled-questionnaires';
 import { correspondenceError, type ActingUser } from './internal';
 import { nextConversationNumber } from './numbering';
@@ -19,8 +25,8 @@ export interface NewConversation {
   /** See ConversationSource. Left out for a call. */
   source?: string;
   questionnaires?: ResolvedQuestionnaire[];
-  /** From `cleanMessage`. */
-  message?: string | null;
+  /** Cleaned. Left out if it has no text. */
+  message: Message;
 }
 
 /**
@@ -75,6 +81,13 @@ export async function startConversation(
     { type: 'user', user }
   );
   await recordFilledQuestionnaires(conversationId, questionnaires, user);
-  if (message) await recordMessage(await getConversation(conversationId), message, user);
+  if (!isEmptyMessage(message)) {
+    await recordMessage(
+      await getConversation(conversationId),
+      message,
+      user,
+      source ? { source } : undefined
+    );
+  }
   return conversationId;
 }

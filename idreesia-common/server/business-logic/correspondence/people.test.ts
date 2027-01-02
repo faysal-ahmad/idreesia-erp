@@ -31,7 +31,7 @@ const call = async (
 ) => {
   const caller = personId ?? (await person());
   return logCall(
-    { personWithIssueId: caller, personReportingId: caller, issueCategoryIds, text },
+    { personWithIssueId: caller, personReportingId: caller, issueCategoryIds, englishText: text },
     ali
   );
 };

@@ -6,7 +6,7 @@ import { markdownToPlainText } from 'meteor/idreesia-common/utilities/markdown-p
 const markdown = new MarkdownIt({ html: false, linkify: true, breaks: true });
 
 /** Without the symbols of Markdown, for boxes without formatting. */
-export const toPlainText = (text: string) => markdownToPlainText(markdown.parse(text, {}));
+const toPlainText = (text: string) => markdownToPlainText(markdown.parse(text, {}));
 
 /**
  * Copies it for any box: formatted for the Markdown editor and other programs, and without

@@ -15,7 +15,7 @@ import { resolveIssueCategories } from './issue-categories';
 
 /*
  * The response library: responses written beforehand, to start from when
- * responding. The text is copied into the response, so changing or deleting one
+ * responding, in Urdu and in English. The text is copied into the response, so changing or deleting one
  * here doesn't affect conversations.
  *
  * Who may do what is checked by the callers (@checkPermissions).
@@ -23,19 +23,21 @@ import { resolveIssueCategories } from './issue-categories';
 
 export interface LibraryResponseValues {
   name: string;
-  /** Markdown. */
-  text: string;
+  /** Markdown. Either text can be empty. */
+  urduText?: string | null;
+  englishText?: string | null;
   /** Left out: for conversations of every issue category. */
   issueCategoryId?: string | null;
   isActive: boolean;
 }
 
 function clean(values: LibraryResponseValues) {
-  const text = boundedText(values.text, 'The response', MAX_CONVERSATION_MESSAGE_LENGTH);
-  if (!text) throw correspondenceError('BAD_USER_INPUT', 'The response is required.');
+  const textOf = (value: string | null | undefined, what: string) =>
+    boundedText(value, what, MAX_CONVERSATION_MESSAGE_LENGTH) ?? '';
   return {
     name: requireText(values.name, 'The name'),
-    text,
+    urduText: textOf(values.urduText, 'The Urdu response'),
+    englishText: textOf(values.englishText, 'The English response'),
     issueCategoryId: values.issueCategoryId || undefined,
     isActive: !!values.isActive,
   };

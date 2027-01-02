@@ -1,7 +1,6 @@
 export * from './calls';
 export * from './contact-notes';
 export * from './people';
-export * from './files';
 export { listFilledQuestionnaires, type FilledQuestionnaireInput } from './filled-questionnaires';
 export { completeFollowUp } from './follow-ups';
 export * from './indexes';
@@ -32,5 +31,6 @@ export {
   recordCallerFollowUp,
   type ConversationActionInput,
   type ConversationActor,
+  type NoteInput,
 } from './conversations';
 export * from './user-groups';

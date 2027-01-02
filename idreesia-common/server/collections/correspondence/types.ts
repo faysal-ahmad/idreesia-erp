@@ -30,7 +30,8 @@ export interface CorrespondenceIssueCategoryDocument extends Stamped {
 
 export interface CorrespondenceLibraryResponseDocument extends Stamped {
   name: string;
-  text: string;
+  urduText?: string;
+  englishText?: string;
   issueCategoryId?: string;
   isActive: boolean;
 }
@@ -90,7 +91,8 @@ export interface CorrespondenceQuestionnaireDocument extends Stamped {
 export interface CorrespondenceInformationRequest {
   _id: string;
   questionnaires: Array<{ _id: string; name: string }>;
-  note?: string;
+  urduNote?: string;
+  englishNote?: string;
 }
 
 export interface CorrespondenceFollowUpAfter {
@@ -127,21 +129,14 @@ export interface CorrespondenceEntryDocument {
   text?: string;
   messageDate?: Date;
   actionType?: ConversationActionTypeValue;
-  note?: string;
+  /** A response, or the message of a caller, has one of them or both. */
+  urduText?: string;
+  englishText?: string;
+  urduNote?: string;
+  englishNote?: string;
   details?: Record<string, unknown>;
   createdAt: Date;
   createdBy?: string;
-}
-
-export interface CorrespondenceFileDocument extends Stamped {
-  _id: string;
-  conversationId: string;
-  fileName: string;
-  mimeType: string;
-  size: number;
-  fileKey: string;
-  status: string;
-  uploadExpiresAt?: Date;
 }
 
 export interface CorrespondenceCounterDocument {

@@ -210,10 +210,17 @@
   white-space: nowrap;
 }
 
-/* In a dialog a long response scrolls in its box, under the toolbar. */
-.correspondence-response-editor .mdxeditor {
+/* A long text in a dialog, or a long letter, scrolls in its box, under the toolbar. */
+.correspondence-dialog-editor .mdxeditor {
   max-height: 45vh;
   overflow-y: auto;
+}
+
+/* Between the Urdu and the English text of a response or a note. */
+.correspondence-language-line {
+  margin: 12px 0;
+  border: 0;
+  border-top: 1px solid #d0d5dd;
 }
 
 /* ---------------------------------------------------------- Side panel */
@@ -240,31 +247,6 @@
   font-size: 14px;
   font-weight: 600;
   color: #344054;
-}
-
-/* Many files scroll, so that the other conversations stay in view. */
-.correspondence-files {
-  max-height: 200px;
-  overflow-y: auto;
-}
-
-.correspondence-file {
-  display: flex;
-  align-items: flex-start;
-  padding: 4px 0;
-}
-
-.correspondence-file-name {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.correspondence-file-name .ant-btn {
-  height: auto;
-  padding: 0;
-  text-align: start;
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 
 .correspondence-other {

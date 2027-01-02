@@ -13,7 +13,7 @@ export interface LetterInput {
   personId: string;
   /** What the letter is about, if that is known. */
   issueCategoryIds?: string[] | null;
-  /** What the letter says, as Markdown (see `escapeMarkdown`). */
+  /** What the letter says, as Markdown. */
   text: string;
 }
 
@@ -27,7 +27,7 @@ export async function createConversationFromLetter(
   { personId, issueCategoryIds, text }: LetterInput,
   user: ActingUser
 ): Promise<Conversation> {
-  const message = cleanMessage(text);
+  const message = { text: cleanMessage(text) };
   await ensureCorrespondenceIndexes();
   return runInTransaction(async () => {
     await getPerson(personId);

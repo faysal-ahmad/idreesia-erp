@@ -8,31 +8,26 @@ import {
   MoreOutlined,
   PhoneOutlined,
 } from '@ant-design/icons';
-import { Button, Dropdown, Form, Input, InputNumber, Modal, Radio, Select, Space } from 'antd';
+import { Button, Dropdown, Form, InputNumber, Modal, Radio, Select, Space } from 'antd';
 import { message, modal } from '/imports/ui/antd-feedback';
-import { appendText, TranscribeInto } from '/imports/ui/modules/common/transcription';
 
-import { ModuleNames } from 'meteor/idreesia-common/constants';
 import {
   FOLLOW_UP_UNITS,
   FollowUpUnit,
   MAX_FOLLOW_UP_COUNT,
-  MAX_CONVERSATION_MESSAGE_LENGTH,
-  MAX_CONVERSATION_NOTE_LENGTH,
   ConversationState,
   type FollowUpUnitValue,
 } from 'meteor/idreesia-common/constants/correspondence';
-import { escapeMarkdown } from 'meteor/idreesia-common/utilities/correspondence-questions';
 import type { CorrespondenceConversationQuery } from 'meteor/idreesia-common/types/client-operations';
-import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
 
 import {
   CORRESPONDENCE_FILLED_QUESTIONNAIRES,
   CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE,
 } from '../common/gql';
-import URDU_TEXT_MISSING from '../common/urdu-text-missing';
+import { MessageFields, NoteFields, ResponseFields } from '../common/language-fields';
+import { hasText, responseTexts, tabToShow, type Language } from '../common/language-texts';
 import useCorrespondenceAccess from '../common/use-correspondence-access';
-import { issueCategoryNames, scriptClass, startsInUrdu } from './display';
+import { issueCategoryNames, scriptClass } from './display';
 import {
   ADD_CORRESPONDENCE_NOTES,
   ADD_CORRESPONDENCE_RESPONSE,
@@ -61,8 +56,11 @@ interface Props {
 }
 
 interface FormValues {
-  text?: string;
-  note?: string;
+  /** The response, or what the caller said. */
+  urduText?: string;
+  englishText?: string;
+  urduNote?: string;
+  englishNote?: string;
   questionnaireIds?: string[];
   isRequired?: boolean;
   count?: number;
@@ -143,7 +141,7 @@ const ConversationActions = ({
   const { canCorrespond, canRespond, canFollowUp } = useCorrespondenceAccess();
   const isAllowed: Record<ActionName, boolean> = {
     respond: canRespond,
-    'edit-response': canRespond && !!response?.text,
+    'edit-response': canRespond && !!response && hasText(responseTexts(response)),
     request: canRespond,
     decline: canCorrespond,
     deliver: canCorrespond,
@@ -153,8 +151,6 @@ const ConversationActions = ({
     close: canCorrespond || canRespond,
   };
   const [form] = Form.useForm<FormValues>();
-  const text = Form.useWatch('text', form);
-  const note = Form.useWatch('note', form);
   const isRequired = Form.useWatch('isRequired', form);
   const isClosing = Form.useWatch('isClosing', form);
   const count = Form.useWatch('count', form);
@@ -165,6 +161,8 @@ const ConversationActions = ({
   const [saving, setSaving] = useState(false);
   // What the dialog that was cancelled is about: what was typed is still there.
   const draftOf = useRef<string | null>(null);
+  // Of the response, the message or the note.
+  const [tab, setTab] = useState<Language>('urdu');
   const isResponse = action === 'respond' || action === 'edit-response';
   const { data: optionsData, loading: optionsLoading } = useQuery(
     CORRESPONDENCE_QUESTIONNAIRE_OPTIONS,
@@ -206,32 +204,41 @@ const ConversationActions = ({
     // Not what was typed over a response that someone has changed since.
     const draft = isEdit ? `${name}:${response?._id}` : name;
     if (draftOf.current !== draft) {
+      const texts = {
+        urduText: (isEdit && response?.urduText) || '',
+        englishText: (isEdit && response?.englishText) || '',
+      };
       form.resetFields();
       form.setFieldsValue({
-        ...(isEdit ? { text: response?.text ?? '' } : {}),
+        ...texts,
         isRequired: isEdit && !!followUpAfter,
         count: (isEdit && followUpAfter?.count) || 1,
         unit: ((isEdit && followUpAfter?.unit) || FollowUpUnit.WEEK) as FollowUpUnitValue,
         isClosing: false,
       });
+      setTab(tabToShow(responseTexts(texts), 'urdu'));
     }
     draftOf.current = draft;
     setAction(name);
     setIsOpen(true);
   };
 
-  /** Copies it into the response, to change it from there. */
+  /** Copies both texts into the response, to change them from there. */
   const pickFromLibrary = (responseId: string | null) => {
     const picked = libraryResponses.find(item => item._id === responseId);
     if (!picked) return;
-    const use = () => form.setFieldsValue({ text: picked.text });
-    if (!form.getFieldValue('text')?.trim()) {
+    const use = () => {
+      const texts = { urduText: picked.urduText ?? '', englishText: picked.englishText ?? '' };
+      form.setFieldsValue(texts);
+      setTab(tabToShow(responseTexts(texts), tab));
+    };
+    if (!hasText(responseTexts(form.getFieldsValue(['urduText', 'englishText'])))) {
       use();
       return;
     }
     modal.confirm({
       title: `Replace the response with "${picked.name}"?`,
-      content: 'What is in the box now will be lost.',
+      content: 'What is in both tabs now will be lost.',
       okText: 'Replace',
       onOk: use,
     });
@@ -239,8 +246,8 @@ const ConversationActions = ({
 
   /** Saves it, and returns whether the state changed. */
   const save = async (name: ActionName, values: FormValues): Promise<boolean> => {
-    const variables = { conversationId, note: values.note, version };
-    const reason = values.note ?? '';
+    const note = { urduNote: values.urduNote, englishNote: values.englishNote };
+    const variables = { conversationId, ...note, version };
     const enteredAfter =
       values.count && values.unit ? { count: values.count, unit: values.unit } : null;
     switch (name) {
@@ -249,7 +256,8 @@ const ConversationActions = ({
         const options = {
           variables: {
             conversationId,
-            text: values.text ?? '',
+            urduText: values.urduText,
+            englishText: values.englishText,
             followUpAfter: values.isRequired ? enteredAfter : null,
             version,
           },
@@ -265,7 +273,7 @@ const ConversationActions = ({
         return true;
       case 'decline':
         await decline({
-          variables: { conversationId, requestId: informationRequest?._id ?? '', note: reason },
+          variables: { conversationId, requestId: informationRequest?._id ?? '', ...note },
         });
         return true;
       case 'deliver':
@@ -281,11 +289,15 @@ const ConversationActions = ({
         return !!values.isClosing;
       case 'caller':
         await recordCaller({
-          variables: { conversationId, text: escapeMarkdown(values.text?.trim() ?? '') || null },
+          variables: {
+            conversationId,
+            urduText: values.urduText,
+            englishText: values.englishText,
+          },
         });
         return state === ConversationState.PENDING_FOLLOWUP;
       case 'notes':
-        await addNotes({ variables: { conversationId, notes: reason } });
+        await addNotes({ variables: { conversationId, ...note } });
         return false;
       default:
         await close({ variables });
@@ -402,7 +414,7 @@ const ConversationActions = ({
       <Modal
         title={action ? `${ACTIONS[action].title}: ${issueCategoryNames(conversation)}` : ''}
         open={isOpen}
-        width={isResponse ? 760 : undefined}
+        width={760}
         okText={action ? (ACTIONS[action].okText ?? ACTIONS[action].title) : 'Save'}
         confirmLoading={saving}
         onOk={handleOk}
@@ -426,8 +438,10 @@ const ConversationActions = ({
                     options={libraryResponses.map(item => ({
                       value: item._id,
                       label: item.name,
-                      search: `${item.name}\n${item.text}`.toLowerCase(),
-                      excerpt: item.text.replace(/[\\*#>`|~]/g, '').slice(0, 100),
+                      search: `${item.name}\n${item.urduText ?? ''}\n${item.englishText ?? ''}`.toLowerCase(),
+                      excerpt: (item.urduText || item.englishText || '')
+                        .replace(/[\\*#>`|~]/g, '')
+                        .slice(0, 100),
                     }))}
                     optionRender={({ data }) => (
                       <>
@@ -445,30 +459,15 @@ const ConversationActions = ({
                 </Form.Item>
               ) : null}
               <Form.Item label="Response" required>
-                <TranscribeInto
-                  // What is left in the tool is for this response only.
-                  key={`${conversationId}:${action}`}
-                  moduleName={ModuleNames.correspondence}
-                  subject="response"
+                <ResponseFields
+                  tab={tab}
+                  onTabChange={setTab}
+                  missingMessage={RESPONSE_MISSING}
                   disabled={saving}
-                  onSave={({ urdu }) => {
-                    if (!urdu) return URDU_TEXT_MISSING;
-                    form.setFieldsValue({ text: appendText(form.getFieldValue('text'), urdu) });
-                    return null;
-                  }}
+                  minHeight={140}
+                  editorClassName="correspondence-dialog-editor"
+                  transcribeKey={`${conversationId}:${action}`}
                 />
-                <Form.Item
-                  name="text"
-                  noStyle
-                  rules={[{ required: true, whitespace: true, message: RESPONSE_MISSING }]}
-                >
-                  <MarkdownEditor
-                    className="correspondence-response-editor"
-                    placeholder="What to tell the person"
-                    minHeight={140}
-                    rtl={startsInUrdu(text)}
-                  />
-                </Form.Item>
               </Form.Item>
               <Form.Item name="isRequired" label="After the response is delivered">
                 <Radio.Group
@@ -513,34 +512,33 @@ const ConversationActions = ({
           ) : null}
           {action === 'caller' ? (
             <Form.Item
-              name="text"
               label="Message (optional)"
               extra="Leave it empty to record only that the person called again."
             >
-              <Input.TextArea
-                dir="auto"
-                className={scriptClass(text)}
-                rows={4}
-                placeholder="What the person said"
-                maxLength={MAX_CONVERSATION_MESSAGE_LENGTH}
+              <MessageFields
+                tab={tab}
+                onTabChange={setTab}
+                disabled={saving}
+                minHeight={140}
+                editorClassName="correspondence-dialog-editor"
+                transcribeKey={`${conversationId}:${action}`}
               />
             </Form.Item>
           ) : null}
           {hasNote ? (
             <Form.Item
-              name="note"
               label={(action && NOTE_LABELS[action]) ?? 'Note (optional)'}
-              rules={
-                isNoteRequired
-                  ? [{ required: true, whitespace: true, message: 'Please fill this in.' }]
-                  : []
-              }
+              required={isNoteRequired}
             >
-              <Input.TextArea
-                dir="auto"
-                className={scriptClass(note)}
-                rows={action === 'notes' ? 5 : 3}
-                maxLength={MAX_CONVERSATION_NOTE_LENGTH}
+              <NoteFields
+                tab={tab}
+                onTabChange={setTab}
+                subject={action === 'decline' ? 'reason' : 'note'}
+                missingMessage={isNoteRequired ? 'Please fill this in.' : undefined}
+                disabled={saving}
+                minHeight={action === 'notes' ? 140 : 90}
+                editorClassName="correspondence-dialog-editor"
+                transcribeKey={`${conversationId}:${action}`}
               />
             </Form.Item>
           ) : null}

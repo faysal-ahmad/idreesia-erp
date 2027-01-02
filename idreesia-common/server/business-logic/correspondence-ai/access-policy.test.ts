@@ -88,25 +88,19 @@ describe('securePipeline', () => {
     );
   });
 
-  it('adds the filters, also inside a $lookup, and a row limit', () => {
-    expect(securePipeline(viewer, 'correspondence-files', [], 10)).toEqual([
-      { $match: { status: 'ready' } },
+  it('gives those who respond only the active library responses, also inside a $lookup', () => {
+    const responder = access(P.CORRESPONDENCE_RESPOND_TO_CONVERSATIONS);
+    expect(securePipeline(responder, 'correspondence-library-responses', [], 10)).toEqual([
+      { $match: { isActive: true } },
       { $limit: 10 },
     ]);
     const [lookup] = securePipeline(
-      viewer,
-      'correspondence-conversations',
-      [{ $lookup: { from: 'correspondence-files', localField: '_id', foreignField: 'conversationId', as: 'f' } }],
+      responder,
+      'correspondence-issue-categories',
+      [{ $lookup: { from: 'correspondence-library-responses', localField: '_id', foreignField: 'issueCategoryId', as: 'r' } }],
       10
     ) as Array<{ $lookup: { pipeline: unknown[] } }>;
-    expect(lookup.$lookup.pipeline).toEqual([{ $match: { status: 'ready' } }]);
-  });
-
-  it('gives those who respond only the active library responses', () => {
-    const responder = access(P.CORRESPONDENCE_RESPOND_TO_CONVERSATIONS);
-    expect(securePipeline(responder, 'correspondence-library-responses', [], 10)[0]).toEqual({
-      $match: { isActive: true },
-    });
+    expect(lookup.$lookup.pipeline).toEqual([{ $match: { isActive: true } }]);
     expect(securePipeline(everything, 'correspondence-library-responses', [], 10)).toEqual([{ $limit: 10 }]);
     expect(codeOf(() => securePipeline(viewer, 'correspondence-library-responses', [], 10))).toBe('FORBIDDEN');
   });

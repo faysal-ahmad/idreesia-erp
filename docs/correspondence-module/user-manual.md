@@ -58,11 +58,11 @@ Click a conversation's number to open it:
 
 - **At the top** are its issue categories and state. The blue button is the next step, and **More** has everything else you can do. You only see what you have the permission for.
 - **In the middle** is everything that happened, oldest first. What the person said is on the left, with the questions they were asked in bold. Actions and responses are in the middle.
-- **On the right** are the person's details, and those of whoever reported it for them. Under each are links to their profile answers, which aren't shown in the middle. Below are the files of their letters, and their other conversations.
+- **On the right** are the person's details, and those of whoever reported it for them. Under each are links to their profile answers, which aren't shown in the middle. Below are their other conversations.
 
 If you opened the conversation from the page of a state, you return there when it moves on to another state. Otherwise it stays open.
 
-**To dictate text for any box**, click the microphone icon (**Transcribe**) at the top right of any page. Open the **Urdu** or **English** tab, click **Start Dictating** and speak once it says **Listening**. The first time in each language it shows how much is downloaded; **Cancel** stops that. Click **Stop**, correct the text, format it with the buttons above it if you like, and click **Copy Text**. Then close the panel and paste the text where you need it. Boxes without formatting buttons, such as for a letter, take only the words. To have the text in the other language, click **Translate to English** or **Translate to Urdu**. You only see these with the **Use AI Assistant** permission. The translation appears in the other tab. Check it, as it can have mistakes. Translating sends the text to an outside AI service; dictating doesn't. The text isn't saved. It stays in the panel while you go to other pages of Correspondence, until you click **Clear**, leave Correspondence or reload the page.
+**To dictate text for any box**, click the microphone icon (**Transcribe**) at the top right of any page. Open the **Urdu** or **English** tab, click **Start Dictating** and speak once it says **Listening**. The first time in each language it shows how much is downloaded; **Cancel** stops that. Click **Stop**, correct the text, format it with the buttons above it if you like, and click **Copy Text**. Then close the panel and paste the text where you need it. Boxes without formatting buttons take only the words. To have the text in the other language, click **Translate to English** or **Translate to Urdu**. You only see these with the **Use AI Assistant** permission. The translation appears in the other tab. Check it, as it can have mistakes. Translating sends the text to an outside AI service; dictating doesn't. The text isn't saved. It stays in the panel while you go to other pages of Correspondence, until you click **Clear**, leave Correspondence or reload the page.
 
 Pages don't update by themselves. Click the circular arrow button to see the latest. **Nobody is alerted** when a conversation reaches their page, so tell them if it is urgent.
 
@@ -80,14 +80,14 @@ For someone else, then say who has the issue:
 - Choose how they are related, such as "Amina is the **Parent** of Bilal". You are only asked for this the first time; after that it is filled in.
 
 **2. Conversation.** You only see this step if the person with the issue has conversations that aren't closed. Click a number to read one in another tab. Then:
-- **Add Note**, if the call is about a conversation that is still in **Pending Response**. Type what the person said and click **Add Note**. You are done. The conversation is marked **Caller followed up**, so that whoever is working on it notices.
+- **Add Note**, if the call is about a conversation that is still in **Pending Response**. Type what the person said in the **Urdu** or **English** tab, or click **Transcribe** to say it, and click **Add Note**. You are done. The conversation is marked **Caller followed up**, so that whoever is working on it notices.
 - **New Conversation**, for anything else. You can always start one, even about the same issue category.
 
 **3. Issue Categories.** Choose everything the person is calling about. It all goes into one conversation.
 
 **4. Questions.** First come the profile questions, if the categories have any: about the caller, or about the caller and then the person with the issue. Next to the title is who they are about. Then ask the questions of all the categories. Those that several categories share appear only once.
 - More questions may appear depending on the answers. Those marked with a red * must be answered.
-- At the bottom, type anything else the person said. If there are no questions about the issue, type here what the call is about.
+- At the bottom, type anything else the person said in the **Urdu** or **English** tab, or click **Transcribe** to say it. You can format it with the buttons above the text. If there are no questions about the issue, type here what the call is about.
 - **If the person has answered the same questions before**, you see when, and how long ago. If they did so several times, pick the date you want. Then choose:
 
 | Choose | When |
@@ -100,7 +100,7 @@ Earlier answers are never lost: new or edited ones are added next to them. See t
 
 Click **Log Call**. The conversation opens, in **Pending Response**.
 
-**If the person calls about a conversation in another state**, such as one waiting for a followup, open it and click **More > Caller Followed Up**. Type what the person said, or leave it empty to record only that they called. One in Pending Followup goes back to **Pending Response**.
+**If the person calls about a conversation in another state**, such as one waiting for a followup, open it and click **More > Caller Followed Up**. Type what the person said in the **Urdu** or **English** tab, click **Transcribe** to say it, or leave it empty to record only that they called. One in Pending Followup goes back to **Pending Response**.
 
 ## 4. Logging a letter
 
@@ -117,15 +117,13 @@ Click **Log a Letter** in the menu. Letters are recorded only for the sender's o
 3. Read the letter at a normal pace. The words being recognised appear in grey below the text, and move into it when a sentence is finished.
 4. Click **Stop** when you are done, or to take a break. You can start again as often as you like.
 5. **Check the text against the letter and correct it.** Dictation makes mistakes.
-6. Click **Save**. The text of the **Urdu** tab goes into the letter's box, below anything that is there already, and the panel is emptied. Formatting is left out, as letters have none. Anything in the **English** tab isn't saved. If you have only English text, click **Translate to Urdu** first, which needs the **Use AI Assistant** permission.
+6. Click **Save**. The text of the **Urdu** tab goes into the letter's box, below anything that is there already, and the panel is emptied. Its formatting is kept. Anything in the **English** tab isn't saved. If you have only English text, click **Translate to Urdu** first, which needs the **Use AI Assistant** permission.
 
-You can still correct the text in the box, but not after the next step.
+You can still correct the text in the box, and format it with the buttons above it, but not after the next step.
 
 Below the text you can also **choose issue categories**, if you know what the letter is about. You aren't asked for these when adding a note.
 
 Click **Create Conversation**, or **Add Note**. A new conversation is in **Pending Response**, like a logged call. Without an issue category it is shown as **No Issue Category**.
-
-**To add a scan or photo of the letter**, open the conversation once it is created and click the upload icon next to **Files** on the right. You can add PDF, image or Word files, up to 25 MB each. Click a file's name to see it, or the icons to download or delete it. Files can't be added or deleted once the conversation is closed. Everything you add or delete is shown in the conversation.
 
 - Nothing is saved until you create the conversation or add the note, so finish before you leave the page.
 - Your voice is turned into text on your own computer. It isn't recorded or sent anywhere.
@@ -170,8 +168,8 @@ People are added when you log a call or a letter.
 
 ## 7. Responding
 
-**To add the response** to a conversation in Pending Response, click **Add Response**. Type it, or click **Transcribe** to say it, as when [logging a letter](#4-logging-a-letter). **Save** puts the Urdu text in the box with its formatting. You can format it with the buttons above the box. Then choose whether a followup is required (see [Following up](#9-following-up)). The conversation moves to **Response Available**.
-- To start from a ready-made response, pick one under **Response library**. Those for the conversation's issue categories come first. Then change it as needed. This doesn't change the library.
+**To add the response** to a conversation in Pending Response, click **Add Response**. Type it in the **Urdu** tab, the **English** tab or both, or click **Transcribe** to say it, as when [logging a letter](#4-logging-a-letter). There, **Save** puts the text of each language in its own tab with its formatting. You can format it with the buttons above the text. If you fill both tabs, the conversation shows the Urdu text, then a line, then the English text. Then choose whether a followup is required (see [Following up](#9-following-up)). The conversation moves to **Response Available**.
+- To start from a ready-made response, pick one under **Response library**. Those for the conversation's issue categories come first. It fills both tabs. Then change them as needed, or empty the tab of a language you don't want to send. This doesn't change the library.
 
 **To correct a response** that hasn't been delivered yet, open the conversation and click **More > Edit Response**. Change the text or whether a followup is required, and click **Save**. Anyone who can respond can do this. The conversation shows who changed it, and the earlier response stays visible in grey, marked as replaced.
 - **Once the response is delivered it can't be changed.** It also can't be taken back to Pending Response, so check it first.
@@ -214,7 +212,7 @@ A conversation closes by itself when the response is delivered and no followup i
 
 ## 11. Adding notes
 
-To write something down for your colleagues, click **More > Add Notes**, type it and click **Save**. The state stays the same. Notes can't be changed afterwards.
+To write something down for your colleagues, click **More > Add Notes**, type it in the **Urdu** tab, the **English** tab or both, and click **Save**. You can also click **Transcribe** to say it, and format the text, as when [adding a response](#7-responding). If you fill both tabs, the conversation shows the Urdu text, then a line, then the English text. The notes and reasons you can give with other actions work the same way. The state stays the same. Notes can't be changed afterwards.
 
 You can add them in any state but **Closed**. For something the person said, [log the call](#3-logging-a-call) or use **Caller Followed Up** instead.
 
@@ -234,7 +232,7 @@ It looks up the answer and shows it with tables or links to conversations where 
 
 - **It can make mistakes.** Check important answers in the conversations.
 - **It can only read.** It can't log, change, close or send anything. It can suggest wording for a response, which you then check and add yourself.
-- It sees only what your own permissions allow. It never sees phone numbers or CNICs, unless someone wrote one in a message, and it can't read files or say which colleague did something.
+- It sees only what your own permissions allow. It never sees phone numbers or CNICs, unless someone wrote one in a message, and it can't say which colleague did something.
 - To answer, it sends what it looked up, including names and what people wrote, to an outside AI service.
 - Your chats are private, and are deleted 90 days after the last message.
 
@@ -298,7 +296,7 @@ These are ready-made responses that agents can start from in **Add Response**.
 
 1. Click **New Response** and enter a **Name**, which is what agents look for. They can also search for words in the text.
 2. Choose an **Issue Category** to offer the response only for conversations about it. Leave it empty to offer it for all.
-3. Type the response, or click **Transcribe** to say it. It works as when [logging a letter](#4-logging-a-letter), with only the Urdu text saved, and the formatting is kept.
+3. Type the response in the **Urdu** and **English** tabs, or click **Transcribe** to say it. It works as when [logging a letter](#4-logging-a-letter), but **Save** puts the text of each language in its own tab, and the formatting is kept. You can leave either one empty.
 4. Check the text, and format it if needed. The buttons above the box add bold, lists, links and tables. What you dictate has no formatting of its own, not even new paragraphs.
 5. Click **Save**.
 
@@ -310,7 +308,7 @@ Click a response's name to change it. To stop offering it, make it inactive or d
 |---|---|
 | **View Conversations** | Reading all conversations and people's details, in every state |
 | **Correspond with Callers** | Log calls and add new people, record how people are related, record that a caller followed up, fill in requested questionnaires or send them back, deliver responses, close conversations, add notes and edit people |
-| **Log Letters** | Start conversations from letters or add them as notes, add and delete their files, add new people and edit people |
+| **Log Letters** | Start conversations from letters or add them as notes, add new people and edit people |
 | **Respond to Conversations** | Add responses and edit them until they are delivered, request more information first, close conversations, add notes and edit people |
 | **Follow Up** | Record followups on responses that were delivered, which sets when to follow up again or closes the conversation, add notes and edit people |
 | **Use AI Assistant** | Asking the AI Assistant, which sees only what the person's other permissions allow, and translating in the **Transcribe** panel |

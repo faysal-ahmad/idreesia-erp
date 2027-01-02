@@ -200,8 +200,6 @@ import CorrespondencePersonSchema from './correspondence/person/person';
 import CorrespondencePersonResolvers from './correspondence/person/resolvers';
 import CorrespondenceConversationSchema from './correspondence/conversation/conversation';
 import CorrespondenceConversationResolvers from './correspondence/conversation/resolvers';
-import CorrespondenceFileSchema from './correspondence/file/file';
-import CorrespondenceFileResolvers from './correspondence/file/resolvers';
 import SecurityAiSchema from './security/ai/ai';
 import SecurityAiResolvers from './security/ai/resolvers';
 import CorrespondenceAiSchema from './correspondence/ai/ai';
@@ -504,7 +502,6 @@ const typeDefs = [
   CorrespondenceLibraryResponseSchema,
   CorrespondencePersonSchema,
   CorrespondenceConversationSchema,
-  CorrespondenceFileSchema,
   CorrespondenceAiSchema,
   SecurityAiSchema,
   CorrespondencePermissionSchema,
@@ -681,7 +678,6 @@ const resolvers = merge(
   CorrespondenceLibraryResponseResolvers,
   CorrespondencePersonResolvers,
   CorrespondenceConversationResolvers,
-  CorrespondenceFileResolvers,
   CorrespondenceAiResolvers,
   SecurityAiResolvers,
   CorrespondencePermissionResolvers,

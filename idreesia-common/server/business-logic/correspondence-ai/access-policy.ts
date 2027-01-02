@@ -1,7 +1,4 @@
-import {
-  CorrespondenceFileStatus,
-  CorrespondencePermissionCatalog,
-} from 'meteor/idreesia-common/constants/correspondence';
+import { CorrespondencePermissionCatalog } from 'meteor/idreesia-common/constants/correspondence';
 import { Permissions } from 'meteor/idreesia-common/constants';
 import { isSuperAdmin } from 'meteor/idreesia-common/server/business-logic/admin/users/super-admin';
 
@@ -15,10 +12,9 @@ import { aiError } from './errors';
  *
  * - only the collections below, each needing one of its permissions, as on the
  *   module's pages. No other module's collection is among them;
- * - forced filters (files only once uploaded; library responses only active ones for
- *   those who respond but don't see the setup), added in front of the pipeline and of
- *   every $lookup, $graphLookup and $unionWith inside it;
- * - hidden fields (phone numbers, CNICs and storage keys): a pipeline that names one is
+ * - forced filters (library responses only active ones for those who respond but don't
+ *   see the setup), added in front of the pipeline and of every $lookup, $graphLookup and $unionWith inside it;
+ * - hidden fields (phone numbers and CNICs): a pipeline that names one is
  *   refused, and they are removed from results. What people said is not hidden, so a
  *   number written in a message can be read;
  * - no stage or operator that writes, runs JavaScript, reads server state or reads a
@@ -82,11 +78,6 @@ export const COLLECTION_POLICIES: Record<string, CollectionPolicy> = {
   'correspondence-people': { anyOf: [VIEW] },
   'correspondence-relationships': { anyOf: [VIEW] },
   'correspondence-filled-questionnaires': { anyOf: [VIEW] },
-  // A file whose upload isn't finished isn't shown on the pages either.
-  'correspondence-files': {
-    anyOf: [VIEW],
-    filter: () => ({ status: CorrespondenceFileStatus.READY }),
-  },
   'correspondence-issue-categories': { anyOf: [VIEW, SETUP] },
   // Has the drafts, which only those who see the setup can read.
   'correspondence-questionnaires': { anyOf: [SETUP] },
@@ -107,13 +98,12 @@ export function canReadCollection(access: AiAccess, collection: string) {
 export const readableCollections = (access: AiAccess) =>
   Object.keys(COLLECTION_POLICIES).filter(c => canReadCollection(access, c));
 
-/** Never sent to the model: people's numbers and where files are stored. */
+/** Never sent to the model: people's numbers. */
 const HIDDEN_FIELDS: ReadonlySet<string> = new Set([
   'mobileNumber',
   'landlineNumber',
   'landlineDigits',
   'cnicNumber',
-  'fileKey',
 ]);
 
 /** The same for every user. */

@@ -1,25 +1,23 @@
 import React, { useRef, useState } from 'react';
 import { Prompt } from 'react-router';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { Alert, Button, Input, Space, Spin } from 'antd';
+import { Alert, Button, Form, Space, Spin } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
 
 import {
   MAX_CONVERSATION_MESSAGE_LENGTH,
   QuestionnaireType,
 } from 'meteor/idreesia-common/constants/correspondence';
-import {
-  escapeMarkdown,
-  type FlowQuestion,
-} from 'meteor/idreesia-common/utilities/correspondence-questions';
+import type { FlowQuestion } from 'meteor/idreesia-common/utilities/correspondence-questions';
 
 import {
   CORRESPONDENCE_ISSUE_CATEGORIES,
   CORRESPONDENCE_QUESTIONNAIRES_TO_ASK,
 } from '../common/gql';
+import { MessageFields } from '../common/language-fields';
+import { hasText, responseTexts, type Language } from '../common/language-texts';
 import QuestionnaireSection, { showFirstMissing } from '../common/questionnaire-section';
 import useFilledQuestionnaires from '../common/use-filled-questionnaires';
-import { scriptClass } from '../conversations/display';
 import { LOG_CORRESPONDENCE_CALL } from './gql';
 import type { CallPeople } from './people-step';
 
@@ -38,7 +36,11 @@ interface Props {
 const QuestionsStep = ({ people, categoryIds, onBack, onLogged }: Props) => {
   const { personWithIssue, personReporting } = people;
   const onBehalf = personWithIssue._id !== personReporting._id;
-  const [text, setText] = useState('');
+  const [form] = Form.useForm<{ urduText?: string; englishText?: string }>();
+  const urduText = Form.useWatch('urduText', form);
+  const englishText = Form.useWatch('englishText', form);
+  const isTextEmpty = !hasText(responseTexts({ urduText, englishText }));
+  const [tab, setTab] = useState<Language>('urdu');
   const [showMissing, setShowMissing] = useState(false);
   const isSaved = useRef(false);
   const [logCall, { loading: saving }] = useMutation(LOG_CORRESPONDENCE_CALL);
@@ -96,13 +98,12 @@ const QuestionsStep = ({ people, categoryIds, onBack, onLogged }: Props) => {
       message.error(`Please answer at least one question of ${empty.name}.`, 5);
       return;
     }
-    const said = escapeMarkdown(text.trim());
-    if (!said && isTextNeeded) {
+    if (isTextEmpty && isTextNeeded) {
       message.error('Please enter what the person said.', 5);
       return;
     }
-    const long = [...items.map(item => item.input?.text ?? ''), said].some(
-      value => value.length > MAX_CONVERSATION_MESSAGE_LENGTH
+    const long = [...items.map(item => item.input?.text), urduText, englishText].some(
+      value => (value?.trim().length ?? 0) > MAX_CONVERSATION_MESSAGE_LENGTH
     );
     if (long) {
       message.error(
@@ -119,7 +120,8 @@ const QuestionsStep = ({ people, categoryIds, onBack, onLogged }: Props) => {
           issueCategoryIds: categoryIds,
           questionnaires: aboutPersonWithIssue.items.flatMap(item => item.input ?? []),
           reporterQuestionnaires: aboutReporter.items.flatMap(item => item.input ?? []),
-          text: said || null,
+          urduText,
+          englishText,
         },
       });
       const conversationId = result?.logCorrespondenceCall?._id;
@@ -134,7 +136,7 @@ const QuestionsStep = ({ people, categoryIds, onBack, onLogged }: Props) => {
   return (
     <>
       <Prompt
-        when={!!text.trim() || items.some(item => item.isTyped)}
+        when={!isTextEmpty || items.some(item => item.isTyped)}
         message={() => isSaved.current || 'The call has not been logged. Leave without logging it?'}
       />
       {problem ? <Alert type="error" showIcon title={problem.message} /> : null}
@@ -149,23 +151,18 @@ const QuestionsStep = ({ people, categoryIds, onBack, onLogged }: Props) => {
               showMissing={showMissing}
             />
           ))}
-          <section className="correspondence-questionnaire">
-            <h3>
-              {isTextNeeded ? 'What the person said' : 'What else the person said (optional)'}
-            </h3>
-            <Input.TextArea
-              aria-label="What the person said"
-              dir="auto"
-              className={scriptClass(text)}
-              style={{ marginTop: 12 }}
-              value={text}
-              onChange={event => setText(event.target.value)}
-              autoSize={{ minRows: 4, maxRows: 12 }}
-              maxLength={MAX_CONVERSATION_MESSAGE_LENGTH}
-            />
-          </section>
         </>
       ) : null}
+      {/* Only hidden while the questions load, so that it keeps what was typed. */}
+      <section
+        className="correspondence-questionnaire"
+        style={{ display: isReady ? undefined : 'none' }}
+      >
+        <h3>{isTextNeeded ? 'What the person said' : 'What else the person said (optional)'}</h3>
+        <Form form={form} layout="vertical" style={{ width: '100%', marginTop: 12 }}>
+          <MessageFields tab={tab} onTabChange={setTab} disabled={saving} minHeight={120} />
+        </Form>
+      </section>
       <div className="correspondence-step-actions" style={{ marginTop: 16 }}>
         <Space>
           <Button disabled={saving} onClick={onBack}>

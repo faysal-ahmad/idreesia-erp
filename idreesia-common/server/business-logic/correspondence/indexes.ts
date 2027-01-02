@@ -1,7 +1,6 @@
 import {
   CorrespondencePeople,
   CorrespondenceEntries,
-  CorrespondenceFiles,
   CorrespondenceFilledQuestionnaires,
   CorrespondenceConversations,
   CorrespondenceRelationships,
@@ -37,7 +36,6 @@ export async function createCorrespondenceIndexes() {
     { conversationId: 1, sequence: 1 },
     { unique: true }
   );
-  await CorrespondenceFiles.rawCollection().createIndex({ conversationId: 1, createdAt: 1 });
 }
 
 let indexesReady: Promise<void> | null = null;

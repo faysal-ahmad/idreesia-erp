@@ -1,5 +1,4 @@
 import {
-  MAX_CONVERSATION_MESSAGE_LENGTH,
   ConversationActionType,
   ConversationEntryKind,
   ConversationState,
@@ -8,15 +7,17 @@ import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 import { CorrespondenceEntries } from 'meteor/idreesia-common/server/collections/correspondence';
 
 import { cleanFollowUpAfter, followUpDateAfter, type FollowUpAfterInput } from './follow-ups';
-import { boundedText, correspondenceError, type ActingUser } from './internal';
+import { correspondenceError, type ActingUser } from './internal';
 import {
   cleanNote,
+  cleanTexts,
   getConversation,
   getUnchangedConversation,
   moveToState,
   recordEntry,
   requireState,
   type ConversationActionInput,
+  type TextsInput,
 } from './conversations';
 
 /*
@@ -31,20 +32,27 @@ import {
  * Who may do what is checked by the callers (@checkPermissions).
  */
 
-export interface ResponseInput {
+/** It needs at least one of the texts. */
+export interface ResponseInput extends TextsInput {
   conversationId: string;
-  text: string;
   /** Left out: no followup is required. */
   followUpAfter?: FollowUpAfterInput | null;
   version: number;
 }
 
-const cleanResponse = ({ text, followUpAfter }: Pick<ResponseInput, 'text' | 'followUpAfter'>) => {
-  const cleanedText = boundedText(text, 'The response', MAX_CONVERSATION_MESSAGE_LENGTH);
-  if (!cleanedText) {
+/** The texts that are there, and the followup. */
+const cleanResponse = ({
+  followUpAfter,
+  ...input
+}: Omit<ResponseInput, 'conversationId' | 'version'>) => {
+  const texts = cleanTexts(input, 'response');
+  if (!Object.keys(texts).length) {
     throw correspondenceError('BAD_USER_INPUT', 'Enter the response.');
   }
-  return { text: cleanedText, followUpAfter: followUpAfter ? cleanFollowUpAfter(followUpAfter) : null };
+  return {
+    texts,
+    followUpAfter: followUpAfter ? cleanFollowUpAfter(followUpAfter) : null,
+  };
 };
 
 /** Adds the response, to be delivered to the person, and says whether to follow up on it. */
@@ -52,7 +60,7 @@ export async function addResponse(
   { conversationId, version, ...response }: ResponseInput,
   user: ActingUser
 ) {
-  const { text, followUpAfter } = cleanResponse(response);
+  const { texts, followUpAfter } = cleanResponse(response);
   return runInTransaction(async () => {
     const conversation = await getUnchangedConversation(conversationId, version);
     requireState(conversation, ConversationState.PENDING_RESPONSE);
@@ -61,7 +69,7 @@ export async function addResponse(
       ConversationState.RESPONSE_AVAILABLE,
       {
         actionType: ConversationActionType.RESPONSE_ADDED,
-        text,
+        ...texts,
         ...(followUpAfter ? { details: { followUpAfter } } : {}),
       },
       { type: 'user', user },
@@ -76,7 +84,7 @@ export async function changeResponse(
   { conversationId, version, ...response }: ResponseInput,
   user: ActingUser
 ) {
-  const { text, followUpAfter } = cleanResponse(response);
+  const { texts, followUpAfter } = cleanResponse(response);
   return runInTransaction(async () => {
     const conversation = await getUnchangedConversation(conversationId, version);
     requireState(conversation, ConversationState.RESPONSE_AVAILABLE);
@@ -91,7 +99,8 @@ export async function changeResponse(
     );
     const currentAfter = conversation.followUpAfter;
     if (
-      current?.text === text &&
+      current?.urduText === texts.urduText &&
+      current?.englishText === texts.englishText &&
       currentAfter?.count === followUpAfter?.count &&
       currentAfter?.unit === followUpAfter?.unit
     ) {
@@ -102,7 +111,7 @@ export async function changeResponse(
       {
         kind: ConversationEntryKind.ACTION,
         actionType: ConversationActionType.RESPONSE_CHANGED,
-        text,
+        ...texts,
         ...(followUpAfter ? { details: { followUpAfter } } : {}),
       },
       { type: 'user', user },
@@ -114,7 +123,7 @@ export async function changeResponse(
 
 /** Records that the person was given the response. */
 export async function deliverResponse(
-  { conversationId, note, version }: ConversationActionInput,
+  { conversationId, version, ...note }: ConversationActionInput,
   user: ActingUser
 ) {
   const cleanedNote = cleanNote(note);
@@ -128,7 +137,7 @@ export async function deliverResponse(
       followUpDate ? ConversationState.PENDING_FOLLOWUP : ConversationState.CLOSED,
       {
         actionType: ConversationActionType.RESPONSE_DELIVERED,
-        ...(cleanedNote ? { note: cleanedNote } : {}),
+        ...cleanedNote,
         ...(followUpDate ? { details: { followUpDate } } : {}),
       },
       { type: 'user', user },

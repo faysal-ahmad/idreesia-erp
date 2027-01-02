@@ -41,7 +41,13 @@ describe('a letter', () => {
     expect(conversation.conversationNumber).toMatch(/^COR-\d{4}-0001$/);
     expect(await getTimeline(conversation._id)).toMatchObject([
       { sequence: 1, actionType: 'started', source: 'letter', createdBy: 'ali' },
-      { sequence: 2, direction: 'received', text: 'السلام علیکم', createdByName: 'Ali' },
+      {
+        sequence: 2,
+        source: 'letter',
+        direction: 'received',
+        text: 'السلام علیکم',
+        createdByName: 'Ali',
+      },
     ]);
     const { data } = await searchConversationsInState({ state: 'pending-response' });
     expect(data.map(item => item._id)).toEqual([conversation._id]);
@@ -84,7 +90,7 @@ describe('a letter', () => {
 
   it('is responded to and closed like any other', async () => {
     const { _id: conversationId, version } = await letter();
-    await addResponse({ conversationId, text: 'Reply', version }, ali);
+    await addResponse({ conversationId, englishText: 'Reply', version }, ali);
     await deliverResponse(
       { conversationId, version: (await getConversation(conversationId)).version },
       ali

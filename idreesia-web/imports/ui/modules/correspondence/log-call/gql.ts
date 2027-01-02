@@ -17,7 +17,8 @@ export const LOG_CORRESPONDENCE_CALL: TypedDocumentNode<
     $issueCategoryIds: [String!]!
     $questionnaires: [CorrespondenceFilledQuestionnaireInput!]
     $reporterQuestionnaires: [CorrespondenceFilledQuestionnaireInput!]
-    $text: String
+    $urduText: String
+    $englishText: String
   ) {
     logCorrespondenceCall(
       personWithIssueId: $personWithIssueId
@@ -25,7 +26,8 @@ export const LOG_CORRESPONDENCE_CALL: TypedDocumentNode<
       issueCategoryIds: $issueCategoryIds
       questionnaires: $questionnaires
       reporterQuestionnaires: $reporterQuestionnaires
-      text: $text
+      urduText: $urduText
+      englishText: $englishText
     ) {
       _id
     }
@@ -39,12 +41,14 @@ export const ADD_CORRESPONDENCE_CALL_NOTE: TypedDocumentNode<
   mutation addCorrespondenceCallNote(
     $conversationId: String!
     $personReportingId: String!
-    $text: String!
+    $urduNote: String
+    $englishNote: String
   ) {
     addCorrespondenceCallNote(
       conversationId: $conversationId
       personReportingId: $personReportingId
-      text: $text
+      urduNote: $urduNote
+      englishNote: $englishNote
     )
   }
 `;

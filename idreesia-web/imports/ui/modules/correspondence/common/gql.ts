@@ -46,7 +46,8 @@ export const CORRESPONDENCE_LIBRARY_RESPONSES_TO_USE: TypedDocumentNode<
     correspondenceLibraryResponsesToUse(issueCategoryIds: $issueCategoryIds) {
       _id
       name
-      text
+      urduText
+      englishText
       issueCategoryId
     }
   }

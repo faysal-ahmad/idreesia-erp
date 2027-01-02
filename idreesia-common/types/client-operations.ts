@@ -3988,7 +3988,7 @@ export type CorrespondenceLibraryResponsesToUseQueryVariables = Exact<{
 }>;
 
 
-export type CorrespondenceLibraryResponsesToUseQuery = { correspondenceLibraryResponsesToUse: Array<{ _id: string, name: string, text: string, issueCategoryId: string | null }> | null };
+export type CorrespondenceLibraryResponsesToUseQuery = { correspondenceLibraryResponsesToUse: Array<{ _id: string, name: string, urduText: string | null, englishText: string | null, issueCategoryId: string | null }> | null };
 
 export type CorrespondenceCitiesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -4073,7 +4073,7 @@ export type CorrespondenceConversationQueryVariables = Exact<{
 }>;
 
 
-export type CorrespondenceConversationQuery = { correspondenceConversationById: { _id: string, conversationNumber: string, state: string, callerFollowedUpAt: string | null, followUpDate: string | null, version: number, hasLetter: boolean, followUpAfter: { count: number, unit: string } | null, informationRequest: { _id: string, note: string | null, questionnaires: Array<{ _id: string, name: string }> } | null, issueCategories: Array<{ _id: string, name: string }>, personWithIssue: { _id: string, name: string, mobileNumber: string | null, landlineNumber: string | null, cnicNumber: string | null, city: string | null, country: string | null } | null, personReporting: { _id: string, name: string, mobileNumber: string | null, landlineNumber: string | null, cnicNumber: string | null, city: string | null, country: string | null } | null, relationship: { relationship: string, description: string | null } | null } | null };
+export type CorrespondenceConversationQuery = { correspondenceConversationById: { _id: string, conversationNumber: string, state: string, callerFollowedUpAt: string | null, followUpDate: string | null, version: number, followUpAfter: { count: number, unit: string } | null, informationRequest: { _id: string, urduNote: string | null, englishNote: string | null, questionnaires: Array<{ _id: string, name: string }> } | null, issueCategories: Array<{ _id: string, name: string }>, personWithIssue: { _id: string, name: string, mobileNumber: string | null, landlineNumber: string | null, cnicNumber: string | null, city: string | null, country: string | null } | null, personReporting: { _id: string, name: string, mobileNumber: string | null, landlineNumber: string | null, cnicNumber: string | null, city: string | null, country: string | null } | null, relationship: { relationship: string, description: string | null } | null } | null };
 
 export type CorrespondencePersonConversationsQueryVariables = Exact<{
   personId: string;
@@ -4106,7 +4106,8 @@ export type PagedCorrespondenceConversationsInStateQuery = { pagedCorrespondence
 
 export type RecordCorrespondenceCallerFollowUpMutationVariables = Exact<{
   conversationId: string;
-  text?: string | null | undefined;
+  urduText?: string | null | undefined;
+  englishText?: string | null | undefined;
 }>;
 
 
@@ -4114,7 +4115,8 @@ export type RecordCorrespondenceCallerFollowUpMutation = { recordCorrespondenceC
 
 export type AddCorrespondenceNotesMutationVariables = Exact<{
   conversationId: string;
-  notes: string;
+  urduNote?: string | null | undefined;
+  englishNote?: string | null | undefined;
 }>;
 
 
@@ -4122,7 +4124,8 @@ export type AddCorrespondenceNotesMutation = { addCorrespondenceNotes: boolean |
 
 export type AddCorrespondenceResponseMutationVariables = Exact<{
   conversationId: string;
-  text: string;
+  urduText?: string | null | undefined;
+  englishText?: string | null | undefined;
   followUpAfter?: Types.CorrespondenceFollowUpAfterInput | null | undefined;
   version: number;
 }>;
@@ -4132,7 +4135,8 @@ export type AddCorrespondenceResponseMutation = { addCorrespondenceResponse: boo
 
 export type ChangeCorrespondenceResponseMutationVariables = Exact<{
   conversationId: string;
-  text: string;
+  urduText?: string | null | undefined;
+  englishText?: string | null | undefined;
   followUpAfter?: Types.CorrespondenceFollowUpAfterInput | null | undefined;
   version: number;
 }>;
@@ -4142,7 +4146,8 @@ export type ChangeCorrespondenceResponseMutation = { changeCorrespondenceRespons
 
 export type DeliverCorrespondenceResponseMutationVariables = Exact<{
   conversationId: string;
-  note?: string | null | undefined;
+  urduNote?: string | null | undefined;
+  englishNote?: string | null | undefined;
   version: number;
 }>;
 
@@ -4151,7 +4156,8 @@ export type DeliverCorrespondenceResponseMutation = { deliverCorrespondenceRespo
 
 export type CompleteCorrespondenceFollowUpMutationVariables = Exact<{
   conversationId: string;
-  note?: string | null | undefined;
+  urduNote?: string | null | undefined;
+  englishNote?: string | null | undefined;
   followUpAfter?: Types.CorrespondenceFollowUpAfterInput | null | undefined;
   version: number;
 }>;
@@ -4164,7 +4170,7 @@ export type CorrespondenceConversationTimelineQueryVariables = Exact<{
 }>;
 
 
-export type CorrespondenceConversationTimelineQuery = { correspondenceConversationTimeline: Array<{ _id: string, sequence: number, kind: string, actorType: string, createdAt: string, createdByName: string | null, direction: string | null, text: string | null, messageDate: string | null, actionType: string | null, note: string | null, fromState: string | null, toState: string | null, categoryNames: Array<string> | null, source: string | null, personReportingName: string | null, questionnaireName: string | null, questionnaireType: string | null, aboutPersonName: string | null, answeredAt: string | null, fileName: string | null, questionnaireNames: Array<string> | null, followUpDate: string | null, followUpAfter: { count: number, unit: string } | null }> | null };
+export type CorrespondenceConversationTimelineQuery = { correspondenceConversationTimeline: Array<{ _id: string, sequence: number, kind: string, actorType: string, createdAt: string, createdByName: string | null, direction: string | null, text: string | null, messageDate: string | null, actionType: string | null, urduText: string | null, englishText: string | null, urduNote: string | null, englishNote: string | null, fromState: string | null, toState: string | null, categoryNames: Array<string> | null, source: string | null, personReportingName: string | null, questionnaireName: string | null, questionnaireType: string | null, aboutPersonName: string | null, answeredAt: string | null, questionnaireNames: Array<string> | null, followUpDate: string | null, followUpAfter: { count: number, unit: string } | null }> | null };
 
 export type CorrespondenceQuestionnaireOptionsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -4181,7 +4187,8 @@ export type CorrespondenceRequestedQuestionnairesQuery = { correspondenceRequest
 export type RequestCorrespondenceInformationMutationVariables = Exact<{
   conversationId: string;
   questionnaireIds: Array<string> | string;
-  note?: string | null | undefined;
+  urduNote?: string | null | undefined;
+  englishNote?: string | null | undefined;
   version: number;
 }>;
 
@@ -4200,7 +4207,8 @@ export type ProvideCorrespondenceInformationMutation = { provideCorrespondenceIn
 export type DeclineCorrespondenceInformationRequestMutationVariables = Exact<{
   conversationId: string;
   requestId: string;
-  note: string;
+  urduNote?: string | null | undefined;
+  englishNote?: string | null | undefined;
 }>;
 
 
@@ -4208,58 +4216,13 @@ export type DeclineCorrespondenceInformationRequestMutation = { declineCorrespon
 
 export type CloseCorrespondenceConversationMutationVariables = Exact<{
   conversationId: string;
-  note?: string | null | undefined;
+  urduNote?: string | null | undefined;
+  englishNote?: string | null | undefined;
   version: number;
 }>;
 
 
 export type CloseCorrespondenceConversationMutation = { closeCorrespondenceConversation: boolean | null };
-
-export type CorrespondenceFilesQueryVariables = Exact<{
-  conversationId: string;
-}>;
-
-
-export type CorrespondenceFilesQuery = { correspondenceFiles: Array<{ _id: string, fileName: string, size: number, createdAt: string }> | null };
-
-export type CorrespondenceFileLinkQueryVariables = Exact<{
-  _id: string;
-  inline: boolean;
-}>;
-
-
-export type CorrespondenceFileLinkQuery = { correspondenceFileLink: string | null };
-
-export type CreateCorrespondenceFileUploadMutationVariables = Exact<{
-  conversationId: string;
-  fileName: string;
-  mimeType: string;
-  size: number;
-}>;
-
-
-export type CreateCorrespondenceFileUploadMutation = { createCorrespondenceFileUpload: { uploadId: string, url: string, contentType: string } | null };
-
-export type CompleteCorrespondenceFileUploadMutationVariables = Exact<{
-  uploadId: string;
-}>;
-
-
-export type CompleteCorrespondenceFileUploadMutation = { completeCorrespondenceFileUpload: { _id: string } | null };
-
-export type AbortCorrespondenceFileUploadMutationVariables = Exact<{
-  uploadId: string;
-}>;
-
-
-export type AbortCorrespondenceFileUploadMutation = { abortCorrespondenceFileUpload: boolean | null };
-
-export type DeleteCorrespondenceFileMutationVariables = Exact<{
-  _id: string;
-}>;
-
-
-export type DeleteCorrespondenceFileMutation = { deleteCorrespondenceFile: boolean | null };
 
 export type ManagedCorrespondenceIssueCategoriesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -4306,7 +4269,8 @@ export type LogCorrespondenceCallMutationVariables = Exact<{
   issueCategoryIds: Array<string> | string;
   questionnaires?: Array<Types.CorrespondenceFilledQuestionnaireInput> | Types.CorrespondenceFilledQuestionnaireInput | null | undefined;
   reporterQuestionnaires?: Array<Types.CorrespondenceFilledQuestionnaireInput> | Types.CorrespondenceFilledQuestionnaireInput | null | undefined;
-  text?: string | null | undefined;
+  urduText?: string | null | undefined;
+  englishText?: string | null | undefined;
 }>;
 
 
@@ -4315,7 +4279,8 @@ export type LogCorrespondenceCallMutation = { logCorrespondenceCall: { _id: stri
 export type AddCorrespondenceCallNoteMutationVariables = Exact<{
   conversationId: string;
   personReportingId: string;
-  text: string;
+  urduNote?: string | null | undefined;
+  englishNote?: string | null | undefined;
 }>;
 
 
@@ -4332,7 +4297,8 @@ export type CreateCorrespondenceConversationFromLetterMutation = { createCorresp
 
 export type AddCorrespondenceLetterNoteMutationVariables = Exact<{
   conversationId: string;
-  text: string;
+  urduNote?: string | null | undefined;
+  englishNote?: string | null | undefined;
 }>;
 
 
@@ -4536,11 +4502,12 @@ export type CorrespondenceLibraryResponseByIdQueryVariables = Exact<{
 }>;
 
 
-export type CorrespondenceLibraryResponseByIdQuery = { correspondenceLibraryResponseById: { _id: string, name: string, issueCategoryId: string | null, isActive: boolean, text: string, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, issueCategory: { _id: string, name: string } | null } | null };
+export type CorrespondenceLibraryResponseByIdQuery = { correspondenceLibraryResponseById: { _id: string, name: string, issueCategoryId: string | null, isActive: boolean, urduText: string | null, englishText: string | null, createdAt: string | null, createdBy: string | null, updatedAt: string | null, updatedBy: string | null, issueCategory: { _id: string, name: string } | null } | null };
 
 export type CreateCorrespondenceLibraryResponseMutationVariables = Exact<{
   name: string;
-  text: string;
+  urduText?: string | null | undefined;
+  englishText?: string | null | undefined;
   issueCategoryId?: string | null | undefined;
   isActive: boolean;
 }>;
@@ -4551,13 +4518,14 @@ export type CreateCorrespondenceLibraryResponseMutation = { createCorrespondence
 export type UpdateCorrespondenceLibraryResponseMutationVariables = Exact<{
   _id: string;
   name: string;
-  text: string;
+  urduText?: string | null | undefined;
+  englishText?: string | null | undefined;
   issueCategoryId?: string | null | undefined;
   isActive: boolean;
 }>;
 
 
-export type UpdateCorrespondenceLibraryResponseMutation = { updateCorrespondenceLibraryResponse: { _id: string, name: string, issueCategoryId: string | null, isActive: boolean, text: string, updatedAt: string | null, updatedBy: string | null, issueCategory: { _id: string, name: string } | null } | null };
+export type UpdateCorrespondenceLibraryResponseMutation = { updateCorrespondenceLibraryResponse: { _id: string, name: string, issueCategoryId: string | null, isActive: boolean, urduText: string | null, englishText: string | null, updatedAt: string | null, updatedBy: string | null, issueCategory: { _id: string, name: string } | null } | null };
 
 export type RemoveCorrespondenceLibraryResponseMutationVariables = Exact<{
   _id: string;

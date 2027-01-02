@@ -30,7 +30,15 @@ export const ADD_CORRESPONDENCE_LETTER_NOTE: TypedDocumentNode<
   AddCorrespondenceLetterNoteMutation,
   AddCorrespondenceLetterNoteMutationVariables
 > = gql`
-  mutation addCorrespondenceLetterNote($conversationId: String!, $text: String!) {
-    addCorrespondenceLetterNote(conversationId: $conversationId, text: $text)
+  mutation addCorrespondenceLetterNote(
+    $conversationId: String!
+    $urduNote: String
+    $englishNote: String
+  ) {
+    addCorrespondenceLetterNote(
+      conversationId: $conversationId
+      urduNote: $urduNote
+      englishNote: $englishNote
+    )
   }
 `;

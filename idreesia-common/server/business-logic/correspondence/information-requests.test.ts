@@ -68,7 +68,7 @@ beforeEach(async () => {
       personReportingId: personId,
       issueCategoryIds: [category._id as string],
       questionnaires: [{ questionnaireId: contact, text: 'Best time to call?\nMorning' }],
-      text: 'Hello',
+      englishText: 'Hello',
     },
     ali
   );
@@ -78,7 +78,7 @@ beforeEach(async () => {
 describe('requesting information', () => {
   it('makes the conversation wait for the answers', async () => {
     const conversation = await request({
-      note: 'Before Friday',
+      englishNote: 'Before Friday',
       questionnaireIds: [card, contact, card],
     });
     expect(conversation).toMatchObject({
@@ -88,14 +88,14 @@ describe('requesting information', () => {
           { _id: card, name: 'Card' },
           { _id: contact, name: 'Contact' },
         ],
-        note: 'Before Friday',
+        englishNote: 'Before Friday',
       },
     });
     expect((await getTimeline(conversationId)).at(-1)).toMatchObject({
       actionType: 'information-requested',
       toState: 'information-requested',
       questionnaireNames: ['Card', 'Contact'],
-      note: 'Before Friday',
+      englishNote: 'Before Friday',
       createdByName: 'Ali',
     });
     expect(await getRequestedQuestionnaires(conversationId)).toMatchObject([
@@ -128,7 +128,7 @@ describe('providing the information', () => {
     const _id = await requestId();
     const [earlier] = await listFilledQuestionnaires(personId);
     // While the questions are being asked. Doesn't get in the way.
-    await recordCallerFollowUp({ conversationId, text: 'Any news?' }, ali);
+    await recordCallerFollowUp({ conversationId, englishText: 'Any news?' }, ali);
     const conversation = await provideInformation(
       {
         conversationId,
@@ -200,15 +200,15 @@ describe('providing the information', () => {
 describe('sending it back without answers', () => {
   it('needs a reason', async () => {
     const _id = await requestId();
-    const decline = (note: string) =>
-      declineInformationRequest({ conversationId, requestId: _id, note }, sara);
+    const decline = (englishNote: string) =>
+      declineInformationRequest({ conversationId, requestId: _id, englishNote }, sara);
     await expect(decline(' ')).rejects.toMatchObject(code('BAD_USER_INPUT'));
     const conversation = await decline('No answer after three calls');
     expect(conversation.state).toBe('pending-response');
     expect(conversation.informationRequest).toBeUndefined();
     expect((await getTimeline(conversationId)).at(-1)).toMatchObject({
       actionType: 'information-not-provided',
-      note: 'No answer after three calls',
+      englishNote: 'No answer after three calls',
     });
     await expect(decline('Again')).rejects.toMatchObject(code('CONFLICT'));
   });
@@ -217,11 +217,11 @@ describe('sending it back without answers', () => {
 describe('a conversation with a request', () => {
   it('loses it when closed', async () => {
     const _id = await requestId();
-    await recordCallerFollowUp({ conversationId, text: 'Never mind' }, sara);
+    await recordCallerFollowUp({ conversationId, englishText: 'Never mind' }, sara);
     const conversation = await closeConversation({ conversationId }, { type: 'system' });
     expect(conversation.informationRequest).toBeUndefined();
     await expect(
-      declineInformationRequest({ conversationId, requestId: _id, note: 'Late' }, sara)
+      declineInformationRequest({ conversationId, requestId: _id, englishNote: 'Late' }, sara)
     ).rejects.toMatchObject(code('CONFLICT'));
   });
 });

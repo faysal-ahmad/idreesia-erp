@@ -1,25 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Prompt } from 'react-router';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { Alert, Button, Form, Input, Select, Space } from 'antd';
+import { Alert, Button, Form, Select, Space } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
-import {
-  appendText,
-  toPlainText,
-  TranscribeInto,
-} from '/imports/ui/modules/common/transcription';
+import { appendText, TranscribeInto } from '/imports/ui/modules/common/transcription';
+import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
 
 import { ModuleNames } from 'meteor/idreesia-common/constants';
 import {
   MAX_CONVERSATION_CATEGORIES,
   MAX_CONVERSATION_MESSAGE_LENGTH,
 } from 'meteor/idreesia-common/constants/correspondence';
-import { escapeMarkdown } from 'meteor/idreesia-common/utilities/correspondence-questions';
 
 import type { ActiveConversation } from '../common/conversation-step';
 import { CORRESPONDENCE_ISSUE_CATEGORIES } from '../common/gql';
 import URDU_TEXT_MISSING from '../common/urdu-text-missing';
-import { issueCategoryNames, scriptClass } from '../conversations/display';
+import { issueCategoryNames, startsInUrdu } from '../conversations/display';
 import {
   ADD_CORRESPONDENCE_LETTER_NOTE,
   CREATE_CORRESPONDENCE_CONVERSATION_FROM_LETTER,
@@ -33,7 +29,7 @@ interface Props {
   onSaved: (conversationId: string) => void;
 }
 
-/** What the letter says (transcribed, typed, or both), and what it is about. */
+/** What the letter says (transcribed, typed, or both), as Markdown, and what it is about. */
 const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
   const [text, setText] = useState('');
   const [saving, setSaving] = useState(false);
@@ -59,7 +55,9 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
   /** Returns the conversation the letter is in. */
   const save = async (letter: string) => {
     if (noteOn) {
-      await addNote({ variables: { conversationId: noteOn._id, text: letter } });
+      // The letter has one box, so it is kept in the language it starts in.
+      const note = startsInUrdu(letter) ? { urduNote: letter } : { englishNote: letter };
+      await addNote({ variables: { conversationId: noteOn._id, ...note } });
       return noteOn._id;
     }
     const { data } = await createConversation({
@@ -72,9 +70,7 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
 
   const handleSubmit = async () => {
     setSaving(true);
-    const typed = text.trim();
-    // A note is plain text.
-    const letter = noteOn ? typed : escapeMarkdown(typed);
+    const letter = text.trim();
     let problem = '';
     if (!letter) problem = 'Please enter what the letter says.';
     else if (letter.length > MAX_CONVERSATION_MESSAGE_LENGTH)
@@ -116,28 +112,23 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
         moduleName={ModuleNames.correspondence}
         subject="letter"
         disabled={saving}
-        // The box has no formatting.
         onSave={({ urdu }) => {
           if (!urdu) return URDU_TEXT_MISSING;
-          setText(current => appendText(current, toPlainText(urdu)));
+          setText(current => appendText(current, urdu));
           return null;
         }}
       />
-      <Input.TextArea
-        aria-label="Letter"
-        dir="auto"
-        // Room for the count, which is below the box, when the button comes next.
-        style={noteOn ? { marginBottom: 32 } : undefined}
-        // On the text itself: with the count, className goes on what is around it.
-        classNames={{ textarea: scriptClass(text) }}
-        value={text}
-        disabled={saving}
-        onChange={event => setText(event.target.value)}
-        placeholder="What the letter says"
-        autoSize={{ minRows: 10, maxRows: 24 }}
-        maxLength={MAX_CONVERSATION_MESSAGE_LENGTH}
-        showCount
-      />
+      <div style={{ marginBottom: 16 }}>
+        <MarkdownEditor
+          className="correspondence-dialog-editor"
+          value={text}
+          onChange={setText}
+          placeholder="What the letter says"
+          minHeight={240}
+          // The one box is for either language.
+          rtl={startsInUrdu(text)}
+        />
+      </div>
       {noteOn ? null : (
         <Form layout="vertical" className="correspondence-letter-details">
           <Form.Item label="Issue Categories (optional)">

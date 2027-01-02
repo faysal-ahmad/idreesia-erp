@@ -1582,7 +1582,8 @@ type CorrespondenceQuestionnaireNameType {
 type CorrespondenceInformationRequestType {
   _id: String!
   questionnaires: [CorrespondenceQuestionnaireNameType!]!
-  note: String
+  urduNote: String
+  englishNote: String
 }
 
 type CorrespondenceFollowUpAfterType {
@@ -1607,8 +1608,6 @@ type CorrespondenceConversationType {
   # None only if it was started from a letter.
   issueCategoryIds: [String!]!
   issueCategories: [CorrespondenceIssueCategoryType!]!
-  # It has a letter, so it can have files.
-  hasLetter: Boolean!
   # pending-response | information-requested | response-available |
   # pending-followup | closed
   state: String!
@@ -1653,8 +1652,9 @@ type CorrespondenceEntryType {
   createdBy: String
   createdByName: String
 
-  # Messages, and the response. direction: received | sent. The text is
-  # Markdown; that of a message has only bold and italics.
+  # Messages. direction: received | sent. They have text, or those
+  # below for what a caller said. The text is Markdown, with only bold and italics unless
+  # it is a letter (see source).
   direction: String
   text: String
   messageDate: String
@@ -1662,13 +1662,18 @@ type CorrespondenceEntryType {
   # Actions. See ConversationActionType in constants/correspondence. Names are as they
   # were at the time.
   actionType: String
-  note: String
+  # A response, or the message of a caller, as Markdown. It has one of them or both.
+  urduText: String
+  englishText: String
+  # Markdown. A note has one of them or both.
+  urduNote: String
+  englishNote: String
   # When it changed the state.
   fromState: String
   toState: String
   categoryNames: [String!]
   # call | letter: what a note came in. For a conversation that was started: letter, or
-  # nothing for a call.
+  # nothing for a call. Also on the message with the letter's text.
   source: String
   # Who called or wrote, for such a note.
   personReportingId: String
@@ -1681,7 +1686,6 @@ type CorrespondenceEntryType {
   aboutPersonName: String
   # When earlier answers were used: when they were given.
   answeredAt: String
-  fileName: String
   questionnaireNames: [String!]
   followUpAfter: CorrespondenceFollowUpAfterType
   followUpDate: String
@@ -1756,88 +1760,48 @@ extend type Query {
 
 extend type Mutation {
   # Starts a conversation. If someone calls on another's behalf, how they are related must
-  # have been set. The text (Markdown) is needed without questionnaires.
+  # have been set. One of the texts (Markdown) is needed without questionnaires.
   # reporterQuestionnaires are about the caller, the others about the person with the issue.
-  logCorrespondenceCall(personWithIssueId: String!, personReportingId: String!, issueCategoryIds: [String!]!, questionnaires: [CorrespondenceFilledQuestionnaireInput!], reporterQuestionnaires: [CorrespondenceFilledQuestionnaireInput!], text: String): CorrespondenceConversationType
+  logCorrespondenceCall(personWithIssueId: String!, personReportingId: String!, issueCategoryIds: [String!]!, questionnaires: [CorrespondenceFilledQuestionnaireInput!], reporterQuestionnaires: [CorrespondenceFilledQuestionnaireInput!], urduText: String, englishText: String): CorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
-  # Adds a call as a note (plain text) to a conversation that is pending a response.
-  addCorrespondenceCallNote(conversationId: String!, personReportingId: String!, text: String!): Boolean
+  # Adds a call as a note (Markdown) to a conversation that is pending a response.
+  addCorrespondenceCallNote(conversationId: String!, personReportingId: String!, urduNote: String, englishNote: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # Starts a conversation about the sender's own issue. The text is Markdown.
   createCorrespondenceConversationFromLetter(personId: String!, issueCategoryIds: [String!], text: String!): CorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
-  # Adds a letter as a note (plain text) to a conversation that is pending a response.
-  addCorrespondenceLetterNote(conversationId: String!, text: String!): Boolean
+  # Adds a letter as a note (Markdown) to a conversation that is pending a response.
+  addCorrespondenceLetterNote(conversationId: String!, urduNote: String, englishNote: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
   # The person called again. The message (Markdown) is optional. A conversation with a
   # pending followup then waits for a response. A closed one is refused.
-  recordCorrespondenceCallerFollowUp(conversationId: String!, text: String): Boolean
+  recordCorrespondenceCallerFollowUp(conversationId: String!, urduText: String, englishText: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # Notes for the team. The state stays the same.
-  addCorrespondenceNotes(conversationId: String!, notes: String!): Boolean
+  addCorrespondenceNotes(conversationId: String!, urduNote: String, englishNote: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
-  requestCorrespondenceInformation(conversationId: String!, questionnaireIds: [String!]!, note: String, version: Int!): Boolean
+  requestCorrespondenceInformation(conversationId: String!, questionnaireIds: [String!]!, urduNote: String, englishNote: String, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
   # Posts the answers, with a message for each questionnaire.
   provideCorrespondenceInformation(conversationId: String!, requestId: String!, questionnaires: [CorrespondenceFilledQuestionnaireInput!]!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # Ends the request without answers. The note says why.
-  declineCorrespondenceInformationRequest(conversationId: String!, requestId: String!, note: String!): Boolean
+  declineCorrespondenceInformationRequest(conversationId: String!, requestId: String!, urduNote: String, englishNote: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # The text is Markdown. Without followUpAfter, no followup is required.
-  addCorrespondenceResponse(conversationId: String!, text: String!, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
+  addCorrespondenceResponse(conversationId: String!, urduText: String, englishText: String, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
   # Replaces the response, as long as it wasn't delivered. Takes the whole response, as above.
-  changeCorrespondenceResponse(conversationId: String!, text: String!, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
+  changeCorrespondenceResponse(conversationId: String!, urduText: String, englishText: String, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
   # Closes the conversation, or sets the followup date if a followup is required.
-  deliverCorrespondenceResponse(conversationId: String!, note: String, version: Int!): Boolean
+  deliverCorrespondenceResponse(conversationId: String!, urduNote: String, englishNote: String, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
   # The next followup is this long from now. Without followUpAfter, the conversation is closed.
-  completeCorrespondenceFollowUp(conversationId: String!, note: String, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
+  completeCorrespondenceFollowUp(conversationId: String!, urduNote: String, englishNote: String, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_FOLLOW_UP])
-  closeCorrespondenceConversation(conversationId: String!, note: String, version: Int!): Boolean
+  closeCorrespondenceConversation(conversationId: String!, urduNote: String, englishNote: String, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
-}
-
-# A file kept with a conversation that has a letter, such as a scan of it.
-type CorrespondenceFileType {
-  _id: String!
-  conversationId: String!
-  fileName: String!
-  mimeType: String!
-  size: Int!
-  createdAt: String!
-  createdBy: String
-  updatedAt: String
-  updatedBy: String
-}
-
-type CorrespondenceFileUploadType {
-  uploadId: String!
-  # PUT the file here with the Content-Type below.
-  url: String!
-  contentType: String!
-}
-
-extend type Query {
-  correspondenceFiles(conversationId: String!): [CorrespondenceFileType!]
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
-  # A link that works for a few minutes. inline shows the file instead of saving it.
-  correspondenceFileLink(_id: String!, inline: Boolean!): String
-    @checkPermissions(permissions: [CORRESPONDENCE_VIEW_CONVERSATIONS, CORRESPONDENCE_CORRESPOND_WITH_CALLERS, CORRESPONDENCE_TRANSCRIBE_LETTERS, CORRESPONDENCE_RESPOND_TO_CONVERSATIONS, CORRESPONDENCE_FOLLOW_UP])
-}
-
-extend type Mutation {
-  # Step 1 of an upload: get a URL, PUT the file to it, then complete.
-  createCorrespondenceFileUpload(conversationId: String!, fileName: String!, mimeType: String!, size: Int!): CorrespondenceFileUploadType
-    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
-  completeCorrespondenceFileUpload(uploadId: String!): CorrespondenceFileType
-    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
-  abortCorrespondenceFileUpload(uploadId: String!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
-  deleteCorrespondenceFile(_id: String!): Boolean
-    @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
 }
 
 # A questionnaire of an issue category.
@@ -1891,8 +1855,9 @@ extend type Mutation {
 type CorrespondenceLibraryResponseType {
   _id: String!
   name: String!
-  # Markdown.
-  text: String!
+  # Markdown. Either can be empty.
+  urduText: String
+  englishText: String
   # Without one, it is for conversations of every category.
   issueCategoryId: String
   issueCategory: CorrespondenceIssueCategoryType
@@ -1916,9 +1881,9 @@ extend type Query {
 }
 
 extend type Mutation {
-  createCorrespondenceLibraryResponse(name: String!, text: String!, issueCategoryId: String, isActive: Boolean!): CorrespondenceLibraryResponseType
+  createCorrespondenceLibraryResponse(name: String!, urduText: String, englishText: String, issueCategoryId: String, isActive: Boolean!): CorrespondenceLibraryResponseType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
-  updateCorrespondenceLibraryResponse(_id: String!, name: String!, text: String!, issueCategoryId: String, isActive: Boolean!): CorrespondenceLibraryResponseType
+  updateCorrespondenceLibraryResponse(_id: String!, name: String!, urduText: String, englishText: String, issueCategoryId: String, isActive: Boolean!): CorrespondenceLibraryResponseType
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])
   removeCorrespondenceLibraryResponse(_id: String!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_MANAGE_SETUP_DATA])

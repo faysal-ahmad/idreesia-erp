@@ -1,6 +1,12 @@
 import { runInTransaction } from 'meteor/idreesia-common/server/collections';
 
-import { cleanOptionalMessage, getConversation, type Conversation } from './conversations';
+import {
+  cleanTexts,
+  getConversation,
+  isEmptyMessage,
+  type Conversation,
+  type TextsInput,
+} from './conversations';
 import { resolveFilledQuestionnaires, type FilledQuestionnaireInput } from './filled-questionnaires';
 import { ensureCorrespondenceIndexes } from './indexes';
 import { correspondenceError, type ActingUser } from './internal';
@@ -8,7 +14,8 @@ import { resolveIssueCategories } from './issue-categories';
 import { requireReporter } from './relationships';
 import { startConversation } from './start-conversation';
 
-export interface CallInput {
+/** The texts are what else was said. */
+export interface CallInput extends TextsInput {
   personWithIssueId: string;
   /** The caller. The same person, unless they called on someone's behalf. */
   personReportingId: string;
@@ -17,8 +24,6 @@ export interface CallInput {
   questionnaires?: FilledQuestionnaireInput[] | null;
   /** Those about the caller, if they called on someone's behalf. */
   reporterQuestionnaires?: FilledQuestionnaireInput[] | null;
-  /** What else was said, as Markdown (see `escapeMarkdown`). */
-  text?: string | null;
 }
 
 /**
@@ -34,7 +39,7 @@ export async function logCall(
     issueCategoryIds,
     questionnaires,
     reporterQuestionnaires,
-    text,
+    ...texts
   }: CallInput,
   user: ActingUser
 ): Promise<Conversation> {
@@ -44,7 +49,7 @@ export async function logCall(
   if (reporterQuestionnaires?.length && personReportingId === personWithIssueId) {
     throw correspondenceError('BAD_USER_INPUT', 'The caller is the person with the issue.');
   }
-  const message = cleanOptionalMessage(text);
+  const message = cleanTexts(texts, 'message');
   await ensureCorrespondenceIndexes();
   return runInTransaction(async () => {
     await requireReporter(personReportingId, personWithIssueId);
@@ -53,7 +58,7 @@ export async function logCall(
       ...(await resolveFilledQuestionnaires(personReportingId, reporterQuestionnaires ?? [])),
       ...(await resolveFilledQuestionnaires(personWithIssueId, questionnaires ?? [])),
     ];
-    if (!filled.length && !message) {
+    if (!filled.length && isEmptyMessage(message)) {
       throw correspondenceError('BAD_USER_INPUT', 'Enter what the person said.');
     }
     return getConversation(

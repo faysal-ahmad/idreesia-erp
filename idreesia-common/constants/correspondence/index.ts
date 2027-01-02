@@ -63,6 +63,9 @@ export const ConversationActionType = {
   RESPONSE_DELIVERED: 'response-delivered',
   // Our own follow-up, after the response was delivered.
   FOLLOW_UP_DONE: 'follow-up-done',
+  // Of a Pegham token. Also possible once the conversation is closed.
+  TOKEN_CLOSED: 'token-closed',
+  TOKEN_CANCELLED: 'token-cancelled',
 } as const;
 export type ConversationActionTypeValue =
   (typeof ConversationActionType)[keyof typeof ConversationActionType];
@@ -79,6 +82,15 @@ export type ConversationActorTypeValue =
 export const ConversationSource = { CALL: 'call', LETTER: 'letter' } as const;
 export type ConversationSourceValue =
   (typeof ConversationSource)[keyof typeof ConversationSource];
+
+/** Of a Pegham token, a number given to a person with a response. */
+export const PeghamTokenStatus = {
+  PENDING: 'pending',
+  CLOSED: 'closed',
+  CANCELLED: 'cancelled',
+} as const;
+export type PeghamTokenStatusValue = (typeof PeghamTokenStatus)[keyof typeof PeghamTokenStatus];
+export const PEGHAM_TOKEN_STATUSES = Object.values(PeghamTokenStatus);
 
 /** How many issue categories one conversation can have. */
 export const MAX_CONVERSATION_CATEGORIES = 10;
@@ -189,13 +201,29 @@ export const CorrespondencePermissionCatalog: CorrespondencePermissionGroup[] = 
         key: Permissions.CORRESPONDENCE_RESPOND_TO_CONVERSATIONS,
         name: 'Respond to Conversations',
         description:
-          'Add responses and edit them until they are delivered, request more information first, close conversations, add notes and edit people',
+          'Add responses and edit them until they are delivered, give Pegham tokens with them, request more information first, close conversations, add notes and edit people',
       },
       {
         key: Permissions.CORRESPONDENCE_FOLLOW_UP,
         name: 'Follow Up',
         description:
           'Record followups on responses that were delivered, which sets another date or closes the conversation, add notes and edit people',
+      },
+    ],
+  },
+  {
+    featureKey: 'pegham-tokens',
+    featureName: 'Pegham Tokens',
+    permissions: [
+      {
+        key: Permissions.CORRESPONDENCE_VIEW_PEGHAM_TOKENS,
+        name: 'View Pegham Tokens',
+        description: 'See and search the Pegham tokens, with their conversation number and person',
+      },
+      {
+        key: Permissions.CORRESPONDENCE_MANAGE_PEGHAM_TOKENS,
+        name: 'Manage Pegham Tokens',
+        description: 'Everything in View Pegham Tokens, plus close and cancel them',
       },
     ],
   },

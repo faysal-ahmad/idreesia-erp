@@ -51,6 +51,7 @@ Open **381-A Operations > Correspondence**. The menu on the left has:
 - **Log a Letter**: where letters that came by mail are typed in or read aloud.
 - **Find People**: everyone who has been added, with their details, conversations, filled questionnaires and related people.
 - **Conversations**: first **All Conversations**, with every conversation in any state. Below it is a page for each state.
+- **Pegham Tokens**: the numbers given to people with a response.
 - **AI Assistant**: answers questions about the correspondence.
 - **Setup** and **Administration**, if you help to set up the module.
 
@@ -58,7 +59,7 @@ Click a conversation's number to open it:
 
 - **At the top** are its issue categories and state. The blue button is the next step, and **More** has everything else you can do. You only see what you have the permission for.
 - **In the middle** is everything that happened, oldest first. What the person said is on the left, with the questions they were asked in bold. Actions and responses are in the middle.
-- **On the right** are the person's details, and those of whoever reported it for them. Under each are links to their profile answers, which aren't shown in the middle. Below are their other conversations.
+- **On the right** are the person's details, and those of whoever reported it for them. Under each are links to their profile answers, which aren't shown in the middle. Below are the conversation's Pegham tokens with their status, and the person's other conversations.
 
 If you opened the conversation from the page of a state, you return there when it moves on to another state. Otherwise it stays open.
 
@@ -112,12 +113,12 @@ Click **Log a Letter** in the menu. Letters are recorded only for the sender's o
 
 **3. Letter.** Type the letter in the **Urdu** tab, the **English** tab or both, or read it aloud and have the text written for you:
 
-1. Click **Transcribe** above the tabs, and open the tab of the letter's language, **Urdu** or **English**.
+1. Click **Transcribe** above the tabs. The panel opens with what is already in the letter, so you can add to it or change it. Open the tab of the letter's language, **Urdu** or **English**.
 2. Click **Start Dictating**. The first time, the browser asks to use the microphone. Allow it. The first time also takes longer, as about 35 MB is downloaded. It shows how far it is, and **Cancel** stops it. Wait until it says **Listening**, as nothing you say before that is written.
 3. Read the letter at a normal pace. The words being recognised appear in grey below the text, and move into it when a sentence is finished.
 4. Click **Stop** when you are done, or to take a break. You can start again as often as you like.
 5. **Check the text against the letter and correct it.** Dictation makes mistakes.
-6. Click **Save**. The text of each language goes into its own tab of the letter, below anything that is there already, and the panel is emptied. The formatting is kept. To have the letter in both languages, click **Translate to English** or **Translate to Urdu** before you save, which needs the **Use AI Assistant** permission. Check the translation too.
+6. Click **Save**. The text of each language replaces what is in its tab of the letter. The formatting is kept. To have the letter in both languages, click **Translate to English** or **Translate to Urdu** before you save, which needs the **Use AI Assistant** permission. Check the translation too.
 
 You can still correct the text, and format it with the buttons above it, but not after the next step. If you fill both tabs, the conversation shows the Urdu text, then a line, then the English text.
 
@@ -158,18 +159,28 @@ The filters in use appear below the button. Click the × on one to remove it, or
 
 The searches find conversations by either person: the one with the issue, and the one who reported it.
 
-Click a name to see the person's details. **Edit** corrects them. Below are three tabs:
+Click a name to see the person's details. **Edit** corrects them. Below are four tabs:
 
 - **Conversations**: those about their issues and those they reported for others, in any state, with the latest activity at the top. Click a number to open one.
 - **Filled Questionnaires**: every questionnaire answered about them, each time it was, the latest first. Click the **+** on the left to read the answers.
 - **Related People**: who they are related to. Add, correct or remove a relationship here. A correction shows in all conversations of the two.
+- **Token History**: every Pegham token given in the conversations about their own issues, with its status, the latest first. If you can manage Pegham tokens, you can close or cancel a pending one here.
 
 People are added when you log a call or a letter.
 
 ## 7. Responding
 
-**To add the response** to a conversation in Pending Response, click **Add Response**. Type it in the **Urdu** tab, the **English** tab or both, or click **Transcribe** to say it, as when [logging a letter](#4-logging-a-letter). There, **Save** puts the text of each language in its own tab with its formatting. You can format it with the buttons above the text. If you fill both tabs, the conversation shows the Urdu text, then a line, then the English text. Then choose whether a followup is required (see [Following up](#9-following-up)). The conversation moves to **Response Available**.
+**To add the response** to a conversation in Pending Response, click **Add Response**. Type it in the **Urdu** tab, the **English** tab or both, or click **Transcribe** to say it, as when [logging a letter](#4-logging-a-letter). There, you start from what is already in both tabs, and **Save** replaces it. You can format it with the buttons above the text. If you fill both tabs, the conversation shows the Urdu text, then a line, then the English text. Then choose whether a followup is required (see [Following up](#9-following-up)). The conversation moves to **Response Available**.
 - To start from a ready-made response, pick one under **Response library**. Those for the conversation's issue categories come first. It fills both tabs. Then change them as needed, or empty the tab of a language you don't want to send. This doesn't change the library.
+
+**To give the person a Pegham token** with the response, tick **Assign a Pegham token**. When you save, a number such as 2027-01-0001 is made and added to the end of the response, in each language you filled in: "Your Pegham token is 2027-01-0001." The token is then pending, and is shown on the right of the conversation, under **Tokens**.
+- You can also do this later with **More > Edit Response**, until the response is delivered.
+- A conversation can have only one pending token. You can give another with a later response, once the first is closed or cancelled.
+
+**To close or cancel a token**, which needs the **Manage Pegham Tokens** permission, click **Pegham Tokens** in the menu. Type the token in the **search box**, which adds the dashes for you. The list changes as you type. Untick **Show Pending** or **Show Closed and Cancelled** to leave those out. On a pending token, click the check mark to **close** it or the cross to **cancel** it. The same two buttons are in the conversation, next to a pending token under **Tokens**.
+- This can't be undone. Who did it and when is shown in the list, and is added to the conversation.
+- The conversation itself stays as it is. You can close a token after its conversation was closed.
+- Cancelling a token doesn't take its number out of the response. If the response hasn't been delivered yet, remove it with **More > Edit Response**.
 
 **To correct a response** that hasn't been delivered yet, open the conversation and click **More > Edit Response**. Change the text or whether a followup is required, and click **Save**. Anyone who can respond can do this. The conversation shows who changed it, and the earlier response stays visible in grey, marked as replaced.
 - **Once the response is delivered it can't be changed.** It also can't be taken back to Pending Response, so check it first.
@@ -309,8 +320,10 @@ Click a response's name to change it. To stop offering it, make it inactive or d
 | **View Conversations** | Reading all conversations and people's details, in every state |
 | **Correspond with Callers** | Log calls and add new people, record how people are related, record that a caller followed up, fill in requested questionnaires or send them back, deliver responses, close conversations, add notes and edit people |
 | **Log Letters** | Start conversations from letters or add them as notes, add new people and edit people |
-| **Respond to Conversations** | Add responses and edit them until they are delivered, request more information first, close conversations, add notes and edit people |
+| **Respond to Conversations** | Add responses and edit them until they are delivered, give Pegham tokens with them, request more information first, close conversations, add notes and edit people |
 | **Follow Up** | Record followups on responses that were delivered, which sets when to follow up again or closes the conversation, add notes and edit people |
+| **View Pegham Tokens** | Seeing and searching the Pegham tokens |
+| **Manage Pegham Tokens** | All of that, and closing and cancelling them |
 | **Use AI Assistant** | Asking the AI Assistant, which sees only what the person's other permissions allow, and translating in the **Transcribe** panel |
 | **View Setup Data** | Seeing the issue categories, questionnaires and response library |
 | **Manage Setup Data** | All of that, and adding, changing and deleting them |

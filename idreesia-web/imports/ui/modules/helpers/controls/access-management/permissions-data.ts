@@ -636,6 +636,20 @@ export const CorrespondencePermissionsData: PermissionNode = {
       ],
     },
     {
+      title: 'Pegham Tokens',
+      key: 'module-correspondence-pegham-tokens',
+      children: [
+        {
+          title: 'View Pegham Tokens',
+          key: PermissionConstants.CORRESPONDENCE_VIEW_PEGHAM_TOKENS,
+        },
+        {
+          title: 'Manage Pegham Tokens',
+          key: PermissionConstants.CORRESPONDENCE_MANAGE_PEGHAM_TOKENS,
+        },
+      ],
+    },
+    {
       title: 'AI Assistant',
       key: 'module-correspondence-ai',
       children: [

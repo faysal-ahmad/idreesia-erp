@@ -5,6 +5,7 @@ import { AiAssistantPage } from './ai-assistant';
 import Home from './home';
 import { IssueCategoriesList, IssueCategoryEditForm } from './issue-categories';
 import { LogCallPage } from './log-call';
+import { PeghamTokensList } from './pegham-tokens';
 import { PeopleList, PersonPage } from './people';
 import { PermissionsPage } from './permissions';
 import { QuestionnaireEditForm, QuestionnairesList } from './questionnaires';
@@ -24,6 +25,7 @@ const Router = () => (
     <Route path={paths.responseLibraryPath} component={ResponseLibraryList} />
     <Route path={paths.permissionsPath} component={PermissionsPage} />
     <Route path={paths.aiAssistantPath} component={AiAssistantPage} />
+    <Route path={paths.peghamTokensPath} component={PeghamTokensList} />
     <Route path={paths.personPath()} component={PersonPage} />
     <Route path={paths.peoplePath} component={PeopleList} />
     {/* Clicking Log a Call in the sidebar always starts a new one. */}

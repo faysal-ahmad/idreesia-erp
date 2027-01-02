@@ -19,6 +19,7 @@ import {
   type ConversationActionInput,
   type TextsInput,
 } from './conversations';
+import { addTokenToTexts, assignToken, findPendingToken } from './pegham-tokens';
 
 /*
  * The response to a person. The team that handles the matter adds it, and whoever is in
@@ -29,6 +30,8 @@ import {
  * Changing it adds an entry with the whole new response. The one before stays on the
  * timeline, so the response is that of the latest entry.
  *
+ * A Pegham token can be given with it. Its number is then part of the texts.
+ *
  * Who may do what is checked by the callers (@checkPermissions).
  */
 
@@ -37,6 +40,8 @@ export interface ResponseInput extends TextsInput {
   conversationId: string;
   /** Left out: no followup is required. */
   followUpAfter?: FollowUpAfterInput | null;
+  /** Gives the conversation a Pegham token, which it can't already have. */
+  assignPeghamToken?: boolean | null;
   version: number;
 }
 
@@ -44,7 +49,7 @@ export interface ResponseInput extends TextsInput {
 const cleanResponse = ({
   followUpAfter,
   ...input
-}: Omit<ResponseInput, 'conversationId' | 'version'>) => {
+}: Omit<ResponseInput, 'conversationId' | 'version' | 'assignPeghamToken'>) => {
   const texts = cleanTexts(input, 'response');
   if (!Object.keys(texts).length) {
     throw correspondenceError('BAD_USER_INPUT', 'Enter the response.');
@@ -55,22 +60,41 @@ const cleanResponse = ({
   };
 };
 
+/** What the entry says besides the texts: the followup, and the token given with it. */
+const responseDetails = (
+  followUpAfter: ReturnType<typeof cleanResponse>['followUpAfter'],
+  tokenNumber?: string
+) =>
+  followUpAfter || tokenNumber
+    ? {
+        details: {
+          ...(followUpAfter ? { followUpAfter } : {}),
+          ...(tokenNumber ? { tokenNumber } : {}),
+        },
+      }
+    : {};
+
+/** The texts with the token in them, which can't make them too long. */
+const withToken = (texts: TextsInput, tokenNumber: string) =>
+  cleanTexts(addTokenToTexts(texts, tokenNumber), 'response');
+
 /** Adds the response, to be delivered to the person, and says whether to follow up on it. */
 export async function addResponse(
-  { conversationId, version, ...response }: ResponseInput,
+  { conversationId, version, assignPeghamToken, ...response }: ResponseInput,
   user: ActingUser
 ) {
   const { texts, followUpAfter } = cleanResponse(response);
   return runInTransaction(async () => {
     const conversation = await getUnchangedConversation(conversationId, version);
     requireState(conversation, ConversationState.PENDING_RESPONSE);
+    const tokenNumber = assignPeghamToken ? await assignToken(conversation, user) : undefined;
     await moveToState(
       conversation,
       ConversationState.RESPONSE_AVAILABLE,
       {
         actionType: ConversationActionType.RESPONSE_ADDED,
-        ...texts,
-        ...(followUpAfter ? { details: { followUpAfter } } : {}),
+        ...(tokenNumber ? withToken(texts, tokenNumber) : texts),
+        ...responseDetails(followUpAfter, tokenNumber),
       },
       { type: 'user', user },
       { followUpAfter }
@@ -79,12 +103,15 @@ export async function addResponse(
   });
 }
 
-/** Replaces a response that wasn't delivered yet, and whether to follow up on it. */
+/**
+ * Replaces a response that wasn't delivered yet, and whether to follow up on it. Its
+ * pending Pegham token, if it has one, stays in the texts.
+ */
 export async function changeResponse(
-  { conversationId, version, ...response }: ResponseInput,
+  { conversationId, version, assignPeghamToken, ...response }: ResponseInput,
   user: ActingUser
 ) {
-  const { texts, followUpAfter } = cleanResponse(response);
+  const { texts: entered, followUpAfter } = cleanResponse(response);
   return runInTransaction(async () => {
     const conversation = await getUnchangedConversation(conversationId, version);
     requireState(conversation, ConversationState.RESPONSE_AVAILABLE);
@@ -97,6 +124,14 @@ export async function changeResponse(
       },
       { sort: { sequence: -1 } }
     );
+    const newToken = assignPeghamToken ? await assignToken(conversation, user) : undefined;
+    const pending = (await findPendingToken(conversationId))?.tokenNumber;
+    // One given with an earlier response of the conversation isn't added to this one.
+    const isInResponse =
+      !!pending &&
+      [current?.urduText, current?.englishText].some(text => text?.includes(pending));
+    const tokenNumber = newToken ?? (isInResponse ? pending : undefined);
+    const texts = tokenNumber ? withToken(entered, tokenNumber) : entered;
     const currentAfter = conversation.followUpAfter;
     if (
       current?.urduText === texts.urduText &&
@@ -112,7 +147,7 @@ export async function changeResponse(
         kind: ConversationEntryKind.ACTION,
         actionType: ConversationActionType.RESPONSE_CHANGED,
         ...texts,
-        ...(followUpAfter ? { details: { followUpAfter } } : {}),
+        ...responseDetails(followUpAfter, newToken),
       },
       { type: 'user', user },
       { followUpAfter }

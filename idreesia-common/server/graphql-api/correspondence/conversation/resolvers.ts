@@ -28,7 +28,10 @@ import {
   type LetterInput,
   type NoteInput,
 } from 'meteor/idreesia-common/server/business-logic/correspondence';
-import type { CorrespondenceConversationDocument } from 'meteor/idreesia-common/server/collections/correspondence';
+import {
+  CorrespondencePeghamTokens,
+  type CorrespondenceConversationDocument,
+} from 'meteor/idreesia-common/server/collections/correspondence';
 
 interface Loader<T> {
   load(id: string): Promise<T | undefined>;
@@ -77,6 +80,8 @@ export default {
       _args: unknown,
       { loaders }: ResolverContext
     ) => loaders.correspondence.issueCategories.loadMany(issueCategoryIds),
+    peghamTokens: async ({ _id }: CorrespondenceConversationDocument) =>
+      CorrespondencePeghamTokens.find({ conversationId: _id }, { sort: { createdAt: 1 } }).fetchAsync(),
   },
 
   Query: {

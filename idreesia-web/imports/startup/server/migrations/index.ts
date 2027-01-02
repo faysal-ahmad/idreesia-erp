@@ -42,6 +42,7 @@ import './38-correspondence-people';
 import './39-create-correspondence-ai-indexes';
 import './40-create-security-ai-indexes';
 import './41-correspondence-languages';
+import './42-create-correspondence-pegham-tokens';
 
 Migrations.config({
   log: true,

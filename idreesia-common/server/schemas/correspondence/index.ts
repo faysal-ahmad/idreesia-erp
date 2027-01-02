@@ -7,6 +7,7 @@ import {
   FOLLOW_UP_UNITS,
   MAX_CONVERSATION_CATEGORIES,
   MESSAGE_DIRECTIONS,
+  PEGHAM_TOKEN_STATUSES,
   PERSON_RELATIONSHIPS,
   QUESTION_TYPES,
   QUESTIONNAIRE_TYPES,
@@ -217,7 +218,23 @@ export const CorrespondenceEntry = new SimpleSchema({
   createdBy: { type: String, optional: true },
 }).extend(identifiable);
 
-// One running sequence of conversation numbers per year (COR-2026-0001).
+// A number given to a person with a response.
+export const CorrespondencePeghamToken = new SimpleSchema({
+  // e.g. 2027-01-0001
+  tokenNumber: { type: String },
+  conversationId: { type: String },
+  // The person with the issue.
+  personId: { type: String },
+  status: { type: String, allowedValues: [...PEGHAM_TOKEN_STATUSES] },
+  // When and by whom it was closed or cancelled.
+  endedAt: { type: Date, optional: true },
+  endedBy: { type: String, optional: true },
+})
+  .extend(identifiable)
+  .extend(timestamps);
+
+// One running sequence of conversation numbers per year (COR-2026-0001), and one of Pegham
+// tokens per month (2027-01-0001).
 export const CorrespondenceCounter = new SimpleSchema({
   _id: { type: String },
   year: { type: SimpleSchema.Integer },

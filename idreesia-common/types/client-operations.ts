@@ -4073,7 +4073,7 @@ export type CorrespondenceConversationQueryVariables = Exact<{
 }>;
 
 
-export type CorrespondenceConversationQuery = { correspondenceConversationById: { _id: string, conversationNumber: string, state: string, callerFollowedUpAt: string | null, followUpDate: string | null, version: number, followUpAfter: { count: number, unit: string } | null, informationRequest: { _id: string, urduNote: string | null, englishNote: string | null, questionnaires: Array<{ _id: string, name: string }> } | null, issueCategories: Array<{ _id: string, name: string }>, personWithIssue: { _id: string, name: string, mobileNumber: string | null, landlineNumber: string | null, cnicNumber: string | null, city: string | null, country: string | null } | null, personReporting: { _id: string, name: string, mobileNumber: string | null, landlineNumber: string | null, cnicNumber: string | null, city: string | null, country: string | null } | null, relationship: { relationship: string, description: string | null } | null } | null };
+export type CorrespondenceConversationQuery = { correspondenceConversationById: { _id: string, conversationNumber: string, state: string, callerFollowedUpAt: string | null, followUpDate: string | null, version: number, followUpAfter: { count: number, unit: string } | null, peghamTokens: Array<{ _id: string, tokenNumber: string, status: string }>, informationRequest: { _id: string, urduNote: string | null, englishNote: string | null, questionnaires: Array<{ _id: string, name: string }> } | null, issueCategories: Array<{ _id: string, name: string }>, personWithIssue: { _id: string, name: string, mobileNumber: string | null, landlineNumber: string | null, cnicNumber: string | null, city: string | null, country: string | null } | null, personReporting: { _id: string, name: string, mobileNumber: string | null, landlineNumber: string | null, cnicNumber: string | null, city: string | null, country: string | null } | null, relationship: { relationship: string, description: string | null } | null } | null };
 
 export type CorrespondencePersonConversationsQueryVariables = Exact<{
   personId: string;
@@ -4127,6 +4127,7 @@ export type AddCorrespondenceResponseMutationVariables = Exact<{
   urduText?: string | null | undefined;
   englishText?: string | null | undefined;
   followUpAfter?: Types.CorrespondenceFollowUpAfterInput | null | undefined;
+  assignPeghamToken?: boolean | null | undefined;
   version: number;
 }>;
 
@@ -4138,6 +4139,7 @@ export type ChangeCorrespondenceResponseMutationVariables = Exact<{
   urduText?: string | null | undefined;
   englishText?: string | null | undefined;
   followUpAfter?: Types.CorrespondenceFollowUpAfterInput | null | undefined;
+  assignPeghamToken?: boolean | null | undefined;
   version: number;
 }>;
 
@@ -4170,7 +4172,7 @@ export type CorrespondenceConversationTimelineQueryVariables = Exact<{
 }>;
 
 
-export type CorrespondenceConversationTimelineQuery = { correspondenceConversationTimeline: Array<{ _id: string, sequence: number, kind: string, actorType: string, createdAt: string, createdByName: string | null, direction: string | null, text: string | null, messageDate: string | null, actionType: string | null, urduText: string | null, englishText: string | null, urduNote: string | null, englishNote: string | null, fromState: string | null, toState: string | null, categoryNames: Array<string> | null, source: string | null, personReportingName: string | null, questionnaireName: string | null, questionnaireType: string | null, aboutPersonName: string | null, answeredAt: string | null, questionnaireNames: Array<string> | null, followUpDate: string | null, followUpAfter: { count: number, unit: string } | null }> | null };
+export type CorrespondenceConversationTimelineQuery = { correspondenceConversationTimeline: Array<{ _id: string, sequence: number, kind: string, actorType: string, createdAt: string, createdByName: string | null, direction: string | null, text: string | null, messageDate: string | null, actionType: string | null, urduText: string | null, englishText: string | null, urduNote: string | null, englishNote: string | null, fromState: string | null, toState: string | null, categoryNames: Array<string> | null, source: string | null, personReportingName: string | null, questionnaireName: string | null, questionnaireType: string | null, aboutPersonName: string | null, answeredAt: string | null, questionnaireNames: Array<string> | null, followUpDate: string | null, tokenNumber: string | null, followUpAfter: { count: number, unit: string } | null }> | null };
 
 export type CorrespondenceQuestionnaireOptionsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -4304,6 +4306,38 @@ export type AddCorrespondenceLetterNoteMutationVariables = Exact<{
 
 
 export type AddCorrespondenceLetterNoteMutation = { addCorrespondenceLetterNote: boolean | null };
+
+export type PagedCorrespondencePeghamTokensQueryVariables = Exact<{
+  showPending: boolean;
+  showEnded: boolean;
+  searchText?: string | null | undefined;
+  pageIndex?: string | null | undefined;
+  pageSize?: string | null | undefined;
+}>;
+
+
+export type PagedCorrespondencePeghamTokensQuery = { pagedCorrespondencePeghamTokens: { totalResults: number | null, data: Array<{ _id: string, tokenNumber: string, status: string, createdAt: string, createdByName: string | null, endedAt: string | null, endedByName: string | null, conversationId: string, conversationNumber: string | null, personId: string, personName: string | null }> | null } | null };
+
+export type CorrespondencePersonPeghamTokensQueryVariables = Exact<{
+  personId: string;
+}>;
+
+
+export type CorrespondencePersonPeghamTokensQuery = { correspondencePersonPeghamTokens: Array<{ _id: string, tokenNumber: string, status: string, createdAt: string, createdByName: string | null, endedAt: string | null, endedByName: string | null, conversationId: string, conversationNumber: string | null }> | null };
+
+export type CloseCorrespondencePeghamTokenMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type CloseCorrespondencePeghamTokenMutation = { closeCorrespondencePeghamToken: boolean | null };
+
+export type CancelCorrespondencePeghamTokenMutationVariables = Exact<{
+  _id: string;
+}>;
+
+
+export type CancelCorrespondencePeghamTokenMutation = { cancelCorrespondencePeghamToken: boolean | null };
 
 export type PagedCorrespondencePeopleQueryVariables = Exact<{
   searchText?: string | null | undefined;

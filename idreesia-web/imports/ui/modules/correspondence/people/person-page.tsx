@@ -19,10 +19,11 @@ import { CORRESPONDENCE_PERSON_BY_ID } from './gql';
 import PersonConversations from './person-conversations';
 import PersonQuestionnaires from './person-questionnaires';
 import PersonRelationships from './person-relationships';
+import PersonTokens from './person-tokens';
 
-const TABS = ['conversations', 'questionnaires', 'related'];
+const TABS = ['conversations', 'questionnaires', 'related', 'tokens'];
 
-/** One person: their details, conversations, filled questionnaires and related people. */
+/** One person: their details, conversations, filled questionnaires, related people and Pegham tokens. */
 const PersonPage = ({ match, history, location }: RouteComponentProps<{ personId: string }>) => {
   const { personId } = match.params;
   const listSearch = (location.state as ListState | undefined)?.listSearch ?? '';
@@ -128,6 +129,11 @@ const PersonPage = ({ match, history, location }: RouteComponentProps<{ personId
             key: 'related',
             label: 'Related People',
             children: <PersonRelationships person={person} canEdit={canEditPeople} />,
+          },
+          {
+            key: 'tokens',
+            label: 'Token History',
+            children: <PersonTokens personId={personId} listSearch={listSearch} />,
           },
         ]}
       />

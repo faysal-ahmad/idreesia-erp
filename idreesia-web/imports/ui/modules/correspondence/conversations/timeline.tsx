@@ -47,6 +47,15 @@ const actorName = (entry: TimelineEntry) =>
     ? 'The system'
     : (entry.createdByName ?? 'Someone');
 
+/** What the response came with besides its text. */
+const responseExtras = ({ followUpAfter, tokenNumber }: TimelineEntry) =>
+  [
+    tokenNumber ? `, with the Pegham token ${tokenNumber}` : '',
+    followUpAfter
+      ? `, with a followup ${durationText(followUpAfter)} after it is delivered`
+      : '',
+  ].join('');
+
 const describeAction = (entry: TimelineEntry) => {
   const who = actorName(entry);
   const questionnaires = entry.questionnaireNames?.join(', ');
@@ -73,17 +82,17 @@ const describeAction = (entry: TimelineEntry) => {
     case ConversationActionType.INFORMATION_NOT_PROVIDED:
       return `${who} sent this back without ${questionnaires}`;
     case ConversationActionType.RESPONSE_ADDED:
-      return entry.followUpAfter
-        ? `${who} added the response, with a followup ${durationText(entry.followUpAfter)} after it is delivered`
-        : `${who} added the response`;
+      return `${who} added the response${responseExtras(entry)}`;
     case ConversationActionType.RESPONSE_CHANGED:
-      return entry.followUpAfter
-        ? `${who} changed the response, with a followup ${durationText(entry.followUpAfter)} after it is delivered`
-        : `${who} changed the response, without a followup`;
+      return `${who} changed the response${responseExtras(entry)}${entry.followUpAfter ? '' : ', without a followup'}`;
     case ConversationActionType.RESPONSE_DELIVERED:
       return `${who} delivered the response`;
     case ConversationActionType.FOLLOW_UP_DONE:
       return `${who} followed up`;
+    case ConversationActionType.TOKEN_CLOSED:
+      return `${who} closed the Pegham token ${entry.tokenNumber}`;
+    case ConversationActionType.TOKEN_CANCELLED:
+      return `${who} cancelled the Pegham token ${entry.tokenNumber}`;
     default:
       return `${who}: ${entry.actionType}`;
   }

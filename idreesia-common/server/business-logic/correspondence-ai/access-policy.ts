@@ -35,11 +35,12 @@ export interface AiAccess {
 const VIEW = Permissions.CORRESPONDENCE_VIEW_CONVERSATIONS;
 const RESPOND = Permissions.CORRESPONDENCE_RESPOND_TO_CONVERSATIONS;
 const SETUP = Permissions.CORRESPONDENCE_VIEW_SETUP_DATA;
+const TOKENS = Permissions.CORRESPONDENCE_VIEW_PEGHAM_TOKENS;
 
 /** The permissions that change what the assistant can read. */
-const DATA_PERMISSIONS = [VIEW, RESPOND, SETUP];
+const DATA_PERMISSIONS = [VIEW, RESPOND, SETUP, TOKENS];
 
-/** Permissions that include a View permission: each one for conversations, and Manage Setup Data. */
+/** Permissions that include a View permission: each one for conversations, and the Manage ones. */
 const VIEW_INCLUDED_IN: Record<string, string> = {
   ...Object.fromEntries(
     CorrespondencePermissionCatalog.filter(group => group.featureKey === 'conversations')
@@ -47,6 +48,7 @@ const VIEW_INCLUDED_IN: Record<string, string> = {
       .map(permission => [permission.key, VIEW])
   ),
   [Permissions.CORRESPONDENCE_MANAGE_SETUP_DATA]: SETUP,
+  [Permissions.CORRESPONDENCE_MANAGE_PEGHAM_TOKENS]: TOKENS,
 };
 
 /** What the user may read, from the permissions they hold. */
@@ -75,6 +77,7 @@ interface CollectionPolicy {
 export const COLLECTION_POLICIES: Record<string, CollectionPolicy> = {
   'correspondence-conversations': { anyOf: [VIEW] },
   'correspondence-entries': { anyOf: [VIEW] },
+  'correspondence-pegham-tokens': { anyOf: [TOKENS] },
   'correspondence-people': { anyOf: [VIEW] },
   'correspondence-relationships': { anyOf: [VIEW] },
   'correspondence-filled-questionnaires': { anyOf: [VIEW] },
@@ -293,6 +296,7 @@ export function describeAiAccess(access: AiAccess) {
   else if (has(access, RESPOND)) responseLibrary = 'only the active responses';
   return [
     `- Conversations with everything in them, and the people: ${yesNo(VIEW)}`,
+    `- The list of Pegham tokens: ${yesNo(TOKENS)}`,
     `- Issue categories: ${yesNo(VIEW, SETUP)}`,
     `- Questionnaires with their questions and drafts: ${yesNo(SETUP)}`,
     `- Response library: ${responseLibrary}`,

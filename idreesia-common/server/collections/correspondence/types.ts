@@ -8,6 +8,7 @@ import type {
   QuestionnaireTypeValue,
   QuestionTypeValue,
   ConversationStateValue,
+  PeghamTokenStatusValue,
 } from 'meteor/idreesia-common/constants/correspondence';
 
 interface Stamped {
@@ -137,6 +138,17 @@ export interface CorrespondenceEntryDocument {
   details?: Record<string, unknown>;
   createdAt: Date;
   createdBy?: string;
+}
+
+export interface CorrespondencePeghamTokenDocument extends Stamped {
+  tokenNumber: string;
+  conversationId: string;
+  /** The person with the issue. */
+  personId: string;
+  status: PeghamTokenStatusValue;
+  /** When and by whom it was closed or cancelled. */
+  endedAt?: Date;
+  endedBy?: string;
 }
 
 export interface CorrespondenceCounterDocument {

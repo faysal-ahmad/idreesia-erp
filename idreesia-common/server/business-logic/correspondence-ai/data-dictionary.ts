@@ -28,12 +28,18 @@ Everything in a conversation, in order. Sort by sequence.
 - conversationId → correspondence-conversations._id, sequence (1, 2, …), createdAt.
 - kind: message | action. actorType: user | system.
 - Messages are what the person said: text (answers; Markdown, Urdu or English), or urduText and englishText (a letter or what a caller said, in each language, one or both), messageDate, direction (received). When it holds the answers to a questionnaire: details.questionnaireName, details.questionnaireType (profile | issue), details.aboutPersonName (only if about the person who reported it), details.answeredAt (only if earlier answers were used again).
-- Actions have actionType: started | closed | caller-followed-up | notes-added | information-requested | information-provided | information-not-provided | response-added | response-changed | response-delivered | follow-up-done.
+- Actions have actionType: started | closed | caller-followed-up | notes-added | information-requested | information-provided | information-not-provided | response-added | response-changed | response-delivered | follow-up-done | token-closed | token-cancelled.
   - urduText and englishText: the response in each language (Markdown), one or both, on actions only for response-added and response-changed. The latest of those is the response; earlier ones were replaced before it was delivered. urduNote and englishNote (Markdown, one or both): notes for the team, or what was said in a call or letter that was added as a note.
   - details.fromState and details.toState: when the action changed the state. Use them to work out how long steps took.
   - details.source on started, and on the message with the letter's text: letter; missing means a call. On notes-added: call | letter (with details.personReportingName), missing for the team's own notes.
-  - details.categoryNames on started. details.questionnaireNames on the information- actions. details.followUpDate, details.followUpAfter where one was set.
+  - details.categoryNames on started. details.questionnaireNames on the information- actions. details.followUpDate, details.followUpAfter where one was set. details.tokenNumber: the Pegham token, on token-closed and token-cancelled, and on the response it was given with.
 - Texts can be long: return them only for the conversations you need to read, not for counting.`,
+
+  'correspondence-pegham-tokens': `## correspondence-pegham-tokens
+Pegham tokens: numbers given to people with a response. A conversation has at most one pending.
+- tokenNumber: "<year>-<month>-<number>", e.g. "2027-01-0001", how users refer to it.
+- conversationId → correspondence-conversations._id. personId → correspondence-people._id: the person with the issue.
+- status: pending | closed | cancelled, apart from the state of the conversation. createdAt: when it was given. endedAt: when it was closed or cancelled. endedBy: the id of a member of staff.`,
 
   'correspondence-people': `## correspondence-people
 Everyone who got in touch or had an issue. Not the karkuns or employees of other modules.

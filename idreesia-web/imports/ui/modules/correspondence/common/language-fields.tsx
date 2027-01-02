@@ -1,6 +1,6 @@
 import React from 'react';
 import { Form, Tabs } from 'antd';
-import { appendText, TranscribeInto } from '/imports/ui/modules/common/transcription';
+import { TranscribeInto } from '/imports/ui/modules/common/transcription';
 
 import { ModuleNames } from 'meteor/idreesia-common/constants';
 import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
@@ -13,7 +13,7 @@ interface Props {
   /** What to say when neither has a text. Left out if that is fine. */
   missingMessage?: string;
   disabled?: boolean;
-  /** What is left in the Transcribe tool is for this only. */
+  /** What is written. Another one gets a Transcribe tool of its own. */
   transcribeKey?: string;
 }
 
@@ -34,7 +34,8 @@ interface LanguageFieldsProps extends TextFieldsProps {
 }
 
 /**
- * A text in Urdu and in English, each in a tab, and the button that fills them by dictating.
+ * A text in Urdu and in English, each in a tab, and the button to dictate them, which starts from
+ * what is there and replaces it.
  * They are two fields of the form it is in.
  */
 const LanguageFields = ({
@@ -55,14 +56,11 @@ const LanguageFields = ({
   const form = Form.useFormInstance();
 
   const handleTranscribed = (transcribed: Record<Language, string>) => {
-    const add = (language: Language): string => {
-      const current = form.getFieldValue(names[language]) ?? '';
-      const added = transcribed[language];
-      return added ? appendText(current, added) : current;
-    };
-    const texts = { urdu: add('urdu'), english: add('english') };
-    form.setFieldsValue({ [names.urdu]: texts.urdu, [names.english]: texts.english });
-    onTabChange(tabToShow(texts, tab));
+    form.setFieldsValue({
+      [names.urdu]: transcribed.urdu,
+      [names.english]: transcribed.english,
+    });
+    onTabChange(tabToShow(transcribed, tab));
     onTranscribed?.();
   };
 
@@ -79,6 +77,13 @@ const LanguageFields = ({
           moduleName={ModuleNames.correspondence}
           subject={subject}
           disabled={disabled}
+          getCurrent={() => ({
+            texts: {
+              urdu: form.getFieldValue(names.urdu) ?? '',
+              english: form.getFieldValue(names.english) ?? '',
+            },
+            language: tab === 'urdu' ? 'ur' : 'en',
+          })}
           onSave={handleTranscribed}
         />
       )}

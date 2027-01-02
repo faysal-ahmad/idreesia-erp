@@ -27,6 +27,7 @@ import { pathToList } from './list-path';
 import OtherConversations from './other-conversations';
 import ConversationActions from './conversation-actions';
 import PeoplePanels from './people-panels';
+import TokensPanel from './tokens-panel';
 import Timeline, { isProfile, latestResponse, type TimelineEntry } from './timeline';
 
 type Props = RouteComponentProps<{ state?: string; conversationId: string }>;
@@ -188,6 +189,7 @@ const ConversationPage = ({ match, history, location }: Props) => {
             canEdit={canEditPeople}
             profiles={entries.filter(isProfile)}
           />
+          <TokensPanel tokens={conversation.peghamTokens} onChanged={reload} />
           <OtherConversations personId={personWithIssue._id} conversationId={conversation._id} />
         </aside>
       ) : null}

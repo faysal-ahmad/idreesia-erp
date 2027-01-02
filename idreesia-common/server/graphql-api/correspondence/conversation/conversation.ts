@@ -52,6 +52,8 @@ type CorrespondenceConversationType {
   followUpAfter: CorrespondenceFollowUpAfterType
   # Only while a followup is pending.
   followUpDate: String
+  # Those given with its responses. At most one is pending.
+  peghamTokens: [CorrespondencePeghamTokenType!]!
   # Goes up with every timeline entry. Pass it back with an action, which fails
   # if the conversation has changed since.
   version: Int!
@@ -116,6 +118,8 @@ type CorrespondenceEntryType {
   questionnaireNames: [String!]
   followUpAfter: CorrespondenceFollowUpAfterType
   followUpDate: String
+  # The Pegham token that was given with a response, closed or cancelled.
+  tokenNumber: String
 }
 
 input CorrespondenceConversationFilter {
@@ -215,11 +219,12 @@ extend type Mutation {
   # Ends the request without answers. The note says why.
   declineCorrespondenceInformationRequest(conversationId: String!, requestId: String!, urduNote: String, englishNote: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
-  # The text is Markdown. Without followUpAfter, no followup is required.
-  addCorrespondenceResponse(conversationId: String!, urduText: String, englishText: String, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
+  # The text is Markdown. Without followUpAfter, no followup is required. assignPeghamToken
+  # adds a new token to the texts, and is refused if the conversation has a pending one.
+  addCorrespondenceResponse(conversationId: String!, urduText: String, englishText: String, followUpAfter: CorrespondenceFollowUpAfterInput, assignPeghamToken: Boolean, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
   # Replaces the response, as long as it wasn't delivered. Takes the whole response, as above.
-  changeCorrespondenceResponse(conversationId: String!, urduText: String, englishText: String, followUpAfter: CorrespondenceFollowUpAfterInput, version: Int!): Boolean
+  changeCorrespondenceResponse(conversationId: String!, urduText: String, englishText: String, followUpAfter: CorrespondenceFollowUpAfterInput, assignPeghamToken: Boolean, version: Int!): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_RESPOND_TO_CONVERSATIONS])
   # Closes the conversation, or sets the followup date if a followup is required.
   deliverCorrespondenceResponse(conversationId: String!, urduNote: String, englishNote: String, version: Int!): Boolean

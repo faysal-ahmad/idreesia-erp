@@ -37,14 +37,22 @@ export interface TranscribedTexts {
   english: string;
 }
 
-/** Gets both texts, and decides how to use them. */
-export type SaveTranscription = (texts: TranscribedTexts) => void;
+/** The boxes of a form that the tool fills. */
+export interface TranscriptionTarget {
+  /** What is in the boxes now, and the language of the one that is shown. */
+  getCurrent: () => { texts: TranscribedTexts; language: TranslationLanguage };
+  /** Gets both texts, to replace what is in the boxes. */
+  onSave: (texts: TranscribedTexts) => void;
+}
 
 interface Props {
   moduleName: string;
   disabled?: boolean;
-  /** For filling a form. Save then takes the place of Copy Text, and empties the tool. */
-  onSave?: SaveTranscription;
+  /**
+   * For filling a form. The tool then opens with what is in its boxes, and Save takes the
+   * place of Copy Text.
+   */
+  form?: TranscriptionTarget;
 }
 
 /**
@@ -53,7 +61,7 @@ interface Props {
  * texts then stay when going to another page. Forms can have one of their own (see
  * TranscribeInto). Nothing is stored.
  */
-const TranscriptionTool = ({ moduleName, disabled = false, onSave }: Props) => {
+const TranscriptionTool = ({ moduleName, disabled = false, form }: Props) => {
   const { mutation, permission } = moduleTranslations[moduleName];
   const { user } = useLoggedInUser();
   // The server enforces it. This only decides what to offer.
@@ -64,6 +72,8 @@ const TranscriptionTool = ({ moduleName, disabled = false, onSave }: Props) => {
   const texts = { ur: useTranscription(), en: useTranscription() };
   // What translating put in each tab. Replacing that loses nothing the user wrote.
   const translations = useRef({ ur: '', en: '' });
+  // What the form had when the tool was opened.
+  const opened = useRef({ ur: '', en: '' });
   const [translateText] = useMutation(mutation);
 
   const { text, setText, dictation } = texts[language];
@@ -80,9 +90,38 @@ const TranscriptionTool = ({ moduleName, disabled = false, onSave }: Props) => {
     setLanguage(key as TranslationLanguage);
   };
 
+  const handleOpen = () => {
+    if (form) {
+      const current = form.getCurrent();
+      opened.current = { ur: current.texts.urdu, en: current.texts.english };
+      translations.current = { ur: '', en: '' };
+      LANGUAGES.forEach(key => texts[key].setText(opened.current[key]));
+      setLanguage(current.language);
+    }
+    setOpen(true);
+  };
+
   const handleClose = () => {
+    const isUnsaved =
+      !!form &&
+      LANGUAGES.some(
+        key =>
+          texts[key].text !== opened.current[key] ||
+          ['listening', 'stopping'].includes(texts[key].dictation.status)
+      );
     dictation.stop();
-    setOpen(false);
+    if (!isUnsaved) {
+      setOpen(false);
+      return;
+    }
+    // Opening it again starts from the form, so they would be lost.
+    modal.confirm({
+      title: 'Close without saving?',
+      content: 'What you changed here will be lost. The form stays as it is.',
+      okText: 'Close Without Saving',
+      cancelText: 'Keep Editing',
+      onOk: () => setOpen(false),
+    });
   };
 
   const handleCopy = async () => {
@@ -95,9 +134,7 @@ const TranscriptionTool = ({ moduleName, disabled = false, onSave }: Props) => {
   };
 
   const handleSave = () => {
-    onSave?.({ urdu: texts.ur.text.trim(), english: texts.en.text.trim() });
-    LANGUAGES.forEach(key => texts[key].setText(''));
-    translations.current = { ur: '', en: '' };
+    form?.onSave({ urdu: texts.ur.text.trim(), english: texts.en.text.trim() });
     setOpen(false);
   };
 
@@ -140,8 +177,13 @@ const TranscriptionTool = ({ moduleName, disabled = false, onSave }: Props) => {
 
   return (
     <>
-      {onSave ? (
-        <Button icon={<AudioOutlined />} disabled={disabled} onClick={() => setOpen(true)}>
+      {form ? (
+        // Not while the last words of an earlier dictation can still arrive.
+        <Button
+          icon={<AudioOutlined />}
+          disabled={disabled || (!open && !isAllReady)}
+          onClick={handleOpen}
+        >
           Transcribe
         </Button>
       ) : (
@@ -150,7 +192,7 @@ const TranscriptionTool = ({ moduleName, disabled = false, onSave }: Props) => {
             aria-label="Transcribe"
             icon={<AudioOutlined />}
             disabled={disabled}
-            onClick={() => setOpen(true)}
+            onClick={handleOpen}
           />
         </Tooltip>
       )}
@@ -176,12 +218,8 @@ const TranscriptionTool = ({ moduleName, disabled = false, onSave }: Props) => {
                   Translate to {TranslationLanguageNames[target]}
                 </Button>
               ) : null}
-              {onSave ? (
-                <Button
-                  type="primary"
-                  disabled={!isAllReady || !(hasText || texts[target].text.trim())}
-                  onClick={handleSave}
-                >
+              {form ? (
+                <Button type="primary" disabled={!isAllReady} onClick={handleSave}>
                   Save
                 </Button>
               ) : (

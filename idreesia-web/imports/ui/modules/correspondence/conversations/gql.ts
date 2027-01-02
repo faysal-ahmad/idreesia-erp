@@ -54,6 +54,11 @@ export const CORRESPONDENCE_CONVERSATION: TypedDocumentNode<
         unit
       }
       followUpDate
+      peghamTokens {
+        _id
+        tokenNumber
+        status
+      }
       version
       informationRequest {
         _id
@@ -252,6 +257,7 @@ export const ADD_CORRESPONDENCE_RESPONSE: TypedDocumentNode<
     $urduText: String
     $englishText: String
     $followUpAfter: CorrespondenceFollowUpAfterInput
+    $assignPeghamToken: Boolean
     $version: Int!
   ) {
     addCorrespondenceResponse(
@@ -259,6 +265,7 @@ export const ADD_CORRESPONDENCE_RESPONSE: TypedDocumentNode<
       urduText: $urduText
       englishText: $englishText
       followUpAfter: $followUpAfter
+      assignPeghamToken: $assignPeghamToken
       version: $version
     )
   }
@@ -273,6 +280,7 @@ export const CHANGE_CORRESPONDENCE_RESPONSE: TypedDocumentNode<
     $urduText: String
     $englishText: String
     $followUpAfter: CorrespondenceFollowUpAfterInput
+    $assignPeghamToken: Boolean
     $version: Int!
   ) {
     changeCorrespondenceResponse(
@@ -280,6 +288,7 @@ export const CHANGE_CORRESPONDENCE_RESPONSE: TypedDocumentNode<
       urduText: $urduText
       englishText: $englishText
       followUpAfter: $followUpAfter
+      assignPeghamToken: $assignPeghamToken
       version: $version
     )
   }
@@ -350,6 +359,7 @@ export const CORRESPONDENCE_CONVERSATION_TIMELINE: TypedDocumentNode<
         unit
       }
       followUpDate
+      tokenNumber
     }
   }
 `;

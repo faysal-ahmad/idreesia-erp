@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Input, Space } from 'antd';
+import { Input, Space, type InputRef } from 'antd';
 
 const TYPING_PAUSE_MS = 300;
 
@@ -10,10 +10,12 @@ interface SearchBoxProps {
   /** What can be searched for. */
   placeholder: string;
   onSearch(value: string): void;
+  /** Gets the input, such as to put a mask on it. Has to stay the same function. */
+  inputRef?: (input: InputRef | null) => void;
 }
 
 /** The search box above a list. Searches while typing, after a short pause. */
-const SearchBox = ({ value, loading, placeholder, onSearch }: SearchBoxProps) => {
+const SearchBox = ({ value, loading, placeholder, onSearch, inputRef }: SearchBoxProps) => {
   const [text, setText] = useState(value);
   const searchedFor = useRef(value);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -40,6 +42,7 @@ const SearchBox = ({ value, loading, placeholder, onSearch }: SearchBoxProps) =>
     <Space size={8}>
       <span>Search:</span>
       <Input.Search
+        ref={inputRef}
         aria-label="Search"
         allowClear
         dir="auto"

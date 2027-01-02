@@ -8,7 +8,7 @@ import {
   MoreOutlined,
   PhoneOutlined,
 } from '@ant-design/icons';
-import { Button, Dropdown, Form, InputNumber, Modal, Radio, Select, Space } from 'antd';
+import { Button, Checkbox, Dropdown, Form, InputNumber, Modal, Radio, Select, Space } from 'antd';
 import { message, modal } from '/imports/ui/antd-feedback';
 
 import {
@@ -16,6 +16,7 @@ import {
   FollowUpUnit,
   MAX_FOLLOW_UP_COUNT,
   ConversationState,
+  PeghamTokenStatus,
   type FollowUpUnitValue,
 } from 'meteor/idreesia-common/constants/correspondence';
 import type { CorrespondenceConversationQuery } from 'meteor/idreesia-common/types/client-operations';
@@ -63,6 +64,7 @@ interface FormValues {
   englishNote?: string;
   questionnaireIds?: string[];
   isRequired?: boolean;
+  assignPeghamToken?: boolean;
   count?: number;
   unit?: FollowUpUnitValue;
   isClosing?: boolean;
@@ -141,6 +143,9 @@ const ConversationActions = ({
 }: Props) => {
   const { _id: conversationId, version, state, followUpAfter, informationRequest } = conversation;
   const personId = conversation.personWithIssue?._id;
+  const pendingToken = conversation.peghamTokens.find(
+    token => token.status === PeghamTokenStatus.PENDING
+  );
   const { canCorrespond, canRespond, canFollowUp } = useCorrespondenceAccess();
   const isAllowed: Record<ActionName, boolean> = {
     respond: canRespond,
@@ -262,6 +267,7 @@ const ConversationActions = ({
             urduText: values.urduText,
             englishText: values.englishText,
             followUpAfter: values.isRequired ? enteredAfter : null,
+            assignPeghamToken: !!values.assignPeghamToken,
             version,
           },
         };
@@ -481,6 +487,19 @@ const ConversationActions = ({
                   transcribeKey={`${conversationId}:${action}`}
                 />
               </Form.Item>
+              {pendingToken ? (
+                <Form.Item label="Pegham token">
+                  {pendingToken.tokenNumber} is pending for this conversation.
+                </Form.Item>
+              ) : (
+                <Form.Item
+                  name="assignPeghamToken"
+                  valuePropName="checked"
+                  extra="Its number is added to the end of the response when you save."
+                >
+                  <Checkbox>Assign a Pegham token</Checkbox>
+                </Form.Item>
+              )}
               <Form.Item name="isRequired" label="After the response is delivered">
                 <Radio.Group
                   options={[

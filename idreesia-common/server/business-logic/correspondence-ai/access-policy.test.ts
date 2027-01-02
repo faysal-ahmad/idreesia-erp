@@ -64,6 +64,13 @@ describe('what can be read', () => {
     );
   });
 
+  it('includes only the Pegham tokens for their permissions, and not for conversations', () => {
+    [P.CORRESPONDENCE_VIEW_PEGHAM_TOKENS, P.CORRESPONDENCE_MANAGE_PEGHAM_TOKENS].forEach(permission =>
+      expect(readableCollections(access(permission))).toEqual(['correspondence-pegham-tokens'])
+    );
+    expect(readableCollections(viewer)).not.toContain('correspondence-pegham-tokens');
+  });
+
   it('never includes the assistant\'s own records, users or other modules', () => {
     const readable = readableCollections(everything);
     ['correspondence-ai-chats', 'correspondence-ai-query-results', 'users', 'common-people', 'ai-usage-logs'].forEach(

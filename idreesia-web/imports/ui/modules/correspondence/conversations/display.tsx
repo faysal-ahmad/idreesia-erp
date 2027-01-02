@@ -8,6 +8,7 @@ import { Tag } from 'antd';
 import {
   ConversationState,
   ConversationStateNames,
+  PeghamTokenStatus,
   PersonRelationship,
   PersonRelationshipNames,
   type ConversationStateValue,
@@ -96,6 +97,16 @@ const STATE_COLORS: Record<string, string> = {
 
 export const StateTag = ({ value }: { value: string }) => (
   <Tag color={STATE_COLORS[value]}>{stateName(value)}</Tag>
+);
+
+const TOKEN_STATUSES: Record<string, { label: string; color?: string }> = {
+  [PeghamTokenStatus.PENDING]: { label: 'Pending', color: 'blue' },
+  [PeghamTokenStatus.CLOSED]: { label: 'Closed', color: 'green' },
+  [PeghamTokenStatus.CANCELLED]: { label: 'Cancelled' },
+};
+
+export const PeghamTokenStatusTag = ({ value }: { value: string }) => (
+  <Tag color={TOKEN_STATUSES[value]?.color}>{TOKEN_STATUSES[value]?.label ?? value}</Tag>
 );
 
 export const CallerFollowedUpTag = ({ at }: { at?: string | null }) =>

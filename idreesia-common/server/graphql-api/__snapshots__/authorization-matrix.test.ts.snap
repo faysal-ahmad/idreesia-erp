@@ -833,6 +833,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Mutation.cancelCorrespondencePeghamToken": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_PEGHAM_TOKENS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Mutation.cancelHrAudit": [
     {
       "args": {
@@ -1100,6 +1110,16 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
         "permissions": [
           "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
           "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Mutation.closeCorrespondencePeghamToken": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_MANAGE_PEGHAM_TOKENS",
         ],
       },
       "directive": "checkPermissions",
@@ -8665,6 +8685,20 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
       "directive": "checkPermissions",
     },
   ],
+  "Query.correspondencePersonPeghamTokens": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_CONVERSATIONS",
+          "CORRESPONDENCE_CORRESPOND_WITH_CALLERS",
+          "CORRESPONDENCE_TRANSCRIBE_LETTERS",
+          "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
+          "CORRESPONDENCE_FOLLOW_UP",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
   "Query.correspondenceQuestionnaireById": [
     {
       "args": {
@@ -10042,6 +10076,17 @@ exports[`authorization matrix > pins every field → access declaration 1`] = `
           "CORRESPONDENCE_TRANSCRIBE_LETTERS",
           "CORRESPONDENCE_RESPOND_TO_CONVERSATIONS",
           "CORRESPONDENCE_FOLLOW_UP",
+        ],
+      },
+      "directive": "checkPermissions",
+    },
+  ],
+  "Query.pagedCorrespondencePeghamTokens": [
+    {
+      "args": {
+        "permissions": [
+          "CORRESPONDENCE_VIEW_PEGHAM_TOKENS",
+          "CORRESPONDENCE_MANAGE_PEGHAM_TOKENS",
         ],
       },
       "directive": "checkPermissions",

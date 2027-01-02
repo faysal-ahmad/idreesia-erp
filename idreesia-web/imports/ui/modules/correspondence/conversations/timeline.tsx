@@ -12,7 +12,6 @@ import type { CorrespondenceConversationTimelineQuery } from 'meteor/idreesia-co
 
 import { hasText, noteTexts, responseTexts } from '../common/language-texts';
 import { MessageView, NoteView, ResponseView } from '../common/language-view';
-import MarkdownText from '../common/markdown-text';
 import {
   durationText,
   formatDate,
@@ -133,8 +132,6 @@ const Message = ({ entry }: { entry: TimelineEntry }) => {
   const isSent = entry.direction === MessageDirection.SENT;
   const recordedLate =
     Number(entry.createdAt) - Number(entry.messageDate ?? entry.createdAt) > RECORDED_LATE_MS;
-  // A letter is written in the Markdown editor.
-  const Text = entry.source === ConversationSource.LETTER ? MarkdownText : MessageText;
   const verb = isSent ? 'Sent' : 'Received';
   return (
     <div
@@ -147,7 +144,7 @@ const Message = ({ entry }: { entry: TimelineEntry }) => {
             {entry.answeredAt ? ` · Answered on ${formatDate(entry.answeredAt)}` : ''}
           </div>
         ) : null}
-        {entry.text ? <Text text={entry.text} /> : <MessageView message={entry} />}
+        {entry.text ? <MessageText text={entry.text} /> : <MessageView message={entry} />}
         <div className="correspondence-message-meta">
           {recordedLate
             ? `${verb} ${formatDateTime(entry.messageDate)} · recorded by ${actorName(entry)}, ${formatDateTime(entry.createdAt)}`

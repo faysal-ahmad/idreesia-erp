@@ -98,6 +98,9 @@ const ACTIONS: Record<ActionName, { title: string; okText?: string; done: string
 
 const RESPONSE_MISSING = 'Please enter the response.';
 
+/** Identifies the response being edited, as someone else can change it meanwhile. */
+const editDraftOf = (response?: TimelineEntry) => `edit-response:${response?._id}`;
+
 const dateAfter = (count: number, unit: string) =>
   dayjs()
     .add(count, unit as FollowUpUnitValue)
@@ -202,7 +205,7 @@ const ConversationActions = ({
   const open = (name: ActionName) => {
     const isEdit = name === 'edit-response';
     // Not what was typed over a response that someone has changed since.
-    const draft = isEdit ? `${name}:${response?._id}` : name;
+    const draft = isEdit ? editDraftOf(response) : name;
     if (draftOf.current !== draft) {
       const texts = {
         urduText: (isEdit && response?.urduText) || '',
@@ -311,6 +314,15 @@ const ConversationActions = ({
     try {
       values = await form.validateFields();
     } catch {
+      return;
+    }
+    // Saving would replace a response that this user hasn't seen.
+    if (action === 'edit-response' && draftOf.current !== editDraftOf(response)) {
+      message.error(
+        'The response has changed since you opened it. Copy what you need, then close this and edit it again.',
+        8
+      );
+      onChanged();
       return;
     }
     setSaving(true);

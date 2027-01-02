@@ -9,7 +9,7 @@ export const LANGUAGES: { value: Language; label: string }[] = [
   { value: 'english', label: 'English' },
 ];
 
-/** Those of a response, of a conversation or of the library, or of what a caller said. Markdown. */
+/** Those of a response, of a conversation or of the library, or of what a caller or a letter said. Markdown. */
 export const responseTexts = (from?: {
   urduText?: string | null;
   englishText?: string | null;

@@ -5281,9 +5281,10 @@ export type MutationCreateCompetencyArgs = {
 
 
 export type MutationCreateCorrespondenceConversationFromLetterArgs = {
+  englishText?: InputMaybe<Scalars['String']['input']>;
   issueCategoryIds?: InputMaybe<Array<Scalars['String']['input']>>;
   personId: Scalars['String']['input'];
-  text: Scalars['String']['input'];
+  urduText?: InputMaybe<Scalars['String']['input']>;
 };
 
 

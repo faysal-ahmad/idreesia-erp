@@ -124,12 +124,6 @@ const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 export const scriptClass = (text?: string | null) =>
   text && ARABIC_SCRIPT.test(text) ? 'correspondence-urdu' : '';
 
-/** Whether it is mainly Urdu, going by its first letter. */
-export const startsInUrdu = (text?: string | null) => {
-  const firstLetter = text?.match(/[A-Za-z\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/);
-  return !!firstLetter && ARABIC_SCRIPT.test(firstLetter[0]);
-};
-
 /** Text as it was typed. Each line gets the direction and font of its own language. */
 export const PlainText = ({ text, className = '' }: { text: string; className?: string }) => (
   <div className={`correspondence-text ${className}`}>

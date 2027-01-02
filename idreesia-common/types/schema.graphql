@@ -1652,9 +1652,8 @@ type CorrespondenceEntryType {
   createdBy: String
   createdByName: String
 
-  # Messages. direction: received | sent. They have text, or those
-  # below for what a caller said. The text is Markdown, with only bold and italics unless
-  # it is a letter (see source).
+  # Messages. direction: received | sent. Answers have text, which is Markdown with only
+  # bold and italics. Letters and what a caller said have those below.
   direction: String
   text: String
   messageDate: String
@@ -1662,7 +1661,7 @@ type CorrespondenceEntryType {
   # Actions. See ConversationActionType in constants/correspondence. Names are as they
   # were at the time.
   actionType: String
-  # A response, or the message of a caller, as Markdown. It has one of them or both.
+  # A response, a letter or the message of a caller, as Markdown. It has one of them or both.
   urduText: String
   englishText: String
   # Markdown. A note has one of them or both.
@@ -1767,8 +1766,8 @@ extend type Mutation {
   # Adds a call as a note (Markdown) to a conversation that is pending a response.
   addCorrespondenceCallNote(conversationId: String!, personReportingId: String!, urduNote: String, englishNote: String): Boolean
     @checkPermissions(permissions: [CORRESPONDENCE_CORRESPOND_WITH_CALLERS])
-  # Starts a conversation about the sender's own issue. The text is Markdown.
-  createCorrespondenceConversationFromLetter(personId: String!, issueCategoryIds: [String!], text: String!): CorrespondenceConversationType
+  # Starts a conversation about the sender's own issue. One of the texts (Markdown) is needed.
+  createCorrespondenceConversationFromLetter(personId: String!, issueCategoryIds: [String!], urduText: String, englishText: String): CorrespondenceConversationType
     @checkPermissions(permissions: [CORRESPONDENCE_TRANSCRIBE_LETTERS])
   # Adds a letter as a note (Markdown) to a conversation that is pending a response.
   addCorrespondenceLetterNote(conversationId: String!, urduNote: String, englishNote: String): Boolean

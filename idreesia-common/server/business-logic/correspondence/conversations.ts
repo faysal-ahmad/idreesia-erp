@@ -242,13 +242,6 @@ export async function moveToState(
 // Messages
 // ---------------------------------------------------------------------------
 
-/** A message with one text, as Markdown. */
-export function cleanMessage(messageText: string): string {
-  const text = boundedText(messageText, 'The message', MAX_CONVERSATION_MESSAGE_LENGTH);
-  if (!text) throw correspondenceError('BAD_USER_INPUT', 'Enter a message.');
-  return text;
-}
-
 /** Markdown in Urdu, English or both. They are kept apart, and shown together. */
 export interface TextsInput {
   urduText?: string | null;
@@ -262,7 +255,7 @@ export function cleanTexts({ urduText, englishText }: TextsInput, what: string) 
   return { ...(urdu ? { urduText: urdu } : {}), ...(english ? { englishText: english } : {}) };
 }
 
-/** Answers and letters have one text. What a caller said has one in each language. */
+/** Answers have one text. A letter, or what a caller said, has one in each language. */
 export type Message = Pick<NewEntry, 'text' | 'urduText' | 'englishText'>;
 
 export const isEmptyMessage = (message: Message) => !Object.keys(message).length;

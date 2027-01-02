@@ -14,12 +14,14 @@ export const CREATE_CORRESPONDENCE_CONVERSATION_FROM_LETTER: TypedDocumentNode<
   mutation createCorrespondenceConversationFromLetter(
     $personId: String!
     $issueCategoryIds: [String!]
-    $text: String!
+    $urduText: String
+    $englishText: String
   ) {
     createCorrespondenceConversationFromLetter(
       personId: $personId
       issueCategoryIds: $issueCategoryIds
-      text: $text
+      urduText: $urduText
+      englishText: $englishText
     ) {
       _id
     }

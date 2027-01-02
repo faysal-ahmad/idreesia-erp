@@ -37,11 +37,8 @@ export interface TranscribedTexts {
   english: string;
 }
 
-/**
- * Gets both texts, and decides which to use and how. Returns null, or to refuse them, what to tell
- * the user. The tool then stays open with the texts.
- */
-export type SaveTranscription = (texts: TranscribedTexts) => string | null;
+/** Gets both texts, and decides how to use them. */
+export type SaveTranscription = (texts: TranscribedTexts) => void;
 
 interface Props {
   moduleName: string;
@@ -98,11 +95,7 @@ const TranscriptionTool = ({ moduleName, disabled = false, onSave }: Props) => {
   };
 
   const handleSave = () => {
-    const problem = onSave?.({ urdu: texts.ur.text.trim(), english: texts.en.text.trim() });
-    if (problem) {
-      message.error(problem, 5);
-      return;
-    }
+    onSave?.({ urdu: texts.ur.text.trim(), english: texts.en.text.trim() });
     LANGUAGES.forEach(key => texts[key].setText(''));
     translations.current = { ur: '', en: '' };
     setOpen(false);

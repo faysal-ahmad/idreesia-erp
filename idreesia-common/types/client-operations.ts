@@ -4289,7 +4289,8 @@ export type AddCorrespondenceCallNoteMutation = { addCorrespondenceCallNote: boo
 export type CreateCorrespondenceConversationFromLetterMutationVariables = Exact<{
   personId: string;
   issueCategoryIds?: Array<string> | string | null | undefined;
-  text: string;
+  urduText?: string | null | undefined;
+  englishText?: string | null | undefined;
 }>;
 
 

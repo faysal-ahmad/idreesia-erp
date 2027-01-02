@@ -110,16 +110,16 @@ Click **Log a Letter** in the menu. Letters are recorded only for the sender's o
 
 **2. Conversation.** As when logging a call, you only see this step if the person has conversations that aren't closed. Choose **New Conversation**, or **Add Note** next to one in **Pending Response** that the letter is about.
 
-**3. Letter.** Type the letter, or read it aloud and have the text written for you:
+**3. Letter.** Type the letter in the **Urdu** tab, the **English** tab or both, or read it aloud and have the text written for you:
 
-1. Click **Transcribe** above the box, and stay on the **Urdu** tab. Only the Urdu text is saved to the letter.
+1. Click **Transcribe** above the tabs, and open the tab of the letter's language, **Urdu** or **English**.
 2. Click **Start Dictating**. The first time, the browser asks to use the microphone. Allow it. The first time also takes longer, as about 35 MB is downloaded. It shows how far it is, and **Cancel** stops it. Wait until it says **Listening**, as nothing you say before that is written.
 3. Read the letter at a normal pace. The words being recognised appear in grey below the text, and move into it when a sentence is finished.
 4. Click **Stop** when you are done, or to take a break. You can start again as often as you like.
 5. **Check the text against the letter and correct it.** Dictation makes mistakes.
-6. Click **Save**. The text of the **Urdu** tab goes into the letter's box, below anything that is there already, and the panel is emptied. Its formatting is kept. Anything in the **English** tab isn't saved. If you have only English text, click **Translate to Urdu** first, which needs the **Use AI Assistant** permission.
+6. Click **Save**. The text of each language goes into its own tab of the letter, below anything that is there already, and the panel is emptied. The formatting is kept. To have the letter in both languages, click **Translate to English** or **Translate to Urdu** before you save, which needs the **Use AI Assistant** permission. Check the translation too.
 
-You can still correct the text in the box, and format it with the buttons above it, but not after the next step.
+You can still correct the text, and format it with the buttons above it, but not after the next step. If you fill both tabs, the conversation shows the Urdu text, then a line, then the English text.
 
 Below the text you can also **choose issue categories**, if you know what the letter is about. You aren't asked for these when adding a note.
 
@@ -127,7 +127,7 @@ Click **Create Conversation**, or **Add Note**. A new conversation is in **Pendi
 
 - Nothing is saved until you create the conversation or add the note, so finish before you leave the page.
 - Your voice is turned into text on your own computer. It isn't recorded or sent anywhere.
-- **English sentences in an Urdu letter can be left out** without any sign of it. Type them in the box. For a letter in English, type it, or use the microphone icon at the top right of the page and paste the text.
+- **English sentences in an Urdu letter can be left out** without any sign of it. Type them in.
 - **The issue categories can't be added or changed later.** To find conversations without one, look under **Pending Response** or search for the person.
 - If the same person writes again, log the new letter the same way.
 
@@ -296,7 +296,7 @@ These are ready-made responses that agents can start from in **Add Response**.
 
 1. Click **New Response** and enter a **Name**, which is what agents look for. They can also search for words in the text.
 2. Choose an **Issue Category** to offer the response only for conversations about it. Leave it empty to offer it for all.
-3. Type the response in the **Urdu** and **English** tabs, or click **Transcribe** to say it. It works as when [logging a letter](#4-logging-a-letter), but **Save** puts the text of each language in its own tab, and the formatting is kept. You can leave either one empty.
+3. Type the response in the **Urdu** and **English** tabs, or click **Transcribe** to say it. It works as when [logging a letter](#4-logging-a-letter). You can leave either one empty.
 4. Check the text, and format it if needed. The buttons above the box add bold, lists, links and tables. What you dictate has no formatting of its own, not even new paragraphs.
 5. Click **Save**.
 

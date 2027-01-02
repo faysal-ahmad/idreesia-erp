@@ -209,6 +209,12 @@ const BANNED_OPERATORS = new Set([
   '$getField',
   '$setField',
   '$unsetField',
+  // Since MongoDB 8.3 these turn a whole object into text, hidden fields included, which
+  // stripHiddenFields can't remove. ($dateToString still works for dates.)
+  '$toString',
+  '$convert',
+  '$serializeEJSON',
+  '$toHashedIndexKey',
   '$documents',
   '$changeStream',
   '$changeStreamSplitLargeEvent',

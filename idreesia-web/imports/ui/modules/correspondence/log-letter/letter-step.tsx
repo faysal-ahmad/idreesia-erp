@@ -3,23 +3,27 @@ import { Prompt } from 'react-router';
 import { useMutation, useQuery } from '@apollo/client/react';
 import { Alert, Button, Form, Select, Space } from 'antd';
 import { message } from '/imports/ui/antd-feedback';
-import { appendText, TranscribeInto } from '/imports/ui/modules/common/transcription';
-import { MarkdownEditor } from '/imports/ui/modules/helpers/controls';
 
-import { ModuleNames } from 'meteor/idreesia-common/constants';
-import {
-  MAX_CONVERSATION_CATEGORIES,
-  MAX_CONVERSATION_MESSAGE_LENGTH,
-} from 'meteor/idreesia-common/constants/correspondence';
+import { MAX_CONVERSATION_CATEGORIES } from 'meteor/idreesia-common/constants/correspondence';
 
 import type { ActiveConversation } from '../common/conversation-step';
 import { CORRESPONDENCE_ISSUE_CATEGORIES } from '../common/gql';
-import URDU_TEXT_MISSING from '../common/urdu-text-missing';
-import { issueCategoryNames, startsInUrdu } from '../conversations/display';
+import { MessageFields, NoteFields } from '../common/language-fields';
+import { hasText, type Language } from '../common/language-texts';
+import { issueCategoryNames } from '../conversations/display';
 import {
   ADD_CORRESPONDENCE_LETTER_NOTE,
   CREATE_CORRESPONDENCE_CONVERSATION_FROM_LETTER,
 } from './gql';
+
+interface FormValues {
+  /** For a new conversation. */
+  urduText?: string;
+  englishText?: string;
+  /** For a note. */
+  urduNote?: string;
+  englishNote?: string;
+}
 
 interface Props {
   personId: string;
@@ -29,9 +33,13 @@ interface Props {
   onSaved: (conversationId: string) => void;
 }
 
-/** What the letter says (transcribed, typed, or both), as Markdown, and what it is about. */
+/** What the letter says (transcribed, typed, or both), as Markdown in Urdu, English or both, and what it is about. */
 const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
-  const [text, setText] = useState('');
+  const [form] = Form.useForm<FormValues>();
+  const urdu = Form.useWatch(noteOn ? 'urduNote' : 'urduText', form);
+  const english = Form.useWatch(noteOn ? 'englishNote' : 'englishText', form);
+  const isEmpty = !hasText({ urdu, english });
+  const [tab, setTab] = useState<Language>('urdu');
   const [saving, setSaving] = useState(false);
   const [issueCategoryIds, setIssueCategoryIds] = useState<string[]>([]);
   const isSaved = useRef(false);
@@ -53,15 +61,15 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
   }, []);
 
   /** Returns the conversation the letter is in. */
-  const save = async (letter: string) => {
+  const save = async () => {
     if (noteOn) {
-      // The letter has one box, so it is kept in the language it starts in.
-      const note = startsInUrdu(letter) ? { urduNote: letter } : { englishNote: letter };
-      await addNote({ variables: { conversationId: noteOn._id, ...note } });
+      await addNote({
+        variables: { conversationId: noteOn._id, urduNote: urdu, englishNote: english },
+      });
       return noteOn._id;
     }
     const { data } = await createConversation({
-      variables: { personId, issueCategoryIds, text: letter },
+      variables: { personId, issueCategoryIds, urduText: urdu, englishText: english },
     });
     const conversationId = data?.createCorrespondenceConversationFromLetter?._id;
     if (!conversationId) throw new Error('The conversation could not be created.');
@@ -70,18 +78,8 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
 
   const handleSubmit = async () => {
     setSaving(true);
-    const letter = text.trim();
-    let problem = '';
-    if (!letter) problem = 'Please enter what the letter says.';
-    else if (letter.length > MAX_CONVERSATION_MESSAGE_LENGTH)
-      problem = `The letter is too long (at most ${MAX_CONVERSATION_MESSAGE_LENGTH} characters).`;
-    if (problem) {
-      message.error(problem, 5);
-      setSaving(false);
-      return;
-    }
     try {
-      const conversationId = await save(letter);
+      const conversationId = await save();
       isSaved.current = true;
       message.success(noteOn ? 'Note added' : 'Conversation created', 2);
       // Not if the user went elsewhere in the meantime.
@@ -92,10 +90,12 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
     }
   };
 
+  const LetterFields = noteOn ? NoteFields : MessageFields;
+
   return (
     <>
       <Prompt
-        when={!!text.trim()}
+        when={!isEmpty}
         message={() =>
           isSaved.current || 'The letter has not been saved. Leave without saving it?'
         }
@@ -108,27 +108,17 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
           title={`The letter will be added as a note to ${noteOn.conversationNumber} (${issueCategoryNames(noteOn)}).`}
         />
       ) : null}
-      <TranscribeInto
-        moduleName={ModuleNames.correspondence}
-        subject="letter"
-        disabled={saving}
-        onSave={({ urdu }) => {
-          if (!urdu) return URDU_TEXT_MISSING;
-          setText(current => appendText(current, urdu));
-          return null;
-        }}
-      />
-      <div style={{ marginBottom: 16 }}>
-        <MarkdownEditor
-          className="correspondence-dialog-editor"
-          value={text}
-          onChange={setText}
-          placeholder="What the letter says"
+      <Form form={form} layout="vertical" style={{ width: '100%', marginBottom: 16 }}>
+        <LetterFields
+          tab={tab}
+          onTabChange={setTab}
+          subject="letter"
+          disabled={saving}
           minHeight={240}
-          // The one box is for either language.
-          rtl={startsInUrdu(text)}
+          editorClassName="correspondence-dialog-editor"
+          placeholder="What the letter says"
         />
-      </div>
+      </Form>
       {noteOn ? null : (
         <Form layout="vertical" className="correspondence-letter-details">
           <Form.Item label="Issue Categories (optional)">
@@ -156,7 +146,7 @@ const LetterStep = ({ personId, noteOn, onBack, onSaved }: Props) => {
           ) : null}
           <Button
             type="primary"
-            disabled={!text.trim()}
+            disabled={isEmpty}
             loading={saving}
             onClick={handleSubmit}
           >

@@ -181,7 +181,7 @@ Conversations don't write to the general audit log. Issue categories, questionna
 
 **Notes**
 - Every note, also one that goes with another action, has an Urdu and an English text (`urduNote`, `englishNote`), Markdown, one or both. They are kept apart and shown together with a line between them (`common/language-view.tsx`).
-- A letter has one box, for either language. Added as a note, it goes to the language it starts in.
+- A letter has an Urdu and an English text, one or both, also when it is added as a note.
 
 **Notes from a call or letter** (`contact-notes.ts`)
 - Only on a conversation in Pending Response. The page shows the others, but can't add to them.
@@ -196,7 +196,7 @@ Conversations don't write to the general audit log. Issue categories, questionna
 
 **Dictation** (`modules/common/transcription/` in the UI, `utilities/dictation.ts`, `idreesia-web/public/tinyasr/`)
 
-- Only in the **Transcribe** tool (`transcription-tool.tsx`). Letters, responses and those of the library have a **Transcribe** button of their own (`TranscribeInto`), where **Save** takes the place of **Copy Text**. It gives the form both texts, `{ urdu, english }`, with an empty string for one without text, and empties the tool. The form decides which to use and how. A letter uses the Urdu text. A response, in a conversation or the library, puts each text in its own tab (`common/language-fields.tsx`), and so do a note and what a caller said. They are added as a new paragraph. Without an Urdu text, a letter returns a message, which the tool shows while it stays open with its texts.
+- Only in the **Transcribe** tool (`transcription-tool.tsx`). Letters, responses and those of the library have a **Transcribe** button of their own (`TranscribeInto`), where **Save** takes the place of **Copy Text**. It gives the form both texts, `{ urdu, english }`, with an empty string for one without text, and empties the tool. Each text goes into its own tab of the form (`common/language-fields.tsx`), as a new paragraph: for a letter, a response, in a conversation or the library, a note and what a caller said.
 - The button in the breadcrumb bar is for copying text into any form. HR - Employees, HR - Karkuns and Security have it too. The layout (`main-layout/logged-in-route.tsx`) shows it on every page of the module, whatever the user's permissions. It has a tab for Urdu and one for English, each with the shared `MarkdownEditor`. **Copy Text** (`copyMarkdown`) copies it both as HTML, which keeps the formatting in the editor and in other programs, and as plain text without Markdown symbols, for boxes without formatting. The texts are kept only in memory, until the user clears them, leaves the module or reloads. **Translate** puts the text of one tab into the other, through the `translateCorrespondenceText` mutation (`correspondence-ai/translate-text.ts`, which uses the generic `server/ai/text-translator.ts`). It needs `CORRESPONDENCE_USE_AI_ASSISTANT`; without it the button isn't shown. It sends the text to the model (DigitalOcean Serverless Inference), at most 10,000 characters, with the assistant's model, output limit and budgets. The text isn't stored, and the request is logged as `correspondence-translation`.
 - Uses TinyASR (Apache-2.0) in Urdu or English. It runs in the browser, in a worker, as WebAssembly. The audio never leaves the user's computer, and the server only serves the files. We keep only the text, once the conversation or response is saved.
 - The first dictation in a language downloads its model (about 35 MB with the engine), which the browser then keeps. The page shows the percentage of the model's file and asks the user not to speak yet, as nothing is recorded before it says Listening. **Cancel** ends the download, and the next start begins it again. It is given up when nothing arrives for 30 seconds. A model takes about 150 MB of memory, and only while dictating.
@@ -217,7 +217,7 @@ Conversations don't write to the general audit log. Issue categories, questionna
 - A lookup takes any of the three numbers and gives everyone who has one of them. The page goes on with a person found by CNIC, and otherwise lets the agent pick.
 
 **Messages**
-- What the person said, as Markdown up to 10,000 characters per text. Answers and letters have one `text`. What a caller said, when logging a call or with Caller Followed Up, has an Urdu and an English one (`urduText`, `englishText`), one or both, written and shown like those of a response.
+- What the person said, as Markdown up to 10,000 characters per text. Answers have one `text`. A letter, and what a caller said when logging a call or with Caller Followed Up, have an Urdu and an English one (`urduText`, `englishText`), one or both, written and shown like those of a response.
 - Answers use only bold and italics: `answersToMessage` puts each question in bold, and what agents type goes through `escapeMarkdown`, so it is shown as typed.
 - `MessageText` shows answers line by line, each with its own direction and font. Letters, what a caller said, notes and responses are written in the `MarkdownEditor` and can use all of Markdown (`MarkdownText`).
 

@@ -194,11 +194,11 @@ export const CorrespondenceEntry = new SimpleSchema({
   // Messages. `messageDate` is when it was received or sent; `createdAt` is when it was
   // recorded.
   direction: { type: String, allowedValues: [...MESSAGE_DIRECTIONS], optional: true },
-  // Of answers and letters. What a caller said has the two texts below.
+  // Of answers. Letters and what a caller said have the two texts below.
   text: { type: String, optional: true, trim: false },
   messageDate: { type: Date, optional: true },
 
-  // A response, or the message of a caller, as Markdown. It has one of them or both.
+  // A response, a letter or the message of a caller, as Markdown. It has one of them or both.
   urduText: { type: String, optional: true, trim: false },
   englishText: { type: String, optional: true, trim: false },
 

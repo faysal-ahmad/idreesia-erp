@@ -129,7 +129,7 @@ export interface CorrespondenceEntryDocument {
   text?: string;
   messageDate?: Date;
   actionType?: ConversationActionTypeValue;
-  /** A response, or the message of a caller, has one of them or both. */
+  /** A response, a letter or the message of a caller has one of them or both. */
   urduText?: string;
   englishText?: string;
   urduNote?: string;

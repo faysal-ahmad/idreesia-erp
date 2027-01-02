@@ -10,11 +10,11 @@ interface Props {
   /** What is transcribed, such as "letter". */
   subject: string;
   disabled?: boolean;
-  /** Gets the Urdu and the English text as Markdown, to put the one it needs into the box. */
+  /** Gets the Urdu and the English text as Markdown, to put into the boxes. */
   onSave: SaveTranscription;
 }
 
-/** Opens the Transcribe tool to fill a box of a form. Goes above the box. */
+/** Opens the Transcribe tool to fill the boxes of a form. Goes above them. */
 const TranscribeInto = ({ moduleName, subject, disabled, onSave }: Props) => (
   <div className="dictation">
     <Suspense fallback={null}>

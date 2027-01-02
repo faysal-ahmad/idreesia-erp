@@ -108,6 +108,8 @@ const ConversationPage = ({ match, history, location }: Props) => {
 
   const { personWithIssue, informationRequest, followUpAfter } = conversation;
   const reporter = otherReporter(conversation);
+  // They are separate queries. An older timeline can have a response that was changed since.
+  const isTimelineCurrent = entries.at(-1)?.sequence === conversation.version;
 
   return (
     <div className="correspondence-conversation-page">
@@ -147,7 +149,7 @@ const ConversationPage = ({ match, history, location }: Props) => {
           <ConversationActions
             key={conversation._id}
             conversation={conversation}
-            response={latestResponse(entries)}
+            response={isTimelineCurrent ? latestResponse(entries) : undefined}
             onChanged={reload}
             onStateChanged={state ? goToList : reload}
             onFill={() =>

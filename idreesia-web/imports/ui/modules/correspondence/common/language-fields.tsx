@@ -64,7 +64,6 @@ const LanguageFields = ({
     form.setFieldsValue({ [names.urdu]: texts.urdu, [names.english]: texts.english });
     onTabChange(tabToShow(texts, tab));
     onTranscribed?.();
-    return null;
   };
 
   const checkMissing = async () => {
@@ -131,13 +130,18 @@ export const ResponseFields = ({
   />
 );
 
-/** What a caller said, as Markdown: the fields urduText and englishText. */
-export const MessageFields = (props: TextFieldsProps) => (
+interface MessageFieldsProps extends TextFieldsProps {
+  /** What the message is, such as "letter". */
+  subject?: string;
+}
+
+/** What a caller or a letter said, as Markdown: the fields urduText and englishText. */
+export const MessageFields = ({ subject = 'message', ...props }: MessageFieldsProps) => (
   <LanguageFields
     placeholder="What the person said"
     {...props}
     names={{ urdu: 'urduText', english: 'englishText' }}
-    subject="message"
+    subject={subject}
   />
 );
 
